@@ -5,7 +5,8 @@
     "dev": "vite",
     "build": "vite build",
     "serve": "vite preview",
-    "prepare": "husky install"
+    "prepare": "husky install",
+    "commit": "git add . && git cz"
   },
   "lint-staged": {
     "*.{vue,js,ts}": "eslint --fix"
