@@ -1,10 +1,9 @@
 /*
- * @Author: your name
+ * @Description:
+ * @Autor: xjh
  * @Date: 2021-04-22 16:25:54
- * @LastEditTime: 2021-04-22 18:04:48
- * @LastEditors: Please set LastEditors
- * @Description: In User Settings Edit
- * @FilePath: \vite_harp_template\src\router\index.js
+ * @LastEditors: xjh
+ * @LastEditTime: 2021-04-23 14:47:53
  */
 import { createRouter, createWebHashHistory } from 'vue-router'
 // eslint-disable-next-line import/no-unresolved

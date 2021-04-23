@@ -6,7 +6,8 @@
     "build": "vite build",
     "serve": "vite preview",
     "prepare": "husky install",
-    "commit": "git add . && git cz",
+    "lint": "eslint --ext .js,.vue src",
+    "commit": "git add . && git cz && npm run genlog",
     "genlog": "conventional-changelog -p angular -i CHANGELOG.md -s"
   },
   "lint-staged": {
