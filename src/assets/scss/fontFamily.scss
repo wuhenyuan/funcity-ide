@@ -1,0 +1,35 @@
+@font-face {
+  font-family: 'YouSheBiaoTiHei';
+  src: url('../font/YouSheBiaoTiHei-2.ttf');
+}
+@font-face {
+  font-family: 'AlibabaPuHuiTiR';
+  src: url('../font/Alibaba-PuHuiTi-Regular.ttf');
+}
+@font-face {
+  font-family: 'AlibabaPuHuiTiB';
+  src: url('../font/Alibaba-PuHuiTi-Bold.ttf');
+}
+@font-face {
+  font-family: 'DigifaceWide';
+  src: url('../font/digifacewide.ttf');
+}
+
+$font-list: ('YouSheBiaoTiHei', 'AlibabaPuHuiTiR', 'AlibabaPuHuiTiB', 'DigifaceWide');
+@each $family in $font-list {
+  .#{$family} {
+    font-family: $family;
+  }
+}
+
+$fontSize: 10;
+$startIndex: 1;
+$endIndex: 100;
+// 遍历输出字号在 12~50 中偶数字号类，如.fs-12,fs-14,....fs-50
+// fs_后面数字代表字号大小
+@for $i from $startIndex through $endIndex {
+  $fontSize: $fontSize + 2;
+  .fs-#{$fontSize} {
+    font-size: $fontSize + px;
+  }
+}
