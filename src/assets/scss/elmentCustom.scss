@@ -1,0 +1,33 @@
+.el-loading-mask {
+  background-color: #000 !important;
+}
+.el-loading-spinner {
+  background-image: url('@/assets/image/loading.png');
+  background-position: 50% 50%;
+  height: 150px;
+}
+.circular {
+  display: none !important;
+  //   width: 100px !important;
+  //   height: 100px !important;
+  //   background-image: url('@/assets/image/loading.png');
+}
+//************************el-select 样式修改*********************************
+.el-popper {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none;
+  color: #c1c1c1;
+}
+.el-select-dropdown__item {
+  background-color: rgba(0, 24, 43, 0.8);
+  margin: 5px 0;
+  border-radius: 10px;
+}
+.el-select-dropdown__item.hover,
+.el-select-dropdown__item:hover {
+  background-color: #00182b;
+}
+.el-popper[data-popper-placement^='bottom'] > .el-popper__arrow {
+  display: none !important;
+}

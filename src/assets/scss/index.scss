@@ -1,0 +1,134 @@
+body {
+  width: 100vw;
+  height: 100vh;
+  margin: 0;
+}
+* {
+  background-repeat: no-repeat !important;
+  background-size: contain;
+  color: #fff;
+  font-family: AlibabaPuHuiTiR;
+  // font-size: 16px;
+  list-style: none;
+}
+/**********************定义滚动条样式**************************/
+*::-webkit-scrollbar {
+  width: 4px;
+  height: 8px;
+  background-color: transparent;
+} /*定义滚动条高宽及背景 高宽分别对应横竖滚动条的尺寸*/
+*::-webkit-scrollbar-track {
+  background-color: rgba(117, 116, 116, 0.3);
+} /*定义滚动条轨道 内阴影+圆角*/
+*::-webkit-scrollbar-thumb {
+  background-color: rgba(0, 0, 0, 0.3);
+  border-radius: 6px;
+} /*定义滑块 内阴影+圆角*/
+.scrollbarHide::-webkit-scrollbar {
+  display: none;
+}
+.scrollbarShow::-webkit-scrollbar {
+  display: block;
+}
+
+/*********************默认颜色***********************/
+.default-color {
+  color: #fff;
+}
+$blue: #7ecaff;
+.blue-color {
+  color: $blue;
+}
+.contentBox {
+  .border-box {
+    width: 50%;
+  }
+}
+.linear-text {
+  background-clip: text;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+}
+.customTable {
+  width: 100%;
+  height: 100%;
+  background-color: transparent;
+  tr,
+  th {
+    background-color: transparent;
+  }
+  .thead {
+    color: $blue;
+  }
+  .th {
+    position: relative;
+    color: $blue;
+    &::before {
+      position: absolute;
+      content: '';
+      width: 100%;
+      height: 5px;
+      background-image: linear-gradient(90deg, #33efeb 0%, #3dabff 100%);
+      opacity: 0.5;
+    }
+  }
+}
+.icon {
+  display: inline-block;
+}
+
+.hover_marker {
+  width: 120px;
+  height: 150px;
+  // border-radius: 50%;
+  // border: 0.02rem solid white;
+  background: url('../image/ripple_4.png') no-repeat;
+  background-size: cover;
+  cursor: pointer;
+}
+.marker {
+  width: 120px;
+  height: 150px;
+  // border-radius: 50%;
+  // border: 0.02rem solid white;
+  background: url('../image/map/marker.png') no-repeat;
+  background-size: cover;
+  cursor: pointer;
+}
+
+@mixin base {
+  width: 858px;
+  height: 928px;
+  position: absolute;
+  top: 130px;
+  pointer-events: auto;
+  z-index: 2;
+  background-size: contain;
+}
+.left {
+  left: 24px;
+  animation: left-in 2s normal;
+  @include base;
+}
+.rigth {
+  right: 27px;
+  animation: rigth-in 2s normal;
+  @include base;
+}
+.card {
+  margin-bottom: 6px;
+}
+.fontfamily {
+  font-family: 'YouSheBiaoTiHei';
+  font-size: 24px;
+}
+.textluminescence {
+  font-family: 'DigifaceWide';
+  font-size: 24px;
+  text-shadow: 0.1rem 0rem 0.2rem #7ecaff, 0rem 0rem 0.1rem #7ecaff, 0rem 0.2rem 0.5rem #7ecaff,
+    0rem 0rem 0rem #7ecaff;
+}
+.text16 {
+  color: #7ecaff;
+  font-size: 16px;
+}
