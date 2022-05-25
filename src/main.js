@@ -1,11 +1,12 @@
 /*
  * @Author: your name
  * @Date: 2021-04-22 16:14:10
- * @LastEditTime: 2022-05-16 15:46:59
- * @LastEditors: xjh
+ * @LastEditTime: 2022-05-25 18:09:08
+ * @LastEditors: su
  * @Description: In User Settings Edit
- * @FilePath: \vite_harp_template\src\main.js
+ * @FilePath: \vue3_vite_template\src\main.js
  */
+import 'amfe-flexible/index';
 import { createApp } from 'vue';
 import ElementPlus from 'element-plus';
 import router from './router/index';
