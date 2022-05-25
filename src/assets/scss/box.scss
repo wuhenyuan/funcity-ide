@@ -16,6 +16,9 @@
 @mixin flex-row() {
   flex-direction: row !important;
 }
+@mixin flex-row-reverse() {
+  flex-direction: row-reverse !important;
+}
 
 @mixin flex-wrap() {
   flex-wrap: wrap;
@@ -120,6 +123,10 @@
 // 横向默认排版
 .flex-row {
   @include flex-row();
+}
+// 反向排版
+.flex-row-reverse {
+  @include flex-row-reverse();
 }
 
 // 换行
