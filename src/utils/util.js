@@ -2,7 +2,7 @@
 /*
  * @Author: your name
  * @Date: 2021-05-13 16:35:26
- * @LastEditTime: 2022-05-25 11:01:21
+ * @LastEditTime: 2022-05-26 11:43:11
  * @LastEditors: su
  * @Description: In User Settings Edit
  * @FilePath: \vue3_vite_template\src\utils\util.js
@@ -223,12 +223,12 @@ export function getTooltipByColor(color, newUnit, tooltipFixed) {
         shadowBlur: nowSize(2)
       }
     },
-    extraCssText: `box-shadow :inset 0 0 0.23rem ${color};color:#fff;padding:0.05rem 0.28rem 0rem 0.28rem;border-radius:0;line-height:0.30rem;`,
+    extraCssText: `box-shadow :inset 0 0 23px ${color};color:#fff;padding:5px 28px 0 28px;border-radius:0;line-height:30px;`,
     backgroundColor: 'rgba(0, 0, 0, 0.8)',
     borderWidth: 0,
     formatter: (params) => {
       let str = '';
-      str += `<p style="color:#fff;font-size:0.16rem;text-align:center;"><span style="font-family:'DIN-Bold';font-size:0.28rem;">${
+      str += `<p style="color:#fff;font-size:16px;text-align:center;"><span style="font-family:'DIN-Bold';font-size:28px;">${
         fixedNum ? Number(params[0].value).toFixed(fixedNum) : parseFloat(params[0].value)
       } ${unit}</span></p>`;
       return str;

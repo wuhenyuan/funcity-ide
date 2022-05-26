@@ -1,6 +1,7 @@
+html,
 body {
-  width: 100vw;
-  height: 100vh;
+  width: 100%;
+  height: 100%;
   margin: 0;
 }
 * {
@@ -80,8 +81,6 @@ $blue: #7ecaff;
 .hover_marker {
   width: 120px;
   height: 150px;
-  // border-radius: 50%;
-  // border: 0.02rem solid white;
   background: url('../image/ripple_4.png') no-repeat;
   background-size: cover;
   cursor: pointer;
@@ -89,8 +88,6 @@ $blue: #7ecaff;
 .marker {
   width: 120px;
   height: 150px;
-  // border-radius: 50%;
-  // border: 0.02rem solid white;
   background: url('../image/map/marker.png') no-repeat;
   background-size: cover;
   cursor: pointer;
@@ -125,8 +122,7 @@ $blue: #7ecaff;
 .textluminescence {
   font-family: 'DigifaceWide';
   font-size: 24px;
-  text-shadow: 0.1rem 0rem 0.2rem #7ecaff, 0rem 0rem 0.1rem #7ecaff, 0rem 0.2rem 0.5rem #7ecaff,
-    0rem 0rem 0rem #7ecaff;
+  text-shadow: 10px 0 20px #7ecaff, 0 0 10px #7ecaff, 0 20px 50px #7ecaff, 0 0 0 #7ecaff;
 }
 .text16 {
   color: #7ecaff;

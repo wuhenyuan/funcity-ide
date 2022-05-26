@@ -159,21 +159,21 @@ export default defineComponent({
 <style lang="scss">
 .header-legend {
   position: fixed;
-  bottom: 0.43rem;
-  transform: translate(1rem, 0);
+  bottom: 43px;
+  transform: translate(50px, 0);
   pointer-events: visible;
   .legend-list,
   .legend-list-twin {
-    padding: 0.5rem 0;
+    padding: 10px 0;
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: flex-start;
-    background: url('../../assets/images/menu/legend-1.png') no-repeat;
+    background: url('@/assets/images/menu/legend-1.png') no-repeat;
     background-size: 100% 100%;
     label {
-      padding: 0.15rem 0 0 0.5rem;
-      margin-right: 0.3rem;
+      padding: 5px 0 0 10px;
+      margin-right: 10px;
       display: flex;
       align-items: center;
       &.is-checked {
@@ -183,14 +183,14 @@ export default defineComponent({
         }
         .el-radio__inner::after,
         .el-checkbox__inner::after {
-          width: 0.125rem;
-          height: 0.125rem;
+          width: 6px;
+          height: 6px;
           display: none;
         }
         .el-checkbox__inner::before {
           content: '';
-          width: 0.125rem;
-          height: 0.125rem;
+          width: 6px;
+          height: 6px;
           background-color: #ffffff;
           position: absolute;
           top: 50%;
@@ -208,23 +208,23 @@ export default defineComponent({
       .el-checkbox__inner {
         background: transparent;
         border-color: #00fced;
-        width: 0.2rem;
-        height: 0.2rem;
+        width: 10px;
+        height: 10px;
         position: relative;
         border-radius: 50%;
       }
 
       .el-radio__label,
       .el-checkbox__label {
-        font-size: 0.26rem;
-        letter-spacing: 0.022rem;
+        font-size: 16px;
+        letter-spacing: 2px;
         color: #00fced;
       }
     }
   }
   .checkedBox {
     .el-checkbox__inner {
-      width: 0.21rem !important;
+      width: 20px !important;
       border-radius: 0 !important;
     }
     &.is-checked {
@@ -235,8 +235,8 @@ export default defineComponent({
         background-image: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABsAAAAbCAMAAAC6CgRnAAAAe1BMVEUAAAD////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////NgkbwAAAAKHRSTlMA0rgtE/v07ejWvZyThoF5cGVdWlZPSkIY3srEsKuijow8OSYgDAcGog3I6wAAAJZJREFUKM/Vz9cOgzAMQFEnTaFQVpnde/j/v7BOjKIIwjPiPBldYiWwbB98TKUuQvHzpxzJlue6cMv+jMYOyB1xBVaz0YHPqZiGyKaUy9qc6kI9J1xeMadTv6gwX5Uey4DTza65miX0Z8IlrJ2LCSTyeeQk3+Bo0JENHpvacmhhSCK7KBhR/OAcfFoqQQV+GYovTClhbn99qxT7di43XQAAAABJRU5ErkJggg==');
         font-size: 26px;
         line-height: 0px;
-        width: 0.2rem !important;
-        height: 0.2rem !important;
+        width: 20px !important;
+        height: 20px !important;
         transform: rotate(344deg) !important;
         top: 0 !important;
         left: 0 !important;
@@ -246,18 +246,18 @@ export default defineComponent({
   }
 
   .legend-list-twin {
-    padding: 0.3rem 0 0.5rem 0;
+    padding: 30px 0 50px 0;
     position: absolute;
     left: 100%;
-    top: 0.1rem;
-    background-image: url('../../assets/images/menu/legend-2.png');
+    top: 10px;
+    background-image: url('@/assets/images/menu/legend-2.png');
     background-size: 100% 100%;
     label {
-      padding: 0.1rem 0 0 0.5rem;
-      margin-right: 0.3rem;
+      padding: 10px 0 0 50px;
+      margin-right: 30px;
       .el-radio__label,
       .el-checkbox__label {
-        font-size: 0.22rem;
+        font-size: 22px;
       }
     }
   }
