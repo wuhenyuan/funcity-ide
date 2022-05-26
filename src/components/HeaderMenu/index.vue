@@ -1,10 +1,10 @@
 <!--
  * @Author: Su
  * @Date: 2021-11-17 19:29:46
- * @LastEditTime: 2021-12-15 11:17:57
+ * @LastEditTime: 2022-05-26 14:48:29
  * @LastEditors: su
  * @Description:
- * @FilePath: \vite_mars3d_template\src\components\HeaderMenu\index.vue
+ * @FilePath: \vue3_vite_template\src\components\HeaderMenu\index.vue
 -->
 <template>
   <div class="header-title">
@@ -14,7 +14,7 @@
     <weather></weather>
     <div
       :class="[`parts-legend ${className}_legend`]"
-      style="position: fixed; bottom: 0.4rem; right: 9.6rem; display: flex; align-items: end"
+      style="position: fixed; bottom: 40px; right: 960px; display: flex; align-items: end"
       v-show="legendList && legendList.length"
     >
       <PartsLegend v-for="item in legendList" :key="item.name" :legendList="item.value" />
@@ -30,9 +30,9 @@
       :loop="true"
       :autoPlay="true"
       style="
-        width: 12.5rem;
+        width: 1250px;
         position: absolute;
-        bottom: 0.25rem;
+        bottom: 25px;
         left: 50%;
         transform: translate(-50%, 0);
       "
@@ -43,11 +43,11 @@
 import { defineComponent, ref, watch } from 'vue';
 import { useStore } from 'vuex';
 import { cloneDeep } from 'lodash';
+import LegendConfig from '@/config/legendConfig';
 import HeaderMenu from './HeaderMenu.vue';
 import weather from './weather.vue';
 import headerBg from '../../assets/images/menu/title-bg.png';
 import PartsLegend from '../Parts/PartsLegend.vue';
-import LegendConfig from '@/config/legendConfig';
 
 export default defineComponent({
   name: 'HeaderTitle',
@@ -153,15 +153,16 @@ export default defineComponent({
 </script>
 <style lang="scss" scoped>
 .header-title {
-  height: 1.5rem;
+  height: 70px;
   display: flex;
   .title-name {
-    height: 1.5rem;
+    width: 1023px;
+    height: 70px;
   }
   .title-menu {
     position: absolute;
-    top: 0.05rem;
-    left: 8.7rem;
+    top: 5px;
+    left: 435px;
   }
 }
 </style>

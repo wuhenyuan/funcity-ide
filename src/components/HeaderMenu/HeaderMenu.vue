@@ -129,7 +129,7 @@ export default defineComponent({
     }, 100);
 
     onMounted(() => {
-      setSelectActive({ classname: '.menu-sub .list-item', index: 0 });
+      setSelectActive({ classname: `.menu-sub .list-item`, index: 0 });
       setPosition(state.activeName - 1);
       maskRef.value.addEventListener('animationend', () => {
         state.showMask = false;
@@ -278,40 +278,40 @@ export default defineComponent({
 </script>
 <style lang="scss" scoped>
 .header-menu {
-  width: 100%;
   color: #00fced;
   position: relative;
   pointer-events: none;
   .el-menu {
     border-bottom: none;
-    margin-bottom: 0.05rem;
+    margin-bottom: 5px;
     pointer-events: visible;
     .el-menu-item {
-      margin: 0 0.16rem;
-      padding: 0 0.05rem;
-      height: 0.85rem;
-      line-height: 0.85rem;
-      font-size: 0.44rem;
+      margin: 0 16px;
+      padding: 0 5px;
+      height: 40px;
+      line-height: 40px;
+      font-size: 20px;
       font-family: 'YouSheBiaoTiHei';
-      letter-spacing: 0.01rem;
+      letter-spacing: 1px;
       .text-color {
         background-image: -webkit-linear-gradient(bottom, #00fced, #f4fcfe, #f4fcfe);
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
-        padding: 0 0.1rem 0 0.6rem;
+        padding: 0 10px 0 60px;
         &::after {
           content: attr(data-name);
           height: 100%;
           position: absolute;
-          left: 0.65rem;
-          top: -0.025rem;
-          text-shadow: 0.025rem -0.025rem 0 #3f484b;
-          line-height: 1rem;
+          left: 65px;
+          top: -1px;
+          text-shadow: 2.5px -2.5px 0 #3f484b;
+          line-height: 40px;
           z-index: -1;
         }
         .text-color-icon {
-          height: 0.65rem;
-          width: 0.65rem;
+          width: 33px;
+          height: 33px;
+          background-size: contain;
           background-repeat: no-repeat;
           background-size: 100% 100%;
           position: absolute;
@@ -320,16 +320,16 @@ export default defineComponent({
           transform: translate(0, -50%);
         }
         .text-color-icon-0 {
-          background-image: url('../../assets/images/menu/class-a-1.png');
+          background-image: url('@/assets/images/menu/class-a-1.png');
         }
         .text-color-icon-1 {
-          background-image: url('../../assets/images/menu/class-a-2.png');
+          background-image: url('@/assets/images/menu/class-a-2.png');
         }
         .text-color-icon-2 {
-          background-image: url('../../assets/images/menu/class-a-3.png');
+          background-image: url('@/assets/images/menu/class-a-3.png');
         }
         .text-color-icon-3 {
-          background-image: url('../../assets/images/menu/class-a-4.png');
+          background-image: url('@/assets/images/menu/class-a-4.png');
         }
       }
       &:hover {
@@ -339,28 +339,28 @@ export default defineComponent({
         text-shadow: 0 0 10px #ffffff;
         border-bottom: none;
         .text-color {
-          text-shadow: 0 0 0.15rem #f9aa65, 0.025rem -0.025rem 0 #f9aa65;
+          text-shadow: 0 0 15px #f9aa65, 2.5px -2.5px 0 #f9aa65;
           background: none;
           -webkit-background-clip: unset;
           -webkit-text-fill-color: unset;
           .text-color-icon-0 {
-            background-image: url('../../assets/images/menu/class-a-1-active.png');
+            background-image: url('@/assets/images/menu/class-a-1-active.png');
           }
           .text-color-icon-1 {
-            background-image: url('../../assets/images/menu/class-a-2-active.png');
+            background-image: url('@/assets/images/menu/class-a-2-active.png');
           }
           .text-color-icon-2 {
-            background-image: url('../../assets/images/menu/class-a-3-active.png');
+            background-image: url('@/assets/images/menu/class-a-3-active.png');
           }
           .text-color-icon-3 {
-            background-image: url('../../assets/images/menu/class-a-4-active.png');
+            background-image: url('@/assets/images/menu/class-a-4-active.png');
           }
         }
       }
       &.is-active .text-bg {
         width: 100%;
         height: 100%;
-        background: url('../../assets/images/menu/class-a-active.png') no-repeat;
+        background: url('@/assets/images/menu/class-a-active.png') no-repeat;
         background-size: 100% 100%;
         position: absolute;
         top: 0;
@@ -369,12 +369,12 @@ export default defineComponent({
       }
       &::after {
         content: '';
-        width: 0.015rem;
-        height: 0.25rem;
+        width: 1.5px;
+        height: 25px;
         background-color: #535152;
         position: absolute;
         top: 50%;
-        right: -0.15rem;
+        right: -15px;
         transform: translate(0, -50%);
       }
       &:nth-last-of-type(1)::after {
@@ -384,18 +384,18 @@ export default defineComponent({
   }
   .menu-sub {
     transform: translateZ(0);
-    padding: 0.025rem 0.16rem;
-    margin-bottom: 0.25rem;
+    padding: 2.5px 16px;
+    margin-bottom: 25px;
     pointer-events: visible;
     &.has-child::before {
       content: '▶';
       color: #ffffff;
-      font-size: 0.25rem;
+      font-size: 25px;
       position: absolute;
       left: 0;
       top: 50%;
       transform: translate(0, -50%);
-      text-shadow: 0 0 0.2rem #00feff;
+      text-shadow: 0 0 20px #00feff;
       opacity: 0;
     }
     & > ul {
@@ -406,30 +406,26 @@ export default defineComponent({
       padding: 0;
       margin: 0;
       .list-item {
-        margin: 0 0.1rem;
-        padding: 0.15rem 0.25rem;
+        margin: 0 10px;
+        padding: 5px 8px;
         cursor: pointer;
-        font-size: 0.32rem;
+        font-size: 20px;
         font-family: AlibabaPuHuiTiM;
-        letter-spacing: 0.011rem;
-        line-height: 0.32rem;
+        letter-spacing: 1.1px;
+        line-height: 30px;
         position: relative;
-        background: url('../../assets/images/menu/class-b.png') no-repeat;
+        background: url('@/assets/images/menu/class-b.png') no-repeat;
         background-size: 100% 100%;
         &.is-active {
           background: none;
           .text-color {
-            // background-image: -webkit-linear-gradient(bottom, #00fced, #f4fcfe, #f4fcfe);
-            // -webkit-background-clip: text;
-            // -webkit-text-fill-color: transparent;
             color: #ffffff;
-            // text-shadow: -0.015rem -0.015rem 0 #c4b9ad;
             pointer-events: none;
           }
           .text-bg {
             width: 100%;
             height: 100%;
-            background: url('../../assets/images/menu/class-b-active.png') no-repeat;
+            background: url('@/assets/images/menu/class-b-active.png') no-repeat;
             background-size: 100% 100%;
             pointer-events: none;
             position: absolute;
@@ -451,7 +447,7 @@ export default defineComponent({
     width: fit-content;
     text-align: left;
     border: none;
-    transform: translate(1rem, 0);
+    transform: translate(100px, 0);
     pointer-events: visible;
   }
   .mask-layout {

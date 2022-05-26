@@ -1,12 +1,13 @@
 /*
  * @Author: your name
  * @Date: 2021-04-22 17:30:10
- * @LastEditTime: 2021-04-22 18:11:32
- * @LastEditors: Please set LastEditors
+ * @LastEditTime: 2022-05-26 10:41:56
+ * @LastEditors: su
  * @Description: In User Settings Edit
- * @FilePath: \vite_harp_template\src\store\index.js
+ * @FilePath: \vue3_vite_template\src\store\index.js
  */
 import { createStore } from 'vuex';
+import active from './modules/active';
 
 const defaultState = {
   count: 0
@@ -27,5 +28,8 @@ export default createStore({
     double(state) {
       return 2 * state.count;
     }
+  },
+  modules: {
+    active
   }
 });
