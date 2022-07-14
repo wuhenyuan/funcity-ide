@@ -5,7 +5,7 @@ const sceneConfig = {
   staticSourceUrl: resourceServerUrl,
   themeConfig: [
     {
-      // 相机配置
+      // 相机配置以及相机控制器配置
       cameraConfig: {
         from: {
           position: [-1721.2224181328459, 1895.346571165229, 45412.592934952685],
@@ -25,6 +25,7 @@ const sceneConfig = {
         near: 1,
         far: 50000
       },
+      // 场景基础环境（渲染器，灯光，天空盒，雾化，后处理配置）
       environment: {
         renderer: {
           isAmientLight: true,
@@ -88,6 +89,7 @@ const sceneConfig = {
           smaaEnabled: true
         }
       },
+      // 该主题需要加载的模型
       models: [
         {
           key: 'peilou',
@@ -216,6 +218,7 @@ const sceneConfig = {
           envMap: []
         }
       ],
+      // 精灵图，镜面等，持续扩展中
       effects: [
         {
           type: 'reflector',
@@ -281,7 +284,7 @@ const sceneConfig = {
         near: 1,
         far: 50000
       },
-      // 场景基础环境
+      // 场景基础环境（渲染器，灯光，天空盒，雾化，后处理配置）
       environment: {
         renderer: {
           isAmientLight: true,
@@ -348,6 +351,7 @@ const sceneConfig = {
           near: 1,
           far: 10000
         },
+        // 后处理（泛光，抗锯齿，gamma校正等）
         postProcessing: {
           enabled: false, // 是否开启后处理
           outlineEnabled: false, // 是否开启外轮廓高亮
@@ -365,6 +369,7 @@ const sceneConfig = {
           smaaEnabled: false
         }
       },
+      // 该主题需要加载的模型
       models: [
         {
           key: 'cS_car',
