@@ -1,8 +1,8 @@
 /*
  * @Author: oyzy
  * @Date: 2022-02-28 17:49:38
- * @LastEditTime: 2022-06-27 15:19:42
- * @LastEditors: oyzy
+ * @LastEditTime: 2022-07-14 18:13:14
+ * @LastEditors: wenrongz 2920356983@qq.com
  * @Description:
  * @FilePath: \nanhai_constructionIOC\public\ApiConfigure.js
  */
@@ -15,13 +15,12 @@ if (isDev) {
   temp.axiosServer_api = '/bi-external/';
 
   // 静态资源地址
-  temp.resourceServer_api = '/mapsource/hanlan_construction';
+  temp.resourceServer_api = 'http://10.0.3.10/fc_gongdiIOC';
 } else {
   // 生产部署环境配置
 
   // axios 后台地址
   temp.axiosServer_api = '/bi-external/';
-
 
   // 静态资源地址
   temp.resourceServer_api = 'http://10.0.3.10/hanlan_construction';
