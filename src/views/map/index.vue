@@ -1,3 +1,10 @@
+<!--
+ * @Description:
+ * @Autor: xjh
+ * @Date: 2022-07-07 10:45:57
+ * @LastEditors: xjh
+ * @LastEditTime: 2022-07-07 10:59:37
+-->
 <template>
   <div id="map" ref="mapDom"></div>
 </template>
@@ -14,8 +21,8 @@ onMounted(() => {
 </script>
 <style lang="scss" scoped>
 #map {
-  width: 100%;
-  height: 100%;
+  width: 100vw;
+  height: 100vh;
   position: absolute;
   top: 0;
 }
