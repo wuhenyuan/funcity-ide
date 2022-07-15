@@ -1,7 +1,7 @@
 <template>
   <div class="header-tabs">
     <template v-for="menu in menuData">
-      <el-submenu
+      <el-sub-menu
         :class="['sub-' + menu.index]"
         :key="menu.index"
         :index="menu.index"
@@ -12,7 +12,7 @@
           <span> {{ menu.name }} </span>
         </template>
         <HeaderTabs :menuData="menu.children" />
-      </el-submenu>
+      </el-sub-menu>
       <template v-else>
         <el-menu-item
           :class="['sub-' + menu.index]"
