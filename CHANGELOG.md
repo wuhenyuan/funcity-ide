@@ -1,3 +1,49 @@
+# 0.0.0 (2022-07-14)
+
+
+### Bug Fixes
+
+* **components:** 改变ftthree的引用方式 ([56bb7d0](https://e.coding.net/fantuo5/web_tools/vue3_vite_template/commits/56bb7d08286fa92467c6c16915996977852805d2))
+
+
+### Features
+
+* **components:** 头部完善 ([87ef9bf](https://e.coding.net/fantuo5/web_tools/vue3_vite_template/commits/87ef9bf402e4281ea9981d6afd4747ff8df73f2d))
+* **components:** 新增三维场景配置快速切换到模板 ([7492c4d](https://e.coding.net/fantuo5/web_tools/vue3_vite_template/commits/7492c4d11d98b95cd4647aaae87191c1f938446c))
+* **components:** 新增文件 ([4ba57d6](https://e.coding.net/fantuo5/web_tools/vue3_vite_template/commits/4ba57d6b23197086a6a47c4ec44ff05295cdd8f7))
+* **components:** 增加自适应 ([3b2c5e4](https://e.coding.net/fantuo5/web_tools/vue3_vite_template/commits/3b2c5e4702dacd08f2f39a23a12797d1200ff728))
+* **deps:** 项目调整 ([7338456](https://e.coding.net/fantuo5/web_tools/vue3_vite_template/commits/7338456c0e8ff992154b29e5913d358b3031d64d))
+* **other:** 初始化项目环境 ([236d27b](https://e.coding.net/fantuo5/web_tools/vue3_vite_template/commits/236d27b6a6f50165d3c67e5a42f0f96b64a6142d))
+* **other:** 新增commit规范 ([9e872b3](https://e.coding.net/fantuo5/web_tools/vue3_vite_template/commits/9e872b3282cc90ab9f46adf31be9a96f0ca1f936))
+* **other:** 新增commit日志生成 ([c2e771d](https://e.coding.net/fantuo5/web_tools/vue3_vite_template/commits/c2e771d54e160a22c145788d1390ec96a54ee1f9))
+* **other:** 新增npm提交命令 ([32b648d](https://e.coding.net/fantuo5/web_tools/vue3_vite_template/commits/32b648dbbe7dd5151577897a469d893bf1ad88cd))
+* **other:** 新增README文件 ([3132be7](https://e.coding.net/fantuo5/web_tools/vue3_vite_template/commits/3132be75d9d36e6a4d81a17750e45c00717f7225))
+
+
+
+# 0.0.0 (2022-07-14)
+
+
+### Bug Fixes
+
+* **components:** 改变ftthree的引用方式 ([56bb7d0](https://e.coding.net/fantuo5/web_tools/vue3_vite_template/commits/56bb7d08286fa92467c6c16915996977852805d2))
+
+
+### Features
+
+* **components:** 头部完善 ([87ef9bf](https://e.coding.net/fantuo5/web_tools/vue3_vite_template/commits/87ef9bf402e4281ea9981d6afd4747ff8df73f2d))
+* **components:** 新增三维场景配置快速切换到模板 ([7492c4d](https://e.coding.net/fantuo5/web_tools/vue3_vite_template/commits/7492c4d11d98b95cd4647aaae87191c1f938446c))
+* **components:** 新增文件 ([4ba57d6](https://e.coding.net/fantuo5/web_tools/vue3_vite_template/commits/4ba57d6b23197086a6a47c4ec44ff05295cdd8f7))
+* **components:** 增加自适应 ([3b2c5e4](https://e.coding.net/fantuo5/web_tools/vue3_vite_template/commits/3b2c5e4702dacd08f2f39a23a12797d1200ff728))
+* **deps:** 项目调整 ([7338456](https://e.coding.net/fantuo5/web_tools/vue3_vite_template/commits/7338456c0e8ff992154b29e5913d358b3031d64d))
+* **other:** 初始化项目环境 ([236d27b](https://e.coding.net/fantuo5/web_tools/vue3_vite_template/commits/236d27b6a6f50165d3c67e5a42f0f96b64a6142d))
+* **other:** 新增commit规范 ([9e872b3](https://e.coding.net/fantuo5/web_tools/vue3_vite_template/commits/9e872b3282cc90ab9f46adf31be9a96f0ca1f936))
+* **other:** 新增commit日志生成 ([c2e771d](https://e.coding.net/fantuo5/web_tools/vue3_vite_template/commits/c2e771d54e160a22c145788d1390ec96a54ee1f9))
+* **other:** 新增npm提交命令 ([32b648d](https://e.coding.net/fantuo5/web_tools/vue3_vite_template/commits/32b648dbbe7dd5151577897a469d893bf1ad88cd))
+* **other:** 新增README文件 ([3132be7](https://e.coding.net/fantuo5/web_tools/vue3_vite_template/commits/3132be75d9d36e6a4d81a17750e45c00717f7225))
+
+
+
 # 0.0.0 (2021-04-23)
 
 
