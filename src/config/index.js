@@ -1,7 +1,7 @@
 /*
  * @Author: oyzy
  * @Date: 2022-02-28 17:53:42
- * @LastEditTime: 2022-07-15 10:18:53
+ * @LastEditTime: 2022-07-15 10:43:40
  * @LastEditors: su
  * @Description:
  * @FilePath: \vue3_vite_template\src\config\index.js

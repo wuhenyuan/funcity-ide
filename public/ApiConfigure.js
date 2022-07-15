@@ -15,7 +15,7 @@ if (isDev) {
   temp.axiosServer_api = '/bi-external/';
 
   // 静态资源地址
-  temp.resourceServer_api = '/mapsource/hanlan_construction';
+  temp.resourceServer_api = 'http://10.0.3.10/fc_gongdiIOC';
 } else {
   // 生产部署环境配置
 
