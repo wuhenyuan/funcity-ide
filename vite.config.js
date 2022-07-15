@@ -1,10 +1,10 @@
 /*
  * @Author: your name
  * @Date: 2021-04-22 16:14:10
- * @LastEditTime: 2022-05-16 15:50:12
- * @LastEditors: xjh
+ * @LastEditTime: 2022-07-15 10:17:39
+ * @LastEditors: su
  * @Description: In User Settings Edit
- * @FilePath: \vite_harp_template\vite.config.js
+ * @FilePath: \vue3_vite_template\vite.config.js
  */
 import { defineConfig, loadEnv } from 'vite';
 import vue from '@vitejs/plugin-vue';
@@ -29,15 +29,15 @@ export default ({ mode }) =>
       port: 4000, // 设置服务启动端口号
       open: true, // 设置服务启动时是否自动打开浏览器
       cors: true, // 允许跨域
-      host: '0.0.0.0'
+      host: '0.0.0.0',
       // 设置代理，根据我们项目实际情况配置
-      // proxy: {
-      //   '/api': {
-      //     target: 'http://xxx.xxx.xxx.xxx:8000',
-      //     changeOrigin: true,
-      //     secure: false,
-      //     rewrite: (path) => path.replace('/api/', '/')
-      //   }
-      // }
+      proxy: {
+        '/api': {
+          target: '', // 代理地址 http://xxx.xxx.xxx.xxx:8000
+          changeOrigin: true,
+          secure: false
+          // rewrite: (path) => path.replace('/api/', '/')
+        }
+      }
     }
   });

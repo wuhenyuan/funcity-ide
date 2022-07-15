@@ -1,10 +1,10 @@
 <!--
  * @Author: your name
  * @Date: 2021-04-22 16:14:10
- * @LastEditTime: 2021-04-22 18:07:49
- * @LastEditors: Please set LastEditors
+ * @LastEditTime: 2022-07-15 10:35:05
+ * @LastEditors: su
  * @Description: In User Settings Edit
- * @FilePath: \vite_harp_template\src\App.vue
+ * @FilePath: \vue3_vite_template\src\App.vue
 -->
 <template>
   <RouterView />
@@ -22,5 +22,7 @@
   -moz-osx-font-smoothing: grayscale;
   text-align: center;
   color: #2c3e50;
+  width: 100%;
+  height: 100%;
 }
 </style>

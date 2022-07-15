@@ -1,8 +1,7 @@
-/* eslint-disable guard-for-in */
 /*
  * @Author: your name
  * @Date: 2021-05-13 16:35:26
- * @LastEditTime: 2022-05-26 11:43:11
+ * @LastEditTime: 2022-07-15 10:34:20
  * @LastEditors: su
  * @Description: In User Settings Edit
  * @FilePath: \vue3_vite_template\src\utils\util.js
@@ -109,6 +108,16 @@ export function nowSize(val) {
   nowClientWidth = nowClientWidth >= initWidth ? initWidth : nowClientWidth;
   return val * (nowClientWidth / initWidth);
 }
+/**
+ * @method echart转换大小
+ * @param Number 需要转换的数字
+ * @param Number 设计图宽度
+ *
+ * */
+export const getAdaptionValue = (resizeVal, designWidth = 3328) => {
+  const winWidth = document.documentElement.clientWidth;
+  return parseFloat(((winWidth * resizeVal) / designWidth).toFixed(2));
+};
 // 取数组平均值
 export function getAvgOfArray(arr) {
   let sum = 0;
@@ -187,7 +196,7 @@ export function getMaxVal(res, val) {
 // 获取总和
 export function getReduce(res, val) {
   return res.reduce((total, b) => {
-    return Number(total) + Number(b[val]);
+    return Number(total) + Number(b[val] || b);
   }, 0);
 }
 
@@ -204,7 +213,7 @@ export function getTooltipByColor(color, newUnit, tooltipFixed) {
     confine: true,
     position: (point) => {
       // 固定在顶部
-      return [point[0] - nowSize(1), point[1] - nowSize(100)];
+      return [point[0] - getAdaptionValue(1), point[1] - getAdaptionValue(100)];
     },
     axisPointer: {
       label: {
@@ -212,23 +221,28 @@ export function getTooltipByColor(color, newUnit, tooltipFixed) {
         formatter: () => {
           return '▲';
         },
-        margin: nowSize(-20),
         backgroundColor: 'transparent',
-        fontSize: nowSize(20)
+        fontSize: getAdaptionValue(20)
       },
       lineStyle: {
         color: '#ffffff',
-        width: nowSize(1),
+        width: getAdaptionValue(1),
         shadowColor: 'rgba(22, 156, 241, 1)',
-        shadowBlur: nowSize(2)
+        shadowBlur: getAdaptionValue(2)
       }
     },
-    extraCssText: `box-shadow :inset 0 0 23px ${color};color:#fff;padding:5px 28px 0 28px;border-radius:0;line-height:30px;`,
+    extraCssText: `box-shadow :inset 0 0 ${getAdaptionValue(
+      23
+    )}px ${color};color:#fff;padding:0 ${getAdaptionValue(13)}px;border-radius:0;`,
     backgroundColor: 'rgba(0, 0, 0, 0.8)',
     borderWidth: 0,
     formatter: (params) => {
       let str = '';
-      str += `<p style="color:#fff;font-size:16px;text-align:center;"><span style="font-family:'DIN-Bold';font-size:28px;">${
+      str += `<p style="color:#fff;font-size:${getAdaptionValue(
+        16
+      )}px;text-align:center;"><span style="font-family:'YouSheBiaoTiHei';font-size:${getAdaptionValue(
+        20
+      )}px;">${
         fixedNum ? Number(params[0].value).toFixed(fixedNum) : parseFloat(params[0].value)
       } ${unit}</span></p>`;
       return str;
@@ -394,13 +408,13 @@ export function getTop3Label() {
 // 升序
 export function aseSort(data, val) {
   return data.sort((a, b) => {
-    return a[val] - b[val];
+    return val ? a[val] - b[val] : a - b;
   });
 }
 // 降序
 export function descSort(data, val) {
   return data.sort((a, b) => {
-    return b[val] - a[val];
+    return val ? b[val] - a[val] : b - a;
   });
 }
 export function uuid(hasHyphen) {
@@ -449,4 +463,38 @@ export const encode = (str) => {
 export const decode = (base64) => {
   // 编码转字符串(对base64转编码)
   return decodeURI(atob(base64));
+};
+
+export const getChinese = (res) => {
+  return res.match(/[\u4e00-\u9fa5]/g).join('');
+};
+// 提取数字,并保留小数点后几位
+export const getNumber = (res) => {
+  // 首先提取数字
+  const num = parseFloat(res);
+  // 其次判断是够有小数点
+  const hasPoint = String(num).indexOf('.');
+  let resNum = num;
+  if (hasPoint >= 0) {
+    resNum = Number(num.toString().match(/^\d+(?:\.\d{0,1})?/));
+  }
+  return resNum;
+};
+// 获取数字以及单位 单位递增
+export const getNumberUnit = (res) => {
+  const unitArr = ['亿元', '千万', '万元', '千元', '元'];
+  const numberArr = [1000000000, 100000000, 100000, 10000, 1000];
+  const isUnit = getChinese(res);
+  const num = getNumber(res);
+  let numberUnit = {};
+  unitArr.forEach((item, index) => {
+    if (item === isUnit) {
+      if (num >= numberArr[index])
+        numberUnit = { value: getNumber(num / numberArr[index]), unit: unitArr[index - 1] };
+      else {
+        numberUnit = { value: num, unit: isUnit };
+      }
+    }
+  });
+  return numberUnit;
 };
