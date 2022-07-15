@@ -659,7 +659,18 @@ const sceneConfig = {
           envMap: []
         }
       ],
-      effects: [],
+      effects: [
+        // {
+        //   type: 'webm',
+        //   options: {
+        //     position: [0, -30, 0],
+        //     faceCamera: 0,
+        //     size: [3000, 3000],
+        //     rotation: [-Math.PI / 2, 0, Math.PI / 2],
+        //     url: '../assets/transStation.webm' // 可修改路径，替换资源
+        //   }
+        // }
+      ],
       effectComposers: [],
       animations: []
     }
