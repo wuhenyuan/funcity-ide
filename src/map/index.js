@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2022-05-16 15:20:51
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-07-14 18:18:45
+ * @LastEditTime: 2022-07-20 11:37:02
  */
 import { sceneConfig } from './sceneConfig';
 
@@ -26,11 +26,14 @@ export default class FtThree {
     // 测试切换主题，正式开发请删除
     setTimeout(() => {
       this.changeTheme(1);
-      console.log('延时切换');
     }, 5000);
   }
 
   changeTheme(value) {
     this.viewer.sceneConfig.changeTheme(value);
+  }
+
+  destroy() {
+    this.viewer.destroy();
   }
 }
