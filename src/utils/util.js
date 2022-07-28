@@ -1,13 +1,13 @@
 /*
  * @Author: your name
  * @Date: 2021-05-13 16:35:26
- * @LastEditTime: 2022-07-15 10:34:20
+ * @LastEditTime: 2022-07-28 10:48:18
  * @LastEditors: su
  * @Description: In User Settings Edit
  * @FilePath: \vue3_vite_template\src\utils\util.js
  */
 // import { designW, maxW } from '@/config/index';
-import { cloneDeep } from 'lodash';
+import { cloneDeep, ceil } from 'lodash';
 
 export function getDateObj() {
   const timeStamp = new Date();
@@ -116,7 +116,7 @@ export function nowSize(val) {
  * */
 export const getAdaptionValue = (resizeVal, designWidth = 3328) => {
   const winWidth = document.documentElement.clientWidth;
-  return parseFloat(((winWidth * resizeVal) / designWidth).toFixed(2));
+  return ceil(parseFloat((winWidth * resizeVal) / designWidth), 2);
 };
 // 取数组平均值
 export function getAvgOfArray(arr) {
@@ -124,7 +124,7 @@ export function getAvgOfArray(arr) {
   arr.forEach((val) => {
     sum += val;
   });
-  return (sum / arr.length).toFixed(1);
+  return ceil(sum / arr.length, 1);
 }
 // 获取数组最大值的索引
 export function getMaxIndex(arr) {
@@ -243,7 +243,7 @@ export function getTooltipByColor(color, newUnit, tooltipFixed) {
       )}px;text-align:center;"><span style="font-family:'YouSheBiaoTiHei';font-size:${getAdaptionValue(
         20
       )}px;">${
-        fixedNum ? Number(params[0].value).toFixed(fixedNum) : parseFloat(params[0].value)
+        fixedNum ? ceil(parseFloat(params[0].value), fixedNum) : parseFloat(params[0].value)
       } ${unit}</span></p>`;
       return str;
     }
@@ -469,32 +469,53 @@ export const getChinese = (res) => {
   return res.match(/[\u4e00-\u9fa5]/g).join('');
 };
 // 提取数字,并保留小数点后几位
-export const getNumber = (res) => {
+export const getNumber = (res, i = 1) => {
   // 首先提取数字
   const num = parseFloat(res);
-  // 其次判断是够有小数点
-  const hasPoint = String(num).indexOf('.');
-  let resNum = num;
-  if (hasPoint >= 0) {
-    resNum = Number(num.toString().match(/^\d+(?:\.\d{0,1})?/));
-  }
-  return resNum;
+  return ceil(num, i) || 0;
 };
-// 获取数字以及单位 单位递增
+// 获取数字以及单位 单位递增 当前仅支持金额转换 后续功能优化开发中
 export const getNumberUnit = (res) => {
-  const unitArr = ['亿元', '千万', '万元', '千元', '元'];
-  const numberArr = [1000000000, 100000000, 100000, 10000, 1000];
-  const isUnit = getChinese(res);
-  const num = getNumber(res);
+  const unitArr = ['亿元', '千万', '百万', '万元', '千元', '元'];
+  const numberArr = [100000000, 10000000, 1000000, 100000, 10000, 1000];
+  const isUnit = getChinese(res.unit || res);
+  const num = getNumber(res.value || res);
   let numberUnit = {};
-  unitArr.forEach((item, index) => {
-    if (item === isUnit) {
-      if (num >= numberArr[index])
-        numberUnit = { value: getNumber(num / numberArr[index]), unit: unitArr[index - 1] };
-      else {
-        numberUnit = { value: num, unit: isUnit };
+  let base = null;
+  switch (isUnit) {
+    case '元':
+      base = 1;
+      break;
+    case '万':
+    case '万元':
+      base = 10000;
+      break;
+    default:
+      break;
+  }
+  const stopMsg = '循环终止';
+  try {
+    unitArr.forEach((item, index) => {
+      if (num * base >= numberArr[index]) {
+        numberUnit = {
+          value: getNumber((num * base) / numberArr[index]) || 0,
+          unit: unitArr[index]
+        };
+        throw stopMsg;
+      } else {
+        numberUnit = { value: num || 0, unit: isUnit };
       }
-    }
-  });
+    });
+  } catch (e) {
+    console.log(e);
+  }
   return numberUnit;
+};
+// 获取最大值、最小值 及其下标
+export const getIndexMAx = (res, alias) => {
+  const arr = alias ? res.map((item) => Number(item[alias])) : res;
+  const maxNum = Math.max(...arr);
+  const minNum = Math.min(...arr);
+  const [maxIndex, minIndex] = [arr.indexOf(maxNum), arr.indexOf(minNum)];
+  return { maxNum, minNum, maxIndex, minIndex };
 };
