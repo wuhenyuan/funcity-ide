@@ -1,7 +1,7 @@
 /*
  * @Author: oyzy
  * @Date: 2022-02-28 17:49:38
- * @LastEditTime: 2022-07-15 10:18:29
+ * @LastEditTime: 2022-07-28 11:00:37
  * @LastEditors: su
  * @Description:
  * @FilePath: \vue3_vite_template\public\ApiConfigure.js
@@ -16,6 +16,8 @@ if (isDev) {
 
   // 静态资源地址
   temp.resourceServer_api = 'http://10.0.3.10/fc_gongdiIOC';
+  // websocket 地址
+  temp.websocketServer_api = 'ws://10.0.3.243:9080/websocket';
 } else {
   // 生产部署环境配置
 
@@ -24,10 +26,12 @@ if (isDev) {
 
   // 静态资源地址
   temp.resourceServer_api = 'http://10.0.3.10/hanlan_construction';
+  // websocket 地址
+  temp.websocketServer_api = 'ws://10.0.3.243:9080/websocket';
 }
 
 window.ApiConfigure = {
   axiosServer_api: temp.axiosServer_api,
   resourceServer_api: temp.resourceServer_api,
-  baseurl_name: temp.baseurl_name
+  websocketServer_api: temp.websocketServer_api
 };
