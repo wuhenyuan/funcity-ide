@@ -365,6 +365,7 @@ const sceneConfig = {
           outlineEnabled: false, // 是否开启外轮廓高亮
           bloomRadius: 0, // 泛光半径
           bloomStrength: 5, // 泛光强度
+          bloomThreshold: 0.1,
           dofEnabled: false, // 景深
           unrealBloomEnabled: false, // 是否开启泛光
           saoEnabled: false,
