@@ -14,8 +14,22 @@
   font-family: 'DigifaceWide';
   src: url('../font/digifacewide.ttf');
 }
-
-$font-list: ('YouSheBiaoTiHei', 'AlibabaPuHuiTiR', 'AlibabaPuHuiTiB', 'DigifaceWide');
+@font-face {
+  font-family: 'PangMenZhengDaoBiaoTiTi';
+  src: url('../font/PangMenZhengDaoBiaoTiTi-1.ttf');
+}
+@font-face {
+  font-family: 'LcdD';
+  src: url('../font/LcdD.ttf');
+}
+$font-list: (
+  'YouSheBiaoTiHei',
+  'AlibabaPuHuiTiR',
+  'AlibabaPuHuiTiB',
+  'DigifaceWide',
+  'PangMenZhengDaoBiaoTiTi',
+  'LcdD'
+);
 @each $family in $font-list {
   .#{$family} {
     font-family: $family;
