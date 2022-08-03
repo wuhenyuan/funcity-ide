@@ -1,16 +1,18 @@
 /*
  * @Author: Su
  * @Date: 2021-11-16 20:17:51
- * @LastEditTime: 2022-05-25 10:53:20
+ * @LastEditTime: 2022-08-03 11:50:41
  * @LastEditors: su
  * @Description:
- * @FilePath: \fz_constructionIOC\src\views\index.js
+ * @FilePath: \vue3_vite_template\src\views\index.js
  */
 // 引入所有views-main下.vue文件
 const requireComponent = import.meta.glob('./**/*.vue');
 // 引入所有images下.png文件
-const modules = import.meta.globEager('./../assets/image/**/*.png');
+const modulesPng = import.meta.globEager('./../assets/images/**/*.png');
+const modulesJpg = import.meta.globEager('./../assets/images/**/*.jpg');
 
+const modules = { ...modulesPng, ...modulesJpg };
 // 获取vue文件
 const comMap = new Map();
 Object.keys(requireComponent).forEach((fileName) => {
