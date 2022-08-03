@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2021-04-22 16:14:10
- * @LastEditTime: 2022-07-28 10:55:31
+ * @LastEditTime: 2022-08-03 14:41:14
  * @LastEditors: su
  * @Description: In User Settings Edit
  * @FilePath: \vue3_vite_template\src\main.js
@@ -13,6 +13,7 @@ import { post, get } from '@/utils/http';
 import router from './router/index';
 import store from './store/index';
 import App from './App.vue';
+import ftBorderBox1 from './components/BorderBox/ftBorderBox-1';
 
 import 'element-plus/theme-chalk/index.css';
 // 引入公共文件
@@ -22,4 +23,4 @@ const app = createApp(App);
 app.config.globalProperties.$axiosGet = get;
 app.config.globalProperties.$axiosPost = post;
 
-createApp(App).use(router).use(store).use(ElementPlus).mount('#app');
+createApp(App).use(router).use(store).use(ElementPlus).use(ftBorderBox1).mount('#app');
