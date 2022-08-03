@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2021-11-17 19:29:46
- * @LastEditTime: 2022-05-26 14:48:29
+ * @LastEditTime: 2022-08-03 15:44:31
  * @LastEditors: su
  * @Description:
  * @FilePath: \vue3_vite_template\src\components\HeaderMenu\index.vue
@@ -155,6 +155,8 @@ export default defineComponent({
 .header-title {
   height: 70px;
   display: flex;
+  position: relative;
+  z-index: 10;
   .title-name {
     width: 1023px;
     height: 70px;
