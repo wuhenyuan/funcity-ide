@@ -3,6 +3,35 @@
 
 ### Bug Fixes
 
+* **components:** 泛光参数调整 ([c791729](https://e.coding.net/fantuo5/web_tools/vue3_vite_template/commits/c791729bca6513b5eab6db536e82e062eccbca29))
+* **components:** 改变ftthree的引用方式 ([56bb7d0](https://e.coding.net/fantuo5/web_tools/vue3_vite_template/commits/56bb7d08286fa92467c6c16915996977852805d2))
+* **components:** 新增泛光列表 ([6b12f0d](https://e.coding.net/fantuo5/web_tools/vue3_vite_template/commits/6b12f0ddda912cc452e0904dc166f3d20a27b7b5))
+
+
+### Features
+
+* **components:** 1.新增table组件以及form组件以及图表组件 2.修改axios请求为代理请求 ([a0827f0](https://e.coding.net/fantuo5/web_tools/vue3_vite_template/commits/a0827f0a18b6ee3ada84982c3fb656eb24754b43))
+* **components:** 1.新增websocket 2.新增字体 3.axios请求全局 4.customForm位置调整 5.公共方法增加最大值/最小值获取 6.小数点后N位使用lodash ([36b79de](https://e.coding.net/fantuo5/web_tools/vue3_vite_template/commits/36b79dece7ba0a500c4cd59c1dcdaae5fdef42bf))
+* **components:** 头部完善 ([87ef9bf](https://e.coding.net/fantuo5/web_tools/vue3_vite_template/commits/87ef9bf402e4281ea9981d6afd4747ff8df73f2d))
+* **components:** 新增场景销毁 ([1a5b7fe](https://e.coding.net/fantuo5/web_tools/vue3_vite_template/commits/1a5b7fed4e7fa90c545101f81bbcc7d1dc208c13))
+* **components:** 新增三维场景配置，effect的视频纹理参数说明 ([c937efa](https://e.coding.net/fantuo5/web_tools/vue3_vite_template/commits/c937efab7bdc19c9bd6e70b424423ac38f442c4c))
+* **components:** 新增三维场景配置快速切换到模板 ([7492c4d](https://e.coding.net/fantuo5/web_tools/vue3_vite_template/commits/7492c4d11d98b95cd4647aaae87191c1f938446c))
+* **components:** 新增文件 ([4ba57d6](https://e.coding.net/fantuo5/web_tools/vue3_vite_template/commits/4ba57d6b23197086a6a47c4ec44ff05295cdd8f7))
+* **components:** 增加自适应 ([3b2c5e4](https://e.coding.net/fantuo5/web_tools/vue3_vite_template/commits/3b2c5e4702dacd08f2f39a23a12797d1200ff728))
+* **deps:** 项目调整 ([7338456](https://e.coding.net/fantuo5/web_tools/vue3_vite_template/commits/7338456c0e8ff992154b29e5913d358b3031d64d))
+* **other:** 初始化项目环境 ([236d27b](https://e.coding.net/fantuo5/web_tools/vue3_vite_template/commits/236d27b6a6f50165d3c67e5a42f0f96b64a6142d))
+* **other:** 新增commit规范 ([9e872b3](https://e.coding.net/fantuo5/web_tools/vue3_vite_template/commits/9e872b3282cc90ab9f46adf31be9a96f0ca1f936))
+* **other:** 新增commit日志生成 ([c2e771d](https://e.coding.net/fantuo5/web_tools/vue3_vite_template/commits/c2e771d54e160a22c145788d1390ec96a54ee1f9))
+* **other:** 新增npm提交命令 ([32b648d](https://e.coding.net/fantuo5/web_tools/vue3_vite_template/commits/32b648dbbe7dd5151577897a469d893bf1ad88cd))
+* **other:** 新增README文件 ([3132be7](https://e.coding.net/fantuo5/web_tools/vue3_vite_template/commits/3132be75d9d36e6a4d81a17750e45c00717f7225))
+
+
+
+# 0.0.0 (2022-08-01)
+
+
+### Bug Fixes
+
 * **components:** 改变ftthree的引用方式 ([56bb7d0](https://e.coding.net/fantuo5/web_tools/vue3_vite_template/commits/56bb7d08286fa92467c6c16915996977852805d2))
 * **components:** 新增泛光列表 ([6b12f0d](https://e.coding.net/fantuo5/web_tools/vue3_vite_template/commits/6b12f0ddda912cc452e0904dc166f3d20a27b7b5))
 
