@@ -106,7 +106,8 @@ const sceneConfig = {
           opacity: 1.0,
           scale: [1, 1, 1],
           rotate: [0, 0, 0],
-          envmapUrl: []
+          envmapUrl: [],
+          envMapIntensity: 1
         },
         {
           key: 'daolu_feixian',
@@ -139,7 +140,8 @@ const sceneConfig = {
           ],
           scale: [1, 1, 1],
           rotate: [0, 0, 0],
-          envmapUrl: []
+          envmapUrl: [],
+          envMapIntensity: 1
         },
         {
           key: 'daolu_feixian_lu',
@@ -154,7 +156,9 @@ const sceneConfig = {
           position: [0, 0, 40000],
           opacity: 1.0,
           scale: [1, 1, 1],
-          rotate: [0, 0, 0]
+          rotate: [0, 0, 0],
+          envmapUrl: [],
+          envMapIntensity: 1
         },
         {
           key: '1haogongdi',
@@ -170,7 +174,8 @@ const sceneConfig = {
           opacity: 1.0,
           scale: [1, 1, 1],
           rotate: [0, 0, 0],
-          envmapUrl: []
+          envmapUrl: [],
+          envMapIntensity: 1
         },
         {
           key: '2haogongdi',
@@ -187,8 +192,8 @@ const sceneConfig = {
           alphaTest: 0.2,
           scale: [1, 1, 1],
           rotate: [0, 0, 0],
-          envUrl: `/source/`,
-          envMap: []
+          envmapUrl: [],
+          envMapIntensity: 1
         },
         {
           key: '3haogongdi',
@@ -205,8 +210,8 @@ const sceneConfig = {
           opacity: 1.0,
           scale: [1, 1, 1],
           rotate: [0, 0, 0],
-          envUrl: `/source/`,
-          envMap: []
+          envmapUrl: [],
+          envMapIntensity: 1
         },
         {
           key: 'dachangjing_dm',
@@ -222,8 +227,8 @@ const sceneConfig = {
           opacity: 0,
           scale: [1, 1, 1],
           rotate: [0, 0, 0],
-          envUrl: `/source/`,
-          envMap: []
+          envmapUrl: [],
+          envMapIntensity: 1
         }
       ],
       // 精灵图，镜面等，持续扩展中
@@ -402,8 +407,8 @@ const sceneConfig = {
           opacity: 0,
           scale: [1, 1, 1],
           rotate: [0, 0, 0],
-          envUrl: `/source/`,
-          envMap: []
+          envmapUrl: [],
+          envMapIntensity: 1
         },
         {
           key: 'cS_diaota',
@@ -418,8 +423,8 @@ const sceneConfig = {
           opacity: 0,
           scale: [1, 1, 1],
           rotate: [0, 0, 0],
-          envUrl: `/source/`,
-          envMap: []
+          envmapUrl: [],
+          envMapIntensity: 1
         },
         {
           key: 'cS_lvwang',
@@ -434,8 +439,8 @@ const sceneConfig = {
           opacity: 1.0,
           scale: [1, 1, 1],
           rotate: [0, 0, 0],
-          envUrl: `/source/`,
-          envMap: []
+          envmapUrl: [],
+          envMapIntensity: 1
         },
         {
           key: 'cS_jzbox',
@@ -449,7 +454,9 @@ const sceneConfig = {
           transparent: true,
           opacity: 0,
           scale: [1, 1, 1],
-          rotate: [0, 0, 0]
+          rotate: [0, 0, 0],
+          envmapUrl: [],
+          envMapIntensity: 1
         },
         {
           key: 'cS_peilou',
@@ -463,7 +470,9 @@ const sceneConfig = {
           transparent: true,
           opacity: 1.0,
           scale: [1, 1, 1],
-          rotate: [0, 0, 0]
+          rotate: [0, 0, 0],
+          envmapUrl: [],
+          envMapIntensity: 1
         },
         {
           key: 'cS_shengjiangji',
@@ -478,8 +487,15 @@ const sceneConfig = {
           opacity: 0,
           scale: [1, 1, 1],
           rotate: [0, 0, 0],
-          envUrl: `/source/`,
-          envMap: ['right.jpg', 'left.jpg', 'back.jpg', 'front.jpg', 'top.jpg', 'bottom.jpg']
+          envmapUrl: [
+            '/source/right.jpg',
+            '/source/left.jpg',
+            '/source/back.jpg',
+            '/source/front.jpg',
+            '/source/top.jpg',
+            '/source/bottom.jpg'
+          ],
+          envMapIntensity: 1
         },
         {
           key: 'cS_shu',
@@ -494,8 +510,8 @@ const sceneConfig = {
           opacity: 1.0,
           scale: [1, 1, 1],
           rotate: [0, 0, 0],
-          envUrl: `/source/`,
-          envMap: []
+          envmapUrl: [],
+          envMapIntensity: 1
         },
         {
           key: 'cS_zhenghe',
@@ -510,8 +526,8 @@ const sceneConfig = {
           opacity: 0,
           scale: [1, 1, 1],
           rotate: [0, 0, 0],
-          envUrl: `/source/`,
-          envMap: []
+          envmapUrl: [],
+          envMapIntensity: 1
         },
         {
           key: 'cS_zhuzi',
@@ -526,8 +542,8 @@ const sceneConfig = {
           opacity: 0,
           scale: [1, 1, 1],
           rotate: [0, 0, 0],
-          envUrl: `/source/`,
-          envMap: []
+          envmapUrl: [],
+          envMapIntensity: 1
         },
         {
           key: 'cS_dimian',
@@ -542,8 +558,8 @@ const sceneConfig = {
           opacity: 0,
           scale: [1, 1, 1],
           rotate: [0, 0, 0],
-          envUrl: `/source/`,
-          envMap: []
+          envmapUrl: [],
+          envMapIntensity: 1
         },
         {
           key: 'cS_dimian_da',
@@ -558,8 +574,8 @@ const sceneConfig = {
           opacity: 0,
           scale: [1, 1, 1],
           rotate: [0, 0, 0],
-          envUrl: `/source/`,
-          envMap: []
+          envmapUrl: [],
+          envMapIntensity: 1
         },
         {
           key: 'cS_di_houdu',
@@ -574,8 +590,8 @@ const sceneConfig = {
           opacity: 0,
           scale: [1, 1, 1],
           rotate: [0, 0, 0],
-          envUrl: `/source/`,
-          envMap: []
+          envmapUrl: [],
+          envMapIntensity: 1
         },
         {
           key: 'cS_di_jt',
@@ -600,8 +616,8 @@ const sceneConfig = {
           opacity: 1.0,
           scale: [1, 1, 1],
           rotate: [0, 0, 0],
-          envUrl: `/source/`,
-          envMap: []
+          envmapUrl: [],
+          envMapIntensity: 1
         },
         {
           key: 'cS_di_tx',
@@ -616,8 +632,8 @@ const sceneConfig = {
           opacity: 1.0,
           scale: [1, 1, 1],
           rotate: [0, 0, 0],
-          envUrl: `/source/`,
-          envMap: []
+          envmapUrl: [],
+          envMapIntensity: 1
         },
         {
           key: 'cS_FX',
@@ -649,8 +665,8 @@ const sceneConfig = {
           opacity: 1.0,
           scale: [1, 1, 1],
           rotate: [0, 0, 0],
-          envUrl: `/source/`,
-          envMap: []
+          envmapUrl: [],
+          envMapIntensity: 1
         },
         {
           key: 'cS_LVDI',
@@ -665,8 +681,8 @@ const sceneConfig = {
           opacity: 0,
           scale: [1, 1, 1],
           rotate: [0, 0, 0],
-          envUrl: `/source/`,
-          envMap: []
+          envmapUrl: [],
+          envMapIntensity: 1
         },
         {
           key: 'cS_weilan',
@@ -681,8 +697,8 @@ const sceneConfig = {
           opacity: 1.0,
           scale: [1, 1, 1],
           rotate: [0, 0, 0],
-          envUrl: `/source/`,
-          envMap: []
+          envmapUrl: [],
+          envMapIntensity: 1
         }
       ],
       effects: [
