@@ -107,7 +107,8 @@ const sceneConfig = {
           scale: [1, 1, 1],
           rotate: [0, 0, 0],
           envmapUrl: [],
-          envMapIntensity: 1
+          envMapIntensity: 1,
+          renderOrder: 0
         },
         {
           key: 'daolu_feixian',
@@ -141,7 +142,8 @@ const sceneConfig = {
           scale: [1, 1, 1],
           rotate: [0, 0, 0],
           envmapUrl: [],
-          envMapIntensity: 1
+          envMapIntensity: 1,
+          renderOrder: 0
         },
         {
           key: 'daolu_feixian_lu',
@@ -158,7 +160,8 @@ const sceneConfig = {
           scale: [1, 1, 1],
           rotate: [0, 0, 0],
           envmapUrl: [],
-          envMapIntensity: 1
+          envMapIntensity: 1,
+          renderOrder: 0
         },
         {
           key: '1haogongdi',
@@ -175,7 +178,8 @@ const sceneConfig = {
           scale: [1, 1, 1],
           rotate: [0, 0, 0],
           envmapUrl: [],
-          envMapIntensity: 1
+          envMapIntensity: 1,
+          renderOrder: 0
         },
         {
           key: '2haogongdi',
@@ -193,7 +197,8 @@ const sceneConfig = {
           scale: [1, 1, 1],
           rotate: [0, 0, 0],
           envmapUrl: [],
-          envMapIntensity: 1
+          envMapIntensity: 1,
+          renderOrder: 0
         },
         {
           key: '3haogongdi',
@@ -211,7 +216,8 @@ const sceneConfig = {
           scale: [1, 1, 1],
           rotate: [0, 0, 0],
           envmapUrl: [],
-          envMapIntensity: 1
+          envMapIntensity: 1,
+          renderOrder: 0
         },
         {
           key: 'dachangjing_dm',
@@ -228,7 +234,8 @@ const sceneConfig = {
           scale: [1, 1, 1],
           rotate: [0, 0, 0],
           envmapUrl: [],
-          envMapIntensity: 1
+          envMapIntensity: 1,
+          renderOrder: 0
         }
       ],
       // 精灵图，镜面等，持续扩展中
@@ -408,7 +415,8 @@ const sceneConfig = {
           scale: [1, 1, 1],
           rotate: [0, 0, 0],
           envmapUrl: [],
-          envMapIntensity: 1
+          envMapIntensity: 1,
+          renderOrder: 0
         },
         {
           key: 'cS_diaota',
@@ -424,7 +432,8 @@ const sceneConfig = {
           scale: [1, 1, 1],
           rotate: [0, 0, 0],
           envmapUrl: [],
-          envMapIntensity: 1
+          envMapIntensity: 1,
+          renderOrder: 0
         },
         {
           key: 'cS_lvwang',
@@ -440,7 +449,8 @@ const sceneConfig = {
           scale: [1, 1, 1],
           rotate: [0, 0, 0],
           envmapUrl: [],
-          envMapIntensity: 1
+          envMapIntensity: 1,
+          renderOrder: 0
         },
         {
           key: 'cS_jzbox',
@@ -456,7 +466,8 @@ const sceneConfig = {
           scale: [1, 1, 1],
           rotate: [0, 0, 0],
           envmapUrl: [],
-          envMapIntensity: 1
+          envMapIntensity: 1,
+          renderOrder: 0
         },
         {
           key: 'cS_peilou',
@@ -472,7 +483,8 @@ const sceneConfig = {
           scale: [1, 1, 1],
           rotate: [0, 0, 0],
           envmapUrl: [],
-          envMapIntensity: 1
+          envMapIntensity: 1,
+          renderOrder: 0
         },
         {
           key: 'cS_shengjiangji',
@@ -495,7 +507,8 @@ const sceneConfig = {
             '/source/top.jpg',
             '/source/bottom.jpg'
           ],
-          envMapIntensity: 1
+          envMapIntensity: 1,
+          renderOrder: 0
         },
         {
           key: 'cS_shu',
@@ -511,7 +524,8 @@ const sceneConfig = {
           scale: [1, 1, 1],
           rotate: [0, 0, 0],
           envmapUrl: [],
-          envMapIntensity: 1
+          envMapIntensity: 1,
+          renderOrder: 0
         },
         {
           key: 'cS_zhenghe',
@@ -527,7 +541,8 @@ const sceneConfig = {
           scale: [1, 1, 1],
           rotate: [0, 0, 0],
           envmapUrl: [],
-          envMapIntensity: 1
+          envMapIntensity: 1,
+          renderOrder: 0
         },
         {
           key: 'cS_zhuzi',
@@ -543,7 +558,8 @@ const sceneConfig = {
           scale: [1, 1, 1],
           rotate: [0, 0, 0],
           envmapUrl: [],
-          envMapIntensity: 1
+          envMapIntensity: 1,
+          renderOrder: 0
         },
         {
           key: 'cS_dimian',
@@ -559,7 +575,8 @@ const sceneConfig = {
           scale: [1, 1, 1],
           rotate: [0, 0, 0],
           envmapUrl: [],
-          envMapIntensity: 1
+          envMapIntensity: 1,
+          renderOrder: 0
         },
         {
           key: 'cS_dimian_da',
@@ -575,7 +592,8 @@ const sceneConfig = {
           scale: [1, 1, 1],
           rotate: [0, 0, 0],
           envmapUrl: [],
-          envMapIntensity: 1
+          envMapIntensity: 1,
+          renderOrder: 0
         },
         {
           key: 'cS_di_houdu',
@@ -591,7 +609,8 @@ const sceneConfig = {
           scale: [1, 1, 1],
           rotate: [0, 0, 0],
           envmapUrl: [],
-          envMapIntensity: 1
+          envMapIntensity: 1,
+          renderOrder: 0
         },
         {
           key: 'cS_di_jt',
@@ -617,7 +636,8 @@ const sceneConfig = {
           scale: [1, 1, 1],
           rotate: [0, 0, 0],
           envmapUrl: [],
-          envMapIntensity: 1
+          envMapIntensity: 1,
+          renderOrder: 0
         },
         {
           key: 'cS_di_tx',
@@ -633,7 +653,8 @@ const sceneConfig = {
           scale: [1, 1, 1],
           rotate: [0, 0, 0],
           envmapUrl: [],
-          envMapIntensity: 1
+          envMapIntensity: 1,
+          renderOrder: 0
         },
         {
           key: 'cS_FX',
@@ -666,7 +687,8 @@ const sceneConfig = {
           scale: [1, 1, 1],
           rotate: [0, 0, 0],
           envmapUrl: [],
-          envMapIntensity: 1
+          envMapIntensity: 1,
+          renderOrder: 0
         },
         {
           key: 'cS_LVDI',
@@ -682,7 +704,8 @@ const sceneConfig = {
           scale: [1, 1, 1],
           rotate: [0, 0, 0],
           envmapUrl: [],
-          envMapIntensity: 1
+          envMapIntensity: 1,
+          renderOrder: 0
         },
         {
           key: 'cS_weilan',
@@ -698,7 +721,8 @@ const sceneConfig = {
           scale: [1, 1, 1],
           rotate: [0, 0, 0],
           envmapUrl: [],
-          envMapIntensity: 1
+          envMapIntensity: 1,
+          renderOrder: 0
         }
       ],
       effects: [
