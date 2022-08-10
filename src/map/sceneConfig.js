@@ -329,7 +329,9 @@ const sceneConfig = {
             },
             isCastShadow: true,
             distance: 30000,
-            isHelper: false
+            isHelper: false,
+            normalBias: 0.05,
+            bias: 0.05
           },
           {
             name: 'spotLight2',
@@ -343,7 +345,9 @@ const sceneConfig = {
             },
             isCastShadow: false,
             distance: 8000,
-            isHelper: false
+            isHelper: false,
+            normalBias: 0.05,
+            bias: 0.05
           }
         ],
         // 天空盒子
