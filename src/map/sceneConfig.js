@@ -28,8 +28,6 @@ const sceneConfig = {
       // 场景基础环境（渲染器，灯光，天空盒，雾化，后处理配置）
       environment: {
         renderer: {
-          isAmientLight: true,
-          intensity: 1.5,
           exposure: 1,
           shadowEnabled: true // 是否开启阴影
         },
@@ -308,8 +306,6 @@ const sceneConfig = {
       // 场景基础环境（渲染器，灯光，天空盒，雾化，后处理配置）
       environment: {
         renderer: {
-          isAmientLight: true,
-          intensity: 1.5,
           exposure: 0.5,
           shadowEnabled: true // 是否开启阴影
         },
