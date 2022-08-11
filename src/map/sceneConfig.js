@@ -59,7 +59,7 @@ const sceneConfig = {
           type: 'sphere', // 'sphere' || 'cube'  天空盒类型
           isUpdate: true,
           position: [0, 0, 0],
-          rotation: []
+          rotation: [0, 0, 0]
         },
         fog: {
           isOpen: true,
@@ -358,7 +358,7 @@ const sceneConfig = {
           polarAngle: Math.PI,
           color: '#ffffff',
           position: [0, 0, 0],
-          rotation: []
+          rotation: [0, 0, 0]
         },
         // 雾化
         fog: {
