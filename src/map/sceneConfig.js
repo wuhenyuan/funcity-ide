@@ -58,11 +58,8 @@ const sceneConfig = {
           texture: skybox1, // '../night6.jpg'  || ''../assets/skybox/day/'   球形天空盒路径规范/box天空路径规范
           type: 'sphere', // 'sphere' || 'cube'  天空盒类型
           isUpdate: true,
-          position: {
-            x: 0,
-            y: 0,
-            z: 40000
-          }
+          position: [0, 0, 0],
+          rotation: []
         },
         fog: {
           isOpen: true,
@@ -360,11 +357,8 @@ const sceneConfig = {
           startPolarAngle: 0,
           polarAngle: Math.PI,
           color: '#ffffff',
-          position: {
-            x: 0,
-            y: 0,
-            z: 0
-          }
+          position: [0, 0, 0],
+          rotation: []
         },
         // 雾化
         fog: {
