@@ -241,7 +241,9 @@ const sceneConfig = {
           options: {
             name: 'mirrorPlane',
             position: [0, -0.1, 40000],
-            radius: 6000
+            radius: 60,
+            width: 4000,
+            height: 4000
           }
         },
         {
