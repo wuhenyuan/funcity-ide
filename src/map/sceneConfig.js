@@ -329,11 +329,7 @@ const sceneConfig = {
             type: 'spotLight',
             color: 0xd9edff,
             intensity: 0.5,
-            position: {
-              x: -350,
-              y: 400,
-              z: 200
-            },
+            position: [-350, 400, 200],
             isCastShadow: false,
             distance: 8000,
             isHelper: false,
