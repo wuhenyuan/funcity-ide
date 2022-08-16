@@ -43,11 +43,7 @@ const sceneConfig = {
             type: 'directionalLight',
             color: 0xffffff,
             intensity: 10,
-            position: {
-              x: 7000,
-              y: 40000,
-              z: 10000
-            },
+            position: [7000, 40000, 10000],
             isCastShadow: false,
             isHelper: false
           }
@@ -250,7 +246,7 @@ const sceneConfig = {
           type: 'sprites',
           options: {
             name: 'oneSiteLabel',
-            img: `http://10.0.3.10/fc_gongdiIOC/source/1号工地-2.png`,
+            path: `http://10.0.3.10/fc_gongdiIOC/source/1号工地-2.png`,
             position: [-978.8652483189078, 300, 41059.12084409611],
             scale: [200, 100, 100],
             isClick: true,
@@ -261,7 +257,7 @@ const sceneConfig = {
           type: 'sprites',
           options: {
             name: 'twoSiteLabel',
-            img: `http://10.0.3.10/fc_gongdiIOC/source/twoSite.png`,
+            path: `http://10.0.3.10/fc_gongdiIOC/source/twoSite.png`,
             position: [-1071.619987805638, 350, 40018.67400782682],
             scale: [200, 100, 100],
             isClick: false,
@@ -272,7 +268,7 @@ const sceneConfig = {
           type: 'sprites',
           options: {
             name: 'threeSiteLabel',
-            img: `http://10.0.3.10/fc_gongdiIOC/source/threeSite.png`,
+            path: `http://10.0.3.10/fc_gongdiIOC/source/threeSite.png`,
             position: [183.95970143096554, 300, 40755.94624341792],
             scale: [200, 100, 100],
             isClick: false,
@@ -321,11 +317,7 @@ const sceneConfig = {
             type: 'spotLight',
             color: 0x96a69c,
             intensity: 4,
-            position: {
-              x: -350,
-              y: 500,
-              z: 300
-            },
+            position: [-350, 500, 300],
             isCastShadow: true,
             distance: 30000,
             isHelper: false,
