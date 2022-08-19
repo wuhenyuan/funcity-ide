@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2022-05-16 15:20:51
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-15 17:23:56
+ * @LastEditTime: 2022-08-19 17:20:58
  */
 import { sceneConfig } from './sceneConfig';
 
@@ -30,7 +30,7 @@ export default class FtThree {
   }
 
   changeTheme(value) {
-    this.viewer.sceneConfig.changeTheme(value);
+    this.viewer.sceneConfig.changeTheme(value, true);
   }
 
   destroy() {

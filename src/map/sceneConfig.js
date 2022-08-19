@@ -49,7 +49,7 @@ const sceneConfig = {
           }
         ],
         skybox: {
-          isVisible: true,
+          isVisible: false,
           radius: 6000,
           texture: skybox1, // '../night6.jpg'  || ''../assets/skybox/day/'   球形天空盒路径规范/box天空路径规范
           type: 'sphere', // 'sphere' || 'cube'  天空盒类型
@@ -344,8 +344,6 @@ const sceneConfig = {
           texture: skybox1,
           type: 'sphere',
           isUpdate: true,
-          startPolarAngle: 0,
-          polarAngle: Math.PI,
           color: '#ffffff',
           position: [0, 0, 0],
           rotation: [0, 0, 0]
