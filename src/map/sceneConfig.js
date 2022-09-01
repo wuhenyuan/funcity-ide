@@ -100,7 +100,8 @@ const sceneConfig = {
           rotate: [0, 0, 0],
           envmapUrl: [],
           envMapIntensity: 1,
-          renderOrder: 0
+          renderOrder: 0,
+          meshs: []
         },
         {
           key: 'daolu_feixian',
@@ -135,7 +136,8 @@ const sceneConfig = {
           rotate: [0, 0, 0],
           envmapUrl: [],
           envMapIntensity: 1,
-          renderOrder: 0
+          renderOrder: 0,
+          meshs: []
         },
         {
           key: 'daolu_feixian_lu',
@@ -153,7 +155,8 @@ const sceneConfig = {
           rotate: [0, 0, 0],
           envmapUrl: [],
           envMapIntensity: 1,
-          renderOrder: 0
+          renderOrder: 0,
+          meshs: []
         },
         {
           key: '1haogongdi',
@@ -171,7 +174,8 @@ const sceneConfig = {
           rotate: [0, 0, 0],
           envmapUrl: [],
           envMapIntensity: 1,
-          renderOrder: 0
+          renderOrder: 0,
+          meshs: []
         },
         {
           key: '2haogongdi',
@@ -190,7 +194,8 @@ const sceneConfig = {
           rotate: [0, 0, 0],
           envmapUrl: [],
           envMapIntensity: 1,
-          renderOrder: 0
+          renderOrder: 0,
+          meshs: []
         },
         {
           key: '3haogongdi',
@@ -209,7 +214,8 @@ const sceneConfig = {
           rotate: [0, 0, 0],
           envmapUrl: [],
           envMapIntensity: 1,
-          renderOrder: 0
+          renderOrder: 0,
+          meshs: []
         },
         {
           key: 'dachangjing_dm',
@@ -227,7 +233,8 @@ const sceneConfig = {
           rotate: [0, 0, 0],
           envmapUrl: [],
           envMapIntensity: 1,
-          renderOrder: 0
+          renderOrder: 0,
+          meshs: []
         }
       ],
       // 精灵图，镜面等，持续扩展中
@@ -400,7 +407,8 @@ const sceneConfig = {
           rotate: [0, 0, 0],
           envmapUrl: [],
           envMapIntensity: 1,
-          renderOrder: 0
+          renderOrder: 0,
+          meshs: []
         },
         {
           key: 'cS_diaota',
@@ -417,7 +425,8 @@ const sceneConfig = {
           rotate: [0, 0, 0],
           envmapUrl: [],
           envMapIntensity: 1,
-          renderOrder: 0
+          renderOrder: 0,
+          meshs: []
         },
         {
           key: 'cS_lvwang',
@@ -434,7 +443,8 @@ const sceneConfig = {
           rotate: [0, 0, 0],
           envmapUrl: [],
           envMapIntensity: 1,
-          renderOrder: 0
+          renderOrder: 0,
+          meshs: []
         },
         {
           key: 'cS_jzbox',
@@ -451,7 +461,8 @@ const sceneConfig = {
           rotate: [0, 0, 0],
           envmapUrl: [],
           envMapIntensity: 1,
-          renderOrder: 0
+          renderOrder: 0,
+          meshs: []
         },
         {
           key: 'cS_peilou',
@@ -468,7 +479,8 @@ const sceneConfig = {
           rotate: [0, 0, 0],
           envmapUrl: [],
           envMapIntensity: 1,
-          renderOrder: 0
+          renderOrder: 0,
+          meshs: []
         },
         {
           key: 'cS_shengjiangji',
@@ -492,7 +504,8 @@ const sceneConfig = {
             '/source/bottom.jpg'
           ],
           envMapIntensity: 1,
-          renderOrder: 0
+          renderOrder: 0,
+          meshs: []
         },
         {
           key: 'cS_shu',
@@ -509,7 +522,8 @@ const sceneConfig = {
           rotate: [0, 0, 0],
           envmapUrl: [],
           envMapIntensity: 1,
-          renderOrder: 0
+          renderOrder: 0,
+          meshs: []
         },
         {
           key: 'cS_zhenghe',
@@ -526,7 +540,8 @@ const sceneConfig = {
           rotate: [0, 0, 0],
           envmapUrl: [],
           envMapIntensity: 1,
-          renderOrder: 0
+          renderOrder: 0,
+          meshs: []
         },
         {
           key: 'cS_zhuzi',
@@ -543,7 +558,8 @@ const sceneConfig = {
           rotate: [0, 0, 0],
           envmapUrl: [],
           envMapIntensity: 1,
-          renderOrder: 0
+          renderOrder: 0,
+          meshs: []
         },
         {
           key: 'cS_dimian',
@@ -560,7 +576,8 @@ const sceneConfig = {
           rotate: [0, 0, 0],
           envmapUrl: [],
           envMapIntensity: 1,
-          renderOrder: 0
+          renderOrder: 0,
+          meshs: []
         },
         {
           key: 'cS_dimian_da',
@@ -577,7 +594,8 @@ const sceneConfig = {
           rotate: [0, 0, 0],
           envmapUrl: [],
           envMapIntensity: 1,
-          renderOrder: 0
+          renderOrder: 0,
+          meshs: []
         },
         {
           key: 'cS_di_houdu',
@@ -594,7 +612,8 @@ const sceneConfig = {
           rotate: [0, 0, 0],
           envmapUrl: [],
           envMapIntensity: 1,
-          renderOrder: 0
+          renderOrder: 0,
+          meshs: []
         },
         {
           key: 'cS_di_jt',
@@ -621,7 +640,8 @@ const sceneConfig = {
           rotate: [0, 0, 0],
           envmapUrl: [],
           envMapIntensity: 1,
-          renderOrder: 0
+          renderOrder: 0,
+          meshs: []
         },
         {
           key: 'cS_di_tx',
@@ -638,7 +658,8 @@ const sceneConfig = {
           rotate: [0, 0, 0],
           envmapUrl: [],
           envMapIntensity: 1,
-          renderOrder: 0
+          renderOrder: 0,
+          meshs: []
         },
         {
           key: 'cS_FX',
@@ -672,7 +693,8 @@ const sceneConfig = {
           rotate: [0, 0, 0],
           envmapUrl: [],
           envMapIntensity: 1,
-          renderOrder: 0
+          renderOrder: 0,
+          meshs: []
         },
         {
           key: 'cS_LVDI',
@@ -689,7 +711,8 @@ const sceneConfig = {
           rotate: [0, 0, 0],
           envmapUrl: [],
           envMapIntensity: 1,
-          renderOrder: 0
+          renderOrder: 0,
+          meshs: []
         },
         {
           key: 'cS_weilan',
@@ -706,7 +729,8 @@ const sceneConfig = {
           rotate: [0, 0, 0],
           envmapUrl: [],
           envMapIntensity: 1,
-          renderOrder: 0
+          renderOrder: 0,
+          meshs: []
         }
       ],
       effects: [
