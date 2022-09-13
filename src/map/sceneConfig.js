@@ -343,6 +343,18 @@ const sceneConfig = {
             normalBias: 0.05,
             bias: 0.05
           }
+          // {
+          //   type: 'pointLight',
+          //   name: 'pointLight',
+          //   intensity: 5,
+          //   distance: 2000,
+          //   color: '#d2691e',
+          //   position: [-350, 50, -350],
+          //   isCastShadow: false,
+          //   isHelper: false,
+          //   isLensFlare: true,
+          //   lensDistance: 0.7
+          // }
         ],
         // 天空盒子
         skybox: {
