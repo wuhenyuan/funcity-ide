@@ -1,10 +1,10 @@
 /*
  * @Author: Su
  * @Date: 2022-07-18 11:12:49
- * @LastEditTime: 2022-07-27 15:03:02
+ * @LastEditTime: 2022-09-28 14:26:32
  * @LastEditors: su
  * @Description:
- * @FilePath: \yancheng_factory\src\utils\websocket.js
+ * @FilePath: \vue3_vite_template\src\utils\websocket.js
  */
 import { websocketServerUrl } from '@/config/index';
 import { ElMessage } from 'element-plus';
@@ -14,6 +14,10 @@ export default class Websocketconfig {
     this.localSocket();
     this.limitConnect = 0; // 断线重连次数
     this.timeConnect = 0;
+    // 监听页面关闭
+    window.addEventListener('beforeunload', () => {
+      this.onclose();
+    });
   }
 
   // 重连
@@ -49,13 +53,11 @@ export default class Websocketconfig {
         that.socketOpen = null;
         // 关闭 websocket
         console.info('连接已关闭...');
-        setTimeout(() => {
-          that.localSocket();
-        }, 2000);
+        that.reconnect();
       };
       that.ws.onerror = () => {
         console.log('数据重连中...');
-        that.localSocket();
+        that.reconnect();
       };
     } else {
       // 浏览器不支持 WebSocket
@@ -78,14 +80,4 @@ export default class Websocketconfig {
       // console.log('发送信息', that.ws, msg);
     }
   }
-
-  // handdlegetMsg() {
-  //   const that = this;
-  //   if (that.ws && that.ws.readyState === 1) {
-  //     that.ws.onmessage = (res) => {
-  //       const redata = JSON.parse(res.data);
-  //       // console.log('收到服务器内容', redata, redata.message);
-  //     };
-  //   }
-  // }
 }
