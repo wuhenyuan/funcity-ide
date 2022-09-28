@@ -1,38 +1,46 @@
 <!--
  * @Author: your name
  * @Date: 2021-11-19 11:17:55
- * @LastEditTime: 2022-07-15 10:23:01
+ * @LastEditTime: 2022-09-28 11:49:49
  * @LastEditors: su
  * @Description: 自定义表格组件
- * @FilePath: \vue3_vite_template\src\components\table\customTable.vue
+ * @FilePath: \vue3_vite_template\src\components\ft-table\customTable.vue
 -->
 <template>
   <div class="table-box">
     <div class="table-title YouSheBiaoTiHei fs-20" v-if="title">{{ title }}</div>
     <div class="table-list-header flex" v-if="headerShow">
       <div
-        :class="`table-list table-header flex fs-16 flex-column `"
-        v-for="(item, index) in headerList"
+        :class="`table-list table-header flex fs-18 flex-column`"
+        v-for="(item, index) in state.headerList"
         :key="index"
         :style="{ width: item.w || itemWidth }"
       >
         {{ item.name }}
+        <!-- <div class="table-header flex flex-left fs-16 color-primary"></div> -->
       </div>
     </div>
-    <scrollLoopVue :isLoop="isLoop" v-if="list">
+    <scrollLoopVue :isLoop="state.goLooping" v-if="state.list">
       <div :class="`table-list-box`" ref="TableBox">
         <div
-          :class="[{ active: listIndex === tableRowActive }, `table-row flex flex-align-center`]"
-          v-for="(listItem, listIndex) in list"
+          :class="[
+            { active: listIndex === state.tableRowActive },
+            `table-row flex flex-align-center`
+          ]"
+          v-for="(listItem, listIndex) in state.list"
           :key="listIndex"
-          @click="handleClick(listIndex)"
+          @click="handleClick(listIndex, listItem)"
         >
           <div
-            v-for="(item, index) in headerList"
-            class="table-item table-list fs-16 break-word"
+            v-for="(item, index) in state.headerList"
+            :class="[
+              'table-item table-list fs-16 break-word',
+              textCenter ? 'table-list-center' : ''
+            ]"
             :key="index"
             :style="{ width: item.w || itemWidth }"
             :data-status="item.status ? listItem[item.value] : ''"
+            :data-id="listItem.id || ''"
           >
             <template v-if="item.value === 'img'">
               <img :src="listItem[item.value]" alt="" />
@@ -47,107 +55,112 @@
   </div>
 </template>
 
-<script>
-import { onMounted, reactive, ref, toRefs, watch } from 'vue';
+<script setup>
+import { onMounted, reactive, ref, defineProps, watch, defineEmits } from 'vue';
 import { cloneDeep } from 'lodash';
 import scrollLoopVue from '@/components/scrollLoop.vue';
 
-export default {
-  props: {
-    img: {
-      type: String,
-      default: ''
-    },
-    data: {
-      type: Array,
-      default: () => []
-    },
-    // 标题
-    title: {
-      type: String,
-      default: ''
-    },
-    header: {
-      type: Array,
-      default: () => []
-    },
-    // 是否显示表头
-    headerShow: {
-      type: Boolean,
-      default: true
-    },
-    isLoop: {
-      type: Boolean,
-      default: () => false
-    },
-    turnOn: {
-      type: Boolean,
-      default: () => false
-    },
-    type: {
-      type: String,
-      default: () => 'progress'
-    },
-    interval: {
-      type: Number,
-      default: () => 30
-    }
+const props = defineProps({
+  img: {
+    type: String,
+    default: ''
   },
-  components: { scrollLoopVue },
-  setup(props) {
-    const state = reactive({
-      list: [],
-      headerList: [],
-      timer: null,
-      rollTimes: 0,
-      speed: 1000,
-      goLooping: props.isLoop,
-      goTurning: props.turnOn,
-      itemWidth: 0,
-      tableRowActive: null
-    });
-    const TableBox = ref(null);
-    const tableScroll = ref(null);
-
-    // 列表点击
-    const handleClick = (index) => {
-      state.tableRowActive = state.tableRowActive === index ? null : index;
-    };
-    const init = () => {
-      state.list = cloneDeep(props.data);
-      state.headerList = cloneDeep(props.header);
-      // 宽度
-      state.itemWidth = `${100 / state.headerList.length}%`;
-    };
-    onMounted(() => {
-      init();
-    });
-
-    watch(
-      () => [props.turnOn, props.isLoop],
-      ([newTurn, newLoop]) => {
-        state.goLooping = newLoop;
-        state.goTurning = newTurn;
-        init();
-      }
-    );
-    watch(
-      () => props.data,
-      (val) => {
-        state.list = cloneDeep(val);
-        state.rollTimes = 0;
-      },
-      { deep: true }
-    );
-    return {
-      ...toRefs(state),
-      init,
-      TableBox,
-      tableScroll,
-      handleClick
-    };
+  data: {
+    type: Array,
+    default: () => []
+  },
+  // 标题
+  title: {
+    type: String,
+    default: ''
+  },
+  header: {
+    type: Array,
+    default: () => []
+  },
+  // 是否显示表头
+  headerShow: {
+    type: Boolean,
+    default: true
+  },
+  isLoop: {
+    type: Boolean,
+    default: () => false
+  },
+  turnOn: {
+    type: Boolean,
+    default: () => false
+  },
+  type: {
+    type: String,
+    default: () => 'progress'
+  },
+  interval: {
+    type: Number,
+    default: () => 30
+  },
+  isActive: {
+    type: Number,
+    default: null
+  },
+  textCenter: {
+    type: Boolean,
+    default: () => false
   }
+});
+
+const emits = defineEmits(['handleTableClick']);
+const state = reactive({
+  list: [],
+  headerList: [],
+  timer: null,
+  rollTimes: 0,
+  speed: 1000,
+  goLooping: props.isLoop,
+  goTurning: props.turnOn,
+  itemWidth: 0,
+  tableRowActive: props.isActive
+});
+const TableBox = ref(null);
+
+// 列表点击
+const handleClick = (index, item) => {
+  state.tableRowActive = state.tableRowActive === index ? null : index;
+  emits('handleTableClick', state.tableRowActive !== null ? item : null);
 };
+const init = () => {
+  state.list = cloneDeep(props.data);
+  state.headerList = cloneDeep(props.header);
+  // 宽度
+  state.itemWidth = `${100 / state.headerList.length}%`;
+};
+onMounted(() => {
+  init();
+});
+
+watch(
+  () => [props.turnOn, props.isLoop],
+  ([newTurn, newLoop]) => {
+    state.goLooping = newLoop;
+    state.goTurning = newTurn;
+    init();
+  }
+);
+watch(
+  () => props.data,
+  (val) => {
+    state.list = cloneDeep(val);
+    state.rollTimes = 0;
+  },
+  { deep: true }
+);
+watch(
+  () => props.isActive,
+  (val) => {
+    state.tableRowActive = val;
+  },
+  { deep: true }
+);
 </script>
 
 <style lang="scss" scoped>

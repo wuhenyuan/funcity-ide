@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2022-05-10 15:33:26
- * @LastEditTime: 2022-05-25 10:13:58
+ * @LastEditTime: 2022-09-28 11:53:17
  * @LastEditors: su
  * @Description: 自定义无限滚动
  * @FilePath: \vue3_vite_template\src\components\scrollLoop.vue
@@ -9,7 +9,7 @@
 <template>
   <el-scrollbar
     :always="true"
-    class="table-list-content table-list-scrollbar vue-scroll-blue"
+    class="list-content list-scrollbar vue-scroll-blue"
     @mouseenter="clearUp()"
     @mouseleave="scrollUp('mouse')"
     @scroll="handleScrollBar"
