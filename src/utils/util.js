@@ -1,13 +1,13 @@
 /*
  * @Author: your name
  * @Date: 2021-05-13 16:35:26
- * @LastEditTime: 2022-07-28 10:48:18
+ * @LastEditTime: 2022-09-28 14:44:22
  * @LastEditors: su
  * @Description: In User Settings Edit
  * @FilePath: \vue3_vite_template\src\utils\util.js
  */
 // import { designW, maxW } from '@/config/index';
-import { cloneDeep, ceil } from 'lodash';
+import { cloneDeep, ceil, round } from 'lodash';
 
 export function getDateObj() {
   const timeStamp = new Date();
@@ -518,4 +518,8 @@ export const getIndexMAx = (res, alias) => {
   const minNum = Math.min(...arr);
   const [maxIndex, minIndex] = [arr.indexOf(maxNum), arr.indexOf(minNum)];
   return { maxNum, minNum, maxIndex, minIndex };
+};
+// 向上十位数取整数值 eg：87=》100
+export const getRound = (res) => {
+  return round(res, -2);
 };
