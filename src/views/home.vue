@@ -1,7 +1,7 @@
 <!--
  * @Author: your name
  * @Date: 2021-04-22 16:58:42
- * @LastEditTime: 2022-08-03 15:44:47
+ * @LastEditTime: 2022-10-09 14:32:04
  * @LastEditors: su
  * @Description: In User Settings Edit
  * @FilePath: \vue3_vite_template\src\views\home.vue
@@ -18,8 +18,8 @@
 
 <script setup>
 import { requireComponent, getUrl } from '@/views/index';
-import { provide, ref, defineAsyncComponent, watch, onMounted } from 'vue';
-import headerInfo from '@/config/headerConfig';
+import { provide, ref, defineAsyncComponent, watch, onMounted, nextTick } from 'vue';
+// import headerInfo from '@/config/headerConfig';
 import HeaderMenu from '../components/HeaderMenu/index.vue';
 import Map from './map/index.vue';
 
@@ -28,6 +28,8 @@ const Modeuls = requireComponent;
 const DefineAsyncComponent = defineAsyncComponent;
 // 地图初始化加载完成 -- 准备加载地图倾斜
 const loading = ref(false);
+// 默认初始化页面
+const defaultPage = 'demo';
 const activePage = ref(null);
 const isPage = ref('');
 provide('isPage', isPage);
@@ -35,29 +37,21 @@ provide('isPage', isPage);
 const showReturn = ref(false);
 
 const getPage = (res) => {
-  isPage.value = headerInfo[res - 1]?.page || '';
-  showReturn.value = res >= 0;
-  // 第一个页面不显示返回按钮
-  if (res === 1) {
-    showReturn.value = false;
-    activePage.value = getUrl(isPage.value);
-  } else if (res > headerInfo.length || res < 0) {
-    activePage.value = getUrl(headerInfo[0]?.page);
-  } else {
-    activePage.value = getUrl(isPage.value);
-  }
+  // 当前页面不是首页 显示返回按钮
+  showReturn.value = res !== defaultPage;
+  activePage.value = getUrl(res);
 };
 // 监听页面切换
 watch(
   () => isPage.value,
   (n) => {
-    if (n?.name) {
-      activePage.value = getUrl(n?.page);
-    }
+    getPage(n);
   }
 );
 onMounted(() => {
-  getPage(1);
+  nextTick(() => {
+    activePage.value = getUrl(defaultPage);
+  });
 });
 </script>
 
