@@ -1,13 +1,15 @@
 <!--
  * @Author: Su
  * @Date: 2021-11-18 11:39:22
- * @LastEditTime: 2022-06-24 11:56:41
+ * @LastEditTime: 2022-10-14 12:00:41
  * @LastEditors: su
  * @Description: 
- * @FilePath: \nanhai_constructionIOC\src\components\ftChartBox\src\index.vue
+ * @FilePath: \vue3_vite_template\src\components\ftChartBox\src\index.vue
 -->
 <template>
-  <div ref="myChart" :class="[`myChart ${name}`]"></div>
+  <div :class="[`myChart ${name}`]">
+    <div ref="myChart" style="zoom: var(--unscale); height: 100%"></div>
+  </div>
 </template>
 
 <script>
@@ -57,6 +59,9 @@ const draw = (option) => {
     if (tootipTimer) tootipTimer.clearLoop();
     tootipTimer = null;
     tootipTimer = autoHover(chart, newoption, len, 3000);
+  }
+  if (newoption.legend?.type === 'scroll' && chart) {
+    tootipTimer = autoHover(chart, newoption, len, 3000, 'legend');
   }
 };
 const handleStop = () => {
@@ -111,9 +116,15 @@ onUnmounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
 .myChart {
   /* width: 100%; */
   height: 100%;
+}
+.echarts-tooltip {
+  text-align: left;
+  background-color: rgba(27, 41, 60, 0.9) !important;
+  border: 1px solid rgba(27, 41, 60, 1) !important;
+  zoom: var(--scale);
 }
 </style>
