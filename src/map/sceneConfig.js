@@ -37,16 +37,27 @@ const sceneConfig = {
             intensity: 0.2,
             color: 0xffffff,
             visible: true
-          },
-          {
-            name: 'directionalLight1',
-            type: 'directionalLight',
-            color: 0xffffff,
-            intensity: 10,
-            position: [7000, 40000, 10000],
-            isCastShadow: false,
-            isHelper: false
           }
+          // {
+          //   name: 'sunLight1',
+          //   type: 'sunLight',
+          //   isCastShadow: true,
+          //   isHelper: false,
+          //   color: '#ffc97d',
+          //   intensity: 1,
+          //   high: 17.87,
+          //   angle: 226.6,
+          //   bias: 20.31,
+          //   definition: 2048,
+          //   scope: 50,
+          //   intensity: 1,
+          // },
+          // {
+          //   name: 'lensFlare1',
+          //   type: 'lensFlare',
+          //   isLensflare: true,
+          //   lensDistance: 0.2
+          // }
         ],
         skybox: {
           isVisible: false,
