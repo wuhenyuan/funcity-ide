@@ -1,10 +1,10 @@
 <!--
  * @Author: Su
  * @Date: 2021-11-16 17:10:16
- * @LastEditTime: 2022-08-26 16:00:48
- * @LastEditors: yuhan
+ * @LastEditTime: 2022-10-18 09:53:13
+ * @LastEditors: su
  * @Description: 左右大框自定义卡片
- * @FilePath: \longnanIOC\src\components\BorderBox\ftBorderBox-5\src\border-box.vue
+ * @FilePath: \vue3_vite_template\src\components\BorderBox\ftBorderBox-5\src\border-box.vue
 -->
 <template>
   <div
@@ -176,11 +176,11 @@ watch(
         letter-spacing: 0px;
         text-align: center;
         text-indent: 0;
-        background-image: url('@/assets/images/background/borderBox5-header-btn-bg.png');
+        background-image: url('../images/borderBox5-header-btn-bg.png');
         background-size: 100% 100%;
       }
       .active {
-        background-image: url('@/assets/images/background/borderBox5-header-btn-bg-active.png');
+        background-image: url('../images/borderBox5-header-btn-bg-active.png');
         color: #fff;
       }
     }
