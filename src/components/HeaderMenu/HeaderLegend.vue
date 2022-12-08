@@ -1,288 +1,73 @@
+<!--
+ * @Author: Su
+ * @Date: 2022-11-21 11:11:05
+ * @LastEditTime: 2022-11-22 17:01:42
+ * @LastEditors: su
+ * @Description: 
+ * @FilePath: \maonanwater\src\components\HeaderMenu\HeaderLegend.vue
+-->
 <template>
-  <div class="header-legend">
-    <transition name="el-zoom-in-top">
-      <div class="legend-list" v-show="legendList && legendList.length">
-        <el-checkbox-group v-model="activeSelect">
-          <el-checkbox
-            v-for="item in legendList"
-            :key="item.name"
-            :label="item.name"
-            @change="onSelectChange(item)"
-            :class="{ checkedBox: item.checkbox }"
-            >{{ item.name }}</el-checkbox
-          >
-        </el-checkbox-group>
+  <div class="legendList">
+    <div class="list flex flex-align-center" v-for="item in legendList" :key="item">
+      <div class="legend-icon">
+        <span class="radiusLine" v-if="item.type === 'radiusLine'"></span>
+        <img :src="getSrc(item.icon)" class="img" v-else-if="item.type === 'img'" />
+        <span :class="`legend-icon iconfont fs-22 linear-text ${item.icon}`" v-else></span>
       </div>
-    </transition>
-    <transition name="el-zoom-in-top">
-      <div class="legend-list-twin" v-show="legendChildList && legendChildList.length">
-        <el-checkbox-group v-model="activeChildSelect">
-          <el-checkbox
-            v-for="item in legendChildList"
-            :key="item.name"
-            :label="item.name"
-            @change="onSelectChange(item, true)"
-          >
-            {{ item.name }}
-          </el-checkbox>
-        </el-checkbox-group>
-      </div>
-    </transition>
-    <div
-      ref="maskRef"
-      :class="{ 'mask-layout': true, 'is-visible': showMask }"
-      @dblclick="showMask = false"
-    ></div>
+      <div class="list-name">{{ item.name }}</div>
+      <div class="list-value">{{ item.value }}</div>
+    </div>
   </div>
 </template>
-<script>
-import { defineComponent, ref, watch, onMounted, onBeforeUnmount } from 'vue';
-import { useStore } from 'vuex';
-import { cloneDeep, throttle } from 'lodash';
 
-export default defineComponent({
-  name: 'HeaderLegend',
-  setup() {
-    const store = useStore();
-    const activeSelect = ref([]);
-    const activeChildSelect = ref([]);
-    const legendList = ref([]);
-    const legendChildList = ref([]);
+<script setup>
+import { computed, defineProps } from 'vue';
+import { getSrc } from '@/views/index';
 
-    const ParentLabel = ref({});
-    const ListChildMap = new Map();
-    const maskRef = ref(null);
-    const showMask = ref(false);
-    const saveActiveSelect = ref([]);
-
-    const getLabelList = (list, info, childList) => {
-      const resList = cloneDeep(list);
-      return resList.map((item, index) => {
-        const current = ListChildMap.get(item.pname + item.name);
-        if (current) resList[index].children = current;
-        else if (item.children) resList[index].children = childList;
-        if (item.name === info.name && item.children) resList[index].children = childList;
-        return { ...item };
-      });
-    };
-
-    const onSelectChange = throttle((label, isChild) => {
-      showMask.value = true;
-      const curLabel = cloneDeep(label);
-      console.log(123);
-      if (saveActiveSelect.value.includes(label.name) && !label.checkbox) {
-        activeSelect.value.push(label.name);
-        return;
-      }
-      // default
-      let labelList = cloneDeep(
-        legendList.value.filter((c) => activeSelect.value.includes(c.name))
-      );
-      // 选中子级
-      if (isChild) {
-        const childList = cloneDeep(
-          legendChildList.value.filter((c) => activeChildSelect.value.includes(c.name))
-        );
-        labelList = getLabelList(labelList, ParentLabel.value, childList);
-        ListChildMap.set(ParentLabel.value.pname + ParentLabel.value.name, childList);
-      } else {
-        legendChildList.value = activeSelect.value.includes(curLabel.name) ? curLabel.children : [];
-        labelList = getLabelList(labelList, curLabel, []);
-        if (legendChildList.value && legendChildList.value.length) {
-          ParentLabel.value = curLabel;
-          activeChildSelect.value = [];
-        }
-      }
-      if (labelList.findIndex((c) => c.children) < 0) ListChildMap.clear();
-      // 单选一层
-      if (!curLabel.checkbox && !isChild) {
-        labelList = labelList.filter((k) => k.name === curLabel.name || k.checkbox);
-        activeSelect.value = labelList.map((labelName) => {
-          return labelName.name;
-        });
-      }
-      // 单选二层
-      if (!curLabel.checkbox && isChild) {
-        activeChildSelect.value = [curLabel.name];
-        labelList[0].children = labelList[0].children.filter((k) => k.name === curLabel.name);
-      }
-      saveActiveSelect.value = cloneDeep(activeSelect.value);
-      // console.log(labelList);
-      store.commit('updateActiveField', { fields: ['legend'], values: [labelList] });
-    }, 500);
-
-    watch([() => store.state.active.menu, () => store.state.active.menuInfo], (curVal) => {
-      legendChildList.value = [];
-      legendList.value = [];
-      // 特殊处理-重要生态空间子级
-      if (curVal[1].isExtend && curVal[1].subIndex) return;
-
-      if (curVal[1].legend && curVal[1].legend.length) {
-        legendList.value = cloneDeep(curVal[1].legend);
-        // 默认选中第一个
-        const defaultRadio = cloneDeep(legendList.value[0]);
-        activeSelect.value = [defaultRadio.name];
-        saveActiveSelect.value = [defaultRadio.name];
-        store.commit('updateActiveField', {
-          fields: ['legend'],
-          values: [[defaultRadio]]
-        });
-      } else {
-        store.commit('updateActiveField', { fields: ['legend'], values: [[]] });
-      }
-    });
-
-    onMounted(() => {
-      maskRef.value.addEventListener('animationend', () => {
-        showMask.value = false;
-      });
-    });
-
-    onBeforeUnmount(() => {
-      maskRef.value.removeEventListener('animationend', () => {
-        showMask.value = false;
-      });
-    });
-
-    return {
-      maskRef,
-      showMask,
-      activeSelect,
-      activeChildSelect,
-      legendList,
-      legendChildList,
-      onSelectChange
-    };
-  }
+const props = defineProps({ data: { type: Array, default: () => [] } });
+const legendList = computed(() => {
+  return props.data;
 });
 </script>
-<style lang="scss">
-.header-legend {
-  position: fixed;
-  bottom: 43px;
-  transform: translate(50px, 0);
-  pointer-events: visible;
-  .legend-list,
-  .legend-list-twin {
-    padding: 10px 0;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: flex-start;
-    background: url('@/assets/images/menu/legend-1.png') no-repeat;
-    background-size: 100% 100%;
-    label {
-      padding: 5px 0 0 10px;
-      margin-right: 10px;
-      display: flex;
-      align-items: center;
-      &.is-checked {
-        .el-radio__label,
-        .el-checkbox__label {
-          color: #ffffff;
-        }
-        .el-radio__inner::after,
-        .el-checkbox__inner::after {
-          width: 6px;
-          height: 6px;
-          display: none;
-        }
-        .el-checkbox__inner::before {
-          content: '';
-          width: 6px;
-          height: 6px;
-          background-color: #ffffff;
-          position: absolute;
-          top: 50%;
-          left: 50%;
-          transform: translate(-50%, -50%);
-          border-radius: 50%;
-        }
-      }
-      .el-radio__input,
-      .el-checkbox__input {
-        vertical-align: text-bottom;
-        pointer-events: none;
-      }
-      .el-radio__inner,
-      .el-checkbox__inner {
-        background: transparent;
-        border-color: #00fced;
-        width: 10px;
-        height: 10px;
-        position: relative;
-        border-radius: 50%;
-      }
 
-      .el-radio__label,
-      .el-checkbox__label {
-        font-size: 16px;
-        letter-spacing: 2px;
-        color: #00fced;
-      }
-    }
+<style lang="scss" scoped>
+.legendList {
+  // padding: 20px 15px 18px 0px;
+  padding-top: 20px;
+  padding-right: 15px;
+  border-radius: 15px;
+  .list {
+    margin-bottom: 18px;
   }
-  .checkedBox {
-    .el-checkbox__inner {
-      width: 20px !important;
-      border-radius: 0 !important;
+  .legend-icon {
+    width: 50px;
+    box-sizing: border-box;
+    .iconfont {
+      background-image: linear-gradient(0deg, #1d9dff 0%, #1ed0ff 50%, #1fffff 100%);
     }
-    &.is-checked {
-      .el-checkbox__inner::before {
-        content: '' !important;
-        color: #fff;
-        background-color: transparent !important;
-        background-image: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABsAAAAbCAMAAAC6CgRnAAAAe1BMVEUAAAD////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////NgkbwAAAAKHRSTlMA0rgtE/v07ejWvZyThoF5cGVdWlZPSkIY3srEsKuijow8OSYgDAcGog3I6wAAAJZJREFUKM/Vz9cOgzAMQFEnTaFQVpnde/j/v7BOjKIIwjPiPBldYiWwbB98TKUuQvHzpxzJlue6cMv+jMYOyB1xBVaz0YHPqZiGyKaUy9qc6kI9J1xeMadTv6gwX5Uey4DTza65miX0Z8IlrJ2LCSTyeeQk3+Bo0JENHpvacmhhSCK7KBhR/OAcfFoqQQV+GYovTClhbn99qxT7di43XQAAAABJRU5ErkJggg==');
-        font-size: 26px;
-        line-height: 0px;
-        width: 20px !important;
-        height: 20px !important;
-        transform: rotate(344deg) !important;
-        top: 0 !important;
-        left: 0 !important;
-        background-size: 100% 100%;
-      }
+    .radiusLine {
+      width: 19px;
+      height: 9px;
+      display: inline-block;
+      background-color: #00fbff;
+      border-radius: 4px;
+    }
+    .img {
+      object-fit: contain;
     }
   }
 
-  .legend-list-twin {
-    padding: 30px 0 50px 0;
-    position: absolute;
-    left: 100%;
-    top: 10px;
-    background-image: url('@/assets/images/menu/legend-2.png');
-    background-size: 100% 100%;
-    label {
-      padding: 10px 0 0 50px;
-      margin-right: 30px;
-      .el-radio__label,
-      .el-checkbox__label {
-        font-size: 22px;
-      }
-    }
+  .list-name {
+    font-family: AlibabaPuHuiTiR;
+    font-size: 16px;
+    min-width: 120px;
+    text-align: left;
   }
-  .mask-layout {
-    width: 100%;
-    height: 100%;
-    position: absolute;
-    top: 0%;
-    left: 0%;
-    pointer-events: visible;
-    cursor: pointer;
-    transform: scale(0);
-    &.is-visible {
-      animation: visible 1.25s ease;
-      animation-fill-mode: forwards;
-    }
-  }
-}
-@keyframes visible {
-  0%,
-  90% {
-    transform: scale(1);
-  }
-  100% {
-    transform: scale(0);
+  .list-value {
+    font-family: AlibabaPuHuiTiB;
+    font-size: 18px;
+    letter-spacing: 1px;
+    color: #3bf4ff;
   }
 }
 </style>
