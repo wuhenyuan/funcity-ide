@@ -15,6 +15,9 @@ export default class scaleBox {
     // 默认根据比例缩放、或者根据宽度/高度进行缩放 default width height
     this.status = 'default';
     this.setScale();
+    window.addEventListener('resize', () => {
+      this.setScale();
+    });
   }
 
   getScale() {
