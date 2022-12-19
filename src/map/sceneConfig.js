@@ -60,13 +60,13 @@ const sceneConfig = {
           // }
         ],
         skybox: {
-          isVisible: false,
-          radius: 6000,
-          texture: skybox1, // '../night6.jpg'  || ''../assets/skybox/day/'   球形天空盒路径规范/box天空路径规范
-          type: 'sphere', // 'sphere' || 'cube'  天空盒类型
-          isUpdate: true,
+          type: 'noBackground',
+          skyType: '',
+          texture: '',
+          color: '',
           position: [0, 0, 0],
-          rotation: [0, 0, 0]
+          rotation: [0, 0, 0],
+          radius: 5000
         },
         fog: {
           isOpen: true,
@@ -76,20 +76,31 @@ const sceneConfig = {
           // density: 0.00002
         },
         postProcessing: {
-          enabled: true, // 是否开启后处理
-          outlineEnabled: false, // 是否开启外轮廓高亮
-          bloomRadius: 0.01, // 泛光半径
-          bloomStrength: 0.05, // 泛光强度
-          bloomThreshold: 0.1,
-          dofEnabled: false, // 景深
-          unrealBloomEnabled: true, // 是否开启泛光
-          saoEnabled: false,
-          ssaoEnabled: false, // 环境光遮蔽
-          ssrDistance: 0,
-          ssrThickness: 0,
+          enabled: false, // 是否开启后处理
           ssrEnabled: false, // 是否开启环境反射
-          gammaEnabled: false,
-          smaaEnabled: true
+          ssrDistance: 0, // 最大距离
+          ssrThickness: 0, // 环境反射厚度
+          ssaoEnabled: false, //  全局投影
+          ssaoRadius: 12.32, // 全局投影半径
+          ssaoMinDistance: 0.001, // 全局投影最小距离
+          ssaoMaxDistance: 0.3, // 全局投影最大距离
+          dofEnabled: false, // 开启景深模糊
+          dofFocus: 50.0, // 景深焦距
+          dofAperture: 0.025, // 景深孔径
+          dofMaxblur: 0.01, // 景深最大模糊程度
+
+          unrealBloomEnabled: true, // 是否开启泛光
+          bloomStrength: 0.05, // 泛光强度
+          bloomRadius: 0.01, // 泛光半径
+          bloomThreshold: 0.1, // 泛光线性衰减
+
+          lutEnabled: false, // lut滤镜是否开启
+          lutIntensity: 1, // lut强度
+          lutType: 'Lenox 340', // lut滤镜类型
+          lutUrl: '../assets/lut',
+
+          outlineEnabled: false, // 是否开启外轮廓高亮
+          gammaEnabled: false // 是否开启颜色校正
         }
       },
       // 该主题需要加载的模型
@@ -368,14 +379,13 @@ const sceneConfig = {
         ],
         // 天空盒子
         skybox: {
-          isVisible: true,
-          radius: 5000,
+          type: 'skybox',
+          skyType: 'sphere',
           texture: skybox1,
-          type: 'sphere',
-          isUpdate: true,
-          color: '#ffffff',
+          color: '',
           position: [0, 0, 0],
-          rotation: [0, 0, 0]
+          rotation: [0, 0, 0],
+          radius: 5000
         },
         // 雾化
         fog: {
@@ -387,19 +397,30 @@ const sceneConfig = {
         // 后处理（泛光，抗锯齿，gamma校正等）
         postProcessing: {
           enabled: false, // 是否开启后处理
-          outlineEnabled: false, // 是否开启外轮廓高亮
-          bloomRadius: 0, // 泛光半径
-          bloomStrength: 5, // 泛光强度
-          bloomThreshold: 0.1,
-          dofEnabled: false, // 景深
-          unrealBloomEnabled: false, // 是否开启泛光
-          saoEnabled: false,
-          ssaoEnabled: false, // 环境光遮蔽
-          ssrDistance: 0,
-          ssrThickness: 0,
           ssrEnabled: false, // 是否开启环境反射
-          gammaEnabled: false,
-          smaaEnabled: false
+          ssrDistance: 0, // 最大距离
+          ssrThickness: 0, // 环境反射厚度
+          ssaoEnabled: false, //  全局投影
+          ssaoRadius: 12.32, // 全局投影半径
+          ssaoMinDistance: 0.001, // 全局投影最小距离
+          ssaoMaxDistance: 0.3, // 全局投影最大距离
+          dofEnabled: false, // 开启景深模糊
+          dofFocus: 50.0, // 景深焦距
+          dofAperture: 0.025, // 景深孔径
+          dofMaxblur: 0.01, // 景深最大模糊程度
+
+          unrealBloomEnabled: true, // 是否开启泛光
+          bloomStrength: 0.05, // 泛光强度
+          bloomRadius: 0.01, // 泛光半径
+          bloomThreshold: 0.1, // 泛光线性衰减
+
+          lutEnabled: false, // lut滤镜是否开启
+          lutIntensity: 1, // lut强度
+          lutType: 'Lenox 340', // lut滤镜类型
+          lutUrl: '../assets/lut',
+
+          outlineEnabled: false, // 是否开启外轮廓高亮
+          gammaEnabled: false // 是否开启颜色校正
         }
       },
       // 该主题需要加载的模型
