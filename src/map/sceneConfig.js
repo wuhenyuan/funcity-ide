@@ -15,15 +15,20 @@ const sceneConfig = {
           position: [-1342.55364603493, 980.3668148296898, 42926.2581690728],
           target: [-514.260610555416, -984.1802301969516, 39554.24929623448]
         },
-        maxDistance: 3000,
         dollySpeed: 0.05,
         truckSpeed: 1,
-        polarRotateSpeed: 1,
-        azimuthRotateSpeed: 1,
-        dampingFactor: 0.5,
-        draggingDampingFactor: 0.25,
-        near: 1,
-        far: 50000
+        polarRotateSpeed: 1, // 极性旋转速度
+        azimuthRotateSpeed: 1, // 水平角旋转速度
+        dampingFactor: 0.5, // 阻尼因子
+        draggingDampingFactor: 0.25, // 拖拽阻尼因子
+        fov: 45, // 视场角
+        viewDistanceMin: 1, // 最小可视距离
+        viewDistanceMax: 50000, // 最大可视距离
+        distanceMin: 1, // 裁剪面最小距离
+        distanceMax: 3000, // 裁剪面最大距离
+        inclinationAngleMin: -90, // 最小俯仰角
+        inclinationAngleMax: 90, // 最大俯仰角
+        flyTime: 1
       },
       // 场景基础环境（渲染器，灯光，天空盒，雾化，后处理配置）
       environment: {
@@ -70,10 +75,9 @@ const sceneConfig = {
         },
         fog: {
           isOpen: true,
-          color: 0x4a90e2,
-          near: 100,
+          color: '#4a90e2',
+          near: 10,
           far: 10000
-          // density: 0.00002
         },
         postProcessing: {
           enabled: false, // 是否开启后处理
@@ -316,15 +320,20 @@ const sceneConfig = {
           position: [64.96275768090192, 239.87799452858323, 309.31305478256184],
           target: [61.124206929091784, -5.7323381878088995, 5.118838819096918]
         },
-        maxDistance: 23000, // 相机最远距离
-        dollySpeed: 0.2, // 滚轮速度
-        truckSpeed: 0.3, // 拖动速度
-        polarRotateSpeed: 0.1, // 极转速度
-        azimuthRotateSpeed: 0.1, // 方位角旋转速度
-        dampingFactor: 0.8, // 阻力系数
-        draggingDampingFactor: 0.25, // 拖动阻尼系数
-        near: 1,
-        far: 50000
+        dollySpeed: 0.2,
+        truckSpeed: 0.3,
+        polarRotateSpeed: 1, // 极性旋转速度
+        azimuthRotateSpeed: 1, // 水平角旋转速度
+        dampingFactor: 0.8, // 阻尼因子
+        draggingDampingFactor: 0.255, // 拖拽阻尼因子
+        fov: 45, // 视场角
+        viewDistanceMin: 1, // 最小可视距离
+        viewDistanceMax: 50000, // 最大可视距离
+        distanceMin: 1, // 裁剪面最小距离
+        distanceMax: 23000, // 裁剪面最大距离
+        inclinationAngleMin: -90, // 最小俯仰角
+        inclinationAngleMax: 90, // 最大俯仰角
+        flyTime: 1
       },
       // 场景基础环境（渲染器，灯光，天空盒，雾化，后处理配置）
       environment: {
@@ -390,7 +399,7 @@ const sceneConfig = {
         // 雾化
         fog: {
           isOpen: false,
-          color: 0x0b1550,
+          color: '#0b1550',
           near: 1,
           far: 10000
         },
