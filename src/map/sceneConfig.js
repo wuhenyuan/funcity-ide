@@ -64,7 +64,7 @@ const sceneConfig = {
           //   lensDistance: 0.2
           // }
         ],
-        skybox: {
+        skyBox: {
           type: 'noBackground',
           skyType: '',
           texture: '',
@@ -387,8 +387,8 @@ const sceneConfig = {
           // }
         ],
         // 天空盒子
-        skybox: {
-          type: 'skybox',
+        skyBox: {
+          type: 'skyBox',
           skyType: 'sphere',
           texture: skybox1,
           color: '',
