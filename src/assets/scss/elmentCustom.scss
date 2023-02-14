@@ -12,6 +12,19 @@
   //   height: 100px !important;
   //   background-image: url('@/assets/image/loading.png');
 }
+#container {
+  .el-loading-mask {
+    background-color: transparent !important;
+  }
+  .el-loading-spinner {
+    background-image: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADIAAAAyCAMAAAAp4XiDAAAAP1BMVEUAAACAz/9+yv9+yv99y/9+yv99yv+Ax/9+yv+Ay/+Ayv9+yv9+yv9+yv98yf9+yv9+yv9+yv9+yf9/yv9+yv/sxCe/AAAAFHRSTlMAEMCQcLBgIIBAMPDQ4FDvb6Bfn4Vg8lQAAAEWSURBVEjH7ZRZkoQgDEBNANlaXDr3P+sgxaSmBCxo57Pfp/qyEZm+PEYbROFGDEMJBd2GoIzqroqY0KlIYlR3XczyuXIc98pMjOIn8lYBz8rM3cnONC+eCBtNx/NRdgNSFQujja19eSg0uhFlTa1dcAtF1rmq2PgKizjRSNiaomN/pliU+zVxpkyP9MvU5LkiihO8TvmA1n9SH1k4g0F9UfapSpqnLGavYqB5qhMFHvPIdMKQAsh1PQc2xA1GDLem1bzelJtoh1mqp/k6wzQcSxlXLqyoK4EytlwlvMnCSnirDVpZGP/nznunriBfU143FJscf7biiIODQMFGgd4xvzbELfTwoWK5sH723P4IYVcSpi//wQ93fBpqKz24/gAAAABJRU5ErkJggg==');
+    top: 50%;
+    background-position: 50% 50%;
+    height: 50px;
+    -webkit-animation: roll-in-left 4s linear infinite both;
+    animation: roll-in-left 4s linear infinite both;
+  }
+}
 //************************el-select 样式修改*********************************
 .el-popper {
   background: transparent !important;

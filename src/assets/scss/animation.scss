@@ -219,3 +219,25 @@ $easeInOutQuad: cubic-bezier(0.455, 0.03, 0.515, 0.955);
     transform: scale3d(1, 1, 1);
   }
 }
+@-webkit-keyframes roll-in-left {
+  0% {
+    transform: rotate(-540deg);
+  }
+  50% {
+    transform: rotate(0);
+  }
+  100% {
+    transform: rotate(540deg);
+  }
+}
+@keyframes roll-in-left {
+  0% {
+    transform: rotate(-540deg);
+  }
+  50% {
+    transform: rotate(0);
+  }
+  100% {
+    transform: rotate(540deg);
+  }
+}

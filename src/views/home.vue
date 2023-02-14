@@ -1,7 +1,7 @@
 <!--
  * @Author: your name
  * @Date: 2021-04-22 16:58:42
- * @LastEditTime: 2022-12-08 14:43:03
+ * @LastEditTime: 2023-02-10 10:07:41
  * @LastEditors: su
  * @Description: In User Settings Edit
  * @FilePath: \vue3_vite_template\src\views\home.vue
@@ -41,14 +41,9 @@ watch(
   () => activePage.value,
   (n) => {
     activePage.value = n;
-    // if (n === 'WaterInspection') {
-    //   window.threemap.switchScene(1);
-    // } else if (n === 'VideoModulation') {
-    //   window.threemap.switchScene(2);
-    // }
   }
 );
-// 自适应分辨率
+// 自适应分辨率--高度自适应
 const initScale = () => {
   const scale = new ScaleBox({
     width: 1920,
@@ -80,6 +75,13 @@ onMounted(() => {
     position: absolute;
     pointer-events: none;
     overflow: hidden;
+    & > * {
+      -moz-user-select: none;
+      -webkit-user-select: none;
+      -ms-user-select: none;
+      -khtml-user-select: none;
+      user-select: none;
+    }
   }
 }
 </style>
