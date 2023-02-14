@@ -1,20 +1,18 @@
 /*
  * @Author: Su
  * @Date: 2022-07-18 11:12:49
- * @LastEditTime: 2022-09-28 14:26:32
+ * @LastEditTime: 2023-02-10 09:46:26
  * @LastEditors: su
  * @Description:
  * @FilePath: \vue3_vite_template\src\utils\websocket.js
  */
-import { websocketServerUrl } from '@/config/index';
-import { ElMessage } from 'element-plus';
-
 export default class Websocketconfig {
-  constructor() {
-    this.localSocket();
+  constructor(data) {
     this.limitConnect = 0; // 断线重连次数
     this.timeConnect = 0;
-    // 监听页面关闭
+    this.websocketServerUrl = data.src || '';
+    this.localSocket();
+    // 监听页面关闭---仅针对PC端
     window.addEventListener('beforeunload', () => {
       this.onclose();
     });
@@ -42,12 +40,12 @@ export default class Websocketconfig {
 
   localSocket() {
     const that = this;
-    if ('WebSocket' in window) {
-      that.ws = new WebSocket(websocketServerUrl);
+    if ('WebSocket' in window && this.websocketServerUrl) {
+      that.ws = new WebSocket(this.websocketServerUrl);
       that.ws.onopen = that.onopen();
       // that.ws.onmessage = that.handdlegetMsg();
       that.ws.onopen = () => {
-        console.log('join in onopen', websocketServerUrl);
+        console.log('join in onopen', this.websocketServerUrl);
       };
       that.ws.onclose = () => {
         that.socketOpen = null;
@@ -61,7 +59,7 @@ export default class Websocketconfig {
       };
     } else {
       // 浏览器不支持 WebSocket
-      ElMessage.warning('您的浏览器不支持 WebSocket!');
+      alert('您的浏览器不支持 WebSocket!');
     }
   }
 

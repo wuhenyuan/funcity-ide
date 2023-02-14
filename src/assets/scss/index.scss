@@ -114,26 +114,34 @@ $blue: #7ecaff;
   background-size: cover;
   cursor: pointer;
 }
-
 @mixin base {
   width: 858px;
-  height: 928px;
+  height: fit-content;
+  max-height: calc(100% - 300px);
   position: absolute;
-  top: 130px;
+  top: 221px;
   pointer-events: auto;
   z-index: 2;
   background-size: contain;
 }
-.left {
-  left: 24px;
+.content_left {
+  left: 38px;
   animation: left-in 2s normal;
   @include base;
 }
-.rigth {
+.content_rigth {
   right: 27px;
   animation: rigth-in 2s normal;
   @include base;
 }
-.card {
-  margin-bottom: 6px;
+.content_center {
+  @include base;
+  width: calc(100% - 2000px);
+  // height: 100%;
+  left: 1000px;
+  animation: rigth-in 2s normal;
+  pointer-events: none;
+  > * {
+    pointer-events: auto;
+  }
 }

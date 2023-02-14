@@ -11,7 +11,7 @@
 import { onBeforeUnmount, onMounted, provide, ref, watch } from 'vue';
 import Websocketconfig from '@/utils/websocket';
 
-const websocket = new Websocketconfig();
+const websocket = new Websocketconfig({ src: `` });
 // 发送数据
 const websocketSend = ref(null);
 provide('websocketSend', websocketSend);
