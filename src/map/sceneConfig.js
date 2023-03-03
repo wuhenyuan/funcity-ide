@@ -2,6 +2,7 @@ import { resourceServerUrl } from '@/config';
 import skybox1 from '../assets/earthSource/night6.jpg';
 
 const sceneConfig = {
+  dbVersion: 1,
   staticSourceUrl: resourceServerUrl,
   themeConfig: [
     {
