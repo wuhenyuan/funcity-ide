@@ -12,26 +12,3 @@
 .blues {
   color: rgb(1, 167, 249);
 }
-img {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  cursor: pointer;
-}
-.button {
-  width: 169px;
-  height: 61px;
-  background: url('../../assets/image/index/province/returns.png');
-  position: absolute;
-  top: 60px;
-  right: 20px;
-  cursor: pointer;
-  z-index: 1;
-  text-align: center;
-  color: #fff;
-  line-height: 61px;
-  text-indent: 25px;
-  &:hover {
-    background: url('../../assets/image/index/province/returns-1.png');
-  }
-}

@@ -55,67 +55,25 @@ input:-internal-autofill-selected {
   background-color: transparent !important;
 }
 /*********************默认颜色***********************/
-.default-color {
-  color: #fff;
+:root{
+  --default-color: #fff;
+  --red-color:red;
+  --blue-color: #7ecaff;
 }
-$blue: #7ecaff;
-.blue-color {
-  color: $blue;
-}
-.contentBox {
-  .border-box {
-    width: 50%;
-  }
-}
+// 文字渐变
 .linear-text {
   background-clip: text;
   -webkit-background-clip: text !important;
   -webkit-text-fill-color: transparent !important;
 }
-.customTable {
-  width: 100%;
-  height: 100%;
-  background-color: transparent;
-  tr,
-  th {
-    background-color: transparent;
-  }
-  .thead {
-    color: $blue;
-  }
-  .th {
-    position: relative;
-    color: $blue;
-    &::before {
-      position: absolute;
-      content: '';
-      width: 100%;
-      height: 5px;
-      background-image: linear-gradient(90deg, #33efeb 0%, #3dabff 100%);
-      opacity: 0.5;
-    }
-  }
-}
+
 .icon {
   display: inline-block;
 }
 
-.hover_marker {
-  width: 120px;
-  height: 150px;
-  background: url('../image/ripple_4.png') no-repeat;
-  background-size: cover;
-  cursor: pointer;
-}
-.marker {
-  width: 120px;
-  height: 150px;
-  background: url('../image/map/marker.png') no-repeat;
-  background-size: cover;
-  cursor: pointer;
-}
+$width:858px;
 @mixin base {
-  width: 858px;
+  width: $width;
   height: fit-content;
   max-height: calc(100% - 300px);
   position: absolute;
@@ -136,9 +94,9 @@ $blue: #7ecaff;
 }
 .content_center {
   @include base;
-  width: calc(100% - 2000px);
+  width: calc(100% - $width * 2);
   // height: 100%;
-  left: 1000px;
+  left: $width;
   animation: rigth-in 2s normal;
   pointer-events: none;
   > * {
