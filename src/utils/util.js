@@ -50,18 +50,7 @@ export function getDateObj() {
     timerDifference: Number(timerDifference)
   };
 }
-// 深拷贝
-export function deepMerge(obj1, obj2) {
-  // let key;
-  const obj = obj1;
-  Object.keys(obj2).forEach((item) => {
-    obj[item] =
-      obj[item] && obj[item].toString() === '[object Object]'
-        ? deepMerge(obj[item], obj2[item])
-        : (obj[item] = obj2[item]);
-  });
-  return obj;
-}
+
 // 渐变路径 默认从左到右渐变颜色
 export function setLinearColor(res = { xy: [0, 0, 1, 0], colors: { 0: '#6a25f0', 1: '#1086f4' } }) {
   if (!res.xy) res.xy = [0, 0, 1, 0];
@@ -85,7 +74,7 @@ export function setLinearColor(res = { xy: [0, 0, 1, 0], colors: { 0: '#6a25f0',
  * @param Number 设计图宽度
  *
  * */
-export const getAdaptionValue = (resizeVal, designWidth = 3328) => {
+export const getAdaptionValue = (resizeVal, designWidth = 1920) => {
   const winWidth = document.documentElement.clientWidth;
   return ceil(parseFloat((winWidth * resizeVal) / designWidth), 2);
 };
