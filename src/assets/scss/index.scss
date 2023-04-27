@@ -1,3 +1,9 @@
+/*********************默认颜色***********************/
+:root {
+  --default-color: #fff;
+  --red-color: red;
+  --blue-color: #7ecaff;
+}
 html,
 body {
   width: 100%;
@@ -54,12 +60,7 @@ body {
 input:-internal-autofill-selected {
   background-color: transparent !important;
 }
-/*********************默认颜色***********************/
-:root{
-  --default-color: #fff;
-  --red-color:red;
-  --blue-color: #7ecaff;
-}
+
 // 文字渐变
 .linear-text {
   background-clip: text;
@@ -71,7 +72,7 @@ input:-internal-autofill-selected {
   display: inline-block;
 }
 
-$width:858px;
+$width: 858px;
 @mixin base {
   width: $width;
   height: fit-content;
