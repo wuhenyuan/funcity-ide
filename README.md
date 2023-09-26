@@ -1,7 +1,6 @@
 # FunCity
-<div style="text-align: center;">
-  <img src="/public/favicon.svg" alt="log" width="50%" height="50%" style=" text-align:center"/>
-</div>
+
+<img src="/public/favicon.svg" alt="logo" width="20%" height="20%" />
 
 ---
 
