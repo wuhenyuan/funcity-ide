@@ -1,3 +1,28 @@
+#FunCity
+
+## 目录
+```base 
+├─assets
+│  ├─css      # 依赖的css
+│  ├─font     # 字体
+│  ├─images   # 图片，创建文件夹进行分组
+│  └─scss     # 样式表
+├─class
+├─components 
+│  ├─common   # UI组件
+│  ├─other    # 其他组件
+│  └─test     # 单元测试
+├─config      # 配置项
+├─hooks       # 抽离的单例方法
+├─router      # 路由
+├─store       # 状态
+├─utils       # 工具
+└─views       # 页面
+```
+
+
+## 命令
+
 ```bash
 # 进入项目目录
 cd vite_harp_template
