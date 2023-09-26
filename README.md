@@ -1,5 +1,9 @@
 # FunCity
-<h1 align="center"><img src="/public/favicon.svg"/></h1>
+<div style="text-align: center;">
+  <img src="/public/favicon.svg" alt="log" width="50%" height="50%" style=" text-align:center"/>
+</div>
+
+---
 
 - 编辑地图的样式风格，效果
 - 读取geoJson数据
