@@ -1,8 +1,8 @@
 /*
  * @Author: your name
  * @Date: 2021-04-22 16:14:10
- * @LastEditTime: 2022-07-15 10:17:39
- * @LastEditors: su
+ * @LastEditTime: 2023-09-26 11:12:53
+ * @LastEditors: sudongpeng denny@frontop.cn
  * @Description: In User Settings Edit
  * @FilePath: \vue3_vite_template\vite.config.js
  */
