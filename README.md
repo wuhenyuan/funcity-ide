@@ -1,7 +1,14 @@
-#FunCity
+# FunCity
+<h1 align="center"><img src="/public/favicon.svg"/></h1>
+
+- 编辑地图的样式风格，效果
+- 读取geoJson数据
+- 使用gltfMarker加入模型
+- 兼容BI，为BI地图引擎底座
 
 ## 目录
 ```base 
+src
 ├─assets
 │  ├─css      # 依赖的css
 │  ├─font     # 字体
