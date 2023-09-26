@@ -7,8 +7,8 @@
     "serve": "vite preview",
     "prepare": "husky install",
     "lint": "eslint --ext .js,.vue src",
-    "commit": "git add . && git cz && npm run genlog && git push",
-    "commitsingle": "git cz && yarn run genlog && git push",
+    "commit": "git add . && npx cz && npm run genlog && git push",
+    "commitsingle": "npx cz && yarn run genlog && git push",
     "genlog": "conventional-changelog -p angular -i CHANGELOG.md -s"
   },
   "lint-staged": {
@@ -19,12 +19,12 @@
     "axios": "^0.21.1",
     "conventional-changelog-cli": "^2.1.1",
     "echarts": "5.1.2",
-    "element-plus": "^2.2.0",
+    "element-plus": "^2.3.14",
     "ft-component-set": "^1.0.1-beta-3",
     "lodash": "^4.17.21",
-    "vite": "^2.9.8",
-    "vue": "^3.2.33",
-    "vue-router": "^4.0.15",
+    "vite": "^4.4.9",
+    "vue": "^3.3.4",
+    "vue-router": "^4.2.5",
     "vuex": "^4.0.0"
   },
   "devDependencies": {
