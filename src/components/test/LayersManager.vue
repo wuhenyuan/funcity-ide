@@ -3,7 +3,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, nextTick } from 'vue';
 import useMap from '@/hooks/useMap';
 import LayerManager from '@/class/LayerManager';
 
@@ -13,7 +13,19 @@ onMounted(() => {
   if (container.value) {
     const map = useMap(container.value);
     const layerManager = new LayerManager(map);
-    console.log('layerManager', layerManager);
+
+    nextTick(() => {
+      const { maptalks } = window;
+      const gltfLayer = new maptalks.GLTFLayer('gltfLayer');
+      layerManager.addLayer(gltfLayer);
+      const gltfMarker = new maptalks.GLTFMarker([113.33565432, 23.14565], {
+        symbol: {
+          url: `${window.location.origin}/model/building.glb`,
+          modelHeight: 20 // model height,Unit is meters
+        }
+      });
+      gltfLayer.addGeometry(gltfMarker);
+    });
   }
 });
 </script>
