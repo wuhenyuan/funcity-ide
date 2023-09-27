@@ -1,3 +1,4 @@
+/* eslint-disable no-param-reassign */
 /* eslint-disable max-classes-per-file */
 /* eslint-disable no-unused-expressions */
 /* eslint-disable class-methods-use-this */
@@ -7,10 +8,30 @@ class LayerData {
   constructor(layer, children) {
     this.id = Math.random().toString(16).slice(2);
     this.label = layer.getId();
-    this.target = layer;
+    this.layer = layer; // 指向真实的图层
     this.children = children;
     this.zIndex = layer.getZIndex();
-    return this;
+    this.visible = layer.isVisible();
+    return new Proxy(this, {
+      get: (target, property) => target[property],
+      set: (target, property, value) => {
+        if (property === 'visible') {
+          target.visible = value;
+          try {
+            target.layer.setOptions({ visible: value });
+          } catch (error) {
+            console.log('error', error);
+          }
+          return value;
+        }
+        if (property === 'zIndex') {
+          target.zIndex = value;
+          target.layer.setZIndex(value);
+          return value;
+        }
+        return target[property];
+      }
+    });
   }
 }
 
@@ -22,6 +43,7 @@ export default class LayerManager {
 
     this.list = [];
     // 插入底图
+    // TODO 判空
     this.list.push(...this.generateLayerList(this.map.getBaseLayer()));
     // 遍历group图层
     this.list.push(...this.generateLayerList(this.map.getLayers()));
@@ -36,7 +58,7 @@ export default class LayerManager {
   }
 
   generateLayerList(layers) {
-    if (!layers || layers.length === 0) return undefined;
+    if (!layers || layers.length === 0) return [];
     let _layers;
     layers instanceof maptalks.Layer ? (_layers = [layers]) : (_layers = layers);
     const cache = [];
@@ -47,12 +69,17 @@ export default class LayerManager {
     return cache;
   }
 
+  /**
+   * 获取可见图层的id
+   * @param {LayerData[]} layerList
+   * @returns 图层id
+   */
   checkVisible(layerList) {
     const data = layerList;
     const ids = [];
     if (data) {
       data.forEach((item) => {
-        item.target.isVisible() && ids.push(item.id);
+        item.layer.isVisible() && ids.push(item.id);
         if (item.children) {
           const cache = this.checkVisible(item.children);
           ids.push(...cache);
