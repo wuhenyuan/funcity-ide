@@ -54,7 +54,15 @@ export default class LayerManager {
 
   // 增加图层
   addLayer(layer) {
-    this.root && layer.addTo(this.root);
+    if (this.root) {
+      const rootData = this.list.find((element) => element.label === 'group');
+      layer.setZIndex(rootData.children.at(-1).zIndex + 1);
+      layer.addTo(this.root);
+      const layerData = this.generateLayerList(layer);
+      layerData && rootData.children.push(...layerData);
+      return true;
+    }
+    return false;
   }
 
   generateLayerList(layers) {
