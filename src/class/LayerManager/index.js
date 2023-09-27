@@ -1,42 +1,18 @@
 /* eslint-disable no-param-reassign */
-/* eslint-disable max-classes-per-file */
 /* eslint-disable no-unused-expressions */
 /* eslint-disable class-methods-use-this */
+/*
+ * @Author: 苏东鹏
+ * @Date: 2023-09-26 14:34:02
+ * @LastEditors: sudongpeng denny@frontop.cn
+ * @LastEditTime: 2023-09-27 17:46:38
+ * @Description: 图层管理器
+ */
+
+import LayerData from './LayerData';
 
 const { maptalks } = window;
-
 const levelColor = ['#7f9aee', '#a281b9', '#c66985', '#e95050'];
-class LayerData {
-  constructor(layer, children) {
-    this.id = Math.random().toString(16).slice(2);
-    this.label = layer.getId();
-    this.layer = layer; // 指向真实的图层
-    this.children = children;
-    this.zIndex = layer.getZIndex();
-    this.visible = layer.isVisible();
-    return new Proxy(this, {
-      get: (target, property) => target[property],
-      set: (target, property, value) => {
-        if (property === 'visible') {
-          target.visible = value;
-          try {
-            target.layer.setOptions({ visible: value });
-          } catch (error) {
-            console.log('error', error);
-          }
-          return true;
-        }
-        if (property === 'zIndex') {
-          target.zIndex = value;
-          target.layer.setZIndex(value);
-          return true;
-        }
-        return false;
-      }
-    });
-  }
-}
-
 export default class LayerManager {
   constructor(map) {
     this.map = map;
@@ -74,7 +50,11 @@ export default class LayerManager {
     });
   }
 
-  // 插入图层——末尾
+  /**
+   * 插入图层——末尾
+   * @param {maptalks.Layer} layer
+   * @returns boolean
+   */
   push(layer) {
     if (this.root) {
       const rootData = this.list.find((element) => element.label === 'group');
@@ -87,7 +67,11 @@ export default class LayerManager {
     return false;
   }
 
-  // 插入图层——队首
+  /**
+   * 插入图层——队首
+   * @param {maptalks.Layer} layer
+   * @returns boolean
+   */
   unshift(layer) {
     if (this.root) {
       // 获取index
@@ -109,11 +93,20 @@ export default class LayerManager {
     return false;
   }
 
-  // 默认插入到队尾
+  /**
+   * 增加图层
+   * @param { maptalks.Layer } layer 图层
+   * @returns boolean
+   */
   add(layer) {
     return this.push(layer);
   }
 
+  /**
+   * 生成图层数据
+   * @param {maptalks.Layer | maptalks.GroupGLLayer | maptalks.Layer[]  } layers 单个图层或者
+   * @returns 列表形式，图层数据
+   */
   generateLayerList(layers) {
     if (!layers || layers.length === 0) return [];
     let _layers;
@@ -146,6 +139,13 @@ export default class LayerManager {
     return ids;
   }
 
+  /**
+   * 用于判断是否可以拖拽进入图层， 结合ElementUI
+   * @param {*} draggingNode
+   * @param {*} dropNode
+   * @param {*} type
+   * @returns
+   */
   allowDrop(draggingNode, dropNode, type) {
     const { target } = dropNode.data;
     const dropType = target._jsonType || target.type || target.getJSONType();
@@ -155,7 +155,10 @@ export default class LayerManager {
     return type !== 'inner';
   }
 
-  // TODO 删除图层 任意位置
+  /**
+   *  删除图层 任意位置
+   * @param {string} labelOrId
+   */
   remove(labelOrId) {
     if (this.rootData) {
       const index = this.rootData.children.findIndex(
@@ -174,7 +177,9 @@ export default class LayerManager {
     }
   }
 
-  //  输出图层
+  /**
+   * 输出图层信息
+   */
   log() {
     LayerManager.print(this.list);
   }

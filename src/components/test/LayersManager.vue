@@ -17,7 +17,7 @@ onMounted(() => {
     nextTick(() => {
       const { maptalks } = window;
       const gltfLayer = new maptalks.GLTFLayer('gltfLayer');
-      layerManager.addLayer(gltfLayer);
+      layerManager.unshift(gltfLayer);
       const gltfMarker = new maptalks.GLTFMarker([113.33565432, 23.14565], {
         symbol: {
           url: `${window.location.origin}/model/building.glb`,
