@@ -1,8 +1,8 @@
 const { maptalks } = window;
 export default function useMap(dom) {
   const map = new maptalks.Map(dom, {
-    center: [23.140116, 113.345181],
-    zoom: 22,
+    center: [113.33515462, 23.14585],
+    zoom: 18,
     pitch: 45,
     centerCross: true,
     attribution: false,
