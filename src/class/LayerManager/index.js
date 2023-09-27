@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-09-26 14:34:02
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-09-27 17:46:38
+ * @LastEditTime: 2023-09-27 18:10:18
  * @Description: 图层管理器
  */
 
@@ -17,11 +17,8 @@ export default class LayerManager {
   constructor(map) {
     this.map = map;
     this.root = map.getLayer('group');
-    if (!this.root) return undefined;
-
     this.list = [];
     // 插入底图
-    // TODO 判空
     this.list.push(...this.generateLayerList(this.map.getBaseLayer()));
     // 遍历group图层
     this.list.push(...this.generateLayerList(this.map.getLayers()));
@@ -165,11 +162,10 @@ export default class LayerManager {
         (item) => item.label === labelOrId || item.id === labelOrId
       );
       if (index !== -1) {
+        // 删除真实图册
         this.rootData.children[index].layer.remove();
-        console.log('this.rootData.children', this.rootData.children);
-
+        // 数据层删除
         this.rootData.children.splice(index, 1);
-        console.log('this.rootData.children', this.rootData.children);
         for (let i = index; i < this.rootData.children.length; i += 1) {
           this.rootData.children[i].zIndex -= 1;
         }

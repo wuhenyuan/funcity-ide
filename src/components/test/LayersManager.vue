@@ -5,7 +5,7 @@
 <script setup>
 import { ref, onMounted, nextTick } from 'vue';
 import useMap from '@/hooks/useMap';
-import LayerManager from '@/class/LayerManager';
+import LayerManager from '@/class/LayerManager/index';
 
 const container = ref();
 
@@ -13,7 +13,7 @@ onMounted(() => {
   if (container.value) {
     const map = useMap(container.value);
     const layerManager = new LayerManager(map);
-
+    layerManager.log();
     nextTick(() => {
       const { maptalks } = window;
       const gltfLayer = new maptalks.GLTFLayer('gltfLayer');
