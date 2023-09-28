@@ -6,6 +6,8 @@
 import { ref, onMounted } from 'vue';
 import useMap from '@/hooks/useMap';
 import useGUI from '@/hooks/useGUI';
+import EnvManager from '@/class/EnvManager';
+import LayerManager from '@/class/LayerManager';
 
 const { gui } = useGUI();
 const container = ref();
@@ -14,8 +16,25 @@ const container = ref();
 onMounted(() => {
   if (container.value) {
     const map = useMap(container.value);
-    console.log('map', map);
-    console.log('gui', gui);
+    const layerManager = new LayerManager(map);
+    const { maptalks } = window;
+    const gltfLayer = new maptalks.GLTFLayer('gltfLayer');
+    layerManager.unshift(gltfLayer);
+    const gltfMarker = new maptalks.GLTFMarker([113.33565432, 23.14565], {
+      symbol: {
+        url: `${window.location.origin}/model/building.glb`,
+        modelHeight: 20 // model height,Unit is meters
+      }
+    });
+    gltfLayer.addGeometry(gltfMarker);
+    const envManager = new EnvManager(map);
+    const dirctionData = envManager.dirctionLight.direction;
+    const dirLightFolder = gui.value.addFolder('有向光');
+    ['x', 'y', 'z'].forEach((dir) => {
+      dirLightFolder.add(dirctionData, dir, -1, 1).onChange((val) => {
+        dirctionData[dir] = val;
+      });
+    });
   }
 });
 </script>
