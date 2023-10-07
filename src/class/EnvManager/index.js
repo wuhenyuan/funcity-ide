@@ -20,6 +20,7 @@ export default class EnvManager {
   init() {
     if (this.map.options.lights && this.map.options.lights?.directional) {
       const temp = this.map.options.lights.directional;
+      console.log('temp', temp);
       this.dirctionLight = {
         direction: new Proxy(
           {
@@ -41,7 +42,21 @@ export default class EnvManager {
               return true;
             }
           }
-        )
+        ),
+        color: new Proxy(temp.color, {
+          get: (target, property) => target[property],
+          set: (target, property, value) => {
+            target[property] = value;
+            this.map.options.lights.directional.color = target;
+            this.map.setLights({
+              directional: {
+                direction: this.map.options.lights.directional.direction,
+                color: this.map.options.lights.directional.color
+              }
+            });
+            return true;
+          }
+        })
       };
     }
   }
