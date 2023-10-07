@@ -1,8 +1,8 @@
 /*
  * @Author: your name
  * @Date: 2021-05-13 16:35:26
- * @LastEditTime: 2023-02-10 09:50:24
- * @LastEditors: su
+ * @LastEditTime: 2023-10-07 17:34:43
+ * @LastEditors: sudongpeng denny@frontop.cn
  * @Description: In User Settings Edit
  * @FilePath: \vue3_vite_template\src\utils\util.js
  */
@@ -248,3 +248,10 @@ export const getIndexMAx = (res, alias) => {
 export const getRound = (res) => {
   return round(res, -2);
 };
+
+export function normalizeRGB(red, green, blue) {
+  const normalizedRed = red / 255;
+  const normalizedGreen = green / 255;
+  const normalizedBlue = blue / 255;
+  return [normalizedRed, normalizedGreen, normalizedBlue];
+}

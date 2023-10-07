@@ -8,6 +8,7 @@ import useMap from '@/hooks/useMap';
 import useGUI from '@/hooks/useGUI';
 import EnvManager from '@/class/EnvManager';
 import LayerManager from '@/class/LayerManager';
+import { normalizeRGB } from '@/utils/util';
 
 const { gui } = useGUI();
 const container = ref();
@@ -29,16 +30,20 @@ onMounted(() => {
     gltfLayer.addGeometry(gltfMarker);
     const envManager = new EnvManager(map);
     const { dirctionLight } = envManager;
-    const dirLightFolder = gui.value.addFolder('有向光');
+
+    const f1 = gui.value.addFolder('有向光');
     ['x', 'y', 'z'].forEach((dir) => {
-      dirLightFolder.add(dirctionLight.direction, dir, -1, 1).onChange((val) => {
+      f1.add(dirctionLight.direction, dir, -1, 1).onChange((val) => {
         dirctionLight.direction[dir] = val;
       });
     });
-
-    dirLightFolder.addColor({ 颜色: [...dirctionLight.color] }, '颜色').onFinishChange((val) => {
-      envManager.updateColor(val);
+    f1.addColor({ 颜色: [...dirctionLight.color] }, '颜色').onFinishChange((val) => {
+      const normalize = normalizeRGB(...val);
+      envManager.updateColor(normalize);
     });
+
+    const f2 = gui.value.addFolder('阴影');
+    f2.add({ 开关: true }, '开关');
   }
 });
 </script>
