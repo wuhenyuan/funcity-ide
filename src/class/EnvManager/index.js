@@ -33,12 +33,7 @@ export default class EnvManager {
             set: (target, property, value) => {
               target[property] = value;
               this.map.options.lights.directional.direction[DIRECTION[property]] = value;
-              this.map.setLights({
-                directional: {
-                  direction: this.map.options.lights.directional.direction,
-                  color: this.map.options.lights.directional.color
-                }
-              });
+              this.updateDirLight();
               return true;
             }
           }
@@ -47,13 +42,7 @@ export default class EnvManager {
           get: (target, property) => target[property],
           set: (target, property, value) => {
             target[property] = value;
-            this.map.options.lights.directional.color = target;
-            this.map.setLights({
-              directional: {
-                direction: this.map.options.lights.directional.direction,
-                color: this.map.options.lights.directional.color
-              }
-            });
+            this.updateDirLight(undefined, target);
             return true;
           }
         })
@@ -62,6 +51,17 @@ export default class EnvManager {
   }
 
   // 有向光
+  updateDirLight(dirction, color) {
+    if (dirction) this.map.options.lights.directional.direction = dirction;
+    if (color) this.map.options.lights.directional.color = color;
+    this.map.setLights({
+      directional: {
+        direction: this.map.options.lights.directional.direction,
+        color: this.map.options.lights.directional.color
+      }
+    });
+  }
+
   setLightDirction(dirction = [0, 0, 0]) {
     if (dirction instanceof Array && dirction.length === 3)
       this.map.options.lights.directional.dirction = dirction;
