@@ -28,12 +28,21 @@ onMounted(() => {
     });
     gltfLayer.addGeometry(gltfMarker);
     const envManager = new EnvManager(map);
-    const dirctionData = envManager.dirctionLight.direction;
+    const { dirctionLight } = envManager;
     const dirLightFolder = gui.value.addFolder('有向光');
     ['x', 'y', 'z'].forEach((dir) => {
-      dirLightFolder.add(dirctionData, dir, -1, 1).onChange((val) => {
-        dirctionData[dir] = val;
+      dirLightFolder.add(dirctionLight.direction, dir, -1, 1).onChange((val) => {
+        dirctionLight.direction[dir] = val;
       });
+    });
+
+    dirLightFolder.addColor({ 颜色: [...dirctionLight.color] }, '颜色').onFinishChange((val) => {
+      val.forEach((item, index) => {
+        if (dirctionLight.color[index] !== undefined) {
+          dirctionLight.color[index] = item;
+        }
+      });
+      console.log('dirctionLight', dirctionLight);
     });
   }
 });
