@@ -37,12 +37,7 @@ onMounted(() => {
     });
 
     dirLightFolder.addColor({ 颜色: [...dirctionLight.color] }, '颜色').onFinishChange((val) => {
-      val.forEach((item, index) => {
-        if (dirctionLight.color[index] !== undefined) {
-          dirctionLight.color[index] = item;
-        }
-      });
-      console.log('dirctionLight', dirctionLight);
+      envManager.updateColor(val);
     });
   }
 });

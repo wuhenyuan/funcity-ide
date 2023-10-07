@@ -1,3 +1,4 @@
+/* eslint-disable prefer-destructuring */
 /* eslint-disable no-param-reassign */
 
 const DIRECTION = {
@@ -20,7 +21,6 @@ export default class EnvManager {
   init() {
     if (this.map.options.lights && this.map.options.lights?.directional) {
       const temp = this.map.options.lights.directional;
-      console.log('temp', temp);
       this.dirctionLight = {
         direction: new Proxy(
           {
@@ -62,21 +62,30 @@ export default class EnvManager {
     });
   }
 
+  updateColor(arr) {
+    arr.forEach((item, index) => {
+      if (this.dirctionLight.color[index] !== undefined) {
+        this.dirctionLight.color[index] = item;
+      }
+    });
+  }
+
   setLightDirction(dirction = [0, 0, 0]) {
-    if (dirction instanceof Array && dirction.length === 3)
-      this.map.options.lights.directional.dirction = dirction;
+    this.dirctionLight.direction.x = dirction[0];
+    this.dirctionLight.direction.y = dirction[1];
+    this.dirctionLight.direction.z = dirction[2];
   }
 
   setX(val) {
-    this.map.options.lights.directional.dirction[0] = val;
+    this.dirctionLight.direction.x = val;
   }
 
   setY(val) {
-    this.map.options.lights.directional.dirction[1] = val;
+    this.dirctionLight.direction.y = val;
   }
 
   setZ(val) {
-    this.map.options.lights.directional.dirction[2] = val;
+    this.dirctionLight.direction.z = val;
   }
 
   // TODO 阴影
