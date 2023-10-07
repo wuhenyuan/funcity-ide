@@ -8,7 +8,6 @@ import useMap from '@/hooks/useMap';
 import useGUI from '@/hooks/useGUI';
 import EnvManager from '@/class/EnvManager';
 import LayerManager from '@/class/LayerManager';
-import { normalizeRGB } from '@/utils/util';
 
 const { gui } = useGUI();
 const container = ref();
@@ -38,8 +37,7 @@ onMounted(() => {
       });
     });
     f1.addColor({ 颜色: [...dirctionLight.color] }, '颜色').onFinishChange((val) => {
-      const normalize = normalizeRGB(...val);
-      envManager.updateColor(normalize);
+      envManager.updateColor(val);
     });
 
     const f2 = gui.value.addFolder('阴影');

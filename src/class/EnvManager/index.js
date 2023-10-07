@@ -1,5 +1,6 @@
 /* eslint-disable prefer-destructuring */
 /* eslint-disable no-param-reassign */
+import { normalizeRGB } from '@/utils/util';
 
 const DIRECTION = {
   x: 0,
@@ -63,7 +64,9 @@ export default class EnvManager {
   }
 
   updateColor(arr) {
-    arr.forEach((item, index) => {
+    const cache = normalizeRGB(...arr);
+    console.log('cache', cache);
+    cache.forEach((item, index) => {
       if (this.dirctionLight.color[index] !== undefined) {
         this.dirctionLight.color[index] = item;
       }
