@@ -13,7 +13,7 @@ export default function useMap(dom) {
     overviewControl: false, // add overview control
     lights: {
       directional: {
-        direction: [0.7, 0.1, -0.9],
+        direction: [0.7, -0.88, -0.5],
         color: [0.5, 0, 0]
       },
       ambient: {
@@ -45,7 +45,7 @@ export default function useMap(dom) {
       quality: 'high', // 阴影质量，可选的值：high, medium, low
       opacity: 1, // 阴影的透明度，0 - 1
       color: [0, 0, 0], // 阴影的颜色，归一化三位rgb颜色值
-      blurOffset: 0.2 // 阴影模糊偏移量，值越高阴影越模糊
+      blurOffset: 1 // 阴影模糊偏移量，值越高阴影越模糊
     },
     ground: {
       enable: true, // 是否开启地面绘制
@@ -65,7 +65,7 @@ export default function useMap(dom) {
           metallicFactor: 0,
           normalTexture: groundPic,
           uvScale: [0.1, 0.1],
-          normalMapFactor: 100,
+          normalMapFactor: 1,
           emitColorFactor: 1,
           noiseTexture: groundPic
         }, // 如果绘制插件为lit，设置pbr材质
