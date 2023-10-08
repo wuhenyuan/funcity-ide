@@ -20,6 +20,7 @@ export default class EnvManager {
   init() {
     this.dirctionLight = this.proxyDirctionLight();
     this.shadow = this.proxyShadow();
+    this.ambient = this.proxyAmbientLight();
   }
 
   // 有向光
@@ -59,12 +60,14 @@ export default class EnvManager {
   updateDirLight(dirction, color) {
     if (dirction) this.map.options.lights.directional.direction = dirction;
     if (color) this.map.options.lights.directional.color = color;
-    this.map.setLights({
+
+    const cache = Object.assign(this.map.options.lights, {
       directional: {
         direction: this.map.options.lights.directional.direction,
         color: this.map.options.lights.directional.color
       }
     });
+    this.map.setLights(cache);
   }
 
   updateColor(arr) {
@@ -120,6 +123,30 @@ export default class EnvManager {
   }
 
   // TODO 环境光
+  proxyAmbientLight() {
+    const { ambient } = this.map.options.lights;
+    if (ambient) {
+      return new Proxy(ambient, {
+        get: (target, property) => target[property],
+        set: (target, property, value) => {
+          console.log('property', property);
+          target[property] = value;
+          const cache = Object.assign(this.map.options.lights, {
+            ambient: target
+          });
+          this.map.setLights(cache);
+          return true;
+        }
+      });
+    }
+    return undefined;
+  }
+
+  updateHSV(index, value) {
+    const temp = this.ambient.hsv;
+    if (temp[index]) temp[index] = value;
+    this.ambient.hsv = [...temp];
+  }
 
   // TODO 天空盒
 }
