@@ -65,9 +65,11 @@ onMounted(() => {
     f2.add({ 透明度: envManager.shadow.opacity }, '透明度', 0, 1).onFinishChange((val) => {
       envManager.shadow.opacity = val;
     });
-    f2.add({ 模糊偏移: envManager.shadow.blurOffset }, '模糊偏移', 0, 3).onFinishChange((val) => {
-      envManager.shadow.blurOffset = val;
-    });
+    f2.add({ 模糊偏移: envManager.shadow.blurOffset }, '模糊偏移', [1, 2, 3]).onFinishChange(
+      (val) => {
+        envManager.shadow.blurOffset = val;
+      }
+    );
     f2.add({ 质量: envManager.shadow.quality }, '质量', {
       高: 'high',
       中: 'medium',
