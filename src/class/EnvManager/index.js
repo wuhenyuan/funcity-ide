@@ -13,16 +13,20 @@ export default class EnvManager {
       return undefined;
     }
     this.map = map;
-    this.dirctionLight = undefined;
-    this.ambientLight = undefined;
-
+    this.map.envManager = this;
     this.init();
   }
 
   init() {
+    this.dirctionLight = this.proxyDirctionLight();
+    this.shadow = this.proxyShadow();
+  }
+
+  // 有向光
+  proxyDirctionLight() {
     if (this.map.options.lights && this.map.options.lights?.directional) {
       const temp = this.map.options.lights.directional;
-      this.dirctionLight = {
+      return {
         direction: new Proxy(
           {
             x: temp.direction[0],
@@ -49,9 +53,9 @@ export default class EnvManager {
         })
       };
     }
+    return undefined;
   }
 
-  // 有向光
   updateDirLight(dirction, color) {
     if (dirction) this.map.options.lights.directional.direction = dirction;
     if (color) this.map.options.lights.directional.color = color;
@@ -65,7 +69,6 @@ export default class EnvManager {
 
   updateColor(arr) {
     const cache = normalizeRGB(...arr);
-    console.log('cache', cache);
     cache.forEach((item, index) => {
       if (this.dirctionLight.color[index] !== undefined) {
         this.dirctionLight.color[index] = item;
@@ -91,7 +94,30 @@ export default class EnvManager {
     this.dirctionLight.direction.z = val;
   }
 
-  // TODO 阴影
+  // 阴影
+  proxyShadow() {
+    const { shadow } = this.map.getLayer('group').getSceneConfig();
+    if (shadow) {
+      return new Proxy(
+        { ...shadow },
+        {
+          get: (target, property) => target[property],
+          set: (target, property, value) => {
+            target[property] = value;
+            if (property === 'color') {
+              target[property] = normalizeRGB(...value);
+            }
+            const cache = Object.assign(this.map.getLayer('group').options.sceneConfig, {
+              shadow: target
+            });
+            this.map.getLayer('group').setSceneConfig(cache);
+            return true;
+          }
+        }
+      );
+    }
+    return undefined;
+  }
 
   // TODO 环境光
 
