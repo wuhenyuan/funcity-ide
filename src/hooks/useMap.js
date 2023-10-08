@@ -14,8 +14,7 @@ export default function useMap(dom) {
     lights: {
       directional: {
         direction: [0.7, 0.1, -0.9],
-        color: [0.5, 0, 0],
-        intensity: 100000
+        color: [0.5, 0, 0]
       },
       ambient: {
         resource: {},
@@ -46,7 +45,7 @@ export default function useMap(dom) {
       quality: 'high', // 阴影质量，可选的值：high, medium, low
       opacity: 1, // 阴影的透明度，0 - 1
       color: [0, 0, 0], // 阴影的颜色，归一化三位rgb颜色值
-      blurOffset: 1 // 阴影模糊偏移量，值越高阴影越模糊
+      blurOffset: 0.2 // 阴影模糊偏移量，值越高阴影越模糊
     },
     ground: {
       enable: true, // 是否开启地面绘制
@@ -55,8 +54,21 @@ export default function useMap(dom) {
         type: 'lit'
       },
       symbol: {
-        ssr: true, // 是否开启ssr，屏幕空间反射
-        material: groundPic, // 如果绘制插件为lit，设置pbr材质
+        ssr: false, // 是否开启ssr，屏幕空间反射
+        material: {
+          baseColorTexture: groundPic,
+          baseColorFactor: [0.3450981, 0.3372549, 0.2117647, 1],
+          hsv: [-0.468, 1, -0.128],
+          baseColorIntensity: 1.6,
+          contrast: 1,
+          roughnessFactor: 1,
+          metallicFactor: 0,
+          normalTexture: groundPic,
+          uvScale: [0.1, 0.1],
+          normalMapFactor: 100,
+          emitColorFactor: 1,
+          noiseTexture: groundPic
+        }, // 如果绘制插件为lit，设置pbr材质
         polygonFill: [0.2, 0.2, 0.2, 1], // 四位归一化颜色值
         polygonOpacity: 1 // 透明度 0-1
       }
