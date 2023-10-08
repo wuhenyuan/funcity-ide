@@ -17,11 +17,13 @@ export default function useMap(dom) {
         color: [0.5, 0, 0]
       },
       ambient: {
-        resource: {},
+        resource: {
+          url: `${window.location.origin}/hdr/day.hdr`
+        },
         exposure: 2.197,
         hsv: [-0.021, 0.489, 0.149],
         orientation: 0,
-        luminance: 24000
+        luminance: 0
       }
     }
     // baseLayer: new maptalks.TileLayer('base', {
