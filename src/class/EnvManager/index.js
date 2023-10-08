@@ -13,14 +13,15 @@ export default class EnvManager {
       return undefined;
     }
     this.map = map;
-    this.map.envManager = this;
     this.init();
+    this.map.envManager = this;
   }
 
   init() {
     this.dirctionLight = this.proxyDirctionLight();
     this.shadow = this.proxyShadow();
     this.ambient = this.proxyAmbientLight();
+    this.skybox = this.proxySkybox();
   }
 
   // 有向光
@@ -122,22 +123,24 @@ export default class EnvManager {
     return undefined;
   }
 
-  // TODO 环境光
+  // 环境光
   proxyAmbientLight() {
     const { ambient } = this.map.options.lights;
     if (ambient) {
-      return new Proxy(ambient, {
-        get: (target, property) => target[property],
-        set: (target, property, value) => {
-          console.log('property', property);
-          target[property] = value;
-          const cache = Object.assign(this.map.options.lights, {
-            ambient: target
-          });
-          this.map.setLights(cache);
-          return true;
+      return new Proxy(
+        { ...ambient },
+        {
+          get: (target, property) => target[property],
+          set: (target, property, value) => {
+            target[property] = value;
+            const cache = Object.assign(this.map.options.lights, {
+              ambient: target
+            });
+            this.map.setLights(cache);
+            return true;
+          }
         }
-      });
+      );
     }
     return undefined;
   }
@@ -148,5 +151,25 @@ export default class EnvManager {
     this.ambient.hsv = [...temp];
   }
 
-  // TODO 天空盒
+  // 天空盒
+  proxySkybox() {
+    const { environment } = this.map.getLayer('group').getSceneConfig();
+    if (environment) {
+      return new Proxy(
+        { ...environment },
+        {
+          get: (target, property) => target[property],
+          set: (target, property, value) => {
+            target[property] = value;
+            const cache = Object.assign(this.map.getLayer('group').options.sceneConfig, {
+              environment: target
+            });
+            this.map.getLayer('group').setSceneConfig(cache);
+            return true;
+          }
+        }
+      );
+    }
+    return undefined;
+  }
 }

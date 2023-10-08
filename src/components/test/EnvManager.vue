@@ -75,11 +75,12 @@ onMounted(() => {
       中: 'medium',
       低: 'low'
     }).onFinishChange((val) => {
+      console.log('val', val);
       envManager.shadow.quality = val;
     });
 
     const f3 = gui.value.addFolder('环境光');
-    // HDR 需要上传文件
+    // TODO HDR 需要上传文件 gui实现不了 后续对接
     // f3.add({ HDR: envManager.shadow.opacity }, 'HDR').onFinishChange((val) => {
     //   console.log('val', val);
     // });
@@ -100,6 +101,23 @@ onMounted(() => {
         envManager.ambient.orientation = val;
       });
     }
+
+    const f4 = gui.value.addFolder('天空盒');
+    f4.add({ 开关: envManager.skybox.enable }, '开关').onChange((val) => {
+      envManager.skybox.enable = val;
+    });
+    f4.add({ 实景模式: envManager.skybox.mode }, '实景模式', {
+      实景: 0,
+      氛围: 1
+    }).onChange((val) => {
+      envManager.skybox.mode = Number(val);
+    });
+    f4.add({ 模糊背景: envManager.skybox.level }, '模糊背景', [0, 1, 2, 3]).onChange((val) => {
+      envManager.skybox.level = val;
+    });
+    f4.add({ 明度: envManager.skybox.brightness }, '明度', -1, 1).onChange((val) => {
+      envManager.skybox.brightness = val;
+    });
   }
 });
 </script>
