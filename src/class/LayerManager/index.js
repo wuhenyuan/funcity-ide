@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-09-26 14:34:02
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-09-28 15:00:23
+ * @LastEditTime: 2023-10-08 09:49:23
  * @Description: 图层管理器
  */
 
@@ -31,6 +31,7 @@ export default class LayerManager {
   static print(layerData, level = 0) {
     const _level = level;
     layerData.forEach((item) => {
+      // eslint-disable-next-line no-console
       console.log(
         `%c ${item.label} %c ${item.zIndex} %c`,
         `background: #686868 ; padding: 1px; border-radius: 3px 0 0 3px;  color: #fff; margin-left: ${

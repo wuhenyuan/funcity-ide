@@ -13,16 +13,17 @@ export default function useMap(dom) {
     overviewControl: false, // add overview control
     lights: {
       directional: {
-        direction: [0.7, 0.1, -0.9],
-        color: [0.5, 0, 0],
-        intensity: 100000
+        direction: [0.7, -0.88, -0.5],
+        color: [0.5, 0, 0]
       },
       ambient: {
-        resource: {},
+        resource: {
+          url: `${window.location.origin}/hdr/day.hdr`
+        },
         exposure: 2.197,
         hsv: [-0.021, 0.489, 0.149],
         orientation: 0,
-        luminance: 24000
+        luminance: 0
       }
     }
     // baseLayer: new maptalks.TileLayer('base', {
@@ -55,8 +56,21 @@ export default function useMap(dom) {
         type: 'lit'
       },
       symbol: {
-        ssr: true, // 是否开启ssr，屏幕空间反射
-        material: groundPic, // 如果绘制插件为lit，设置pbr材质
+        ssr: false, // 是否开启ssr，屏幕空间反射
+        material: {
+          baseColorTexture: groundPic,
+          baseColorFactor: [0.3450981, 0.3372549, 0.2117647, 1],
+          hsv: [-0.468, 1, -0.128],
+          baseColorIntensity: 1.6,
+          contrast: 1,
+          roughnessFactor: 1,
+          metallicFactor: 0,
+          normalTexture: groundPic,
+          uvScale: [0.1, 0.1],
+          normalMapFactor: 1,
+          emitColorFactor: 1,
+          noiseTexture: groundPic
+        }, // 如果绘制插件为lit，设置pbr材质
         polygonFill: [0.2, 0.2, 0.2, 1], // 四位归一化颜色值
         polygonOpacity: 1 // 透明度 0-1
       }
