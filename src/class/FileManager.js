@@ -125,7 +125,7 @@ export default class FileManager {
     const groupLayer = new maptalks.GroupGLLayer('group', [tileLayer, threeLayer], { sceneConfig });
     groupLayer.addTo(map);
 
-    if (import.meta.env.DEV) window.fmap = map;
+    if (import.meta.env.DEV) window.map = map;
     return true;
   }
 
@@ -133,7 +133,8 @@ export default class FileManager {
   static input(dom, data) {
     if (!data || !dom) return;
     const _data = JSON.parse(data);
-    return maptalks.Map.fromJSON(dom, _data);
+    window.map = maptalks.Map.fromJSON(dom, _data);
+    return window.map;
   }
 
   // TODO 关闭
@@ -156,8 +157,11 @@ export default class FileManager {
     return this;
   }
 
-  // TODO 销毁
-  static destroy() {
+  // 销毁
+  static remove() {
+    if (window.map) {
+      window.map.remove();
+    }
     return this;
   }
 }
