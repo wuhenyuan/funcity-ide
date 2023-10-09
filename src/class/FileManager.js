@@ -4,7 +4,7 @@ export default class FileManager {
   static opration(key, params) {
     const op = {
       newMap: this.newMap(params),
-      input: this.input(),
+      input: this.input(params),
       close: this.close(),
       save: this.save(),
       saveas: this.saveas(),
@@ -125,14 +125,15 @@ export default class FileManager {
     const groupLayer = new maptalks.GroupGLLayer('group', [tileLayer, threeLayer], { sceneConfig });
     groupLayer.addTo(map);
 
-    // [ ] test
-    window.map = map;
+    if (import.meta.env.DEV) window.fmap = map;
     return true;
   }
 
-  // TODO 导入
-  static input() {
-    return this;
+  // 导入
+  static input(dom, data) {
+    if (!data || !dom) return;
+    const _data = JSON.parse(data);
+    return maptalks.Map.fromJSON(dom, _data);
   }
 
   // TODO 关闭
