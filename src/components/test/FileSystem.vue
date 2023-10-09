@@ -14,7 +14,10 @@ const initGui = () => {
   gui.value
     .add({ 初始化方式: null }, '初始化方式', { 未选择: null, 新建: 'new', 导入: 'input' })
     .onChange((val) => {
-      FileManager.opration(val);
+      const selected = {
+        new: FileManager.newMap(container.value)
+      };
+      selected[val]();
     });
   gui.value
     .add({ 退出: null }, '退出', {
@@ -31,7 +34,6 @@ const initGui = () => {
 // eslint-disable-next-line sonarjs/cognitive-complexity
 onMounted(() => {
   initGui();
-  console.log(FileManager.opration('new', container.value));
 });
 </script>
 
