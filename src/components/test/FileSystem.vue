@@ -33,7 +33,7 @@ const handleFile = (event) => {
     // 监听文件读取结束后事件
     reader.onloadend = (e) => {
       const conetnt = e.target.result;
-      console.log('conetnt', conetnt);
+      FileManager.input(container.value, conetnt);
     };
   }
 };
@@ -41,13 +41,11 @@ const handleFile = (event) => {
 const initGui = () => {
   gui.value
     .add({ 初始化方式: null }, '初始化方式', { 未选择: null, 新建: 'new', 导入: 'input' })
-    .onChange((val) => {
+    .onFinishChange((val) => {
       const selected = {
         new: () => FileManager.newMap(container.value),
         input: () => {
-          // 弹出 上传文件姐界面
           showModal.value = true;
-          FileManager.input();
         }
       };
       selected[val]();
