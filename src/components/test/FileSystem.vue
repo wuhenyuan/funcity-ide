@@ -1,5 +1,6 @@
 <template>
-  <div class="test" ref="container">
+  <section>
+    <div class="test" ref="container"></div>
     <div id="modal" v-show="showModal">
       <div class="wrap">
         <button class="close" @click="showModal = false">关闭</button>
@@ -12,7 +13,7 @@
         />
       </div>
     </div>
-  </div>
+  </section>
 </template>
 
 <script setup>
@@ -25,6 +26,7 @@ const container = ref();
 const inputFile = ref();
 const showModal = ref(false);
 
+// 处理文件
 const handleFile = (event) => {
   const file = event.target.files[0];
   if (window.FileReader && file.type === 'application/json') {
@@ -34,24 +36,34 @@ const handleFile = (event) => {
     reader.onloadend = (e) => {
       const conetnt = e.target.result;
       FileManager.input(container.value, conetnt);
+      // 控制模态框 与导入逻辑无关
+      showModal.value = false;
     };
   }
 };
 
 const initGui = () => {
+  const option = {
+    初始化方式: null,
+    退出: null
+  };
   gui.value
-    .add({ 初始化方式: null }, '初始化方式', { 未选择: null, 新建: 'new', 导入: 'input' })
+    .add(option, '初始化方式', { 未选择: null, 新建: 'new', 导入: 'input' })
     .onFinishChange((val) => {
+      FileManager.remove();
       const selected = {
-        new: () => FileManager.newMap(container.value),
+        new: () => {
+          showModal.value = false;
+          FileManager.newMap(container.value);
+        },
         input: () => {
           showModal.value = true;
         }
       };
-      selected[val]();
+      if (selected[val]) selected[val]();
     });
   gui.value
-    .add({ 退出: null }, '退出', {
+    .add(option, '退出', {
       无: null,
       关闭: 'close',
       保存: 'save',
@@ -69,40 +81,47 @@ onMounted(() => {
 </script>
 
 <style lang="scss" scoped>
-#modal {
+section {
   position: relative;
   width: 100%;
   height: 100%;
-  background: rgba(0, 0, 0, 0.2);
-  backdrop-filter: blur(10px);
-  .wrap {
+  .test {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+  #modal {
     position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 260px;
-    height: 80px;
-    transform: translate(-50%, -50%);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    background-color: rgba($color: #fff, $alpha: 1);
-    box-shadow: 2px 2px 3px 3px rgba($color: #000000, $alpha: 0.3);
-    border-radius: 3px;
-    .close {
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.2);
+    backdrop-filter: blur(10px);
+    z-index: 0;
+    top: 0;
+    .wrap {
       position: absolute;
-      right: 2px;
-      top: 2px;
+      left: 50%;
+      top: 50%;
+      width: 260px;
+      height: 80px;
+      transform: translate(-50%, -50%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background-color: rgba($color: #fff, $alpha: 1);
+      box-shadow: 2px 2px 3px 3px rgba($color: #000000, $alpha: 0.3);
       border-radius: 3px;
-      cursor: pointer;
-    }
-    input {
-      width: 180px;
+      .close {
+        position: absolute;
+        right: 2px;
+        top: 2px;
+        border-radius: 3px;
+        cursor: pointer;
+      }
+      input {
+        width: 180px;
+      }
     }
   }
-}
-.test {
-  position: relative;
-  width: 100%;
-  height: 100%;
 }
 </style>
