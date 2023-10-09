@@ -142,8 +142,32 @@ export default class FileManager {
     return this;
   }
 
-  // TODO 保存
-  static save() {
+  // 保存
+  static save(targetMap) {
+    const _map = targetMap || window.map;
+    if (_map) {
+      // 假设编辑后的JSON数据保存在变量newJsonData中
+      const jsonContent = JSON.stringify(
+        _map.toJSON({
+          baseLayer: true,
+          layers: true,
+          clipExtent: null
+        })
+      );
+      const blob = new Blob([jsonContent], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      // 创建一个下载链接
+      const downloadLink = document.createElement('a');
+      downloadLink.href = url;
+      downloadLink.download = 'map.json';
+      // BUG  控制台报警告，解决方法需要https连接和证书
+      downloadLink.click();
+      // 释放临时URL资源
+      URL.revokeObjectURL(url);
+    } else {
+      console.log('没有需要保存的东西');
+    }
+
     return this;
   }
 

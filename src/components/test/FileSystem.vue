@@ -71,7 +71,12 @@ const initGui = () => {
       导出: 'output'
     })
     .onChange((val) => {
-      console.log('val', val);
+      const exitMethod = {
+        save: () => {
+          FileManager.save();
+        }
+      };
+      if (exitMethod[val]) exitMethod[val]();
     });
 };
 // eslint-disable-next-line sonarjs/cognitive-complexity
