@@ -146,7 +146,6 @@ export default class FileManager {
   static save(targetMap) {
     const _map = targetMap || window.map;
     if (_map) {
-      // 假设编辑后的JSON数据保存在变量newJsonData中
       const jsonContent = JSON.stringify(
         _map.toJSON({
           baseLayer: true,
