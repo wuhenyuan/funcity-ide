@@ -1,6 +1,7 @@
 /*********************默认颜色***********************/
 :root {
-  --default-color: #fff;
+  --default-color: #bfbfbf;
+  --white-color: #ffffff;
   --red-color: red;
   --blue-color: #7ecaff;
 }
@@ -58,7 +59,16 @@ body {
 input:-internal-autofill-selected {
   background-color: transparent !important;
 }
-
+// 去除浏览器记住密码时自动填充的input框样式
+input:-webkit-autofill,
+textarea:-webkit-autofill,
+select:-webkit-autofill {
+  -webkit-text-fill-color: #f0eaff !important; //这个地方的颜色是字体颜色，可以根据实际情况修改
+  -webkit-box-shadow: 0 0 0px 1000px transparent inset !important; //设置input输入框的背景颜色为透明色
+  background-color: transparent; //设置input输入框的背景颜色为透明色
+  background-image: none;
+  transition: background-color 50000s ease-in-out 0s;
+}
 // 文字渐变
 .linear-text {
   background-clip: text;
