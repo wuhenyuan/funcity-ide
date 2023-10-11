@@ -1,49 +1,102 @@
 /*
  * @Author: your name
  * @Date: 2021-04-22 17:48:38
- * @LastEditTime: 2022-07-15 10:32:12
+ * @LastEditTime: 2023-10-11 10:34:57
  * @LastEditors: su
  * @Description: In User Settings Edit
- * @FilePath: \vue3_vite_template\src\utils\axios.js
+ * @FilePath: \funcity-ide\src\utils\axios.js
  */
 import Axios from 'axios';
-import { ElMessage } from 'element-plus';
+import { getToken, setToken, deleteStorageAll } from '@/utils/auth';
+import { ElMessage, ElLoading } from 'element-plus';
+import { throttle } from 'lodash';
 
-const baseURL = '';
+let loadingInstance = '';
+let isExpire = false;
+const loadOption = { text: '', background: 'rgba(0,0,0,0.5)', spinner: '' };
+const BASEURL = process.env.VITE_APP_API_BASE_URL;
+const freeAPI = [
+  '/bi-system/user/login',
+  '/bi-system/user/register',
+  '/bi-system/largeScreen/open',
+  '/bi-system/largeScreen/autoPassword',
+  '/bi-system/data/local/getLocalData',
+  '/bi-system/data/db/executeSql',
+  '/bi-system/data/api/connect',
+  '/bi-system/scene/open',
+  '/bi-system/largeScreen/openQuote',
+  '/bi-system/application/isExists',
+  '/bi-system/application/isSuperAdmin'
+];
+const setRefreshToken = throttle(async (error, code, msg) => {
+  // if (isExpire) true;
+  if ([401, 403].includes(code)) {
+    if (isExpire) return;
+    isExpire = true;
+    ElMessage.error(`提示: ${msg}`);
+    // eslint-disable-next-line no-undef
+    deleteStorageAll();
+    window.$router.replace({
+      path: '/login',
+      query: {
+        // eslint-disable-next-line no-undef
+        redirect: $router.currentRoute.fullPath
+      }
+    });
+  } else {
+    ElMessage.error(`提示: ${msg}`);
+  }
+}, 200);
 
 const axios = Axios.create({
-  baseURL,
-  timeout: 20000 // 请求超时 20s
+  baseURL: BASEURL,
+  timeout: 1000 * 20 // 请求超时 20s 2023/04/23从10s改成20s
 });
-
-// 前置拦截器（发起请求之前的拦截）
+// 前置拦截器-发起请求之前的拦截
 axios.interceptors.request.use(
-  (response) => {
-    /**
-     * 根据你的项目实际情况来对 config 做处理
-     * 这里对 config 不做任何处理，直接返回
-     */
-    return response;
+  (config) => {
+    if (config.config?.showLoading) loadingInstance = ElLoading.service(loadOption);
+    const token = getToken();
+    const isFree = freeAPI.findIndex((url) => config.url.indexOf(url) !== -1) !== -1;
+    if (token && !isFree) {
+      // eslint-disable-next-line no-param-reassign
+      config.headers['X-Access-Token'] = token;
+    }
+    return config;
   },
   (error) => {
     return Promise.reject(error);
   }
 );
 
-// 后置拦截器（获取到响应时的拦截）
+// 后置拦截器-获取到响应时的拦截
 axios.interceptors.response.use(
   (response) => {
-    /**
-     * 根据你的项目实际情况来对 response 和 error 做处理
-     * 这里对 response 和 error 不做任何处理，直接返回
-     */
+    // eslint-disable-next-line no-unused-expressions
+    loadingInstance.close && loadingInstance.close();
+    // 链接失效
+    if ([946].includes(response.data.code)) {
+      // eslint-disable-next-line no-undef
+      $router.replace({
+        path: `/linkLoseEfficacy`
+      });
+    }
+    // 响应头'X-Access-Token'更新本地
+    const xAccessToken =
+      response.headers['x-access-token'] || response.headers['X-Access-Token'] || '';
+    console.log('更新token: ', xAccessToken);
+    if (xAccessToken) setToken(xAccessToken);
+    isExpire = false;
     return response;
   },
   (error) => {
+    // eslint-disable-next-line no-unused-expressions
+    loadingInstance.close && loadingInstance.close();
     if (error.response && error.response.data) {
-      const code = error.response.status;
-      const msg = error.response.data.message;
-      ElMessage.error(`Code: ${code}, Message: ${msg}`);
+      const { status } = error.response;
+      const { message } = error.response.data;
+      // eslint-disable-next-line no-use-before-define
+      setRefreshToken(error, status, message);
     } else {
       ElMessage.error(`${error}`);
     }
