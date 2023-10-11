@@ -1,0 +1,441 @@
+<!--
+ * @Author: Su
+ * @Date: 2023-10-09 16:39:19
+ * @LastEditTime: 2023-10-11 11:54:49
+ * @LastEditors: su
+ * @Description: 
+ * @FilePath: \funcity-ide\src\views\display\index.vue
+-->
+<template>
+  <div class="display-container fun-container">
+    <div class="fun-header flex">
+      <img src="@img/frontop_logo.png" alt="" />
+      <UserInfoVue />
+    </div>
+    <div class="display-content flex">
+      <div class="content-right">
+        <div class="main-header flex">
+          <div class="flex">
+            <!-- 排序 -->
+            <el-dropdown
+              :teleported="false"
+              trigger="click"
+              @command="handleOrderClick"
+              @visible-change="handleOrderVisible"
+            >
+              <span class="el-dropdown-link">
+                {{ state.timeOrder }}
+                <i :class="`iconfont ${state.dropDownStatus}`"></i>
+              </span>
+              <template #dropdown>
+                <el-dropdown-menu>
+                  <el-dropdown-item
+                    :command="item.label"
+                    v-for="item in state.timeOrderList"
+                    :key="item.id"
+                  >
+                    {{ item.label }}
+                  </el-dropdown-item>
+                </el-dropdown-menu>
+              </template>
+            </el-dropdown>
+            <!-- 平铺、列表显示 -->
+            <div class="reveal-name" @click="handleClickReveal">
+              {{ state.revealName }}
+              <i
+                :class="`iconfont ${
+                  state.revealName === '平铺' ? 'iconfont-viewGrid-fill' : 'iconfont-viewList-fill'
+                }`"
+              ></i>
+            </div>
+          </div>
+          <div class="search-box flex flex-center">
+            <el-button type="primary">新建</el-button>
+            <!-- 搜索 -->
+            <el-input
+              v-model="searchInfo"
+              class="w-50 m-2"
+              placeholder="请输入内容"
+              :suffix-icon="Search"
+            />
+          </div>
+        </div>
+        <div :class="['main-content', { flex: state.revealName === '平铺' }]">
+          <!-- 平铺 -->
+          <template v-if="state.revealName === '平铺'">
+            <div
+              class="main-list"
+              v-for="item in state.list"
+              :key="item.id"
+              @mouseover="item._menu = true"
+              @mouseout="item._menu = false"
+            >
+              <div class="main-list__item">
+                <img class="main-list-img" v-if="item.background" :src="item.background" alt="" />
+                <img class="main-list-img" v-else src="@img/bg/default_content_item.png" alt="" />
+                <div class="content__menu flex-row" v-show="item._menu">
+                  <!-- <div class="content__btn" @click="handleViews(item)">预览</div> -->
+                  <div class="content__btn" @click="handleEdits(item)">编辑</div>
+                  <div class="content__view">
+                    <!-- <el-tooltip content="发布" v-if="userId == item.userId">
+                      <span
+                        class="iconfont iconfont-fabu1 fs-18"
+                        @click="handleRelease(item, index)"
+                      ></span>
+                    </el-tooltip> -->
+                    <!-- <el-tooltip content="多人协作">
+                      <span
+                        :class="{
+                          'iconfont iconfont-yaoqingjiaru fs-14': true,
+                          'has-newApplication': item.newApplication
+                        }"
+                        @click="handleMulti(item, index)"
+                      ></span>
+                    </el-tooltip> -->
+                    <!-- <el-tooltip content="传送" v-if="userId == item.userId">
+                      <span
+                        class="iconfont iconfont-chuansong fs-14"
+                        @click="handleTransmit(item, index)"
+                      ></span>
+                    </el-tooltip> -->
+                    <!-- <el-tooltip content="复制" v-if="userId == item.userId">
+                      <span
+                        class="iconfont iconfont-copy fs-14"
+                        @click="handleCopy(item, index)"
+                      ></span>
+                    </el-tooltip> -->
+                    <el-tooltip content="导出" v-if="userId == item.userId && item.type !== 3">
+                      <span
+                        class="iconfont iconfont-clouddownload fs-14"
+                        @click="handleExport(item, index)"
+                      ></span>
+                    </el-tooltip>
+                    <el-tooltip content="删除" v-if="userId == item.userId && item.type !== 3">
+                      <span
+                        class="iconfont iconfont-shanchu1 fs-14"
+                        @click="handleDel(item, index)"
+                      ></span>
+                    </el-tooltip>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex main-list-footer">
+                <div class="name" :title="item.name">{{ item.name }}</div>
+                <div class="status">{{ item.status ? '未发布' : '已发布' }}</div>
+              </div>
+            </div>
+            <!-- </div> -->
+          </template>
+          <template v-else>
+            <div class="operation-btns">
+              <el-button type="purple" class="el-button--purple"
+                ><i class="iconfont iconfont-shanchu1"></i> 删除</el-button
+              >
+              <el-button type="purple"><i class="iconfont iconfont-fabu1"></i> 发布</el-button>
+            </div>
+            <el-table
+              ref="multipleTableRef"
+              :data="state.list"
+              style="width: 100%"
+              @selection-change="handleSelectionChange"
+            >
+              <el-table-column type="selection" width="55" />
+              <el-table-column label="文档名称" width="200" show-overflow-tooltip>
+                <template #default="scope">
+                  <i class="iconfont iconfont-wenjianjia"></i>
+                  {{ scope.row.name }}
+                </template>
+              </el-table-column>
+              <el-table-column property="updatedTime" label="最后打开时间" width="200" />
+              <el-table-column property="size" label="大小" />
+              <el-table-column property="status" label="状态">
+                <template #default="scope">
+                  <span :data-status="scope.row.status">
+                    {{ scope.row.status === 0 ? '未发布' : '已发布' }}
+                  </span>
+                </template>
+              </el-table-column>
+            </el-table>
+          </template>
+          <!-- </div> -->
+        </div>
+        <el-pagination
+          @current-change="handleCurrentChange"
+          :page-size="state.page.size"
+          :current-page="state.page.current"
+          background
+          layout="prev, pager, next"
+          :total="state.page.total"
+        />
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { onMounted, reactive } from 'vue';
+import UserInfoVue from './components/UserInfo.vue';
+
+const state = reactive({
+  dropDownStatus: 'iconfont-shangjiantou',
+  timeOrder: '使用时间降序',
+  timeOrderList: [
+    { id: 1, label: '使用时间降序' },
+    { id: 2, label: '使用时间升序' },
+    { id: 3, label: '创建时间降序' },
+    { id: 4, label: '创建时间升序' }
+  ],
+  revealName: '平铺',
+  projectActive: 1,
+  projectList: [
+    { id: 1, label: '我的项目' },
+    { id: 2, label: '分享' }
+  ],
+  page: {
+    size: 10,
+    current: 1,
+    total: 100
+  },
+  activeMenu: 0,
+  list: [
+    {
+      id: 1,
+      name: '宝石之国',
+      size: '2.82MB',
+      createdBy: 'su',
+      status: 0, // 0 未发布 1 已发布
+      createdTime: '2023-10-10 12:00:00',
+      updatedTime: '2023-10-10 12:01:00',
+      lastTime: '2023-10-10 12:02:00',
+      useTime: '2023-10-10 12:02:00',
+      detail: ''
+    },
+    {
+      id: 2,
+      name: '城市沙盘',
+      size: '2.82MB',
+      createdBy: 'su',
+      status: 0, // 0 未发布 1 已发布
+      createdTime: '2023-10-9 12:00:00',
+      updatedTime: '2023-10-9 12:01:00',
+      lastTime: '2023-10-9 9:02:00',
+      useTime: '2023-10-9 12:02:00',
+      detail: ''
+    },
+    {
+      id: 3,
+      name: '霓虹城市',
+      size: '2.82MB',
+      createdBy: 'su',
+      status: 0, // 0 未发布 1 已发布
+      createdTime: '2023-10-9 12:00:00',
+      updatedTime: '2023-10-9 12:01:00',
+      lastTime: '2023-10-9 9:02:00',
+      useTime: '2023-10-9 12:02:00',
+      detail: ''
+    }
+  ]
+});
+
+const handleOrderClick = (params) => {
+  state.timeOrder = params;
+};
+const handleOrderVisible = (params) => {
+  state.dropDownStatus = params ? 'iconfont-xiajiantou' : 'iconfont-shangjiantou';
+};
+const handleClickReveal = () => {
+  state.revealName = state.revealName === '平铺' ? '列表' : '平铺';
+};
+// 翻页
+const handleCurrentChange = () => {};
+onMounted(() => {
+  state.list = state.list.map((item) => {
+    return { ...item, _menu: false };
+  });
+});
+</script>
+
+<style lang="scss" scoped>
+.display-container {
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  background-color: #181a24;
+  .fun-header {
+    width: 100%;
+    height: 40px;
+    background-image: url('@img/bg/data_top_bg.png');
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+    text-align: left;
+    justify-content: space-between;
+  }
+  .display-content {
+    width: 100%;
+    height: calc(100% - 40px);
+    .content-left {
+      width: 260px;
+      height: 100%;
+      background-image: url('@img/bg/left_list_bg.png');
+      background-size: 100% 100%;
+      background-repeat: no-repeat;
+      padding-top: 50px;
+    }
+    .content-right {
+      width: calc(100%);
+      height: 100%;
+      padding: 20px;
+      box-sizing: border-box;
+      .main-header {
+        justify-content: space-between;
+        .reveal-name {
+          padding-left: 30px;
+          color: var(--default-color);
+          font-size: 14px;
+          cursor: pointer;
+        }
+        .project-operate {
+          .list {
+            color: var(--default-color);
+            margin-right: 20px;
+            padding-bottom: 10px;
+            cursor: pointer;
+            &.isActive {
+              border-bottom: 2px solid var(--default-color);
+            }
+          }
+        }
+        .el-button {
+          width: 120px;
+          height: 30px;
+          line-height: 30px;
+          color: #fff;
+          background: -webkit-gradient(linear, left top, left bottom, from(#8b58e7), to(#642cff));
+          background: linear-gradient(180deg, #8b58e7 0%, #642cff 100%);
+          border-radius: 50px;
+          border: none;
+          padding: 0;
+          font-size: 14px;
+        }
+      }
+      .main-content {
+        width: 100%;
+        height: calc(100% - 50px);
+        box-sizing: border-box;
+        padding: 10px 0;
+        overflow: auto;
+        flex-wrap: wrap;
+        // background: #2e2f36;
+        .main-list {
+          width: 296px;
+          height: 197px;
+          margin: 14px;
+          border-radius: 0 0 6px 6px;
+          position: relative;
+          display: flex;
+          -webkit-box-orient: vertical;
+          -webkit-box-direction: normal;
+          flex-direction: column;
+          border: none;
+          background-color: #292b38;
+          overflow: hidden;
+          box-sizing: border-box;
+          font-family: Source Han Sans CN-Normal, Source Han Sans CN;
+          border-width: 1px;
+          border: 1px solid #181a24;
+          .main-list__item {
+            position: relative;
+            height: calc(100% - 45px);
+            .main-list-img {
+              width: 100%;
+              height: 100%;
+              object-fit: contain;
+            }
+          }
+
+          .main-list-footer {
+            height: 45px;
+            line-height: 45px;
+            justify-content: space-between;
+            color: #bcc9d4;
+            font-size: 14px;
+            padding: 0 10px;
+            box-sizing: border-box;
+            .name {
+              max-width: 200px;
+              text-overflow: ellipsis;
+              overflow: hidden;
+              white-space: nowrap;
+              border: 1px solid transparent;
+            }
+          }
+          &:hover {
+            border: 1px solid #4e52f2;
+          }
+        }
+        .operation-btns {
+          text-align: left;
+          margin-bottom: 10px;
+          .el-button {
+            width: 120px;
+            height: 30px;
+            line-height: 30px;
+            font-size: 14px;
+            border-radius: 6px 6px 0 0;
+            padding: 0 10px;
+            letter-spacing: 2px;
+          }
+          // color: var(--default-color) !important;
+        }
+        .el-table {
+          .cell {
+            color: var(--white-color);
+          }
+          span[data-status='0'] {
+            padding: 5px 10px;
+            background: #ff5500;
+            border-radius: 6px;
+            color: var(--white-color);
+          }
+        }
+      }
+    }
+  }
+}
+.content__menu {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 10;
+  background: rgba(29, 38, 46, 0.8);
+  align-items: center;
+  display: flex;
+  justify-content: space-around;
+  .content__btn {
+    width: 56px;
+    height: 26px;
+    line-height: 26px;
+    font-size: 12px;
+    border: none;
+    padding: 0;
+    margin: 0 5px;
+    border-radius: 4px 4px 4px 4px;
+    background-image: linear-gradient(180deg, #8b58e7, #642cff);
+    color: #fff;
+    cursor: pointer;
+  }
+  .content__view {
+    position: absolute;
+    top: 70%;
+    span {
+      color: #fff;
+      margin-right: 10px;
+      cursor: pointer;
+      position: relative;
+    }
+  }
+}
+</style>
