@@ -1,10 +1,10 @@
 /*
  * @Author: your name
  * @Date: 2021-05-13 16:35:26
- * @LastEditTime: 2023-10-07 17:34:43
- * @LastEditors: sudongpeng denny@frontop.cn
+ * @LastEditTime: 2023-10-11 11:57:37
+ * @LastEditors: su
  * @Description: In User Settings Edit
- * @FilePath: \vue3_vite_template\src\utils\util.js
+ * @FilePath: \funcity-ide\src\utils\util.js
  */
 // import { designW, maxW } from '@/config/index';
 import { cloneDeep, ceil, round } from 'lodash';
