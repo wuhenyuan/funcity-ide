@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-09-26 14:34:02
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-10-08 09:49:23
+ * @LastEditTime: 2023-10-13 17:11:49
  * @Description: 图层管理器
  */
 
@@ -54,7 +54,7 @@ export default class LayerManager {
    * @returns boolean
    */
   push(layer) {
-    if (this.root) {
+    if (this.root && layer) {
       const rootData = this.list.find((element) => element.label === 'group');
       layer.setZIndex(rootData.children.at(-1).zIndex + 1);
       layer.addTo(this.root);
