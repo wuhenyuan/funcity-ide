@@ -1,5 +1,5 @@
 /* eslint-disable class-methods-use-this */
-import useUUID from '@/hooks/useUUID';
+import { generateRandom } from '@/utils/util';
 
 const { maptalks } = window;
 export default class DataLoader {
@@ -14,9 +14,12 @@ export default class DataLoader {
   loadWMTS() {}
 
   loadGeoJson(url, name) {
-    const layer = new maptalks.GeoJSONVectorTileLayer(name || `geojson_${useUUID()}`, {
-      data: url
-    });
+    const layer = new maptalks.GeoJSONVectorTileLayer(
+      name || `geojson_${generateRandom().slice(0, 5)}`,
+      {
+        data: url
+      }
+    );
     layer.setStyle([
       {
         filter: true,
