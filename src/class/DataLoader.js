@@ -1,3 +1,4 @@
+/* eslint-disable no-return-await */
 /* eslint-disable class-methods-use-this */
 import { generateRandom } from '@/utils/util';
 
@@ -11,7 +12,36 @@ export default class DataLoader {
     return this;
   }
 
-  loadWMTS() {}
+  // 示例参数
+  // https://t0.tianditu.gov.cn/img_w/wmts?
+  // service=WMTS&version=1.0.0&request=GetTile&tilematrix={z}&layer=img&style=default&tilerow={x}&tilecol={y}&tilematrixset=w&format=tiles&tk=bcc62222fc634ec736589c483de933e6
+
+  loadWMTS(
+    data = {
+      url: undefined,
+      layer: undefined,
+      style: undefined,
+      tileMatrixSetID: 'w',
+      format: 'tiles',
+      maximumLevel: undefined
+    }
+  ) {
+    const { url: baseURL } = data;
+    if (!baseURL) return undefined;
+    const resultURL = `${baseURL}&request=GetCapabilities&service=wmts`;
+    const token = baseURL.slice(baseURL.indexOf('tk='));
+    const name = `wmts_${generateRandom().slice(0, 5)}`;
+    maptalks.SpatialReference.loadWMTS(resultURL, (err, conf) => {
+      if (err) {
+        throw new Error(err);
+      }
+      const params = conf[0];
+      params.urlTemplate += `&${token}`;
+      const layer = new maptalks.TileLayer(name, params);
+      layer.addTo(this.map.getLayer('group'));
+    });
+    return name;
+  }
 
   loadGeoJson(
     url,

@@ -18,9 +18,9 @@ import LayerManager from '@/class/LayerManager/index';
 const { gui } = useGUI();
 const container = ref();
 const geojsonDemoData = ref();
-
 const wmtsData = {
-  url: `http://t{0}.tianditu.gov.cn/img_w/wmts?tk=0e018e8c8af00c9073d72c6e4def7729`,
+  // url: `http://t{0}.tianditu.gov.cn/img_w/wmts?tk=0e018e8c8af00c9073d72c6e4def7729`,
+  url: 'https://t0.tianditu.gov.cn/vec_c/wmts?tk=0e018e8c8af00c9073d72c6e4def7729',
   layer: 'img',
   style: 'default',
   tileMatrixSetID: 'w',
@@ -41,12 +41,17 @@ onMounted(() => {
   layerManager.add(xianlayer);
   layerManager.add(mianlayer);
 
+  const wmtsLayerName = ref();
   const f1 = gui.value.addFolder('WMTS加载');
   f1.add({ 加载: false }, '加载').onChange((val) => {
     if (val) {
       // TODO 处理加载
-      const wmtsResult = dataLoader.loadWMTS(wmtsData);
-      console.log('wmtsResult', wmtsResult);
+      wmtsLayerName.value = dataLoader.loadWMTS(wmtsData);
+      console.log('wmtsResult', wmtsLayerName.value);
+    } else {
+      const target = map.getLayer('group').getLayer(wmtsLayerName.value);
+      // eslint-disable-next-line no-unused-expressions
+      target && target.remove();
     }
   });
 
@@ -87,6 +92,9 @@ onMounted(() => {
       duration: 500
     }
   );
+  const sceneConfig = map.getLayer('group').getSceneConfig();
+  sceneConfig.ground.enable = false;
+  map.getLayer('group').setSceneConfig(sceneConfig);
   window.map = map;
 });
 </script>
