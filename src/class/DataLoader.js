@@ -13,65 +13,76 @@ export default class DataLoader {
 
   loadWMTS() {}
 
-  loadGeoJson(url, name) {
+  loadGeoJson(
+    url,
+    name,
+    styles = {
+      custom: undefined,
+      point: {
+        markerType: 'ellipse',
+        markerFill: '#1bbc9b',
+        markerHeight: 21,
+        markerWidth: 21
+      },
+      line: {
+        lineColor: '#E2E2E2',
+        lineOpacity: 1,
+        lineWidth: 2
+      },
+      polygon: {
+        polygonFill: '#577570'
+      }
+    }
+  ) {
     const layer = new maptalks.GeoJSONVectorTileLayer(
       name || `geojson_${generateRandom().slice(0, 5)}`,
       {
         data: url
       }
     );
-    layer.setStyle([
-      // 点
-      {
-        filter: true,
-        renderPlugin: {
-          dataConfig: {
-            type: 'point'
+    layer.setStyle(
+      styles.custom || [
+        // 点
+        {
+          filter: true,
+          renderPlugin: {
+            dataConfig: {
+              type: 'point'
+            },
+            sceneConfig: {
+              collision: true,
+              fading: false,
+              depthFunc: 'always'
+            },
+            type: 'icon'
           },
-          sceneConfig: {
-            collision: true,
-            fading: false,
-            depthFunc: 'always'
-          },
-          type: 'icon'
+          symbol: styles.point
         },
-        symbol: {
-          markerType: 'ellipse',
-          markerFill: '#1bbc9b',
-          markerHeight: 21,
-          markerWidth: 21
-        }
-      },
-      // 线
-      {
-        filter: true,
-        renderPlugin: {
-          dataConfig: {
+        // 线
+        {
+          filter: true,
+          renderPlugin: {
+            dataConfig: {
+              type: 'line'
+            },
+            sceneConfig: {},
             type: 'line'
           },
-          sceneConfig: {},
-          type: 'line'
+          symbol: styles.line
         },
-        symbol: {
-          lineColor: '#E2E2E2',
-          lineOpacity: 1,
-          lineWidth: 2
-        }
-      },
-      // 面
-      {
-        filter: true,
-        renderPlugin: {
-          dataConfig: {
+        // 面
+        {
+          filter: true,
+          renderPlugin: {
+            dataConfig: {
+              type: 'fill'
+            },
             type: 'fill'
           },
-          type: 'fill'
-        },
-        symbol: {
-          polygonFill: '#577570'
+          symbol: styles.polygon
         }
-      }
-    ]);
+      ]
+    );
 
     return layer;
   }
