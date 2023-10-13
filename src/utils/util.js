@@ -255,3 +255,7 @@ export function normalizeRGB(red, green, blue) {
   const normalizedBlue = blue / 255;
   return [normalizedRed, normalizedGreen, normalizedBlue];
 }
+
+export function generateRandom() {
+  return Math.random().toString(16).slice(2);
+}
