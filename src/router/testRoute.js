@@ -13,6 +13,11 @@ const testRoute = [
     path: 'FileSystem',
     name: 'FileSystem',
     component: () => import('@/components/test/FileSystem.vue')
+  },
+  {
+    path: 'DataLoader',
+    name: 'DataLoader',
+    component: () => import('@/components/test/DataLoader.vue')
   }
 ];
 
