@@ -21,6 +21,7 @@ export default class DataLoader {
       }
     );
     layer.setStyle([
+      // 点
       {
         filter: true,
         renderPlugin: {
@@ -39,6 +40,35 @@ export default class DataLoader {
           markerFill: '#1bbc9b',
           markerHeight: 21,
           markerWidth: 21
+        }
+      },
+      // 线
+      {
+        filter: true,
+        renderPlugin: {
+          dataConfig: {
+            type: 'line'
+          },
+          sceneConfig: {},
+          type: 'line'
+        },
+        symbol: {
+          lineColor: '#E2E2E2',
+          lineOpacity: 1,
+          lineWidth: 2
+        }
+      },
+      // 面
+      {
+        filter: true,
+        renderPlugin: {
+          dataConfig: {
+            type: 'fill'
+          },
+          type: 'fill'
+        },
+        symbol: {
+          polygonFill: '#577570'
         }
       }
     ]);
