@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-12 16:53:13
- * @LastEditTime: 2023-10-16 11:21:24
+ * @LastEditTime: 2023-10-16 22:17:51
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\layer\components\tileLayer.vue
@@ -52,11 +52,11 @@
 <script setup>
 import { useStore } from 'vuex';
 import { reactive, ref } from 'vue';
-import { useRouter } from 'vue-router';
-import { cloneDeep } from 'lodash';
+// import { useRouter } from 'vue-router';
+// import { cloneDeep } from 'lodash';
 
 const store = useStore();
-const router = useRouter();
+// const router = useRouter();
 const tileLayerForm = ref(null);
 const rules = {
   isRequired: [
@@ -96,15 +96,15 @@ const tileLayer = reactive({
   token: ''
 });
 const handleSubmit = () => {
-  const list = cloneDeep(store.state.active.displayList);
-  const buildId = Number(list.pop().id) + 1;
+  // const list = cloneDeep(store.state.active.displayList);
+  // const buildId = Number(list.pop().id) + 1;
   tileLayerForm.value.validate((flag) => {
     if (!flag) return;
     store.commit('updateActiveField', {
       fields: ['layerInfo'],
       values: [{ name: '瓦片图层', data: tileLayer }]
     });
-    router.push({ path: `/build/${buildId}` });
+    // router.push({ path: `/build/${buildId}` });
   });
 };
 </script>
