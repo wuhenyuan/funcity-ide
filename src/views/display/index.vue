@@ -1,13 +1,13 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-09 16:39:19
- * @LastEditTime: 2023-10-16 11:00:17
+ * @LastEditTime: 2023-10-16 21:51:09
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\views\display\index.vue
 -->
 <template>
-  <div class="display-container fun-container">
+  <div class="display-container fun-container" ref="displayContainer">
     <div class="fun-header flex">
       <img src="@img/frontop_logo.png" alt="" />
       <UserInfoVue />
@@ -170,15 +170,16 @@
         />
       </div>
     </div>
-    <layerDialog v-model="state.showLayerDialog" :visible="state.showLayerDialog" />
+    <addScene v-model="state.showLayerDialog" @close="state.showLayerDialog = false" />
   </div>
 </template>
 
 <script setup>
-import { onMounted, reactive } from 'vue';
+import { onMounted, reactive, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useStore } from 'vuex';
-import layerDialog from '@/components/layer/layerDialog.vue';
+import addScene from '@/components/addScene.vue';
+// import layerDialog from '@/components/layer/layerDialog.vue';
 import UserInfoVue from './components/UserInfo.vue';
 
 const router = useRouter();
@@ -260,7 +261,13 @@ const handleEdits = (params) => {
 };
 // 翻页
 const handleCurrentChange = () => {};
-
+watch(
+  () => store.state.active.activeOption,
+  (n) => {
+    state.list.push(n);
+  },
+  { immediate: true, deep: true }
+);
 onMounted(() => {
   state.list = state.list.map((item) => {
     return { ...item, _menu: false };
