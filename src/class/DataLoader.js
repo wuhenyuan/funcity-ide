@@ -18,28 +18,46 @@ export default class DataLoader {
 
   loadWMTS(
     data = {
+      crs: undefined,
       url: undefined,
       layer: undefined,
       style: undefined,
       tileMatrixSetID: 'w',
       format: 'tiles',
-      maximumLevel: undefined
+      token: undefined
     }
   ) {
     const { url: baseURL } = data;
     if (!baseURL) return undefined;
-    const resultURL = `${baseURL}&request=GetCapabilities&service=wmts`;
-    const token = baseURL.slice(baseURL.indexOf('tk='));
     const name = `wmts_${generateRandom().slice(0, 5)}`;
-    maptalks.SpatialReference.loadWMTS(resultURL, (err, conf) => {
-      if (err) {
-        throw new Error(err);
-      }
-      const params = conf[0];
-      params.urlTemplate += `&${token}`;
-      const layer = new maptalks.TileLayer(name, params);
-      layer.addTo(this.map.getLayer('group'));
-    });
+    if (baseURL.includes('tianditu')) {
+      const resultURL = `${baseURL}&request=GetCapabilities&service=wmts`;
+      const token = data.token || baseURL.slice(baseURL.indexOf('tk='));
+      if (!token) return new Error('没有获取到token');
+      maptalks.SpatialReference.loadWMTS(resultURL, (err, conf) => {
+        if (err) {
+          throw new Error(err);
+        }
+        const params = conf[0];
+        params.urlTemplate += `&${token}`;
+        const layer = new maptalks.TileLayer(name, params);
+        layer.addTo(this.map.getLayer('group'));
+      });
+    } else {
+      const resultURL = `${
+        baseURL.includes('http') ? '' : 'http:'
+      }${baseURL}?service=WMTS&tilematrix={z}&tilerow={x}&tilecol={y}&tilematrixset=${
+        data.tileMatrixSetID
+      }&format=tiles&layer=img&style=${data.style || 'default'}&tk=${data.token || ''}`;
+      const layer = new maptalks.TileLayer(name, {
+        urlTemplate: resultURL,
+        errorUrl: `${window.location.origin}/images/error.svg`
+      });
+      setTimeout(() => {
+        layer.addTo(this.map.getLayer('group'));
+      });
+    }
+
     return name;
   }
 
