@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-09 16:39:19
- * @LastEditTime: 2023-10-11 11:54:49
+ * @LastEditTime: 2023-10-16 11:00:17
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\views\display\index.vue
@@ -50,7 +50,7 @@
             </div>
           </div>
           <div class="search-box flex flex-center">
-            <el-button type="primary">新建</el-button>
+            <el-button type="primary" @click="state.showLayerDialog = true">新建</el-button>
             <!-- 搜索 -->
             <el-input
               v-model="searchInfo"
@@ -170,14 +170,21 @@
         />
       </div>
     </div>
+    <layerDialog v-model="state.showLayerDialog" :visible="state.showLayerDialog" />
   </div>
 </template>
 
 <script setup>
 import { onMounted, reactive } from 'vue';
+import { useRouter } from 'vue-router';
+import { useStore } from 'vuex';
+import layerDialog from '@/components/layer/layerDialog.vue';
 import UserInfoVue from './components/UserInfo.vue';
 
+const router = useRouter();
+const store = useStore();
 const state = reactive({
+  showLayerDialog: false,
   dropDownStatus: 'iconfont-shangjiantou',
   timeOrder: '使用时间降序',
   timeOrderList: [
@@ -247,11 +254,20 @@ const handleOrderVisible = (params) => {
 const handleClickReveal = () => {
   state.revealName = state.revealName === '平铺' ? '列表' : '平铺';
 };
+// 进入编辑页
+const handleEdits = (params) => {
+  router.push({ path: `/build/${params.id}` });
+};
 // 翻页
 const handleCurrentChange = () => {};
+
 onMounted(() => {
   state.list = state.list.map((item) => {
     return { ...item, _menu: false };
+  });
+  store.commit('updateActiveField', {
+    fields: ['displayList'],
+    values: [state.list]
   });
 });
 </script>

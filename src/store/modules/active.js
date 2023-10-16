@@ -1,7 +1,7 @@
 /*
  * @Author: wzbin
  * @Date: 2021-11-09
- * @LastEditTime: 2023-10-11 11:55:30
+ * @LastEditTime: 2023-10-16 10:39:49
  * @LastEditors: su
  * @Description: Please set Description
  * @FilePath: \funcity-ide\src\store\modules\active.js
@@ -17,7 +17,9 @@ const handleStateChange = {
 
 export default {
   state: {
-    userInfo: {}
+    userInfo: {},
+    layerInfo: {},
+    displayList: []
   },
   mutations: {
     ...handleStateChange
