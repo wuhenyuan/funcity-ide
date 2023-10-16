@@ -1,6 +1,27 @@
 .el-message-box__wrapper {
   background-color: #000;
 }
+.el-select {
+  background-color: #0f1014 !important;
+  color: #859094 !important;
+  border: 1px solid #393b4a !important;
+  border-radius: 4px !important;
+  .el-input__inner {
+    border: none !important;
+  }
+  &:hover {
+    border: 1px solid #642cff !important;
+  }
+  &:hover:not(.el-select--disabled) .el-input__wrapper {
+    box-shadow: none !important;
+  }
+}
+.el-select-dropdown__item {
+  border-radius: 0 !important;
+  margin: 0 !important;
+  background-color: #3d404c !important;
+  color: var(--white-color);
+}
 .el-select-dropdown {
   border-radius: 0;
   border: none;
@@ -44,6 +65,11 @@
 .params .el-radio__label,
 .params input {
   font-size: 12px;
+}
+.el-tabs {
+  &__item {
+    color: var(--white-color);
+  }
 }
 .el-table {
   .el-table__header {

@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2021-04-22 16:25:54
  * @LastEditors: su
- * @LastEditTime: 2023-10-11 11:53:06
+ * @LastEditTime: 2023-10-12 17:16:43
  */
 import { createRouter, createWebHashHistory } from 'vue-router';
 // eslint-disable-next-line import/no-unresolved
@@ -25,6 +25,11 @@ const routes = [
     path: '/display',
     name: 'Display',
     component: () => import('@/views/display/index.vue')
+  },
+  {
+    path: '/build/:id',
+    name: 'Build',
+    component: () => import('@/views/build/index.vue')
   },
   {
     path: '/test',

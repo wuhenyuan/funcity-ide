@@ -1,11 +1,11 @@
 <!--
  * @Author: your name
  * @Date: 2022-04-18 00:50:18
- * @LastEditTime: 2022-06-02 15:26:06
+ * @LastEditTime: 2023-10-12 16:35:08
  * @LastEditors: su
  * @Description: 基于element-plus封装的form表单组件 仅包含form-item内容，可进行自定义增加目前支持
  * input、input-number、textarea、color-picker、switch、slider、select、imgList、date、upload
- * @FilePath: \nanhai_constructionIOC\src\components\customForm.vue
+ * @FilePath: \funcity-ide\src\components\common\ft-form\customForm.vue
 -->
 <template>
   <div class="flex flex-wrap">
@@ -14,7 +14,7 @@
         v-for="(item, index) in formInfo"
         :key="index"
         :label="`${item.name ? item.name + '：' : ''}`"
-        :label-width="`${getAdaptionValue(120)}px`"
+        label-width="150px"
         :prop="item.rule ? item.model : ''"
         :rules="item.rule || []"
         :style="{ flex: item.width ? '1 0 100%' : '1 0 50%' }"
@@ -69,6 +69,8 @@
             style="width: 100%"
             placeholder="请选择"
             v-if="item.data"
+            teleported="false"
+            @change="handleSelect($event, item)"
           >
             <el-option
               v-for="(oItem, oIndex) in item.data"
@@ -95,32 +97,44 @@
           </el-card>
         </template>
         <template v-if="item.type === 'date'">
-          <el-config-provider :locale="zhCn">
-            <el-date-picker
-              v-model="styleFormData[item.model]"
-              type="date"
-              :placeholder="item.label ? styleFormData[item.label] : '选择时间'"
-              style="width: 100%"
-            />
-          </el-config-provider>
+          <!-- <el-config-provider :locale="zhCn"> -->
+          <el-date-picker
+            v-model="styleFormData[item.model]"
+            type="date"
+            :placeholder="item.label ? styleFormData[item.label] : '选择时间'"
+            style="width: 100%"
+          />
+          <!-- </el-config-provider> -->
         </template>
         <template v-if="item.type === 'upload'">
-          <el-button class="iconfont icondaoru" @click="handleAction()">上传数据</el-button>
-          <img
-            v-if="item.uploadType === 'img' && (imageUrl || styleFormData[item.model])"
-            :src="imageUrl || styleFormData[item.model]"
-            class="avatar"
-            style="height: 100px; height: 100px; object-fit: contain"
-          />
-          <input
-            @change="changepic($event, item.model)"
-            id="file"
-            class="filepath"
-            type="file"
-            multiple="multiple"
-            :accept="item.accept"
-            hidden
-          />
+          <template v-if="item.isDrag">
+            <el-upload id="file" class="filepath" drag multiple :accept="item.accept">
+              <!-- @change="handleUpload($event, item)" -->
+              <i class="iconfont iconfont-daoru1"></i>
+              <div class="el-upload__text" v-html="item.text"></div>
+              <template #tip v-if="item.tip">
+                <div class="el-upload__tip">{{ item.tip }}</div>
+              </template>
+            </el-upload>
+          </template>
+          <template v-else>
+            <el-button class="iconfont icondaoru" @click="handleAction()">上传数据</el-button>
+            <img
+              v-if="item.uploadType === 'img' && (imageUrl || styleFormData[item.model])"
+              :src="imageUrl || styleFormData[item.model]"
+              class="avatar"
+              style="height: 100px; height: 100px; object-fit: contain"
+            />
+            <input
+              @change="changepic($event, item.model)"
+              id="file"
+              class="filepath"
+              type="file"
+              multiple="multiple"
+              :accept="item.accept"
+              hidden
+            />
+          </template>
         </template>
       </el-form-item>
     </template>
@@ -128,12 +142,12 @@
 </template>
 
 <script setup>
-import { ref, defineProps, nextTick, watch, onMounted } from 'vue';
-import zhCn from 'element-plus/lib/locale/lang/zh-cn';
+import { ref, defineProps, nextTick, watch, onMounted, defineEmits } from 'vue';
+// import zhCn from 'element-plus/lib/locale/lang/zh-cn';
 import { ElMessage } from 'element-plus';
-import { getAdaptionValue } from '@/utils/util';
 
 const selectRef = ref('');
+const emits = defineEmits(['select']);
 const props = defineProps({
   // 配置 类别区分
   config: {
@@ -167,7 +181,17 @@ const changepic = (res, model) => {
     reader.readAsDataURL(file.files[0]);
   }
 };
-
+const handleSelect = (res, model) => {
+  emits('select', { name: model, value: res });
+};
+// const handleUpload = (res, model) => {
+//   console.log(
+//     '%c [ handleUpload ]-190',
+//     'font-size:13px; background:#4347b2; color:#878bf6;',
+//     res,
+//     model
+//   );
+// };
 const handleAction = () => {
   nextTick(() => {
     const fileDom = document.getElementById('file');
@@ -250,6 +274,9 @@ onMounted(() => {
       color: rgba(177, 214, 252, 0.5);
     }
   }
+  .el-input__wrapper {
+    padding: 0;
+  }
   .el-input-group--append {
     :deep(.el-input__inner) {
       border-right: none !important;
@@ -275,6 +302,11 @@ onMounted(() => {
 }
 :deep(.el-form-item__error) {
   top: 80%;
+}
+:deep(.el-select) {
+  .el-input__wrapper {
+    padding: 1px 11px;
+  }
 }
 .form-append {
   :deep(.el-input) {
@@ -319,6 +351,16 @@ onMounted(() => {
       margin-left: -1px;
       background-color: rgba(177, 214, 252, 0.1) !important;
     }
+  }
+}
+.filepath {
+  width: 100%;
+}
+:deep(.el-upload) {
+  .el-upload-dragger {
+    background-color: #0f1014 !important;
+    color: var(--white-color);
+    border: 1px solid #393b4a !important;
   }
 }
 </style>
