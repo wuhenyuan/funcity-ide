@@ -10,6 +10,7 @@
  */
 
 import LayerData from './LayerData';
+import LayerLoader from './LayerLoader';
 
 const { maptalks } = window;
 const levelColor = ['#7f9aee', '#a281b9', '#c66985', '#e95050'];
@@ -24,7 +25,8 @@ export default class LayerManager {
     this.list.push(...this.generateLayerList(this.map.getLayers()));
     // [ ] 响应性待定
     this.rootData = this.list.find((element) => element.label === 'group');
-    map.layerManager = this;
+    this.map.layerManager = this;
+    this.map.layerLoader = new LayerLoader(map);
     return this;
   }
 

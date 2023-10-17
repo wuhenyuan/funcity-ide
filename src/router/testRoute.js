@@ -15,9 +15,9 @@ const testRoute = [
     component: () => import('@/components/test/FileSystem.vue')
   },
   {
-    path: 'DataLoader',
-    name: 'DataLoader',
-    component: () => import('@/components/test/DataLoader.vue')
+    path: 'LayerLoader',
+    name: 'LayerLoader',
+    component: () => import('@/components/test/LayerLoader.vue')
   }
 ];
 
