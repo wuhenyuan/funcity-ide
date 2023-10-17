@@ -1,8 +1,8 @@
 /*
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-10-17 16:08:43
- * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2023-10-17 17:20:29
+ * @LastEditors: sudongpeng denny@frontop.cn
+ * @LastEditTime: 2023-10-17 17:29:04
  * @FilePath: \funcity-ide\src\class\LayerManager\LayerLoader.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -163,18 +163,22 @@ export default class LayerLoader {
   /**
    * @description 根据矢量切片服务创建vtLayer
    */
-  createVtLayer(opts) {
+  loadVectorTileLayer(opts) {
     const { urlTemplate, spatialReference, checkData } = opts;
+    const _name = `vt_${generateRandom().slice(0, 5)}`;
     // 处理参数--
     let style = {};
     const keys = checkData.map((v) => MaptalksMvtTypes[v]);
     style = generateInitStyle(keys);
 
-    if (!urlTemplate) alert('请输入矢量切片地址');
-    return new maptalks.VectorTileLayer('vt', {
+    if (!urlTemplate) return new Error('请输入矢量切片地址');
+    const layer = new maptalks.VectorTileLayer(_name, {
       urlTemplate,
       spatialReference: spatialReference || 'preset-vt-3857',
       style: style ? { style } : {}
     });
+
+    this.layerManager.add(layer);
+    return layer;
   }
 }
