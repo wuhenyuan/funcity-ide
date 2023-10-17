@@ -1,15 +1,17 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-16 11:22:40
- * @LastEditTime: 2023-10-16 22:04:51
+ * @LastEditTime: 2023-10-17 14:25:06
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\views\build\components\layerDrawer.vue
 -->
 <template>
   <div class="layer-drawer">
-    <el-tabs class="tabs-container">
-      <el-tab-pane label="图层"></el-tab-pane>
+    <el-tabs type="border-card" class="tabs-container">
+      <el-tab-pane label="图层">
+        <layerList :list="state.layerList"></layerList>
+      </el-tab-pane>
       <el-tab-pane label="历史记录"></el-tab-pane>
       <el-tab-pane label="警告"></el-tab-pane>
     </el-tabs>
@@ -26,7 +28,8 @@
 </template>
 
 <script setup>
-import { defineEmits, reactive } from 'vue';
+import { defineEmits, onMounted, reactive } from 'vue';
+import layerList from '@/views/build/components/layerList.vue';
 
 const emits = defineEmits(['handleBtn']);
 const state = reactive({
@@ -34,6 +37,41 @@ const state = reactive({
     { id: 1, title: '复制', icon: 'copy' },
     { id: 2, title: '新增图层', icon: 'tianjia' },
     { id: 3, title: '删除图层', icon: 'shanchu1' }
+  ],
+  defaultLayer: [
+    {
+      id: 0,
+      label: '背景',
+      enable: false,
+      children: [
+        {
+          enable: false,
+          label: '地面',
+          renderPlugin: {
+            type: 'fill'
+          },
+          symbol: {
+            polygonFill: [0.54, 0.54, 0.54, 1],
+            polygonOpacity: 1
+          },
+          extras: {
+            currentMaterial: ''
+          }
+        }
+      ]
+    }
+  ],
+  layerList: [
+    // {
+    //   id: 1,
+    //   label: '水系',
+    //   enable: false
+    // },
+    // {
+    //   id: 2,
+    //   label: '道路',
+    //   enable: false
+    // }
   ]
 });
 // 底部按钮点击
@@ -50,9 +88,15 @@ const handleClickBtn = (params) => {
   //     break;
   // }
 };
+onMounted(() => {
+  state.layerList.push(...state.defaultLayer);
+});
 </script>
 
 <style lang="scss" scoped>
+.layer-drawer {
+  z-index: 1;
+}
 .tabs-container {
   height: calc(100% - 30px);
 }

@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-10-17 14:19:18
- * @LastEditors: sudongpeng denny@frontop.cn
+ * @LastEditTime: 2023-10-17 14:30:01
+ * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
 -->
@@ -277,8 +277,6 @@ onMounted(() => {
       padding: 0 10px;
       font-size: 14px;
       justify-content: space-between;
-    }
-    :deep(.el-collapse) {
     }
   }
 }

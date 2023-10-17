@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-12 16:53:13
- * @LastEditTime: 2023-10-16 22:19:50
+ * @LastEditTime: 2023-10-17 11:36:58
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\layer\components\GeoJson.vue
@@ -139,6 +139,7 @@ const state = reactive({
 const GeoJson = reactive({
   format: '本地文件',
   localFile: '',
+  localFileType: '',
   urlTemplate: null, // GeoJson文件/ URL地址
   method: 'GET', // 请求方式
   Headers: '',
@@ -146,6 +147,7 @@ const GeoJson = reactive({
 });
 const uploadFile = (options) => {
   const { file } = options;
+  GeoJson.localFileType = file.name.split('.').pop();
   state.localFileName = file.name;
   // 创建一个FileReader对象
   const render = new FileReader();
