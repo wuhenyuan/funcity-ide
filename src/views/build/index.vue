@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-10-17 14:30:01
+ * @LastEditTime: 2023-10-17 14:55:36
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -216,8 +216,6 @@ onMounted(() => {
     line-height: 33px;
     text-align: center;
     margin: 4px 16px 0 0;
-    i {
-    }
   }
 }
 .build-container {
