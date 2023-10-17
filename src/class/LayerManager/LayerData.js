@@ -31,6 +31,11 @@ export default class LayerData {
           target.layer.setZIndex(value);
           return true;
         }
+        if (property === 'label') {
+          target.label = value;
+          target.layer.setId(value);
+          return true;
+        }
         return false;
       }
     });
