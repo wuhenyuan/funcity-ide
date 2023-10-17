@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-12 16:53:13
- * @LastEditTime: 2023-10-16 22:17:51
+ * @LastEditTime: 2023-10-17 16:22:18
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\layer\components\tileLayer.vue
@@ -75,9 +75,9 @@ const rules = {
 };
 const state = reactive({
   formatData: [
-    { id: 1, label: 'image/png', value: 'image/png' },
-    { id: 2, label: 'image/jpeg', value: 'image/jpeg' },
-    { id: 3, label: 'image/gif', value: 'image/gif' }
+    { id: 1, label: 'png', value: 'png' },
+    { id: 2, label: 'jpeg', value: 'jpeg' },
+    { id: 3, label: 'gif', value: 'gif' }
   ],
   selectData: [
     { id: 1, label: 'wmts', value: 'wmts' },

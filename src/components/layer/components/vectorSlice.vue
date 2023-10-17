@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-12 16:53:13
- * @LastEditTime: 2023-10-17 15:49:36
+ * @LastEditTime: 2023-10-17 16:21:08
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\layer\components\vectorSlice.vue
@@ -142,7 +142,7 @@ const handleSubmit = () => {
     }
     store.commit('updateActiveField', {
       fields: ['layerInfo'],
-      values: [{ name: '瓦片图层', data: vectorSlice }]
+      values: [{ name: '矢量切片', data: vectorSlice }]
     });
   });
 };
