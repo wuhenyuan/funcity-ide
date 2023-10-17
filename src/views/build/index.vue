@@ -1,9 +1,9 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-10-16 22:17:19
- * @LastEditors: su
- * @Description: 
+ * @LastEditTime: 2023-10-17 10:30:05
+ * @LastEditors: sudongpeng denny@frontop.cn
+ * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
 -->
 <template>
@@ -21,7 +21,7 @@
     </div>
     <div class="build-container flex">
       <layerDrawer class="layerDrawer" :data="state.data" @handleBtn="layerDrawerFun" />
-      <div class="map-container"></div>
+      <div class="map-container" ref="dom"></div>
       <div class="menu params manage-property">
         <el-tabs type="card" v-model="state.activeName" class="demo-tabs" @tab-click="handleClick">
           <el-tab-pane :name="item.name" v-for="item in state.tabsData" :key="item.id">
@@ -75,12 +75,15 @@
 </template>
 
 <script setup>
-import { onMounted, reactive, watch } from 'vue';
+import { onMounted, reactive, watch, ref, nextTick } from 'vue';
 import layerDrawer from '@/views/build/components/layerDrawer.vue';
 import { useRouter } from 'vue-router';
 import { useStore } from 'vuex';
 import layerDialog from '@/components/layer/layerDialog.vue';
+import FileManager from '@/class/FileManager';
+import LayerManager from '@/class/LayerManager';
 
+const dom = ref();
 const router = useRouter();
 const store = useStore();
 // 自动保存
@@ -133,7 +136,14 @@ watch(
   },
   { immediate: true, deep: true }
 );
-onMounted(() => {});
+onMounted(() => {
+  nextTick(() => {
+    const defaultMap = FileManager.newMap(dom.value);
+    const layerManager = new LayerManager(defaultMap);
+    layerManager.log();
+    if (import.meta.env.DEV) console.log(layerManager.list);
+  });
+});
 </script>
 
 <style lang="scss" scoped>
