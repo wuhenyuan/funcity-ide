@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-10-17 10:30:05
+ * @LastEditTime: 2023-10-17 11:35:15
  * @LastEditors: sudongpeng denny@frontop.cn
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -82,6 +82,7 @@ import { useStore } from 'vuex';
 import layerDialog from '@/components/layer/layerDialog.vue';
 import FileManager from '@/class/FileManager';
 import LayerManager from '@/class/LayerManager';
+import EnvManager from '@/class/EnvManager';
 
 const dom = ref();
 const router = useRouter();
@@ -138,10 +139,16 @@ watch(
 );
 onMounted(() => {
   nextTick(() => {
+    // 默认地图
     const defaultMap = FileManager.newMap(dom.value);
+
+    // 图层管理模块
     const layerManager = new LayerManager(defaultMap);
     layerManager.log();
     if (import.meta.env.DEV) console.log(layerManager.list);
+    // 环境模块
+    const envManager = new EnvManager(defaultMap);
+    console.log('envManager', envManager);
   });
 });
 </script>
