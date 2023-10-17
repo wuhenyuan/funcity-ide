@@ -20,9 +20,9 @@ export default class FileManager {
     if (!dom || !(dom instanceof HTMLElement)) return;
     const map = new maptalks.Map(dom, {
       center: [116.39105683, 39.9151731], // 默认位置 北京天安门
-      zoom: 13,
-      pitch: 0,
-      bearing: -2,
+      zoom: 16,
+      pitch: 45,
+      bearing: -45,
       centerCross: true,
       attribution: false,
       zoomControl: true, // add zoom control
@@ -115,14 +115,14 @@ export default class FileManager {
         }
       }
     };
-    // const tileLayer = new maptalks.TileLayer('base', {
-    //   urlTemplate: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png',
-    //   subdomains: ['a', 'b', 'c', 'd'],
-    //   attribution:
-    //     '&copy; <a href="http://osm.org">OpenStreetMap</a> contributors, &copy; <a href="https://carto.com/">CARTO</a>'
-    // });
+    const tileLayer = new maptalks.TileLayer('base', {
+      urlTemplate: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png',
+      subdomains: ['a', 'b', 'c', 'd'],
+      attribution:
+        '&copy; <a href="http://osm.org">OpenStreetMap</a> contributors, &copy; <a href="https://carto.com/">CARTO</a>'
+    });
     const threeLayer = new maptalks.ThreeLayer('three');
-    const groupLayer = new maptalks.GroupGLLayer('group', [threeLayer], { sceneConfig });
+    const groupLayer = new maptalks.GroupGLLayer('group', [tileLayer, threeLayer], { sceneConfig });
     groupLayer.addTo(map);
 
     if (import.meta.env.DEV) window.map = map;
