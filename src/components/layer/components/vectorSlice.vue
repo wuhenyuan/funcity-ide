@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-12 16:53:13
- * @LastEditTime: 2023-10-17 16:21:08
+ * @LastEditTime: 2023-10-17 16:33:37
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\layer\components\vectorSlice.vue
@@ -119,10 +119,10 @@ const state = reactive({
 });
 // 矢量切片
 const vectorSlice = reactive({
-  dataSource: `自定义矢量地图测试服务`, // 数据源
+  dataSource: `maptalks矢量地图测试服务`, // 数据源
   urlTemplate: 'http://tile.maptalks.com/test/planet-single/{z}/{x}/{y}.mvt', // 数据源地址
   token: 'pk.eyJ1IjoiemhlbmZ1IiwiYSI6ImNqamY2OXF0azA1M3kzdnF0enRoZm83aXQifQ.WpJebxPjCnmszaxHDRBrtw',
-  elementSelection: [], // 要素选择
+  // elementSelection: [], // 要素选择
   checkData: []
 });
 const handleStep = () => {
