@@ -35,22 +35,15 @@ onMounted(() => {
   const dianlayer = layerLoader.loadGeoJson(`${window.location.origin}/data/dian.geojson`);
   const xianlayer = layerLoader.loadGeoJson(`${window.location.origin}/data/xian.geojson`);
   const mianlayer = layerLoader.loadGeoJson(`${window.location.origin}/data/mian.geojson`);
-
-  layerManager.add(dianlayer);
-  layerManager.add(xianlayer);
-  layerManager.add(mianlayer);
-
   const wmtsLayerName = ref();
   const f1 = gui.value.addFolder('WMTS加载');
   f1.add({ 加载: false }, '加载').onChange((val) => {
     if (val) {
-      // TODO 处理加载
+      // 处理加载
       wmtsLayerName.value = layerLoader.loadWMTS(wmtsData);
-      console.log('wmtsResult', wmtsLayerName.value);
+      console.log('wmtsLayerName.value', wmtsLayerName.value);
     } else {
-      const target = map.getLayer('group').getLayer(wmtsLayerName.value);
-      // eslint-disable-next-line no-unused-expressions
-      target && target.remove();
+      layerManager.remove(wmtsLayerName.value);
     }
   });
 

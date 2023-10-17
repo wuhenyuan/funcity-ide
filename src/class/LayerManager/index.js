@@ -26,7 +26,7 @@ export default class LayerManager {
     // [ ] 响应性待定
     this.rootData = this.list.find((element) => element.label === 'group');
     this.map.layerManager = this;
-    this.map.layerLoader = new LayerLoader(map);
+    this.map.layerLoader = new LayerLoader(map, this);
     return this;
   }
 

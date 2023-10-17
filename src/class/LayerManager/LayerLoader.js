@@ -4,11 +4,15 @@ import { generateRandom } from '@/utils/util';
 
 const { maptalks } = window;
 export default class LayerLoader {
-  constructor(map) {
+  constructor(map, layerManager) {
     if (!map) {
       return new Error('map未初始化');
     }
+    if (!layerManager) {
+      return new Error('图层管理器未初始化');
+    }
     this.map = map;
+    this.layerManager = layerManager;
     return this;
   }
 
@@ -41,7 +45,7 @@ export default class LayerLoader {
         const params = conf[0];
         params.urlTemplate += `&${token}`;
         const layer = new maptalks.TileLayer(name, params);
-        layer.addTo(this.map.getLayer('group'));
+        this.layerManager.add(layer);
       });
     } else {
       const resultURL = `${
@@ -54,10 +58,10 @@ export default class LayerLoader {
         errorUrl: `${window.location.origin}/images/error.svg`
       });
       setTimeout(() => {
-        layer.addTo(this.map.getLayer('group'));
+        this.layerManager.add(layer);
       });
     }
-
+    // BUG 传出layer本身是undefined；
     return name;
   }
 
@@ -82,12 +86,10 @@ export default class LayerLoader {
       }
     }
   ) {
-    const layer = new maptalks.GeoJSONVectorTileLayer(
-      name || `geojson_${generateRandom().slice(0, 5)}`,
-      {
-        data: url
-      }
-    );
+    const _name = name || `geojson_${generateRandom().slice(0, 5)}`;
+    const layer = new maptalks.GeoJSONVectorTileLayer(_name, {
+      data: url
+    });
     layer.setStyle(
       styles.custom || [
         // 点
@@ -131,7 +133,7 @@ export default class LayerLoader {
         }
       ]
     );
-
+    this.layerManager.add(layer);
     return layer;
   }
 
