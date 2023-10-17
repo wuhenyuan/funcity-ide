@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-09-26 14:34:02
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-10-17 14:25:53
+ * @LastEditTime: 2023-10-17 14:56:16
  * @Description: 图层管理器
  */
 
@@ -200,8 +200,15 @@ export default class LayerManager {
     return type !== 'inner';
   }
 
-  // TODO 通过id 查询图层
-  findById() {}
+  // 通过id 查询图层
+  findById(id) {
+    let result = this.list.find((element) => element.label === id);
+    if (result) {
+      return result;
+    }
+    result = this.rootData.children.find((element) => element.label === id);
+    return result;
+  }
 
   /**
    * ==============================修改======================================
