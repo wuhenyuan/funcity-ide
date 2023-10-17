@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-10-17 11:35:15
+ * @LastEditTime: 2023-10-17 14:19:18
  * @LastEditors: sudongpeng denny@frontop.cn
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -149,6 +149,24 @@ onMounted(() => {
     // 环境模块
     const envManager = new EnvManager(defaultMap);
     console.log('envManager', envManager);
+
+    // 测试用
+    const { maptalks } = window;
+    const gltfLayer = new maptalks.GLTFLayer('gltfLayer');
+    const cube = new maptalks.GLTFMarker(
+      new maptalks.Coordinate([defaultMap.getCenter().x, defaultMap.getCenter().y, 150]),
+      {
+        symbol: {
+          url: 'cube',
+          shadow: true,
+          scaleX: 1,
+          scaleY: 1,
+          scaleZ: 1
+        }
+      }
+    );
+    gltfLayer.addGeometry(cube);
+    layerManager.add(gltfLayer);
   });
 });
 </script>
