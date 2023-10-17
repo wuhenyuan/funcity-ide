@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-10-17 14:55:36
- * @LastEditors: su
+ * @LastEditTime: 2023-10-17 17:06:37
+ * @LastEditors: sudongpeng denny@frontop.cn
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
 -->
@@ -85,6 +85,7 @@ import LayerManager from '@/class/LayerManager';
 import EnvManager from '@/class/EnvManager';
 
 const dom = ref();
+const map = ref();
 const router = useRouter();
 const store = useStore();
 // 自动保存
@@ -121,11 +122,45 @@ const layerDrawerFun = (params) => {
       break;
   }
 };
+
+const handleLayerData = (layerInfo) => {
+  console.log('layerInfo', layerInfo);
+  if (!map.value) return '地图未初始化';
+  const { name: type } = layerInfo;
+  const { layerLoader, layerManager } = map.value;
+  if (!layerLoader) return new Error('layerLoader is undefined');
+  switch (type) {
+    case '瓦片图层':
+      {
+        const val = layerLoader.loadWMTS(layerInfo.data);
+        console.log('val', val);
+      }
+      break;
+    case '矢量切片':
+      console.log('矢量切片');
+      break;
+    case 'geojson':
+      {
+        const fileData = layerInfo.data.localFile;
+        const val = layerLoader.loadGeoJson(JSON.parse(fileData));
+        console.log('val', val);
+      }
+      break;
+    default:
+      break;
+  }
+  store.commit('updateActiveField', {
+    fields: ['layerList'],
+    values: [{ data: layerManager.list[0] }]
+  });
+  return type;
+};
 // 监听获取新建图层数据
 watch(
   () => store.state.active.layerInfo,
   (n) => {
     state.layerInfo = n;
+    handleLayerData(state.layerInfo);
     state.showLayerDialog = false;
   },
   { immediate: true, deep: true }
@@ -141,7 +176,7 @@ onMounted(() => {
   nextTick(() => {
     // 默认地图
     const defaultMap = FileManager.newMap(dom.value);
-
+    map.value = defaultMap;
     // 图层管理模块
     const layerManager = new LayerManager(defaultMap);
     layerManager.log();
