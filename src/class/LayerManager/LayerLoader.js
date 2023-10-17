@@ -32,6 +32,7 @@ export default class LayerLoader {
     }
   ) {
     const { url: baseURL } = data;
+    console.log('baseURL', baseURL);
     if (!baseURL) return undefined;
     const name = `wmts_${generateRandom().slice(0, 5)}`;
     if (baseURL.includes('tianditu')) {
