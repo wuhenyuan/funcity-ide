@@ -22,21 +22,7 @@
       </el-menu-item>
     </el-menu>
     <div class="container">
-      <tileLayerCom v-if="state.menuActive === 1"></tileLayerCom>
-      <!-- <el-form
-        ref="baseInfo"
-        :model="styleFormData"
-        v-if="styleFormData && state.menuActive === 2"
-        :rules="rules"
-      >
-        <customForm
-          :config="layerConfigData"
-          :formData="styleFormData"
-          ref="baseForm"
-          type="collapse"
-        >
-        </customForm>
-      </el-form> -->
+      <tileLayerCom v-if="state.menuActive === 1" />
       <vectorSlice v-if="state.menuActive === 2" />
       <GeoJsonCom v-if="state.menuActive === 3" />
     </div>
@@ -44,8 +30,8 @@
 </template>
 
 <script setup>
-import { onMounted, reactive, ref, defineProps, watch } from 'vue';
-import { cloneDeep } from 'lodash';
+import { onMounted, reactive, defineProps, watch } from 'vue';
+// import { cloneDeep } from 'lodash';
 import tileLayerCom from '@/components/layer/components/tileLayer.vue';
 import vectorSlice from '@/components/layer/components/vectorSlice.vue';
 import GeoJsonCom from '@/components/layer/components/GeoJson.vue';
@@ -65,23 +51,23 @@ const state = reactive({
     { id: 3, label: 'GeoJson' }
   ]
 });
-const styleFormData = ref(null);
-const layerConfigData = ref(null);
-const rules = {
-  isRequired: [
-    {
-      required: true,
-      validator: (rule, value, callback) => {
-        if (value === '') {
-          callback(new Error('不能为空'));
-        } else {
-          callback();
-        }
-      },
-      trigger: 'blur'
-    }
-  ]
-};
+// const styleFormData = ref(null);
+// const layerConfigData = ref(null);
+// const rules = {
+//   isRequired: [
+//     {
+//       required: true,
+//       validator: (rule, value, callback) => {
+//         if (value === '') {
+//           callback(new Error('不能为空'));
+//         } else {
+//           callback();
+//         }
+//       },
+//       trigger: 'blur'
+//     }
+//   ]
+// };
 
 // 矢量切片
 // const vectorSlice = reactive({
@@ -89,38 +75,38 @@ const rules = {
 //   elementSelection: null // 要素选择
 // });
 
-const initConfig = (index = 1) => {
-  const idx = String(index);
-  layerConfigData.value = [];
-  styleFormData.value = null;
-  switch (idx) {
-    case '1':
-      break;
-    case '2':
-      layerConfigData.value = [
-        { name: '数据源地址', type: 'input', model: 'urlTemplate', rule: rules.isRequired },
-        { name: '要素选择', type: 'input', model: 'elementSelection', rule: rules.isRequired }
-      ];
-      styleFormData.value = cloneDeep(vectorSlice);
-      break;
-    case '3':
-      break;
-    default:
-      break;
-  }
-};
+// const initConfig = (index = 1) => {
+//   const idx = String(index);
+//   layerConfigData.value = [];
+//   styleFormData.value = null;
+//   switch (idx) {
+//     case '1':
+//       break;
+//     case '2':
+//       layerConfigData.value = [
+//         { name: '数据源地址', type: 'input', model: 'urlTemplate', rule: rules.isRequired },
+//         { name: '要素选择', type: 'input', model: 'elementSelection', rule: rules.isRequired }
+//       ];
+//       styleFormData.value = cloneDeep(vectorSlice);
+//       break;
+//     case '3':
+//       break;
+//     default:
+//       break;
+//   }
+// };
 watch(
   () => props.visible,
   (n) => {
     if (n) {
-      initConfig();
+      // initConfig();
     }
   }
 );
 // 菜单选择
 const handleSelectMenu = (params) => {
   state.menuActive = params;
-  initConfig(params);
+  // initConfig(params);
 };
 onMounted(() => {});
 </script>
