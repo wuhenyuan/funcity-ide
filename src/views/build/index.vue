@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-10-17 17:06:37
+ * @LastEditTime: 2023-10-17 17:36:19
  * @LastEditors: sudongpeng denny@frontop.cn
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -137,7 +137,10 @@ const handleLayerData = (layerInfo) => {
       }
       break;
     case '矢量切片':
-      console.log('矢量切片');
+      {
+        const val = layerLoader.loadVectorTileLayer(layerInfo.data);
+        console.log('val', val);
+      }
       break;
     case 'geojson':
       {
