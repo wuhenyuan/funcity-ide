@@ -3,7 +3,7 @@
 import { generateRandom } from '@/utils/util';
 
 const { maptalks } = window;
-export default class DataLoader {
+export default class LayerLoader {
   constructor(map) {
     if (!map) {
       return new Error('map未初始化');
