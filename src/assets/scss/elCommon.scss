@@ -296,6 +296,9 @@ textarea,
   border: none;
   color: #fff;
   padding: 0;
+  &:hover {
+    color: #fff;
+  }
 }
 .el-button--primary {
   background-color: transparent;

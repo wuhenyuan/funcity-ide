@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-10-16 11:10:44
+ * @LastEditTime: 2023-10-16 22:17:19
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -10,7 +10,7 @@
   <div class="fun-container">
     <div class="build-header flex">
       <div class="header-left flex">
-        <div class="layer-title">{{ state.title }}</div>
+        <div class="layer-title">{{ state.activeOption.name }}</div>
         <div class="layer-active">{{ state.layerActive }}</div>
       </div>
       <div class="header-right">
@@ -20,7 +20,7 @@
       </div>
     </div>
     <div class="build-container flex">
-      <layerDrawer class="layerDrawer" :data="state.data" />
+      <layerDrawer class="layerDrawer" :data="state.data" @handleBtn="layerDrawerFun" />
       <div class="map-container"></div>
       <div class="menu params manage-property">
         <el-tabs type="card" v-model="state.activeName" class="demo-tabs" @tab-click="handleClick">
@@ -70,6 +70,8 @@
       </div>
     </div>
   </div>
+
+  <layerDialog v-model="state.showLayerDialog" />
 </template>
 
 <script setup>
@@ -77,11 +79,13 @@ import { onMounted, reactive, watch } from 'vue';
 import layerDrawer from '@/views/build/components/layerDrawer.vue';
 import { useRouter } from 'vue-router';
 import { useStore } from 'vuex';
+import layerDialog from '@/components/layer/layerDialog.vue';
 
 const router = useRouter();
 const store = useStore();
 // 自动保存
 const state = reactive({
+  activeOption: null,
   title: '未标题',
   layerActive: '地面',
   data: [],
@@ -92,17 +96,40 @@ const state = reactive({
     { id: 3, label: '后处理', name: 'PostProcessing', icon: 'iconfont-data_btn' }
   ],
   isPostProcessing: true,
-  layerInfo: {}
+  layerInfo: {},
+  // 新建图层显隐
+  showLayerDialog: false
 });
 // 退出
 const logout = () => {
   router.push({ path: '/display' });
+};
+const layerDrawerFun = (params) => {
+  switch (params.title) {
+    case '复制':
+      break;
+    case '新增图层':
+      state.showLayerDialog = true;
+      break;
+    case '删除图层':
+      break;
+    default:
+      break;
+  }
 };
 // 监听获取新建图层数据
 watch(
   () => store.state.active.layerInfo,
   (n) => {
     state.layerInfo = n;
+    state.showLayerDialog = false;
+  },
+  { immediate: true, deep: true }
+);
+watch(
+  () => store.state.active.activeOption,
+  (n) => {
+    state.activeOption = n;
   },
   { immediate: true, deep: true }
 );

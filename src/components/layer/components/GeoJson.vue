@@ -1,16 +1,13 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-12 16:53:13
- * @LastEditTime: 2023-10-16 11:23:14
+ * @LastEditTime: 2023-10-16 22:19:50
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\layer\components\GeoJson.vue
 -->
 <template>
-  <el-form class="layerForm" :model="formInfo" :rules="rules">
-    <!-- <el-form-item label="图层ID" :rules="rules.isRequired">
-      <el-input v-model="GeoJson.id" placeholder="请输入图层名称"></el-input>
-    </el-form-item> -->
+  <el-form ref="GeoJsonForm" class="layerForm" :model="GeoJson" :rules="rules">
     <el-form-item label="数据源模式" :rules="rules.isRequired">
       <el-select v-model="GeoJson.format" placeholder="请选择数据源模式">
         <el-option
@@ -18,6 +15,7 @@
           :key="item.id"
           :label="item.label"
           :value="item.value"
+          :disabled="item.disabled"
         ></el-option>
       </el-select>
     </el-form-item>
@@ -27,17 +25,25 @@
       v-if="GeoJson.format === '本地文件'"
     >
       <el-upload
+        ref="fileInput"
         id="file"
         class="filepath"
         drag
-        multiple
-        accept="text/csv,application/vnd.geo+json,application/json"
+        accept=".csv,.geojson,.json"
         :http-request="uploadFile"
+        :show-file-list="false"
+        :before-upload="beforeUpload"
       >
-        <i class="iconfont iconfont-daoru1"></i>
-        <div class="el-upload__text">
-          将文件拖拽至此处或点击上传<br />支持的文件格式：CSV、GeoJson/JSON
-        </div>
+        <template v-if="state.localFileName">
+          <i class="iconfont iconfont-folder-close"></i>
+          {{ state.localFileName }}
+        </template>
+        <template v-else>
+          <i class="iconfont iconfont-daoru1"></i>
+          <div class="el-upload__text">
+            将文件拖拽至此处或点击上传<br />支持的文件格式：CSV、GeoJson/JSON
+          </div>
+        </template>
       </el-upload>
     </el-form-item>
     <template v-else>
@@ -67,16 +73,29 @@
       </el-form-item>
     </template>
   </el-form>
+  <!-- <div class="viewData" v-if="GeoJson.localFile">
+    <el-tabs v-model="state.viewActiveName" @tab-click="handleClickView">
+      <el-tab-pane label="数据预览" name="数据预览"></el-tab-pane>
+      <el-tab-pane label="警告" name="警告"></el-tab-pane>
+    </el-tabs>
+    <div class="form-footer">
+      <el-button type="primary" @click="handleRemoveData">上一步</el-button>
+      <el-button type="primary">确认</el-button>
+    </div>
+  </div> -->
   <div class="form-footer">
-    <el-button type="primary" @click="handleStep">下一步</el-button>
-    <el-button type="primary">确认</el-button>
+    <el-button type="primary" @click="handleSubmit">确认</el-button>
   </div>
 </template>
 
 <script setup>
+import { useStore } from 'vuex';
 import { reactive, ref } from 'vue';
+import { ElMessage } from 'element-plus';
 
-const formInfo = ref(null);
+const store = useStore();
+const GeoJsonForm = ref(null);
+const fileInput = ref(null);
 const rules = {
   isRequired: [
     {
@@ -96,7 +115,7 @@ const state = reactive({
   // geojson 数据源选择
   dataSourceToGeoJson: [
     { id: 1, label: '本地文件', value: '本地文件', disabled: false },
-    { id: 2, label: 'URL地址', value: 'URL地址', disabled: false }
+    { id: 2, label: 'URL地址', value: 'URL地址', disabled: true }
   ],
   methodData: [
     { id: 1, label: 'GET', value: 'GET', disabled: false },
@@ -112,12 +131,14 @@ const state = reactive({
         )
     };
   }
-  `
+  `,
+  localFileName: '',
+  viewActiveName: '数据预览'
 });
 // GeoJson
 const GeoJson = reactive({
-  id: 'geojson0',
   format: '本地文件',
+  localFile: '',
   urlTemplate: null, // GeoJson文件/ URL地址
   method: 'GET', // 请求方式
   Headers: '',
@@ -125,13 +146,39 @@ const GeoJson = reactive({
 });
 const uploadFile = (options) => {
   const { file } = options;
-  const formData = new FormData();
-  formData.append('file', file);
-  // TODO: 发送请求到后端，处理上传的文件
-  //   console.log(file, formData);
+  state.localFileName = file.name;
+  // 创建一个FileReader对象
+  const render = new FileReader();
+  render.readAsText(file, 'UTF-8');
+  render.onload = (evt) => {
+    // 读取完文件之后会回来这里
+    const fileString = evt.target.result; // 读取文件内容
+    GeoJson.localFile = fileString;
+  };
+};
+// 上一步
+// const handleRemoveData = () => {
+//   GeoJson.localFile = null;
+// };
+const handleSubmit = () => {
+  GeoJsonForm.value.validate((flag) => {
+    if (!flag) return;
+    if (!GeoJson.localFile) {
+      ElMessage.error('请上传GeoJson文件');
+      return;
+    }
+    store.commit('updateActiveField', {
+      fields: ['layerInfo'],
+      values: [{ name: '瓦片图层', data: GeoJson }]
+    });
+  });
 };
 </script>
 
 <style lang="scss" scoped>
 @import '../scss/index.scss';
+.viewData {
+  padding: 10px 30px;
+  box-sizing: border-box;
+}
 </style>

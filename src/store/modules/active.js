@@ -1,7 +1,7 @@
 /*
  * @Author: wzbin
  * @Date: 2021-11-09
- * @LastEditTime: 2023-10-16 10:39:49
+ * @LastEditTime: 2023-10-16 21:42:18
  * @LastEditors: su
  * @Description: Please set Description
  * @FilePath: \funcity-ide\src\store\modules\active.js
@@ -19,7 +19,19 @@ export default {
   state: {
     userInfo: {},
     layerInfo: {},
-    displayList: []
+    displayList: [],
+    activeOption: {
+      id: 1,
+      name: '',
+      size: '',
+      createdBy: 'su',
+      status: 0, // 0 未发布 1 已发布
+      createdTime: '',
+      updatedTime: '',
+      lastTime: '',
+      useTime: '',
+      detail: ''
+    }
   },
   mutations: {
     ...handleStateChange
