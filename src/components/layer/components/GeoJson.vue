@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-12 16:53:13
- * @LastEditTime: 2023-10-17 11:36:58
+ * @LastEditTime: 2023-10-17 16:20:45
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\layer\components\GeoJson.vue
@@ -171,7 +171,7 @@ const handleSubmit = () => {
     }
     store.commit('updateActiveField', {
       fields: ['layerInfo'],
-      values: [{ name: '瓦片图层', data: GeoJson }]
+      values: [{ name: 'geojson', data: GeoJson }]
     });
   });
 };
