@@ -9,10 +9,10 @@ import LayerManager from './core/LayerManager/index';
 import EnvManager from './core/EnvManager';
 import FileManager from './core/FileManager';
 import Tools from './utils/Tools';
+import App from './core/App';
 
 const Funcity = {
-  // TODO 初始化用的
-  // APP
+  App,
   Tools,
   LayerManager,
   EnvManager,

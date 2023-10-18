@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-10-18 10:30:01
+ * @LastEditTime: 2023-10-18 11:38:50
  * @LastEditors: sudongpeng denny@frontop.cn
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -80,9 +80,7 @@ import layerDrawer from '@/views/build/components/layerDrawer.vue';
 import { useRouter } from 'vue-router';
 import { useStore } from 'vuex';
 import layerDialog from '@/components/layer/layerDialog.vue';
-import FileManager from '@/funcity/core/FileManager';
-import LayerManager from '@/funcity/core/LayerManager';
-import EnvManager from '@/funcity/core/EnvManager';
+import Funcity from '../../funcity';
 
 const dom = ref();
 const map = ref();
@@ -178,14 +176,14 @@ watch(
 onMounted(() => {
   nextTick(() => {
     // 默认地图
-    const defaultMap = FileManager.newMap(dom.value);
+    const defaultMap = new Funcity.App(dom.value);
     map.value = defaultMap;
     // 图层管理模块
-    const layerManager = new LayerManager(defaultMap);
+    const layerManager = new Funcity.LayerManager(defaultMap);
     layerManager.log();
     if (import.meta.env.DEV) console.log(layerManager.list);
     // 环境模块
-    const envManager = new EnvManager(defaultMap);
+    const envManager = new Funcity.EnvManager(defaultMap);
     console.log('envManager', envManager);
 
     // 测试用
