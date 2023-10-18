@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-10-17 17:36:19
+ * @LastEditTime: 2023-10-18 10:30:01
  * @LastEditors: sudongpeng denny@frontop.cn
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -80,9 +80,9 @@ import layerDrawer from '@/views/build/components/layerDrawer.vue';
 import { useRouter } from 'vue-router';
 import { useStore } from 'vuex';
 import layerDialog from '@/components/layer/layerDialog.vue';
-import FileManager from '@/funcity/class/FileManager';
-import LayerManager from '@/funcity/class/LayerManager';
-import EnvManager from '@/funcity/class/EnvManager';
+import FileManager from '@/funcity/core/FileManager';
+import LayerManager from '@/funcity/core/LayerManager';
+import EnvManager from '@/funcity/core/EnvManager';
 
 const dom = ref();
 const map = ref();
