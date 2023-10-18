@@ -2,7 +2,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-17 17:24:17
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-10-18 09:58:23
+ * @LastEditTime: 2023-10-18 14:42:19
  * @Description: 图层加载器 耦合关联LayerManager
  */
 
@@ -44,6 +44,7 @@ export default class LayerLoader {
     console.log('baseURL', baseURL);
     if (!baseURL) return undefined;
     const name = `wmts_${Tools.generateRandom().slice(0, 5)}`;
+    const layer = new maptalks.TileLayer(name, { urlTemplate: '' });
     if (baseURL.includes('tianditu')) {
       const resultURL = `${baseURL}&request=GetCapabilities&service=wmts`;
       const token = data.token || baseURL.slice(baseURL.indexOf('tk='));
@@ -54,7 +55,9 @@ export default class LayerLoader {
         }
         const params = conf[0];
         params.urlTemplate += `&${token}`;
-        const layer = new maptalks.TileLayer(name, params);
+        layer.clear();
+        layer.setOptions(params);
+        layer.forceReload();
         this.layerManager.add(layer);
       });
     } else {
@@ -63,16 +66,17 @@ export default class LayerLoader {
       }${baseURL}?service=WMTS&tilematrix={z}&tilerow={x}&tilecol={y}&tilematrixset=${
         data.tileMatrixSetID
       }&format=tiles&layer=img&style=${data.style || 'default'}&tk=${data.token || ''}`;
-      const layer = new maptalks.TileLayer(name, {
+      layer.clear();
+      layer.setOptions({
         urlTemplate: resultURL,
         errorUrl: `${window.location.origin}/images/error.svg`
       });
-      setTimeout(() => {
-        this.layerManager.add(layer);
-      });
+      layer.forceReload();
+      this.layerManager.add(layer);
+      layer.forceReload();
     }
-    // BUG 传出layer本身是undefined；
-    return name;
+    // 传出layer本身
+    return layer;
   }
 
   loadGeoJson(
