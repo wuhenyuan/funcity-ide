@@ -80,9 +80,9 @@ import layerDrawer from '@/views/build/components/layerDrawer.vue';
 import { useRouter } from 'vue-router';
 import { useStore } from 'vuex';
 import layerDialog from '@/components/layer/layerDialog.vue';
-import FileManager from '@/class/FileManager';
-import LayerManager from '@/class/LayerManager';
-import EnvManager from '@/class/EnvManager';
+import FileManager from '@/funcity/class/FileManager';
+import LayerManager from '@/funcity/class/LayerManager';
+import EnvManager from '@/funcity/class/EnvManager';
 
 const dom = ref();
 const map = ref();
