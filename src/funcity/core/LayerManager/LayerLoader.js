@@ -2,7 +2,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-17 17:24:17
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-10-18 14:42:19
+ * @LastEditTime: 2023-10-18 15:56:26
  * @Description: 图层加载器 耦合关联LayerManager
  */
 
@@ -31,12 +31,13 @@ export default class LayerLoader {
 
   loadWMTS(
     data = {
-      crs: undefined,
+      type: 'wmts',
+      crs: 'EPSG:4326',
       url: undefined,
-      layer: undefined,
-      style: undefined,
-      tileMatrixSetID: 'w',
-      format: 'tiles',
+      layer: '',
+      style: 'default',
+      tileMatrixSetID: '',
+      format: 'image/png',
       token: undefined
     }
   ) {
@@ -46,9 +47,9 @@ export default class LayerLoader {
     const name = `wmts_${Tools.generateRandom().slice(0, 5)}`;
     const layer = new maptalks.TileLayer(name, { urlTemplate: '' });
     if (baseURL.includes('tianditu')) {
-      const resultURL = `${baseURL}&request=GetCapabilities&service=wmts`;
       const token = data.token || baseURL.slice(baseURL.indexOf('tk='));
       if (!token) return new Error('没有获取到token');
+      const resultURL = `${baseURL}&request=GetCapabilities&service=wmts`;
       maptalks.SpatialReference.loadWMTS(resultURL, (err, conf) => {
         if (err) {
           throw new Error(err);
@@ -61,11 +62,28 @@ export default class LayerLoader {
         this.layerManager.add(layer);
       });
     } else {
-      const resultURL = `${
-        baseURL.includes('http') ? '' : 'http:'
-      }${baseURL}?service=WMTS&tilematrix={z}&tilerow={x}&tilecol={y}&tilematrixset=${
-        data.tileMatrixSetID
-      }&format=tiles&layer=img&style=${data.style || 'default'}&tk=${data.token || ''}`;
+      const querys = {
+        SERVICE: data.type, // 指定服务类型，对于WMTS，该值应为"WMTS"。
+        REQUEST: 'GetTile', // 指定请求类型，常见的值包括"GetCapabilities"（获取服务能力文档）、"GetTile"（获取地图切片）和"GetFeatureInfo"（获取切片信息）。
+        VERSION: '1.0.0', // 指定WMTS版本号，例如"1.0.0"或"1.3.0"。
+        LAYER: data.layer, // 指定地图图层的名称或标识符。
+        STYLE: 'default', // 指定地图图层的样式。
+        TILEMATRIXSET: data.tileMatrixSetID || '', // 指定瓦片矩阵集的名称或标识符。
+        TILEMATRIX: '{z}', // 指定所请求地图切片的瓦片矩阵级别。
+        TILEROW: '{x}', // 指定所请求地图切片的瓦片行号。
+        TILECOL: '{y}', // 指定所请求地图切片的瓦片列号。
+        FORMAT: data.format, // 指定所请求地图切片的图像格式，例如"image/png"或"image/jpeg"。
+        WIDTH: '256', // 指定所请求地图切片的宽度（以像素为单位）。
+        HEIGHT: '256', // 指定所请求地图切片的高度（以像素为单位）。
+        CRS: data.crs, // 指定地图切片的坐标参考系统。
+        TK: data.token || ''
+      };
+      const connected = Object.entries(querys)
+        .map(([key, value]) => `${key}=${value}`)
+        .join('&');
+      const patrol = baseURL.includes('http') ? '' : 'http:';
+      const resultURL = `${patrol + baseURL}?${connected}`;
+      console.log('resultURL', resultURL);
       layer.clear();
       layer.setOptions({
         urlTemplate: resultURL,
