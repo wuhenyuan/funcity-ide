@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-12 16:53:13
- * @LastEditTime: 2023-10-17 16:33:37
+ * @LastEditTime: 2023-10-17 16:44:28
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\layer\components\vectorSlice.vue
@@ -54,68 +54,16 @@
 import { reactive, ref, watch } from 'vue';
 import { ElMessage } from 'element-plus';
 import { useStore } from 'vuex';
+import { dataSource, checkData, rules } from '@/option/layerConfig';
 
 const formData = ref(null);
 const store = useStore();
-const rules = {
-  isRequired: [
-    {
-      required: true,
-      validator: (rule, value, callback) => {
-        if (value === '') {
-          callback(new Error('不能为空'));
-        } else {
-          callback();
-        }
-      },
-      trigger: 'blur'
-    }
-  ]
-};
+
 const state = reactive({
   isIndeterminate: true,
   step: '下一步',
-  formatData: [
-    { id: 1, label: 'maptalks矢量地图测试服务', value: 'maptalks矢量地图测试服务' },
-    { id: 2, label: 'mapbox矢量底图服务', value: 'mapbox矢量底图服务' },
-    { id: 3, label: '自定义矢量底图服务', value: '自定义矢量底图服务', disabled: true }
-  ],
-  checkData: [
-    '水系',
-    '草地',
-    '沙漠',
-    '学校',
-    '医院',
-    '娱乐场所',
-    '超市',
-    '停车场',
-    '操场',
-    '地铁站',
-    '火车站',
-    '客运站',
-    '机场',
-    '建筑',
-    '水路',
-    '外国边界',
-    '中国边界',
-    '省边界',
-    '城市边界',
-    '区域边界',
-    '高速公路',
-    '铁路',
-    '在修铁路',
-    '城市环线',
-    '国道',
-    '高铁',
-    '省道',
-    '地铁',
-    '二级道路',
-    '三级道路',
-    '四级道路',
-    '内部道路',
-    '其他道路',
-    '桥'
-  ]
+  formatData: dataSource,
+  checkData
 });
 // 矢量切片
 const vectorSlice = reactive({

@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-10-18 11:51:56
- * @LastEditors: sudongpeng denny@frontop.cn
+ * @LastEditTime: 2023-10-18 21:42:56
+ * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
 -->
@@ -10,7 +10,7 @@
   <div class="fun-container">
     <div class="build-header flex">
       <div class="header-left flex">
-        <div class="layer-title">{{ state.activeOption.name }}</div>
+        <div class="layer-title">{{ state.activeOption?.name || '未标题' }}</div>
         <div class="layer-active">{{ state.layerActive }}</div>
       </div>
       <div class="header-right">
@@ -32,12 +32,7 @@
               </div>
             </template>
             <template v-if="state.activeName === 'Environment'">
-              <el-collapse accordion>
-                <el-collapse-item name="有向光" title="有向光"></el-collapse-item>
-                <el-collapse-item name="阴影" title="阴影"></el-collapse-item>
-                <el-collapse-item name="环境光" title="环境光"></el-collapse-item>
-                <el-collapse-item name="天空盒" title="天空盒"></el-collapse-item>
-              </el-collapse>
+              <environment></environment>
             </template>
             <template v-if="state.activeName === 'Rendering'">
               <div class="layer-name">图层-{{ state.layerActive }}</div>
@@ -76,10 +71,11 @@
 
 <script setup>
 import { onMounted, reactive, watch, ref, nextTick } from 'vue';
-import layerDrawer from '@/views/build/components/layerDrawer.vue';
 import { useRouter } from 'vue-router';
 import { useStore } from 'vuex';
+import layerDrawer from '@/views/build/components/layerDrawer.vue';
 import layerDialog from '@/components/layer/layerDialog.vue';
+import environment from '@/views/build/components/environment.vue';
 import Funcity from '../../funcity';
 
 const dom = ref();
@@ -157,14 +153,14 @@ watch(
     handleLayerData(state.layerInfo);
     state.showLayerDialog = false;
   },
-  { immediate: true, deep: true }
+  { deep: true }
 );
 watch(
   () => store.state.active.activeOption,
   (n) => {
     state.activeOption = n || [];
   },
-  { immediate: true, deep: true }
+  { deep: true }
 );
 onMounted(() => {
   nextTick(() => {

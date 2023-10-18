@@ -12,16 +12,16 @@
       <span class="layer-list-label fs-12">{{ item.label }}</span>
     </span>
 
-    <!-- <layer-list v-if="item.children" :child="true" :list="item.children"></layer-list> -->
+    <layer-list v-if="item.children" :child="true" :list="item.children"></layer-list>
   </div>
 </template>
 
 <script setup>
-import { defineProps } from 'vue';
+import { defineProps, reactive, watch } from 'vue';
 
 const props = defineProps({
   list: {
-    type: Array,
+    type: [Object, Array],
     default: () => []
   },
   child: {
@@ -29,19 +29,26 @@ const props = defineProps({
     default: false
   }
 });
-// const state = reactive({
-//   list: props.list
-// });
-
-// watch(
-//   () => props.list,
-//   (n) => {
-//     state.list = n;
-//   },
-//   {
-//     deep: true
-//   }
-// );
+const state = reactive({
+  list: props.list
+});
+const handleCheck = (params) => {
+  if (params.children) {
+    params.children.forEach((e) => {
+      e.visible = params.visible;
+    });
+  }
+};
+watch(
+  () => props.list,
+  (n) => {
+    console.log('%c [ list ]-46', 'font-size:13px; background:#f4d3da; color:#ffffff;', n);
+    state.list = n;
+  },
+  {
+    deep: true
+  }
+);
 </script>
 
 <style lang="scss" scoped>

@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-12 16:53:13
- * @LastEditTime: 2023-10-17 16:20:45
+ * @LastEditTime: 2023-10-17 16:54:43
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\layer\components\GeoJson.vue
@@ -92,35 +92,15 @@
 import { useStore } from 'vuex';
 import { reactive, ref } from 'vue';
 import { ElMessage } from 'element-plus';
+import { dataSourceToGeoJson, methodData, rules } from '@/option/layerConfig';
 
 const store = useStore();
 const GeoJsonForm = ref(null);
 const fileInput = ref(null);
-const rules = {
-  isRequired: [
-    {
-      required: true,
-      validator: (rule, value, callback) => {
-        if (value === '') {
-          callback(new Error('不能为空'));
-        } else {
-          callback();
-        }
-      },
-      trigger: 'blur'
-    }
-  ]
-};
 const state = reactive({
   // geojson 数据源选择
-  dataSourceToGeoJson: [
-    { id: 1, label: '本地文件', value: '本地文件', disabled: false },
-    { id: 2, label: 'URL地址', value: 'URL地址', disabled: true }
-  ],
-  methodData: [
-    { id: 1, label: 'GET', value: 'GET', disabled: false },
-    { id: 2, label: 'POST', value: 'POST', disabled: false }
-  ],
+  dataSourceToGeoJson,
+  methodData,
   codePlaceholder: `转换函数用于将结果转换成标准GeoJson格式，函数名必须是convert
   示例:
   function convert(data){

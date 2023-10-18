@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-12 16:53:13
- * @LastEditTime: 2023-10-17 16:22:18
+ * @LastEditTime: 2023-10-18 09:48:07
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\layer\components\tileLayer.vue
@@ -52,45 +52,21 @@
 <script setup>
 import { useStore } from 'vuex';
 import { reactive, ref } from 'vue';
-// import { useRouter } from 'vue-router';
-// import { cloneDeep } from 'lodash';
+import { tileType, imageType, rules } from '@/option/layerConfig';
 
 const store = useStore();
 // const router = useRouter();
 const tileLayerForm = ref(null);
-const rules = {
-  isRequired: [
-    {
-      required: true,
-      validator: (rule, value, callback) => {
-        if (value === '') {
-          callback(new Error('不能为空'));
-        } else {
-          callback();
-        }
-      },
-      trigger: 'blur'
-    }
-  ]
-};
 const state = reactive({
-  formatData: [
-    { id: 1, label: 'png', value: 'png' },
-    { id: 2, label: 'jpeg', value: 'jpeg' },
-    { id: 3, label: 'gif', value: 'gif' }
-  ],
-  selectData: [
-    { id: 1, label: 'wmts', value: 'wmts' },
-    { id: 2, label: 'wms', value: 'wms' },
-    { id: 3, label: 'arcgis', value: 'arcgis' }
-  ]
+  formatData: imageType,
+  selectData: tileType
 });
 // 瓦片图层
 const tileLayer = reactive({
   type: 'wmts',
   url: '//server.mars3d.cn/geoserver/gwc/service/wmts', // 数据源地址
   layer: 'mars:hfgh', // 图层名称
-  format: 'image/png', // 数据格式
+  format: 'png', // 数据格式
   tileMatrixSetID: 'EPSG:4326', // 瓦片矩阵ID
   crs: 'EPSG:4326', // 坐标系 (输入框)
   token: ''
