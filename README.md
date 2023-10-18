@@ -11,23 +11,34 @@
 
 ## 目录
 ```base 
-src
+FUNCITY-IDE\SRC
+├─api
 ├─assets
-│  ├─css      # 依赖的css
-│  ├─font     # 字体
-│  ├─images   # 图片，创建文件夹进行分组
-│  └─scss     # 样式表
-├─class
-├─components 
-│  ├─common   # UI组件
-│  ├─other    # 其他组件
-│  └─test     # 单元测试
-├─config      # 配置项
-├─hooks       # 抽离的单例方法
-├─router      # 路由
-├─store       # 状态
-├─utils       # 工具
-└─views       # 页面
+│  ├─css        # 依赖的css
+│  ├─font       # 字体
+│  ├─iconfont   # iconfont
+│  ├─images     # 图片，创建文件夹进行分组
+│  └─scss       # 样式表
+├─components
+│  ├─common     # UI组件
+│  ├─layer      # 组件
+│  ├─other      # 其他组件
+│  └─test       # 单元测试
+├─config        # 全局配置项
+├─funcity       # funcity
+│  ├─config     # funcity配置项
+│  ├─core       # 核心类
+│  ├─data       # 默认数据或示例数据
+│  └─utils      # 工具类
+├─hooks         # 全局hooks
+├─router        # 路由
+├─store         # 状态
+├─test_map      # 测试用
+│  ├─data
+│  ├─service
+│  └─utils
+├─utils         # 全局工具
+└─views         # 页面
 ```
 
 
