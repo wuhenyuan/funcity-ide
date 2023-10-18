@@ -35,4 +35,47 @@ export const MaptalksMvtTypes = {
   桥: ['bridge', '']
 };
 
-export default {};
+export const LineStringConfig = {
+  renderPlugin: {
+    dataConfig: {
+      type: 'line'
+    },
+    sceneConfig: {},
+    type: 'line'
+  },
+  symbol: {
+    lineBloom: false,
+    lineCap: 'butt',
+    lineColor: [0.73, 0.73, 0.73, 1],
+    lineDasharray: [0, 0, 0, 0],
+    lineDashColor: [1, 1, 1, 0],
+    lineDx: 0,
+    lineDy: 0,
+    lineGapWidth: 0,
+    lineJoin: 'miter',
+    lineOpacity: 1,
+    linePatternAnimSpeed: 0,
+    linePatternFile: null,
+    lineStrokeWidth: 0,
+    lineStrokeColor: [0, 0, 0, 0],
+    lineJoinPatternMode: 0,
+    lineWidth: 2,
+    visible: true
+  }
+};
+export const PolygonConfig = {
+  renderPlugin: {
+    dataConfig: {
+      type: 'fill'
+    },
+    sceneConfig: {},
+    type: 'fill'
+  },
+  symbol: {
+    polygonBloom: false,
+    polygonFill: [0.345, 0.345, 0.502, 1],
+    polygonOpacity: 1,
+    polygonPatternFile: null,
+    visible: true
+  }
+};
