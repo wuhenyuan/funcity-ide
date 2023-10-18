@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-16 11:22:40
- * @LastEditTime: 2023-10-18 19:56:03
- * @LastEditors: sudongpeng denny@frontop.cn
+ * @LastEditTime: 2023-10-18 21:59:12
+ * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\components\layerDrawer.vue
 -->
@@ -10,7 +10,7 @@
   <div class="layer-drawer">
     <el-tabs type="border-card" class="tabs-container">
       <el-tab-pane label="图层">
-        <layerList :list="state.layerList"></layerList>
+        <layerListCom :list="state.layerList"></layerListCom>
       </el-tab-pane>
       <el-tab-pane label="历史记录"></el-tab-pane>
       <el-tab-pane label="警告"></el-tab-pane>
@@ -29,7 +29,7 @@
 
 <script setup>
 import { defineEmits, onMounted, reactive, watch } from 'vue';
-import layerList from '@/views/build/components/layerList.vue';
+import layerListCom from '@/views/build/components/layerList.vue';
 import store from '../../../store';
 
 const emits = defineEmits(['handleBtn']);
@@ -62,35 +62,17 @@ const state = reactive({
     //   ]
     // }
   ],
-  layerList: [
-    // {
-    //   id
-    //   label
-    //   layer
-    //   children
-    //   zIndex
-    //   visible
-    // }
-  ]
+  layerList: []
 });
 // 底部按钮点击
 const handleClickBtn = (params) => {
   emits('handleBtn', params);
-  // switch (params) {
-  //   case '复制':
-  //     break;
-  //   case '新增图层':
-  //     break;
-  //   case '删除图层':
-  //     break;
-  //   default:
-  //     break;
-  // }
 };
 
 watch(
   () => store.state.active.layerList,
   (n) => {
+    console.log('%c [ layerList ]-75', 'font-size:13px; background:#85c198; color:#c9ffdc;', n);
     if (n) {
       state.layerList = n;
     }
