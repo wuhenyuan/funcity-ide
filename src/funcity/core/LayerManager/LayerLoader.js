@@ -98,7 +98,7 @@ export default class LayerLoader {
   }
 
   loadGeoJson(
-    url,
+    dataOrUrl,
     name,
     styles = {
       custom: undefined,
@@ -120,7 +120,7 @@ export default class LayerLoader {
   ) {
     const _name = name || `geojson_${Tools.generateRandom().slice(0, 5)}`;
     const layer = new maptalks.GeoJSONVectorTileLayer(_name, {
-      data: url
+      data: dataOrUrl
     });
     layer.setStyle(
       styles.custom || [
