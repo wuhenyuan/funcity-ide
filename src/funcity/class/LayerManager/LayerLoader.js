@@ -1,16 +1,15 @@
 /*
- * @Author: chris.c Chris.C@frontop.cn
- * @Date: 2023-10-17 16:08:43
+ * @Author: 苏东鹏
+ * @Date: 2023-10-17 17:24:17
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-10-17 17:29:04
- * @FilePath: \funcity-ide\src\class\LayerManager\LayerLoader.js
- * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
+ * @LastEditTime: 2023-10-18 09:58:23
+ * @Description: 图层加载器 耦合关联LayerManager
  */
+
 /* eslint-disable no-return-await */
 /* eslint-disable class-methods-use-this */
-import { generateRandom } from '@/utils/util';
-import { MaptalksMvtTypes } from '@/map/data/config';
-import { generateInitStyle } from '../../../map/utils';
+import Tools from '../../utils/Tools';
+import { MaptalksMvtTypes } from '../../config';
 
 const { maptalks } = window;
 export default class LayerLoader {
@@ -44,7 +43,7 @@ export default class LayerLoader {
     const { url: baseURL } = data;
     console.log('baseURL', baseURL);
     if (!baseURL) return undefined;
-    const name = `wmts_${generateRandom().slice(0, 5)}`;
+    const name = `wmts_${Tools.generateRandom().slice(0, 5)}`;
     if (baseURL.includes('tianditu')) {
       const resultURL = `${baseURL}&request=GetCapabilities&service=wmts`;
       const token = data.token || baseURL.slice(baseURL.indexOf('tk='));
@@ -97,7 +96,7 @@ export default class LayerLoader {
       }
     }
   ) {
-    const _name = name || `geojson_${generateRandom().slice(0, 5)}`;
+    const _name = name || `geojson_${Tools.generateRandom().slice(0, 5)}`;
     const layer = new maptalks.GeoJSONVectorTileLayer(_name, {
       data: url
     });
@@ -165,11 +164,11 @@ export default class LayerLoader {
    */
   loadVectorTileLayer(opts) {
     const { urlTemplate, spatialReference, checkData } = opts;
-    const _name = `vt_${generateRandom().slice(0, 5)}`;
+    const _name = `vt_${Tools.generateRandom().slice(0, 5)}`;
     // 处理参数--
     let style = {};
     const keys = checkData.map((v) => MaptalksMvtTypes[v]);
-    style = generateInitStyle(keys);
+    style = Tools.generateInitStyle(keys);
 
     if (!urlTemplate) return new Error('请输入矢量切片地址');
     const layer = new maptalks.VectorTileLayer(_name, {

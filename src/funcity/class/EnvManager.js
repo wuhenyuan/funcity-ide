@@ -1,6 +1,13 @@
+/*
+ * @Author: 苏东鹏
+ * @Date: 2023-10-17 09:57:06
+ * @LastEditors: sudongpeng denny@frontop.cn
+ * @LastEditTime: 2023-10-18 10:21:26
+ * @Description: 环境效果管理器
+ */
 /* eslint-disable prefer-destructuring */
 /* eslint-disable no-param-reassign */
-import { normalizeRGB } from '@/utils/util';
+import Tools from '../utils/Tools';
 
 const DIRECTION = {
   x: 0,
@@ -72,7 +79,7 @@ export default class EnvManager {
   }
 
   updateColor(arr) {
-    const cache = normalizeRGB(...arr);
+    const cache = Tools.normalizeRGB(...arr);
     cache.forEach((item, index) => {
       if (this.dirctionLight.color[index] !== undefined) {
         this.dirctionLight.color[index] = item;
@@ -109,7 +116,7 @@ export default class EnvManager {
           set: (target, property, value) => {
             target[property] = value;
             if (property === 'color') {
-              target[property] = normalizeRGB(...value);
+              target[property] = Tools.normalizeRGB(...value);
             }
             const cache = Object.assign(this.map.getLayer('group').options.sceneConfig, {
               shadow: target

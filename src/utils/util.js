@@ -248,14 +248,3 @@ export const getIndexMAx = (res, alias) => {
 export const getRound = (res) => {
   return round(res, -2);
 };
-
-export function normalizeRGB(red, green, blue) {
-  const normalizedRed = red / 255;
-  const normalizedGreen = green / 255;
-  const normalizedBlue = blue / 255;
-  return [normalizedRed, normalizedGreen, normalizedBlue];
-}
-
-export function generateRandom() {
-  return Math.random().toString(16).slice(2);
-}
