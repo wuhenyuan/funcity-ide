@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-10-18 11:38:50
+ * @LastEditTime: 2023-10-18 11:51:56
  * @LastEditors: sudongpeng denny@frontop.cn
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -127,29 +127,22 @@ const handleLayerData = (layerInfo) => {
   const { name: type } = layerInfo;
   const { layerLoader, layerManager } = map.value;
   if (!layerLoader) return new Error('layerLoader is undefined');
-  switch (type) {
-    case '瓦片图层':
-      {
-        const val = layerLoader.loadWMTS(layerInfo.data);
-        console.log('val', val);
-      }
-      break;
-    case '矢量切片':
-      {
-        const val = layerLoader.loadVectorTileLayer(layerInfo.data);
-        console.log('val', val);
-      }
-      break;
-    case 'geojson':
-      {
-        const fileData = layerInfo.data.localFile;
-        const val = layerLoader.loadGeoJson(JSON.parse(fileData));
-        console.log('val', val);
-      }
-      break;
-    default:
-      break;
-  }
+  const handle = {
+    瓦片图层: () => {
+      const val = layerLoader.loadWMTS(layerInfo.data);
+      console.log('val', val);
+    },
+    矢量切片: () => {
+      const val = layerLoader.loadVectorTileLayer(layerInfo.data);
+      console.log('val', val);
+    },
+    geojson: () => {
+      const fileData = layerInfo.data.localFile;
+      const val = layerLoader.loadGeoJson(JSON.parse(fileData));
+      console.log('val', val);
+    }
+  };
+  handle[type]();
   store.commit('updateActiveField', {
     fields: ['layerList'],
     values: [{ data: layerManager.list[0] }]
