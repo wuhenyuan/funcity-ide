@@ -1,9 +1,9 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-16 11:22:40
- * @LastEditTime: 2023-10-17 14:25:06
- * @LastEditors: su
- * @Description: 
+ * @LastEditTime: 2023-10-18 19:56:03
+ * @LastEditors: sudongpeng denny@frontop.cn
+ * @Description:
  * @FilePath: \funcity-ide\src\views\build\components\layerDrawer.vue
 -->
 <template>
@@ -28,8 +28,9 @@
 </template>
 
 <script setup>
-import { defineEmits, onMounted, reactive } from 'vue';
+import { defineEmits, onMounted, reactive, watch } from 'vue';
 import layerList from '@/views/build/components/layerList.vue';
+import store from '../../../store';
 
 const emits = defineEmits(['handleBtn']);
 const state = reactive({
@@ -39,38 +40,36 @@ const state = reactive({
     { id: 3, title: '删除图层', icon: 'shanchu1' }
   ],
   defaultLayer: [
-    {
-      id: 0,
-      label: '背景',
-      enable: false,
-      children: [
-        {
-          enable: false,
-          label: '地面',
-          renderPlugin: {
-            type: 'fill'
-          },
-          symbol: {
-            polygonFill: [0.54, 0.54, 0.54, 1],
-            polygonOpacity: 1
-          },
-          extras: {
-            currentMaterial: ''
-          }
-        }
-      ]
-    }
+    // {
+    //   id: 0,
+    //   label: '背景',
+    //   visible: false,
+    //   children: [
+    //     {
+    //       visible: false,
+    //       label: '地面',
+    //       renderPlugin: {
+    //         type: 'fill'
+    //       },
+    //       symbol: {
+    //         polygonFill: [0.54, 0.54, 0.54, 1],
+    //         polygonOpacity: 1
+    //       },
+    //       extras: {
+    //         currentMaterial: ''
+    //       }
+    //     }
+    //   ]
+    // }
   ],
   layerList: [
     // {
-    //   id: 1,
-    //   label: '水系',
-    //   enable: false
-    // },
-    // {
-    //   id: 2,
-    //   label: '道路',
-    //   enable: false
+    //   id
+    //   label
+    //   layer
+    //   children
+    //   zIndex
+    //   visible
     // }
   ]
 });
@@ -88,8 +87,18 @@ const handleClickBtn = (params) => {
   //     break;
   // }
 };
+
+watch(
+  () => store.state.active.layerList,
+  (n) => {
+    if (n) {
+      state.layerList = n;
+    }
+  },
+  { immediate: true, deep: false }
+);
 onMounted(() => {
-  state.layerList.push(...state.defaultLayer);
+  // state.layerList.push(...state.defaultLayer);
 });
 </script>
 
