@@ -12,7 +12,7 @@
 import { ref, onMounted } from 'vue';
 import useMap from '@/hooks/useMap';
 import useGUI from '@/hooks/useGUI';
-import LayerManager from '@/funcity/class/LayerManager/index';
+import LayerManager from '@/funcity/core/LayerManager/index';
 
 const { gui } = useGUI();
 const container = ref();

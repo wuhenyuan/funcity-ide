@@ -19,7 +19,7 @@
 <script setup>
 import { ref, onMounted } from 'vue';
 import useGUI from '@/hooks/useGUI';
-import FileManager from '@/funcity/class/FileManager';
+import FileManager from '@/funcity/core/FileManager';
 
 const { gui } = useGUI();
 const container = ref();
