@@ -10,7 +10,7 @@
 /* eslint-disable class-methods-use-this */
 import { generateRandom } from '@/utils/util';
 import { MaptalksMvtTypes } from '@/map/data/config';
-import { generateInitStyle } from '../../map/utils';
+import { generateInitStyle } from '../../../map/utils';
 
 const { maptalks } = window;
 export default class LayerLoader {
