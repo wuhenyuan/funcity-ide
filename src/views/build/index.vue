@@ -145,7 +145,7 @@ const handleLayerData = (layerInfo) => {
   handle[type]();
   store.commit('updateActiveField', {
     fields: ['layerList'],
-    values: [{ data: layerManager.list[0] }]
+    values: [layerManager.list[0].children]
   });
   return type;
 };
@@ -162,7 +162,7 @@ watch(
 watch(
   () => store.state.active.activeOption,
   (n) => {
-    state.activeOption = n;
+    state.activeOption = n || [];
   },
   { immediate: true, deep: true }
 );
@@ -196,6 +196,10 @@ onMounted(() => {
     );
     gltfLayer.addGeometry(cube);
     layerManager.add(gltfLayer);
+    store.commit('updateActiveField', {
+      fields: ['layerList'],
+      values: [layerManager.list[0].children]
+    });
   });
 });
 </script>

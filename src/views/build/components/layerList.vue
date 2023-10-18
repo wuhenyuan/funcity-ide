@@ -1,10 +1,10 @@
 <template>
   <div
     :class="[`layer-list`, { 'layer-list-child': child }]"
-    v-for="item in state.list"
+    v-for="item in props.list"
     :key="item"
   >
-    <el-checkbox @change="handleCheck(item)" v-model="item.enable" :checked="item.enable">
+    <el-checkbox @change="handleCheck(item)" v-model="item.visible" :checked="item.visible">
     </el-checkbox>
     <span class="layer-list-item">
       <i class="iconfont iconfont-shangjiantou" v-if="!child"></i>
@@ -12,12 +12,12 @@
       <span class="layer-list-label fs-12">{{ item.label }}</span>
     </span>
 
-    <layer-list v-if="item.children" :child="true" :list="item.children"></layer-list>
+    <!-- <layer-list v-if="item.children" :child="true" :list="item.children"></layer-list> -->
   </div>
 </template>
 
 <script setup>
-import { defineProps, reactive, watch } from 'vue';
+import { defineProps } from 'vue';
 
 const props = defineProps({
   list: {
@@ -29,19 +29,19 @@ const props = defineProps({
     default: false
   }
 });
-const state = reactive({
-  list: props.list
-});
+// const state = reactive({
+//   list: props.list
+// });
 
-watch(
-  () => props.list,
-  (n) => {
-    state.list = n;
-  },
-  {
-    deep: true
-  }
-);
+// watch(
+//   () => props.list,
+//   (n) => {
+//     state.list = n;
+//   },
+//   {
+//     deep: true
+//   }
+// );
 </script>
 
 <style lang="scss" scoped>
