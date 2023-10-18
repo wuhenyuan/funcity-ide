@@ -1,3 +1,10 @@
+/*
+ * @Author: 苏东鹏
+ * @Date: 2023-10-18 10:03:31
+ * @LastEditors: sudongpeng denny@frontop.cn
+ * @LastEditTime: 2023-10-18 11:11:01
+ * @Description:工具类
+ */
 import { PolygonConfig, LineStringConfig } from '../config/index';
 
 export default class Tools {

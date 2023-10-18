@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-09-26 14:34:02
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-10-17 15:19:19
+ * @LastEditTime: 2023-10-18 11:03:55
  * @Description: 图层管理器
  */
 
@@ -216,7 +216,8 @@ export default class LayerManager {
    * ==============================修改======================================
    */
 
-  // TODO 修改图层id
+  // 修改图层id
+  // TODO 确保唯一性
   changeName(id, newId) {
     const target = this.findById(id);
     if (target) {
