@@ -5,14 +5,14 @@
       :key="item.name"
       :name="item.name"
       :title="item.name"
-      :disabled="state[item.model].hasOwnProperty('visible') ? !state[item.model]?.visible : false"
+      :disabled="state[item.model].hasOwnProperty('enable') ? !state[item.model]?.enable : false"
     >
       <template #title v-if="item.disabled">
         <div class="flex collapse-title-content">
           <span class="collapse-title">{{ item.name }}</span>
           <span
             :class="`iconfont fs-12 ${
-              state[item.model].visible ? 'iconfont-eye_open' : 'iconfont-eye_hide'
+              state[item.model].enable ? 'iconfont-eye_open' : 'iconfont-eye_hide'
             }`"
             @click.stop="handleVisible(item.model, item.name)"
           ></span>
@@ -69,36 +69,36 @@ import { quality, qualityAll } from '@/option/layerConfig';
 const state = reactive({
   active: '',
   // 有向光
-  directedLight: {
+  dirctionLight: {
     positionX: 1,
     positionY: 0,
     positionZ: -1,
-    positionColor: 'rgb(255,255,255)'
+    color: 'rgb(255,255,255)'
   },
   // 阴影
   shadow: {
-    visible: true,
+    enable: true,
     quality: '高',
     color: 'rgb(255,255,255)',
     opacity: 1,
-    skewing: 1
+    blurOffset: 1
   },
   // 环境光
-  ambientLight: {
+  ambient: {
     HDR: '',
     hue: 1, // 色相-1 1 step：0.001
     saturability: 0, // 饱和度 -1 1 step：0.001
-    lightness: 0, // 明度
+    brightness: 0, // 明度 v
     exposure: 0, // 曝光
-    direction: 0, // 方向
+    orientation: 0, // 方向
     quality: '普通'
   },
   // 天空盒
-  skyBox: {
-    visible: true,
-    liveMode: false,
-    fuzzyLevel: 0,
-    lightness: 0
+  skybox: {
+    enable: true,
+    mode: false,
+    level: 0,
+    brightness: 0
   }
 });
 
@@ -106,7 +106,7 @@ const formInfo = [
   {
     name: '有向光',
     disabled: false,
-    model: 'directedLight',
+    model: 'dirctionLight',
     config: [
       {
         type: `slider-input`,
@@ -135,7 +135,7 @@ const formInfo = [
       {
         type: 'color',
         name: '颜色',
-        model: 'positionColor',
+        model: 'color',
         format: 'rgb'
       }
     ]
@@ -148,13 +148,13 @@ const formInfo = [
       { type: 'select', name: '质量', model: 'quality', data: quality },
       { type: 'color', name: '颜色', model: 'color', format: 'rgb' },
       { type: `slider-input`, name: '透明度', model: 'opacity', min: 0, max: 1, step: 0.01 },
-      { type: `slider-input`, name: '模糊偏移', model: 'skewing', min: 0, max: 3, step: 1 }
+      { type: `slider-input`, name: '模糊偏移', model: 'blurOffset', min: 0, max: 3, step: 1 }
     ]
   },
   {
     name: '环境光',
     disabled: false,
-    model: 'ambientLight',
+    model: 'ambient',
     config: [
       {
         type: 'img',
@@ -165,88 +165,38 @@ const formInfo = [
       },
       { type: `slider-input`, name: '色相', model: 'hue', min: -1, max: 1, step: 0.01 },
       { type: `slider-input`, name: '饱和度', model: 'saturability', min: -1, max: 1, step: 0.01 },
-      { type: `slider-input`, name: '明度', model: 'lightness', min: -1, max: 1, step: 0.01 },
+      { type: `slider-input`, name: '明度', model: 'brightness', min: -1, max: 1, step: 0.01 },
       { type: `slider-input`, name: '曝光', model: 'exposure', min: 0, max: 5, step: 0.001 },
-      { type: `slider-input`, name: '方向', model: 'direction', min: 0, max: 360, step: 0.01 },
+      { type: `slider-input`, name: '方向', model: 'orientation', min: 0, max: 360, step: 0.01 },
       { type: 'select', name: '质量', model: 'quality', data: qualityAll }
     ]
   },
   {
     name: '天空盒',
     disabled: true,
-    model: 'skyBox',
+    model: 'skybox',
     config: [
-      { type: 'switch', name: '实景模式', model: 'liveMode' },
+      { type: 'switch', name: '实景模式', model: 'mode' },
       {
         type: `slider-input`,
         name: '模糊级别',
-        model: 'fuzzyLevel',
-        concat: 'liveMode',
+        model: 'level',
+        concat: 'mode',
         min: 0,
         max: 3,
         step: 1
       },
-      { type: `slider-input`, name: '明度', model: 'lightness', min: -1, max: 1, step: 0.001 }
+      { type: `slider-input`, name: '明度', model: 'brightness', min: -1, max: 1, step: 0.001 }
     ]
   }
 ];
 
 const handleVisible = (params, name) => {
-  state[params].visible = !state[params].visible;
+  state[params].enable = !state[params].enable;
   if (state.active && state.active === name) state.active = '';
 };
 </script>
 
 <style lang="scss" scoped>
-.collapse-title-content {
-  width: 100%;
-  box-sizing: border-box;
-  padding-right: 20px;
-  justify-content: space-between;
-}
-:deep(.el-form-item) {
-  .el-form-item__label {
-    width: 70px !important;
-    padding: 0 !important;
-    padding-right: 20px !important;
-  }
-  .el-select {
-    background-color: rgba(24, 27, 36, 0.8) !important;
-  }
-  .el-slider {
-    width: calc(100% - 110px);
-    margin-right: 20px;
-    .el-slider__bar {
-      background: linear-gradient(180deg, #8b58e7 0%, #642cff 100%);
-      opacity: 0.8;
-    }
-    .el-slider__button {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      cursor: pointer;
-      border: 2px solid rgb(100, 44, 255);
-    }
-  }
-  .el-input-number {
-    width: 90px;
-    background-color: #1b1e25;
-    border: 1px solid #393e48;
-    box-sizing: border-box;
-    border-radius: 4px;
-    span[role='button'] {
-      width: 20px;
-      background: transparent !important;
-    }
-    .el-input {
-      width: calc(100% - 20px);
-      .el-input__wrapper {
-        padding: 0;
-        .el-input__inner {
-          border: none !important;
-        }
-      }
-    }
-  }
-}
+@import './scss/index.scss';
 </style>
