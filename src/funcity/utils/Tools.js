@@ -1,11 +1,11 @@
 /*
  * @Author: 苏东鹏
  * @Date: 2023-10-18 10:03:31
- * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-10-18 11:11:01
+ * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2023-10-18 15:55:16
  * @Description:工具类
  */
-import { PolygonConfig, LineStringConfig } from '../config/index';
+import { PolygonConfig, LineStringConfig, default3dStyle, MaptalksMvtTypes } from '../config/index';
 
 export default class Tools {
   static normalizeRGB(red, green, blue) {
@@ -19,6 +19,9 @@ export default class Tools {
     return Math.random().toString(16).slice(2);
   }
 
+  /**
+   * @description 生成默认的二维渲染style
+   */
   static generateInitStyle(keys) {
     const styles = [];
     keys.forEach(([name, type]) => {
@@ -39,5 +42,21 @@ export default class Tools {
       }
     });
     return styles;
+  }
+
+  /**
+   * @description 生成默认的三维渲染style
+   */
+  static generateDefault3DStyle(name) {
+    const [key, mvtType] = MaptalksMvtTypes[name];
+    const styleClone = JSON.parse(JSON.stringify(default3dStyle));
+    styleClone.filter[1][2] = key;
+    if (mvtType) {
+      styleClone.filter[2][2] = mvtType;
+    } else {
+      styleClone.filter.splice(2, 1);
+    }
+    styleClone.renderPlugin.dataConfig.type = `${mvtType === 'Polygon' ? '3d' : 'line'}-extrusion`;
+    return styleClone;
   }
 }
