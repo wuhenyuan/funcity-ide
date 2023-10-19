@@ -2,7 +2,7 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-10-07 16:22:59
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2023-10-17 17:18:56
+ * @LastEditTime: 2023-10-18 11:24:16
  * @FilePath: \funcity-ide\src\map\utils\index.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -50,6 +50,10 @@ const PolygonConfig = {
     visible: true
   }
 };
+
+/**
+ * @description 生成默认的二维渲染style
+ */
 export const generateInitStyle = (keys) => {
   const styles = [];
   keys.forEach(([name, type]) => {
@@ -72,4 +76,68 @@ export const generateInitStyle = (keys) => {
   return styles;
 };
 
+/**
+ * @description 生成默认的三维渲染style
+ */
+const default3dStyle = {
+  filter: ['all', ['==', '$layer', 'building'], ['==', '$type', 'Polygon']],
+  renderPlugin: {
+    type: 'lit',
+    dataConfig: {
+      type: '3d-extrusion',
+      altitudeProperty: 'height',
+      minHeightProperty: 'min_height',
+      altitudeScale: 1,
+      defaultAltitude: 10,
+      topThickness: 0,
+      top: true,
+      side: true
+    },
+    sceneConfig: {
+      animation: null,
+      animationDuration: 800
+    }
+  },
+  symbol: {
+    bloom: false,
+    ssr: false,
+    polygonOpacity: 1,
+    material: {
+      baseColorTexture: null,
+      baseColorFactor: [1, 1, 1, 1],
+      hsv: [0, 0, 0],
+      baseColorIntensity: 1,
+      contrast: 1,
+      outputSRGB: 1,
+      metallicRoughnessTexture: null,
+      roughnessFactor: 1,
+      metallicFactor: 1,
+      normalTexture: null,
+      noiseTexture: null,
+      uvScale: [1, 1],
+      uvOffset: [0, 0],
+      uvRotation: 0,
+      uvOffsetAnim: [0, 0],
+      normalMapFactor: 1,
+      normalMapFlipY: 0,
+      bumpTexture: null,
+      bumpScale: 0.02,
+      clearCoatThickness: 5,
+      clearCoatFactor: 0,
+      clearCoatIor: 1.4,
+      clearCoatRoughnessFactor: 0.04,
+      occlusionTexture: null,
+      emissiveTexture: null,
+      emissiveFactor: [0, 0, 0],
+      emitColorFactor: 1,
+      emitMultiplicative: 0
+    },
+    visible: true
+  }
+};
+export const generateDefault3DStyle = (key) => {
+  const styleClone = JSON.parse(JSON.stringify(default3dStyle));
+  styleClone.filter[1][2] = key;
+  return styleClone;
+};
 export default {};
