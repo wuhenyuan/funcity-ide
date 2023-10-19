@@ -2,7 +2,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-17 09:57:06
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-10-18 10:21:26
+ * @LastEditTime: 2023-10-19 16:35:59
  * @Description: 环境效果管理器
  */
 /* eslint-disable prefer-destructuring */
@@ -85,6 +85,11 @@ export default class EnvManager {
         this.dirctionLight.color[index] = item;
       }
     });
+  }
+
+  updateColorByString(colorStr) {
+    const colorArr = Tools.parseColor(colorStr);
+    this.updateColor(colorArr);
   }
 
   setLightDirction(dirction = [0, 0, 0]) {
