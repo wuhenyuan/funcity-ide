@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-09-26 14:34:02
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-10-18 11:03:55
+ * @LastEditTime: 2023-10-19 15:27:07
  * @Description: 图层管理器
  */
 
@@ -19,11 +19,10 @@ export default class LayerManager {
     this.map = map;
     this.root = map.getLayer('group');
     this.list = [];
-    // 插入底图
-    this.list.push(...this.generateLayerList(this.map.getBaseLayer()));
     // 遍历group图层
-    this.list.push(...this.generateLayerList(this.map.getLayers()));
-    // [ ] 响应性待定
+    const list = this.generateLayerList(this.map.getLayers());
+    if (list) this.list.push(...list);
+
     this.rootData = this.list.find((element) => element.label === 'group');
     this.map.layerManager = this;
     this.map.layerLoader = new LayerLoader(map, this);
@@ -175,7 +174,7 @@ export default class LayerManager {
    * @returns 列表形式，图层数据
    */
   generateLayerList(layers) {
-    if (!layers || layers.length === 0) return [];
+    if (!layers || layers.length === 0) return undefined;
     let _layers;
     layers instanceof maptalks.Layer ? (_layers = [layers]) : (_layers = layers);
     const cache = [];
