@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-10-18 21:42:56
- * @LastEditors: su
+ * @LastEditTime: 2023-10-19 14:54:03
+ * @LastEditors: sudongpeng denny@frontop.cn
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
 -->
@@ -117,32 +117,32 @@ const layerDrawerFun = (params) => {
   }
 };
 
+const sendLayerList = (arr) => {
+  store.commit('updateActiveField', {
+    fields: ['layerList'],
+    values: [arr]
+  });
+};
+
 const handleLayerData = (layerInfo) => {
-  console.log('layerInfo', layerInfo);
   if (!map.value) return '地图未初始化';
   const { name: type } = layerInfo;
   const { layerLoader, layerManager } = map.value;
   if (!layerLoader) return new Error('layerLoader is undefined');
   const handle = {
     瓦片图层: () => {
-      const val = layerLoader.loadWMTS(layerInfo.data);
-      console.log('val', val);
+      layerLoader.loadWMTS(layerInfo.data);
     },
     矢量切片: () => {
-      const val = layerLoader.loadVectorTileLayer(layerInfo.data);
-      console.log('val', val);
+      layerLoader.loadVectorTileLayer(layerInfo.data);
     },
     geojson: () => {
       const fileData = layerInfo.data.localFile;
-      const val = layerLoader.loadGeoJson(JSON.parse(fileData));
-      console.log('val', val);
+      layerLoader.loadGeoJson(JSON.parse(fileData));
     }
   };
   handle[type]();
-  store.commit('updateActiveField', {
-    fields: ['layerList'],
-    values: [layerManager.list[0].children]
-  });
+  sendLayerList(layerManager.list[0].children);
   return type;
 };
 // 监听获取新建图层数据
@@ -192,10 +192,7 @@ onMounted(() => {
     );
     gltfLayer.addGeometry(cube);
     layerManager.add(gltfLayer);
-    store.commit('updateActiveField', {
-      fields: ['layerList'],
-      values: [layerManager.list[0].children]
-    });
+    sendLayerList(layerManager.list[0].children);
   });
 });
 </script>
