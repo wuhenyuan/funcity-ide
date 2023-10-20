@@ -1,7 +1,7 @@
 /*
  * @Author: Su
  * @Date: 2023-10-17 16:38:02
- * @LastEditTime: 2023-10-18 17:00:30
+ * @LastEditTime: 2023-10-20 16:19:17
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\option\layerConfig.js
@@ -63,6 +63,53 @@ export const qualityAll = [
   { id: 3, label: '高', value: '高', disabled: false },
   { id: 4, label: '极高', value: '极高', disabled: false },
   { id: 5, label: '最高', value: '最高', disabled: false }
+];
+
+// 渲染模式
+export const renderType = [
+  { id: 1, label: '二维模式', value: 'line', disabled: true },
+  { id: 2, label: '三维模式', value: 'lit', disabled: false },
+  { id: 3, label: '水体模式', value: 'water', disabled: true }
+];
+
+// 定高属性
+export const altitudeProperty = [
+  { id: 1, label: 'null', value: null, disabled: false },
+  { id: 2, label: 'height', value: 'height', disabled: false },
+  { id: 3, label: 'min_height', value: 'min_height', disabled: false }
+];
+// 动画类型
+export const animation = [
+  { id: 1, label: '无', value: null, disabled: false },
+  { id: 2, label: 'swing', value: 'swing', disabled: false },
+  { id: 3, label: 'easeInQuad', value: 'easeInQuad', disabled: false },
+  { id: 4, label: 'easeOutQuad', value: 'easeOutQuad', disabled: false },
+  { id: 5, label: 'easeInCubic', value: 'easeInCubic', disabled: false },
+  { id: 6, label: 'easeOutCubic', value: 'easeOutCubic', disabled: false },
+  { id: 7, label: 'easeInOutCubic', value: 'easeInOutCubic', disabled: false },
+  { id: 8, label: 'easelnQuart', value: 'easelnQuart', disabled: false },
+  { id: 9, label: 'easeOutQuart', value: 'easeOutQuart', disabled: false },
+  { id: 10, label: 'easelnQutQuart', value: 'easelnQutQuart', disabled: false },
+  { id: 11, label: 'easelnQuint', value: 'easelnQuint', disabled: false },
+  { id: 12, label: 'easeOutQuint', value: 'easeOutQuint', disabled: false },
+  { id: 13, label: 'easelnOutQuint', value: 'easelnOutQuint', disabled: false },
+  { id: 14, label: 'easelnSine', value: 'easelnSine', disabled: false },
+  { id: 15, label: 'easeOutSine', value: 'easeOutSine', disabled: false },
+  { id: 16, label: 'easelnOutSine', value: 'easelnOutSine', disabled: false },
+  { id: 17, label: 'easelnExpo', value: 'easelnExpo', disabled: false },
+  { id: 18, label: 'easeOutExpo', value: 'easeOutExpo', disabled: false },
+  { id: 19, label: 'easelnOutExpo', value: 'easelnOutExpo', disabled: false },
+  { id: 20, label: 'easelnCirc', value: 'easelnCirc', disabled: false },
+  { id: 21, label: 'easeOutCirc', value: 'easeOutCirc', disabled: false },
+  { id: 22, label: 'easelnElastic', value: 'easelnElastic', disabled: false },
+  { id: 23, label: 'easeQutElastic', value: 'easeQutElastic', disabled: false },
+  { id: 24, label: 'easelnOutElastic', value: 'easelnOutElastic', disabled: false },
+  { id: 25, label: 'easelnBack', value: 'easelnBack', disabled: false },
+  { id: 26, label: 'easeQutBack', value: 'easeQutBack', disabled: false },
+  { id: 27, label: 'easelnOutBack', value: 'easelnOutBack', disabled: false },
+  { id: 28, label: 'easelnBounce', value: 'easelnBounce', disabled: false },
+  { id: 29, label: 'easeOutBounce', value: 'easeOutBounce', disabled: false },
+  { id: 30, label: 'easelnOutBounce', value: 'easelnOutBounce', disabled: false }
 ];
 export const checkData = [
   '水系',

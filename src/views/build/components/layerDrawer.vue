@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-16 11:22:40
- * @LastEditTime: 2023-10-18 21:59:12
+ * @LastEditTime: 2023-10-19 16:04:12
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\components\layerDrawer.vue
@@ -12,8 +12,8 @@
       <el-tab-pane label="图层">
         <layerListCom :list="state.layerList"></layerListCom>
       </el-tab-pane>
-      <el-tab-pane label="历史记录"></el-tab-pane>
-      <el-tab-pane label="警告"></el-tab-pane>
+      <!-- <el-tab-pane label="历史记录"></el-tab-pane>
+      <el-tab-pane label="警告"></el-tab-pane> -->
     </el-tabs>
     <div class="drawer-footer flex">
       <i
@@ -40,27 +40,21 @@ const state = reactive({
     { id: 3, title: '删除图层', icon: 'shanchu1' }
   ],
   defaultLayer: [
-    // {
-    //   id: 0,
-    //   label: '背景',
-    //   visible: false,
-    //   children: [
-    //     {
-    //       visible: false,
-    //       label: '地面',
-    //       renderPlugin: {
-    //         type: 'fill'
-    //       },
-    //       symbol: {
-    //         polygonFill: [0.54, 0.54, 0.54, 1],
-    //         polygonOpacity: 1
-    //       },
-    //       extras: {
-    //         currentMaterial: ''
-    //       }
-    //     }
-    //   ]
-    // }
+    {
+      id: 'layer-0',
+      visible: true,
+      label: '地面',
+      renderPlugin: {
+        type: 'fill'
+      },
+      symbol: {
+        polygonFill: [0.54, 0.54, 0.54, 1],
+        polygonOpacity: 1
+      },
+      extras: {
+        currentMaterial: ''
+      }
+    }
   ],
   layerList: []
 });
@@ -74,13 +68,13 @@ watch(
   (n) => {
     console.log('%c [ layerList ]-75', 'font-size:13px; background:#85c198; color:#c9ffdc;', n);
     if (n) {
-      state.layerList = n;
+      state.layerList.push(...n);
     }
   },
   { immediate: true, deep: false }
 );
 onMounted(() => {
-  // state.layerList.push(...state.defaultLayer);
+  state.layerList.push(...state.defaultLayer);
 });
 </script>
 
