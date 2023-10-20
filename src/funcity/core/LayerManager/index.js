@@ -197,13 +197,10 @@ export default class LayerManager {
       GLTFLayer: () => {
         const geos = layer.getGeometries();
         if (!geos || geos.length === 0) return undefined;
-        return geos.map((geo) => {
+        return geos.map((geo, index) => {
           const id = geo.getId();
           if (!id) geo.setId(`geo_${Tools.generateRandom().slice(0, 5)}`);
-          return new GeometryData({
-            id: geo.getId(),
-            layerId: layer.getId()
-          });
+          return new GeometryData(layer, geo, index);
         });
       },
       VectorTileLayer: () => {

@@ -3,7 +3,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-19 18:21:38
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-10-20 16:45:25
+ * @LastEditTime: 2023-10-20 16:56:44
  * @Description: geometry 数据
  */
 import Base from './Base';
@@ -27,7 +27,7 @@ export default class GeometryData extends Base {
       set: (target, property, value) => {
         target[property] = value;
         if (property === 'visible') {
-          this._geometry.updateSymbol({ visible: false });
+          this._geometry.updateSymbol({ visible: value });
         }
         return true;
       }
