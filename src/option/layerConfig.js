@@ -1,7 +1,7 @@
 /*
  * @Author: Su
  * @Date: 2023-10-17 16:38:02
- * @LastEditTime: 2023-10-19 17:28:50
+ * @LastEditTime: 2023-10-20 16:19:17
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\option\layerConfig.js
@@ -67,9 +67,9 @@ export const qualityAll = [
 
 // 渲染模式
 export const renderType = [
-  { id: 1, label: '二维模式', value: 'line', disabled: false },
+  { id: 1, label: '二维模式', value: 'line', disabled: true },
   { id: 2, label: '三维模式', value: 'lit', disabled: false },
-  { id: 3, label: '水体模式', value: 'water', disabled: false }
+  { id: 3, label: '水体模式', value: 'water', disabled: true }
 ];
 
 // 定高属性

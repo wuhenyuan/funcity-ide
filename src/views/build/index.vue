@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-10-20 16:11:00
+ * @LastEditTime: 2023-10-20 16:27:14
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -35,7 +35,7 @@
               <environment></environment>
             </template>
             <template v-if="state.activeName === 'Rendering'">
-              <div class="layer-name">图层-{{ state.layerActive }}</div>
+              <div class="layer-name fs-14">图层-{{ state.layerActive }}</div>
               <rendering />
             </template>
             <template v-if="state.activeName === 'PostProcessing'">
@@ -162,13 +162,9 @@ watch(
 watch(
   () => store.state.active.layerChecked,
   (n) => {
-    console.log(
-      '%c [ 监听当前图层选中 ]-170',
-      'font-size:13px; background:#462db3; color:#8a71f7;',
-      n
-    );
     state.tabsData = n ? state.layerTabs : state.globalTabs;
     state.activeName = state.tabsData[0].name;
+    state.layerActive = n ? n.label : '';
   },
   { immediate: true, deep: true }
 );
