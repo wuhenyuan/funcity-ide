@@ -8,10 +8,11 @@
  */
 
 export default class LayerData {
-  constructor(layer, children) {
+  constructor(layer, children, content) {
     this.id = Math.random().toString(16).slice(2);
     this.label = layer.getId();
-    this.children = children;
+    this.children = children; // 子图层
+    this.content = content; // 图层内容
     this.zIndex = layer.getZIndex();
     this.visible = layer.isVisible();
     Object.defineProperty(this, '_layer', {

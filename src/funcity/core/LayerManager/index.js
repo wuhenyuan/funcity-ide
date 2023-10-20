@@ -5,10 +5,13 @@
  * @Author: 苏东鹏
  * @Date: 2023-09-26 14:34:02
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-10-20 09:51:02
+ * @LastEditTime: 2023-10-20 15:00:18
  * @Description: 图层管理器
  */
 
+import Tools from '../../utils/Tools';
+import GeometryData from './GeometryData';
+import StyleData from './StyleData';
 import LayerData from './LayerData';
 import LayerLoader from './LayerLoader';
 
@@ -177,10 +180,42 @@ export default class LayerManager {
     layers instanceof maptalks.Layer ? (_layers = [layers]) : (_layers = layers);
     const cache = [];
     _layers.forEach((layer) => {
-      const data = new LayerData(layer, this.generateLayerList(layer.layers));
+      const data = new LayerData(
+        layer,
+        this.generateLayerList(layer.layers),
+        this.generateContent(layer)
+      );
       cache.push(data);
     });
     return cache;
+  }
+
+  generateContent(layer) {
+    if (layer instanceof maptalks.ThreeLayer) return undefined;
+    const type = layer.getJSONType();
+    const handle = {
+      GLTFLayer: () => {
+        const geos = layer.getGeometries();
+        if (!geos || geos.length === 0) return undefined;
+        return geos.map((geo) => {
+          const id = geo.getId();
+          if (!id) geo.setId(`geo_${Tools.generateRandom().slice(0, 5)}`);
+          return new GeometryData({
+            id: geo.getId(),
+            layerId: layer.getId()
+          });
+        });
+      },
+      VectorTileLayer: () => {
+        const { style: styles } = layer.getComputedStyle();
+        if (!styles || styles.length === 0) return undefined;
+        return styles.map((style, index) => {
+          return new StyleData(layer, style, index);
+        });
+      },
+      GeoJSONVectorTileLayer: () => []
+    };
+    return handle[type] && handle[type]();
   }
 
   /**
