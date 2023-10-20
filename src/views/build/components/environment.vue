@@ -30,6 +30,7 @@
               :step="subItem.step"
               :min="subItem.min"
               :max="subItem.max"
+              @change="handleChange(item.name, subItem.model, state[item.model][subItem.model])"
             />
             <el-input-number
               v-model="state[item.model][subItem.model]"
@@ -37,14 +38,20 @@
               :min="subItem.min"
               :max="subItem.max"
               controls-position="right"
+              @change="handleChange(item.name, subItem.model, state[item.model][subItem.model])"
             ></el-input-number>
           </template>
           <el-color-picker
             v-if="subItem.type === 'color'"
             v-model="state[item.model][subItem.model]"
             :color-format="subItem.format"
+            @change="handleChange(item.name, subItem.model, state[item.model][subItem.model])"
           />
-          <el-select v-model="state[item.model][subItem.model]" v-if="subItem.type === 'select'">
+          <el-select
+            v-model="state[item.model][subItem.model]"
+            v-if="subItem.type === 'select'"
+            @change="handleChange(item.name, subItem.model, state[item.model][subItem.model])"
+          >
             <el-option
               v-for="optionKey in subItem.data"
               :key="optionKey.id"
@@ -55,6 +62,7 @@
           <el-switch
             v-if="subItem.type === 'switch'"
             v-model="state[item.model][subItem.model]"
+            @change="handleChange(item.name, subItem.model, state[item.model][subItem.model])"
           ></el-switch>
         </el-form-item>
       </div>
@@ -70,9 +78,9 @@ const state = reactive({
   active: '',
   // 有向光
   dirctionLight: {
-    positionX: 1,
-    positionY: 0,
-    positionZ: -1,
+    dirctionX: 1,
+    dirctionY: 0,
+    dirctionZ: -1,
     color: 'rgb(255,255,255)'
   },
   // 阴影
@@ -90,6 +98,7 @@ const state = reactive({
     saturability: 0, // 饱和度 -1 1 step：0.001
     brightness: 0, // 明度 v
     exposure: 0, // 曝光
+    hsv: [0, 0, 0],
     orientation: 0, // 方向
     quality: '普通'
   },
@@ -111,7 +120,15 @@ const formInfo = [
       {
         type: `slider-input`,
         name: '方向 X',
-        model: 'positionX',
+        model: 'dirctionX',
+        min: -1,
+        max: 1,
+        step: 0.01
+      },
+      {
+        type: `slider-input`,
+        name: 'Y',
+        model: 'dirctionY',
         min: -1,
         max: 1,
         step: 0.01
@@ -119,15 +136,7 @@ const formInfo = [
       {
         type: `slider-input`,
         name: 'Z',
-        model: 'positionY',
-        min: -1,
-        max: 1,
-        step: 0.01
-      },
-      {
-        type: `slider-input`,
-        name: 'Z',
-        model: 'positionZ',
+        model: 'dirctionZ',
         min: -1,
         max: 1,
         step: 0.01
@@ -194,6 +203,16 @@ const formInfo = [
 const handleVisible = (params, name) => {
   state[params].enable = !state[params].enable;
   if (state.active && state.active === name) state.active = '';
+};
+
+const handleChange = (name, item, model) => {
+  console.log(
+    '%c [ name,item, model ]-208',
+    'font-size:13px; background:#442639; color:#886a7d;',
+    name,
+    item,
+    model
+  );
 };
 </script>
 

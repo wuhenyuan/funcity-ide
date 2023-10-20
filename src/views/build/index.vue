@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-10-19 18:10:07
+ * @LastEditTime: 2023-10-20 16:11:00
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -37,13 +37,6 @@
             <template v-if="state.activeName === 'Rendering'">
               <div class="layer-name">图层-{{ state.layerActive }}</div>
               <rendering />
-              <!-- <el-collapse accordion>
-                <el-collapse-item name="渲染设置" title="渲染设置"></el-collapse-item>
-                <el-collapse-item name="基础色" title="基础色"></el-collapse-item>
-                <el-collapse-item name="图层样式" title="图层样式"></el-collapse-item>
-                <el-collapse-item name="图标" title="图标"></el-collapse-item>
-                <el-collapse-item name="文字" title="文字"></el-collapse-item>
-              </el-collapse> -->
             </template>
             <template v-if="state.activeName === 'PostProcessing'">
               <div class="collapse-item flex">
