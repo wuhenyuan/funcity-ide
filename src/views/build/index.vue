@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-10-19 14:54:03
+ * @LastEditTime: 2023-10-20 09:54:37
  * @LastEditors: sudongpeng denny@frontop.cn
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -142,7 +142,7 @@ const handleLayerData = (layerInfo) => {
     }
   };
   handle[type]();
-  sendLayerList(layerManager.list[0].children);
+  sendLayerList(layerManager.rootData.children);
   return type;
 };
 // 监听获取新建图层数据
@@ -192,7 +192,7 @@ onMounted(() => {
     );
     gltfLayer.addGeometry(cube);
     layerManager.add(gltfLayer);
-    sendLayerList(layerManager.list[0].children);
+    sendLayerList(layerManager.rootData.children);
   });
 });
 </script>
