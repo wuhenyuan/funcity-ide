@@ -30,7 +30,7 @@
               :step="subItem.step"
               :min="subItem.min"
               :max="subItem.max"
-              @change="handleChange(item.name, subItem.model, state[item.model][subItem.model])"
+              @change="handleChange(item.model, subItem.model, state[item.model][subItem.model])"
             />
             <el-input-number
               v-model="state[item.model][subItem.model]"
@@ -38,19 +38,19 @@
               :min="subItem.min"
               :max="subItem.max"
               controls-position="right"
-              @change="handleChange(item.name, subItem.model, state[item.model][subItem.model])"
+              @change="handleChange(item.model, subItem.model, state[item.model][subItem.model])"
             ></el-input-number>
           </template>
           <el-color-picker
             v-if="subItem.type === 'color'"
             v-model="state[item.model][subItem.model]"
             :color-format="subItem.format"
-            @change="handleChange(item.name, subItem.model, state[item.model][subItem.model])"
+            @change="handleChange(item.model, subItem.model, state[item.model][subItem.model])"
           />
           <el-select
             v-model="state[item.model][subItem.model]"
             v-if="subItem.type === 'select'"
-            @change="handleChange(item.name, subItem.model, state[item.model][subItem.model])"
+            @change="handleChange(item.model, subItem.model, state[item.model][subItem.model])"
           >
             <el-option
               v-for="optionKey in subItem.data"
@@ -62,7 +62,7 @@
           <el-switch
             v-if="subItem.type === 'switch'"
             v-model="state[item.model][subItem.model]"
-            @change="handleChange(item.name, subItem.model, state[item.model][subItem.model])"
+            @change="handleChange(item.model, subItem.model, state[item.model][subItem.model])"
           ></el-switch>
         </el-form-item>
       </div>

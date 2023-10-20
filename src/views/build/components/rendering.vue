@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-19 11:49:02
- * @LastEditTime: 2023-10-19 18:07:51
+ * @LastEditTime: 2023-10-20 16:23:43
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\views\build\components\rendering.vue
@@ -10,26 +10,31 @@
   <el-collapse accordion v-model="state.active">
     <el-collapse-item name="渲染设置" title="渲染设置">
       <el-form-item label="渲染模式">
-        <el-select v-model="state.renderSetting.type">
+        <el-select
+          v-model="state.renderSetting.type"
+          @change="handleChange('renderSetting', 'type', state.renderSetting.type)"
+        >
           <el-option
             v-for="item in renderType"
             :key="item.id"
             :label="item.label"
             :value="item.value"
+            :disabled="item.disabled"
           ></el-option>
         </el-select>
       </el-form-item>
       <el-form-item label="添加侧面" v-if="state.renderSetting.type === 'lit'">
-        <el-switch v-model="state.renderSetting.isAddSurface"></el-switch>
+        <el-switch
+          v-model="state.renderSetting.isAddSurface"
+          @change="handleChange('renderSetting', 'isAddSurface', state.renderSetting.isAddSurface)"
+        ></el-switch>
       </el-form-item>
     </el-collapse-item>
-    <el-collapse-item name="预览" title="预览">
-      <el-tabs type="card" v-model="state.texture" v-if="state.renderSetting.isAddSurface">
-        <el-tab-pane label="顶面材质" name="顶面材质"></el-tab-pane>
-        <el-tab-pane label="侧面材质" name="侧面材质"></el-tab-pane>
-      </el-tabs>
-    </el-collapse-item>
-
+    <el-tabs type="card" v-model="state.texture" v-if="state.renderSetting.isAddSurface">
+      <el-tab-pane label="顶面材质" name="顶面材质"></el-tab-pane>
+      <el-tab-pane label="侧面材质" name="侧面材质"></el-tab-pane>
+    </el-tabs>
+    <el-collapse-item name="预览" title="预览"> </el-collapse-item>
     <el-collapse-item
       v-for="item in formInfo"
       :key="item.name"
@@ -59,6 +64,7 @@
               :step="subItem.step"
               :min="subItem.min"
               :max="subItem.max"
+              @change="handleChange(item.name, subItem.model, state[item.model][subItem.model])"
             />
             <el-input-number
               v-model="state[item.model][subItem.model]"
@@ -66,14 +72,20 @@
               :min="subItem.min"
               :max="subItem.max"
               controls-position="right"
+              @change="handleChange(item.name, subItem.model, state[item.model][subItem.model])"
             ></el-input-number>
           </template>
           <el-color-picker
             v-if="subItem.type === 'color'"
             v-model="state[item.model][subItem.model]"
             :color-format="subItem.format"
+            @change="handleChange(item.name, subItem.model, state[item.model][subItem.model])"
           />
-          <el-select v-model="state[item.model][subItem.model]" v-if="subItem.type === 'select'">
+          <el-select
+            v-model="state[item.model][subItem.model]"
+            v-if="subItem.type === 'select'"
+            @change="handleChange(item.name, subItem.model, state[item.model][subItem.model])"
+          >
             <el-option
               v-for="optionKey in subItem.data"
               :key="optionKey.id"
@@ -84,6 +96,7 @@
           <el-switch
             v-if="subItem.type === 'switch'"
             v-model="state[item.model][subItem.model]"
+            @change="handleChange(item.name, subItem.model, state[item.model][subItem.model])"
           ></el-switch>
         </el-form-item>
       </div>
@@ -302,6 +315,16 @@ const formInfo = reactive([
     ]
   }
 ]);
+
+const handleChange = (name, item, model) => {
+  console.log(
+    '%c [ name,item, model ]-208',
+    'font-size:13px; background:#442639; color:#886a7d;',
+    name,
+    item,
+    model
+  );
+};
 </script>
 
 <style lang="scss" scoped>
