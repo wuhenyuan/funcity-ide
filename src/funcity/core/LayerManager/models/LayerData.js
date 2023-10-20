@@ -3,7 +3,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-09-27 17:39:10
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-10-20 15:47:05
+ * @LastEditTime: 2023-10-20 16:53:29
  * @Description: 图层管理数据
  */
 
@@ -12,7 +12,6 @@ import Base from './Base';
 export default class LayerData extends Base {
   constructor(layer, children, content) {
     super({
-      id: Math.random().toString(16).slice(2),
       label: layer.getId(),
       zIndex: layer.getZIndex(),
       visible: layer.isVisible()
