@@ -1,16 +1,16 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-10-16 11:10:44
- * @LastEditors: su
- * @Description: 
+ * @LastEditTime: 2023-10-19 14:54:03
+ * @LastEditors: sudongpeng denny@frontop.cn
+ * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
 -->
 <template>
   <div class="fun-container">
     <div class="build-header flex">
       <div class="header-left flex">
-        <div class="layer-title">{{ state.title }}</div>
+        <div class="layer-title">{{ state.activeOption?.name || '未标题' }}</div>
         <div class="layer-active">{{ state.layerActive }}</div>
       </div>
       <div class="header-right">
@@ -20,8 +20,8 @@
       </div>
     </div>
     <div class="build-container flex">
-      <layerDrawer class="layerDrawer" :data="state.data" />
-      <div class="map-container"></div>
+      <layerDrawer class="layerDrawer" :data="state.data" @handleBtn="layerDrawerFun" />
+      <div class="map-container" ref="dom"></div>
       <div class="menu params manage-property">
         <el-tabs type="card" v-model="state.activeName" class="demo-tabs" @tab-click="handleClick">
           <el-tab-pane :name="item.name" v-for="item in state.tabsData" :key="item.id">
@@ -32,12 +32,7 @@
               </div>
             </template>
             <template v-if="state.activeName === 'Environment'">
-              <el-collapse accordion>
-                <el-collapse-item name="有向光" title="有向光"></el-collapse-item>
-                <el-collapse-item name="阴影" title="阴影"></el-collapse-item>
-                <el-collapse-item name="环境光" title="环境光"></el-collapse-item>
-                <el-collapse-item name="天空盒" title="天空盒"></el-collapse-item>
-              </el-collapse>
+              <environment></environment>
             </template>
             <template v-if="state.activeName === 'Rendering'">
               <div class="layer-name">图层-{{ state.layerActive }}</div>
@@ -70,18 +65,26 @@
       </div>
     </div>
   </div>
+
+  <layerDialog v-model="state.showLayerDialog" />
 </template>
 
 <script setup>
-import { onMounted, reactive, watch } from 'vue';
-import layerDrawer from '@/views/build/components/layerDrawer.vue';
+import { onMounted, reactive, watch, ref, nextTick } from 'vue';
 import { useRouter } from 'vue-router';
 import { useStore } from 'vuex';
+import layerDrawer from '@/views/build/components/layerDrawer.vue';
+import layerDialog from '@/components/layer/layerDialog.vue';
+import environment from '@/views/build/components/environment.vue';
+import Funcity from '../../funcity';
 
+const dom = ref();
+const map = ref();
 const router = useRouter();
 const store = useStore();
 // 自动保存
 const state = reactive({
+  activeOption: null,
   title: '未标题',
   layerActive: '地面',
   data: [],
@@ -92,21 +95,106 @@ const state = reactive({
     { id: 3, label: '后处理', name: 'PostProcessing', icon: 'iconfont-data_btn' }
   ],
   isPostProcessing: true,
-  layerInfo: {}
+  layerInfo: {},
+  // 新建图层显隐
+  showLayerDialog: false
 });
 // 退出
 const logout = () => {
   router.push({ path: '/display' });
+};
+const layerDrawerFun = (params) => {
+  switch (params.title) {
+    case '复制':
+      break;
+    case '新增图层':
+      state.showLayerDialog = true;
+      break;
+    case '删除图层':
+      break;
+    default:
+      break;
+  }
+};
+
+const sendLayerList = (arr) => {
+  store.commit('updateActiveField', {
+    fields: ['layerList'],
+    values: [arr]
+  });
+};
+
+const handleLayerData = (layerInfo) => {
+  if (!map.value) return '地图未初始化';
+  const { name: type } = layerInfo;
+  const { layerLoader, layerManager } = map.value;
+  if (!layerLoader) return new Error('layerLoader is undefined');
+  const handle = {
+    瓦片图层: () => {
+      layerLoader.loadWMTS(layerInfo.data);
+    },
+    矢量切片: () => {
+      layerLoader.loadVectorTileLayer(layerInfo.data);
+    },
+    geojson: () => {
+      const fileData = layerInfo.data.localFile;
+      layerLoader.loadGeoJson(JSON.parse(fileData));
+    }
+  };
+  handle[type]();
+  sendLayerList(layerManager.list[0].children);
+  return type;
 };
 // 监听获取新建图层数据
 watch(
   () => store.state.active.layerInfo,
   (n) => {
     state.layerInfo = n;
+    handleLayerData(state.layerInfo);
+    state.showLayerDialog = false;
   },
-  { immediate: true, deep: true }
+  { deep: true }
 );
-onMounted(() => {});
+watch(
+  () => store.state.active.activeOption,
+  (n) => {
+    state.activeOption = n || [];
+  },
+  { deep: true }
+);
+onMounted(() => {
+  nextTick(() => {
+    // 默认地图
+    const defaultMap = new Funcity.App(dom.value);
+    map.value = defaultMap;
+    // 图层管理模块
+    const layerManager = new Funcity.LayerManager(defaultMap);
+    layerManager.log();
+    if (import.meta.env.DEV) console.log(layerManager.list);
+    // 环境模块
+    const envManager = new Funcity.EnvManager(defaultMap);
+    console.log('envManager', envManager);
+
+    // 测试用
+    const { maptalks } = window;
+    const gltfLayer = new maptalks.GLTFLayer('gltfLayer');
+    const cube = new maptalks.GLTFMarker(
+      new maptalks.Coordinate([defaultMap.getCenter().x, defaultMap.getCenter().y, 150]),
+      {
+        symbol: {
+          url: 'cube',
+          shadow: true,
+          scaleX: 1,
+          scaleY: 1,
+          scaleZ: 1
+        }
+      }
+    );
+    gltfLayer.addGeometry(cube);
+    layerManager.add(gltfLayer);
+    sendLayerList(layerManager.list[0].children);
+  });
+});
 </script>
 
 <style lang="scss" scoped>
@@ -154,8 +242,6 @@ onMounted(() => {});
     line-height: 33px;
     text-align: center;
     margin: 4px 16px 0 0;
-    i {
-    }
   }
 }
 .build-container {
@@ -215,8 +301,6 @@ onMounted(() => {});
       padding: 0 10px;
       font-size: 14px;
       justify-content: space-between;
-    }
-    :deep(.el-collapse) {
     }
   }
 }
