@@ -68,7 +68,8 @@ watch(
   (n) => {
     console.log('%c [ layerList ]-75', 'font-size:13px; background:#85c198; color:#c9ffdc;', n);
     if (n) {
-      state.layerList.push(...n);
+      state.layerList = n;
+      state.layerList.push(...state.defaultLayer);
     }
   },
   { immediate: true, deep: false }
