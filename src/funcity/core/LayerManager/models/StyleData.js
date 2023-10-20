@@ -1,38 +1,40 @@
+/* eslint-disable class-methods-use-this */
 /*
  * @Author: 苏东鹏
  * @Date: 2023-10-20 10:31:19
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-10-20 14:56:27
+ * @LastEditTime: 2023-10-20 16:25:07
  * @Description: 矢量切片图层的数据
  */
 /* eslint-disable no-param-reassign */
 /* eslint-disable guard-for-in */
 /* eslint-disable no-restricted-syntax */
-import { MaptalksMvtTypes } from '../../config/index';
-import Tools from '../../utils/Tools';
+import Base from './Base';
+import { MaptalksMvtTypes } from '../../../config/index';
+import Tools from '../../../utils/Tools';
 
 const en2CN = {};
 for (const key in MaptalksMvtTypes) {
   en2CN[MaptalksMvtTypes[key][0]] = key;
 }
 
-export default class StyleData {
+export default class StyleData extends Base {
   constructor(layer, style, index) {
-    this.id = Math.random().toString(16).slice(2);
-    this.zIndex = index;
-    this.type = undefined; // 'water'
-    this.label = undefined;
-    this.color = undefined;
+    super({
+      id: Math.random().toString(16).slice(2),
+      zIndex: index,
+      visible: style.symbol.visible
+    });
+    this.type = undefined;
     this.dataType = style.renderPlugin.type; // line || fill
-    this.visible = style.symbol.visible;
+    this.label = this.getLabel(style.filter);
+    this.color = this.getColor(this.dataType, style.symbol);
     Object.defineProperty(this, '_layer', {
       value: layer,
       enumerable: false,
       writable: false,
       configurable: false
     });
-    this.getBaseInfo(style.filter);
-    this.getColor(style.symbol);
     return new Proxy(this, {
       get: (target, value) => target[value],
       set: (target, property, value) => {
@@ -45,25 +47,23 @@ export default class StyleData {
     });
   }
 
-  getBaseInfo(filter) {
+  getLabel(filter) {
     const layer = filter[1][2];
     this.type = layer;
-    this.label = en2CN[this.type] || this.type;
+    return en2CN[this.type] || this.type;
   }
 
-  getColor(symbol) {
+  getColor(dataType, symbol) {
     const check = {
       line: 'lineColor',
       fill: 'polygonFill'
     };
-    const key = check[this.dataType];
+    const key = check[dataType];
     const color = symbol[key];
     if (color instanceof Array) {
       const rgb = Tools.resolveRGB(color[0], color[1], color[2]);
-      this.color = Tools.stringifyColor(rgb);
-      return this;
+      return Tools.stringifyColor(rgb);
     }
-    this.color = symbol[key];
-    return this;
+    return symbol[key];
   }
 }

@@ -5,14 +5,14 @@
  * @Author: 苏东鹏
  * @Date: 2023-09-26 14:34:02
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-10-20 15:00:18
+ * @LastEditTime: 2023-10-20 15:46:31
  * @Description: 图层管理器
  */
 
 import Tools from '../../utils/Tools';
-import GeometryData from './GeometryData';
-import StyleData from './StyleData';
-import LayerData from './LayerData';
+import GeometryData from './models/GeometryData';
+import StyleData from './models/StyleData';
+import LayerData from './models/LayerData';
 import LayerLoader from './LayerLoader';
 
 const { maptalks } = window;
