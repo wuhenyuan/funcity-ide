@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-09-26 14:34:02
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-10-19 15:27:07
+ * @LastEditTime: 2023-10-20 09:51:02
  * @Description: 图层管理器
  */
 
@@ -67,11 +67,10 @@ export default class LayerManager {
    */
   push(layer) {
     if (this.root && layer) {
-      const rootData = this.list.find((element) => element.label === 'group');
-      layer.setZIndex(rootData.children.at(-1).zIndex + 1);
+      layer.setZIndex(this.rootData.children.at(-1).zIndex + 1);
       layer.addTo(this.root);
       const layerData = this.generateLayerList(layer);
-      layerData && rootData.children.push(...layerData);
+      layerData && this.rootData.children.push(...layerData);
       return true;
     }
     return false;
@@ -85,18 +84,17 @@ export default class LayerManager {
   unshift(layer) {
     if (this.root) {
       // 获取index
-      const rootData = this.list.find((element) => element.label === 'group');
-      const insertIndex = rootData.children.at(0).zIndex;
+      const insertIndex = this.rootData.children.at(0).zIndex;
       // 将新图层加入到group中
       layer.setZIndex(insertIndex);
       layer.addTo(this.root);
       // 构造图层数据，更新groupData
       const layerData = this.generateLayerList(layer);
       if (layerData) {
-        rootData.children.forEach((item, index) => {
+        this.rootData.children.forEach((item, index) => {
           item.zIndex = insertIndex + index + 1;
         });
-        rootData.children.unshift(...layerData);
+        this.rootData.children.unshift(...layerData);
       }
       return true;
     }
