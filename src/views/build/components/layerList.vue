@@ -13,7 +13,7 @@
       <span class="layer-list-label fs-12">{{ item.label }}</span>
     </span>
 
-    <layer-list v-if="item.children" :child="true" :list="item.children"></layer-list>
+    <layer-list v-if="item.content" :child="true" :list="item.content"></layer-list>
   </div>
 </template>
 
