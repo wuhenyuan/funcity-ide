@@ -21,12 +21,12 @@ for (const key in MaptalksMvtTypes) {
 export default class StyleData extends Base {
   constructor(layer, style, index) {
     super({
-      id: Math.random().toString(16).slice(2),
       zIndex: index,
       visible: style.symbol.visible
     });
     this.type = undefined;
     this.dataType = style.renderPlugin.type; // line || fill
+    this.parent = layer.getId();
     this.label = this.getLabel(style.filter);
     this.color = this.getColor(this.dataType, style.symbol);
     Object.defineProperty(this, '_layer', {
@@ -36,7 +36,7 @@ export default class StyleData extends Base {
       configurable: false
     });
     return new Proxy(this, {
-      get: (target, value) => target[value],
+      get: (target, property) => target[property],
       set: (target, property, value) => {
         target[property] = value;
         if (property === 'visible') {
