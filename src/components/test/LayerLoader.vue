@@ -12,8 +12,7 @@
 import { ref, onMounted } from 'vue';
 import useMap from '@/hooks/useMap';
 import useGUI from '@/hooks/useGUI';
-import DataLoader from '@/class/DataLoader';
-import LayerManager from '@/class/LayerManager/index';
+import LayerManager from '@/funcity/core/LayerManager/index';
 
 const { gui } = useGUI();
 const container = ref();
@@ -30,28 +29,21 @@ const wmtsData = {
 
 onMounted(() => {
   const map = useMap(container.value);
-  const dataLoader = new DataLoader(map);
   const layerManager = new LayerManager(map);
-
-  const dianlayer = dataLoader.loadGeoJson(`${window.location.origin}/data/dian.geojson`);
-  const xianlayer = dataLoader.loadGeoJson(`${window.location.origin}/data/xian.geojson`);
-  const mianlayer = dataLoader.loadGeoJson(`${window.location.origin}/data/mian.geojson`);
-
-  layerManager.add(dianlayer);
-  layerManager.add(xianlayer);
-  layerManager.add(mianlayer);
-
+  const { layerLoader } = map;
+  if (!layerLoader) return;
+  const dianlayer = layerLoader.loadGeoJson(`${window.location.origin}/data/dian.geojson`);
+  const xianlayer = layerLoader.loadGeoJson(`${window.location.origin}/data/xian.geojson`);
+  const mianlayer = layerLoader.loadGeoJson(`${window.location.origin}/data/mian.geojson`);
   const wmtsLayerName = ref();
   const f1 = gui.value.addFolder('WMTS加载');
   f1.add({ 加载: false }, '加载').onChange((val) => {
     if (val) {
-      // TODO 处理加载
-      wmtsLayerName.value = dataLoader.loadWMTS(wmtsData);
-      console.log('wmtsResult', wmtsLayerName.value);
+      // 处理加载
+      wmtsLayerName.value = layerLoader.loadWMTS(wmtsData);
+      console.log('wmtsLayerName.value', wmtsLayerName.value);
     } else {
-      const target = map.getLayer('group').getLayer(wmtsLayerName.value);
-      // eslint-disable-next-line no-unused-expressions
-      target && target.remove();
+      layerManager.remove(wmtsLayerName.value);
     }
   });
 
@@ -72,7 +64,7 @@ onMounted(() => {
   const f3 = gui.value.addFolder('fetch请求数据');
   f3.add({ fetch: false }, 'fetch').onChange((val) => {
     if (val) {
-      dataLoader
+      layerLoader
         .fetchGeoJson(`${window.location.origin}/data/test.geojson`)
         // eslint-disable-next-line no-return-assign
         .then((data) => (geojsonDemoData.value = data));

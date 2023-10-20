@@ -66,9 +66,48 @@
 .params input {
   font-size: 12px;
 }
+.el-tabs--border-card > .el-tabs__header .el-tabs__item + .el-tabs__item,
+.el-tabs--border-card > .el-tabs__header .el-tabs__item:first-child {
+  margin: 0 !important;
+}
 .el-tabs {
+  border: none;
+  width: 100%;
+  height: 100%;
+  background: #232630 !important;
   &__item {
     color: var(--white-color);
+  }
+  .el-tabs__header {
+    width: 100%;
+    display: flex;
+    border: none;
+    background: #383b47 !important;
+    .el-tabs__nav {
+      border: none !important;
+    }
+    .el-tabs__item {
+      width: calc(100% / 3);
+      border: none !important;
+      color: var(--white-color);
+      background-color: #383b47;
+      &.is-active {
+        background: linear-gradient(180deg, #8b58e7 0%, #642cff 100%);
+        color: #ffffff;
+      }
+      &:hover {
+        color: #ffffff !important;
+      }
+    }
+    .el-tabs__nav,
+    .el-tabs__nav-wrap {
+      width: 100%;
+    }
+  }
+  .tabs-label {
+    i {
+      margin-right: 5px;
+    }
   }
 }
 .el-table {
@@ -296,6 +335,9 @@ textarea,
   border: none;
   color: #fff;
   padding: 0;
+  &:hover {
+    color: #fff;
+  }
 }
 .el-button--primary {
   background-color: transparent;

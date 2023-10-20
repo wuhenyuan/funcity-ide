@@ -26,11 +26,15 @@
   }
 }
 //************************el-select 样式修改*********************************
-.el-popper {
+.el-popper:not(.el-color-dropdown) {
   background: transparent !important;
   border: none !important;
   box-shadow: none;
   color: #c1c1c1;
+}
+.el-color-dropdown {
+  background-color: #2d2f38 !important;
+  border: none !important;
 }
 .el-select-dropdown__item {
   background-color: rgba(0, 24, 43, 0.8);

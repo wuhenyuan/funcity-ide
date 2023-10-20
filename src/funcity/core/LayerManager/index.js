@@ -5,11 +5,12 @@
  * @Author: 苏东鹏
  * @Date: 2023-09-26 14:34:02
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-10-13 17:11:49
+ * @LastEditTime: 2023-10-19 15:27:07
  * @Description: 图层管理器
  */
 
 import LayerData from './LayerData';
+import LayerLoader from './LayerLoader';
 
 const { maptalks } = window;
 const levelColor = ['#7f9aee', '#a281b9', '#c66985', '#e95050'];
@@ -18,16 +19,24 @@ export default class LayerManager {
     this.map = map;
     this.root = map.getLayer('group');
     this.list = [];
-    // 插入底图
-    this.list.push(...this.generateLayerList(this.map.getBaseLayer()));
     // 遍历group图层
-    this.list.push(...this.generateLayerList(this.map.getLayers()));
-    // [ ] 响应性待定
+    const list = this.generateLayerList(this.map.getLayers());
+    if (list) this.list.push(...list);
+
     this.rootData = this.list.find((element) => element.label === 'group');
-    map.layerManager = this;
+    this.map.layerManager = this;
+    this.map.layerLoader = new LayerLoader(map, this);
     return this;
   }
 
+  /**
+   * 查询
+   */
+  /**
+   * 输出图层信息
+   * @param {*} layerData
+   * @param {*} level
+   */
   static print(layerData, level = 0) {
     const _level = level;
     layerData.forEach((item) => {
@@ -48,6 +57,9 @@ export default class LayerManager {
     });
   }
 
+  /**
+   * ==============================增加======================================
+   */
   /**
    * 插入图层——末尾
    * @param {maptalks.Layer} layer
@@ -101,22 +113,34 @@ export default class LayerManager {
   }
 
   /**
-   * 生成图层数据
-   * @param {maptalks.Layer | maptalks.GroupGLLayer | maptalks.Layer[]  } layers 单个图层或者
-   * @returns 列表形式，图层数据
+   * ==============================删除======================================
    */
-  generateLayerList(layers) {
-    if (!layers || layers.length === 0) return [];
-    let _layers;
-    layers instanceof maptalks.Layer ? (_layers = [layers]) : (_layers = layers);
-    const cache = [];
-    _layers.forEach((layer) => {
-      const data = new LayerData(layer, this.generateLayerList(layer.layers));
-      cache.push(data);
-    });
-    return cache;
+  /**
+   *  删除图层 任意位置
+   * @param {string | maptalks.Layer} _taget
+   */
+  remove(target) {
+    let _taget = target;
+    if (target instanceof maptalks.Layer) _taget = target.getId();
+    if (_taget && this.rootData) {
+      const index = this.rootData.children.findIndex(
+        (item) => item.label === _taget || item.id === _taget
+      );
+      if (index !== -1) {
+        // 删除真实图册
+        this.rootData.children[index].layer.remove();
+        // 数据层删除
+        this.rootData.children.splice(index, 1);
+        for (let i = index; i < this.rootData.children.length; i += 1) {
+          this.rootData.children[i].zIndex -= 1;
+        }
+      }
+    }
   }
 
+  /**
+   * ==============================查询======================================
+   */
   /**
    * 获取可见图层的id
    * @param {LayerData[]} layerList
@@ -138,6 +162,30 @@ export default class LayerManager {
   }
 
   /**
+   * 输出图层信息
+   */
+  log() {
+    LayerManager.print(this.list);
+  }
+
+  /**
+   * 生成图层数据
+   * @param {maptalks.Layer | maptalks.GroupGLLayer | maptalks.Layer[]  } layers 单个图层或者
+   * @returns 列表形式，图层数据
+   */
+  generateLayerList(layers) {
+    if (!layers || layers.length === 0) return undefined;
+    let _layers;
+    layers instanceof maptalks.Layer ? (_layers = [layers]) : (_layers = layers);
+    const cache = [];
+    _layers.forEach((layer) => {
+      const data = new LayerData(layer, this.generateLayerList(layer.layers));
+      cache.push(data);
+    });
+    return cache;
+  }
+
+  /**
    * 用于判断是否可以拖拽进入图层， 结合ElementUI
    * @param {*} draggingNode
    * @param {*} dropNode
@@ -153,31 +201,26 @@ export default class LayerManager {
     return type !== 'inner';
   }
 
-  /**
-   *  删除图层 任意位置
-   * @param {string} labelOrId
-   */
-  remove(labelOrId) {
-    if (this.rootData) {
-      const index = this.rootData.children.findIndex(
-        (item) => item.label === labelOrId || item.id === labelOrId
-      );
-      if (index !== -1) {
-        // 删除真实图册
-        this.rootData.children[index].layer.remove();
-        // 数据层删除
-        this.rootData.children.splice(index, 1);
-        for (let i = index; i < this.rootData.children.length; i += 1) {
-          this.rootData.children[i].zIndex -= 1;
-        }
-      }
+  // 通过id 查询图层
+  findById(id) {
+    let result = this.list.find((element) => element.label === id);
+    if (result) {
+      return result;
     }
+    result = this.rootData.children.find((element) => element.label === id);
+    return result;
   }
 
   /**
-   * 输出图层信息
+   * ==============================修改======================================
    */
-  log() {
-    LayerManager.print(this.list);
+
+  // 修改图层id
+  // TODO 确保唯一性
+  changeName(id, newId) {
+    const target = this.findById(id);
+    if (target) {
+      target.label = `${newId}`;
+    }
   }
 }

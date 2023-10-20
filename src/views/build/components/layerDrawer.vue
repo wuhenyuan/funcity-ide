@@ -1,21 +1,110 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-16 11:22:40
- * @LastEditTime: 2023-10-16 11:23:02
+ * @LastEditTime: 2023-10-18 21:59:12
  * @LastEditors: su
- * @Description: 
+ * @Description:
  * @FilePath: \funcity-ide\src\views\build\components\layerDrawer.vue
 -->
 <template>
-  <div class="layer-drawer"></div>
+  <div class="layer-drawer">
+    <el-tabs type="border-card" class="tabs-container">
+      <el-tab-pane label="图层">
+        <layerListCom :list="state.layerList"></layerListCom>
+      </el-tab-pane>
+      <el-tab-pane label="历史记录"></el-tab-pane>
+      <el-tab-pane label="警告"></el-tab-pane>
+    </el-tabs>
+    <div class="drawer-footer flex">
+      <i
+        v-for="item in state.footer"
+        :key="item.id"
+        :class="`iconfont iconfont-${item.icon}`"
+        :title="item.title"
+        @click="handleClickBtn(item)"
+      ></i>
+    </div>
+  </div>
 </template>
 
 <script setup>
-// import { reactive } from 'vue';
+import { defineEmits, onMounted, reactive, watch } from 'vue';
+import layerListCom from '@/views/build/components/layerList.vue';
+import store from '../../../store';
 
-// const state = reactive({
-//   drawerStatus: true
-// });
+const emits = defineEmits(['handleBtn']);
+const state = reactive({
+  footer: [
+    { id: 1, title: '复制', icon: 'copy' },
+    { id: 2, title: '新增图层', icon: 'tianjia' },
+    { id: 3, title: '删除图层', icon: 'shanchu1' }
+  ],
+  defaultLayer: [
+    // {
+    //   id: 0,
+    //   label: '背景',
+    //   visible: false,
+    //   children: [
+    //     {
+    //       visible: false,
+    //       label: '地面',
+    //       renderPlugin: {
+    //         type: 'fill'
+    //       },
+    //       symbol: {
+    //         polygonFill: [0.54, 0.54, 0.54, 1],
+    //         polygonOpacity: 1
+    //       },
+    //       extras: {
+    //         currentMaterial: ''
+    //       }
+    //     }
+    //   ]
+    // }
+  ],
+  layerList: []
+});
+// 底部按钮点击
+const handleClickBtn = (params) => {
+  emits('handleBtn', params);
+};
+
+watch(
+  () => store.state.active.layerList,
+  (n) => {
+    console.log('%c [ layerList ]-75', 'font-size:13px; background:#85c198; color:#c9ffdc;', n);
+    if (n) {
+      state.layerList = n;
+    }
+  },
+  { immediate: true, deep: false }
+);
+onMounted(() => {
+  // state.layerList.push(...state.defaultLayer);
+});
 </script>
 
-<style lang="scss" scoped></style>
+<style lang="scss" scoped>
+.layer-drawer {
+  z-index: 1;
+}
+.tabs-container {
+  height: calc(100% - 30px);
+}
+.drawer-footer {
+  justify-content: flex-end;
+  height: 30px;
+  line-height: 30px;
+  border-top: 1px solid #000;
+  box-sizing: border-box;
+  i {
+    margin-right: 10px;
+    color: #fff;
+    font-size: 12px;
+    cursor: pointer;
+    &:hover {
+      color: #8b58e7;
+    }
+  }
+}
+</style>

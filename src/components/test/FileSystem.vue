@@ -19,7 +19,8 @@
 <script setup>
 import { ref, onMounted } from 'vue';
 import useGUI from '@/hooks/useGUI';
-import FileManager from '@/class/FileManager';
+import FileManager from '@/funcity/core/FileManager';
+import App from '@/funcity/core/App';
 
 const { gui } = useGUI();
 const container = ref();
@@ -54,7 +55,8 @@ const initGui = () => {
       const selected = {
         new: () => {
           showModal.value = false;
-          FileManager.newMap(container.value);
+          const app = new App(container.value);
+          console.log('app', app);
         },
         input: () => {
           showModal.value = true;
