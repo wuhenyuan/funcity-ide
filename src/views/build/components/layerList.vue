@@ -1,13 +1,14 @@
 <template>
   <div
-    :class="[`layer-list`, { 'layer-list-child': child }]"
+    :class="[`layer-list`, { 'layer-list-child': child, 'is-active': state.isActive === item.id }]"
     v-for="item in props.list"
     :key="item"
+    @click="handleClickList(item)"
   >
     <el-checkbox @change="handleCheck(item)" v-model="item.visible" :checked="item.visible">
     </el-checkbox>
     <span class="layer-list-item">
-      <i class="iconfont iconfont-shangjiantou" v-if="!child"></i>
+      <i class="iconfont iconfont-shangjiantou" v-if="item.children"></i>
       <i class="iconfont iconfont-picture fs-12" v-if="item.label === '背景'"></i>
       <span class="layer-list-label fs-12">{{ item.label }}</span>
     </span>
@@ -18,7 +19,9 @@
 
 <script setup>
 import { defineProps, reactive, watch } from 'vue';
+import { useStore } from 'vuex';
 
+const store = useStore();
 const props = defineProps({
   list: {
     type: [Object, Array],
@@ -30,6 +33,7 @@ const props = defineProps({
   }
 });
 const state = reactive({
+  isActive: null,
   list: props.list
 });
 const handleCheck = (params) => {
@@ -39,10 +43,16 @@ const handleCheck = (params) => {
     });
   }
 };
+const handleClickList = (params) => {
+  state.isActive = params.id === state.isActive ? '' : params.id;
+  store.commit('updateActiveField', {
+    fields: ['layerChecked'],
+    values: [state.isActive ? params : '']
+  });
+};
 watch(
   () => props.list,
   (n) => {
-    console.log('%c [ list ]-46', 'font-size:13px; background:#f4d3da; color:#ffffff;', n);
     state.list = n;
   },
   {
@@ -55,6 +65,10 @@ watch(
 .layer-list {
   text-align: left;
   color: #fff;
+  cursor: pointer;
+  &.is-active {
+    background: linear-gradient(180deg, #8b58e7 0%, #642cff 100%);
+  }
   .el-checkbox {
     width: 20px;
     height: 20px;

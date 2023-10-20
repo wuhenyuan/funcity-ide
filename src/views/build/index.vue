@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-10-20 09:54:37
+ * @LastEditTime: 2023-10-20 16:33:51
  * @LastEditors: sudongpeng denny@frontop.cn
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -35,14 +35,8 @@
               <environment></environment>
             </template>
             <template v-if="state.activeName === 'Rendering'">
-              <div class="layer-name">图层-{{ state.layerActive }}</div>
-              <el-collapse accordion>
-                <el-collapse-item name="渲染设置" title="渲染设置"></el-collapse-item>
-                <el-collapse-item name="基础色" title="基础色"></el-collapse-item>
-                <el-collapse-item name="图层样式" title="图层样式"></el-collapse-item>
-                <el-collapse-item name="图标" title="图标"></el-collapse-item>
-                <el-collapse-item name="文字" title="文字"></el-collapse-item>
-              </el-collapse>
+              <div class="layer-name fs-14">图层-{{ state.layerActive }}</div>
+              <rendering />
             </template>
             <template v-if="state.activeName === 'PostProcessing'">
               <div class="collapse-item flex">
@@ -76,6 +70,7 @@ import { useStore } from 'vuex';
 import layerDrawer from '@/views/build/components/layerDrawer.vue';
 import layerDialog from '@/components/layer/layerDialog.vue';
 import environment from '@/views/build/components/environment.vue';
+import rendering from '@/views/build/components/rendering.vue';
 import Funcity from '../../funcity';
 
 const dom = ref();
@@ -89,11 +84,12 @@ const state = reactive({
   layerActive: '地面',
   data: [],
   activeName: 'Environment',
-  tabsData: [
-    { id: 1, label: '环境', name: 'Environment', icon: 'iconfont-scenes' },
-    { id: 2, label: '渲染', name: 'Rendering', icon: 'iconfont-interactive_btn' },
-    { id: 3, label: '后处理', name: 'PostProcessing', icon: 'iconfont-data_btn' }
+  globalTabs: [
+    { id: 1, label: '环境', name: 'Environment', icon: 'iconfont-scenes' }
+    // { id: 2, label: '后处理', name: 'PostProcessing', icon: 'iconfont-data_btn' }
   ],
+  layerTabs: [{ id: 1, label: '渲染', name: 'Rendering', icon: 'iconfont-interactive_btn' }],
+  tabsData: [],
   isPostProcessing: true,
   layerInfo: {},
   // 新建图层显隐
@@ -161,6 +157,16 @@ watch(
     state.activeOption = n || [];
   },
   { deep: true }
+);
+// 监听当前图层选中
+watch(
+  () => store.state.active.layerChecked,
+  (n) => {
+    state.tabsData = n ? state.layerTabs : state.globalTabs;
+    state.activeName = state.tabsData[0].name;
+    state.layerActive = n ? n.label : '';
+  },
+  { immediate: true, deep: true }
 );
 onMounted(() => {
   nextTick(() => {
@@ -278,7 +284,7 @@ onMounted(() => {
           border: none !important;
         }
         .el-tabs__item {
-          width: calc(100% / 3);
+          flex-grow: 1;
           border: none !important;
           color: var(--white-color);
           background-color: #383b47;
