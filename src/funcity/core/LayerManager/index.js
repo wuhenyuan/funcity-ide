@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-09-26 14:34:02
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-10-20 15:46:31
+ * @LastEditTime: 2023-10-23 19:41:28
  * @Description: 图层管理器
  */
 
@@ -194,7 +194,7 @@ export default class LayerManager {
     if (data) {
       data.forEach((item) => {
         item.layer.isVisible() && ids.push(item.id);
-        if (item.children) {
+        if (item.children || item.content) {
           const cache = this.checkVisible(item.children);
           ids.push(...cache);
         }
