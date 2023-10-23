@@ -61,6 +61,7 @@
           </el-select>
           <el-switch
             v-if="subItem.type === 'switch'"
+            v-model="state[item.model][subItem.model]"
             :model-value="Boolean(state[item.model][subItem.model])"
             @change="handleChange(item.model, subItem.model, state[item.model][subItem.model])"
           ></el-switch>

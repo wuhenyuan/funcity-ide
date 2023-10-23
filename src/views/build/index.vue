@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-10-23 17:06:56
+ * @LastEditTime: 2023-10-23 17:25:34
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -305,6 +305,23 @@ onMounted(() => {
       padding: 0 10px;
       font-size: 14px;
       justify-content: space-between;
+    }
+  }
+  :deep(.el-tabs) {
+    .el-tabs__content {
+      height: calc(100% - 55px);
+      .el-tab-pane {
+        height: 100%;
+      }
+      .el-collapse-item {
+        position: relative;
+      }
+    }
+  }
+  #pane-Rendering {
+    :deep(.el-collapse) {
+      overflow: auto;
+      height: calc(100% - 20px);
     }
   }
 }

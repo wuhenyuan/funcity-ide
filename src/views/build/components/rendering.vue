@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-19 11:49:02
- * @LastEditTime: 2023-10-23 17:04:13
+ * @LastEditTime: 2023-10-23 17:34:36
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\views\build\components\rendering.vue
@@ -99,6 +99,7 @@
           </el-select>
           <el-switch
             v-if="subItem.type === 'switch'"
+            v-model="state[item.model][subItem.model]"
             :model-value="Boolean(state[item.model][subItem.model])"
             @change="handleChange(item.name, subItem.model, state[item.model][subItem.model])"
           ></el-switch>
@@ -324,6 +325,48 @@ const formInfo = reactive([
         model: 'outputSRGB'
       }
     ]
+  },
+  {
+    name: '纹理缩放与偏移',
+    disabled: false,
+    model: 'uvSetting',
+    config: []
+  },
+  {
+    name: '金属粗糙度',
+    disabled: false,
+    model: 'metalRoughTexture',
+    config: []
+  },
+  {
+    name: '清漆',
+    disabled: false,
+    model: 'clearCoat',
+    config: []
+  },
+  {
+    name: '法线纹理',
+    disabled: false,
+    model: 'normalTexture',
+    config: []
+  },
+  {
+    name: '高度纹理',
+    disabled: false,
+    model: 'heightTexture',
+    config: []
+  },
+  {
+    name: '环境光遮蔽纹理',
+    disabled: false,
+    model: 'envTexture',
+    config: []
+  },
+  {
+    name: '自发光纹理',
+    disabled: false,
+    model: 'emissiveTexture',
+    config: []
   }
 ]);
 

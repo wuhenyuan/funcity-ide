@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-16 11:22:40
- * @LastEditTime: 2023-10-23 15:56:13
+ * @LastEditTime: 2023-10-23 17:36:16
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\components\layerDrawer.vue
@@ -76,7 +76,9 @@ watch(
   (n) => {
     state.layerList = [];
     if (n) {
-      state.layerList = [...n, ...state.defaultLayer];
+      // state.layerList = [...n, ...state.defaultLayer];
+      state.layerList = n;
+      state.layerList.push(...state.defaultLayer);
     }
   },
   { immediate: true, deep: false }
