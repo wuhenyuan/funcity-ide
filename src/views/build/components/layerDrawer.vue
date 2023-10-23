@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-16 11:22:40
- * @LastEditTime: 2023-10-19 16:04:12
+ * @LastEditTime: 2023-10-23 11:24:57
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\components\layerDrawer.vue
@@ -44,6 +44,13 @@ const state = reactive({
       id: 'layer-0',
       visible: true,
       label: '地面',
+      // content: [
+      //   { id: '0-1', label: '地面1' },
+      //   { id: '0-2', label: '地面2' },
+      //   { id: '0-3', label: '地面3' },
+      //   { id: '0-4', label: '地面4' },
+      //   { id: '0-5', label: '地面5' }
+      // ],
       renderPlugin: {
         type: 'fill'
       },
@@ -66,17 +73,15 @@ const handleClickBtn = (params) => {
 watch(
   () => store.state.active.layerList,
   (n) => {
+    state.layerList = [];
     console.log('%c [ layerList ]-75', 'font-size:13px; background:#85c198; color:#c9ffdc;', n);
     if (n) {
-      state.layerList = n;
-      state.layerList.push(...state.defaultLayer);
+      state.layerList = [...n, ...state.defaultLayer];
     }
   },
   { immediate: true, deep: false }
 );
-onMounted(() => {
-  state.layerList.push(...state.defaultLayer);
-});
+onMounted(() => {});
 </script>
 
 <style lang="scss" scoped>
@@ -100,6 +105,16 @@ onMounted(() => {
     &:hover {
       color: #8b58e7;
     }
+  }
+}
+:deep(.el-tabs) {
+  .el-tabs__header {
+    height: 35px;
+  }
+  .el-tabs__content {
+    height: calc(100% - 35px);
+    overflow-y: auto;
+    box-sizing: border-box;
   }
 }
 </style>
