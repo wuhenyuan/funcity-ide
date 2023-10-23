@@ -19,18 +19,20 @@ for (const key in MaptalksMvtTypes) {
 }
 
 export default class StyleData extends Base {
-  constructor(layer, style, index) {
+  constructor(layerData, style, index) {
     super({
       zIndex: index,
       visible: style.symbol.visible
     });
+    const { _layer } = layerData;
     this.type = undefined;
     this.dataType = style.renderPlugin.type; // line || fill
-    this.parent = layer.getId();
+    this.parent = _layer.getId();
+    this.pid = layerData.id;
     this.label = this.getLabel(style.filter);
     this.color = this.getColor(this.dataType, style.symbol);
     Object.defineProperty(this, '_layer', {
-      value: layer,
+      value: _layer,
       enumerable: false,
       writable: false,
       configurable: false
