@@ -15,7 +15,8 @@ export const mapConfig = {
     },
     ambient: {
       resource: {
-        url: ``
+        url: ``,
+        prefilterCubeSize: 512
       },
       exposure: 1,
       hsv: [0, 0, 0],
