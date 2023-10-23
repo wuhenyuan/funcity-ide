@@ -71,8 +71,9 @@
 </template>
 
 <script setup>
-import { reactive } from 'vue';
+import { reactive, defineProps, onMounted, nextTick, computed } from 'vue';
 import { quality, qualityAll } from '@/option/layerConfig';
+import EnvManager from '@/funcity/core/EnvManager';
 
 const state = reactive({
   active: '',
@@ -200,6 +201,22 @@ const formInfo = [
   }
 ];
 
+const transformKeys = {
+  dirctionLight: {
+    dirctionX: 'x',
+    dirctionY: 'y',
+    dirctionZ: 'z'
+  }
+};
+
+const props = defineProps({
+  envData: {
+    type: EnvManager,
+    default: undefined,
+    required: true
+  }
+});
+
 const handleVisible = (params, name) => {
   state[params].enable = !state[params].enable;
   if (state.active && state.active === name) state.active = '';
@@ -214,6 +231,20 @@ const handleChange = (name, item, model) => {
     model
   );
 };
+
+const env = computed(() => props.envData);
+
+onMounted(() => {
+  nextTick(() => {
+    if (env) {
+      console.log('envMaqnager', env.value);
+      Object.entries(transformKeys.dirctionLight).map(([key, value]) => {
+        state.dirctionLight[key] = env.value.dirctionLight.direction[value];
+        return [key, value];
+      });
+    }
+  });
+});
 </script>
 
 <style lang="scss" scoped>

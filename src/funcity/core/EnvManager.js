@@ -2,7 +2,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-17 09:57:06
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-10-19 16:35:59
+ * @LastEditTime: 2023-10-23 11:33:45
  * @Description: 环境效果管理器
  */
 /* eslint-disable prefer-destructuring */
@@ -19,9 +19,15 @@ export default class EnvManager {
     if (!map) {
       return undefined;
     }
-    this.map = map;
+    Object.defineProperty(this, '_map', {
+      value: map,
+      enumerable: false,
+      writable: false,
+      configurable: false
+    });
     this.init();
-    this.map.envManager = this;
+    // [ ] 取消绑定
+    this._map.envManager = this;
   }
 
   init() {
@@ -33,8 +39,8 @@ export default class EnvManager {
 
   // 有向光
   proxyDirctionLight() {
-    if (this.map.options.lights && this.map.options.lights?.directional) {
-      const temp = this.map.options.lights.directional;
+    if (this._map.options.lights && this._map.options.lights?.directional) {
+      const temp = this._map.options.lights.directional;
       return {
         direction: new Proxy(
           {
@@ -46,7 +52,7 @@ export default class EnvManager {
             get: (target, property) => target[property],
             set: (target, property, value) => {
               target[property] = value;
-              this.map.options.lights.directional.direction[DIRECTION[property]] = value;
+              this._map.options.lights.directional.direction[DIRECTION[property]] = value;
               this.updateDirLight();
               return true;
             }
@@ -66,16 +72,16 @@ export default class EnvManager {
   }
 
   updateDirLight(dirction, color) {
-    if (dirction) this.map.options.lights.directional.direction = dirction;
-    if (color) this.map.options.lights.directional.color = color;
+    if (dirction) this._map.options.lights.directional.direction = dirction;
+    if (color) this._map.options.lights.directional.color = color;
 
-    const cache = Object.assign(this.map.options.lights, {
+    const cache = Object.assign(this._map.options.lights, {
       directional: {
-        direction: this.map.options.lights.directional.direction,
-        color: this.map.options.lights.directional.color
+        direction: this._map.options.lights.directional.direction,
+        color: this._map.options.lights.directional.color
       }
     });
-    this.map.setLights(cache);
+    this._map.setLights(cache);
   }
 
   updateColor(arr) {
@@ -112,7 +118,7 @@ export default class EnvManager {
 
   // 阴影
   proxyShadow() {
-    const { shadow } = this.map.getLayer('group').getSceneConfig();
+    const { shadow } = this._map.getLayer('group').getSceneConfig();
     if (shadow) {
       return new Proxy(
         { ...shadow },
@@ -123,10 +129,10 @@ export default class EnvManager {
             if (property === 'color') {
               target[property] = Tools.normalizeRGB(...value);
             }
-            const cache = Object.assign(this.map.getLayer('group').options.sceneConfig, {
+            const cache = Object.assign(this._map.getLayer('group').options.sceneConfig, {
               shadow: target
             });
-            this.map.getLayer('group').setSceneConfig(cache);
+            this._map.getLayer('group').setSceneConfig(cache);
             return true;
           }
         }
@@ -137,7 +143,7 @@ export default class EnvManager {
 
   // 环境光
   proxyAmbientLight() {
-    const { ambient } = this.map.options.lights;
+    const { ambient } = this._map.options.lights;
     if (ambient) {
       return new Proxy(
         { ...ambient },
@@ -145,10 +151,10 @@ export default class EnvManager {
           get: (target, property) => target[property],
           set: (target, property, value) => {
             target[property] = value;
-            const cache = Object.assign(this.map.options.lights, {
+            const cache = Object.assign(this._map.options.lights, {
               ambient: target
             });
-            this.map.setLights(cache);
+            this._map.setLights(cache);
             return true;
           }
         }
@@ -165,7 +171,7 @@ export default class EnvManager {
 
   // 天空盒
   proxySkybox() {
-    const { environment } = this.map.getLayer('group').getSceneConfig();
+    const { environment } = this._map.getLayer('group').getSceneConfig();
     if (environment) {
       return new Proxy(
         { ...environment },
@@ -173,10 +179,10 @@ export default class EnvManager {
           get: (target, property) => target[property],
           set: (target, property, value) => {
             target[property] = value;
-            const cache = Object.assign(this.map.getLayer('group').options.sceneConfig, {
+            const cache = Object.assign(this._map.getLayer('group').options.sceneConfig, {
               environment: target
             });
-            this.map.getLayer('group').setSceneConfig(cache);
+            this._map.getLayer('group').setSceneConfig(cache);
             return true;
           }
         }
