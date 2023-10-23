@@ -12,7 +12,7 @@
     :check-on-click-node="false"
     :props="state.defaultProps"
     :draggable="true"
-    :check-strictly="false"
+    :check-strictly="true"
     @node-click="handleClick"
     @check-change="handleChange"
   ></el-tree>
@@ -45,11 +45,18 @@ const state = reactive({
   allNodes: []
 });
 const getCheckAll = (params) => {
-  return params
-    .filter((item) => item.visible)
-    .map((item) => {
-      return item.id;
+  const data = params;
+  const ids = [];
+  if (data) {
+    data.forEach((item) => {
+      if (item.visible) ids.push(item.id);
+      if (item.content) {
+        const cache = getCheckAll(item.content);
+        ids.push(...cache);
+      }
     });
+  }
+  return ids;
 };
 const initTree = () => {
   state.allNodes = [];
