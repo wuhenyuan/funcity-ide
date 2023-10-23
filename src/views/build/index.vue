@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-10-20 16:33:51
+ * @LastEditTime: 2023-10-23 11:08:10
  * @LastEditors: sudongpeng denny@frontop.cn
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -32,7 +32,7 @@
               </div>
             </template>
             <template v-if="state.activeName === 'Environment'">
-              <environment></environment>
+              <environment :envData="envManager"></environment>
             </template>
             <template v-if="state.activeName === 'Rendering'">
               <div class="layer-name fs-14">图层-{{ state.layerActive }}</div>
@@ -64,7 +64,7 @@
 </template>
 
 <script setup>
-import { onMounted, reactive, watch, ref, nextTick } from 'vue';
+import { onMounted, reactive, watch, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useStore } from 'vuex';
 import layerDrawer from '@/views/build/components/layerDrawer.vue';
@@ -75,6 +75,7 @@ import Funcity from '../../funcity';
 
 const dom = ref();
 const map = ref();
+const envManager = ref();
 const router = useRouter();
 const store = useStore();
 // 自动保存
@@ -168,38 +169,35 @@ watch(
   },
   { immediate: true, deep: true }
 );
-onMounted(() => {
-  nextTick(() => {
-    // 默认地图
-    const defaultMap = new Funcity.App(dom.value);
-    map.value = defaultMap;
-    // 图层管理模块
-    const layerManager = new Funcity.LayerManager(defaultMap);
-    layerManager.log();
-    if (import.meta.env.DEV) console.log(layerManager.list);
-    // 环境模块
-    const envManager = new Funcity.EnvManager(defaultMap);
-    console.log('envManager', envManager);
 
-    // 测试用
-    const { maptalks } = window;
-    const gltfLayer = new maptalks.GLTFLayer('gltfLayer');
-    const cube = new maptalks.GLTFMarker(
-      new maptalks.Coordinate([defaultMap.getCenter().x, defaultMap.getCenter().y, 150]),
-      {
-        symbol: {
-          url: 'cube',
-          shadow: true,
-          scaleX: 1,
-          scaleY: 1,
-          scaleZ: 1
-        }
+onMounted(() => {
+  // 默认地图
+  const defaultMap = new Funcity.App(dom.value);
+  map.value = defaultMap;
+  // 图层管理模块
+  const layerManager = new Funcity.LayerManager(defaultMap);
+  layerManager.log();
+  if (import.meta.env.DEV) console.log(layerManager.list);
+  // 环境模块
+  envManager.value = new Funcity.EnvManager(defaultMap);
+  // 测试用
+  const { maptalks } = window;
+  const gltfLayer = new maptalks.GLTFLayer('gltfLayer');
+  const cube = new maptalks.GLTFMarker(
+    new maptalks.Coordinate([defaultMap.getCenter().x, defaultMap.getCenter().y, 150]),
+    {
+      symbol: {
+        url: 'cube',
+        shadow: true,
+        scaleX: 1,
+        scaleY: 1,
+        scaleZ: 1
       }
-    );
-    gltfLayer.addGeometry(cube);
-    layerManager.add(gltfLayer);
-    sendLayerList(layerManager.rootData.children);
-  });
+    }
+  );
+  gltfLayer.addGeometry(cube);
+  layerManager.add(gltfLayer);
+  sendLayerList(layerManager.rootData.children);
 });
 </script>
 
