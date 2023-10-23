@@ -61,7 +61,7 @@
           </el-select>
           <el-switch
             v-if="subItem.type === 'switch'"
-            v-model="state[item.model][subItem.model]"
+            :model-value="Boolean(state[item.model][subItem.model])"
             @change="handleChange(item.model, subItem.model, state[item.model][subItem.model])"
           ></el-switch>
           <template v-if="subItem.type === 'img'">
@@ -72,14 +72,6 @@
               alt=""
             />
           </template>
-
-          <canvas
-            v-if="subItem.type === 'hdr'"
-            @load="initCanvasLoad(state[item.model][subItem.model])"
-            id="myCanvas"
-            width="100"
-            height="100"
-          ></canvas>
         </el-form-item>
       </div>
     </el-collapse-item>
@@ -236,7 +228,6 @@ const handleVisible = (params, name) => {
   state[params].enable = !state[params].enable;
   if (state.active && state.active === name) state.active = '';
 };
-
 const handleChange = (name, item, model) => {
   console.log(
     '%c [ name,item, model ]-208',

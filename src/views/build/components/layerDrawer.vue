@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-16 11:22:40
- * @LastEditTime: 2023-10-23 11:24:57
+ * @LastEditTime: 2023-10-23 15:56:13
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\components\layerDrawer.vue
@@ -22,6 +22,7 @@
         :class="`iconfont iconfont-${item.icon}`"
         :title="item.title"
         @click="handleClickBtn(item)"
+        :disabled="item.disabled"
       ></i>
     </div>
   </div>
@@ -35,9 +36,9 @@ import store from '../../../store';
 const emits = defineEmits(['handleBtn']);
 const state = reactive({
   footer: [
-    { id: 1, title: '复制', icon: 'copy' },
-    { id: 2, title: '新增图层', icon: 'tianjia' },
-    { id: 3, title: '删除图层', icon: 'shanchu1' }
+    { id: 1, title: '复制', icon: 'copy', disabled: false },
+    { id: 2, title: '新增图层', icon: 'tianjia', disabled: false },
+    { id: 3, title: '删除图层', icon: 'shanchu1', disabled: false }
   ],
   defaultLayer: [
     {
@@ -67,17 +68,24 @@ const state = reactive({
 });
 // 底部按钮点击
 const handleClickBtn = (params) => {
-  emits('handleBtn', params);
+  if (!params.disabled) emits('handleBtn', params);
 };
 
 watch(
   () => store.state.active.layerList,
   (n) => {
     state.layerList = [];
-    console.log('%c [ layerList ]-75', 'font-size:13px; background:#85c198; color:#c9ffdc;', n);
     if (n) {
       state.layerList = [...n, ...state.defaultLayer];
     }
+  },
+  { immediate: true, deep: false }
+);
+watch(
+  () => store.state.active.layerChecked,
+  (n) => {
+    state.footer[0].disabled = n?.label === '地面';
+    state.footer[2].disabled = n?.label === '地面';
   },
   { immediate: true, deep: false }
 );
@@ -104,6 +112,12 @@ onMounted(() => {});
     cursor: pointer;
     &:hover {
       color: #8b58e7;
+    }
+    &[disabled='true'] {
+      color: var(--default-color);
+      &:hover {
+        color: var(--default-color);
+      }
     }
   }
 }
