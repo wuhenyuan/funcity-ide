@@ -2,7 +2,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-17 09:57:06
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-10-23 11:33:45
+ * @LastEditTime: 2023-10-23 18:42:28
  * @Description: 环境效果管理器
  */
 /* eslint-disable prefer-destructuring */
@@ -10,9 +10,9 @@
 import Tools from '../utils/Tools';
 
 const DIRECTION = {
-  x: 0,
-  y: 1,
-  z: 2
+  dirctionX: 0,
+  dirctionY: 1,
+  dirctionZ: 2
 };
 export default class EnvManager {
   constructor(map) {
@@ -41,32 +41,26 @@ export default class EnvManager {
   proxyDirctionLight() {
     if (this._map.options.lights && this._map.options.lights?.directional) {
       const temp = this._map.options.lights.directional;
-      return {
-        direction: new Proxy(
-          {
-            x: temp.direction[0],
-            y: temp.direction[1],
-            z: temp.direction[2]
-          },
-          {
-            get: (target, property) => target[property],
-            set: (target, property, value) => {
-              target[property] = value;
-              this._map.options.lights.directional.direction[DIRECTION[property]] = value;
-              this.updateDirLight();
-              return true;
-            }
-          }
-        ),
-        color: new Proxy(temp.color, {
-          get: (target, property) => target[property],
-          set: (target, property, value) => {
-            target[property] = value;
-            this.updateDirLight(undefined, target);
-            return true;
-          }
-        })
+      const rgb = Tools.resolveRGB(...temp.color);
+      const model = {
+        dirctionX: temp.direction[0],
+        dirctionY: temp.direction[1],
+        dirctionZ: temp.direction[2],
+        color: Tools.stringifyColor(rgb)
       };
+      return new Proxy(model, {
+        get: (target, property) => target[property],
+        set: (target, property, value) => {
+          target[property] = value;
+          if (property === 'color') {
+            const arr = Tools.parseColor(value);
+            this._map.options.lights.directional.color = Tools.normalizeRGB(...arr);
+          }
+          this._map.options.lights.directional.direction[DIRECTION[property]] = value;
+          this.updateDirLight();
+          return true;
+        }
+      });
     }
     return undefined;
   }
