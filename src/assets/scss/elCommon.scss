@@ -438,3 +438,22 @@ textarea,
     color: #b4b7c1;
   }
 }
+// el-tree
+.el-tree {
+  background: transparent;
+  .el-tree-node__content {
+    color: #ffffff;
+  }
+}
+.el-tree--highlight-current .el-tree-node.is-current > .el-tree-node__content {
+  background: linear-gradient(
+    180deg,
+    rgba(138, 88, 231, 0.3) 0%,
+    rgba(100, 44, 255, 0.3) 100%
+  ) !important;
+}
+.el-tree-node__content:hover,
+.el-tree-node__content:active,
+.el-tree-node:focus > .el-tree-node__content {
+  background-color: rgba(57, 62, 72, 0.5);
+}

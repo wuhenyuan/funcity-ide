@@ -1,24 +1,23 @@
 <template>
-  <div
-    :class="[`layer-list`, { 'layer-list-child': child, 'is-active': state.isActive === item.id }]"
-    v-for="item in props.list"
-    :key="item"
-    @click="handleClickList(item)"
-  >
-    <el-checkbox @change="handleCheck(item)" v-model="item.visible" :checked="item.visible">
-    </el-checkbox>
-    <span class="layer-list-item">
-      <i class="iconfont iconfont-shangjiantou" v-if="item.children"></i>
-      <i class="iconfont iconfont-picture fs-12" v-if="item.label === '背景'"></i>
-      <span class="layer-list-label fs-12">{{ item.label }}</span>
-    </span>
-
-    <layer-list v-if="item.content" :child="true" :list="item.content"></layer-list>
-  </div>
+  <el-tree
+    ref="treeRef"
+    show-checkbox
+    node-key="id"
+    highlight-current
+    :data="state.list"
+    :default-expand-all="true"
+    :default-checked-keys="state.allNodes"
+    :allow-drag="handleDrag"
+    :allow-drop="handleDrop"
+    :check-on-click-node="false"
+    :props="state.defaultProps"
+    :draggable="true"
+    @check-change="handleChange"
+  ></el-tree>
 </template>
 
 <script setup>
-import { defineProps, reactive, watch } from 'vue';
+import { defineProps, ref, reactive, watch } from 'vue';
 import { useStore } from 'vuex';
 
 const store = useStore();
@@ -32,30 +31,59 @@ const props = defineProps({
     default: false
   }
 });
+const treeRef = ref(null);
 const state = reactive({
+  defaultProps: {
+    children: 'content',
+    label: 'label'
+  },
   isActive: null,
-  list: props.list
+  list: [],
+  allNodes: []
 });
-const handleCheck = (params) => {
-  if (params.children) {
-    params.children.forEach((e) => {
-      e.visible = params.visible;
+const getCheckAll = (params) => {
+  return params
+    .filter((item) => item.visible)
+    .map((item) => {
+      // if (item.content) {
+      //   return getCheckAll(item.content);
+      // }
+      return item.id;
     });
-  }
 };
-const handleClickList = (params) => {
-  state.isActive = params.id === state.isActive ? '' : params.id;
+const initTree = () => {
+  state.allNodes = [];
+  state.allNodes = getCheckAll(state.list);
+};
+const handleDrag = (nodes) => {
+  return nodes.data.label !== '地面';
+};
+// 平级可拖动
+const handleDrop = (nodes, dropNode, type) => {
+  console.log(
+    '%c [ nodes ]-75',
+    'font-size:13px; background:#c38cbe; color:#ffd0ff;',
+    nodes,
+    dropNode,
+    type
+  );
+};
+// 监听选中
+const handleChange = (e, isChecked) => {
+  e.visible = !e.visible;
   store.commit('updateActiveField', {
     fields: ['layerChecked'],
-    values: [state.isActive ? params : '']
+    values: [isChecked ? e : '']
   });
 };
 watch(
   () => props.list,
   (n) => {
     state.list = n;
+    initTree();
   },
   {
+    immediate: true,
     deep: true
   }
 );
@@ -66,23 +94,41 @@ watch(
   text-align: left;
   color: #fff;
   cursor: pointer;
-  &.is-active {
-    background: linear-gradient(180deg, #8b58e7 0%, #642cff 100%);
+  .is-active {
+    background: linear-gradient(180deg, rgba(138, 88, 231, 0.3) 0%, rgba(100, 44, 255, 0.3) 100%);
   }
   .el-checkbox {
     width: 20px;
     height: 20px;
   }
-  .layer-list-item {
+  .layer-list-label-content {
     padding-left: 10px;
     box-sizing: border-box;
+    box-sizing: border-box;
+    width: calc(100% - 20px);
+    margin-bottom: 5px;
+    height: 24px;
+    line-height: 24px;
+    justify-content: space-between;
+    display: inline-block;
+    position: relative;
     i {
       margin-right: 5px;
     }
+    .color-block {
+      width: 10px;
+      height: 10px;
+      display: inline-block;
+      position: absolute;
+      right: 0;
+      top: 8px;
+      background: #8a8a8a;
+    }
   }
   .layer-list-child {
-    .layer-list-item {
-      margin-left: 20px;
+    .layer-list-label-content {
+      padding-left: 24px;
+      // width: calc(100% - 40px);
     }
   }
 }
