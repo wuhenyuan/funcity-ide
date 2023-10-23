@@ -71,7 +71,7 @@
 </template>
 
 <script setup>
-import { reactive, defineProps, onMounted, nextTick, computed } from 'vue';
+import { reactive, defineProps, onMounted, computed, nextTick } from 'vue';
 import { quality, qualityAll } from '@/option/layerConfig';
 import EnvManager from '@/funcity/core/EnvManager';
 
@@ -201,14 +201,6 @@ const formInfo = [
   }
 ];
 
-const transformKeys = {
-  dirctionLight: {
-    dirctionX: 'x',
-    dirctionY: 'y',
-    dirctionZ: 'z'
-  }
-};
-
 const props = defineProps({
   envData: {
     type: EnvManager,
@@ -237,11 +229,7 @@ const env = computed(() => props.envData);
 onMounted(() => {
   nextTick(() => {
     if (env) {
-      console.log('envMaqnager', env.value);
-      Object.entries(transformKeys.dirctionLight).map(([key, value]) => {
-        state.dirctionLight[key] = env.value.dirctionLight.direction[value];
-        return [key, value];
-      });
+      state.dirctionLight = env.value.dirctionLight;
     }
   });
 });

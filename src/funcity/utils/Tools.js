@@ -2,7 +2,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-18 10:03:31
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-10-19 16:12:16
+ * @LastEditTime: 2023-10-23 19:03:28
  * @Description:工具类
  */
 import { PolygonConfig, LineStringConfig, default3dStyle, MaptalksMvtTypes } from '../config/index';
@@ -42,9 +42,9 @@ export default class Tools {
    * @returns Array
    */
   static parseColor(rgb) {
-    if (!(rgb instanceof String)) return undefined;
+    if (rgb instanceof String) return undefined;
     const rgbString = rgb;
-    const regex = /rgb\((\d+(\.\d+)?),(\d+(\.\d+)?),(\d+(\.\d+)?)\)/;
+    const regex = /rgb\((\d+(\.\d+)?),\s*(\d+(\.\d+)?),\s*(\d+(\.\d+)?)\)/;
     const matches = rgbString.match(regex);
     if (matches) {
       const r = parseFloat(matches[1]);
@@ -52,7 +52,7 @@ export default class Tools {
       const b = parseFloat(matches[5]);
       return [r, g, b];
     }
-    return new Error('非法RGB值');
+    return new Error('字符串不匹配');
   }
 
   /**
