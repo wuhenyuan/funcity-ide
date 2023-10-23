@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-16 11:22:40
- * @LastEditTime: 2023-10-23 11:24:57
- * @LastEditors: su
+ * @LastEditTime: 2023-10-23 17:26:53
+ * @LastEditors: sudongpeng denny@frontop.cn
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\components\layerDrawer.vue
 -->
@@ -76,7 +76,8 @@ watch(
     state.layerList = [];
     console.log('%c [ layerList ]-75', 'font-size:13px; background:#85c198; color:#c9ffdc;', n);
     if (n) {
-      state.layerList = [...n, ...state.defaultLayer];
+      state.layerList = n;
+      state.layerList.push(...state.defaultLayer);
     }
   },
   { immediate: true, deep: false }
