@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-10-23 11:08:10
- * @LastEditors: sudongpeng denny@frontop.cn
+ * @LastEditTime: 2023-10-23 17:25:34
+ * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
 -->
@@ -36,7 +36,7 @@
             </template>
             <template v-if="state.activeName === 'Rendering'">
               <div class="layer-name fs-14">图层-{{ state.layerActive }}</div>
-              <rendering />
+              <rendering :name="state.layerActive" />
             </template>
             <template v-if="state.activeName === 'PostProcessing'">
               <div class="collapse-item flex">
@@ -305,6 +305,23 @@ onMounted(() => {
       padding: 0 10px;
       font-size: 14px;
       justify-content: space-between;
+    }
+  }
+  :deep(.el-tabs) {
+    .el-tabs__content {
+      height: calc(100% - 55px);
+      .el-tab-pane {
+        height: 100%;
+      }
+      .el-collapse-item {
+        position: relative;
+      }
+    }
+  }
+  #pane-Rendering {
+    :deep(.el-collapse) {
+      overflow: auto;
+      height: calc(100% - 20px);
     }
   }
 }
