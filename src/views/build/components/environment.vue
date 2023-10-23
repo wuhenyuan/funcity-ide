@@ -64,6 +64,22 @@
             v-model="state[item.model][subItem.model]"
             @change="handleChange(item.model, subItem.model, state[item.model][subItem.model])"
           ></el-switch>
+          <template v-if="subItem.type === 'img'">
+            <img
+              v-if="subItem.type === 'img'"
+              class="form-img"
+              :src="state[item.model][subItem.model]"
+              alt=""
+            />
+          </template>
+
+          <canvas
+            v-if="subItem.type === 'hdr'"
+            @load="initCanvasLoad(state[item.model][subItem.model])"
+            id="myCanvas"
+            width="100"
+            height="100"
+          ></canvas>
         </el-form-item>
       </div>
     </el-collapse-item>
@@ -74,6 +90,7 @@
 import { reactive, defineProps, onMounted, nextTick, computed } from 'vue';
 import { quality, qualityAll } from '@/option/layerConfig';
 import EnvManager from '@/funcity/core/EnvManager';
+import HDRImg from '@/assets/images/hdr/syferfontein_6d_clear_1k.png';
 
 const state = reactive({
   active: '',
@@ -94,7 +111,7 @@ const state = reactive({
   },
   // 环境光
   ambient: {
-    HDR: '',
+    HDR: HDRImg,
     hue: 1, // 色相-1 1 step：0.001
     saturability: 0, // 饱和度 -1 1 step：0.001
     brightness: 0, // 明度 v
@@ -169,9 +186,7 @@ const formInfo = [
       {
         type: 'img',
         name: 'HDR',
-        model: 'quality',
-        data: quality,
-        src: '@img/hdr/syferfontein_6d_clear_1k.hdr'
+        model: 'HDR'
       },
       { type: `slider-input`, name: '色相', model: 'hue', min: -1, max: 1, step: 0.01 },
       { type: `slider-input`, name: '饱和度', model: 'saturability', min: -1, max: 1, step: 0.01 },
@@ -249,4 +264,8 @@ onMounted(() => {
 
 <style lang="scss" scoped>
 @import './scss/index.scss';
+.form-img {
+  width: 100px;
+  height: 100px;
+}
 </style>
