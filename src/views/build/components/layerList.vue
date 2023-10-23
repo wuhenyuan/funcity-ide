@@ -12,6 +12,7 @@
     :check-on-click-node="false"
     :props="state.defaultProps"
     :draggable="true"
+    @node-click="handleClick"
     @check-change="handleChange"
   ></el-tree>
 </template>
@@ -69,11 +70,16 @@ const handleDrop = (nodes, dropNode, type) => {
   );
 };
 // 监听选中
-const handleChange = (e, isChecked) => {
+const handleChange = (e) => {
   e.visible = !e.visible;
+};
+// 监听点击
+const handleClick = (e) => {
+  state.isActive = e.id === state.isActive ? null : e.id;
+  treeRef.value.setCurrentKey(state.isActive);
   store.commit('updateActiveField', {
     fields: ['layerChecked'],
-    values: [isChecked ? e : '']
+    values: [state.isActive ? e : '']
   });
 };
 watch(
