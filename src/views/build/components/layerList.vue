@@ -12,9 +12,11 @@
     :check-on-click-node="false"
     :props="state.defaultProps"
     :draggable="true"
+    :check-strictly="false"
     @node-click="handleClick"
     @check-change="handleChange"
   ></el-tree>
+  <!-- @node-drop="handleNodeDrop" -->
 </template>
 
 <script setup>
@@ -46,9 +48,6 @@ const getCheckAll = (params) => {
   return params
     .filter((item) => item.visible)
     .map((item) => {
-      // if (item.content) {
-      //   return getCheckAll(item.content);
-      // }
       return item.id;
     });
 };
@@ -59,16 +58,18 @@ const initTree = () => {
 const handleDrag = (nodes) => {
   return nodes.data.label !== '地面';
 };
-// 平级可拖动
+// 同级可拖动
 const handleDrop = (nodes, dropNode, type) => {
-  console.log(
-    '%c [ nodes ]-75',
-    'font-size:13px; background:#c38cbe; color:#ffd0ff;',
-    nodes,
-    dropNode,
-    type
-  );
+  if (nodes.level === dropNode.level) {
+    return type === 'prev' || type === 'next';
+  }
+  // 不同级进行处理
+  return false;
 };
+// 监听拖拽完成
+// const handleNodeDrop = () => {
+//   console.log('%c [  ]-72', 'font-size:13px; background:#5454c1; color:#9898ff;', state.list);
+// };
 // 监听选中
 const handleChange = (e) => {
   e.visible = !e.visible;
