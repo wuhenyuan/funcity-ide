@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-19 11:49:02
- * @LastEditTime: 2023-10-20 16:23:43
+ * @LastEditTime: 2023-10-23 17:04:13
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\views\build\components\rendering.vue
@@ -23,7 +23,11 @@
           ></el-option>
         </el-select>
       </el-form-item>
-      <el-form-item label="添加侧面" v-if="state.renderSetting.type === 'lit'">
+      <!-- 地面不显示 -->
+      <el-form-item
+        label="添加侧面"
+        v-if="state.renderSetting.type === 'lit' && state.name !== '地面'"
+      >
         <el-switch
           v-model="state.renderSetting.isAddSurface"
           @change="handleChange('renderSetting', 'isAddSurface', state.renderSetting.isAddSurface)"
@@ -34,7 +38,7 @@
       <el-tab-pane label="顶面材质" name="顶面材质"></el-tab-pane>
       <el-tab-pane label="侧面材质" name="侧面材质"></el-tab-pane>
     </el-tabs>
-    <el-collapse-item name="预览" title="预览"> </el-collapse-item>
+    <!-- <el-collapse-item name="预览" title="预览"> </el-collapse-item> -->
     <el-collapse-item
       v-for="item in formInfo"
       :key="item.name"
@@ -95,7 +99,7 @@
           </el-select>
           <el-switch
             v-if="subItem.type === 'switch'"
-            v-model="state[item.model][subItem.model]"
+            :model-value="Boolean(state[item.model][subItem.model])"
             @change="handleChange(item.name, subItem.model, state[item.model][subItem.model])"
           ></el-switch>
         </el-form-item>
@@ -105,11 +109,18 @@
 </template>
 
 <script setup>
-import { reactive } from 'vue';
+import { reactive, watch, defineProps } from 'vue';
 import { renderType, altitudeProperty, animation } from '@/option/layerConfig';
 
+const props = defineProps({
+  name: {
+    type: String,
+    default: ''
+  }
+});
 const state = reactive({
   active: '',
+  name: null,
   texture: '顶面材质',
   // 渲染设置
   renderSetting: {
@@ -325,6 +336,14 @@ const handleChange = (name, item, model) => {
     model
   );
 };
+
+watch(
+  () => props.name,
+  (n) => {
+    state.name = n;
+  },
+  { immediate: true }
+);
 </script>
 
 <style lang="scss" scoped>
