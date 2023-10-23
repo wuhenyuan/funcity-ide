@@ -3,14 +3,14 @@
  * @Author: 苏东鹏
  * @Date: 2023-09-27 17:39:10
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-10-20 16:53:29
+ * @LastEditTime: 2023-10-23 12:05:43
  * @Description: 图层管理数据
  */
 
 import Base from './Base';
 
 export default class LayerData extends Base {
-  constructor(layer, children, content) {
+  constructor(layer, children) {
     super({
       label: layer.getId(),
       zIndex: layer.getZIndex(),
@@ -18,7 +18,7 @@ export default class LayerData extends Base {
     });
 
     this.children = children; // 子图层
-    this.content = content; // 图层内容
+    this.content = undefined; // 图层内容
     Object.defineProperty(this, '_layer', {
       value: layer,
       enumerable: false,
@@ -45,6 +45,10 @@ export default class LayerData extends Base {
         if (property === 'label') {
           target.label = value;
           target._layer.setId(value);
+          return true;
+        }
+        if (property === 'content') {
+          target.content = value;
           return true;
         }
         return false;

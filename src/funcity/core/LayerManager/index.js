@@ -68,34 +68,32 @@ export default class LayerManager {
     layers instanceof maptalks.Layer ? (_layers = [layers]) : (_layers = layers);
     const cache = [];
     _layers.forEach((layer) => {
-      const data = new LayerData(
-        layer,
-        this.generateLayerList(layer.layers),
-        this.generateContent(layer)
-      );
+      const data = new LayerData(layer, this.generateLayerList(layer.layers));
+      data.content = this.generateContent(data);
       cache.push(data);
     });
     return cache;
   }
 
-  generateContent(layer) {
-    if (layer instanceof maptalks.ThreeLayer) return undefined;
-    const type = layer.getJSONType();
+  generateContent(layerData) {
+    const { _layer } = layerData;
+    if (_layer instanceof maptalks.ThreeLayer) return undefined;
+    const type = _layer.getJSONType();
     const handle = {
       GLTFLayer: () => {
-        const geos = layer.getGeometries();
+        const geos = _layer.getGeometries();
         if (!geos || geos.length === 0) return undefined;
         return geos.map((geo, index) => {
           const id = geo.getId();
           if (!id) geo.setId(`geo_${Tools.generateRandom().slice(0, 5)}`);
-          return new GeometryData(layer, geo, index);
+          return new GeometryData(layerData, geo, index);
         });
       },
       VectorTileLayer: () => {
-        const { style: styles } = layer.getComputedStyle();
+        const { style: styles } = _layer.getComputedStyle();
         if (!styles || styles.length === 0) return undefined;
         return styles.map((style, index) => {
-          return new StyleData(layer, style, index);
+          return new StyleData(layerData, style, index);
         });
       },
       GeoJSONVectorTileLayer: () => []
