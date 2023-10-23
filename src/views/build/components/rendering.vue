@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-19 11:49:02
- * @LastEditTime: 2023-10-23 17:34:36
+ * @LastEditTime: 2023-10-23 18:06:42
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\views\build\components\rendering.vue
@@ -34,7 +34,12 @@
         ></el-switch>
       </el-form-item>
     </el-collapse-item>
-    <el-tabs type="card" v-model="state.texture" v-if="state.renderSetting.isAddSurface">
+    <el-tabs
+      id="texture"
+      type="card"
+      v-model="state.texture"
+      v-if="state.renderSetting.isAddSurface"
+    >
       <el-tab-pane label="顶面材质" name="顶面材质"></el-tab-pane>
       <el-tab-pane label="侧面材质" name="侧面材质"></el-tab-pane>
     </el-tabs>
@@ -391,4 +396,7 @@ watch(
 
 <style lang="scss" scoped>
 @import './scss/index.scss';
+#texture {
+  height: 40px !important;
+}
 </style>
