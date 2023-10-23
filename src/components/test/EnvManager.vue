@@ -46,13 +46,13 @@ onMounted(() => {
 
     const { dirctionLight } = envManager;
     const f1 = gui.value.addFolder('有向光');
-    ['x', 'y', 'z'].forEach((dir) => {
-      f1.add(dirctionLight.direction, dir, -1, 1).onChange((val) => {
-        dirctionLight.direction[dir] = val;
-      });
-    });
-    f1.addColor({ 颜色: [...dirctionLight.color] }, '颜色').onFinishChange((val) => {
-      envManager.updateColor(val);
+
+    Object.keys(dirctionLight).forEach((key) => {
+      if (key !== 'color') {
+        f1.add(dirctionLight, key, -1, 1);
+      } else {
+        f1.addColor(dirctionLight, key);
+      }
     });
 
     const f2 = gui.value.addFolder('阴影');
