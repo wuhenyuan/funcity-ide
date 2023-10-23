@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-09 16:39:19
- * @LastEditTime: 2023-10-16 21:51:09
+ * @LastEditTime: 2023-10-23 11:26:36
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\views\display\index.vue
@@ -30,6 +30,7 @@
               <template #dropdown>
                 <el-dropdown-menu>
                   <el-dropdown-item
+                    v-model="state.page.sortType"
                     :command="item.label"
                     v-for="item in state.timeOrderList"
                     :key="item.id"
@@ -179,7 +180,7 @@ import { onMounted, reactive, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useStore } from 'vuex';
 import addScene from '@/components/addScene.vue';
-// import layerDialog from '@/components/layer/layerDialog.vue';
+// import { cityScenesList } from '@/api/display';
 import UserInfoVue from './components/UserInfo.vue';
 
 const router = useRouter();
@@ -203,7 +204,8 @@ const state = reactive({
   page: {
     size: 10,
     current: 1,
-    total: 100
+    total: 1,
+    sortType: 1
   },
   activeMenu: 0,
   list: [
@@ -247,6 +249,7 @@ const state = reactive({
 });
 
 const handleOrderClick = (params) => {
+  console.log('%c [ params ]-252', 'font-size:13px; background:#db106c; color:#ff54b0;', params);
   state.timeOrder = params;
 };
 const handleOrderVisible = (params) => {
@@ -261,6 +264,12 @@ const handleEdits = (params) => {
 };
 // 翻页
 const handleCurrentChange = () => {};
+
+const getList = () => {
+  // cityScenesList(state.page).then((res) => {
+  //   console.log('%c [ res ]-269', 'font-size:13px; background:#1378f3; color:#57bcff;', res);
+  // });
+};
 watch(
   () => store.state.active.activeOption,
   (n) => {
@@ -276,6 +285,7 @@ onMounted(() => {
     fields: ['displayList'],
     values: [state.list]
   });
+  getList();
 });
 </script>
 
