@@ -168,7 +168,7 @@ const formInfo = [
       { type: 'select', name: '质量', model: 'quality', data: quality },
       { type: 'color', name: '颜色', model: 'color', format: 'rgb' },
       { type: `slider-input`, name: '透明度', model: 'opacity', min: 0, max: 1, step: 0.01 },
-      { type: `slider-input`, name: '模糊偏移', model: 'blurOffset', min: 0, max: 3, step: 1 }
+      { type: `slider-input`, name: '模糊偏移', model: 'blurOffset', min: 1, max: 3, step: 1 }
     ]
   },
   {
