@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-10-23 17:25:34
- * @LastEditors: su
+ * @LastEditTime: 2023-10-24 15:11:52
+ * @LastEditors: sudongpeng denny@frontop.cn
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
 -->
@@ -174,12 +174,7 @@ onMounted(() => {
   // 默认地图
   const defaultMap = new Funcity.App(dom.value);
   map.value = defaultMap;
-  // 图层管理模块
-  const layerManager = new Funcity.LayerManager(defaultMap);
-  layerManager.log();
-  if (import.meta.env.DEV) console.log(layerManager.list);
-  // 环境模块
-  envManager.value = new Funcity.EnvManager(defaultMap);
+  envManager.value = defaultMap.envManager;
   // 测试用
   const { maptalks } = window;
   const gltfLayer = new maptalks.GLTFLayer('gltfLayer');
@@ -196,9 +191,13 @@ onMounted(() => {
     }
   );
   gltfLayer.addGeometry(cube);
-  layerManager.add(gltfLayer);
-  sendLayerList(layerManager.rootData.children);
+  defaultMap.layerManager.add(gltfLayer);
+  sendLayerList(defaultMap.layerManager.rootData.children);
 });
+
+// onBeforeMount(() => {
+
+// })
 </script>
 
 <style lang="scss" scoped>

@@ -2,7 +2,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-17 09:57:06
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-10-24 14:28:55
+ * @LastEditTime: 2023-10-24 15:04:21
  * @Description: 环境效果管理器
  */
 /* eslint-disable prefer-destructuring */
@@ -25,6 +25,7 @@ export default class EnvManager {
       writable: false,
       configurable: false
     });
+
     this.init();
     // [ ] 取消绑定
     this._map.envManager = this;
@@ -112,10 +113,14 @@ export default class EnvManager {
 
   // 阴影
   proxyShadow() {
-    const { shadow } = this._map.getLayer('group').getSceneConfig();
-
-    const defaultColorStr = Tools.stringifyColor(Tools.resolveRGB(...shadow.color));
+    let shadow;
+    try {
+      shadow = this._map.getLayer('group').getSceneConfig().shadow;
+    } catch (error) {
+      return new Error('没有正确获取到groupLayer');
+    }
     if (shadow) {
+      const defaultColorStr = Tools.stringifyColor(Tools.resolveRGB(...shadow.color));
       return new Proxy(
         { ...shadow, color: defaultColorStr },
         {
@@ -180,7 +185,12 @@ export default class EnvManager {
 
   // 天空盒
   proxySkybox() {
-    const { environment } = this._map.getLayer('group').getSceneConfig();
+    let environment;
+    try {
+      environment = this._map.getLayer('group').getSceneConfig().environment;
+    } catch (error) {
+      return new Error('没有正确获取到groupLayer');
+    }
     if (environment) {
       return new Proxy(
         { ...environment },
