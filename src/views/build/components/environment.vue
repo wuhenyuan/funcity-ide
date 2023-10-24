@@ -83,7 +83,6 @@
 import { reactive, defineProps, onMounted, computed, nextTick } from 'vue';
 import { quality, qualityAll } from '@/option/layerConfig';
 import EnvManager from '@/funcity/core/EnvManager';
-import HDRImg from '@/assets/images/hdr/syferfontein_6d_clear_1k.png';
 
 const state = reactive({
   active: '',
@@ -104,12 +103,11 @@ const state = reactive({
   },
   // 环境光
   ambient: {
-    HDR: HDRImg,
+    HDR: '',
     hue: 1, // 色相-1 1 step：0.001
     saturability: 0, // 饱和度 -1 1 step：0.001
     brightness: 0, // 明度 v
     exposure: 0, // 曝光
-    hsv: [0, 0, 0],
     orientation: 0, // 方向
     quality: '普通'
   },
@@ -238,6 +236,7 @@ onMounted(() => {
     if (env) {
       state.dirctionLight = env.value.dirctionLight;
       state.shadow = env.value.shadow;
+      state.ambient = env.value.ambient;
     }
   });
 });

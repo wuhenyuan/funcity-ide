@@ -1,7 +1,7 @@
 /*
  * @Author: Su
  * @Date: 2023-10-17 16:38:02
- * @LastEditTime: 2023-10-24 11:18:31
+ * @LastEditTime: 2023-10-24 14:39:34
  * @LastEditors: sudongpeng denny@frontop.cn
  * @Description:
  * @FilePath: \funcity-ide\src\option\layerConfig.js
@@ -58,11 +58,11 @@ export const quality = [
 ];
 // 质量
 export const qualityAll = [
-  { id: 1, label: '低', value: '低', disabled: false },
-  { id: 2, label: '普通', value: '普通', disabled: false },
-  { id: 3, label: '高', value: '高', disabled: false },
-  { id: 4, label: '极高', value: '极高', disabled: false },
-  { id: 5, label: '最高', value: '最高', disabled: false }
+  { id: 1, label: '低', value: 256, disabled: false },
+  { id: 2, label: '普通', value: 512, disabled: false },
+  { id: 3, label: '高', value: 1024, disabled: false },
+  { id: 4, label: '极高', value: 1920, disabled: false },
+  { id: 5, label: '最高', value: 2048, disabled: false }
 ];
 
 // 渲染模式
