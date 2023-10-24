@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-10-24 15:11:52
- * @LastEditors: sudongpeng denny@frontop.cn
+ * @LastEditTime: 2023-10-24 15:57:44
+ * @LastEditors: chris.c Chris.C@frontop.cn
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
 -->

@@ -385,7 +385,7 @@ watch(
   },
   { immediate: true }
 );
-const { handleChange, handleSurface } = use3dRender(state);
+const { handleChange, handleSurface } = use3dRender(state, props);
 </script>
 
 <style lang="scss" scoped>
