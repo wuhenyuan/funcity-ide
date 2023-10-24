@@ -114,7 +114,7 @@ const state = reactive({
   // 天空盒
   skybox: {
     enable: true,
-    mode: false,
+    mode: 1,
     level: 0,
     brightness: 0
   }
@@ -234,9 +234,8 @@ const env = computed(() => props.envData);
 onMounted(() => {
   nextTick(() => {
     if (env) {
-      state.dirctionLight = env.value.dirctionLight;
-      state.shadow = env.value.shadow;
-      state.ambient = env.value.ambient;
+      // eslint-disable-next-line no-return-assign
+      Object.keys(env.value).forEach((key) => (state[key] = env.value[key]));
     }
   });
 });
