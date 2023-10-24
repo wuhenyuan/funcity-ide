@@ -1,0 +1,60 @@
+/*
+ * @Author: Su
+ * @Date: 2023-10-20 16:57:26
+ * @LastEditTime: 2023-10-24 14:11:03
+ * @LastEditors: su
+ * @Description:
+ * @FilePath: \funcity-ide\src\api\display.js
+ */
+import request from '@/utils/axios';
+
+// 场景-添加
+export const cityScenesAdd = (params) => {
+  return request({
+    url: '/bi-system/tCityScenes/add',
+    method: 'post',
+    data: params,
+    config: { showLoading: true }
+  });
+};
+
+// 场景表-分页列表查询,排序sortType：（操作时间升序：1；操作时间降序：2；创建时间升序：3；创建时间降序：4）
+export const cityScenesList = (params) => {
+  return request({
+    url: '/bi-system/tCityScenes/list',
+    method: 'post',
+    data: {
+      ...params
+    },
+    config: { showLoading: true }
+  });
+};
+
+// 场景表-通过id删除
+export const cityScenesDelete = (params) => {
+  return request({
+    url: '/bi-system/tCityScenes/delete',
+    method: 'post',
+    data: params,
+    config: { showLoading: true }
+  });
+};
+// 场景表-批量删除
+export const cityScenesDeleteBatch = (params) => {
+  return request({
+    url: '/bi-system/tCityScenes/deleteBatch',
+    method: 'post',
+    data: params,
+    config: { showLoading: true }
+  });
+};
+
+// 场景表-通过id查询
+export const cityScenesQueryById = (params) => {
+  return request({
+    url: '/bi-system/tCityScenes/queryById',
+    method: 'get',
+    data: params,
+    config: { showLoading: true }
+  });
+};

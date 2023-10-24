@@ -5,11 +5,14 @@
  * @Author: 苏东鹏
  * @Date: 2023-09-26 14:34:02
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-10-19 15:27:07
+ * @LastEditTime: 2023-10-24 15:23:50
  * @Description: 图层管理器
  */
 
-import LayerData from './LayerData';
+import Tools from '../../utils/Tools';
+import GeometryData from './models/GeometryData';
+import StyleData from './models/StyleData';
+import LayerData from './models/LayerData';
 import LayerLoader from './LayerLoader';
 
 const { maptalks } = window;
@@ -24,14 +27,10 @@ export default class LayerManager {
     if (list) this.list.push(...list);
 
     this.rootData = this.list.find((element) => element.label === 'group');
-    this.map.layerManager = this;
-    this.map.layerLoader = new LayerLoader(map, this);
+    this.loader = new LayerLoader(map, this);
     return this;
   }
 
-  /**
-   * 查询
-   */
   /**
    * 输出图层信息
    * @param {*} layerData
@@ -58,6 +57,50 @@ export default class LayerManager {
   }
 
   /**
+   * 生成图层数据
+   * @param {maptalks.Layer | maptalks.GroupGLLayer | maptalks.Layer[]  } layers 单个图层或者
+   * @returns 列表形式，图层数据
+   */
+  generateLayerList(layers) {
+    if (!layers || layers.length === 0) return undefined;
+    let _layers;
+    layers instanceof maptalks.Layer ? (_layers = [layers]) : (_layers = layers);
+    const cache = [];
+    _layers.forEach((layer) => {
+      const data = new LayerData(layer, this.generateLayerList(layer.layers));
+      data.content = this.generateContent(data);
+      cache.push(data);
+    });
+    return cache;
+  }
+
+  generateContent(layerData) {
+    const { _layer } = layerData;
+    if (_layer instanceof maptalks.ThreeLayer) return undefined;
+    const type = _layer.getJSONType();
+    const handle = {
+      GLTFLayer: () => {
+        const geos = _layer.getGeometries();
+        if (!geos || geos.length === 0) return undefined;
+        return geos.map((geo, index) => {
+          const id = geo.getId();
+          if (!id) geo.setId(`geo_${Tools.generateRandom().slice(0, 5)}`);
+          return new GeometryData(layerData, geo, index);
+        });
+      },
+      VectorTileLayer: () => {
+        const { style: styles } = _layer.getComputedStyle();
+        if (!styles || styles.length === 0) return undefined;
+        return styles.map((style, index) => {
+          return new StyleData(layerData, style, index);
+        });
+      },
+      GeoJSONVectorTileLayer: () => []
+    };
+    return handle[type] && handle[type]();
+  }
+
+  /**
    * ==============================增加======================================
    */
   /**
@@ -67,11 +110,10 @@ export default class LayerManager {
    */
   push(layer) {
     if (this.root && layer) {
-      const rootData = this.list.find((element) => element.label === 'group');
-      layer.setZIndex(rootData.children.at(-1).zIndex + 1);
+      layer.setZIndex(this.rootData.children.at(-1).zIndex + 1);
       layer.addTo(this.root);
       const layerData = this.generateLayerList(layer);
-      layerData && rootData.children.push(...layerData);
+      layerData && this.rootData.children.push(...layerData);
       return true;
     }
     return false;
@@ -85,18 +127,17 @@ export default class LayerManager {
   unshift(layer) {
     if (this.root) {
       // 获取index
-      const rootData = this.list.find((element) => element.label === 'group');
-      const insertIndex = rootData.children.at(0).zIndex;
+      const insertIndex = this.rootData.children.at(0).zIndex;
       // 将新图层加入到group中
       layer.setZIndex(insertIndex);
       layer.addTo(this.root);
       // 构造图层数据，更新groupData
       const layerData = this.generateLayerList(layer);
       if (layerData) {
-        rootData.children.forEach((item, index) => {
+        this.rootData.children.forEach((item, index) => {
           item.zIndex = insertIndex + index + 1;
         });
-        rootData.children.unshift(...layerData);
+        this.rootData.children.unshift(...layerData);
       }
       return true;
     }
@@ -152,7 +193,7 @@ export default class LayerManager {
     if (data) {
       data.forEach((item) => {
         item.layer.isVisible() && ids.push(item.id);
-        if (item.children) {
+        if (item.children || item.content) {
           const cache = this.checkVisible(item.children);
           ids.push(...cache);
         }
@@ -166,23 +207,6 @@ export default class LayerManager {
    */
   log() {
     LayerManager.print(this.list);
-  }
-
-  /**
-   * 生成图层数据
-   * @param {maptalks.Layer | maptalks.GroupGLLayer | maptalks.Layer[]  } layers 单个图层或者
-   * @returns 列表形式，图层数据
-   */
-  generateLayerList(layers) {
-    if (!layers || layers.length === 0) return undefined;
-    let _layers;
-    layers instanceof maptalks.Layer ? (_layers = [layers]) : (_layers = layers);
-    const cache = [];
-    _layers.forEach((layer) => {
-      const data = new LayerData(layer, this.generateLayerList(layer.layers));
-      cache.push(data);
-    });
-    return cache;
   }
 
   /**

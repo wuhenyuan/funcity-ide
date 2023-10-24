@@ -1,8 +1,11 @@
+/* eslint-disable no-prototype-builtins */
+/* eslint-disable no-restricted-syntax */
+/* eslint-disable sonarjs/cognitive-complexity */
 /*
  * @Author: 苏东鹏
  * @Date: 2023-10-18 10:03:31
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-10-19 16:12:16
+ * @LastEditTime: 2023-10-23 19:03:28
  * @Description:工具类
  */
 import { PolygonConfig, LineStringConfig, default3dStyle, MaptalksMvtTypes } from '../config/index';
@@ -42,9 +45,9 @@ export default class Tools {
    * @returns Array
    */
   static parseColor(rgb) {
-    if (!(rgb instanceof String)) return undefined;
+    if (rgb instanceof String) return undefined;
     const rgbString = rgb;
-    const regex = /rgb\((\d+(\.\d+)?),(\d+(\.\d+)?),(\d+(\.\d+)?)\)/;
+    const regex = /rgb\((\d+(\.\d+)?),\s*(\d+(\.\d+)?),\s*(\d+(\.\d+)?)\)/;
     const matches = rgbString.match(regex);
     if (matches) {
       const r = parseFloat(matches[1]);
@@ -52,7 +55,7 @@ export default class Tools {
       const b = parseFloat(matches[5]);
       return [r, g, b];
     }
-    return new Error('非法RGB值');
+    return new Error('字符串不匹配');
   }
 
   /**
@@ -68,6 +71,53 @@ export default class Tools {
 
   static generateRandom() {
     return Math.random().toString(16).slice(2);
+  }
+
+  /**
+   * @description '#fff' --> [1,1,1]
+   */
+  static hexToRgb(hex1) {
+    let hex = hex1;
+    // 去除颜色代码中的 #
+    hex = hex.replace('#', '');
+
+    // 如果颜色代码为缩写形式（如 #fff），则将其扩展为完整形式（如 #ffffff）
+    if (hex.length === 3) {
+      hex = hex.replace(/./g, '$&$&');
+    }
+    // 拆分颜色代码的 R、G、B 分量
+    const r = parseInt(hex.substring(0, 2), 16);
+    const g = parseInt(hex.substring(2, 4), 16);
+    const b = parseInt(hex.substring(4, 6), 16);
+
+    // 返回 RGB 数组
+    return [r / 255, g / 255, b / 255];
+  }
+
+  /**
+   * @description [1,1,1] --> '#fff'
+   */
+  static rgbToHex(rgba) {
+    const rgbaValues = rgba;
+    rgbaValues[0] = Math.round(rgbaValues[0] * 255);
+    rgbaValues[1] = Math.round(rgbaValues[1] * 255);
+    rgbaValues[2] = Math.round(rgbaValues[2] * 255);
+    const r = parseInt(rgbaValues[0], 10);
+    const g = parseInt(rgbaValues[1], 10);
+    const b = parseInt(rgbaValues[2], 10);
+    let hexA = '';
+    if (rgba[3]) {
+      const a = parseFloat(rgbaValues[3]);
+      hexA = Math.round(a * 255)
+        .toString(16)
+        .padStart(2, '0');
+    }
+
+    const hexR = r.toString(16).padStart(2, '0');
+    const hexG = g.toString(16).padStart(2, '0');
+    const hexB = b.toString(16).padStart(2, '0');
+
+    return `#${hexR}${hexG}${hexB}${hexA}`;
   }
 
   /**
@@ -109,5 +159,48 @@ export default class Tools {
     }
     styleClone.renderPlugin.dataConfig.type = `${mvtType === 'Polygon' ? '3d' : 'line'}-extrusion`;
     return styleClone;
+  }
+
+  static copy(source, cache) {
+    if (!cache) {
+      // eslint-disable-next-line no-param-reassign
+      cache = new Map();
+    }
+    if (source instanceof Object) {
+      // 不考虑跨 iframe
+      if (cache.get(source)) {
+        return cache.get(source);
+      }
+      let result;
+      if (source instanceof Function) {
+        if (source.prototype) {
+          // 有 prototype 就是普通函数
+          result = function () {
+            // eslint-disable-next-line prefer-rest-params
+            return source.apply(this, arguments);
+          };
+        } else {
+          result = (...args) => {
+            return source.call(undefined, ...args);
+          };
+        }
+      } else if (source instanceof Array) {
+        result = [];
+      } else if (source instanceof Date) {
+        result = new Date(source - 0);
+      } else if (source instanceof RegExp) {
+        result = new RegExp(source.source, source.flags);
+      } else {
+        result = {};
+      }
+      cache.set(source, result);
+      for (const key in source) {
+        if (source.hasOwnProperty(key)) {
+          result[key] = Tools.copy(source[key], cache);
+        }
+      }
+      return result;
+    }
+    return source;
   }
 }

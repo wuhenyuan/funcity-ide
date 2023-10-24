@@ -1,7 +1,7 @@
 <!--
  * @Author: your name
  * @Date: 2023-04-23 14:08:28
- * @LastEditTime: 2023-10-11 10:51:08
+ * @LastEditTime: 2023-10-24 11:01:54
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\views\display\components\UserInfo.vue
@@ -11,10 +11,10 @@
     <el-avatar class="user-image" v-if="avatar" :src="avatar" fit="contain" />
     <img class="user-image" v-else src="@img/login/head.png" alt="" />
     <div class="user-setting">
-      <el-dropdown trigger="click" @command="handleCommand">
+      <el-dropdown :teleported="false" trigger="click" @command="handleCommand">
         <span class="el-dropdown-link">
           <span class="user-name"
-            >欢迎你! <span>{{ currentUser }}</span></span
+            >欢迎你! <span>{{ state.currentUser }}</span></span
           >
           <i class="el-icon-arrow-down el-icon--right"></i>
         </span>
@@ -33,7 +33,6 @@
 <script setup>
 import { defineProps, onMounted, reactive } from 'vue';
 import { getActive, deleteStorageAll } from '@/utils/auth';
-import { logout } from '@/api/login';
 import { useStore } from 'vuex';
 import { ElMessage } from 'element-plus';
 import { useRouter } from 'vue-router';
@@ -58,15 +57,14 @@ const handleCommand = (command) => {
       ElMessage.warning('功能完善中...');
       break;
     case 'logout':
-      logout().then(() => {
-        deleteStorageAll();
-        store.commit('updateActiveField', {
-          fields: ['userInfo'],
-          value: ['']
-        });
-        const { fullPath } = router.currentRoute;
-        router.replace({ path: '/login', query: { redirect: fullPath } });
+      // logout().then(() => {
+      deleteStorageAll();
+      store.commit('updateActiveField', {
+        fields: ['userInfo'],
+        value: ['']
       });
+      router.replace({ path: '/login', query: { redirect: router.currentRoute.fullPath } });
+      // });
       break;
     case 'docuemnt':
       window.open(VUE_APP_DOCUMENT);

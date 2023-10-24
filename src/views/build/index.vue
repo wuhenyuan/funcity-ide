@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-10-19 14:54:03
+ * @LastEditTime: 2023-10-24 16:33:46
  * @LastEditors: sudongpeng denny@frontop.cn
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -13,15 +13,18 @@
         <div class="layer-title">{{ state.activeOption?.name || '未标题' }}</div>
         <div class="layer-active">{{ state.layerActive }}</div>
       </div>
-      <div class="header-right">
-        <div @click="logout" class="close-btn" title="退出">
+      <div class="header-right flex flex-center">
+        <div @click="handleSave" class="save-btn right-item" title="保存">
+          <i class="iconfont iconfont-baocun fs-18"></i>
+        </div>
+        <div @click="logout" class="close-btn right-item" title="退出">
           <i class="iconfont iconfont-tichu fs-18"></i>
         </div>
       </div>
     </div>
     <div class="build-container flex">
       <layerDrawer class="layerDrawer" :data="state.data" @handleBtn="layerDrawerFun" />
-      <div class="map-container" ref="dom"></div>
+      <div id="map-container" class="map-container" ref="dom"></div>
       <div class="menu params manage-property">
         <el-tabs type="card" v-model="state.activeName" class="demo-tabs" @tab-click="handleClick">
           <el-tab-pane :name="item.name" v-for="item in state.tabsData" :key="item.id">
@@ -32,17 +35,11 @@
               </div>
             </template>
             <template v-if="state.activeName === 'Environment'">
-              <environment></environment>
+              <environment :envData="funcity && funcity.envManager"></environment>
             </template>
             <template v-if="state.activeName === 'Rendering'">
-              <div class="layer-name">图层-{{ state.layerActive }}</div>
-              <el-collapse accordion>
-                <el-collapse-item name="渲染设置" title="渲染设置"></el-collapse-item>
-                <el-collapse-item name="基础色" title="基础色"></el-collapse-item>
-                <el-collapse-item name="图层样式" title="图层样式"></el-collapse-item>
-                <el-collapse-item name="图标" title="图标"></el-collapse-item>
-                <el-collapse-item name="文字" title="文字"></el-collapse-item>
-              </el-collapse>
+              <div class="layer-name fs-14">图层-{{ state.layerActive }}</div>
+              <rendering :name="state.layerActive" />
             </template>
             <template v-if="state.activeName === 'PostProcessing'">
               <div class="collapse-item flex">
@@ -70,35 +67,57 @@
 </template>
 
 <script setup>
-import { onMounted, reactive, watch, ref, nextTick } from 'vue';
+import { onMounted, reactive, watch, ref, onBeforeUnmount } from 'vue';
 import { useRouter } from 'vue-router';
 import { useStore } from 'vuex';
+import html2canvas from 'html2canvas';
 import layerDrawer from '@/views/build/components/layerDrawer.vue';
 import layerDialog from '@/components/layer/layerDialog.vue';
 import environment from '@/views/build/components/environment.vue';
+import rendering from '@/views/build/components/rendering.vue';
 import Funcity from '../../funcity';
 
 const dom = ref();
-const map = ref();
+const funcity = ref();
 const router = useRouter();
 const store = useStore();
-// 自动保存
+
 const state = reactive({
   activeOption: null,
   title: '未标题',
   layerActive: '地面',
   data: [],
   activeName: 'Environment',
-  tabsData: [
-    { id: 1, label: '环境', name: 'Environment', icon: 'iconfont-scenes' },
-    { id: 2, label: '渲染', name: 'Rendering', icon: 'iconfont-interactive_btn' },
-    { id: 3, label: '后处理', name: 'PostProcessing', icon: 'iconfont-data_btn' }
+  globalTabs: [
+    { id: 1, label: '环境', name: 'Environment', icon: 'iconfont-scenes' }
+    // { id: 2, label: '后处理', name: 'PostProcessing', icon: 'iconfont-data_btn' }
   ],
+  layerTabs: [{ id: 1, label: '渲染', name: 'Rendering', icon: 'iconfont-interactive_btn' }],
+  tabsData: [],
   isPostProcessing: true,
   layerInfo: {},
   // 新建图层显隐
   showLayerDialog: false
 });
+// 保存
+const handleSave = () => {
+  const el = document.getElementById('map-container');
+  const options = {
+    width: el.offsetWidth,
+    height: el.offsetHeight,
+    useCORS: true, // 是否尝试使用 CORS 从服务器加载图像
+    allowTaint: false // 是否允许跨源图像污染画布
+  };
+  html2canvas(el, options).then((canvas) => {
+    // 保存当前地图图像 用于列表页渲染
+    const imgData = canvas.toDataURL('image/png'); // 转base64
+    console.log(
+      '%c [ imgData ]-115',
+      'font-size:13px; background:#780269; color:#bc46ad;',
+      imgData
+    );
+  });
+};
 // 退出
 const logout = () => {
   router.push({ path: '/display' });
@@ -125,9 +144,10 @@ const sendLayerList = (arr) => {
 };
 
 const handleLayerData = (layerInfo) => {
-  if (!map.value) return '地图未初始化';
+  const { map, layerManager } = funcity.value;
+  const { loader: layerLoader } = layerManager;
   const { name: type } = layerInfo;
-  const { layerLoader, layerManager } = map.value;
+  if (!map) return '地图未初始化';
   if (!layerLoader) return new Error('layerLoader is undefined');
   const handle = {
     瓦片图层: () => {
@@ -142,7 +162,7 @@ const handleLayerData = (layerInfo) => {
     }
   };
   handle[type]();
-  sendLayerList(layerManager.list[0].children);
+  sendLayerList(layerManager.rootData.children);
   return type;
 };
 // 监听获取新建图层数据
@@ -162,38 +182,50 @@ watch(
   },
   { deep: true }
 );
-onMounted(() => {
-  nextTick(() => {
-    // 默认地图
-    const defaultMap = new Funcity.App(dom.value);
-    map.value = defaultMap;
-    // 图层管理模块
-    const layerManager = new Funcity.LayerManager(defaultMap);
-    layerManager.log();
-    if (import.meta.env.DEV) console.log(layerManager.list);
-    // 环境模块
-    const envManager = new Funcity.EnvManager(defaultMap);
-    console.log('envManager', envManager);
+// 监听当前图层选中
+watch(
+  () => store.state.active.layerChecked,
+  (n) => {
+    state.tabsData = n ? state.layerTabs : state.globalTabs;
+    state.activeName = state.tabsData[0].name;
+    state.layerActive = n ? n.label : '';
+  },
+  { immediate: true, deep: true }
+);
 
-    // 测试用
-    const { maptalks } = window;
-    const gltfLayer = new maptalks.GLTFLayer('gltfLayer');
-    const cube = new maptalks.GLTFMarker(
-      new maptalks.Coordinate([defaultMap.getCenter().x, defaultMap.getCenter().y, 150]),
-      {
-        symbol: {
-          url: 'cube',
-          shadow: true,
-          scaleX: 1,
-          scaleY: 1,
-          scaleZ: 1
-        }
+onMounted(() => {
+  // 默认地图
+  funcity.value = new Funcity.App(dom.value);
+  const { map, layerManager } = funcity.value;
+  // 测试用
+  const { maptalks } = window;
+  const gltfLayer = new maptalks.GLTFLayer('gltfLayer');
+  const cube = new maptalks.GLTFMarker(
+    new maptalks.Coordinate([map.getCenter().x, map.getCenter().y, 150]),
+    {
+      symbol: {
+        url: 'cube',
+        shadow: true,
+        scaleX: 1,
+        scaleY: 1,
+        scaleZ: 1
       }
-    );
-    gltfLayer.addGeometry(cube);
-    layerManager.add(gltfLayer);
-    sendLayerList(layerManager.list[0].children);
-  });
+    }
+  );
+  gltfLayer.addGeometry(cube);
+  layerManager.add(gltfLayer);
+  sendLayerList(layerManager.rootData.children);
+
+  if (import.meta.env.DEV) {
+    window.map = funcity.value.map;
+    window.funcity = funcity.value;
+  }
+});
+
+onBeforeUnmount(() => {
+  if (funcity.value) {
+    funcity.value.remove();
+  }
 });
 </script>
 
@@ -233,7 +265,7 @@ onMounted(() => {
       }
     }
   }
-  .close-btn {
+  .right-item {
     background-image: url('data:image/png;base64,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');
     background-repeat: no-repeat;
     background-size: contain;
@@ -242,6 +274,7 @@ onMounted(() => {
     line-height: 33px;
     text-align: center;
     margin: 4px 16px 0 0;
+    cursor: pointer;
   }
 }
 .build-container {
@@ -278,7 +311,7 @@ onMounted(() => {
           border: none !important;
         }
         .el-tabs__item {
-          width: calc(100% / 3);
+          flex-grow: 1;
           border: none !important;
           color: var(--white-color);
           background-color: #383b47;
@@ -301,6 +334,23 @@ onMounted(() => {
       padding: 0 10px;
       font-size: 14px;
       justify-content: space-between;
+    }
+  }
+  :deep(.el-tabs) {
+    .el-tabs__content {
+      height: calc(100% - 55px);
+      .el-tab-pane {
+        height: 100%;
+      }
+      .el-collapse-item {
+        position: relative;
+      }
+    }
+  }
+  #pane-Rendering {
+    :deep(.el-collapse) {
+      overflow: auto;
+      height: calc(100% - 20px);
     }
   }
 }

@@ -18,7 +18,8 @@ export default function useMap(dom) {
       },
       ambient: {
         resource: {
-          url: `${window.location.origin}/hdr/day.hdr`
+          url: `${window.location.origin}/hdr/day.hdr`,
+          prefilterCubeSize: 256
         },
         exposure: 2.197,
         hsv: [-0.021, 0.489, 0.149],

@@ -2,7 +2,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-17 09:57:06
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-10-19 16:35:59
+ * @LastEditTime: 2023-10-24 15:04:21
  * @Description: 环境效果管理器
  */
 /* eslint-disable prefer-destructuring */
@@ -10,18 +10,23 @@
 import Tools from '../utils/Tools';
 
 const DIRECTION = {
-  x: 0,
-  y: 1,
-  z: 2
+  dirctionX: 0,
+  dirctionY: 1,
+  dirctionZ: 2
 };
 export default class EnvManager {
   constructor(map) {
     if (!map) {
       return undefined;
     }
-    this.map = map;
+    Object.defineProperty(this, '_map', {
+      value: map,
+      enumerable: false,
+      writable: false,
+      configurable: false
+    });
+
     this.init();
-    this.map.envManager = this;
   }
 
   init() {
@@ -33,49 +38,43 @@ export default class EnvManager {
 
   // 有向光
   proxyDirctionLight() {
-    if (this.map.options.lights && this.map.options.lights?.directional) {
-      const temp = this.map.options.lights.directional;
-      return {
-        direction: new Proxy(
-          {
-            x: temp.direction[0],
-            y: temp.direction[1],
-            z: temp.direction[2]
-          },
-          {
-            get: (target, property) => target[property],
-            set: (target, property, value) => {
-              target[property] = value;
-              this.map.options.lights.directional.direction[DIRECTION[property]] = value;
-              this.updateDirLight();
-              return true;
-            }
-          }
-        ),
-        color: new Proxy(temp.color, {
-          get: (target, property) => target[property],
-          set: (target, property, value) => {
-            target[property] = value;
-            this.updateDirLight(undefined, target);
-            return true;
-          }
-        })
+    if (this._map.options.lights && this._map.options.lights?.directional) {
+      const temp = this._map.options.lights.directional;
+      const rgb = Tools.resolveRGB(...temp.color);
+      const model = {
+        dirctionX: temp.direction[0],
+        dirctionY: temp.direction[1],
+        dirctionZ: temp.direction[2],
+        color: Tools.stringifyColor(rgb)
       };
+      return new Proxy(model, {
+        get: (target, property) => target[property],
+        set: (target, property, value) => {
+          target[property] = value;
+          if (property === 'color') {
+            const arr = Tools.parseColor(value);
+            this._map.options.lights.directional.color = Tools.normalizeRGB(...arr);
+          }
+          this._map.options.lights.directional.direction[DIRECTION[property]] = value;
+          this.updateDirLight();
+          return true;
+        }
+      });
     }
     return undefined;
   }
 
   updateDirLight(dirction, color) {
-    if (dirction) this.map.options.lights.directional.direction = dirction;
-    if (color) this.map.options.lights.directional.color = color;
+    if (dirction) this._map.options.lights.directional.direction = dirction;
+    if (color) this._map.options.lights.directional.color = color;
 
-    const cache = Object.assign(this.map.options.lights, {
+    const cache = Object.assign(this._map.options.lights, {
       directional: {
-        direction: this.map.options.lights.directional.direction,
-        color: this.map.options.lights.directional.color
+        direction: this._map.options.lights.directional.direction,
+        color: this._map.options.lights.directional.color
       }
     });
-    this.map.setLights(cache);
+    this._map.setLights(cache);
   }
 
   updateColor(arr) {
@@ -112,21 +111,24 @@ export default class EnvManager {
 
   // 阴影
   proxyShadow() {
-    const { shadow } = this.map.getLayer('group').getSceneConfig();
+    let shadow;
+    try {
+      shadow = this._map.getLayer('group').getSceneConfig().shadow;
+    } catch (error) {
+      return new Error('没有正确获取到groupLayer');
+    }
     if (shadow) {
+      const defaultColorStr = Tools.stringifyColor(Tools.resolveRGB(...shadow.color));
       return new Proxy(
-        { ...shadow },
+        { ...shadow, color: defaultColorStr },
         {
           get: (target, property) => target[property],
           set: (target, property, value) => {
             target[property] = value;
-            if (property === 'color') {
-              target[property] = Tools.normalizeRGB(...value);
-            }
-            const cache = Object.assign(this.map.getLayer('group').options.sceneConfig, {
-              shadow: target
+            const cache = Object.assign(this._map.getLayer('group').options.sceneConfig, {
+              shadow: { ...target, color: Tools.normalizeRGB(...Tools.parseColor(target.color)) }
             });
-            this.map.getLayer('group').setSceneConfig(cache);
+            this._map.getLayer('group').setSceneConfig(cache);
             return true;
           }
         }
@@ -137,22 +139,38 @@ export default class EnvManager {
 
   // 环境光
   proxyAmbientLight() {
-    const { ambient } = this.map.options.lights;
+    const { ambient } = this._map.options.lights;
+
+    const model = {
+      HDR: ambient.resource.url,
+      hue: ambient.hsv[0],
+      saturability: ambient.hsv[1],
+      brightness: ambient.hsv[2],
+      exposure: ambient.exposure,
+      orientation: ambient.orientation,
+      quality: ambient.resource.prefilterCubeSize
+    };
     if (ambient) {
-      return new Proxy(
-        { ...ambient },
-        {
-          get: (target, property) => target[property],
-          set: (target, property, value) => {
-            target[property] = value;
-            const cache = Object.assign(this.map.options.lights, {
-              ambient: target
-            });
-            this.map.setLights(cache);
-            return true;
-          }
+      return new Proxy(model, {
+        get: (target, property) => target[property],
+        set: (target, property, value) => {
+          target[property] = value;
+          const cache = Object.assign(this._map.options.lights, {
+            ambient: {
+              exposure: target.exposure,
+              hsv: [target.hue, target.saturability, target.brightness],
+              orientation: target.orientation,
+              resource: {
+                url: target.HDR,
+                // BUG 无法更新
+                prefilterCubeSize: Number(target.quality)
+              }
+            }
+          });
+          this._map.setLights(cache);
+          return true;
         }
-      );
+      });
     }
     return undefined;
   }
@@ -165,7 +183,12 @@ export default class EnvManager {
 
   // 天空盒
   proxySkybox() {
-    const { environment } = this.map.getLayer('group').getSceneConfig();
+    let environment;
+    try {
+      environment = this._map.getLayer('group').getSceneConfig().environment;
+    } catch (error) {
+      return new Error('没有正确获取到groupLayer');
+    }
     if (environment) {
       return new Proxy(
         { ...environment },
@@ -173,10 +196,10 @@ export default class EnvManager {
           get: (target, property) => target[property],
           set: (target, property, value) => {
             target[property] = value;
-            const cache = Object.assign(this.map.getLayer('group').options.sceneConfig, {
+            const cache = Object.assign(this._map.getLayer('group').options.sceneConfig, {
               environment: target
             });
-            this.map.getLayer('group').setSceneConfig(cache);
+            this._map.getLayer('group').setSceneConfig(cache);
             return true;
           }
         }

@@ -1,112 +1,105 @@
+/* eslint-disable no-param-reassign */
+/* eslint-disable prefer-destructuring */
+/* eslint-disable no-restricted-syntax */
+/* eslint-disable no-continue */
+/* eslint-disable guard-for-in */
 /* eslint-disable sonarjs/cognitive-complexity */
 /*
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-10-18 11:01:14
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2023-10-19 10:12:02
+ * @LastEditTime: 2023-10-24 15:03:11
  * @FilePath: \funcity-ide\src\class\LayerManager\VtLayerManager.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
-import Tools from '../utils/Tools';
-import { MaptalksMvtTypes } from '../config';
+import { MaptalksMvtTypes } from '../../config';
+import VtLayerBase from './vtLayerBase';
+import Tools from '../../utils/Tools';
 
-class VtLayerManager {
+function deepSearch(obj, targetKey) {
+  for (const key in obj) {
+    if (key === targetKey) {
+      return obj[key];
+    }
+    if (typeof obj[key] === 'object') {
+      const result = deepSearch(obj[key], targetKey);
+      if (result !== undefined) {
+        return result;
+      }
+    }
+  }
+  return undefined;
+}
+
+const colorKey = ['baseColorFactor'];
+class VtLayer3DManager extends VtLayerBase {
+  // eslint-disable-next-line no-useless-constructor
   constructor(vtLayer) {
-    this.vt = vtLayer;
+    super(vtLayer);
+  }
+
+  fromMapToGui(name, refObject) {
+    const styles = this.getStyleByName(name);
+    const type = styles.length === 1 ? 'all' : 'top';
+    this.mapToGui({
+      name,
+      type,
+      refObject
+    });
+    refObject.texture = '顶面材质';
   }
 
   /**
-   * @description 根据中文名称获取style
-   * @returns [{layer: , index: }]
+   * @description 更新面板对象
+   * { name: '', type: 'top/side/all', refObject }
    */
-  getStyleByName(name) {
-    const [key] = MaptalksMvtTypes[name];
-    const { style } = this.vt.getStyle();
-    const rs = [];
-    style.forEach((v, i) => {
-      if (v.filter[1][2] === key) {
-        rs.push({ layer: v, index: i });
+  mapToGui(opts) {
+    const { name, type, refObject } = opts;
+    const style = this.getStyleByNameAndType(name, type)[0].layer;
+    const cloneRef = refObject;
+    for (const key in cloneRef) {
+      if (['active', 'texture'].includes(key)) continue;
+      if (typeof cloneRef[key] !== 'object') continue;
+      for (const deepKey in cloneRef[key]) {
+        if (deepKey.indexOf('hsv_') > -1) {
+          continue;
+        }
+        let val = deepSearch(style, deepKey);
+        // 颜色[1,1,1,1] ---> '#fff'
+        if (colorKey.includes(deepKey)) {
+          val = Tools.rgbToHex(val);
+        }
+        cloneRef[key][deepKey] = val;
       }
-    });
-    return rs;
+    }
+    // 单独处理hsv
+    const hsv = deepSearch(style, 'hsv');
+    cloneRef.baseColor.hsv_h = hsv[0];
+    cloneRef.baseColor.hsv_s = hsv[1];
+    cloneRef.baseColor.hsv_v = hsv[2];
+    const dataConfig = deepSearch(style, 'dataConfig');
+    cloneRef.renderSetting.isAddSurface = !(dataConfig.top && dataConfig.side);
   }
 
   /**
    * @description 三维渲染--根据name、面类型获取style
-   * name: 建筑, type: top/side/'all'
+   * name: 建筑, type: top/side/all
    */
   getStyleByNameAndType(name, type) {
     const [key] = MaptalksMvtTypes[name];
     const { style } = this.vt.getStyle();
     const rs = [];
     style.forEach((v, i) => {
-      if (v.filter[1][2] === key) {
-        if (
-          (type === 'top' && v.renderPlugin.dataConfig.top) ||
+      if (
+        v.filter[1][2] === key &&
+        ((type === 'top' && v.renderPlugin.dataConfig.top) ||
           (type === 'side' && v.renderPlugin.dataConfig.side) ||
-          (type === 'all' && v.renderPlugin.dataConfig.top && v.renderPlugin.dataConfig.side)
-        ) {
-          rs.push({ layer: v, index: i });
-          return;
-        }
+          (type === 'all' && v.renderPlugin.dataConfig.top && v.renderPlugin.dataConfig.side))
+      ) {
         rs.push({ layer: v, index: i });
       }
     });
     return rs;
-  }
-
-  /**
-   * @description 根据name删除style
-   * name: 建筑
-   */
-  removeStyleByName(name) {
-    const [key] = MaptalksMvtTypes[name];
-    const { style } = this.vt.getStyle();
-    for (let i = style.length - 1; i >= 0; i -= 1) {
-      if (style[i].filter[1][2] === key) {
-        style.splice(i, 1);
-      }
-    }
-    return style;
-  }
-
-  /**
-   * @description 根据id将某个元素转成二三维渲染
-   * type: 2/3
-   */
-  trans23D(name, type) {
-    const [key, mvtType] = MaptalksMvtTypes[name];
-    const { style } = this.vt.getStyle();
-    for (let i = style.length - 1; i >= 0; i -= 1) {
-      if (style[i].filter[1][2] === key) {
-        // 验证是否是同一类型
-        if (
-          type === 2 &&
-          (style[i].renderPlugin.type === 'fill' ||
-            style[i].renderPlugin.type === 'line' ||
-            style[i].renderPlugin.type === '')
-        ) {
-          return;
-        }
-        if (type === 3 && style[i].renderPlugin.type === 'lit') {
-          return;
-        }
-        style.splice(i, 1);
-      }
-    }
-    // 生成新类型的数据
-    let newStyle = null;
-    if (type === 3) {
-      newStyle = Tools.generateDefault3DStyle(name);
-    } else {
-      newStyle = Tools.generateInitStyle([[key, mvtType]]);
-    }
-    if (Array.isArray(newStyle)) {
-      style.push(...newStyle);
-    } else {
-      style.push(newStyle);
-    }
-    this.vt.setStyle({ style });
   }
 
   /**
@@ -177,7 +170,22 @@ class VtLayerManager {
   updateMaterial(name, type, data) {
     const styles = this.getStyleByNameAndType(name, type);
     if (styles.length === 0) return;
-    const updateData = 'polygonOpacity' in data ? data : { material: data };
+    const dataKey = Object.keys(data)[0];
+    const updateData = ['polygonOpacity', 'ssr', 'bloom'].includes(dataKey)
+      ? data
+      : { material: data };
+    // 颜色属性
+    if ('baseColorFactor' in data) {
+      data.baseColorFactor = [...Tools.hexToRgb(data.baseColorFactor), 1];
+    }
+    // 特殊处理属性：hsv
+    const hsvIndex = ['hsv_h', 'hsv_s', 'hsv_v'].findIndex((item) => item === dataKey);
+    if (hsvIndex > -1) {
+      const hsv = styles[0].layer.symbol.material.hsv;
+      hsv[hsvIndex] = data[dataKey];
+      this.vt.updateSymbol(styles[0].index, { material: { hsv } });
+      return;
+    }
     // if ('noiseTexture' in data) {
     //   if(data.noiseTexture)
     //   updateData.material = { noiseTexture: '/noise.png' };
@@ -186,4 +194,4 @@ class VtLayerManager {
   }
 }
 
-export default VtLayerManager;
+export default VtLayer3DManager;

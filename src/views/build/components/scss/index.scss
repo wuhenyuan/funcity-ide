@@ -1,0 +1,52 @@
+.collapse-title-content {
+  width: 100%;
+  box-sizing: border-box;
+  padding-right: 20px;
+  justify-content: space-between;
+}
+:deep(.el-form-item) {
+  .el-form-item__label {
+    width: 70px !important;
+    padding: 0 !important;
+    padding-right: 16px !important;
+  }
+  .el-select {
+    width: 100%;
+    background-color: rgba(24, 27, 36, 0.8) !important;
+  }
+  .el-slider {
+    width: calc(100% - 110px);
+    margin-right: 20px;
+    .el-slider__bar {
+      background: linear-gradient(180deg, #8b58e7 0%, #642cff 100%);
+      opacity: 0.8;
+    }
+    .el-slider__button {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid rgb(100, 44, 255);
+    }
+  }
+  .el-input-number {
+    width: 90px;
+    background-color: #1b1e25;
+    border: 1px solid #393e48;
+    box-sizing: border-box;
+    border-radius: 4px;
+    span[role='button'] {
+      width: 20px;
+      background: transparent !important;
+    }
+    .el-input {
+      width: calc(100% - 20px);
+      .el-input__wrapper {
+        padding: 0;
+        .el-input__inner {
+          border: none !important;
+        }
+      }
+    }
+  }
+}
