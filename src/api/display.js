@@ -1,13 +1,14 @@
 /*
  * @Author: Su
  * @Date: 2023-10-20 16:57:26
- * @LastEditTime: 2023-10-20 17:07:48
+ * @LastEditTime: 2023-10-24 14:11:03
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\api\display.js
  */
 import request from '@/utils/axios';
 
+// 场景-添加
 export const cityScenesAdd = (params) => {
   return request({
     url: '/bi-system/tCityScenes/add',
