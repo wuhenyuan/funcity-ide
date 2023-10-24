@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-10-24 15:57:44
- * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2023-10-24 16:02:32
+ * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
 -->
@@ -13,15 +13,18 @@
         <div class="layer-title">{{ state.activeOption?.name || '未标题' }}</div>
         <div class="layer-active">{{ state.layerActive }}</div>
       </div>
-      <div class="header-right">
-        <div @click="logout" class="close-btn" title="退出">
+      <div class="header-right flex flex-center">
+        <div @click="handleSave" class="save-btn right-item" title="保存">
+          <i class="iconfont iconfont-baocun fs-18"></i>
+        </div>
+        <div @click="logout" class="close-btn right-item" title="退出">
           <i class="iconfont iconfont-tichu fs-18"></i>
         </div>
       </div>
     </div>
     <div class="build-container flex">
       <layerDrawer class="layerDrawer" :data="state.data" @handleBtn="layerDrawerFun" />
-      <div class="map-container" ref="dom"></div>
+      <div id="map-container" class="map-container" ref="dom"></div>
       <div class="menu params manage-property">
         <el-tabs type="card" v-model="state.activeName" class="demo-tabs" @tab-click="handleClick">
           <el-tab-pane :name="item.name" v-for="item in state.tabsData" :key="item.id">
@@ -67,6 +70,7 @@
 import { onMounted, reactive, watch, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useStore } from 'vuex';
+import html2canvas from 'html2canvas';
 import layerDrawer from '@/views/build/components/layerDrawer.vue';
 import layerDialog from '@/components/layer/layerDialog.vue';
 import environment from '@/views/build/components/environment.vue';
@@ -78,7 +82,7 @@ const map = ref();
 const envManager = ref();
 const router = useRouter();
 const store = useStore();
-// 自动保存
+
 const state = reactive({
   activeOption: null,
   title: '未标题',
@@ -96,6 +100,25 @@ const state = reactive({
   // 新建图层显隐
   showLayerDialog: false
 });
+// 保存
+const handleSave = () => {
+  const el = document.getElementById('map-container');
+  const options = {
+    width: el.offsetWidth,
+    height: el.offsetHeight,
+    useCORS: true, // 是否尝试使用 CORS 从服务器加载图像
+    allowTaint: false // 是否允许跨源图像污染画布
+  };
+  html2canvas(el, options).then((canvas) => {
+    // 保存当前地图图像 用于列表页渲染
+    const imgData = canvas.toDataURL('image/png'); // 转base64
+    console.log(
+      '%c [ imgData ]-115',
+      'font-size:13px; background:#780269; color:#bc46ad;',
+      imgData
+    );
+  });
+};
 // 退出
 const logout = () => {
   router.push({ path: '/display' });
@@ -236,7 +259,7 @@ onMounted(() => {
       }
     }
   }
-  .close-btn {
+  .right-item {
     background-image: url('data:image/png;base64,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');
     background-repeat: no-repeat;
     background-size: contain;
@@ -245,6 +268,7 @@ onMounted(() => {
     line-height: 33px;
     text-align: center;
     margin: 4px 16px 0 0;
+    cursor: pointer;
   }
 }
 .build-container {
