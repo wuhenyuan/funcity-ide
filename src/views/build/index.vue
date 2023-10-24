@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-10-24 15:11:52
+ * @LastEditTime: 2023-10-24 15:29:27
  * @LastEditors: sudongpeng denny@frontop.cn
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -75,6 +75,7 @@ import Funcity from '../../funcity';
 
 const dom = ref();
 const map = ref();
+const layerManager = ref();
 const envManager = ref();
 const router = useRouter();
 const store = useStore();
@@ -124,7 +125,7 @@ const sendLayerList = (arr) => {
 const handleLayerData = (layerInfo) => {
   if (!map.value) return '地图未初始化';
   const { name: type } = layerInfo;
-  const { layerLoader, layerManager } = map.value;
+  const { loader: layerLoader } = layerManager.value;
   if (!layerLoader) return new Error('layerLoader is undefined');
   const handle = {
     瓦片图层: () => {
@@ -139,7 +140,7 @@ const handleLayerData = (layerInfo) => {
     }
   };
   handle[type]();
-  sendLayerList(layerManager.rootData.children);
+  sendLayerList(layerManager.value.rootData.children);
   return type;
 };
 // 监听获取新建图层数据
@@ -172,14 +173,15 @@ watch(
 
 onMounted(() => {
   // 默认地图
-  const defaultMap = new Funcity.App(dom.value);
-  map.value = defaultMap;
-  envManager.value = defaultMap.envManager;
+  const funcity = new Funcity.App(dom.value);
+  map.value = funcity.map;
+  envManager.value = funcity.envManager;
+  layerManager.value = funcity.layerManager;
   // 测试用
   const { maptalks } = window;
   const gltfLayer = new maptalks.GLTFLayer('gltfLayer');
   const cube = new maptalks.GLTFMarker(
-    new maptalks.Coordinate([defaultMap.getCenter().x, defaultMap.getCenter().y, 150]),
+    new maptalks.Coordinate([funcity.map.getCenter().x, funcity.map.getCenter().y, 150]),
     {
       symbol: {
         url: 'cube',
@@ -191,8 +193,13 @@ onMounted(() => {
     }
   );
   gltfLayer.addGeometry(cube);
-  defaultMap.layerManager.add(gltfLayer);
-  sendLayerList(defaultMap.layerManager.rootData.children);
+  funcity.layerManager.add(gltfLayer);
+  sendLayerList(funcity.layerManager.rootData.children);
+
+  if (import.meta.env.DEV) {
+    window.map = funcity.map;
+    window.funcity = funcity;
+  }
 });
 
 // onBeforeMount(() => {

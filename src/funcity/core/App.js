@@ -4,7 +4,7 @@ import LayerManager from './LayerManager';
 import EnvManager from './EnvManager';
 
 const { maptalks } = window;
-export default class App {
+export class Funcity {
   constructor(dom) {
     this.layerManager = undefined;
     this.envManager = undefined;
@@ -30,12 +30,14 @@ export default class App {
       this.layerManager.log();
       // 环境模块
       this.envManager = new EnvManager(map);
-      if (import.meta.env.DEV) window.map = map;
     }
-    return map;
+    this.map = map;
+    return this;
   }
 
   // remove() {
 
   // }
 }
+
+export default { Funcity };
