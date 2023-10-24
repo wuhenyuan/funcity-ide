@@ -8,7 +8,7 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-10-18 11:01:14
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2023-10-24 09:56:41
+ * @LastEditTime: 2023-10-24 15:03:11
  * @FilePath: \funcity-ide\src\class\LayerManager\VtLayerManager.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -36,6 +36,17 @@ class VtLayer3DManager extends VtLayerBase {
   // eslint-disable-next-line no-useless-constructor
   constructor(vtLayer) {
     super(vtLayer);
+  }
+
+  fromMapToGui(name, refObject) {
+    const styles = this.getStyleByName(name);
+    const type = styles.length === 1 ? 'all' : 'top';
+    this.mapToGui({
+      name,
+      type,
+      refObject
+    });
+    refObject.texture = '顶面材质';
   }
 
   /**

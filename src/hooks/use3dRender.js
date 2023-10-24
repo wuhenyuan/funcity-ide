@@ -2,22 +2,28 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-10-23 17:03:06
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2023-10-24 09:58:20
+ * @LastEditTime: 2023-10-24 16:07:23
  * @FilePath: \funcity-ide\src\hooks\use3dRender.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
 import VtLayerManager from '@/funcity/core/vtLayer';
-import { onMounted, nextTick } from 'vue';
+import { nextTick, watch } from 'vue';
+import { useStore } from 'vuex';
 
-export default (state) => {
+export default (state, props) => {
   let vtManager = null;
+  const store = useStore();
+
   const initVtManager = () => {
-    vtManager = new VtLayerManager.VtLayer3DManager(window.vtLayer);
-    vtManager.trans23D('建筑', 3);
+    const currentChecked = store.state.active.layerChecked;
+    // if (currentChecked.parent && currentChecked.parent.slice(0, 2) !== 'vt') return;
+    // console.log(store.state.active.layerChecked);
+    if (vtManager) vtManager = null;
+    vtManager = new VtLayerManager.VtLayer3DManager(
+      window.map.getLayer('group').getLayer(currentChecked.parent)
+    );
+    vtManager.trans23D(currentChecked.label, 3);
   };
-  onMounted(() => {
-    initVtManager();
-  });
 
   const computeType = () => {
     if (!state.renderSetting.isAddSurface) return 'all';
@@ -26,11 +32,27 @@ export default (state) => {
     }
     return 'side';
   };
+
+  watch(
+    () => props.name,
+    () => {
+      const currentChecked = store.state.active.layerChecked;
+      if (
+        !currentChecked.parent ||
+        (currentChecked.parent && currentChecked.parent.slice(0, 2) !== 'vt')
+      )
+        return;
+      initVtManager();
+      vtManager.fromMapToGui(props.name, state);
+    },
+    { immediate: true }
+  );
+
   // 切换侧面/顶面材质
   const handleSurface = () => {
     nextTick(() => {
       vtManager.mapToGui({
-        name: '建筑',
+        name: props.name,
         type: computeType(),
         refObject: state
       });
@@ -38,7 +60,7 @@ export default (state) => {
   };
   // 三维渲染
   const handleChange = (name, item, model) => {
-    const target = '建筑';
+    const target = props.name;
     const type = computeType();
     const updateForm = { [item]: model };
     switch (name) {
