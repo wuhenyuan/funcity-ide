@@ -3,7 +3,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-20 10:31:19
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-10-20 16:25:07
+ * @LastEditTime: 2023-10-24 15:50:13
  * @Description: 矢量切片图层的数据
  */
 /* eslint-disable no-param-reassign */
@@ -42,7 +42,12 @@ export default class StyleData extends Base {
       set: (target, property, value) => {
         target[property] = value;
         if (property === 'visible') {
-          this._layer.updateSymbol(this.zIndex, { visible: value });
+          // BUG
+          try {
+            this._layer.updateSymbol(this.zIndex, { visible: value });
+          } catch (error) {
+            console.log('未查询到目标样式');
+          }
         }
         return true;
       }
