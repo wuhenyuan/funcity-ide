@@ -113,18 +113,17 @@ export default class EnvManager {
   // 阴影
   proxyShadow() {
     const { shadow } = this._map.getLayer('group').getSceneConfig();
+
+    const defaultColorStr = Tools.stringifyColor(Tools.resolveRGB(...shadow.color));
     if (shadow) {
       return new Proxy(
-        { ...shadow },
+        { ...shadow, color: defaultColorStr },
         {
           get: (target, property) => target[property],
           set: (target, property, value) => {
             target[property] = value;
-            if (property === 'color') {
-              target[property] = Tools.normalizeRGB(...value);
-            }
             const cache = Object.assign(this._map.getLayer('group').options.sceneConfig, {
-              shadow: target
+              shadow: { ...target, color: Tools.normalizeRGB(...Tools.parseColor(target.color)) }
             });
             this._map.getLayer('group').setSceneConfig(cache);
             return true;
