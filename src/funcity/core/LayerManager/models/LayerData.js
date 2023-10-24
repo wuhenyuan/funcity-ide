@@ -3,17 +3,22 @@
  * @Author: 苏东鹏
  * @Date: 2023-09-27 17:39:10
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-10-19 15:08:28
+ * @LastEditTime: 2023-10-23 12:05:43
  * @Description: 图层管理数据
  */
 
-export default class LayerData {
+import Base from './Base';
+
+export default class LayerData extends Base {
   constructor(layer, children) {
-    this.id = Math.random().toString(16).slice(2);
-    this.label = layer.getId();
-    this.children = children;
-    this.zIndex = layer.getZIndex();
-    this.visible = layer.isVisible();
+    super({
+      label: layer.getId(),
+      zIndex: layer.getZIndex(),
+      visible: layer.isVisible()
+    });
+
+    this.children = children; // 子图层
+    this.content = undefined; // 图层内容
     Object.defineProperty(this, '_layer', {
       value: layer,
       enumerable: false,
@@ -40,6 +45,10 @@ export default class LayerData {
         if (property === 'label') {
           target.label = value;
           target._layer.setId(value);
+          return true;
+        }
+        if (property === 'content') {
+          target.content = value;
           return true;
         }
         return false;

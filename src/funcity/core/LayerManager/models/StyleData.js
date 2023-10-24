@@ -1,0 +1,76 @@
+/* eslint-disable class-methods-use-this */
+/*
+ * @Author: 苏东鹏
+ * @Date: 2023-10-20 10:31:19
+ * @LastEditors: sudongpeng denny@frontop.cn
+ * @LastEditTime: 2023-10-24 15:50:13
+ * @Description: 矢量切片图层的数据
+ */
+/* eslint-disable no-param-reassign */
+/* eslint-disable guard-for-in */
+/* eslint-disable no-restricted-syntax */
+import Base from './Base';
+import { MaptalksMvtTypes } from '../../../config/index';
+import Tools from '../../../utils/Tools';
+
+const en2CN = {};
+for (const key in MaptalksMvtTypes) {
+  en2CN[MaptalksMvtTypes[key][0]] = key;
+}
+
+export default class StyleData extends Base {
+  constructor(layerData, style, index) {
+    super({
+      zIndex: index,
+      visible: style.symbol.visible
+    });
+    const { _layer } = layerData;
+    this.type = undefined;
+    this.dataType = style.renderPlugin.type; // line || fill
+    this.parent = _layer.getId();
+    this.pid = layerData.id;
+    this.label = this.getLabel(style.filter);
+    this.color = this.getColor(this.dataType, style.symbol);
+    Object.defineProperty(this, '_layer', {
+      value: _layer,
+      enumerable: false,
+      writable: false,
+      configurable: false
+    });
+    return new Proxy(this, {
+      get: (target, property) => target[property],
+      set: (target, property, value) => {
+        target[property] = value;
+        if (property === 'visible') {
+          // BUG
+          try {
+            this._layer.updateSymbol(this.zIndex, { visible: value });
+          } catch (error) {
+            console.log('未查询到目标样式');
+          }
+        }
+        return true;
+      }
+    });
+  }
+
+  getLabel(filter) {
+    const layer = filter[1][2];
+    this.type = layer;
+    return en2CN[this.type] || this.type;
+  }
+
+  getColor(dataType, symbol) {
+    const check = {
+      line: 'lineColor',
+      fill: 'polygonFill'
+    };
+    const key = check[dataType];
+    const color = symbol[key];
+    if (color instanceof Array) {
+      const rgb = Tools.resolveRGB(color[0], color[1], color[2]);
+      return Tools.stringifyColor(rgb);
+    }
+    return symbol[key];
+  }
+}

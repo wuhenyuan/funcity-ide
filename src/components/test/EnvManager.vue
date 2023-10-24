@@ -46,13 +46,13 @@ onMounted(() => {
 
     const { dirctionLight } = envManager;
     const f1 = gui.value.addFolder('有向光');
-    ['x', 'y', 'z'].forEach((dir) => {
-      f1.add(dirctionLight.direction, dir, -1, 1).onChange((val) => {
-        dirctionLight.direction[dir] = val;
-      });
-    });
-    f1.addColor({ 颜色: [...dirctionLight.color] }, '颜色').onFinishChange((val) => {
-      envManager.updateColor(val);
+
+    Object.keys(dirctionLight).forEach((key) => {
+      if (key !== 'color') {
+        f1.add(dirctionLight, key, -1, 1);
+      } else {
+        f1.addColor(dirctionLight, key);
+      }
     });
 
     const f2 = gui.value.addFolder('阴影');
@@ -80,25 +80,22 @@ onMounted(() => {
     });
 
     const f3 = gui.value.addFolder('环境光');
-    // TODO HDR 需要上传文件 gui实现不了 后续对接
-    // f3.add({ HDR: envManager.shadow.opacity }, 'HDR').onFinishChange((val) => {
-    //   console.log('val', val);
-    // });
     if (envManager.ambient) {
-      f3.add({ 色相: envManager.ambient.hsv[0] }, '色相', -1, 1).onFinishChange((val) => {
-        envManager.updateHSV(0, val);
-      });
-      f3.add({ 饱和度: envManager.ambient.hsv[1] }, '饱和度', -1, 1).onFinishChange((val) => {
-        envManager.updateHSV(1, val);
-      });
-      f3.add({ 明度: envManager.ambient.hsv[2] }, '明度', -1, 1).onFinishChange((val) => {
-        envManager.updateHSV(2, val);
-      });
-      f3.add({ 曝光: envManager.ambient.exposure }, '曝光', 0, 5).onFinishChange((val) => {
-        envManager.ambient.exposure = val;
-      });
-      f3.add({ 方向: envManager.ambient.orientation }, '方向', 0, 360).onChange((val) => {
-        envManager.ambient.orientation = val;
+      Object.keys(envManager.ambient).forEach((key) => {
+        if (['hue', 'saturability', 'brightness'].includes(key)) {
+          f3.add(envManager.ambient, key, -1, 1, 0.1);
+        }
+        if (key === 'quality') {
+          f3.add(envManager.ambient, key, 0, 2048, 256).onFinishChange((val) => {
+            envManager.ambient.quality = Number(val);
+          });
+        }
+        if (key === 'orientation') {
+          f3.add(envManager.ambient, key, 0, 360);
+        }
+        if (key === 'exposure') {
+          f3.add(envManager.ambient, key, 0, 5);
+        }
       });
     }
 
