@@ -1,8 +1,8 @@
 /*
  * @Author: 苏东鹏
  * @Date: 2023-10-17 17:24:17
- * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-10-18 15:56:26
+ * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2023-10-23 09:58:21
  * @Description: 图层加载器 耦合关联LayerManager
  */
 
@@ -200,6 +200,7 @@ export default class LayerLoader {
     });
 
     this.layerManager.add(layer);
+    window.vtLayer = layer;
     return layer;
   }
 }

@@ -136,3 +136,100 @@ export const default3dStyle = {
     visible: true
   }
 };
+
+// 二维渲染组成规则
+// 当MaptalksMvtTypes为LineString或''时，
+// 1、线的样式--LineStringConfig
+// 2、文字和图标的样式--icon/text，当icon为上传图片为symbol的配置，当icon为程序图标时需将symbol与symbolForDefault合并
+// 当MaptalksMvtTypes为Polygon时，
+// 1、面的样式
+// 2、线的样式--LineStringConfig
+// 3、文字和图标的样式（参考上面）
+export const Default2DStyleConfig = {
+  icon: {
+    filter: ['all', ['==', '$layer', 'bridge']],
+    renderPlugin: {
+      dataConfig: {
+        type: 'point'
+      },
+      sceneConfig: {
+        collision: true,
+        fading: true,
+        depthFunc: 'always'
+      },
+      type: 'icon'
+    },
+    // 当图标为上传图片
+    symbol: {
+      markerBloom: false,
+      markerAllowOverlap: false,
+      markerDx: 0,
+      markerDy: 0,
+      markerFile: null,
+      markerFillOpacity: 1,
+      markerHeight: 20,
+      markerWidth: 20,
+      markerHorizontalAlignment: 'middle',
+      markerIgnorePlacement: false,
+      markerPitchAlignment: 'viewport',
+      markerPlacement: 'point',
+      markerRotationAlignment: 'viewport',
+      markerSpacing: 0,
+      markerVerticalAlignment: 'middle',
+      collision: true,
+      fading: true,
+      depthFunc: 'always',
+      visible: true
+    },
+    // 如果图标为程序图标，会有如下属性增加
+    symbolForDefault: {
+      markerFill: [0.53, 0.77, 0.94, 1],
+      markerType: 'diamond',
+      markerLineColor: [0.2, 0.29, 0.39, 1],
+      markerLineWidth: 3,
+      markerLineOpacity: 1,
+      markerLineDasharray: [0, 0, 0, 0],
+      markerOpacity: 1
+    }
+  },
+  text: {
+    filter: ['all', ['==', '$layer', 'railway'], ['==', '$type', 'LineString']],
+    renderPlugin: {
+      dataConfig: {
+        type: 'point'
+      },
+      sceneConfig: {
+        collision: true,
+        fading: true,
+        depthFunc: 'always'
+      },
+      type: 'text'
+    },
+    symbol: {
+      textBloom: false,
+      textAllowOverlap: false,
+      textDx: 0,
+      textDy: 0,
+      textFaceName: 'Microsoft YaHei,sans-serif',
+      textFill: [0, 0, 0, 1],
+      textHaloFill: [1, 1, 1, 1],
+      textHaloOpacity: 1,
+      textHaloRadius: 0,
+      textHorizontalAlignment: 'middle',
+      textIgnorePlacement: false,
+      textName: '{name}',
+      textOpacity: 1,
+      textPitchAlignment: 'viewport',
+      textPlacement: 'point',
+      textRotation: 0,
+      textRotationAlignment: 'viewport',
+      textSize: 30,
+      textSpacing: 250,
+      textStyle: 'normal',
+      textVerticalAlignment: 'middle',
+      textWeight: 'normal',
+      textWrapWidth: 240,
+      visible: true
+    }
+  }
+};

@@ -1,9 +1,9 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-19 11:49:02
- * @LastEditTime: 2023-10-23 18:06:42
- * @LastEditors: su
- * @Description: 
+ * @LastEditTime: 2023-10-24 09:28:16
+ * @LastEditors: chris.c Chris.C@frontop.cn
+ * @Description:
  * @FilePath: \funcity-ide\src\views\build\components\rendering.vue
 -->
 <template>
@@ -39,6 +39,7 @@
       type="card"
       v-model="state.texture"
       v-if="state.renderSetting.isAddSurface"
+      @tab-click="handleSurface"
     >
       <el-tab-pane label="顶面材质" name="顶面材质"></el-tab-pane>
       <el-tab-pane label="侧面材质" name="侧面材质"></el-tab-pane>
@@ -117,6 +118,7 @@
 <script setup>
 import { reactive, watch, defineProps } from 'vue';
 import { renderType, altitudeProperty, animation } from '@/option/layerConfig';
+import use3dRender from '@/hooks/use3dRender';
 
 const props = defineProps({
   name: {
@@ -375,23 +377,15 @@ const formInfo = reactive([
   }
 ]);
 
-const handleChange = (name, item, model) => {
-  console.log(
-    '%c [ name,item, model ]-208',
-    'font-size:13px; background:#442639; color:#886a7d;',
-    name,
-    item,
-    model
-  );
-};
-
 watch(
   () => props.name,
   (n) => {
     state.name = n;
+    console.log(props.name);
   },
   { immediate: true }
 );
+const { handleChange, handleSurface } = use3dRender(state);
 </script>
 
 <style lang="scss" scoped>

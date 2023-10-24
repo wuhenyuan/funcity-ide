@@ -71,6 +71,53 @@ export default class Tools {
   }
 
   /**
+   * @description '#fff' --> [1,1,1]
+   */
+  static hexToRgb(hex1) {
+    let hex = hex1;
+    // 去除颜色代码中的 #
+    hex = hex.replace('#', '');
+
+    // 如果颜色代码为缩写形式（如 #fff），则将其扩展为完整形式（如 #ffffff）
+    if (hex.length === 3) {
+      hex = hex.replace(/./g, '$&$&');
+    }
+    // 拆分颜色代码的 R、G、B 分量
+    const r = parseInt(hex.substring(0, 2), 16);
+    const g = parseInt(hex.substring(2, 4), 16);
+    const b = parseInt(hex.substring(4, 6), 16);
+
+    // 返回 RGB 数组
+    return [r / 255, g / 255, b / 255];
+  }
+
+  /**
+   * @description [1,1,1] --> '#fff'
+   */
+  static rgbToHex(rgba) {
+    const rgbaValues = rgba;
+    rgbaValues[0] = Math.round(rgbaValues[0] * 255);
+    rgbaValues[1] = Math.round(rgbaValues[1] * 255);
+    rgbaValues[2] = Math.round(rgbaValues[2] * 255);
+    const r = parseInt(rgbaValues[0], 10);
+    const g = parseInt(rgbaValues[1], 10);
+    const b = parseInt(rgbaValues[2], 10);
+    let hexA = '';
+    if (rgba[3]) {
+      const a = parseFloat(rgbaValues[3]);
+      hexA = Math.round(a * 255)
+        .toString(16)
+        .padStart(2, '0');
+    }
+
+    const hexR = r.toString(16).padStart(2, '0');
+    const hexG = g.toString(16).padStart(2, '0');
+    const hexB = b.toString(16).padStart(2, '0');
+
+    return `#${hexR}${hexG}${hexB}${hexA}`;
+  }
+
+  /**
    * @description 生成默认的二维渲染style
    */
   static generateInitStyle(keys) {
