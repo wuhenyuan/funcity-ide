@@ -2,7 +2,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-17 09:57:06
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-10-23 18:42:28
+ * @LastEditTime: 2023-10-24 14:28:55
  * @Description: 环境效果管理器
  */
 /* eslint-disable prefer-destructuring */
@@ -137,21 +137,37 @@ export default class EnvManager {
   // 环境光
   proxyAmbientLight() {
     const { ambient } = this._map.options.lights;
+
+    const model = {
+      HDR: ambient.resource.url,
+      hue: ambient.hsv[0],
+      saturability: ambient.hsv[1],
+      brightness: ambient.hsv[2],
+      exposure: ambient.exposure,
+      orientation: ambient.orientation,
+      quality: ambient.resource.prefilterCubeSize
+    };
     if (ambient) {
-      return new Proxy(
-        { ...ambient },
-        {
-          get: (target, property) => target[property],
-          set: (target, property, value) => {
-            target[property] = value;
-            const cache = Object.assign(this._map.options.lights, {
-              ambient: target
-            });
-            this._map.setLights(cache);
-            return true;
-          }
+      return new Proxy(model, {
+        get: (target, property) => target[property],
+        set: (target, property, value) => {
+          target[property] = value;
+          const cache = Object.assign(this._map.options.lights, {
+            ambient: {
+              exposure: target.exposure,
+              hsv: [target.hue, target.saturability, target.brightness],
+              orientation: target.orientation,
+              resource: {
+                url: target.HDR,
+                // BUG 无法更新
+                prefilterCubeSize: Number(target.quality)
+              }
+            }
+          });
+          this._map.setLights(cache);
+          return true;
         }
-      );
+      });
     }
     return undefined;
   }
