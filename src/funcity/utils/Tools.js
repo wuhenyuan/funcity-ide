@@ -1,3 +1,6 @@
+/* eslint-disable no-prototype-builtins */
+/* eslint-disable no-restricted-syntax */
+/* eslint-disable sonarjs/cognitive-complexity */
 /*
  * @Author: 苏东鹏
  * @Date: 2023-10-18 10:03:31
@@ -156,5 +159,48 @@ export default class Tools {
     }
     styleClone.renderPlugin.dataConfig.type = `${mvtType === 'Polygon' ? '3d' : 'line'}-extrusion`;
     return styleClone;
+  }
+
+  static copy(source, cache) {
+    if (!cache) {
+      // eslint-disable-next-line no-param-reassign
+      cache = new Map();
+    }
+    if (source instanceof Object) {
+      // 不考虑跨 iframe
+      if (cache.get(source)) {
+        return cache.get(source);
+      }
+      let result;
+      if (source instanceof Function) {
+        if (source.prototype) {
+          // 有 prototype 就是普通函数
+          result = function () {
+            // eslint-disable-next-line prefer-rest-params
+            return source.apply(this, arguments);
+          };
+        } else {
+          result = (...args) => {
+            return source.call(undefined, ...args);
+          };
+        }
+      } else if (source instanceof Array) {
+        result = [];
+      } else if (source instanceof Date) {
+        result = new Date(source - 0);
+      } else if (source instanceof RegExp) {
+        result = new RegExp(source.source, source.flags);
+      } else {
+        result = {};
+      }
+      cache.set(source, result);
+      for (const key in source) {
+        if (source.hasOwnProperty(key)) {
+          result[key] = Tools.copy(source[key], cache);
+        }
+      }
+      return result;
+    }
+    return source;
   }
 }

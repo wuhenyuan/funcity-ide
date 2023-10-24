@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-10-24 15:29:27
+ * @LastEditTime: 2023-10-24 16:33:46
  * @LastEditors: sudongpeng denny@frontop.cn
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -32,7 +32,7 @@
               </div>
             </template>
             <template v-if="state.activeName === 'Environment'">
-              <environment :envData="envManager"></environment>
+              <environment :envData="funcity && funcity.envManager"></environment>
             </template>
             <template v-if="state.activeName === 'Rendering'">
               <div class="layer-name fs-14">图层-{{ state.layerActive }}</div>
@@ -64,7 +64,7 @@
 </template>
 
 <script setup>
-import { onMounted, reactive, watch, ref } from 'vue';
+import { onMounted, reactive, watch, ref, onBeforeUnmount } from 'vue';
 import { useRouter } from 'vue-router';
 import { useStore } from 'vuex';
 import layerDrawer from '@/views/build/components/layerDrawer.vue';
@@ -74,9 +74,7 @@ import rendering from '@/views/build/components/rendering.vue';
 import Funcity from '../../funcity';
 
 const dom = ref();
-const map = ref();
-const layerManager = ref();
-const envManager = ref();
+const funcity = ref();
 const router = useRouter();
 const store = useStore();
 // 自动保存
@@ -123,9 +121,10 @@ const sendLayerList = (arr) => {
 };
 
 const handleLayerData = (layerInfo) => {
-  if (!map.value) return '地图未初始化';
+  const { map, layerManager } = funcity.value;
+  const { loader: layerLoader } = layerManager;
   const { name: type } = layerInfo;
-  const { loader: layerLoader } = layerManager.value;
+  if (!map) return '地图未初始化';
   if (!layerLoader) return new Error('layerLoader is undefined');
   const handle = {
     瓦片图层: () => {
@@ -173,15 +172,13 @@ watch(
 
 onMounted(() => {
   // 默认地图
-  const funcity = new Funcity.App(dom.value);
-  map.value = funcity.map;
-  envManager.value = funcity.envManager;
-  layerManager.value = funcity.layerManager;
+  funcity.value = new Funcity.App(dom.value);
+  const { map, layerManager } = funcity.value;
   // 测试用
   const { maptalks } = window;
   const gltfLayer = new maptalks.GLTFLayer('gltfLayer');
   const cube = new maptalks.GLTFMarker(
-    new maptalks.Coordinate([funcity.map.getCenter().x, funcity.map.getCenter().y, 150]),
+    new maptalks.Coordinate([map.getCenter().x, map.getCenter().y, 150]),
     {
       symbol: {
         url: 'cube',
@@ -193,18 +190,20 @@ onMounted(() => {
     }
   );
   gltfLayer.addGeometry(cube);
-  funcity.layerManager.add(gltfLayer);
-  sendLayerList(funcity.layerManager.rootData.children);
+  layerManager.add(gltfLayer);
+  sendLayerList(layerManager.rootData.children);
 
   if (import.meta.env.DEV) {
-    window.map = funcity.map;
-    window.funcity = funcity;
+    window.map = funcity.value.map;
+    window.funcity = funcity.value;
   }
 });
 
-// onBeforeMount(() => {
-
-// })
+onBeforeUnmount(() => {
+  if (funcity.value) {
+    funcity.value.remove();
+  }
+});
 </script>
 
 <style lang="scss" scoped>
