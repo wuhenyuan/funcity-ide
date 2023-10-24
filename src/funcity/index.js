@@ -1,8 +1,8 @@
 /*
  * @Author: 苏东鹏
  * @Date: 2023-10-18 10:30:33
- * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2023-10-24 09:28:37
+ * @LastEditors: sudongpeng denny@frontop.cn
+ * @LastEditTime: 2023-10-24 15:41:36
  * @Description: Funcity
  */
 import LayerManager from './core/LayerManager/index';
@@ -11,10 +11,10 @@ import FileManager from './core/FileManager';
 import VtLayerManager from './core/vtLayer';
 import Tools from './utils/Tools';
 import Constant from './core/Constant';
-import App from './core/App';
+import { Funcity as _Funcity } from './core/App';
 
 const Funcity = {
-  App,
+  App: _Funcity,
   Tools,
   Constant,
   LayerManager,

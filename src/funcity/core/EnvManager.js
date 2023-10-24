@@ -27,8 +27,6 @@ export default class EnvManager {
     });
 
     this.init();
-    // [ ] 取消绑定
-    this._map.envManager = this;
   }
 
   init() {

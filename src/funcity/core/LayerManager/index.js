@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-09-26 14:34:02
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-10-23 19:41:28
+ * @LastEditTime: 2023-10-24 15:23:50
  * @Description: 图层管理器
  */
 
@@ -27,8 +27,7 @@ export default class LayerManager {
     if (list) this.list.push(...list);
 
     this.rootData = this.list.find((element) => element.label === 'group');
-    this.map.layerManager = this;
-    this.map.layerLoader = new LayerLoader(map, this);
+    this.loader = new LayerLoader(map, this);
     return this;
   }
 
