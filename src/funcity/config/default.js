@@ -10,8 +10,8 @@ export const mapConfig = {
   overviewControl: false, // add overview control
   lights: {
     directional: {
-      direction: [0, 0, 0],
-      color: [0, 0, 0]
+      direction: [-0.35, -0.35, -0.55],
+      color: [1, 1, 1]
     },
     ambient: {
       resource: {
