@@ -237,6 +237,7 @@ onMounted(() => {
   nextTick(() => {
     if (env) {
       state.dirctionLight = env.value.dirctionLight;
+      state.shadow = env.value.shadow;
     }
   });
 });

@@ -1,8 +1,8 @@
 /*
  * @Author: Su
  * @Date: 2023-10-17 16:38:02
- * @LastEditTime: 2023-10-20 16:19:17
- * @LastEditors: su
+ * @LastEditTime: 2023-10-24 11:18:31
+ * @LastEditors: sudongpeng denny@frontop.cn
  * @Description:
  * @FilePath: \funcity-ide\src\option\layerConfig.js
  */
@@ -52,9 +52,9 @@ export const dataSourceToGeoJson = [
 ];
 // 质量
 export const quality = [
-  { id: 1, label: '高', value: '高', disabled: false },
-  { id: 2, label: '中', value: '中', disabled: false },
-  { id: 3, label: '低', value: '低', disabled: false }
+  { id: 1, label: '高', value: 'high', disabled: false },
+  { id: 2, label: '中', value: 'medium', disabled: false },
+  { id: 3, label: '低', value: 'low', disabled: false }
 ];
 // 质量
 export const qualityAll = [
