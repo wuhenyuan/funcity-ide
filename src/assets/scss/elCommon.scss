@@ -182,6 +182,9 @@
   .el-table__body-wrapper tbody tr:nth-child(odd).el-table__row {
     background-color: #232630 !important;
   }
+  .el-table__inner-wrapper::before {
+    display: none !important;
+  }
 }
 .el-table th,
 .el-table tr,

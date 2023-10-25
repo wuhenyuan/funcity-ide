@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-09 16:39:19
- * @LastEditTime: 2023-10-25 14:21:15
+ * @LastEditTime: 2023-10-25 15:35:05
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\views\display\index.vue
@@ -136,10 +136,10 @@
           </template>
           <template v-else>
             <div class="operation-btns">
-              <el-button type="purple" class="el-button--purple"
+              <el-button type="purple" @click="handleDeleteBatch" class="el-button--purple"
                 ><i class="iconfont iconfont-shanchu1"></i> 删除</el-button
               >
-              <el-button type="purple"><i class="iconfont iconfont-fabu1"></i> 发布</el-button>
+              <!-- <el-button type="purple"><i class="iconfont iconfont-fabu1"></i> 发布</el-button> -->
             </div>
             <el-table
               ref="multipleTableRef"
@@ -148,14 +148,24 @@
               @selection-change="handleSelectionChange"
             >
               <el-table-column type="selection" width="55" />
-              <el-table-column label="文档名称" width="200" show-overflow-tooltip>
+              <el-table-column label="文档名称" width="500" show-overflow-tooltip>
                 <template #default="scope">
                   <i class="iconfont iconfont-wenjianjia"></i>
                   {{ scope.row.name }}
                 </template>
               </el-table-column>
-              <el-table-column property="updatedTime" label="最后打开时间" width="200" />
-              <el-table-column property="size" label="大小" />
+              <el-table-column property="createdTime" label="创建时间" width="350" />
+              <el-table-column property="updatedTime" label="最后打开时间" width="350" />
+              <el-table-column property="size" label="大小">
+                <template #default="scope">
+                  <span>{{ scope.row.size || '--' }}</span>
+                </template>
+              </el-table-column>
+              <el-table-column property="imgUrl" label="图片">
+                <template #default="scope">
+                  <img :src="scope.row.imgUrl" alt="" v-if="scope.row.imgUrl" />
+                </template>
+              </el-table-column>
               <el-table-column property="status" label="状态">
                 <template #default="scope">
                   <span :data-status="scope.row.status">
@@ -189,7 +199,7 @@ import { useStore } from 'vuex';
 // import { getActive } from '@/utils/auth';
 import addScene from '@/components/addScene.vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
-import { cityScenesList, cityScenesDelete } from '@/api/display';
+import { cityScenesList, cityScenesDelete, cityScenesDeleteBatch } from '@/api/display';
 import UserInfoVue from './components/UserInfo.vue';
 
 const router = useRouter();
@@ -219,6 +229,7 @@ const state = reactive({
     sortType: 1
   },
   activeMenu: 0,
+  checkedArr: '',
   list: [
     {
       id: 1,
@@ -290,6 +301,29 @@ const handleDel = (params) => {
       ElMessage.warning('已取消');
     });
 };
+// 批量删除
+const handleDeleteBatch = () => {
+  if (!state.checkedArr) {
+    ElMessage.warning('请勾选需要删除的数据!');
+    return;
+  }
+  ElMessageBox.confirm(`是否确认批量永久删除应用?`, '提示', {
+    cancelButtonText: '取消',
+    confirmButtonText: '确定',
+    type: 'warning'
+  })
+    .then(() => {
+      cityScenesDeleteBatch(state.checkedArr).then((params) => {
+        if (params.data.code === 200) {
+          ElMessage.success('删除成功');
+          getList();
+        } else ElMessage.error('删除失败');
+      });
+    })
+    .catch(() => {
+      ElMessage.warning('已取消');
+    });
+};
 const handleOrderClick = (params) => {
   const activeOrder = state.timeOrderList.filter((item) => item.label === params)[0];
   state.page = {
@@ -300,6 +334,9 @@ const handleOrderClick = (params) => {
   };
   getList();
   state.timeOrder = params;
+};
+const handleSelectionChange = (params) => {
+  state.checkedArr = params.map((item) => item.id).join(',');
 };
 watch(
   () => store.state.active.activeOption,
@@ -471,6 +508,7 @@ onMounted(() => {
             background: #ff5500;
             border-radius: 6px;
             color: var(--white-color);
+            cursor: default;
           }
         }
       }

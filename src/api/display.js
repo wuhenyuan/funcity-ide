@@ -1,7 +1,7 @@
 /*
  * @Author: Su
  * @Date: 2023-10-20 16:57:26
- * @LastEditTime: 2023-10-24 17:07:15
+ * @LastEditTime: 2023-10-25 15:08:44
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\api\display.js
@@ -41,7 +41,7 @@ export const cityScenesDelete = (params) => {
 // 场景表-批量删除
 export const cityScenesDeleteBatch = (params) => {
   return request({
-    url: '/bi-system/tCityScenes/deleteBatch',
+    url: `/bi-system/tCityScenes/deleteBatch?ids=${params}`,
     method: 'post',
     data: params,
     config: { showLoading: true }
