@@ -24,28 +24,16 @@
     <div id="map" class="container"></div>
 
     <script>
-      const url =
-        "https://t0.tianditu.gov.cn/vec_c/wmts?request=GetCapabilities&service=wmts&tk=bcc62222fc634ec736589c483de933e6";
-
-      maptalks.SpatialReference.loadWMTS(url, (err, conf) => {
-        if (err) {
-          throw new Error(err);
-        }
-        const params = conf[0];
-        console.log('params', params);
-        params.urlTemplate += "&tk=bcc62222fc634ec736589c483de933e6";
-        let spatialReference = params.spatialReference;
-        const tileLayer = new maptalks.TileLayer("tilelayer", params);
-        spatialReference = params.spatialReference;
-
-        new maptalks.Map("map", {
-          center: [114.3404041441181, 30.548730054693106],
-          zoom: 10,
-          spatialReference: spatialReference,
-          baseLayer: tileLayer,
+        const map = new maptalks.Map("map", {
+          center: [-74.01, 40.71],
+          zoom: 16
         });
-      });
+        const vtLayer = new maptalks.VectorTileLayer("vt", {
+            urlTemplate: "http://tile.maptalks.com/test/planet-single/{z}/{x}/{y}.mvt",
+          });
+
+        const groupLayer = new maptalks.GroupGLLayer("group", [vtLayer]).addTo(map);
+        window.map = map
     </script>
   </body>
-
 </html>
