@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2021-04-22 17:48:38
- * @LastEditTime: 2023-10-11 10:34:57
+ * @LastEditTime: 2023-10-25 14:22:52
  * @LastEditors: su
  * @Description: In User Settings Edit
  * @FilePath: \funcity-ide\src\utils\axios.js
@@ -10,6 +10,7 @@ import Axios from 'axios';
 import { getToken, setToken, deleteStorageAll } from '@/utils/auth';
 import { ElMessage, ElLoading } from 'element-plus';
 import { throttle } from 'lodash';
+import router from '@/router';
 
 let loadingInstance = '';
 let isExpire = false;
@@ -36,11 +37,11 @@ const setRefreshToken = throttle(async (error, code, msg) => {
     ElMessage.error(`提示: ${msg}`);
     // eslint-disable-next-line no-undef
     deleteStorageAll();
-    window.$router.replace({
+    router.replace({
       path: '/login',
       query: {
         // eslint-disable-next-line no-undef
-        redirect: $router.currentRoute.fullPath
+        redirect: router.currentRoute.fullPath
       }
     });
   } else {
@@ -77,7 +78,7 @@ axios.interceptors.response.use(
     // 链接失效
     if ([946].includes(response.data.code)) {
       // eslint-disable-next-line no-undef
-      $router.replace({
+      router.replace({
         path: `/linkLoseEfficacy`
       });
     }
