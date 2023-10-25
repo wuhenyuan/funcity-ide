@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-19 11:49:02
- * @LastEditTime: 2023-10-24 09:28:16
- * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2023-10-25 15:52:19
+ * @LastEditors: sudongpeng denny@frontop.cn
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\components\rendering.vue
 -->
@@ -118,7 +118,7 @@
 <script setup>
 import { reactive, watch, defineProps } from 'vue';
 import { renderType, altitudeProperty, animation } from '@/option/layerConfig';
-import use3dRender from '@/hooks/use3dRender';
+// import use3dRender from '@/hooks/use3dRender';
 
 const props = defineProps({
   name: {
@@ -385,7 +385,7 @@ watch(
   },
   { immediate: true }
 );
-const { handleChange, handleSurface } = use3dRender(state, props);
+// const { handleChange, handleSurface } = use3dRender(state, props);
 </script>
 
 <style lang="scss" scoped>
