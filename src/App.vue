@@ -1,7 +1,7 @@
 <!--
  * @Author: your name
  * @Date: 2021-04-22 16:14:10
- * @LastEditTime: 2023-10-09 17:26:02
+ * @LastEditTime: 2023-10-25 10:13:47
  * @LastEditors: su
  * @Description: In User Settings Edit
  * @FilePath: \funcity-ide\src\App.vue
@@ -19,9 +19,9 @@ import { nextTick, onMounted } from 'vue';
 const initScale = () => {
   const scale = new ScaleBox({
     width: 1920,
-    height: 1080,
+    height: 937,
     element: document.querySelector('.fun-container'),
-    status: 'heihgt'
+    status: 'width'
   });
   scale.setScale();
 };

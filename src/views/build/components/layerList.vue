@@ -83,7 +83,7 @@ const handleChange = (e) => {
 };
 // 监听点击
 const handleClick = (e) => {
-  state.isActive = e.id === state.isActive ? null : e.id;
+  state.isActive = e.id === state.isActive || e.content ? null : e.id;
   treeRef.value.setCurrentKey(state.isActive);
   store.commit('updateActiveField', {
     fields: ['layerChecked'],

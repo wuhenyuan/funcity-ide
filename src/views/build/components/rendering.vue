@@ -332,49 +332,49 @@ const formInfo = reactive([
         model: 'outputSRGB'
       }
     ]
-  },
-  {
-    name: '纹理缩放与偏移',
-    disabled: false,
-    model: 'uvSetting',
-    config: []
-  },
-  {
-    name: '金属粗糙度',
-    disabled: false,
-    model: 'metalRoughTexture',
-    config: []
-  },
-  {
-    name: '清漆',
-    disabled: false,
-    model: 'clearCoat',
-    config: []
-  },
-  {
-    name: '法线纹理',
-    disabled: false,
-    model: 'normalTexture',
-    config: []
-  },
-  {
-    name: '高度纹理',
-    disabled: false,
-    model: 'heightTexture',
-    config: []
-  },
-  {
-    name: '环境光遮蔽纹理',
-    disabled: false,
-    model: 'envTexture',
-    config: []
-  },
-  {
-    name: '自发光纹理',
-    disabled: false,
-    model: 'emissiveTexture',
-    config: []
   }
+  // {
+  //   name: '纹理缩放与偏移',
+  //   disabled: false,
+  //   model: 'uvSetting',
+  //   config: []
+  // },
+  // {
+  //   name: '金属粗糙度',
+  //   disabled: false,
+  //   model: 'metalRoughTexture',
+  //   config: []
+  // },
+  // {
+  //   name: '清漆',
+  //   disabled: false,
+  //   model: 'clearCoat',
+  //   config: []
+  // },
+  // {
+  //   name: '法线纹理',
+  //   disabled: false,
+  //   model: 'normalTexture',
+  //   config: []
+  // },
+  // {
+  //   name: '高度纹理',
+  //   disabled: false,
+  //   model: 'heightTexture',
+  //   config: []
+  // },
+  // {
+  //   name: '环境光遮蔽纹理',
+  //   disabled: false,
+  //   model: 'envTexture',
+  //   config: []
+  // },
+  // {
+  //   name: '自发光纹理',
+  //   disabled: false,
+  //   model: 'emissiveTexture',
+  //   config: []
+  // }
 ]);
 
 watch(
