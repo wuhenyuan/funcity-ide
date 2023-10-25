@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-10-25 14:53:50
- * @LastEditors: su
+ * @LastEditTime: 2023-10-25 20:06:41
+ * @LastEditors: sudongpeng denny@frontop.cn
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
 -->
@@ -35,7 +35,7 @@
               </div>
             </template>
             <template v-if="state.activeName === 'Environment'">
-              <environment :envData="funcity && funcity.envManager"></environment>
+              <environment :envData="envData"></environment>
             </template>
             <template v-if="state.activeName === 'Rendering'">
               <div class="layer-name fs-14">图层-{{ state.layerActive }}</div>
@@ -79,9 +79,9 @@ import rendering from '@/views/build/components/rendering.vue';
 import Funcity from '../../funcity';
 
 const dom = ref();
-const funcity = ref();
 const router = useRouter();
 const store = useStore();
+const envData = ref();
 
 const state = reactive({
   activeOption: null,
@@ -155,7 +155,7 @@ const sendLayerList = (arr) => {
 };
 
 const handleLayerData = (layerInfo) => {
-  const { map, layerManager } = funcity.value;
+  const { map, layerManager } = window.funcity;
   const { loader: layerLoader } = layerManager;
   const { name: type } = layerInfo;
   if (!map) return '地图未初始化';
@@ -206,8 +206,9 @@ watch(
 
 onMounted(() => {
   // 默认地图
-  funcity.value = new Funcity.App(dom.value);
-  const { map, layerManager } = funcity.value;
+  const funcity = new Funcity.App(dom.value);
+  const { map, layerManager, envManager } = funcity;
+  envData.value = envManager;
   // 测试用
   const { maptalks } = window;
   const gltfLayer = new maptalks.GLTFLayer('gltfLayer');
@@ -228,14 +229,14 @@ onMounted(() => {
   sendLayerList(layerManager.rootData.children);
 
   if (import.meta.env.DEV) {
-    window.map = funcity.value.map;
-    window.funcity = funcity.value;
+    window.map = funcity.map;
+    window.funcity = funcity;
   }
 });
 
 onBeforeUnmount(() => {
-  if (funcity.value) {
-    funcity.value.remove();
+  if (window.funcity) {
+    window.funcity.remove();
   }
 });
 </script>
