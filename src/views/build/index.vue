@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-10-24 16:33:46
- * @LastEditors: sudongpeng denny@frontop.cn
+ * @LastEditTime: 2023-10-25 14:53:50
+ * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
 -->
@@ -74,6 +74,7 @@ import html2canvas from 'html2canvas';
 import layerDrawer from '@/views/build/components/layerDrawer.vue';
 import layerDialog from '@/components/layer/layerDialog.vue';
 import environment from '@/views/build/components/environment.vue';
+import { ElMessageBox } from 'element-plus';
 import rendering from '@/views/build/components/rendering.vue';
 import Funcity from '../../funcity';
 
@@ -120,7 +121,17 @@ const handleSave = () => {
 };
 // 退出
 const logout = () => {
-  router.push({ path: '/display' });
+  ElMessageBox.confirm(`是否保存? `, '提示', {
+    cancelButtonText: '取消',
+    confirmButtonText: '确定',
+    type: 'warning'
+  })
+    .then(() => {
+      handleSave();
+    })
+    .catch(() => {
+      router.push({ path: '/display' });
+    });
 };
 const layerDrawerFun = (params) => {
   switch (params.title) {

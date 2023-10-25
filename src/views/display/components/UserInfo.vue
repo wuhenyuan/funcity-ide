@@ -1,7 +1,7 @@
 <!--
  * @Author: your name
  * @Date: 2023-04-23 14:08:28
- * @LastEditTime: 2023-10-24 11:01:54
+ * @LastEditTime: 2023-10-25 10:19:14
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\views\display\components\UserInfo.vue
@@ -95,8 +95,8 @@ onMounted(() => {
   justify-content: flex-end;
   align-items: center;
   .user-image {
-    width: 30px;
-    height: 30px;
+    width: 26px;
+    height: 26px;
     border: 1px solid #ffffff;
     border-radius: 50%;
     margin: 0 10px;
