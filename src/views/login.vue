@@ -297,42 +297,8 @@ $assets: '@img';
   }
 
   .el-input {
-    align-items: center !important;
-    box-sizing: border-box;
-    border: 1px solid #393b4a !important;
-    border-radius: 4px !important;
-    color: #b4b7c1;
-    padding: 0px !important;
-    &:hover {
-      border-color: #642cff !important;
-    }
     .el-input__inner {
       height: 40px;
-      color: #f0eaff !important;
-      border-radius: 20px;
-      padding-left: 45px !important;
-      background-color: transparent !important;
-      border: none !important;
-      padding: 0 !important;
-    }
-    .el-input-group__prepend,
-    .el-input-group__append {
-      padding: 0;
-      background: transparent;
-      border: none;
-      box-shadow: none;
-      .el-input__prefix {
-        color: #8a56e8;
-        font-size: 24px;
-        padding: 0 5px;
-      }
-    }
-    .el-input-group__append {
-      cursor: pointer;
-      .el-input__suffix {
-        padding-right: 10px;
-        font-size: 20px;
-      }
     }
   }
 

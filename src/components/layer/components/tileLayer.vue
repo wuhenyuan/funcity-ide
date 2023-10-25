@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-12 16:53:13
- * @LastEditTime: 2023-10-18 09:48:07
+ * @LastEditTime: 2023-10-25 14:23:18
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\layer\components\tileLayer.vue
@@ -55,7 +55,6 @@ import { reactive, ref } from 'vue';
 import { tileType, imageType, rules } from '@/option/layerConfig';
 
 const store = useStore();
-// const router = useRouter();
 const tileLayerForm = ref(null);
 const state = reactive({
   formatData: imageType,
@@ -72,15 +71,12 @@ const tileLayer = reactive({
   token: ''
 });
 const handleSubmit = () => {
-  // const list = cloneDeep(store.state.active.displayList);
-  // const buildId = Number(list.pop().id) + 1;
   tileLayerForm.value.validate((flag) => {
     if (!flag) return;
     store.commit('updateActiveField', {
       fields: ['layerInfo'],
       values: [{ name: '瓦片图层', data: tileLayer }]
     });
-    // router.push({ path: `/build/${buildId}` });
   });
 };
 </script>
