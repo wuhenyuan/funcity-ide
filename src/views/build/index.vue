@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-10-25 20:22:30
+ * @LastEditTime: 2023-10-26 09:41:19
  * @LastEditors: sudongpeng denny@frontop.cn
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -23,7 +23,7 @@
       </div>
     </div>
     <div class="build-container flex">
-      <layerDrawer class="layerDrawer" :data="layerData" @handleBtn="layerDrawerFun" />
+      <layerDrawer class="layerDrawer" :data="layer" @handleBtn="layerDrawerFun" />
       <div id="map-container" class="map-container" ref="dom"></div>
       <div class="menu params manage-property">
         <el-tabs type="card" v-model="state.activeName" class="demo-tabs" @tab-click="handleClick">
@@ -82,7 +82,7 @@ const dom = ref();
 const router = useRouter();
 const store = useStore();
 const envData = ref();
-const layerData = ref();
+const layer = ref();
 
 const state = reactive({
   activeOption: null,
@@ -156,8 +156,8 @@ const sendLayerList = (arr) => {
 };
 
 const handleLayerData = (layerInfo) => {
-  const { map, layerManager } = window.funcity;
-  const { loader: layerLoader } = layerManager;
+  const { map } = window.funcity;
+  const { loader: layerLoader } = layer.value;
   const { name: type } = layerInfo;
   if (!map) return '地图未初始化';
   if (!layerLoader) return new Error('layerLoader is undefined');
@@ -174,9 +174,9 @@ const handleLayerData = (layerInfo) => {
     }
   };
   handle[type]();
-  console.log('layerManager.rootData.children', layerManager.rootData.children);
+  console.log('layerManager.rootData.children', layer.value.rootData.children);
 
-  sendLayerList(layerManager.rootData.children);
+  sendLayerList(layer.value.rootData.children);
   return type;
 };
 // 监听获取新建图层数据
@@ -212,7 +212,7 @@ onMounted(() => {
   const funcity = new Funcity.App(dom.value);
   const { map, layerManager, envManager } = funcity;
   envData.value = envManager;
-  layerData.value = layerManager.rootData.children;
+  layer.value = layerManager;
   // 测试用
   const { maptalks } = window;
   const gltfLayer = new maptalks.GLTFLayer('gltfLayer');
@@ -229,8 +229,8 @@ onMounted(() => {
     }
   );
   gltfLayer.addGeometry(cube);
-  layerManager.add(gltfLayer);
-  sendLayerList(layerManager.rootData.children);
+  layer.value.add(gltfLayer);
+  sendLayerList(layer.value.rootData.children);
 
   if (import.meta.env.DEV) {
     window.map = funcity.map;
