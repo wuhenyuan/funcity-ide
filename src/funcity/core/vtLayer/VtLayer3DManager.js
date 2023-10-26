@@ -8,7 +8,7 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-10-18 11:01:14
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2023-10-25 14:52:02
+ * @LastEditTime: 2023-10-26 15:40:50
  * @FilePath: \funcity-ide\src\class\LayerManager\VtLayerManager.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -178,7 +178,7 @@ class VtLayer3DManager extends VtLayerBase {
     const styles = this.getStyleByNameAndType(name, type);
     if (styles.length === 0) return;
     const dataKey = Object.keys(data)[0];
-    const updateData = ['polygonOpacity', 'ssr', 'bloom'].includes(dataKey)
+    const updateData = ['polygonOpacity', 'ssr', 'bloom', 'lineWidth'].includes(dataKey)
       ? data
       : { material: data };
     // 颜色属性
