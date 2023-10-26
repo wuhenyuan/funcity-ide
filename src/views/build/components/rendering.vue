@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-19 11:49:02
- * @LastEditTime: 2023-10-26 11:27:28
- * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2023-10-26 15:25:21
+ * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\components\rendering.vue
 -->
@@ -63,10 +63,7 @@
         </div>
       </template>
       <div class="form-item-list" v-for="subItem in item.config" :key="subItem.name">
-        <el-form-item
-          :label="subItem.name"
-          v-if="subItem.hasOwnProperty('concat') ? state[item.model][subItem.concat] : true"
-        >
+        <el-form-item :label="subItem.name" v-if="formItemVisivle(item, subItem)">
           <template v-if="subItem.type === `slider-input`">
             <el-slider
               :show-tooltip="false"
@@ -112,6 +109,17 @@
             :model-value="Boolean(state[item.model][subItem.model])"
             @change="handleChange(item.name, subItem.model, state[item.model][subItem.model])"
           ></el-switch>
+          <template v-if="subItem.type === 'input-number'">
+            <el-input-number
+              class="ft-input-number"
+              v-model="state[item.model][subItem.model]"
+              :step="subItem.step"
+              :min="subItem.min"
+              :max="subItem.max"
+              controls-position="right"
+              @change="handleChange(item.name, subItem.model, state[item.model][subItem.model])"
+            ></el-input-number>
+          </template>
         </el-form-item>
       </div>
     </el-collapse-item>
@@ -280,6 +288,12 @@ const formInfo = reactive([
         model: `baseColorFactor`,
         format: 'rgba'
       },
+      {
+        name: '宽度',
+        type: 'input-number',
+        model: `lineWidth`,
+        format: 'rgba'
+      },
       //   {
       //     name: '纹理'
       //   },
@@ -382,6 +396,15 @@ const formInfo = reactive([
   // }
 ]);
 
+const formItemVisivle = (item, subItem) => {
+  let visible = true;
+  if (subItem.name === '宽度') {
+    visible = state.dataType !== 'Polygon';
+  } else if (subItem?.concat) {
+    visible = state[item.model][subItem.concat];
+  }
+  return visible;
+};
 watch(
   () => props.name,
   (n) => {
@@ -397,5 +420,8 @@ const { handleChange, handleSurface } = use3dRender(state, props);
 @import './scss/index.scss';
 #texture {
   height: 40px !important;
+}
+.ft-input-number {
+  width: 100% !important;
 }
 </style>

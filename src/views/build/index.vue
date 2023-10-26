@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-10-26 11:45:00
- * @LastEditors: sudongpeng denny@frontop.cn
+ * @LastEditTime: 2023-10-26 15:23:54
+ * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
 -->
@@ -73,7 +73,7 @@
 </template>
 
 <script setup>
-import { onMounted, reactive, watch, ref, onBeforeUnmount } from 'vue';
+import { onMounted, reactive, watch, ref, onBeforeUnmount, nextTick } from 'vue';
 import { useRouter } from 'vue-router';
 import { useStore } from 'vuex';
 import html2canvas from 'html2canvas';
@@ -92,6 +92,8 @@ const envData = ref();
 const layer = ref();
 
 const state = reactive({
+  // 当前场景id
+  id: null,
   activeOption: null,
   title: '未标题',
   layerActive: '地面',
@@ -108,8 +110,8 @@ const state = reactive({
   // 新建图层显隐
   showLayerDialog: false
 });
-// 保存
-const handleSave = () => {
+// 保存当前场景截图
+const saveScenePic = () => {
   const el = document.getElementById('map-container');
   const options = {
     width: el.offsetWidth,
@@ -117,14 +119,20 @@ const handleSave = () => {
     useCORS: true, // 是否尝试使用 CORS 从服务器加载图像
     allowTaint: false // 是否允许跨源图像污染画布
   };
-  html2canvas(el, options).then((canvas) => {
+  return html2canvas(el, options).then((canvas) => {
     // 保存当前地图图像 用于列表页渲染
-    const imgData = canvas.toDataURL('image/png'); // 转base64
+    return canvas.toDataURL('image/png'); // 转base64
+  });
+};
+// 保存
+const handleSave = () => {
+  saveScenePic().then((res) => {
     console.log(
-      '%c [ imgData ]-115',
-      'font-size:13px; background:#780269; color:#bc46ad;',
-      imgData
+      '%c [ backgroundUrl ]-130',
+      'font-size:13px; background:#4686be; color:#8acaff;',
+      res
     );
+    // 地图场景保存
   });
 };
 // 退出
@@ -241,9 +249,13 @@ onMounted(() => {
     window.map = funcity.map;
     window.funcity = funcity;
   }
+  nextTick(() => {
+    state.id = router.currentRoute?.value.path.split('build/')[1];
+  });
 });
 
 onBeforeUnmount(() => {
+  state.id = null;
   if (window.funcity) {
     window.funcity.remove();
   }
