@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-19 11:49:02
- * @LastEditTime: 2023-10-24 09:28:16
+ * @LastEditTime: 2023-10-25 14:56:18
  * @LastEditors: chris.c Chris.C@frontop.cn
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\components\rendering.vue
@@ -127,6 +127,7 @@ const props = defineProps({
   }
 });
 const state = reactive({
+  dataType: 'Polygon',
   active: '',
   name: null,
   texture: '顶面材质',
@@ -158,6 +159,7 @@ const state = reactive({
   // 基础色
   baseColor: {
     baseColorFactor: [1, 1, 1, 1], // 填充
+    lineWidth: 2, // 宽度
     baseColorTexture: null, // 纹理
     polygonOpacity: 1, // 透明度
     baseColorIntensity: 1, // 颜色强度

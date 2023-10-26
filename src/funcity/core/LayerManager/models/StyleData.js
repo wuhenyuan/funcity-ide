@@ -2,8 +2,8 @@
 /*
  * @Author: 苏东鹏
  * @Date: 2023-10-20 10:31:19
- * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-10-24 15:50:13
+ * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2023-10-25 17:03:58
  * @Description: 矢量切片图层的数据
  */
 /* eslint-disable no-param-reassign */
@@ -43,11 +43,11 @@ export default class StyleData extends Base {
         target[property] = value;
         if (property === 'visible') {
           // BUG
-          try {
-            this._layer.updateSymbol(this.zIndex, { visible: value });
-          } catch (error) {
-            console.log('未查询到目标样式');
-          }
+          // try {
+          //   this._layer.updateSymbol(this.zIndex, { visible: value });
+          // } catch (error) {
+          //   console.log('未查询到目标样式');
+          // }
         }
         return true;
       }
