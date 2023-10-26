@@ -47,13 +47,3 @@ export const cityScenesDeleteBatch = (params) => {
     config: { showLoading: true }
   });
 };
-
-// 场景表-通过id查询
-export const cityScenesQueryById = (params) => {
-  return request({
-    url: '/bi-system/tCityScenes/queryById',
-    method: 'get',
-    data: params,
-    config: { showLoading: true }
-  });
-};
