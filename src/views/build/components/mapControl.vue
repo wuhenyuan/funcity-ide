@@ -14,7 +14,7 @@
 </template>
 
 <script setup>
-import { reactive, onMounted } from 'vue';
+import { reactive, onMounted, nextTick } from 'vue';
 
 const state = reactive({
   list: [
@@ -43,13 +43,15 @@ const handleClick = (params) => {
 };
 
 onMounted(() => {
-  const { funcity } = window;
-  if (!funcity) return new Error('funcity is not found;');
-  const { map } = funcity;
-  map.on('zooming', () => {
-    state.list[1].label = Number(map.getZoom().toFixed(1));
+  nextTick(() => {
+    const { funcity } = window;
+    if (!funcity) return new Error('funcity is not found;');
+    const { map } = funcity;
+    map.on('zooming', () => {
+      state.list[1].label = Number(map.getZoom().toFixed(1));
+    });
+    return true;
   });
-  return true;
 });
 </script>
 
