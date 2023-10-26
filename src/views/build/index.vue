@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-10-26 09:41:19
- * @LastEditors: sudongpeng denny@frontop.cn
+ * @LastEditTime: 2023-10-26 10:36:18
+ * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
 -->
@@ -10,8 +10,13 @@
   <div class="fun-container">
     <div class="build-header flex">
       <div class="header-left flex">
-        <div class="layer-title">{{ state.activeOption?.name || '未标题' }}</div>
-        <div class="layer-active">{{ state.layerActive }}</div>
+        <div class="layer-title fs-16">
+          <i class="iconfont iconfont-sucai"></i>
+          {{ state.activeOption?.name || '未标题' }}
+        </div>
+        <div class="layer-active fs-12" v-if="state.layerActive">
+          <i class="iconfont iconfont-arrow"></i>{{ state.layerActive }}
+        </div>
       </div>
       <div class="header-right flex flex-center">
         <div @click="handleSave" class="save-btn right-item" title="保存">
@@ -25,6 +30,7 @@
     <div class="build-container flex">
       <layerDrawer class="layerDrawer" :data="layer" @handleBtn="layerDrawerFun" />
       <div id="map-container" class="map-container" ref="dom"></div>
+      <mapControl />
       <div class="menu params manage-property">
         <el-tabs type="card" v-model="state.activeName" class="demo-tabs" @tab-click="handleClick">
           <el-tab-pane :name="item.name" v-for="item in state.tabsData" :key="item.id">
@@ -76,6 +82,7 @@ import layerDialog from '@/components/layer/layerDialog.vue';
 import environment from '@/views/build/components/environment.vue';
 import { ElMessageBox } from 'element-plus';
 import rendering from '@/views/build/components/rendering.vue';
+import mapControl from '@/views/build/components/mapControl.vue';
 import Funcity from '../../funcity';
 
 const dom = ref();
@@ -269,16 +276,9 @@ onBeforeUnmount(() => {
     width: fit-content;
     height: 20px;
     line-height: 20px;
-    border: 1px solid #b4b7c1;
-    border-radius: 4px;
     cursor: default;
     div {
-      font-size: 12px;
       padding: 0px 5px;
-      border-right: 1px solid #b4b7c1;
-      &:last-child {
-        border: none;
-      }
     }
   }
   .right-item {

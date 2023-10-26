@@ -41,12 +41,19 @@
               @change="handleChange(item.model, subItem.model, state[item.model][subItem.model])"
             ></el-input-number>
           </template>
-          <el-color-picker
-            v-if="subItem.type === 'color'"
-            v-model="state[item.model][subItem.model]"
-            :color-format="subItem.format"
-            @change="handleChange(item.model, subItem.model, state[item.model][subItem.model])"
-          />
+          <div v-if="subItem.type === 'color'" class="flex flex-100 flex-align-between">
+            <!-- <el-config-provider :locale="zhCn"> -->
+            <el-color-picker
+              v-if="subItem.type === 'color'"
+              v-model="state[item.model][subItem.model]"
+              :color-format="subItem.format"
+              @change="handleChange(item.model, subItem.model, state[item.model][subItem.model])"
+            />
+            <!-- </el-config-provider> -->
+
+            <el-input v-model="state[item.model][subItem.model]" disabled placeholder=""></el-input>
+          </div>
+
           <el-select
             v-model="state[item.model][subItem.model]"
             v-if="subItem.type === 'select'"
@@ -83,6 +90,8 @@
 import { reactive, defineProps, onMounted, computed, nextTick } from 'vue';
 import { quality, qualityAll } from '@/option/layerConfig';
 import EnvManager from '@/funcity/core/EnvManager';
+// import { ElConfigProvider } from 'element-plus';
+// import zhCn from 'element-plus/lib/locale/lang/zh-cn';
 
 const state = reactive({
   active: '',
