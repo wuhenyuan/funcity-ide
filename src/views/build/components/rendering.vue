@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-19 11:49:02
- * @LastEditTime: 2023-10-26 10:36:25
- * @LastEditors: su
+ * @LastEditTime: 2023-10-26 11:27:28
+ * @LastEditors: chris.c Chris.C@frontop.cn
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\components\rendering.vue
 -->
@@ -90,7 +90,7 @@
               v-if="subItem.type === 'color'"
               v-model="state[item.model][subItem.model]"
               :color-format="subItem.format"
-              @change="handleChange(item.model, subItem.model, state[item.model][subItem.model])"
+              @change="handleChange(item.name, subItem.model, state[item.model][subItem.model])"
             />
             <el-input v-model="state[item.model][subItem.model]" disabled placeholder=""></el-input>
           </div>
