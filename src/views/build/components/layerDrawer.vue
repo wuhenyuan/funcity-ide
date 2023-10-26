@@ -82,7 +82,6 @@ watch(
        * 由于子组件也进行深度监听，双重深度监听会导致vue出现一个报错
        */
       // state.layerList = n;
-      state.layerList.push(...state.defaultLayer);
       state.layerList = n;
       state.layerList.push(...state.defaultLayer);
     }
