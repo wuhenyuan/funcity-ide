@@ -8,7 +8,7 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-10-18 11:01:14
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2023-10-24 15:03:11
+ * @LastEditTime: 2023-10-25 14:52:02
  * @FilePath: \funcity-ide\src\class\LayerManager\VtLayerManager.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -47,6 +47,7 @@ class VtLayer3DManager extends VtLayerBase {
       refObject
     });
     refObject.texture = '顶面材质';
+    refObject.dataType = MaptalksMvtTypes[name][1];
   }
 
   /**
@@ -79,6 +80,12 @@ class VtLayer3DManager extends VtLayerBase {
     cloneRef.baseColor.hsv_v = hsv[2];
     const dataConfig = deepSearch(style, 'dataConfig');
     cloneRef.renderSetting.isAddSurface = !(dataConfig.top && dataConfig.side);
+
+    // 特殊处理lineOpacity和PolygonOpacity
+    if (MaptalksMvtTypes[name][1] !== 'Polygon') {
+      const opacity = deepSearch(style, 'lineOpacity');
+      cloneRef.baseColor.polygonOpacity = opacity;
+    }
   }
 
   /**
@@ -185,6 +192,10 @@ class VtLayer3DManager extends VtLayerBase {
       hsv[hsvIndex] = data[dataKey];
       this.vt.updateSymbol(styles[0].index, { material: { hsv } });
       return;
+    }
+    // 特殊处理属性： lineOpacity和PolygonOpacity
+    if (dataKey === 'polygonOpacity' && MaptalksMvtTypes[name][1] !== 'Polygon') {
+      updateData.lineOpacity = data[dataKey];
     }
     // if ('noiseTexture' in data) {
     //   if(data.noiseTexture)
