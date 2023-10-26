@@ -1,0 +1,57 @@
+<template>
+  <div class="map-control flex flex-center">
+    <div
+      class="control-list"
+      v-for="item in state.list"
+      :key="item.id"
+      :title="item.name"
+      @click="handleClick(item)"
+    >
+      <i :class="`list-item iconfont ${item.icon}`" v-if="item.icon"></i>
+      <span class="list-item" v-if="item.label">{{ item.label }}</span>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { reactive } from 'vue';
+
+const state = reactive({
+  list: [
+    { id: 1, name: '还原', icon: 'iconfont-shuaxin', isGroup: false },
+    { id: 2, name: '层级', icon: '', label: 16, isGroup: false },
+    { id: 1, name: '放大', icon: 'iconfont-addIcon', isGroup: true },
+    { id: 1, name: '缩小', icon: 'iconfont-subtract', isGroup: true }
+  ]
+});
+
+const handleClick = (params) => {
+  console.log('%c [ params ]-29', 'font-size:13px; background:#b9672b; color:#fdab6f;', params);
+};
+</script>
+
+<style lang="scss" scoped>
+.map-control {
+  position: fixed;
+  pointer-events: auto;
+  top: 50px;
+  right: 352px;
+  width: -webkit-fit-content;
+  width: -moz-fit-content;
+  width: fit-content;
+  height: 24px;
+  border: 1px solid #383b47;
+  box-shadow: 0 2px 3px rgb(0 0 0 / 65%);
+  -webkit-box-shadow: 0 2px 3px rgb(0 0 0 / 65%);
+  background-color: #232630;
+  padding-left: 12px;
+  .list-item {
+    margin-right: 12px;
+    cursor: pointer;
+    color: #b4b7c1;
+    &:hover {
+      color: #06ffff;
+    }
+  }
+}
+</style>

@@ -6,7 +6,9 @@
   color: #859094 !important;
   border: 1px solid #393b4a !important;
   border-radius: 4px !important;
-  .el-input__inner {
+
+  .el-input__inner,
+  .el-input {
     border: none !important;
   }
   &:hover {
@@ -393,6 +395,50 @@ textarea,
   border-color: #282e3a;
 }
 .el-input {
+  align-items: center !important;
+  box-sizing: border-box;
+  border: 1px solid #393b4a !important;
+  border-radius: 4px !important;
+  color: #b4b7c1;
+  padding: 0px !important;
+  &:hover {
+    border-color: #642cff !important;
+  }
+  .el-input__inner {
+    color: #f0eaff !important;
+    border-radius: 20px;
+    padding-left: 45px !important;
+    background-color: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+  }
+  .el-input-group__prepend,
+  .el-input-group__append {
+    padding: 0;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none;
+    .el-input__prefix {
+      color: #8a56e8;
+      font-size: 24px;
+      padding: 0 5px;
+    }
+  }
+  .el-input__suffix {
+    cursor: pointer;
+  }
+  .el-input-group__append {
+    cursor: pointer;
+    .el-input__suffix {
+      padding-right: 10px;
+      font-size: 20px;
+    }
+  }
+  &.is-disabled .el-input__wrapper {
+    box-shadow: none !important;
+  }
+}
+.el-input {
   .el-input__wrapper {
     background-color: transparent !important;
     border: none !important;
@@ -475,44 +521,26 @@ textarea,
 .el-tree-node:focus > .el-tree-node__content {
   background-color: rgba(57, 62, 72, 0.5);
 }
-.el-input {
-  align-items: center !important;
-  box-sizing: border-box;
-  border: 1px solid #393b4a !important;
-  border-radius: 4px !important;
-  color: #b4b7c1;
-  padding: 0px !important;
-  &:hover {
-    border-color: #642cff !important;
-  }
-  .el-input__inner {
-    color: #f0eaff !important;
-    border-radius: 20px;
-    padding-left: 45px !important;
-    background-color: transparent !important;
+
+.el-input-number {
+  .el-input {
     border: none !important;
-    padding: 0 !important;
-  }
-  .el-input-group__prepend,
-  .el-input-group__append {
-    padding: 0;
-    background: transparent !important;
-    border: none !important;
-    box-shadow: none;
-    .el-input__prefix {
-      color: #8a56e8;
-      font-size: 24px;
-      padding: 0 5px;
+    .el-input__inner {
+      padding: 0 10px !important;
     }
   }
-  .el-input__suffix {
-    cursor: pointer;
+  .el-input-number__decrease:hover ~ .el-input:not(.is-disabled) .el-input__wrapper,
+  .el-input-number__increase:hover ~ .el-input:not(.is-disabled) .el-input__wrapper {
+    box-shadow: none !important;
   }
-  .el-input-group__append {
-    cursor: pointer;
-    .el-input__suffix {
-      padding-right: 10px;
-      font-size: 20px;
-    }
+}
+
+.el-color-picker {
+  &__color {
+    border: none;
+    width: 100%;
+  }
+  &:hover:not(.is-disabled) .el-color-picker__trigger {
+    border: none !important;
   }
 }
