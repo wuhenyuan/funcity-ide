@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-09-26 14:34:02
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-10-24 15:23:50
+ * @LastEditTime: 2023-10-26 10:25:10
  * @Description: 图层管理器
  */
 
@@ -91,9 +91,14 @@ export default class LayerManager {
       VectorTileLayer: () => {
         const { style: styles } = _layer.getComputedStyle();
         if (!styles || styles.length === 0) return undefined;
-        return styles.map((style, index) => {
-          return new StyleData(layerData, style, index);
-        });
+        return styles
+          .map((style, index) => {
+            if (StyleData.isPass(style)) {
+              return new StyleData(layerData, style, index);
+            }
+            return undefined;
+          })
+          .filter((item) => item !== undefined);
       },
       GeoJSONVectorTileLayer: () => []
     };
