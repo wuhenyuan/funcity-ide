@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-10-26 16:20:36
+ * @LastEditTime: 2023-10-26 17:28:39
  * @LastEditors: sudongpeng denny@frontop.cn
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -109,6 +109,7 @@ const state = reactive({
   tabsData: [],
   isPostProcessing: true,
   layerInfo: {},
+  cloudData: {},
   // 新建图层显隐
   showLayerDialog: false
 });
@@ -134,15 +135,16 @@ const handleSave = () => {
     const { funcity } = window;
     if (!funcity) return '保存失败';
     const date = new Date();
-    cityScenesSave({
-      id: state.id,
-      name: state.title,
-      updatedTime: date.toLocaleString(),
-      config: JSON.stringify({
-        mapjson: funcity.map.toJSON()
-      }),
-      backgroundUrl: res
-    });
+    cityScenesSave(
+      Object.assign(state.cloudData, {
+        name: state.title,
+        updatedTime: date.toLocaleString(),
+        config: {
+          mapjson: funcity.map.toJSON()
+        },
+        backgroundUrl: res
+      })
+    );
     return true;
   });
 
@@ -238,9 +240,10 @@ watch(
 
 onMounted(() => {
   // 保存当前场景id
-  state.id = route.params.id;
-  cityScenesQueryById(route.params.id).then((res) => {
+  state.id = Number(route.params.id);
+  cityScenesQueryById(state.id).then((res) => {
     console.log('res', res);
+    state.cloudData = res.data.result;
   });
   // 默认地图
   const funcity = new Funcity.App(dom.value);
