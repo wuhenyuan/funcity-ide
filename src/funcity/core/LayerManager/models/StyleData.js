@@ -3,7 +3,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-20 10:31:19
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-10-24 15:50:13
+ * @LastEditTime: 2023-10-26 10:18:33
  * @Description: 矢量切片图层的数据
  */
 /* eslint-disable no-param-reassign */
@@ -17,6 +17,11 @@ const en2CN = {};
 for (const key in MaptalksMvtTypes) {
   en2CN[MaptalksMvtTypes[key][0]] = key;
 }
+
+const filterCheck = {
+  Polygon: 'fill',
+  LineString: 'line'
+};
 
 export default class StyleData extends Base {
   constructor(layerData, style, index) {
@@ -52,6 +57,15 @@ export default class StyleData extends Base {
         return true;
       }
     });
+  }
+
+  static isPass(style) {
+    const filterInfo = style.filter[2];
+    if (filterInfo) {
+      const fitlerType = filterInfo[2];
+      return style.renderPlugin.dataConfig.type === filterCheck[fitlerType];
+    }
+    return true;
   }
 
   getLabel(filter) {
