@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-10-26 09:41:19
+ * @LastEditTime: 2023-10-26 11:45:00
  * @LastEditors: sudongpeng denny@frontop.cn
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -174,8 +174,6 @@ const handleLayerData = (layerInfo) => {
     }
   };
   handle[type]();
-  console.log('layerManager.rootData.children', layer.value.rootData.children);
-
   sendLayerList(layer.value.rootData.children);
   return type;
 };

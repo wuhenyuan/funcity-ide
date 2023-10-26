@@ -4,10 +4,11 @@
 /*
  * @Author: 苏东鹏
  * @Date: 2023-10-18 10:03:31
- * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2023-10-25 11:21:53
+ * @LastEditors: sudongpeng denny@frontop.cn
+ * @LastEditTime: 2023-10-26 11:35:09
  * @Description:工具类
  */
+import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader';
 import { PolygonConfig, LineStringConfig, default3dStyle, MaptalksMvtTypes } from '../config/index';
 
 export default class Tools {
@@ -209,5 +210,52 @@ export default class Tools {
       return result;
     }
     return source;
+  }
+
+  static loadHdr(url, callback) {
+    // 引入Three.js
+    const { THREE } = window;
+    if (!THREE) return new Error('THREE is undefined');
+
+    // 创建RGBELoader实例
+    const loader = new RGBELoader();
+
+    // 加载HDR图片
+    return loader.load(
+      // HDR图片的URL
+      url,
+      (texture) => {
+        // 创建一个新的Canvas元素
+        const canvas = document.createElement('canvas');
+        canvas.width = texture.image.width;
+        canvas.height = texture.image.height;
+
+        // 创建一个WebGL渲染器
+        const renderer = new THREE.WebGLRenderer({ canvas });
+        renderer.setSize(texture.image.width, texture.image.height);
+
+        // 创建一个场景和相机
+        const scene = new THREE.Scene();
+        const camera = new THREE.Camera();
+        scene.add(camera);
+
+        // 创建一个平面几何体和材质
+        const geometry = new THREE.PlaneGeometry(2, 2);
+        const material = new THREE.MeshBasicMaterial({ map: texture });
+        const mesh = new THREE.Mesh(geometry, material);
+        scene.add(mesh);
+
+        // 渲染场景到Canvas
+        renderer.render(scene, camera);
+
+        // 将Canvas转换为Base64编码
+        const base64 = canvas.toDataURL('image/jpeg');
+        callback(base64);
+      },
+      undefined,
+      (error) => {
+        console.error('An error occurred loading the HDR image.', error);
+      }
+    );
   }
 }
