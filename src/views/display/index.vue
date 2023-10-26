@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-09 16:39:19
- * @LastEditTime: 2023-10-25 15:35:05
+ * @LastEditTime: 2023-10-26 16:27:34
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\views\display\index.vue
@@ -163,7 +163,17 @@
               </el-table-column>
               <el-table-column property="imgUrl" label="图片">
                 <template #default="scope">
-                  <img :src="scope.row.imgUrl" alt="" v-if="scope.row.imgUrl" />
+                  <el-image
+                    class="list-item-img"
+                    :src="scope.row.imgUrl"
+                    :zoom-rate="1.2"
+                    :max-scale="7"
+                    :min-scale="0.2"
+                    :preview-src-list="[scope.row.imgUrl]"
+                    :initial-index="400"
+                    fit="contain"
+                    v-if="scope.row.imgUrl"
+                  />
                 </template>
               </el-table-column>
               <el-table-column property="status" label="状态">
@@ -510,6 +520,10 @@ onMounted(() => {
             color: var(--white-color);
             cursor: default;
           }
+        }
+        .list-item-img {
+          width: 100px;
+          height: 100px;
         }
       }
     }

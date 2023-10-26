@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-10-26 17:28:39
- * @LastEditors: sudongpeng denny@frontop.cn
+ * @LastEditTime: 2023-10-26 18:17:49
+ * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
 -->
@@ -84,6 +84,7 @@ import { ElMessageBox } from 'element-plus';
 import rendering from '@/views/build/components/rendering.vue';
 import mapControl from '@/views/build/components/mapControl.vue';
 import { cityScenesSave, cityScenesQueryById } from '@/api/build';
+import { getDateObj } from '@/utils/util';
 import Funcity from '../../funcity';
 
 const dom = ref();
@@ -134,14 +135,14 @@ const handleSave = () => {
     // 地图场景保存
     const { funcity } = window;
     if (!funcity) return '保存失败';
-    const date = new Date();
+    const { y, m, d, h, mm, s } = getDateObj();
     cityScenesSave(
       Object.assign(state.cloudData, {
         name: state.title,
-        updatedTime: date.toLocaleString(),
-        config: {
+        updatedTime: `${y}-${m}-${d} ${h}:${mm}:${s}`,
+        config: JSON.stringify({
           mapjson: funcity.map.toJSON()
-        },
+        }),
         backgroundUrl: res
       })
     );
