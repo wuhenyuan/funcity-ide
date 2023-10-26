@@ -4,8 +4,8 @@
 /*
  * @Author: 苏东鹏
  * @Date: 2023-10-18 10:03:31
- * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-10-23 19:03:28
+ * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2023-10-25 11:21:53
  * @Description:工具类
  */
 import { PolygonConfig, LineStringConfig, default3dStyle, MaptalksMvtTypes } from '../config/index';
@@ -158,6 +158,13 @@ export default class Tools {
       styleClone.filter.splice(2, 1);
     }
     styleClone.renderPlugin.dataConfig.type = `${mvtType === 'Polygon' ? '3d' : 'line'}-extrusion`;
+
+    // 如果是lineString或''
+    if (mvtType !== 'Polygon') {
+      styleClone.symbol.lineWidth = 2;
+      styleClone.symbol.lineOpacity = 1;
+      delete styleClone.symbol.polygonOpacity;
+    }
     return styleClone;
   }
 

@@ -3,7 +3,7 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-10-18 11:01:14
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2023-10-20 10:24:43
+ * @LastEditTime: 2023-10-25 10:30:35
  * @FilePath: \funcity-ide\src\class\LayerManager\VtLayerManager.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -83,6 +83,23 @@ class VtLayerBase {
       style.push(newStyle);
     }
     this.vt.setStyle({ style });
+  }
+
+  /**
+   * @description 高亮某元素
+   */
+  outLine(name) {
+    const styles = this.getStyleByName(name);
+    styles.forEach((style) => {
+      this.vt.outlineBatch(style.index);
+    });
+  }
+
+  /**
+   * @description 取消所有高亮
+   */
+  cancelOutLine() {
+    this.vt.cancelOutline();
   }
 }
 
