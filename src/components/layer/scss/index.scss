@@ -21,19 +21,20 @@
   .el-input__inner {
     height: 36px;
     line-height: 34px;
-    background: rgba(177, 214, 252, 0.1);
+    background: rgba(24, 27, 36, 0.8) !important;
     border: 1px solid #b1d6fc;
     border-radius: 4px;
     font-size: 14px;
     font-family: SourceHanSansCN;
     color: #fff;
+    padding: 1px 11px !important;
     &::placeholder {
       color: rgba(177, 214, 252, 0.5);
     }
   }
-  // .el-input__wrapper {
-  //   padding: 0;
-  // }
+  .el-input__wrapper {
+    padding: 0;
+  }
   .el-input-group--append {
     :deep(.el-input__inner) {
       border-right: none !important;
@@ -68,8 +69,9 @@
 }
 :deep(.el-select) {
   width: 100%;
-  .el-input__wrapper {
-    padding: 1px 11px;
+  background: rgba(24, 27, 36, 0.8) !important;
+  .el-input__suffix-inner > :first-child {
+    margin-right: 4px !important;
   }
 }
 :deep(.el-form-item__label) {

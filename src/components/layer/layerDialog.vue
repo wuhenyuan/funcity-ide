@@ -31,7 +31,6 @@
 
 <script setup>
 import { onMounted, reactive, defineProps, watch } from 'vue';
-// import { cloneDeep } from 'lodash';
 import tileLayerCom from '@/components/layer/components/tileLayer.vue';
 import vectorSlice from '@/components/layer/components/vectorSlice.vue';
 import GeoJsonCom from '@/components/layer/components/GeoJson.vue';
@@ -51,50 +50,6 @@ const state = reactive({
     { id: 3, label: 'GeoJson' }
   ]
 });
-// const styleFormData = ref(null);
-// const layerConfigData = ref(null);
-// const rules = {
-//   isRequired: [
-//     {
-//       required: true,
-//       validator: (rule, value, callback) => {
-//         if (value === '') {
-//           callback(new Error('不能为空'));
-//         } else {
-//           callback();
-//         }
-//       },
-//       trigger: 'blur'
-//     }
-//   ]
-// };
-
-// 矢量切片
-// const vectorSlice = reactive({
-//   urlTemplate: null, // 数据源地址
-//   elementSelection: null // 要素选择
-// });
-
-// const initConfig = (index = 1) => {
-//   const idx = String(index);
-//   layerConfigData.value = [];
-//   styleFormData.value = null;
-//   switch (idx) {
-//     case '1':
-//       break;
-//     case '2':
-//       layerConfigData.value = [
-//         { name: '数据源地址', type: 'input', model: 'urlTemplate', rule: rules.isRequired },
-//         { name: '要素选择', type: 'input', model: 'elementSelection', rule: rules.isRequired }
-//       ];
-//       styleFormData.value = cloneDeep(vectorSlice);
-//       break;
-//     case '3':
-//       break;
-//     default:
-//       break;
-//   }
-// };
 watch(
   () => props.visible,
   (n) => {
@@ -153,7 +108,7 @@ onMounted(() => {});
       overflow: auto;
       color: #ffffff;
       padding: 5px 0px;
-      background-color: #181a24;
+      // background-color: #181a24;
       box-sizing: border-box;
     }
   }
