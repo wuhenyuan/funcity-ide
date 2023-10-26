@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-10-25 20:06:41
+ * @LastEditTime: 2023-10-25 20:22:30
  * @LastEditors: sudongpeng denny@frontop.cn
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -23,7 +23,7 @@
       </div>
     </div>
     <div class="build-container flex">
-      <layerDrawer class="layerDrawer" :data="state.data" @handleBtn="layerDrawerFun" />
+      <layerDrawer class="layerDrawer" :data="layerData" @handleBtn="layerDrawerFun" />
       <div id="map-container" class="map-container" ref="dom"></div>
       <div class="menu params manage-property">
         <el-tabs type="card" v-model="state.activeName" class="demo-tabs" @tab-click="handleClick">
@@ -82,6 +82,7 @@ const dom = ref();
 const router = useRouter();
 const store = useStore();
 const envData = ref();
+const layerData = ref();
 
 const state = reactive({
   activeOption: null,
@@ -173,6 +174,8 @@ const handleLayerData = (layerInfo) => {
     }
   };
   handle[type]();
+  console.log('layerManager.rootData.children', layerManager.rootData.children);
+
   sendLayerList(layerManager.rootData.children);
   return type;
 };
@@ -209,6 +212,7 @@ onMounted(() => {
   const funcity = new Funcity.App(dom.value);
   const { map, layerManager, envManager } = funcity;
   envData.value = envManager;
+  layerData.value = layerManager.rootData.children;
   // 测试用
   const { maptalks } = window;
   const gltfLayer = new maptalks.GLTFLayer('gltfLayer');
