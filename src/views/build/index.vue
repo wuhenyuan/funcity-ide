@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-10-26 15:23:54
- * @LastEditors: su
+ * @LastEditTime: 2023-10-26 16:20:36
+ * @LastEditors: sudongpeng denny@frontop.cn
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
 -->
@@ -73,8 +73,8 @@
 </template>
 
 <script setup>
-import { onMounted, reactive, watch, ref, onBeforeUnmount, nextTick } from 'vue';
-import { useRouter } from 'vue-router';
+import { onMounted, reactive, watch, ref, onBeforeUnmount } from 'vue';
+import { useRouter, useRoute } from 'vue-router';
 import { useStore } from 'vuex';
 import html2canvas from 'html2canvas';
 import layerDrawer from '@/views/build/components/layerDrawer.vue';
@@ -83,10 +83,12 @@ import environment from '@/views/build/components/environment.vue';
 import { ElMessageBox } from 'element-plus';
 import rendering from '@/views/build/components/rendering.vue';
 import mapControl from '@/views/build/components/mapControl.vue';
+import { cityScenesSave, cityScenesQueryById } from '@/api/build';
 import Funcity from '../../funcity';
 
 const dom = ref();
 const router = useRouter();
+const route = useRoute();
 const store = useStore();
 const envData = ref();
 const layer = ref();
@@ -110,6 +112,7 @@ const state = reactive({
   // 新建图层显隐
   showLayerDialog: false
 });
+
 // 保存当前场景截图
 const saveScenePic = () => {
   const el = document.getElementById('map-container');
@@ -127,13 +130,23 @@ const saveScenePic = () => {
 // 保存
 const handleSave = () => {
   saveScenePic().then((res) => {
-    console.log(
-      '%c [ backgroundUrl ]-130',
-      'font-size:13px; background:#4686be; color:#8acaff;',
-      res
-    );
     // 地图场景保存
+    const { funcity } = window;
+    if (!funcity) return '保存失败';
+    const date = new Date();
+    cityScenesSave({
+      id: state.id,
+      name: state.title,
+      updatedTime: date.toLocaleString(),
+      config: JSON.stringify({
+        mapjson: funcity.map.toJSON()
+      }),
+      backgroundUrl: res
+    });
+    return true;
   });
+
+  return true;
 };
 // 退出
 const logout = () => {
@@ -192,7 +205,10 @@ const handleLayerData = (layerInfo) => {
   sendLayerList(layer.value.rootData.children);
   return type;
 };
-// 监听获取新建图层数据
+
+/**
+ * 监听获取新建图层数据
+ */
 watch(
   () => store.state.active.layerInfo,
   (n) => {
@@ -221,6 +237,11 @@ watch(
 );
 
 onMounted(() => {
+  // 保存当前场景id
+  state.id = route.params.id;
+  cityScenesQueryById(route.params.id).then((res) => {
+    console.log('res', res);
+  });
   // 默认地图
   const funcity = new Funcity.App(dom.value);
   const { map, layerManager, envManager } = funcity;
@@ -244,14 +265,11 @@ onMounted(() => {
   gltfLayer.addGeometry(cube);
   layer.value.add(gltfLayer);
   sendLayerList(layer.value.rootData.children);
-
+  window.funcity = funcity;
+  // 开发环境挂载
   if (import.meta.env.DEV) {
     window.map = funcity.map;
-    window.funcity = funcity;
   }
-  nextTick(() => {
-    state.id = router.currentRoute?.value.path.split('build/')[1];
-  });
 });
 
 onBeforeUnmount(() => {
