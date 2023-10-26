@@ -14,7 +14,7 @@
 </template>
 
 <script setup>
-import { reactive } from 'vue';
+import { reactive, onMounted } from 'vue';
 
 const state = reactive({
   list: [
@@ -25,9 +25,32 @@ const state = reactive({
   ]
 });
 
-const handleClick = (params) => {
-  console.log('%c [ params ]-29', 'font-size:13px; background:#b9672b; color:#fdab6f;', params);
+const zoom = (val) => {
+  const { funcity } = window;
+  if (!funcity) return new Error('funcity is not found;');
+  const { map } = funcity;
+  map.setZoom(map.getZoom() + val);
+  return true;
 };
+
+const handleClick = (params) => {
+  if (params.name === '放大') {
+    zoom(1);
+  }
+  if (params.name === '缩小') {
+    zoom(-1);
+  }
+};
+
+onMounted(() => {
+  const { funcity } = window;
+  if (!funcity) return new Error('funcity is not found;');
+  const { map } = funcity;
+  map.on('zooming', () => {
+    state.list[1].label = Number(map.getZoom().toFixed(1));
+  });
+  return true;
+});
 </script>
 
 <style lang="scss" scoped>
