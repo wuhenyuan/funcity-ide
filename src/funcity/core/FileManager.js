@@ -2,7 +2,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-16 10:01:51
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-10-27 11:19:43
+ * @LastEditTime: 2023-10-27 17:04:42
  * @Description: 文件系统
  */
 /* eslint-disable consistent-return */
@@ -26,11 +26,6 @@ export default class FileManager {
     if (!dom || !data) return undefined;
     const _data = typeof data === 'string' ? JSON.parse(data) : data;
     return maptalks.Map.fromJSON(dom, _data);
-  }
-
-  // TODO 关闭
-  static close() {
-    return this;
   }
 
   // 保存
@@ -58,24 +53,6 @@ export default class FileManager {
       console.log('没有需要保存的东西');
     }
 
-    return this;
-  }
-
-  // TODO 另存为
-  static saveas() {
-    return this;
-  }
-
-  // TODO 导出
-  static output() {
-    return this;
-  }
-
-  // 销毁
-  static remove() {
-    if (window.map) {
-      window.map.remove();
-    }
     return this;
   }
 }
