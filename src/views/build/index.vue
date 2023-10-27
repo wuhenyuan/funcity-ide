@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-10-27 17:27:02
+ * @LastEditTime: 2023-10-27 18:42:35
  * @LastEditors: sudongpeng denny@frontop.cn
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -142,7 +142,8 @@ const handleSave = (type) => {
       Object.assign(state.cloudData, {
         updatedTime: `${y}-${m}-${d} ${h}:${mm}:${s}`,
         config: JSON.stringify({
-          mapjson: funcity.save()
+          mapjson: funcity.save(),
+          defaultView: funcity.defaultView
         }),
         backgroundUrl: res
       })
@@ -265,7 +266,7 @@ onMounted(() => {
     state.cloudData = res.data.result;
     resolveMapJson(state.cloudData).then((mapjson) => {
       // 默认地图
-      const funcity = new Funcity.App(dom.value, mapjson);
+      const funcity = new Funcity.App(dom.value, mapjson, state.cloudData);
       const { map, layerManager, envManager } = funcity;
       // 传值
       state.envData = envManager;

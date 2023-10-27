@@ -45,6 +45,18 @@ const handleClick = (params) => {
   if (params.name === '缩小') {
     zoom(-1);
   }
+  if (params.name === '还原') {
+    const { funcity } = window;
+    if (!funcity) return new Error('funcity is not found;');
+    console.log('funcity.defaultView', funcity.defaultView);
+    const { map, defaultView } = funcity;
+    if (map && defaultView) {
+      map.animateTo(funcity.defaultView, {
+        duration: 1000
+      });
+    }
+  }
+  return false;
 };
 
 watch(

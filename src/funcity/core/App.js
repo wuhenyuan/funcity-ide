@@ -7,10 +7,14 @@ import FileManager from './FileManager';
 
 const { maptalks } = window;
 export class Funcity {
-  constructor(dom, mapjson) {
+  constructor(dom, mapjson, options) {
     this.map = undefined;
     this.layerManager = undefined;
     this.envManager = undefined;
+    this.defaultView = undefined;
+    if (options && options.defaultView) {
+      this.defaultView = Tools.copy(options.defaultView);
+    }
     return this.init(dom, mapjson);
   }
 
@@ -31,6 +35,12 @@ export class Funcity {
 
   create(dom) {
     const map = new maptalks.Map(dom, Tools.copy(mapConfig));
+    this.defaultView = {
+      center: [...mapConfig.center],
+      zoom: mapConfig.zoom,
+      pitch: mapConfig.pitch,
+      bearing: mapConfig.bearing
+    };
     // 生成默认瓦片曾
     const tileLayer = new maptalks.TileLayer('base', {
       urlTemplate: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png',
