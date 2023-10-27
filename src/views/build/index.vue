@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-10-27 10:34:49
+ * @LastEditTime: 2023-10-27 11:27:09
  * @LastEditors: sudongpeng denny@frontop.cn
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -139,7 +139,7 @@ const handleSave = (type) => {
       Object.assign(state.cloudData, {
         updatedTime: `${y}-${m}-${d} ${h}:${mm}:${s}`,
         config: JSON.stringify({
-          mapjson: funcity.map.toJSON()
+          mapjson: funcity.save()
         }),
         backgroundUrl: res
       })

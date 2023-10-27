@@ -8,6 +8,7 @@ import FileManager from './FileManager';
 const { maptalks } = window;
 export class Funcity {
   constructor(dom, mapjson) {
+    this.map = undefined;
     this.layerManager = undefined;
     this.envManager = undefined;
     return this.init(dom, mapjson);
@@ -17,6 +18,7 @@ export class Funcity {
     if (!(dom instanceof HTMLElement)) return undefined;
     const map = mapjson ? FileManager.input(dom, mapjson) : this.create(dom);
     if (map.isLoaded()) {
+      map.options.centerCross = true;
       // 图层管理模块
       this.layerManager = new LayerManager(map);
       this.layerManager.log();
@@ -39,6 +41,17 @@ export class Funcity {
     const groupLayer = new maptalks.GroupGLLayer('group', [tileLayer], { sceneConfig });
     groupLayer.addTo(map);
     return map;
+  }
+
+  save() {
+    this.map.options.centerCross = false;
+    this.map.options.overviewControl = false;
+    this.map.options.scaleControl = false;
+    this.map.options.zoomControl = false;
+    return this.map.toJSON({
+      baseLayer: true,
+      layers: true
+    });
   }
 
   remove() {
