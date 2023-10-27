@@ -31,14 +31,31 @@ export class Funcity {
 
   create(dom) {
     const map = new maptalks.Map(dom, Tools.copy(mapConfig));
-    // 生成默认group
+    // 生成默认瓦片曾
     const tileLayer = new maptalks.TileLayer('base', {
       urlTemplate: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png',
       subdomains: ['a', 'b', 'c', 'd'],
       attribution:
         '&copy; <a href="http://osm.org">OpenStreetMap</a> contributors, &copy; <a href="https://carto.com/">CARTO</a>'
     });
-    const groupLayer = new maptalks.GroupGLLayer('group', [tileLayer], { sceneConfig });
+
+    // 生成默认gltf图层
+    const gltfLayer = new maptalks.GLTFLayer('gltfLayer');
+    const cube = new maptalks.GLTFMarker(
+      new maptalks.Coordinate([map.getCenter().x, map.getCenter().y, 150]),
+      {
+        symbol: {
+          url: 'cube',
+          shadow: true,
+          scaleX: 1,
+          scaleY: 1,
+          scaleZ: 1
+        }
+      }
+    );
+    gltfLayer.addGeometry(cube);
+    // 根图层-必须
+    const groupLayer = new maptalks.GroupGLLayer('group', [tileLayer, gltfLayer], { sceneConfig });
     groupLayer.addTo(map);
     return map;
   }
