@@ -1,7 +1,7 @@
 /*
  * @Author: wzbin
  * @Date: 2021-11-09
- * @LastEditTime: 2023-10-16 21:42:18
+ * @LastEditTime: 2023-10-27 10:29:12
  * @LastEditors: su
  * @Description: Please set Description
  * @FilePath: \funcity-ide\src\store\modules\active.js
@@ -20,6 +20,7 @@ export default {
     userInfo: {},
     layerInfo: {},
     displayList: [],
+    // 当前访问场景数据
     activeOption: {
       id: 1,
       name: '',
