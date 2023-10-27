@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-10-26 18:32:50
- * @LastEditors: sudongpeng denny@frontop.cn
+ * @LastEditTime: 2023-10-27 10:21:21
+ * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
 -->
@@ -12,7 +12,7 @@
       <div class="header-left flex">
         <div class="layer-title fs-16">
           <i class="iconfont iconfont-sucai"></i>
-          {{ state.activeOption?.name || '未标题' }}
+          {{ state.cloudData?.name || '未标题' }}
         </div>
         <div class="layer-active fs-12" v-if="state.layerActive">
           <i class="iconfont iconfont-arrow"></i>{{ state.layerActive }}
@@ -80,7 +80,7 @@ import html2canvas from 'html2canvas';
 import layerDrawer from '@/views/build/components/layerDrawer.vue';
 import layerDialog from '@/components/layer/layerDialog.vue';
 import environment from '@/views/build/components/environment.vue';
-import { ElMessageBox } from 'element-plus';
+import { ElMessage, ElMessageBox } from 'element-plus';
 import rendering from '@/views/build/components/rendering.vue';
 import mapControl from '@/views/build/components/mapControl.vue';
 import { cityScenesSave, cityScenesQueryById } from '@/api/build';
@@ -98,7 +98,6 @@ const state = reactive({
   // 当前场景id
   id: null,
   activeOption: null,
-  title: '未标题',
   layerActive: '地面',
   data: [],
   activeName: 'Environment',
@@ -130,7 +129,7 @@ const saveScenePic = () => {
   });
 };
 // 保存
-const handleSave = () => {
+const handleSave = (type) => {
   saveScenePic().then((res) => {
     // 地图场景保存
     const { funcity } = window;
@@ -138,14 +137,21 @@ const handleSave = () => {
     const { y, m, d, h, mm, s } = getDateObj();
     cityScenesSave(
       Object.assign(state.cloudData, {
-        name: state.title,
         updatedTime: `${y}-${m}-${d} ${h}:${mm}:${s}`,
         config: JSON.stringify({
           mapjson: funcity.map.toJSON()
         }),
         backgroundUrl: res
       })
-    );
+    ).then((params) => {
+      const { code } = params.data;
+      if (code === 200) {
+        ElMessage.success('保存成功!');
+        if (type === 'out') {
+          router.push({ path: '/display' });
+        }
+      } else ElMessage.warning('保存失败!');
+    });
     return true;
   });
 
@@ -159,7 +165,7 @@ const logout = () => {
     type: 'warning'
   })
     .then(() => {
-      handleSave();
+      handleSave('out');
     })
     .catch(() => {
       router.push({ path: '/display' });
@@ -221,13 +227,7 @@ watch(
   },
   { deep: true }
 );
-watch(
-  () => store.state.active.activeOption,
-  (n) => {
-    state.activeOption = n || [];
-  },
-  { deep: true }
-);
+
 // 监听当前图层选中
 watch(
   () => store.state.active.layerChecked,
