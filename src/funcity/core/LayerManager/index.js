@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-09-26 14:34:02
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-10-27 15:29:47
+ * @LastEditTime: 2023-10-27 16:49:25
  * @Description: 图层管理器
  */
 
@@ -101,7 +101,7 @@ export default class LayerManager {
           })
           .filter((item) => item !== undefined);
       },
-      GeoJSONVectorTileLayer: () => [new GeojsonData(_layer)]
+      GeoJSONVectorTileLayer: () => [new GeojsonData(layerData)]
     };
     return handle[type] && handle[type]();
   }
