@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-10-27 11:27:09
+ * @LastEditTime: 2023-10-27 12:01:00
  * @LastEditors: sudongpeng denny@frontop.cn
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -30,7 +30,7 @@
     <div class="build-container flex">
       <layerDrawer class="layerDrawer" :data="layerData" @handleBtn="layerDrawerFun" />
       <div id="map-container" class="map-container" ref="dom"></div>
-      <mapControl />
+      <mapControl :targetMap="state.targetMap" />
       <div class="menu params manage-property">
         <el-tabs type="card" v-model="state.activeName" class="demo-tabs" @tab-click="handleClick">
           <el-tab-pane :name="item.name" v-for="item in state.tabsData" :key="item.id">
@@ -41,7 +41,7 @@
               </div>
             </template>
             <template v-if="state.activeName === 'Environment'">
-              <environment :envData="envData"></environment>
+              <environment :envData="state.envData"></environment>
             </template>
             <template v-if="state.activeName === 'Rendering'">
               <div class="layer-name fs-14">图层-{{ state.layerActive }}</div>
@@ -87,11 +87,11 @@ import { cityScenesSave, cityScenesQueryById } from '@/api/build';
 import { getDateObj } from '@/utils/util';
 import Funcity from '../../funcity';
 
+// 全局代理的数据
 const dom = ref();
 const router = useRouter();
 const route = useRoute();
 const store = useStore();
-const envData = ref();
 const layerData = ref();
 
 const state = reactive({
@@ -111,7 +111,10 @@ const state = reactive({
   layerInfo: {},
   cloudData: {},
   // 新建图层显隐
-  showLayerDialog: false
+  showLayerDialog: false,
+  // 地图相关
+  targetMap: undefined,
+  envData: undefined
 });
 
 // 保存当前场景截图
@@ -260,8 +263,10 @@ onMounted(() => {
       // 默认地图
       const funcity = new Funcity.App(dom.value, mapjson);
       const { map, layerManager, envManager } = funcity;
-      envData.value = envManager;
+      // 传值
+      state.envData = envManager;
       layerData.value = layerManager;
+      state.targetMap = map;
       // 新建场景用
       if (!mapjson) {
         const { maptalks } = window;
