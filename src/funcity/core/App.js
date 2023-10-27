@@ -71,6 +71,10 @@ export class Funcity {
     });
   }
 
+  output() {
+    FileManager.saveToFile(this.map);
+  }
+
   remove() {
     this.layerManager.list = [];
     this.envManager = undefined;
