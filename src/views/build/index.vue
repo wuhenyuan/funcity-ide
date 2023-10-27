@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-10-27 12:01:00
- * @LastEditors: sudongpeng denny@frontop.cn
+ * @LastEditTime: 2023-10-27 15:51:36
+ * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
 -->
@@ -121,14 +121,14 @@ const state = reactive({
 const saveScenePic = () => {
   const el = document.getElementById('map-container');
   const options = {
-    width: el.offsetWidth,
-    height: el.offsetHeight,
+    width: el.offsetWidth / 2,
+    height: el.offsetHeight / 2,
     useCORS: true, // 是否尝试使用 CORS 从服务器加载图像
     allowTaint: false // 是否允许跨源图像污染画布
   };
   return html2canvas(el, options).then((canvas) => {
     // 保存当前地图图像 用于列表页渲染
-    return canvas.toDataURL('image/png'); // 转base64
+    return canvas.toDataURL('image/jpg'); // 转base64
   });
 };
 // 保存

@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-09 16:39:19
- * @LastEditTime: 2023-10-27 10:22:18
+ * @LastEditTime: 2023-10-27 15:28:34
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\views\display\index.vue
@@ -76,7 +76,12 @@
               @mouseout="item._menu = false"
             >
               <div class="main-list__item">
-                <img class="main-list-img" v-if="item.background" :src="item.background" alt="" />
+                <img
+                  class="main-list-img"
+                  v-if="item.backgroundUrl"
+                  :src="item.backgroundUrl"
+                  alt=""
+                />
                 <img class="main-list-img" v-else src="@img/bg/default_content_item.png" alt="" />
                 <div class="content__menu flex-row" v-show="item._menu">
                   <!-- <div class="content__btn" @click="handleViews(item)">预览</div> -->
@@ -161,18 +166,18 @@
                   <span>{{ scope.row.size || '--' }}</span>
                 </template>
               </el-table-column>
-              <el-table-column property="imgUrl" label="图片">
+              <el-table-column property="backgroundUrl" label="图片">
                 <template #default="scope">
                   <el-image
                     class="list-item-img"
-                    :src="scope.row.imgUrl"
+                    :src="scope.row.backgroundUrl"
                     :zoom-rate="1.2"
                     :max-scale="7"
                     :min-scale="0.2"
-                    :preview-src-list="[scope.row.imgUrl]"
+                    :preview-src-list="[scope.row.backgroundUrl]"
                     :initial-index="400"
                     fit="contain"
-                    v-if="scope.row.imgUrl"
+                    v-if="scope.row.backgroundUrl"
                   />
                 </template>
               </el-table-column>
@@ -260,6 +265,7 @@ const state = reactive({
 //   return userInfo.id;
 // });
 const getList = () => {
+  state.page.size = state.revealName === '平铺' ? 18 : 10;
   cityScenesList(state.page).then((res) => {
     const { data } = res;
     if (data.code !== 200) return;
@@ -276,6 +282,8 @@ const handleOrderVisible = (params) => {
 };
 const handleClickReveal = () => {
   state.revealName = state.revealName === '平铺' ? '列表' : '平铺';
+  state.page.current = 1;
+  getList();
 };
 // 进入编辑页
 const handleEdits = (params) => {
@@ -522,8 +530,8 @@ onMounted(() => {
           }
         }
         .list-item-img {
-          width: 100px;
-          height: 100px;
+          width: 60px;
+          height: 40px;
         }
       }
     }
