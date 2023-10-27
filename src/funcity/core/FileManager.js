@@ -2,7 +2,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-16 10:01:51
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-10-27 10:37:11
+ * @LastEditTime: 2023-10-27 11:19:43
  * @Description: 文件系统
  */
 /* eslint-disable consistent-return */
@@ -34,8 +34,8 @@ export default class FileManager {
   }
 
   // 保存
-  static save(targetMap) {
-    const _map = targetMap || window.map;
+  static saveToFile(targetMap) {
+    const _map = targetMap;
     if (_map) {
       const jsonContent = JSON.stringify(
         _map.toJSON({
