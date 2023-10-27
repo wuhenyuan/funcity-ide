@@ -45,7 +45,7 @@ const handleClick = (params) => {
 onMounted(() => {
   nextTick(() => {
     const { funcity } = window;
-    if (!funcity) return new Error('funcity is not found;');
+    if (!funcity || !funcity.map) return new Error('funcity is not found;');
     const { map } = funcity;
     map.on('zooming', () => {
       state.list[1].label = Number(map.getZoom().toFixed(1));

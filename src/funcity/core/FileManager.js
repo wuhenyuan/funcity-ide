@@ -2,7 +2,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-16 10:01:51
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-10-18 11:36:41
+ * @LastEditTime: 2023-10-27 10:37:11
  * @Description: 文件系统
  */
 /* eslint-disable consistent-return */
@@ -23,10 +23,9 @@ export default class FileManager {
 
   // 导入
   static input(dom, data) {
-    if (!data || !dom) return;
-    const _data = JSON.parse(data);
-    window.map = maptalks.Map.fromJSON(dom, _data);
-    return window.map;
+    if (!dom || !data) return undefined;
+    const _data = typeof data === 'string' ? JSON.parse(data) : data;
+    return maptalks.Map.fromJSON(dom, _data);
   }
 
   // TODO 关闭
