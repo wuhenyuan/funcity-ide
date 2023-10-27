@@ -22,6 +22,7 @@
 <script setup>
 import { defineProps, ref, reactive, watch } from 'vue';
 import { useStore } from 'vuex';
+import Base from '../../../funcity/core/LayerManager/models/Base';
 
 const store = useStore();
 const props = defineProps({
@@ -83,7 +84,7 @@ const handleChange = (e) => {
 };
 // 监听点击
 const handleClick = (e) => {
-  state.isActive = e.id === state.isActive || e.content ? null : e.id;
+  state.isActive = e.id === state.isActive || e instanceof Base ? e.id : null;
   treeRef.value.setCurrentKey(state.isActive);
   store.commit('updateActiveField', {
     fields: ['layerChecked'],

@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-10-27 15:51:36
- * @LastEditors: su
+ * @LastEditTime: 2023-10-27 17:27:02
+ * @LastEditors: sudongpeng denny@frontop.cn
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
 -->
@@ -182,6 +182,10 @@ const layerDrawerFun = (params) => {
       state.showLayerDialog = true;
       break;
     case '删除图层':
+      {
+        const selected = store.state.active.layerChecked;
+        layerData.value.remove(selected);
+      }
       break;
     default:
       break;
