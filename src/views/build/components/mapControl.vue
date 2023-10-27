@@ -14,8 +14,13 @@
 </template>
 
 <script setup>
-import { reactive, onMounted, nextTick } from 'vue';
+import { reactive, defineProps, watch, ref } from 'vue';
 
+const isWatchZoom = ref(false);
+
+const props = defineProps({
+  targetMap: undefined
+});
 const state = reactive({
   list: [
     { id: 1, name: '还原', icon: 'iconfont-shuaxin', isGroup: false },
@@ -42,17 +47,19 @@ const handleClick = (params) => {
   }
 };
 
-onMounted(() => {
-  nextTick(() => {
-    const { funcity } = window;
-    if (!funcity || !funcity.map) return new Error('funcity is not found;');
-    const { map } = funcity;
-    map.on('zooming', () => {
-      state.list[1].label = Number(map.getZoom().toFixed(1));
-    });
-    return true;
-  });
-});
+watch(
+  () => props.targetMap,
+  (n) => {
+    if (n && !isWatchZoom.value) {
+      const map = n;
+      map.on('zooming', () => {
+        state.list[1].label = Number(map.getZoom().toFixed(1));
+      });
+      isWatchZoom.value = true;
+    }
+  },
+  { immediate: true }
+);
 </script>
 
 <style lang="scss" scoped>
