@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-09 16:39:19
- * @LastEditTime: 2023-10-27 15:28:34
+ * @LastEditTime: 2023-10-27 17:02:45
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\views\display\index.vue
@@ -215,6 +215,7 @@ import { useStore } from 'vuex';
 import addScene from '@/components/addScene.vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { cityScenesList, cityScenesDelete, cityScenesDeleteBatch } from '@/api/display';
+import { exportFileJSON } from '@/utils/util';
 import UserInfoVue from './components/UserInfo.vue';
 
 const router = useRouter();
@@ -241,7 +242,7 @@ const state = reactive({
     current: 1,
     total: 1,
     name: '',
-    sortType: 1
+    sortType: 2
   },
   activeMenu: 0,
   checkedArr: '',
@@ -341,6 +342,10 @@ const handleDeleteBatch = () => {
     .catch(() => {
       ElMessage.warning('已取消');
     });
+};
+// 导出
+const handleExport = (params) => {
+  exportFileJSON(params.config);
 };
 const handleOrderClick = (params) => {
   const activeOrder = state.timeOrderList.filter((item) => item.label === params)[0];
