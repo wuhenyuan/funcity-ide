@@ -242,7 +242,7 @@ const env = computed(() => props.envData);
 
 onMounted(() => {
   nextTick(() => {
-    if (env) {
+    if (env.value) {
       // eslint-disable-next-line no-return-assign
       Object.keys(env.value).forEach((key) => (state[key] = env.value[key]));
     }

@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-10-27 10:21:21
- * @LastEditors: su
+ * @LastEditTime: 2023-10-27 10:34:49
+ * @LastEditors: sudongpeng denny@frontop.cn
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
 -->
@@ -28,7 +28,7 @@
       </div>
     </div>
     <div class="build-container flex">
-      <layerDrawer class="layerDrawer" :data="layer" @handleBtn="layerDrawerFun" />
+      <layerDrawer class="layerDrawer" :data="layerData" @handleBtn="layerDrawerFun" />
       <div id="map-container" class="map-container" ref="dom"></div>
       <mapControl />
       <div class="menu params manage-property">
@@ -92,7 +92,7 @@ const router = useRouter();
 const route = useRoute();
 const store = useStore();
 const envData = ref();
-const layer = ref();
+const layerData = ref();
 
 const state = reactive({
   // 当前场景id
@@ -194,7 +194,7 @@ const sendLayerList = (arr) => {
 
 const handleLayerData = (layerInfo) => {
   const { map } = window.funcity;
-  const { loader: layerLoader } = layer.value;
+  const { loader: layerLoader } = layerData.value;
   const { name: type } = layerInfo;
   if (!map) return '地图未初始化';
   if (!layerLoader) return new Error('layerLoader is undefined');
@@ -211,9 +211,20 @@ const handleLayerData = (layerInfo) => {
     }
   };
   handle[type]();
-  sendLayerList(layer.value.rootData.children);
+  sendLayerList(layerData.value.rootData.children);
   return type;
 };
+
+const resolveMapJson = (cloudData) =>
+  new Promise((resolve, reject) => {
+    if (cloudData && cloudData.config) {
+      const config = JSON.parse(state.cloudData.config);
+      const _mapjson = config && config.mapjson;
+      resolve(_mapjson);
+    }
+    resolve(undefined);
+    reject();
+  });
 
 /**
  * 监听获取新建图层数据
@@ -243,41 +254,46 @@ onMounted(() => {
   // 保存当前场景id
   state.id = Number(route.params.id);
   cityScenesQueryById(state.id).then((res) => {
-    console.log('res', res);
+    // 云端数据本地暂存
     state.cloudData = res.data.result;
-  });
-  // 默认地图
-  const funcity = new Funcity.App(dom.value);
-  const { map, layerManager, envManager } = funcity;
-  envData.value = envManager;
-  layer.value = layerManager;
-  // 测试用
-  const { maptalks } = window;
-  const gltfLayer = new maptalks.GLTFLayer('gltfLayer');
-  const cube = new maptalks.GLTFMarker(
-    new maptalks.Coordinate([map.getCenter().x, map.getCenter().y, 150]),
-    {
-      symbol: {
-        url: 'cube',
-        shadow: true,
-        scaleX: 1,
-        scaleY: 1,
-        scaleZ: 1
+    resolveMapJson(state.cloudData).then((mapjson) => {
+      // 默认地图
+      const funcity = new Funcity.App(dom.value, mapjson);
+      const { map, layerManager, envManager } = funcity;
+      envData.value = envManager;
+      layerData.value = layerManager;
+      // 新建场景用
+      if (!mapjson) {
+        const { maptalks } = window;
+        const gltfLayer = new maptalks.GLTFLayer('gltfLayer');
+        const cube = new maptalks.GLTFMarker(
+          new maptalks.Coordinate([map.getCenter().x, map.getCenter().y, 150]),
+          {
+            symbol: {
+              url: 'cube',
+              shadow: true,
+              scaleX: 1,
+              scaleY: 1,
+              scaleZ: 1
+            }
+          }
+        );
+        gltfLayer.addGeometry(cube);
+        layerData.value.add(gltfLayer);
       }
-    }
-  );
-  gltfLayer.addGeometry(cube);
-  layer.value.add(gltfLayer);
-  sendLayerList(layer.value.rootData.children);
-  window.funcity = funcity;
-  // 开发环境挂载
-  if (import.meta.env.DEV) {
-    window.map = funcity.map;
-  }
+      sendLayerList(layerData.value.rootData.children);
+      window.funcity = funcity;
+      // 开发环境挂载
+      if (import.meta.env.DEV) {
+        window.map = funcity.map;
+      }
+    });
+  });
 });
 
 onBeforeUnmount(() => {
   state.id = null;
+  state.cloudData = null;
   if (window.funcity) {
     window.funcity.remove();
   }
