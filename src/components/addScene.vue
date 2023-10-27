@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-16 18:44:19
- * @LastEditTime: 2023-10-25 14:38:44
+ * @LastEditTime: 2023-10-27 15:12:38
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\addScene.vue
@@ -16,60 +16,56 @@
     @close="handleClose"
     :close-on-click-modal="false"
   >
-    <el-form ref="sceneForm" :model="sceneModel" :rules="rules">
-      <el-form-item label="场景名称" :rules="rules.isRequired">
-        <el-input
-          v-model="sceneModel.sceneName"
-          placeholder="请输入场景名称"
-          @keyup.enter="handleSubmit"
-        ></el-input>
-      </el-form-item>
-      <el-form-item>
-        <div class="scene-footer flex flex-center">
-          <el-button type="purple" @click="handleClose">取消</el-button>
-          <el-button type="purple" @click="handleSubmit">提交</el-button>
-        </div>
-      </el-form-item>
-    </el-form>
+    <el-form-item label="场景名称">
+      <el-input
+        v-model="sceneModel.sceneName"
+        placeholder="请输入场景名称"
+        @keyup.enter="handleSubmit"
+      ></el-input>
+    </el-form-item>
+    <el-form-item>
+      <div class="scene-footer flex flex-center">
+        <el-button type="purple" @click="handleClose">取消</el-button>
+        <el-button type="purple" @click="handleSubmit">提交</el-button>
+      </div>
+    </el-form-item>
   </el-dialog>
 </template>
 
 <script setup>
 // import { cloneDeep } from 'lodash';
-import { reactive, ref, defineEmits } from 'vue';
+import { reactive, defineEmits } from 'vue';
 import { useRouter } from 'vue-router';
 // import { useStore } from 'vuex';
 import { getDateObj } from '@/utils/util';
 import { cityScenesAdd } from '@/api/display';
 import { getActive } from '@/utils/auth';
 import { ElMessage } from 'element-plus';
-import { rules } from '@/option/layerConfig';
 
-const sceneForm = ref(null);
 // 对接后台后删除
 // const store = useStore();
 const emits = defineEmits(['close']);
 const router = useRouter();
 const sceneModel = reactive({
-  sceneName: null
+  sceneName: '未命名'
 });
 
 const handleClose = () => {
-  sceneModel.sceneName = null;
+  sceneModel.sceneName = '未命名';
   emits('close', false);
 };
 const handleSubmit = () => {
-  const { y, m, d, h, mm, s } = getDateObj();
-  const userInfo = getActive('userInfo');
   if (!sceneModel.sceneName) {
     ElMessage.warning('请输入场景名称!');
     return;
   }
+  const { y, m, d, h, mm, s } = getDateObj();
+  const userInfo = getActive('userInfo');
   cityScenesAdd({
     config: '',
     versionCode: '',
     versionDesc: '',
-    userId: 0,
+    userId: userInfo.id,
     status: 0,
     name: sceneModel.sceneName,
     createdBy: '',
