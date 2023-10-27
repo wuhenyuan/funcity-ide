@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-09-26 14:34:02
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-10-27 16:49:25
+ * @LastEditTime: 2023-10-27 18:11:22
  * @Description: 图层管理器
  */
 
@@ -162,11 +162,21 @@ export default class LayerManager {
   /**
    * ==============================删除======================================
    */
+  remove(data) {
+    if (data instanceof GeometryData) {
+      this.removeGeometry(data.pid, data.id);
+    }
+
+    if (data instanceof LayerData) {
+      this.removeLayer(data.id);
+    }
+  }
+
   /**
    *  删除图层 任意位置
    * @param {string | maptalks.Layer} _taget
    */
-  remove(target) {
+  removeLayer(target) {
     let _taget = target;
     if (target instanceof maptalks.Layer) _taget = target.getId();
     if (_taget && this.rootData) {
@@ -175,12 +185,32 @@ export default class LayerManager {
       );
       if (index !== -1) {
         // 删除真实图册
-        this.rootData.children[index].layer.remove();
+        this.rootData.children[index]._layer.remove();
         // 数据层删除
         this.rootData.children.splice(index, 1);
         for (let i = index; i < this.rootData.children.length; i += 1) {
           this.rootData.children[i].zIndex -= 1;
         }
+      }
+    }
+  }
+
+  removeGeometry(pid, id) {
+    const parentData = this.rootData.children.find((item) => item.id === pid);
+    const index = parentData.content.findIndex((item) => item.id === id);
+    if (index !== -1) {
+      // 删除实例
+      // const target = this.map
+      //   .getLayer('group')
+      //   .getLayer(parentData.label)
+      //   .getGeometryById(parentData.content[index].label);
+      // target.remove();
+      parentData.content[index]._geometry.remove();
+
+      // 数据层删除
+      parentData.content.splice(index, 1);
+      for (let i = index; i < parentData.content.length; i += 1) {
+        parentData.content[i].zIndex -= 1;
       }
     }
   }
