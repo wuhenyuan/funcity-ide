@@ -267,25 +267,7 @@ onMounted(() => {
       state.envData = envManager;
       layerData.value = layerManager;
       state.targetMap = map;
-      // 新建场景用
-      if (!mapjson) {
-        const { maptalks } = window;
-        const gltfLayer = new maptalks.GLTFLayer('gltfLayer');
-        const cube = new maptalks.GLTFMarker(
-          new maptalks.Coordinate([map.getCenter().x, map.getCenter().y, 150]),
-          {
-            symbol: {
-              url: 'cube',
-              shadow: true,
-              scaleX: 1,
-              scaleY: 1,
-              scaleZ: 1
-            }
-          }
-        );
-        gltfLayer.addGeometry(cube);
-        layerData.value.add(gltfLayer);
-      }
+
       sendLayerList(layerData.value.rootData.children);
       window.funcity = funcity;
       // 开发环境挂载
