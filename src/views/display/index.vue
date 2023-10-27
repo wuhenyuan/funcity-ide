@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-09 16:39:19
- * @LastEditTime: 2023-10-26 16:27:34
+ * @LastEditTime: 2023-10-27 10:22:18
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\views\display\index.vue
@@ -129,7 +129,7 @@
 
               <div class="flex main-list-footer">
                 <div class="name" :title="item.name">{{ item.name || '未命名' }}</div>
-                <div class="status">{{ item.status ? '未发布' : '已发布' }}</div>
+                <div class="status">{{ item.status ? '已发布' : '未发布' }}</div>
               </div>
             </div>
             <!-- </div> -->
