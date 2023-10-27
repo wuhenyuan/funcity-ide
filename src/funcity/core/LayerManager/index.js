@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-09-26 14:34:02
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-10-26 10:25:10
+ * @LastEditTime: 2023-10-27 15:29:47
  * @Description: 图层管理器
  */
 
@@ -14,6 +14,7 @@ import GeometryData from './models/GeometryData';
 import StyleData from './models/StyleData';
 import LayerData from './models/LayerData';
 import LayerLoader from './LayerLoader';
+import GeojsonData from './models/GeoJsonData';
 
 const { maptalks } = window;
 const levelColor = ['#7f9aee', '#a281b9', '#c66985', '#e95050'];
@@ -100,7 +101,7 @@ export default class LayerManager {
           })
           .filter((item) => item !== undefined);
       },
-      GeoJSONVectorTileLayer: () => []
+      GeoJSONVectorTileLayer: () => [new GeojsonData(_layer)]
     };
     return handle[type] && handle[type]();
   }
