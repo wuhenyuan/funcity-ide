@@ -89,7 +89,9 @@ export class Funcity {
     this.layerManager.list = [];
     this.envManager = undefined;
     this.map.remove();
-    this.map = null;
+    setTimeout(() => {
+      this.map = null;
+    }, 100);
   }
 }
 
