@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-09-26 14:34:02
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-10-27 18:11:22
+ * @LastEditTime: 2023-10-27 19:53:58
  * @Description: 图层管理器
  */
 
@@ -55,6 +55,17 @@ export default class LayerManager {
         LayerManager.print(item.children, _level + 1);
       }
     });
+  }
+
+  static generateId(id) {
+    const str = id;
+    const regex = /\((\d+)\)/;
+    const match = regex.exec(str);
+    if (match) {
+      const version = Number(match[1]) + 1;
+      return Tools.replaceCharAtIndex(str, match.index + 1, version.toString());
+    }
+    return `${str}(1)`;
   }
 
   /**
@@ -107,7 +118,7 @@ export default class LayerManager {
   }
 
   /**
-   * ==============================增加======================================
+   * //[ ] ==============================增加======================================
    */
   /**
    * 插入图层——末尾
@@ -160,7 +171,7 @@ export default class LayerManager {
   }
 
   /**
-   * ==============================删除======================================
+   * //[ ] ==============================删除======================================
    */
   remove(data) {
     if (data instanceof GeometryData) {
@@ -216,7 +227,7 @@ export default class LayerManager {
   }
 
   /**
-   * ==============================查询======================================
+   * //[ ]==============================查询======================================
    */
   /**
    * 获取可见图层的id
@@ -272,7 +283,7 @@ export default class LayerManager {
   }
 
   /**
-   * ==============================修改======================================
+   * //[ ]==============================修改======================================
    */
 
   // 修改图层id
@@ -281,6 +292,24 @@ export default class LayerManager {
     const target = this.findById(id);
     if (target) {
       target.label = `${newId}`;
+    }
+  }
+
+  /**
+   * //[ ]==============================复制======================================
+   */
+  copy(data) {
+    if (data instanceof LayerData) {
+      let cache;
+      const layerType = data._layer.getJSONType();
+      const id = data._layer.getId();
+      try {
+        cache = maptalks[layerType].fromJSON(Tools.copy(data._layer.toJSON()));
+        cache.setId(LayerManager.generateId(id));
+      } catch (error) {
+        console.log('复制失败', error);
+      }
+      cache && this.add(cache);
     }
   }
 }
