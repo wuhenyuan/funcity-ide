@@ -1,4 +1,8 @@
+/* eslint-disable prefer-destructuring */
 /* eslint-disable class-methods-use-this */
+/* eslint-disable no-param-reassign */
+/* eslint-disable guard-for-in */
+/* eslint-disable no-restricted-syntax */
 /*
  * @Author: 苏东鹏
  * @Date: 2023-10-20 10:31:19
@@ -6,9 +10,7 @@
  * @LastEditTime: 2023-10-26 10:33:24
  * @Description: 矢量切片图层的数据
  */
-/* eslint-disable no-param-reassign */
-/* eslint-disable guard-for-in */
-/* eslint-disable no-restricted-syntax */
+
 import Base from './Base';
 import { MaptalksMvtTypes } from '../../../config/index';
 import Tools from '../../../utils/Tools';
@@ -34,6 +36,7 @@ export default class StyleData extends Base {
     this.dataType = style.renderPlugin.type; // line || fill
     this.parent = _layer.getId();
     this.pid = layerData.id;
+    this.label_en = style.filter[1][2];
     this.label = this.getLabel(style.filter);
     this.color = this.getColor(this.dataType, style.symbol);
     Object.defineProperty(this, '_layer', {
@@ -47,12 +50,15 @@ export default class StyleData extends Base {
       set: (target, property, value) => {
         target[property] = value;
         if (property === 'visible') {
-          // BUG
-          // try {
-          //   this._layer.updateSymbol(this.zIndex, { visible: value });
-          // } catch (error) {
-          //   console.log('未查询到目标样式');
-          // }
+          const { style: styleList } = this._layer.getStyle();
+          try {
+            const ind = styleList.findIndex((item) => item.filter[1][2] === this.label_en);
+            if (ind !== -1) {
+              this._layer.updateSymbol(ind, { visible: value });
+            }
+          } catch (error) {
+            console.log('未查询到目标样式');
+          }
         }
         return true;
       }
