@@ -269,4 +269,16 @@ export default class Tools {
     chars[index] = newChar; // 替换特定索引处的字符
     return chars.join(''); // 将字符数组转换回字符串
   }
+
+  static iterativeId(id, list) {
+    const baseId = id;
+    let counter = 1;
+    let index = list.findIndex((item) => item.label === `${baseId}_copy${counter}`);
+    while (index !== -1) {
+      counter += 1;
+      // eslint-disable-next-line no-loop-func
+      index = list.findIndex((item) => item.label === `${baseId}_copy${counter}`);
+    }
+    return `${baseId}_copy${counter}`;
+  }
 }

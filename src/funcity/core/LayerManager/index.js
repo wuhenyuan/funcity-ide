@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-09-26 14:34:02
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-10-27 19:53:58
+ * @LastEditTime: 2023-10-30 11:08:46
  * @Description: 图层管理器
  */
 
@@ -55,17 +55,6 @@ export default class LayerManager {
         LayerManager.print(item.children, _level + 1);
       }
     });
-  }
-
-  static generateId(id) {
-    const str = id;
-    const regex = /\((\d+)\)/;
-    const match = regex.exec(str);
-    if (match) {
-      const version = Number(match[1]) + 1;
-      return Tools.replaceCharAtIndex(str, match.index + 1, version.toString());
-    }
-    return `${str}(1)`;
   }
 
   /**
@@ -305,7 +294,7 @@ export default class LayerManager {
       const id = data._layer.getId();
       try {
         cache = maptalks[layerType].fromJSON(Tools.copy(data._layer.toJSON()));
-        cache.setId(LayerManager.generateId(id));
+        cache.setId(Tools.iterativeId(id, this.rootData.children));
       } catch (error) {
         console.log('复制失败', error);
       }
