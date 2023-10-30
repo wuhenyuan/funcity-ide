@@ -7,7 +7,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-20 10:31:19
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-10-26 10:33:24
+ * @LastEditTime: 2023-10-30 15:51:22
  * @Description: 矢量切片图层的数据
  */
 
@@ -69,7 +69,10 @@ export default class StyleData extends Base {
     const filterInfo = style.filter[2];
     if (filterInfo) {
       const fitlerType = filterInfo[2];
-      return style.renderPlugin.dataConfig.type === filterCheck[fitlerType];
+      return (
+        style.renderPlugin.dataConfig.type === filterCheck[fitlerType] ||
+        style.renderPlugin.dataConfig.type === '3d-extrusion'
+      );
     }
     return true;
   }
