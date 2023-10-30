@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-10-27 18:42:35
+ * @LastEditTime: 2023-10-27 18:56:08
  * @LastEditors: sudongpeng denny@frontop.cn
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -28,7 +28,7 @@
       </div>
     </div>
     <div class="build-container flex">
-      <layerDrawer class="layerDrawer" :data="layerData" @handleBtn="layerDrawerFun" />
+      <layerDrawer class="layerDrawer" :data="$layerManager" @handleBtn="layerDrawerFun" />
       <div id="map-container" class="map-container" ref="dom"></div>
       <mapControl :targetMap="state.targetMap" />
       <div class="menu params manage-property">
@@ -92,7 +92,7 @@ const dom = ref();
 const router = useRouter();
 const route = useRoute();
 const store = useStore();
-const layerData = ref();
+const $layerManager = ref();
 
 const state = reactive({
   // 当前场景id
@@ -176,17 +176,16 @@ const logout = () => {
     });
 };
 const layerDrawerFun = (params) => {
+  const selected = store.state.active.layerChecked;
   switch (params.title) {
     case '复制':
+      $layerManager.value.copy(selected);
       break;
     case '新增图层':
       state.showLayerDialog = true;
       break;
     case '删除图层':
-      {
-        const selected = store.state.active.layerChecked;
-        layerData.value.remove(selected);
-      }
+      $layerManager.value.remove(selected);
       break;
     default:
       break;
@@ -202,7 +201,7 @@ const sendLayerList = (arr) => {
 
 const handleLayerData = (layerInfo) => {
   const { map } = window.funcity;
-  const { loader: layerLoader } = layerData.value;
+  const { loader: layerLoader } = $layerManager.value;
   const { name: type } = layerInfo;
   if (!map) return '地图未初始化';
   if (!layerLoader) return new Error('layerLoader is undefined');
@@ -219,7 +218,7 @@ const handleLayerData = (layerInfo) => {
     }
   };
   handle[type]();
-  sendLayerList(layerData.value.rootData.children);
+  sendLayerList($layerManager.value.rootData.children);
   return type;
 };
 
@@ -270,10 +269,10 @@ onMounted(() => {
       const { map, layerManager, envManager } = funcity;
       // 传值
       state.envData = envManager;
-      layerData.value = layerManager;
+      $layerManager.value = layerManager;
       state.targetMap = map;
 
-      sendLayerList(layerData.value.rootData.children);
+      sendLayerList($layerManager.value.rootData.children);
       window.funcity = funcity;
       // 开发环境挂载
       if (import.meta.env.DEV) {
