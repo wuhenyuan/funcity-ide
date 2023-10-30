@@ -258,4 +258,15 @@ export default class Tools {
       }
     );
   }
+
+  static replaceCharAtIndex(str, index, newChar) {
+    if (index >= str.length || index < 0) {
+      // 索引超出字符串范围，不执行替换
+      return str;
+    }
+
+    const chars = str.split(''); // 将字符串转换为字符数组
+    chars[index] = newChar; // 替换特定索引处的字符
+    return chars.join(''); // 将字符数组转换回字符串
+  }
 }
