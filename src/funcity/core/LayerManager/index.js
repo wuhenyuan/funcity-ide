@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-09-26 14:34:02
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-10-30 11:08:46
+ * @LastEditTime: 2023-10-30 14:47:23
  * @Description: 图层管理器
  */
 
@@ -115,8 +115,10 @@ export default class LayerManager {
    * @returns boolean
    */
   push(layer) {
+    // 绕过地面
+    const tail = this.rootData.children.at(-2);
     if (this.root && layer) {
-      layer.setZIndex(this.rootData.children.at(-1).zIndex + 1);
+      tail ? layer.setZIndex(tail.zIndex + 1) : layer.setZIndex(0);
       layer.addTo(this.root);
       const layerData = this.generateLayerList(layer);
       layerData && this.rootData.children.push(...layerData);
@@ -288,8 +290,8 @@ export default class LayerManager {
    * //[ ]==============================复制======================================
    */
   copy(data) {
+    let cache;
     if (data instanceof LayerData) {
-      let cache;
       const layerType = data._layer.getJSONType();
       const id = data._layer.getId();
       try {
@@ -299,6 +301,25 @@ export default class LayerManager {
         console.log('复制失败', error);
       }
       cache && this.add(cache);
+      return true;
     }
+    if (data instanceof GeometryData) {
+      const parentData = this.rootData.children.find((item) => item.label === data.parent);
+      const parentLayer = parentData._layer;
+      const baseId = data.label;
+      try {
+        cache = parentLayer.getGeometryById(baseId).copy();
+        cache.setId(Tools.iterativeId(baseId, parentData.content));
+      } catch (error) {
+        console.log('复制失败', error);
+      }
+      if (cache) {
+        parentData.content.push(
+          new GeometryData(parentData, cache, parentData.content.at(-1).zIndex + 1)
+        );
+        cache.addTo(parentLayer);
+      }
+    }
+    return false;
   }
 }
