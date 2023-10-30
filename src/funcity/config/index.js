@@ -233,3 +233,27 @@ export const Default2DStyleConfig = {
     }
   }
 };
+
+export const DefaultWaterConfig = {
+  filter: ['all', ['==', '$layer', 'building'], ['==', '$type', 'Polygon']],
+  renderPlugin: {
+    type: 'water',
+    dataConfig: {
+      type: 'fill'
+    }
+  },
+  symbol: {
+    ssr: false,
+    texWaveNormal: './res/resources/water/463/463a5930-0280-cfcc-ca93-d3ea8acae553/normal.png',
+    texWavePerturbation:
+      './res/resources/water/06f/06faa462-d7fd-e85c-f803-f642b743b54f/perturbation.png',
+    waterBaseColor: [0.1451, 0.2588, 0.4863, 1],
+    contrast: 1,
+    hsv: [0, 0, 0],
+    uvScale: 3,
+    animation: true,
+    waterSpeed: 1,
+    waterDirection: 0,
+    visible: true
+  }
+};

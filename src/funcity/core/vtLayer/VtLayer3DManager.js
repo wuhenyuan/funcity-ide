@@ -1,3 +1,4 @@
+/* eslint-disable class-methods-use-this */
 /* eslint-disable no-param-reassign */
 /* eslint-disable prefer-destructuring */
 /* eslint-disable no-restricted-syntax */
@@ -8,11 +9,10 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-10-18 11:01:14
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2023-10-26 15:40:50
+ * @LastEditTime: 2023-10-30 14:27:37
  * @FilePath: \funcity-ide\src\class\LayerManager\VtLayerManager.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
-import { MaptalksMvtTypes } from '../../config';
 import VtLayerBase from './vtLayerBase';
 import Tools from '../../utils/Tools';
 
@@ -47,7 +47,7 @@ class VtLayer3DManager extends VtLayerBase {
       refObject
     });
     refObject.texture = '顶面材质';
-    refObject.dataType = MaptalksMvtTypes[name][1];
+    refObject.dataType = this.getMvtType(name)[1];
   }
 
   /**
@@ -82,7 +82,7 @@ class VtLayer3DManager extends VtLayerBase {
     cloneRef.renderSetting.isAddSurface = !(dataConfig.top && dataConfig.side);
 
     // 特殊处理lineOpacity和PolygonOpacity
-    if (MaptalksMvtTypes[name][1] !== 'Polygon') {
+    if (this.getMvtType(name)[1] !== 'Polygon') {
       const opacity = deepSearch(style, 'lineOpacity');
       cloneRef.baseColor.polygonOpacity = opacity;
     }
@@ -93,7 +93,7 @@ class VtLayer3DManager extends VtLayerBase {
    * name: 建筑, type: top/side/all
    */
   getStyleByNameAndType(name, type) {
-    const [key] = MaptalksMvtTypes[name];
+    const [key] = this.getMvtType(name);
     const { style } = this.vt.getStyle();
     const rs = [];
     style.forEach((v, i) => {
@@ -194,7 +194,7 @@ class VtLayer3DManager extends VtLayerBase {
       return;
     }
     // 特殊处理属性： lineOpacity和PolygonOpacity
-    if (dataKey === 'polygonOpacity' && MaptalksMvtTypes[name][1] !== 'Polygon') {
+    if (dataKey === 'polygonOpacity' && this.getMvtType(name)[1] !== 'Polygon') {
       updateData.lineOpacity = data[dataKey];
     }
     // if ('noiseTexture' in data) {

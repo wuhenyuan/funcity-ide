@@ -2,7 +2,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-17 17:24:17
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2023-10-23 09:58:21
+ * @LastEditTime: 2023-10-30 14:22:06
  * @Description: 图层加载器 耦合关联LayerManager
  */
 
@@ -122,8 +122,8 @@ export default class LayerLoader {
     const layer = new maptalks.GeoJSONVectorTileLayer(_name, {
       data: dataOrUrl
     });
-    layer.setStyle(
-      styles.custom || [
+    layer.setStyle({
+      style: styles.custom || [
         // 点
         {
           filter: true,
@@ -164,7 +164,7 @@ export default class LayerLoader {
           symbol: styles.polygon
         }
       ]
-    );
+    });
     this.layerManager.add(layer);
     return layer;
   }
