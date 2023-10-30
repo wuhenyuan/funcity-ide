@@ -4,8 +4,8 @@
 /*
  * @Author: 苏东鹏
  * @Date: 2023-10-18 10:03:31
- * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-10-26 11:35:09
+ * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2023-10-30 15:00:50
  * @Description:工具类
  */
 import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader';
@@ -280,5 +280,14 @@ export default class Tools {
       index = list.findIndex((item) => item.label === `${baseId}_copy${counter}`);
     }
     return `${baseId}_copy${counter}`;
+  }
+
+  static getFCoordinate(geo) {
+    if (geo.features.length === 0) return null;
+    const coord = geo.features[0].geometry.coordinates[0][0];
+    if (Array.isArray(coord[0])) {
+      return coord[0];
+    }
+    return coord;
   }
 }
