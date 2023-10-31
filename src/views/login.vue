@@ -32,19 +32,21 @@
             <el-input
               :type="state.passType"
               v-model="loginForm.password"
+              show-password
               placeholder="请输入密码"
               @keyup.enter.stop="submit"
             >
+              <!-- show-password -->
               <template #prepend>
                 <span class="iconfont iconfont-lock el-input__prefix"></span>
               </template>
-              <template #append>
+              <!-- <template #suffix>
                 <span
                   :class="'passwordVisible el-input__suffix iconfont ' + state.passIcon"
                   v-show="loginForm.password.length"
                   @click="handlePassword"
                 ></span>
-              </template>
+              </template> -->
             </el-input>
           </el-form-item>
           <el-checkbox v-model="state.rememberActive">记住密码</el-checkbox>
@@ -108,15 +110,15 @@ const changeActive = (info) => {
   loginForm.username = username || '';
   loginForm.password = password || '';
 };
-const handlePassword = () => {
-  if (state.passType === 'password') {
-    state.passType = 'text';
-    state.passIcon = 'yanjing';
-  } else {
-    state.passType = 'password';
-    state.passIcon = 'iconfont-biyanjing';
-  }
-};
+// const handlePassword = () => {
+//   if (state.passType === 'password') {
+//     state.passType = 'text';
+//     state.passIcon = 'yanjing';
+//   } else {
+//     state.passType = 'password';
+//     state.passIcon = 'iconfont-biyanjing';
+//   }
+// };
 const submit = () => {
   validateForm.value.validate((flag) => {
     if (!flag) return;
@@ -141,16 +143,10 @@ const submit = () => {
           fields: ['userInfo'],
           values: [{ ...result.userInfo }]
         });
-        // store.commit('updateActiveField', {
-        //   fields: ['teamInfo'],
-        //   values: [null]
-        // });
         const { redirect } = route.query;
         const setPath =
           redirect && redirect !== '/' && !redirect.includes('login') ? redirect : '/display';
         router.push({ path: setPath });
-        // initGlobalByLogin(() => {
-        // });
         state.loadingInstance.close();
       } else {
         ElMessage.error(`提示：${message}`);
@@ -297,42 +293,12 @@ $assets: '@img';
   }
 
   .el-input {
-    align-items: center !important;
-    box-sizing: border-box;
-    border: 1px solid #393b4a !important;
-    border-radius: 4px !important;
-    color: #b4b7c1;
-    padding: 0px !important;
-    &:hover {
-      border-color: #642cff !important;
-    }
     .el-input__inner {
       height: 40px;
-      color: #f0eaff !important;
-      border-radius: 20px;
-      padding-left: 45px !important;
-      background-color: transparent !important;
-      border: none !important;
-      padding: 0 !important;
-    }
-    .el-input-group__prepend,
-    .el-input-group__append {
-      padding: 0;
-      background: transparent;
-      border: none;
-      box-shadow: none;
-      .el-input__prefix {
-        color: #8a56e8;
-        font-size: 24px;
-        padding: 0 5px;
-      }
     }
     .el-input-group__append {
+      width: 50px;
       cursor: pointer;
-      .el-input__suffix {
-        padding-right: 10px;
-        font-size: 20px;
-      }
     }
   }
 

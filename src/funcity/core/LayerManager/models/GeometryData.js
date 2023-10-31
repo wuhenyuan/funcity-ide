@@ -22,7 +22,7 @@ export default class GeometryData extends Base {
       value: geometry,
       enumerable: false,
       writable: false,
-      configurable: false
+      configurable: true
     });
     return new Proxy(this, {
       get: (target, property) => target[property],

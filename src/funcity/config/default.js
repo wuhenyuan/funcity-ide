@@ -5,8 +5,8 @@ export const mapConfig = {
   bearing: -45,
   centerCross: true,
   attribution: false,
-  zoomControl: true, // add zoom control
-  scaleControl: true, // add scale control
+  zoomControl: false, // add zoom control
+  scaleControl: false, // add scale control
   overviewControl: false, // add overview control
   lights: {
     directional: {
@@ -15,7 +15,8 @@ export const mapConfig = {
     },
     ambient: {
       resource: {
-        url: `${window.location.origin}/hdr/syferfontein_6d_clear_1k.hdr`,
+        url: ``,
+        // url: `${window.location.origin}/hdr/syferfontein_6d_clear_1k.hdr`,
         prefilterCubeSize: 512
       },
       exposure: 1,

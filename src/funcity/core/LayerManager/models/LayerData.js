@@ -3,7 +3,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-09-27 17:39:10
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-10-23 12:05:43
+ * @LastEditTime: 2023-10-27 18:10:19
  * @Description: 图层管理数据
  */
 
@@ -23,7 +23,7 @@ export default class LayerData extends Base {
       value: layer,
       enumerable: false,
       writable: false,
-      configurable: false
+      configurable: true
     });
     return new Proxy(this, {
       get: (target, property) => target[property],

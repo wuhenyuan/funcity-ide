@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-09-26 14:34:02
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-10-24 15:23:50
+ * @LastEditTime: 2023-10-30 14:47:23
  * @Description: 图层管理器
  */
 
@@ -14,6 +14,7 @@ import GeometryData from './models/GeometryData';
 import StyleData from './models/StyleData';
 import LayerData from './models/LayerData';
 import LayerLoader from './LayerLoader';
+import GeojsonData from './models/GeoJsonData';
 
 const { maptalks } = window;
 const levelColor = ['#7f9aee', '#a281b9', '#c66985', '#e95050'];
@@ -91,17 +92,22 @@ export default class LayerManager {
       VectorTileLayer: () => {
         const { style: styles } = _layer.getComputedStyle();
         if (!styles || styles.length === 0) return undefined;
-        return styles.map((style, index) => {
-          return new StyleData(layerData, style, index);
-        });
+        return styles
+          .map((style, index) => {
+            if (StyleData.isPass(style)) {
+              return new StyleData(layerData, style, index);
+            }
+            return undefined;
+          })
+          .filter((item) => item !== undefined);
       },
-      GeoJSONVectorTileLayer: () => []
+      GeoJSONVectorTileLayer: () => [new GeojsonData(layerData)]
     };
     return handle[type] && handle[type]();
   }
 
   /**
-   * ==============================增加======================================
+   * //[ ] ==============================增加======================================
    */
   /**
    * 插入图层——末尾
@@ -109,8 +115,10 @@ export default class LayerManager {
    * @returns boolean
    */
   push(layer) {
+    // 绕过地面
+    const tail = this.rootData.children.at(-2);
     if (this.root && layer) {
-      layer.setZIndex(this.rootData.children.at(-1).zIndex + 1);
+      tail ? layer.setZIndex(tail.zIndex + 1) : layer.setZIndex(0);
       layer.addTo(this.root);
       const layerData = this.generateLayerList(layer);
       layerData && this.rootData.children.push(...layerData);
@@ -154,13 +162,23 @@ export default class LayerManager {
   }
 
   /**
-   * ==============================删除======================================
+   * //[ ] ==============================删除======================================
    */
+  remove(data) {
+    if (data instanceof GeometryData) {
+      this.removeGeometry(data.pid, data.id);
+    }
+
+    if (data instanceof LayerData) {
+      this.removeLayer(data.id);
+    }
+  }
+
   /**
    *  删除图层 任意位置
    * @param {string | maptalks.Layer} _taget
    */
-  remove(target) {
+  removeLayer(target) {
     let _taget = target;
     if (target instanceof maptalks.Layer) _taget = target.getId();
     if (_taget && this.rootData) {
@@ -169,7 +187,7 @@ export default class LayerManager {
       );
       if (index !== -1) {
         // 删除真实图册
-        this.rootData.children[index].layer.remove();
+        this.rootData.children[index]._layer.remove();
         // 数据层删除
         this.rootData.children.splice(index, 1);
         for (let i = index; i < this.rootData.children.length; i += 1) {
@@ -179,8 +197,28 @@ export default class LayerManager {
     }
   }
 
+  removeGeometry(pid, id) {
+    const parentData = this.rootData.children.find((item) => item.id === pid);
+    const index = parentData.content.findIndex((item) => item.id === id);
+    if (index !== -1) {
+      // 删除实例
+      // const target = this.map
+      //   .getLayer('group')
+      //   .getLayer(parentData.label)
+      //   .getGeometryById(parentData.content[index].label);
+      // target.remove();
+      parentData.content[index]._geometry.remove();
+
+      // 数据层删除
+      parentData.content.splice(index, 1);
+      for (let i = index; i < parentData.content.length; i += 1) {
+        parentData.content[i].zIndex -= 1;
+      }
+    }
+  }
+
   /**
-   * ==============================查询======================================
+   * //[ ]==============================查询======================================
    */
   /**
    * 获取可见图层的id
@@ -236,7 +274,7 @@ export default class LayerManager {
   }
 
   /**
-   * ==============================修改======================================
+   * //[ ]==============================修改======================================
    */
 
   // 修改图层id
@@ -246,5 +284,42 @@ export default class LayerManager {
     if (target) {
       target.label = `${newId}`;
     }
+  }
+
+  /**
+   * //[ ]==============================复制======================================
+   */
+  copy(data) {
+    let cache;
+    if (data instanceof LayerData) {
+      const layerType = data._layer.getJSONType();
+      const id = data._layer.getId();
+      try {
+        cache = maptalks[layerType].fromJSON(Tools.copy(data._layer.toJSON()));
+        cache.setId(Tools.iterativeId(id, this.rootData.children));
+      } catch (error) {
+        console.log('复制失败', error);
+      }
+      cache && this.add(cache);
+      return true;
+    }
+    if (data instanceof GeometryData) {
+      const parentData = this.rootData.children.find((item) => item.label === data.parent);
+      const parentLayer = parentData._layer;
+      const baseId = data.label;
+      try {
+        cache = parentLayer.getGeometryById(baseId).copy();
+        cache.setId(Tools.iterativeId(baseId, parentData.content));
+      } catch (error) {
+        console.log('复制失败', error);
+      }
+      if (cache) {
+        parentData.content.push(
+          new GeometryData(parentData, cache, parentData.content.at(-1).zIndex + 1)
+        );
+        cache.addTo(parentLayer);
+      }
+    }
+    return false;
   }
 }

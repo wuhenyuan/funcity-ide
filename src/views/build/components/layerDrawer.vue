@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-16 11:22:40
- * @LastEditTime: 2023-10-23 19:08:13
+ * @LastEditTime: 2023-10-30 11:50:34
  * @LastEditors: sudongpeng denny@frontop.cn
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\components\layerDrawer.vue
@@ -61,7 +61,8 @@ const state = reactive({
       },
       extras: {
         currentMaterial: ''
-      }
+      },
+      zIndex: 0
     }
   ],
   layerList: []
@@ -82,7 +83,6 @@ watch(
        * 由于子组件也进行深度监听，双重深度监听会导致vue出现一个报错
        */
       // state.layerList = n;
-      state.layerList.push(...state.defaultLayer);
       state.layerList = n;
       state.layerList.push(...state.defaultLayer);
     }

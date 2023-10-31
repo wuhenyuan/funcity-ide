@@ -4,10 +4,11 @@
 /*
  * @Author: 苏东鹏
  * @Date: 2023-10-18 10:03:31
- * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-10-23 19:03:28
+ * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2023-10-30 15:00:50
  * @Description:工具类
  */
+import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader';
 import { PolygonConfig, LineStringConfig, default3dStyle, MaptalksMvtTypes } from '../config/index';
 
 export default class Tools {
@@ -158,6 +159,13 @@ export default class Tools {
       styleClone.filter.splice(2, 1);
     }
     styleClone.renderPlugin.dataConfig.type = `${mvtType === 'Polygon' ? '3d' : 'line'}-extrusion`;
+
+    // 如果是lineString或''
+    if (mvtType !== 'Polygon') {
+      styleClone.symbol.lineWidth = 2;
+      styleClone.symbol.lineOpacity = 1;
+      delete styleClone.symbol.polygonOpacity;
+    }
     return styleClone;
   }
 
@@ -202,5 +210,84 @@ export default class Tools {
       return result;
     }
     return source;
+  }
+
+  static loadHdr(url, callback) {
+    // 引入Three.js
+    const { THREE } = window;
+    if (!THREE) return new Error('THREE is undefined');
+
+    // 创建RGBELoader实例
+    const loader = new RGBELoader();
+
+    // 加载HDR图片
+    return loader.load(
+      // HDR图片的URL
+      url,
+      (texture) => {
+        // 创建一个新的Canvas元素
+        const canvas = document.createElement('canvas');
+        canvas.width = texture.image.width;
+        canvas.height = texture.image.height;
+
+        // 创建一个WebGL渲染器
+        const renderer = new THREE.WebGLRenderer({ canvas });
+        renderer.setSize(texture.image.width, texture.image.height);
+
+        // 创建一个场景和相机
+        const scene = new THREE.Scene();
+        const camera = new THREE.Camera();
+        scene.add(camera);
+
+        // 创建一个平面几何体和材质
+        const geometry = new THREE.PlaneGeometry(2, 2);
+        const material = new THREE.MeshBasicMaterial({ map: texture });
+        const mesh = new THREE.Mesh(geometry, material);
+        scene.add(mesh);
+
+        // 渲染场景到Canvas
+        renderer.render(scene, camera);
+
+        // 将Canvas转换为Base64编码
+        const base64 = canvas.toDataURL('image/jpeg');
+        callback(base64);
+      },
+      undefined,
+      (error) => {
+        console.error('An error occurred loading the HDR image.', error);
+      }
+    );
+  }
+
+  static replaceCharAtIndex(str, index, newChar) {
+    if (index >= str.length || index < 0) {
+      // 索引超出字符串范围，不执行替换
+      return str;
+    }
+
+    const chars = str.split(''); // 将字符串转换为字符数组
+    chars[index] = newChar; // 替换特定索引处的字符
+    return chars.join(''); // 将字符数组转换回字符串
+  }
+
+  static iterativeId(id, list) {
+    const baseId = id;
+    let counter = 1;
+    let index = list.findIndex((item) => item.label === `${baseId}_copy${counter}`);
+    while (index !== -1) {
+      counter += 1;
+      // eslint-disable-next-line no-loop-func
+      index = list.findIndex((item) => item.label === `${baseId}_copy${counter}`);
+    }
+    return `${baseId}_copy${counter}`;
+  }
+
+  static getFCoordinate(geo) {
+    if (geo.features.length === 0) return null;
+    const coord = geo.features[0].geometry.coordinates[0][0];
+    if (Array.isArray(coord[0])) {
+      return coord[0];
+    }
+    return coord;
   }
 }
