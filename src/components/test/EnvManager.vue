@@ -43,7 +43,7 @@ onMounted(() => {
     gltfLayer.addGeometry(cube);
 
     const envManager = new EnvManager(map);
-
+    window.envManager = envManager;
     const { dirctionLight } = envManager;
     const f1 = gui.value.addFolder('有向光');
 

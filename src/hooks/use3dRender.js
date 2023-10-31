@@ -2,13 +2,14 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-10-23 17:03:06
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2023-10-24 16:07:23
+ * @LastEditTime: 2023-10-30 15:01:38
  * @FilePath: \funcity-ide\src\hooks\use3dRender.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
 import VtLayerManager from '@/funcity/core/vtLayer';
 import { nextTick, watch } from 'vue';
 import { useStore } from 'vuex';
+import Tools from '../funcity/utils/Tools';
 
 export default (state, props) => {
   let vtManager = null;
@@ -16,13 +17,27 @@ export default (state, props) => {
 
   const initVtManager = () => {
     const currentChecked = store.state.active.layerChecked;
-    // if (currentChecked.parent && currentChecked.parent.slice(0, 2) !== 'vt') return;
-    // console.log(store.state.active.layerChecked);
+
     if (vtManager) vtManager = null;
-    vtManager = new VtLayerManager.VtLayer3DManager(
-      window.map.getLayer('group').getLayer(currentChecked.parent)
-    );
-    vtManager.trans23D(currentChecked.label, 3);
+    const curLayer = window.map.getLayer('group').getLayer(currentChecked.parent);
+    if (curLayer._jsonType === 'VectorTileLayer') {
+      vtManager = new VtLayerManager.VtLayer3DManager(curLayer);
+    } else {
+      vtManager = new VtLayerManager.GeoVt3DManager(curLayer);
+      const coord = Tools.getFCoordinate(curLayer.getData());
+      if (coord) {
+        window.map.setView({ center: coord });
+      }
+    }
+    // 高亮
+    vtManager.outLine(props.name);
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        vtManager.cancelOutLine();
+        vtManager.trans23D(currentChecked.label, 3);
+        resolve(true);
+      }, 800);
+    });
   };
 
   const computeType = () => {
@@ -39,11 +54,16 @@ export default (state, props) => {
       const currentChecked = store.state.active.layerChecked;
       if (
         !currentChecked.parent ||
-        (currentChecked.parent && currentChecked.parent.slice(0, 2) !== 'vt')
+        (currentChecked.parent &&
+          window.map
+            .getLayer('group')
+            .getLayer(currentChecked.parent)
+            ._jsonType.indexOf('VectorTileLayer') === -1)
       )
         return;
-      initVtManager();
-      vtManager.fromMapToGui(props.name, state);
+      initVtManager().then(() => {
+        vtManager.fromMapToGui(props.name, state);
+      });
     },
     { immediate: true }
   );

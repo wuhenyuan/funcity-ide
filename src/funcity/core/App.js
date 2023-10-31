@@ -3,29 +3,26 @@ import { mapConfig, sceneConfig } from '../config/default';
 import LayerManager from './LayerManager';
 import EnvManager from './EnvManager';
 import Tools from '../utils/Tools';
+import FileManager from './FileManager';
 
 const { maptalks } = window;
 export class Funcity {
-  constructor(dom) {
+  constructor(dom, mapjson, options) {
+    this.map = undefined;
     this.layerManager = undefined;
     this.envManager = undefined;
-    return this.init(dom);
+    this.defaultView = undefined;
+    if (options && options.defaultView) {
+      this.defaultView = Tools.copy(options.defaultView);
+    }
+    return this.init(dom, mapjson);
   }
 
-  init(dom) {
-    if (!dom || !(dom instanceof HTMLElement)) return undefined;
-    const map = new maptalks.Map(dom, Tools.copy(mapConfig));
+  init(dom, mapjson) {
+    if (!(dom instanceof HTMLElement)) return undefined;
+    const map = mapjson ? FileManager.input(dom, mapjson) : this.create(dom);
     if (map.isLoaded()) {
-      // 生成默认group
-      const tileLayer = new maptalks.TileLayer('base', {
-        urlTemplate: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png',
-        subdomains: ['a', 'b', 'c', 'd'],
-        attribution:
-          '&copy; <a href="http://osm.org">OpenStreetMap</a> contributors, &copy; <a href="https://carto.com/">CARTO</a>'
-      });
-      const groupLayer = new maptalks.GroupGLLayer('group', [tileLayer], { sceneConfig });
-      groupLayer.addTo(map);
-
+      map.options.centerCross = true;
       // 图层管理模块
       this.layerManager = new LayerManager(map);
       this.layerManager.log();
@@ -36,11 +33,65 @@ export class Funcity {
     return this;
   }
 
+  create(dom) {
+    const map = new maptalks.Map(dom, Tools.copy(mapConfig));
+    this.defaultView = {
+      center: [...mapConfig.center],
+      zoom: mapConfig.zoom,
+      pitch: mapConfig.pitch,
+      bearing: mapConfig.bearing
+    };
+    // 生成默认瓦片曾
+    const tileLayer = new maptalks.TileLayer('base', {
+      urlTemplate: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png',
+      subdomains: ['a', 'b', 'c', 'd'],
+      attribution:
+        '&copy; <a href="http://osm.org">OpenStreetMap</a> contributors, &copy; <a href="https://carto.com/">CARTO</a>'
+    });
+
+    // 生成默认gltf图层
+    const gltfLayer = new maptalks.GLTFLayer('gltfLayer');
+    const cube = new maptalks.GLTFMarker(
+      new maptalks.Coordinate([map.getCenter().x, map.getCenter().y, 150]),
+      {
+        symbol: {
+          url: 'cube',
+          shadow: true,
+          scaleX: 1,
+          scaleY: 1,
+          scaleZ: 1
+        }
+      }
+    );
+    gltfLayer.addGeometry(cube);
+    // 根图层-必须
+    const groupLayer = new maptalks.GroupGLLayer('group', [tileLayer, gltfLayer], { sceneConfig });
+    groupLayer.addTo(map);
+    return map;
+  }
+
+  save() {
+    this.map.options.centerCross = false;
+    this.map.options.overviewControl = false;
+    this.map.options.scaleControl = false;
+    this.map.options.zoomControl = false;
+    return this.map.toJSON({
+      baseLayer: true,
+      layers: true
+    });
+  }
+
+  output() {
+    FileManager.saveToFile(this.map);
+  }
+
   remove() {
     this.layerManager.list = [];
     this.envManager = undefined;
     this.map.remove();
-    this.map = null;
+    setTimeout(() => {
+      this.map = null;
+    }, 100);
   }
 }
 

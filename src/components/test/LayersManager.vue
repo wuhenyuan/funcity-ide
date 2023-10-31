@@ -18,6 +18,7 @@ onMounted(() => {
     const map = useMap(container.value);
     const layerManager = new LayerManager(map);
     layerManager.log();
+    window.layerManager = layerManager;
     nextTick(() => {
       const { maptalks } = window;
       const gltfLayer = new maptalks.GLTFLayer('gltfLayer');

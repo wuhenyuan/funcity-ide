@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-10-24 16:33:46
+ * @LastEditTime: 2023-10-27 18:56:08
  * @LastEditors: sudongpeng denny@frontop.cn
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -10,8 +10,13 @@
   <div class="fun-container">
     <div class="build-header flex">
       <div class="header-left flex">
-        <div class="layer-title">{{ state.activeOption?.name || '未标题' }}</div>
-        <div class="layer-active">{{ state.layerActive }}</div>
+        <div class="layer-title fs-16">
+          <i class="iconfont iconfont-sucai"></i>
+          {{ state.cloudData?.name || '未标题' }}
+        </div>
+        <div class="layer-active fs-12" v-if="state.layerActive">
+          <i class="iconfont iconfont-arrow"></i>{{ state.layerActive }}
+        </div>
       </div>
       <div class="header-right flex flex-center">
         <div @click="handleSave" class="save-btn right-item" title="保存">
@@ -23,8 +28,9 @@
       </div>
     </div>
     <div class="build-container flex">
-      <layerDrawer class="layerDrawer" :data="state.data" @handleBtn="layerDrawerFun" />
+      <layerDrawer class="layerDrawer" :data="$layerManager" @handleBtn="layerDrawerFun" />
       <div id="map-container" class="map-container" ref="dom"></div>
+      <mapControl :targetMap="state.targetMap" />
       <div class="menu params manage-property">
         <el-tabs type="card" v-model="state.activeName" class="demo-tabs" @tab-click="handleClick">
           <el-tab-pane :name="item.name" v-for="item in state.tabsData" :key="item.id">
@@ -35,7 +41,7 @@
               </div>
             </template>
             <template v-if="state.activeName === 'Environment'">
-              <environment :envData="funcity && funcity.envManager"></environment>
+              <environment :envData="state.envData"></environment>
             </template>
             <template v-if="state.activeName === 'Rendering'">
               <div class="layer-name fs-14">图层-{{ state.layerActive }}</div>
@@ -68,23 +74,30 @@
 
 <script setup>
 import { onMounted, reactive, watch, ref, onBeforeUnmount } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRouter, useRoute } from 'vue-router';
 import { useStore } from 'vuex';
 import html2canvas from 'html2canvas';
 import layerDrawer from '@/views/build/components/layerDrawer.vue';
 import layerDialog from '@/components/layer/layerDialog.vue';
 import environment from '@/views/build/components/environment.vue';
+import { ElMessage, ElMessageBox } from 'element-plus';
 import rendering from '@/views/build/components/rendering.vue';
+import mapControl from '@/views/build/components/mapControl.vue';
+import { cityScenesSave, cityScenesQueryById } from '@/api/build';
+import { getDateObj } from '@/utils/util';
 import Funcity from '../../funcity';
 
+// 全局代理的数据
 const dom = ref();
-const funcity = ref();
 const router = useRouter();
+const route = useRoute();
 const store = useStore();
+const $layerManager = ref();
 
 const state = reactive({
+  // 当前场景id
+  id: null,
   activeOption: null,
-  title: '未标题',
   layerActive: '地面',
   data: [],
   activeName: 'Environment',
@@ -96,40 +109,83 @@ const state = reactive({
   tabsData: [],
   isPostProcessing: true,
   layerInfo: {},
+  cloudData: {},
   // 新建图层显隐
-  showLayerDialog: false
+  showLayerDialog: false,
+  // 地图相关
+  targetMap: undefined,
+  envData: undefined
 });
-// 保存
-const handleSave = () => {
+
+// 保存当前场景截图
+const saveScenePic = () => {
   const el = document.getElementById('map-container');
   const options = {
-    width: el.offsetWidth,
-    height: el.offsetHeight,
+    width: el.offsetWidth / 2,
+    height: el.offsetHeight / 2,
     useCORS: true, // 是否尝试使用 CORS 从服务器加载图像
     allowTaint: false // 是否允许跨源图像污染画布
   };
-  html2canvas(el, options).then((canvas) => {
+  return html2canvas(el, options).then((canvas) => {
     // 保存当前地图图像 用于列表页渲染
-    const imgData = canvas.toDataURL('image/png'); // 转base64
-    console.log(
-      '%c [ imgData ]-115',
-      'font-size:13px; background:#780269; color:#bc46ad;',
-      imgData
-    );
+    return canvas.toDataURL('image/jpg'); // 转base64
   });
+};
+// 保存
+const handleSave = (type) => {
+  saveScenePic().then((res) => {
+    // 地图场景保存
+    const { funcity } = window;
+    if (!funcity) return '保存失败';
+    const { y, m, d, h, mm, s } = getDateObj();
+    cityScenesSave(
+      Object.assign(state.cloudData, {
+        updatedTime: `${y}-${m}-${d} ${h}:${mm}:${s}`,
+        config: JSON.stringify({
+          mapjson: funcity.save(),
+          defaultView: funcity.defaultView
+        }),
+        backgroundUrl: res
+      })
+    ).then((params) => {
+      const { code } = params.data;
+      if (code === 200) {
+        ElMessage.success('保存成功!');
+        if (type === 'out') {
+          router.push({ path: '/display' });
+        }
+      } else ElMessage.warning('保存失败!');
+    });
+    return true;
+  });
+
+  return true;
 };
 // 退出
 const logout = () => {
-  router.push({ path: '/display' });
+  ElMessageBox.confirm(`是否保存? `, '提示', {
+    cancelButtonText: '取消',
+    confirmButtonText: '确定',
+    type: 'warning'
+  })
+    .then(() => {
+      handleSave('out');
+    })
+    .catch(() => {
+      router.push({ path: '/display' });
+    });
 };
 const layerDrawerFun = (params) => {
+  const selected = store.state.active.layerChecked;
   switch (params.title) {
     case '复制':
+      $layerManager.value.copy(selected);
       break;
     case '新增图层':
       state.showLayerDialog = true;
       break;
     case '删除图层':
+      $layerManager.value.remove(selected);
       break;
     default:
       break;
@@ -144,8 +200,8 @@ const sendLayerList = (arr) => {
 };
 
 const handleLayerData = (layerInfo) => {
-  const { map, layerManager } = funcity.value;
-  const { loader: layerLoader } = layerManager;
+  const { map } = window.funcity;
+  const { loader: layerLoader } = $layerManager.value;
   const { name: type } = layerInfo;
   if (!map) return '地图未初始化';
   if (!layerLoader) return new Error('layerLoader is undefined');
@@ -162,10 +218,24 @@ const handleLayerData = (layerInfo) => {
     }
   };
   handle[type]();
-  sendLayerList(layerManager.rootData.children);
+  sendLayerList($layerManager.value.rootData.children);
   return type;
 };
-// 监听获取新建图层数据
+
+const resolveMapJson = (cloudData) =>
+  new Promise((resolve, reject) => {
+    if (cloudData && cloudData.config) {
+      const config = JSON.parse(state.cloudData.config);
+      const _mapjson = config && config.mapjson;
+      resolve(_mapjson);
+    }
+    resolve(undefined);
+    reject();
+  });
+
+/**
+ * 监听获取新建图层数据
+ */
 watch(
   () => store.state.active.layerInfo,
   (n) => {
@@ -175,13 +245,7 @@ watch(
   },
   { deep: true }
 );
-watch(
-  () => store.state.active.activeOption,
-  (n) => {
-    state.activeOption = n || [];
-  },
-  { deep: true }
-);
+
 // 监听当前图层选中
 watch(
   () => store.state.active.layerChecked,
@@ -194,37 +258,35 @@ watch(
 );
 
 onMounted(() => {
-  // 默认地图
-  funcity.value = new Funcity.App(dom.value);
-  const { map, layerManager } = funcity.value;
-  // 测试用
-  const { maptalks } = window;
-  const gltfLayer = new maptalks.GLTFLayer('gltfLayer');
-  const cube = new maptalks.GLTFMarker(
-    new maptalks.Coordinate([map.getCenter().x, map.getCenter().y, 150]),
-    {
-      symbol: {
-        url: 'cube',
-        shadow: true,
-        scaleX: 1,
-        scaleY: 1,
-        scaleZ: 1
-      }
-    }
-  );
-  gltfLayer.addGeometry(cube);
-  layerManager.add(gltfLayer);
-  sendLayerList(layerManager.rootData.children);
+  // 保存当前场景id
+  state.id = Number(route.params.id);
+  cityScenesQueryById(state.id).then((res) => {
+    // 云端数据本地暂存
+    state.cloudData = res.data.result;
+    resolveMapJson(state.cloudData).then((mapjson) => {
+      // 默认地图
+      const funcity = new Funcity.App(dom.value, mapjson, state.cloudData);
+      const { map, layerManager, envManager } = funcity;
+      // 传值
+      state.envData = envManager;
+      $layerManager.value = layerManager;
+      state.targetMap = map;
 
-  if (import.meta.env.DEV) {
-    window.map = funcity.value.map;
-    window.funcity = funcity.value;
-  }
+      sendLayerList($layerManager.value.rootData.children);
+      window.funcity = funcity;
+      // 开发环境挂载
+      if (import.meta.env.DEV) {
+        window.map = funcity.map;
+      }
+    });
+  });
 });
 
 onBeforeUnmount(() => {
-  if (funcity.value) {
-    funcity.value.remove();
+  state.id = null;
+  state.cloudData = null;
+  if (window.funcity) {
+    window.funcity.remove();
   }
 });
 </script>
@@ -253,16 +315,9 @@ onBeforeUnmount(() => {
     width: fit-content;
     height: 20px;
     line-height: 20px;
-    border: 1px solid #b4b7c1;
-    border-radius: 4px;
     cursor: default;
     div {
-      font-size: 12px;
       padding: 0px 5px;
-      border-right: 1px solid #b4b7c1;
-      &:last-child {
-        border: none;
-      }
     }
   }
   .right-item {

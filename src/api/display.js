@@ -1,7 +1,7 @@
 /*
  * @Author: Su
  * @Date: 2023-10-20 16:57:26
- * @LastEditTime: 2023-10-24 14:11:03
+ * @LastEditTime: 2023-10-25 15:08:44
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\api\display.js
@@ -33,27 +33,16 @@ export const cityScenesList = (params) => {
 // 场景表-通过id删除
 export const cityScenesDelete = (params) => {
   return request({
-    url: '/bi-system/tCityScenes/delete',
+    url: `/bi-system/tCityScenes/delete?id=${params}`,
     method: 'post',
-    data: params,
     config: { showLoading: true }
   });
 };
 // 场景表-批量删除
 export const cityScenesDeleteBatch = (params) => {
   return request({
-    url: '/bi-system/tCityScenes/deleteBatch',
+    url: `/bi-system/tCityScenes/deleteBatch?ids=${params}`,
     method: 'post',
-    data: params,
-    config: { showLoading: true }
-  });
-};
-
-// 场景表-通过id查询
-export const cityScenesQueryById = (params) => {
-  return request({
-    url: '/bi-system/tCityScenes/queryById',
-    method: 'get',
     data: params,
     config: { showLoading: true }
   });

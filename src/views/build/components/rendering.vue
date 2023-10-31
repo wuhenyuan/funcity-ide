@@ -63,10 +63,7 @@
         </div>
       </template>
       <div class="form-item-list" v-for="subItem in item.config" :key="subItem.name">
-        <el-form-item
-          :label="subItem.name"
-          v-if="subItem.hasOwnProperty('concat') ? state[item.model][subItem.concat] : true"
-        >
+        <el-form-item :label="subItem.name" v-if="formItemVisivle(item, subItem)">
           <template v-if="subItem.type === `slider-input`">
             <el-slider
               :show-tooltip="false"
@@ -85,12 +82,15 @@
               @change="handleChange(item.name, subItem.model, state[item.model][subItem.model])"
             ></el-input-number>
           </template>
-          <el-color-picker
-            v-if="subItem.type === 'color'"
-            v-model="state[item.model][subItem.model]"
-            :color-format="subItem.format"
-            @change="handleChange(item.name, subItem.model, state[item.model][subItem.model])"
-          />
+          <div v-if="subItem.type === 'color'" class="flex flex-100 flex-align-between">
+            <el-color-picker
+              v-if="subItem.type === 'color'"
+              v-model="state[item.model][subItem.model]"
+              :color-format="subItem.format"
+              @change="handleChange(item.name, subItem.model, state[item.model][subItem.model])"
+            />
+            <el-input v-model="state[item.model][subItem.model]" disabled placeholder=""></el-input>
+          </div>
           <el-select
             v-model="state[item.model][subItem.model]"
             v-if="subItem.type === 'select'"
@@ -109,6 +109,17 @@
             :model-value="Boolean(state[item.model][subItem.model])"
             @change="handleChange(item.name, subItem.model, state[item.model][subItem.model])"
           ></el-switch>
+          <template v-if="subItem.type === 'input-number'">
+            <el-input-number
+              class="ft-input-number"
+              v-model="state[item.model][subItem.model]"
+              :step="subItem.step"
+              :min="subItem.min"
+              :max="subItem.max"
+              controls-position="right"
+              @change="handleChange(item.name, subItem.model, state[item.model][subItem.model])"
+            ></el-input-number>
+          </template>
         </el-form-item>
       </div>
     </el-collapse-item>
@@ -127,6 +138,7 @@ const props = defineProps({
   }
 });
 const state = reactive({
+  dataType: 'Polygon',
   active: '',
   name: null,
   texture: '顶面材质',
@@ -158,6 +170,7 @@ const state = reactive({
   // 基础色
   baseColor: {
     baseColorFactor: [1, 1, 1, 1], // 填充
+    lineWidth: 2, // 宽度
     baseColorTexture: null, // 纹理
     polygonOpacity: 1, // 透明度
     baseColorIntensity: 1, // 颜色强度
@@ -275,6 +288,12 @@ const formInfo = reactive([
         model: `baseColorFactor`,
         format: 'rgba'
       },
+      {
+        name: '宽度',
+        type: 'input-number',
+        model: `lineWidth`,
+        format: 'rgba'
+      },
       //   {
       //     name: '纹理'
       //   },
@@ -332,51 +351,60 @@ const formInfo = reactive([
         model: 'outputSRGB'
       }
     ]
-  },
-  {
-    name: '纹理缩放与偏移',
-    disabled: false,
-    model: 'uvSetting',
-    config: []
-  },
-  {
-    name: '金属粗糙度',
-    disabled: false,
-    model: 'metalRoughTexture',
-    config: []
-  },
-  {
-    name: '清漆',
-    disabled: false,
-    model: 'clearCoat',
-    config: []
-  },
-  {
-    name: '法线纹理',
-    disabled: false,
-    model: 'normalTexture',
-    config: []
-  },
-  {
-    name: '高度纹理',
-    disabled: false,
-    model: 'heightTexture',
-    config: []
-  },
-  {
-    name: '环境光遮蔽纹理',
-    disabled: false,
-    model: 'envTexture',
-    config: []
-  },
-  {
-    name: '自发光纹理',
-    disabled: false,
-    model: 'emissiveTexture',
-    config: []
   }
+  // {
+  //   name: '纹理缩放与偏移',
+  //   disabled: false,
+  //   model: 'uvSetting',
+  //   config: []
+  // },
+  // {
+  //   name: '金属粗糙度',
+  //   disabled: false,
+  //   model: 'metalRoughTexture',
+  //   config: []
+  // },
+  // {
+  //   name: '清漆',
+  //   disabled: false,
+  //   model: 'clearCoat',
+  //   config: []
+  // },
+  // {
+  //   name: '法线纹理',
+  //   disabled: false,
+  //   model: 'normalTexture',
+  //   config: []
+  // },
+  // {
+  //   name: '高度纹理',
+  //   disabled: false,
+  //   model: 'heightTexture',
+  //   config: []
+  // },
+  // {
+  //   name: '环境光遮蔽纹理',
+  //   disabled: false,
+  //   model: 'envTexture',
+  //   config: []
+  // },
+  // {
+  //   name: '自发光纹理',
+  //   disabled: false,
+  //   model: 'emissiveTexture',
+  //   config: []
+  // }
 ]);
 
+const formItemVisivle = (item, subItem) => {
+  let visible = true;
+  if (subItem.name === '宽度') {
+    visible = state.dataType !== 'Polygon';
+  } else if (subItem?.concat) {
+    visible = state[item.model][subItem.concat];
+  }
+  return visible;
+};
 watch(
   () => props.name,
   (n) => {
@@ -392,5 +420,8 @@ watch(
 @import './scss/index.scss';
 #texture {
   height: 40px !important;
+}
+.ft-input-number {
+  width: 100% !important;
 }
 </style>

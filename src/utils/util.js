@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2021-05-13 16:35:26
- * @LastEditTime: 2023-10-11 11:57:37
+ * @LastEditTime: 2023-10-27 16:59:27
  * @LastEditors: su
  * @Description: In User Settings Edit
  * @FilePath: \funcity-ide\src\utils\util.js
@@ -247,4 +247,26 @@ export const getIndexMAx = (res, alias) => {
 // 向上十位数取整数值 eg：87=》100
 export const getRound = (res) => {
   return round(res, -2);
+};
+
+/**
+ * 导出JSON文件的方法，导出并直接进行下载
+ *
+ * @param {Array|Object|JSONString} 传入导出json文件的数据, 格式为json数组或json对象或者json字符串
+ * @param {String}  导出json文件的文件名称
+ */
+export const exportFileJSON = (data = {}, filename = 'dataJSON.json') => {
+  if (typeof data === 'object' || (Array.isArray(data) && typeof data[0] === 'object'))
+    // eslint-disable-next-line no-param-reassign
+    data = JSON.stringify(data, null, 4);
+
+  // 导出数据
+  const blob = new Blob([data], { type: 'text/json' });
+  const clickEvent = new MouseEvent('click');
+  const a = document.createElement('a');
+
+  a.download = filename;
+  a.href = window.URL.createObjectURL(blob);
+  a.dataset.downloadurl = ['text/json', a.download, a.href].join(':');
+  a.dispatchEvent(clickEvent);
 };

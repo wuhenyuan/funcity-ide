@@ -30,7 +30,7 @@ const wmtsData = {
 onMounted(() => {
   const map = useMap(container.value);
   const layerManager = new LayerManager(map);
-  const { layerLoader } = map;
+  const { loader: layerLoader } = layerManager;
   if (!layerLoader) return;
   const dianlayer = layerLoader.loadGeoJson(`${window.location.origin}/data/dian.geojson`);
   const xianlayer = layerLoader.loadGeoJson(`${window.location.origin}/data/xian.geojson`);

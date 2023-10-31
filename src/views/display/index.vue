@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-09 16:39:19
- * @LastEditTime: 2023-10-23 11:26:36
+ * @LastEditTime: 2023-10-27 17:02:45
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\views\display\index.vue
@@ -54,11 +54,15 @@
             <el-button type="primary" @click="state.showLayerDialog = true">新建</el-button>
             <!-- 搜索 -->
             <el-input
-              v-model="searchInfo"
+              v-model="state.page.name"
               class="w-50 m-2"
               placeholder="请输入内容"
-              :suffix-icon="Search"
-            />
+              @input="handleSeach"
+            >
+              <template #suffix>
+                <span class="iconfont iconfont-sousuo fs-14"></span>
+              </template>
+            </el-input>
           </div>
         </div>
         <div :class="['main-content', { flex: state.revealName === '平铺' }]">
@@ -72,7 +76,12 @@
               @mouseout="item._menu = false"
             >
               <div class="main-list__item">
-                <img class="main-list-img" v-if="item.background" :src="item.background" alt="" />
+                <img
+                  class="main-list-img"
+                  v-if="item.backgroundUrl"
+                  :src="item.backgroundUrl"
+                  alt=""
+                />
                 <img class="main-list-img" v-else src="@img/bg/default_content_item.png" alt="" />
                 <div class="content__menu flex-row" v-show="item._menu">
                   <!-- <div class="content__btn" @click="handleViews(item)">预览</div> -->
@@ -105,13 +114,15 @@
                         @click="handleCopy(item, index)"
                       ></span>
                     </el-tooltip> -->
-                    <el-tooltip content="导出" v-if="userId == item.userId && item.type !== 3">
+                    <!-- <el-tooltip content="导出" v-if="userId == item.userId && item.type !== 3"> -->
+                    <el-tooltip content="导出">
                       <span
                         class="iconfont iconfont-clouddownload fs-14"
                         @click="handleExport(item, index)"
                       ></span>
                     </el-tooltip>
-                    <el-tooltip content="删除" v-if="userId == item.userId && item.type !== 3">
+                    <!-- <el-tooltip content="删除" v-if="userId == item.userId && item.type !== 3"> -->
+                    <el-tooltip content="删除">
                       <span
                         class="iconfont iconfont-shanchu1 fs-14"
                         @click="handleDel(item, index)"
@@ -122,18 +133,18 @@
               </div>
 
               <div class="flex main-list-footer">
-                <div class="name" :title="item.name">{{ item.name }}</div>
-                <div class="status">{{ item.status ? '未发布' : '已发布' }}</div>
+                <div class="name" :title="item.name">{{ item.name || '未命名' }}</div>
+                <div class="status">{{ item.status ? '已发布' : '未发布' }}</div>
               </div>
             </div>
             <!-- </div> -->
           </template>
           <template v-else>
             <div class="operation-btns">
-              <el-button type="purple" class="el-button--purple"
+              <el-button type="purple" @click="handleDeleteBatch" class="el-button--purple"
                 ><i class="iconfont iconfont-shanchu1"></i> 删除</el-button
               >
-              <el-button type="purple"><i class="iconfont iconfont-fabu1"></i> 发布</el-button>
+              <!-- <el-button type="purple"><i class="iconfont iconfont-fabu1"></i> 发布</el-button> -->
             </div>
             <el-table
               ref="multipleTableRef"
@@ -142,14 +153,34 @@
               @selection-change="handleSelectionChange"
             >
               <el-table-column type="selection" width="55" />
-              <el-table-column label="文档名称" width="200" show-overflow-tooltip>
+              <el-table-column label="文档名称" width="500" show-overflow-tooltip>
                 <template #default="scope">
                   <i class="iconfont iconfont-wenjianjia"></i>
                   {{ scope.row.name }}
                 </template>
               </el-table-column>
-              <el-table-column property="updatedTime" label="最后打开时间" width="200" />
-              <el-table-column property="size" label="大小" />
+              <el-table-column property="createdTime" label="创建时间" width="350" />
+              <el-table-column property="updatedTime" label="最后打开时间" width="350" />
+              <el-table-column property="size" label="大小">
+                <template #default="scope">
+                  <span>{{ scope.row.size || '--' }}</span>
+                </template>
+              </el-table-column>
+              <el-table-column property="backgroundUrl" label="图片">
+                <template #default="scope">
+                  <el-image
+                    class="list-item-img"
+                    :src="scope.row.backgroundUrl"
+                    :zoom-rate="1.2"
+                    :max-scale="7"
+                    :min-scale="0.2"
+                    :preview-src-list="[scope.row.backgroundUrl]"
+                    :initial-index="400"
+                    fit="contain"
+                    v-if="scope.row.backgroundUrl"
+                  />
+                </template>
+              </el-table-column>
               <el-table-column property="status" label="状态">
                 <template #default="scope">
                   <span :data-status="scope.row.status">
@@ -168,6 +199,7 @@
           background
           layout="prev, pager, next"
           :total="state.page.total"
+          class="flex-center"
         />
       </div>
     </div>
@@ -179,12 +211,16 @@
 import { onMounted, reactive, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useStore } from 'vuex';
+// import { getActive } from '@/utils/auth';
 import addScene from '@/components/addScene.vue';
-// import { cityScenesList } from '@/api/display';
+import { ElMessage, ElMessageBox } from 'element-plus';
+import { cityScenesList, cityScenesDelete, cityScenesDeleteBatch } from '@/api/display';
+import { exportFileJSON } from '@/utils/util';
 import UserInfoVue from './components/UserInfo.vue';
 
 const router = useRouter();
 const store = useStore();
+
 const state = reactive({
   showLayerDialog: false,
   dropDownStatus: 'iconfont-shangjiantou',
@@ -202,12 +238,14 @@ const state = reactive({
     { id: 2, label: '分享' }
   ],
   page: {
-    size: 10,
+    size: 18,
     current: 1,
     total: 1,
-    sortType: 1
+    name: '',
+    sortType: 2
   },
   activeMenu: 0,
+  checkedArr: '',
   list: [
     {
       id: 1,
@@ -220,55 +258,108 @@ const state = reactive({
       lastTime: '2023-10-10 12:02:00',
       useTime: '2023-10-10 12:02:00',
       detail: ''
-    },
-    {
-      id: 2,
-      name: '城市沙盘',
-      size: '2.82MB',
-      createdBy: 'su',
-      status: 0, // 0 未发布 1 已发布
-      createdTime: '2023-10-9 12:00:00',
-      updatedTime: '2023-10-9 12:01:00',
-      lastTime: '2023-10-9 9:02:00',
-      useTime: '2023-10-9 12:02:00',
-      detail: ''
-    },
-    {
-      id: 3,
-      name: '霓虹城市',
-      size: '2.82MB',
-      createdBy: 'su',
-      status: 0, // 0 未发布 1 已发布
-      createdTime: '2023-10-9 12:00:00',
-      updatedTime: '2023-10-9 12:01:00',
-      lastTime: '2023-10-9 9:02:00',
-      useTime: '2023-10-9 12:02:00',
-      detail: ''
     }
   ]
 });
-
-const handleOrderClick = (params) => {
-  console.log('%c [ params ]-252', 'font-size:13px; background:#db106c; color:#ff54b0;', params);
-  state.timeOrder = params;
+// const userId = computed(() => {
+//   const userInfo = getActive('userInfo');
+//   return userInfo.id;
+// });
+const getList = () => {
+  state.page.size = state.revealName === '平铺' ? 18 : 10;
+  cityScenesList(state.page).then((res) => {
+    const { data } = res;
+    if (data.code !== 200) return;
+    const { records, total, current } = data.result;
+    state.list = records.map((item) => {
+      return { ...item, _menu: false };
+    });
+    state.page.current = current;
+    state.page.total = total;
+  });
 };
 const handleOrderVisible = (params) => {
   state.dropDownStatus = params ? 'iconfont-xiajiantou' : 'iconfont-shangjiantou';
 };
 const handleClickReveal = () => {
   state.revealName = state.revealName === '平铺' ? '列表' : '平铺';
+  state.page.current = 1;
+  getList();
 };
 // 进入编辑页
 const handleEdits = (params) => {
   router.push({ path: `/build/${params.id}` });
 };
 // 翻页
-const handleCurrentChange = () => {};
-
-const getList = () => {
-  // cityScenesList(state.page).then((res) => {
-  //   console.log('%c [ res ]-269', 'font-size:13px; background:#1378f3; color:#57bcff;', res);
-  // });
+const handleCurrentChange = (params) => {
+  state.page.current = params;
+  getList();
+};
+// 搜索
+const handleSeach = () => {
+  // if (!state.page.name) return;
+  state.page.current = 1;
+  getList();
+};
+// 场景删除
+const handleDel = (params) => {
+  ElMessageBox.confirm(`是否确认永久删除该应用? 【${params?.name || '未命名'}】`, '提示', {
+    cancelButtonText: '取消',
+    confirmButtonText: '确定',
+    type: 'warning'
+  })
+    .then(() => {
+      cityScenesDelete(params.id).then((res) => {
+        if (res.data.code === 200) {
+          ElMessage.success('删除成功');
+          getList();
+        } else ElMessage.error('删除失败');
+      });
+    })
+    .catch(() => {
+      ElMessage.warning('已取消');
+    });
+};
+// 批量删除
+const handleDeleteBatch = () => {
+  if (!state.checkedArr) {
+    ElMessage.warning('请勾选需要删除的数据!');
+    return;
+  }
+  ElMessageBox.confirm(`是否确认批量永久删除应用?`, '提示', {
+    cancelButtonText: '取消',
+    confirmButtonText: '确定',
+    type: 'warning'
+  })
+    .then(() => {
+      cityScenesDeleteBatch(state.checkedArr).then((params) => {
+        if (params.data.code === 200) {
+          ElMessage.success('删除成功');
+          getList();
+        } else ElMessage.error('删除失败');
+      });
+    })
+    .catch(() => {
+      ElMessage.warning('已取消');
+    });
+};
+// 导出
+const handleExport = (params) => {
+  exportFileJSON(params.config);
+};
+const handleOrderClick = (params) => {
+  const activeOrder = state.timeOrderList.filter((item) => item.label === params)[0];
+  state.page = {
+    size: state.page.size,
+    current: 1,
+    total: 1,
+    sortType: activeOrder?.id
+  };
+  getList();
+  state.timeOrder = params;
+};
+const handleSelectionChange = (params) => {
+  state.checkedArr = params.map((item) => item.id).join(',');
 };
 watch(
   () => store.state.active.activeOption,
@@ -278,9 +369,7 @@ watch(
   { immediate: true, deep: true }
 );
 onMounted(() => {
-  state.list = state.list.map((item) => {
-    return { ...item, _menu: false };
-  });
+  state.list = [];
   store.commit('updateActiveField', {
     fields: ['displayList'],
     values: [state.list]
@@ -292,7 +381,7 @@ onMounted(() => {
 <style lang="scss" scoped>
 .display-container {
   width: 100%;
-  height: 100vh;
+  height: 100%;
   overflow: hidden;
   background-color: #181a24;
   .fun-header {
@@ -322,6 +411,7 @@ onMounted(() => {
       box-sizing: border-box;
       .main-header {
         justify-content: space-between;
+        align-items: center;
         .reveal-name {
           padding-left: 30px;
           color: var(--default-color);
@@ -350,6 +440,10 @@ onMounted(() => {
           border: none;
           padding: 0;
           font-size: 14px;
+          margin-right: 20px;
+        }
+        .el-input {
+          margin-right: 20px;
         }
       }
       .main-content {
@@ -359,11 +453,15 @@ onMounted(() => {
         padding: 10px 0;
         overflow: auto;
         flex-wrap: wrap;
+        align-content: baseline;
+        // justify-content: space-around;
         // background: #2e2f36;
         .main-list {
           width: 296px;
           height: 197px;
-          margin: 14px;
+          margin: 14px 30px;
+          margin-left: 0;
+          margin-right: 17px;
           border-radius: 0 0 6px 6px;
           position: relative;
           display: flex;
@@ -407,6 +505,9 @@ onMounted(() => {
             border: 1px solid #4e52f2;
           }
         }
+        // .main-list:nth-child(6n) {
+        //   margin-right: 0 !important;
+        // }
         .operation-btns {
           text-align: left;
           margin-bottom: 10px;
@@ -430,7 +531,12 @@ onMounted(() => {
             background: #ff5500;
             border-radius: 6px;
             color: var(--white-color);
+            cursor: default;
           }
+        }
+        .list-item-img {
+          width: 60px;
+          height: 40px;
         }
       }
     }
