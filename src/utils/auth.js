@@ -1,12 +1,12 @@
 /*
  * @Author: Su
  * @Date: 2022-04-08 11:21:48
- * @LastEditTime: 2023-10-09 15:58:33
+ * @LastEditTime: 2023-11-07 16:58:37
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\utils\auth.js
  */
-const TokenKey = 'FunCityIDE_token';
+const TokenKey = 'bi_token';
 /**
  * @description: 获取token
  */
@@ -45,7 +45,7 @@ export const setStorageAll = (keys, values) =>
 /**
  * @description: 批量删除
  */
-export const deleteStorageAll = (keys = ['FunCityIDE_token', 'userInfo', 'nodes', 'seat']) =>
+export const deleteStorageAll = (keys = ['bi_token', 'userInfo', 'nodes', 'seat']) =>
   keys.forEach((key) => window.localStorage.removeItem(key));
 
 //  设置session

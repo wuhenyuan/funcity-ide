@@ -2,10 +2,10 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2021-04-22 16:25:54
- * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2023-10-17 15:49:49
+ * @LastEditors: su
+ * @LastEditTime: 2023-11-07 16:57:45
  */
-import { createRouter, createWebHashHistory } from 'vue-router';
+import { createRouter, createWebHistory } from 'vue-router';
 // eslint-disable-next-line import/no-unresolved
 // import Home from '@/views/Home.vue';
 import testRoute from './testRoute';
@@ -27,8 +27,8 @@ const routes = [
     component: () => import('@/views/display/index.vue')
   },
   {
-    path: '/build/:id',
-    name: 'Build',
+    path: '/mapCityBuild/:id',
+    name: 'mapCityBuild',
     component: () => import('@/views/build/index.vue')
   },
   {
@@ -41,19 +41,24 @@ const routes = [
     path: '/init',
     name: 'init',
     component: () => import('@/components/test/initMap.vue')
+  },
+  {
+    path: '/404',
+    name: 'notfound',
+    component: () => import(/* webpackChunkName: "fail-1" */ '@/views/404.vue')
   }
 ];
 
 const router = createRouter({
-  history: createWebHashHistory(),
+  history: createWebHistory(),
   routes
 });
-// router.beforeEach((to, from, next) => {
-//   // 获取userName
-//   const userName = sessionStorage.getItem('userName');
-//   if (to.name !== 'Login' && !userName) {
-//     next('/login');
-//   }
-//   next();
-// });
+router.beforeEach((to, from, next) => {
+  // 获取userName
+  const userName = sessionStorage.getItem('userName');
+  if (to.name !== 'Login' && !userName) {
+    next('/login');
+  }
+  next();
+});
 export default router;

@@ -78,7 +78,7 @@ watch(
 .map-control {
   position: fixed;
   pointer-events: auto;
-  top: 50px;
+  top: 70px;
   right: 352px;
   width: -webkit-fit-content;
   width: -moz-fit-content;

@@ -89,7 +89,7 @@
       border: none !important;
     }
     .el-tabs__item {
-      width: calc(100% / 3);
+      // width: calc(100% / 3);
       border: none !important;
       color: var(--white-color);
       background-color: #383b47;
@@ -111,6 +111,12 @@
       margin-right: 5px;
     }
   }
+}
+.avue-empty__desc {
+  color: #fff;
+}
+.el-form-item__label {
+  color: #fff !important;
 }
 .el-table {
   .el-table__header {
@@ -198,12 +204,6 @@
 .el-table td,
 .el-table th.is-leaf {
   border-color: #859094 !important;
-}
-.avue-empty__desc {
-  color: #fff;
-}
-.el-form-item__label {
-  color: #fff !important;
 }
 
 .hover-row td,
