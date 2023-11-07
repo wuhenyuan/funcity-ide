@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-09 16:39:19
- * @LastEditTime: 2023-10-27 17:02:45
+ * @LastEditTime: 2023-11-06 15:18:16
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\views\display\index.vue
@@ -288,7 +288,7 @@ const handleClickReveal = () => {
 };
 // 进入编辑页
 const handleEdits = (params) => {
-  router.push({ path: `/build/${params.id}` });
+  router.push({ path: `/mapCityBuild/${params.id}` });
 };
 // 翻页
 const handleCurrentChange = (params) => {

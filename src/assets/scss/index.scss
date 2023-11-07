@@ -82,17 +82,17 @@ select:-webkit-autofill {
 
 $width: 858px;
 @mixin base {
-  width: $width;
-  height: fit-content;
-  max-height: calc(100% - 300px);
-  position: absolute;
-  top: 221px;
+  // width: $width;
+  // height: fit-content;
+  // max-height: calc(100% - 300px);
+  // position: absolute;
+  // top: 221px;
   pointer-events: auto;
   z-index: 2;
   background-size: contain;
 }
 .content_left {
-  left: 38px;
+  // left: 38px;
   animation: left-in 2s normal;
   @include base;
 }

@@ -76,7 +76,7 @@ const handleSubmit = () => {
     .then((res) => {
       if (res.data.code !== 200) return;
       emits('close', false);
-      router.push({ path: `/build/${res.data.result.id}` });
+      router.push({ path: `/mapCityBuild/${res.data.result.id}` });
     })
     .catch(() => {
       ElMessage.error('新建场景失败!');

@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-16 11:22:40
- * @LastEditTime: 2023-10-30 11:50:34
- * @LastEditors: sudongpeng denny@frontop.cn
+ * @LastEditTime: 2023-11-07 16:59:24
+ * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\components\layerDrawer.vue
 -->
@@ -10,21 +10,20 @@
   <div class="layer-drawer">
     <el-tabs type="border-card" class="tabs-container">
       <el-tab-pane label="图层">
+        <div class="drawer-header flex flex-justify-evenly flex-align-center">
+          <i
+            v-for="item in state.footer"
+            :key="item.id"
+            :class="`iconfont fs-14 iconfont-${item.icon}`"
+            :title="item.title"
+            @click="handleClickBtn(item)"
+            :disabled="item.disabled"
+          ></i>
+        </div>
         <layerListCom :list="state.layerList"></layerListCom>
       </el-tab-pane>
-      <!-- <el-tab-pane label="历史记录"></el-tab-pane>
-      <el-tab-pane label="警告"></el-tab-pane> -->
+      <el-tab-pane label="历史记录"></el-tab-pane>
     </el-tabs>
-    <div class="drawer-footer flex">
-      <i
-        v-for="item in state.footer"
-        :key="item.id"
-        :class="`iconfont iconfont-${item.icon}`"
-        :title="item.title"
-        @click="handleClickBtn(item)"
-        :disabled="item.disabled"
-      ></i>
-    </div>
   </div>
 </template>
 
@@ -36,9 +35,11 @@ import store from '../../../store';
 const emits = defineEmits(['handleBtn']);
 const state = reactive({
   footer: [
-    { id: 1, title: '复制', icon: 'copy', disabled: false },
-    { id: 2, title: '新增图层', icon: 'tianjia', disabled: false },
-    { id: 3, title: '删除图层', icon: 'shanchu1', disabled: false }
+    { id: 1, title: '添加', icon: 'tianjia', disabled: false },
+    { id: 2, title: '上移', icon: 'zhiding', disabled: false },
+    { id: 3, title: '下移', icon: 'zhidi', disabled: false },
+    { id: 4, title: '复制', icon: 'copy', disabled: false },
+    { id: 5, title: '删除图层', icon: 'shanchu1', disabled: false }
   ],
   defaultLayer: [
     {
@@ -107,19 +108,20 @@ onMounted(() => {});
 .tabs-container {
   height: calc(100% - 30px);
 }
-.drawer-footer {
-  justify-content: flex-end;
-  height: 30px;
-  line-height: 30px;
-  border-top: 1px solid #000;
+.drawer-header {
+  // justify-content: flex-start;
+  width: 100%;
+  height: 39px;
+  line-height: 39px;
+  border-bottom: 1px solid #000;
   box-sizing: border-box;
   i {
     margin-right: 10px;
-    color: #fff;
+    color: #bfbfbf;
     font-size: 12px;
     cursor: pointer;
     &:hover {
-      color: #8b58e7;
+      color: #fff;
     }
     &[disabled='true'] {
       color: var(--default-color);
@@ -131,12 +133,44 @@ onMounted(() => {});
 }
 :deep(.el-tabs) {
   .el-tabs__header {
-    height: 35px;
+    height: 40px;
   }
+  .el-tabs__nav-scroll,
+  .el-tabs__nav {
+    height: 100%;
+  }
+  .el-tabs__item {
+    width: 50% !important;
+  }
+
   .el-tabs__content {
-    height: calc(100% - 35px);
-    overflow-y: auto;
+    height: calc(100% - 16px) !important;
+    overflow-y: hidden;
     box-sizing: border-box;
+    padding: 0;
+  }
+}
+:deep(.el-tree) {
+  overflow: auto;
+  height: calc(100% - 39px);
+  .el-tree-node__children {
+    .el-checkbox__inner {
+      border: none !important;
+      width: 20px;
+      // background-image: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABcAAAAOBAMAAAA23ZrAAAAAG1BMVEUAAAD////////////////////////////////rTT7CAAAACHRSTlMA33+/IJ9AYGk5f3IAAABPSURBVAjXY8ALnCwajWBs147G4A4hCJtFoiOBQaNDBMzh6GhjYGDtaAZzLDoaGBjYOjoU4Bx2KMexox2hjEWiEWSAAdzowI4mJEuFGPADACzaFDeYKiYwAAAAAElFTkSuQmCC') !important;
+      background-image: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABcAAAAOBAMAAAA23ZrAAAAAG1BMVEUAAAD////////////////////////////////rTT7CAAAACHRSTlMAv59Af2DfIJNcE8UAAABhSURBVAjXY8AGWOGs4mAGCQMo27FDgLEJymZsU2GQUCiAcCQcGBib2FvAbJZWIF+BXQysiU2BAaQjQgHEYW4FSjAwt0H0OAAl2D2SIRyghElHWwHU8ibmjqQAqAQ7iIEJAKoEDhs04WuLAAAAAElFTkSuQmCC');
+      background-color: transparent !important;
+      background-size: contain;
+      background-position: center;
+
+      &::after {
+        display: none !important;
+      }
+    }
+    .is-checked .el-checkbox__inner {
+      // background-image: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABcAAAAOBAMAAAA23ZrAAAAAG1BMVEUAAAD////////////////////////////////rTT7CAAAACHRSTlMAv59Af2DfIJNcE8UAAABhSURBVAjXY8AGWOGs4mAGCQMo27FDgLEJymZsU2GQUCiAcCQcGBib2FvAbJZWIF+BXQysiU2BAaQjQgHEYW4FSjAwt0H0OAAl2D2SIRyghElHWwHU8ibmjqQAqAQ7iIEJAKoEDhs04WuLAAAAAElFTkSuQmCC') !important;
+      background-image: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABcAAAAOBAMAAAA23ZrAAAAAG1BMVEUAAAD////////////////////////////////rTT7CAAAACHRSTlMA33+/IJ9AYGk5f3IAAABPSURBVAjXY8ALnCwajWBs147G4A4hCJtFoiOBQaNDBMzh6GhjYGDtaAZzLDoaGBjYOjoU4Bx2KMexox2hjEWiEWSAAdzowI4mJEuFGPADACzaFDeYKiYwAAAAAElFTkSuQmCC');
+    }
   }
 }
 </style>
