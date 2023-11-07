@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2021-04-22 16:25:54
  * @LastEditors: su
- * @LastEditTime: 2023-11-07 16:57:45
+ * @LastEditTime: 2023-11-07 17:15:05
  */
 import { createRouter, createWebHistory } from 'vue-router';
 // eslint-disable-next-line import/no-unresolved
@@ -55,7 +55,7 @@ const router = createRouter({
 });
 router.beforeEach((to, from, next) => {
   // 获取userName
-  const userName = sessionStorage.getItem('userName');
+  const userName = localStorage.getItem('userInfo');
   if (to.name !== 'Login' && !userName) {
     next('/login');
   }
