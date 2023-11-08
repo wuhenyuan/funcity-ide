@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-16 11:22:40
- * @LastEditTime: 2023-11-07 16:59:24
+ * @LastEditTime: 2023-11-08 11:24:31
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\components\layerDrawer.vue
@@ -153,11 +153,11 @@ onMounted(() => {});
 :deep(.el-tree) {
   overflow: auto;
   height: calc(100% - 39px);
-  .el-tree-node__children {
+  .el-tree-node__children,
+  .el-tree-node__content {
     .el-checkbox__inner {
       border: none !important;
       width: 20px;
-      // background-image: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABcAAAAOBAMAAAA23ZrAAAAAG1BMVEUAAAD////////////////////////////////rTT7CAAAACHRSTlMA33+/IJ9AYGk5f3IAAABPSURBVAjXY8ALnCwajWBs147G4A4hCJtFoiOBQaNDBMzh6GhjYGDtaAZzLDoaGBjYOjoU4Bx2KMexox2hjEWiEWSAAdzowI4mJEuFGPADACzaFDeYKiYwAAAAAElFTkSuQmCC') !important;
       background-image: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABcAAAAOBAMAAAA23ZrAAAAAG1BMVEUAAAD////////////////////////////////rTT7CAAAACHRSTlMAv59Af2DfIJNcE8UAAABhSURBVAjXY8AGWOGs4mAGCQMo27FDgLEJymZsU2GQUCiAcCQcGBib2FvAbJZWIF+BXQysiU2BAaQjQgHEYW4FSjAwt0H0OAAl2D2SIRyghElHWwHU8ibmjqQAqAQ7iIEJAKoEDhs04WuLAAAAAElFTkSuQmCC');
       background-color: transparent !important;
       background-size: contain;
@@ -168,8 +168,12 @@ onMounted(() => {});
       }
     }
     .is-checked .el-checkbox__inner {
-      // background-image: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABcAAAAOBAMAAAA23ZrAAAAAG1BMVEUAAAD////////////////////////////////rTT7CAAAACHRSTlMAv59Af2DfIJNcE8UAAABhSURBVAjXY8AGWOGs4mAGCQMo27FDgLEJymZsU2GQUCiAcCQcGBib2FvAbJZWIF+BXQysiU2BAaQjQgHEYW4FSjAwt0H0OAAl2D2SIRyghElHWwHU8ibmjqQAqAQ7iIEJAKoEDhs04WuLAAAAAElFTkSuQmCC') !important;
       background-image: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABcAAAAOBAMAAAA23ZrAAAAAG1BMVEUAAAD////////////////////////////////rTT7CAAAACHRSTlMA33+/IJ9AYGk5f3IAAABPSURBVAjXY8ALnCwajWBs147G4A4hCJtFoiOBQaNDBMzh6GhjYGDtaAZzLDoaGBjYOjoU4Bx2KMexox2hjEWiEWSAAdzowI4mJEuFGPADACzaFDeYKiYwAAAAAElFTkSuQmCC');
+    }
+  }
+  .el-tree-node:not(.is-checked) {
+    .el-checkbox__inner {
+      background-image: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABcAAAAOBAMAAAA23ZrAAAAAG1BMVEUAAAD////////////////////////////////rTT7CAAAACHRSTlMAv59Af2DfIJNcE8UAAABhSURBVAjXY8AGWOGs4mAGCQMo27FDgLEJymZsU2GQUCiAcCQcGBib2FvAbJZWIF+BXQysiU2BAaQjQgHEYW4FSjAwt0H0OAAl2D2SIRyghElHWwHU8ibmjqQAqAQ7iIEJAKoEDhs04WuLAAAAAElFTkSuQmCC');
     }
   }
 }

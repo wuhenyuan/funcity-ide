@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-11-07 16:59:06
+ * @LastEditTime: 2023-11-08 11:53:33
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -207,8 +207,8 @@ const state = reactive({
 const saveScenePic = () => {
   const el = document.getElementById('map-container');
   const options = {
-    width: el.offsetWidth / 2,
-    height: el.offsetHeight / 2,
+    width: el.offsetWidth,
+    height: el.offsetHeight,
     useCORS: true, // 是否尝试使用 CORS 从服务器加载图像
     allowTaint: false // 是否允许跨源图像污染画布
   };
@@ -277,8 +277,16 @@ const layerDrawerFun = (params) => {
       break;
   }
 };
+const downloadBase64Image = (base64, fileName) => {
+  const a = document.createElement('a');
+  a.href = base64;
+  a.download = fileName;
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+};
 const handleMenu = (params) => {
-  console.log('%c [ params ]-292', 'font-size:13px; background:#e61c3c; color:#ff6080;', params);
   switch (params.label) {
     case '左侧栏':
       state.layerDrawer = !state.layerDrawer;
@@ -287,6 +295,9 @@ const handleMenu = (params) => {
       state.propertyDrawer = !state.propertyDrawer;
       break;
     case '导出图片':
+      saveScenePic().then((res) => {
+        downloadBase64Image(res, `${state.id}.jpg`);
+      });
       break;
     case '导入场景':
       break;

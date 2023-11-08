@@ -13,10 +13,10 @@
     :props="state.defaultProps"
     :draggable="true"
     :check-strictly="true"
+    :render-content="renderContent"
     @node-click="handleClick"
     @check-change="handleChange"
   ></el-tree>
-  <!-- @node-drop="handleNodeDrop" -->
 </template>
 
 <script setup>
@@ -42,9 +42,56 @@ const state = reactive({
     label: 'label'
   },
   isActive: null,
+  isMouseId: null,
   list: [],
   allNodes: []
 });
+// 点击定位
+const handlePosition = (params) => {
+  console.log(
+    '%c [ handlePosition ]-50',
+    'font-size:13px; background:#893480; color:#cd78c4;',
+    params
+  );
+};
+// 点击查看子菜单
+// const handleShowMenu = (params) => {
+//   console.log(
+//     '%c [ 点击查看子菜单 ]-50',
+//     'font-size:13px; background:#893480; color:#cd78c4;',
+//     params
+//   );
+// };
+const handleMove = (params, status) => {
+  state.isMouseId = status === 'over' ? params.id : null;
+};
+const renderContent = (h, { node, data }) => {
+  return h(
+    'div',
+    {
+      style: 'width:100%',
+      class: 'custom-tree-node flex flex-justify-between',
+      onmouseover: () => handleMove(data, 'over'),
+      onmouseout: () => handleMove(data, 'out')
+    },
+    h('span', null, node.label),
+    h(
+      'span',
+      null,
+      h('i', {
+        style: `display:${state.isMouseId === data.id && node.isLeaf ? 'inline-block' : 'none'}`,
+        class: 'icon-item iconfont iconfont-position fs-14',
+        onClick: () => handlePosition(data)
+      })
+      // h('i', {
+      //   style: `display:${state.isMouseId === data.id ? 'inline-block' : 'none'}`,
+      //   class: 'icon-item iconfont iconfont-gengduo fs-14',
+      //   onClick: () => handleShowMenu(data)
+      // })
+    )
+  );
+};
+
 const getCheckAll = (params) => {
   const data = params;
   const ids = [];
@@ -143,7 +190,6 @@ watch(
   .layer-list-child {
     .layer-list-label-content {
       padding-left: 24px;
-      // width: calc(100% - 40px);
     }
   }
 }
