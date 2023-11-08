@@ -25,6 +25,7 @@
       <tileLayerCom v-if="state.menuActive === 1" />
       <vectorSlice v-if="state.menuActive === 2" />
       <GeoJsonCom v-if="state.menuActive === 3" />
+      <terrain-service v-if="state.menuActive === 4"></terrain-service>
     </div>
   </el-dialog>
 </template>
@@ -34,6 +35,7 @@ import { onMounted, reactive, defineProps, watch } from 'vue';
 import tileLayerCom from '@/components/layer/components/tileLayer.vue';
 import vectorSlice from '@/components/layer/components/vectorSlice.vue';
 import GeoJsonCom from '@/components/layer/components/GeoJson.vue';
+import TerrainService from '@/components/layer/components/TerrainService.vue';
 
 const props = defineProps({
   visible: {
@@ -47,7 +49,9 @@ const state = reactive({
   menuList: [
     { id: 1, label: '瓦片图层' },
     { id: 2, label: '矢量切片' },
-    { id: 3, label: 'GeoJson' }
+    { id: 3, label: 'GeoJson' },
+    // 地形有且仅有一份 判断已有地形前提下 禁止再次上传地形数据
+    { id: 4, label: '地形服务' }
   ]
 });
 watch(
