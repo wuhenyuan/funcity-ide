@@ -4,7 +4,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-11-09 14:24:12
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-11-09 15:58:32
+ * @LastEditTime: 2023-11-09 16:49:29
  * @Description: 视角控制器
  */
 import Viewpoint from './Viewpoint';
@@ -19,6 +19,8 @@ export default class ViewControl {
     this.maxPitch = 90; // 俯仰角
     this.minExtent = [110, 20]; // 最小坐标
     this.maxExtend = [114, 23]; // 最大坐标
+    // 漫游相关参数
+    this.counter = 0;
     this.roamGap = 5; // 漫游间隔
     this.flyTime = 1; // 飞行时间
     this.roams = []; // 视角漫游列表
@@ -96,10 +98,11 @@ export default class ViewControl {
    * @param {*} y
    */
   setMinLonlat(xmin, ymin) {
-    const currentExtent = this._map.getExtent();
     if (!maptalks) return new Error('maptalks 未安装挂载');
+    const currentExtent = this._map.getExtent();
     const newExtent = new maptalks.Extent(xmin, ymin, currentExtent.xmax, currentExtent.ymax);
     this._map.setMaxExtent(newExtent);
+    this.minExtent = [xmin, ymin];
     return newExtent;
   }
 
@@ -109,8 +112,9 @@ export default class ViewControl {
    * @param {*} y
    */
   setMaxLonlat(xmax, ymax) {
-    const currentExtent = this._map.getExtent();
     if (!maptalks) return new Error('maptalks 未安装挂载');
+    this.maxExtend = [xmax, ymax];
+    const currentExtent = this._map.getExtent();
     const newExtent = new maptalks.Extent(currentExtent.xmin, currentExtent.ymin, xmax, ymax);
     this._map.setMaxExtent(newExtent);
     return newExtent;
@@ -121,7 +125,7 @@ export default class ViewControl {
    * @param {*} second
    */
   setRoamGap(second) {
-    console.log('second', second);
+    this.roamGap = second instanceof Number ? second : 5;
   }
 
   /**
@@ -129,7 +133,13 @@ export default class ViewControl {
    * @param {Array} viewPointArray
    */
   setViewpoints(viewPointArray) {
-    console.log('viewPointArray', viewPointArray);
+    if (viewPointArray instanceof Array) {
+      this.roams = viewPointArray.map((viewPoint) => {
+        return new Viewpoint(viewPoint);
+      });
+      return this.roams;
+    }
+    return new Error('viewPointArray 不是有效值');
   }
 
   /**
@@ -138,32 +148,55 @@ export default class ViewControl {
    */
   pushViewpoint(
     args = {
-      center: [],
+      center: [116.39022241, 39.91593771],
       zoom: 10,
       pitch: 45,
       bearing: 45
     }
   ) {
     const vp = new Viewpoint(args);
-    console.log('vp', vp);
+    if (vp) this.roams.push(vp);
   }
 
   // 根据下标删除漫游点
   delViewpoint(index) {
-    console.log('index', index);
+    if (!this.roams[index]) {
+      return new Error('index不合法');
+    }
+    this.roams.splice(index, 1);
+    return this.roams;
   }
 
   // 设置飞行时间
   setFlytime(second) {
-    console.log('second', second);
+    this.flyTime = second;
   }
 
   /**
    * 漫游
-   * @param {*} arr
    */
-  roam(arr) {
-    console.log('arr', arr);
+  roamPlay() {
+    this.roamTimer = setInterval(() => {
+      if (this.counter === this.roams.length) {
+        this.roamStop();
+      }
+      this._map.animateTo(
+        { ...this.roams[this.counter] },
+        {
+          duration: this.flyTime
+        }
+      );
+      this.counter += 1;
+    }, this.roamGap + this.flyTime);
+  }
+
+  roamPause() {
+    if (this.roamTimer) clearInterval(this.roamTimer);
+  }
+
+  roamStop() {
+    if (this.roamTimer) clearInterval(this.roamTimer);
+    this.counter = 0;
   }
 
   destory() {
