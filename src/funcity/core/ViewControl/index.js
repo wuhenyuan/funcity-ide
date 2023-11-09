@@ -11,7 +11,6 @@ import Viewpoint from './Viewpoint';
 
 export default class ViewControl {
   constructor(map) {
-    this.map = map;
     this.rotatePlayer = null;
     this.autoRotate = false; // 自动旋转
     this.zoom = [0, 20]; // 缩放
@@ -22,14 +21,21 @@ export default class ViewControl {
     this.roamGap = 5; // 漫游间隔
     this.flyTime = 1; // 飞行时间
     this.roams = []; // 视角漫游列表
+    Object.defineProperty(this, '_map', {
+      value: map,
+      enumerable: false,
+      writable: false,
+      configurable: false
+    });
+
     return this;
   }
 
   rotatePlay() {
     if (!this.rotatePlayer) {
-      this.rotatePlayer = this.map.animateTo(
+      this.rotatePlayer = this._map.animateTo(
         {
-          bearing: this.map.getBearing() + 360
+          bearing: this._map.getBearing() + 360
         },
         {
           easing: 'linear',
@@ -38,6 +44,7 @@ export default class ViewControl {
         }
       );
     }
+    this.lockRotate(true);
     this.rotatePlayer.play();
   }
 
@@ -60,10 +67,15 @@ export default class ViewControl {
 
   /**
    * 旋转角限制
-   * @param {*} isLock
+   * @param {boolean} isLock
    */
   lockRotate(isLock) {
-    console.log('isLock', isLock);
+    this._map.setOptions(
+      Object.assign(this._map.options, {
+        dragRotate: Boolean(isLock),
+        touchRotate: Boolean(isLock)
+      })
+    );
   }
 
   /**
