@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-09-26 14:34:02
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-10-30 14:47:23
+ * @LastEditTime: 2023-11-09 17:14:25
  * @Description: 图层管理器
  */
 
@@ -171,6 +171,11 @@ export default class LayerManager {
 
     if (data instanceof LayerData) {
       this.removeLayer(data.id);
+    }
+    try {
+      this.removeLayer(data);
+    } catch (error) {
+      console.log('error', error);
     }
   }
 
