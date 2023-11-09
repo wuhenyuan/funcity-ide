@@ -3,9 +3,10 @@
  * @Author: 苏东鹏
  * @Date: 2023-11-09 14:24:12
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-11-09 14:24:14
+ * @LastEditTime: 2023-11-09 15:07:06
  * @Description: 视角控制器
  */
+import Viewpoint from './Viewpoint';
 
 export default class ViewControl {
   constructor(map) {
@@ -63,18 +64,18 @@ export default class ViewControl {
   }
 
   /**
-   * 设置
-   * @param {*} arr
+   * 设置视点列表
+   * @param {Array} viewPointArray
    */
-  setRoams(arr) {
-    console.log('arr', arr);
+  setViewpoints(viewPointArray) {
+    console.log('viewPointArray', viewPointArray);
   }
 
   /**
    * 增加漫游点
    * @param {*} args
    */
-  pushRoam(
+  pushViewpoint(
     args = {
       center: [],
       zoom: 10,
@@ -82,16 +83,25 @@ export default class ViewControl {
       bearing: 45
     }
   ) {
-    console.log('args', ...args);
+    const vp = new Viewpoint(args);
+    console.log('vp', vp);
   }
 
   // 根据下标删除漫游点
-  delRoam(index) {
+  delViewpoint(index) {
     console.log('index', index);
   }
 
   // 设置飞行时间
   setFlytime(second) {
     console.log('second', second);
+  }
+
+  /**
+   * 漫游
+   * @param {*} arr
+   */
+  roam(arr) {
+    console.log('arr', arr);
   }
 }
