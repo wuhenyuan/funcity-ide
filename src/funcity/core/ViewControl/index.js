@@ -4,11 +4,12 @@
  * @Author: 苏东鹏
  * @Date: 2023-11-09 14:24:12
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-11-09 15:46:58
+ * @LastEditTime: 2023-11-09 15:58:32
  * @Description: 视角控制器
  */
 import Viewpoint from './Viewpoint';
 
+const { maptalks } = window;
 export default class ViewControl {
   constructor(map) {
     this.rotatePlayer = null;
@@ -94,8 +95,12 @@ export default class ViewControl {
    * @param {*} x
    * @param {*} y
    */
-  setMinExtent(x, y) {
-    console.log('x, y', x, y);
+  setMinLonlat(xmin, ymin) {
+    const currentExtent = this._map.getExtent();
+    if (!maptalks) return new Error('maptalks 未安装挂载');
+    const newExtent = new maptalks.Extent(xmin, ymin, currentExtent.xmax, currentExtent.ymax);
+    this._map.setMaxExtent(newExtent);
+    return newExtent;
   }
 
   /**
@@ -103,8 +108,12 @@ export default class ViewControl {
    * @param {*} x
    * @param {*} y
    */
-  setMaxExtent(x, y) {
-    console.log('x, y', x, y);
+  setMaxLonlat(xmax, ymax) {
+    const currentExtent = this._map.getExtent();
+    if (!maptalks) return new Error('maptalks 未安装挂载');
+    const newExtent = new maptalks.Extent(currentExtent.xmin, currentExtent.ymin, xmax, ymax);
+    this._map.setMaxExtent(newExtent);
+    return newExtent;
   }
 
   /**
