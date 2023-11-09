@@ -1,9 +1,10 @@
+/* eslint-disable no-unused-expressions */
 /* eslint-disable class-methods-use-this */
 /*
  * @Author: 苏东鹏
  * @Date: 2023-11-09 14:24:12
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-11-09 15:07:06
+ * @LastEditTime: 2023-11-09 15:20:20
  * @Description: 视角控制器
  */
 import Viewpoint from './Viewpoint';
@@ -11,12 +12,45 @@ import Viewpoint from './Viewpoint';
 export default class ViewControl {
   constructor(map) {
     this.map = map;
+    this.rotatePlayer = null;
+    this.autoRotate = false; // 自动旋转
+    this.zoom = [0, 20]; // 缩放
+    this.isRotate = true; // 旋转角限制
+    this.maxPitch = 90; // 俯仰角
+    this.minExtent = [110, 20]; // 最小坐标
+    this.maxExtend = [114, 23]; // 最大坐标
+    this.roamGap = 5; // 漫游间隔
+    this.flyTime = 1; // 飞行时间
+    this.roams = []; // 视角漫游列表
     return this;
+  }
+
+  rotatePlay() {
+    if (!this.rotatePlayer) {
+      this.rotatePlayer = this.map.animateTo(
+        {
+          bearing: this.map.getBearing() + 360
+        },
+        {
+          easing: 'linear',
+          duration: 15 * 1000,
+          repeat: true
+        }
+      );
+    }
+    this.rotatePlayer.play();
+  }
+
+  rotatePause() {
+    if (this.rotatePlayer) {
+      this.rotatePlayer.pause();
+    }
   }
 
   // 控制自动旋转
   autoRotate(isAutoRotate) {
-    console.log('isAutoRotate', isAutoRotate);
+    this.autoRotate = isAutoRotate;
+    isAutoRotate ? this.rotatePlay() : this.rotatePause();
   }
 
   // 设置最大最小缩放
@@ -103,5 +137,11 @@ export default class ViewControl {
    */
   roam(arr) {
     console.log('arr', arr);
+  }
+
+  destory() {
+    this.rotatePause();
+    this.rotatePlayer = null;
+    this.roams = [];
   }
 }
