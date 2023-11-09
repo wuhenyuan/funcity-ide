@@ -3,7 +3,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-27 15:33:44
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-10-27 16:48:40
+ * @LastEditTime: 2023-11-09 17:17:07
  * @Description:  Geojson 数据
  */
 import Tools from '../../../utils/Tools';
@@ -14,12 +14,12 @@ export default class GeojsonData extends Base {
     const { _layer: geoLayer } = layerData;
     const data = geoLayer.getData();
     const style = geoLayer.getStyle();
-    if (!data) return undefined;
     super({
-      label: data.name,
       zIndex: index,
       visible: geoLayer.options.visible
     });
+    if (!data) return undefined;
+    this.label = data.name;
     this.parent = geoLayer.getId();
     this.pid = layerData.id;
     this.style = Tools.copy(style);
