@@ -4,7 +4,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-11-09 14:24:12
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-11-09 15:20:20
+ * @LastEditTime: 2023-11-09 15:46:58
  * @Description: 视角控制器
  */
 import Viewpoint from './Viewpoint';
@@ -79,9 +79,15 @@ export default class ViewControl {
   }
 
   /**
-   * 俯仰角
+   * 最大仰角
    */
-  setMaxPitch() {}
+  setMaxPitch(value) {
+    if (!value || !(value instanceof Number)) return new Error(`非法值：${value}`);
+    Object.assign(this._map.options, {
+      maxPitch: value
+    });
+    return this._map.options.maxPitch;
+  }
 
   /**
    * 最小坐标
