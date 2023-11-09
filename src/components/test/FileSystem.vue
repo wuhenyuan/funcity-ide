@@ -20,7 +20,7 @@
 import { ref, onMounted } from 'vue';
 import useGUI from '@/hooks/useGUI';
 import FileManager from '@/funcity/core/FileManager';
-import App from '@/funcity/core/App';
+import { Funcity } from '@/funcity/core/App';
 
 const { gui } = useGUI();
 const container = ref();
@@ -48,14 +48,14 @@ const initGui = () => {
     初始化方式: null,
     退出: null
   };
+  let app;
   gui.value
     .add(option, '初始化方式', { 未选择: null, 新建: 'new', 导入: 'input' })
     .onFinishChange((val) => {
-      FileManager.remove();
       const selected = {
         new: () => {
           showModal.value = false;
-          const app = new App(container.value);
+          app = new Funcity(container.value);
           console.log('app', app);
         },
         input: () => {
@@ -75,7 +75,7 @@ const initGui = () => {
     .onChange((val) => {
       const exitMethod = {
         save: () => {
-          FileManager.save();
+          app.save();
         }
       };
       if (exitMethod[val]) exitMethod[val]();
