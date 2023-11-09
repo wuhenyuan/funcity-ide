@@ -30,6 +30,7 @@ const wmtsData = {
 onMounted(() => {
   const map = useMap(container.value);
   const layerManager = new LayerManager(map);
+  window.layerManager = layerManager;
   const { loader: layerLoader } = layerManager;
   if (!layerLoader) return;
   const dianlayer = layerLoader.loadGeoJson(`${window.location.origin}/data/dian.geojson`);
@@ -41,9 +42,8 @@ onMounted(() => {
     if (val) {
       // 处理加载
       wmtsLayerName.value = layerLoader.loadWMTS(wmtsData);
-      console.log('wmtsLayerName.value', wmtsLayerName.value);
     } else {
-      layerManager.remove(wmtsLayerName.value);
+      layerManager.remove(wmtsLayerName.value.getId());
     }
   });
 
