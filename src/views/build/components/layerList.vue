@@ -16,6 +16,7 @@
     :render-content="renderContent"
     @node-click="handleClick"
     @check-change="handleChange"
+    :key="state.allNodes"
   ></el-tree>
 </template>
 
