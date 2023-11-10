@@ -4,7 +4,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-11-09 14:24:12
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-11-10 15:08:14
+ * @LastEditTime: 2023-11-10 15:52:57
  * @Description: 视角控制器
  */
 import Viewpoint from './Viewpoint';
@@ -177,11 +177,12 @@ export default class ViewControl {
    * 漫游
    */
   roamPlay(callback) {
+    console.log('callback', callback);
     const playTime = (this.roamGap + this.flyTime) * 1000;
-    const animation = (_callback) => {
+    const animation = () => {
       if (this.counter === this.roams.length) {
         this.roamStop();
-        if (callback && callback instanceof Function) _callback();
+        if (callback && callback instanceof Function) callback();
         return 'finish';
       }
       this._map.animateTo(
@@ -193,7 +194,7 @@ export default class ViewControl {
       this.counter += 1;
       return animation;
     };
-    this.roamTimer = setInterval(animation(callback), playTime);
+    this.roamTimer = setInterval(animation(), playTime);
     return 'no play';
   }
 
