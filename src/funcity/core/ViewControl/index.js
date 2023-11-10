@@ -4,7 +4,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-11-09 14:24:12
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-11-10 11:10:48
+ * @LastEditTime: 2023-11-10 14:41:26
  * @Description: 视角控制器
  */
 import Viewpoint from './Viewpoint';
@@ -126,7 +126,7 @@ export default class ViewControl {
    * @param {*} second
    */
   setRoamGap(second) {
-    this.roamGap = second instanceof Number ? second : 5;
+    this.roamGap = typeof second === 'number' ? second : 5;
   }
 
   /**
@@ -170,34 +170,46 @@ export default class ViewControl {
 
   // 设置飞行时间
   setFlytime(second) {
-    this.flyTime = second;
+    this.flyTime = typeof second === 'number' ? second : 1;
   }
 
   /**
    * 漫游
    */
-  roamPlay() {
-    this.roamTimer = setInterval(() => {
+  roamPlay(callback) {
+    const playTime = (this.roamGap + this.flyTime) * 1000;
+    const animation = (_callback) => {
       if (this.counter === this.roams.length) {
         this.roamStop();
+        if (callback && callback instanceof Function) _callback();
+        return 'finish';
       }
       this._map.animateTo(
         { ...this.roams[this.counter] },
         {
-          duration: this.flyTime
+          duration: this.flyTime * 1000
         }
       );
       this.counter += 1;
-    }, this.roamGap + this.flyTime);
+      return animation;
+    };
+    this.roamTimer = setInterval(animation(callback), playTime);
+    return 'no play';
   }
 
   roamPause() {
     if (this.roamTimer) clearInterval(this.roamTimer);
+    // 因为循环多了1
+    this.counter -= 1;
   }
 
   roamStop() {
     if (this.roamTimer) clearInterval(this.roamTimer);
     this.counter = 0;
+  }
+
+  clearRoams() {
+    this.roams = [];
   }
 
   destory() {
