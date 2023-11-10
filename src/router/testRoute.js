@@ -18,6 +18,11 @@ const testRoute = [
     path: 'LayerLoader',
     name: 'LayerLoader',
     component: () => import('@/components/test/LayerLoader.vue')
+  },
+  {
+    path: 'ViewControl',
+    name: 'ViewControl',
+    component: () => import('@/components/test/ViewControl.vue')
   }
 ];
 

@@ -13,7 +13,7 @@ const { maptalks } = window;
 export default class ViewControl {
   constructor(map) {
     this.rotatePlayer = null;
-    this.autoRotate = false; // 自动旋转
+    this.isAutoRotate = false; // 自动旋转
     this.zoom = [0, 20]; // 缩放
     this.isRotate = true; // 旋转角限制
     this.maxPitch = 90; // 俯仰角
@@ -59,7 +59,7 @@ export default class ViewControl {
 
   // 控制自动旋转
   autoRotate(isAutoRotate) {
-    this.autoRotate = isAutoRotate;
+    this.isAutoRotate = isAutoRotate;
     isAutoRotate ? this.rotatePlay() : this.rotatePause();
   }
 
