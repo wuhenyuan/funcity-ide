@@ -4,7 +4,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-11-09 14:24:12
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-11-10 14:41:26
+ * @LastEditTime: 2023-11-10 15:08:14
  * @Description: 视角控制器
  */
 import Viewpoint from './Viewpoint';
@@ -149,10 +149,10 @@ export default class ViewControl {
    */
   pushViewpoint(
     args = {
-      center: [116.39022241, 39.91593771],
-      zoom: 10,
-      pitch: 45,
-      bearing: 45
+      center: [116.39022241, 39.91593771], // 坐标
+      zoom: 10, // 缩放
+      pitch: 45, // 俯仰角
+      bearing: 45 // 偏转角
     }
   ) {
     const vp = new Viewpoint(args);
