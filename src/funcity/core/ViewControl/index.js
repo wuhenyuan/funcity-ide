@@ -4,7 +4,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-11-09 14:24:12
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-11-09 16:49:29
+ * @LastEditTime: 2023-11-10 11:10:48
  * @Description: 视角控制器
  */
 import Viewpoint from './Viewpoint';
@@ -16,7 +16,7 @@ export default class ViewControl {
     this.isAutoRotate = false; // 自动旋转
     this.zoom = [0, 20]; // 缩放
     this.isRotate = true; // 旋转角限制
-    this.maxPitch = 90; // 俯仰角
+    this.maxPitch = map.options.maxPitch || NaN; // 俯仰角
     this.minExtent = [110, 20]; // 最小坐标
     this.maxExtend = [114, 23]; // 最大坐标
     // 漫游相关参数
@@ -30,7 +30,6 @@ export default class ViewControl {
       writable: false,
       configurable: false
     });
-
     return this;
   }
 
@@ -85,10 +84,12 @@ export default class ViewControl {
    * 最大仰角
    */
   setMaxPitch(value) {
-    if (!value || !(value instanceof Number)) return new Error(`非法值：${value}`);
-    Object.assign(this._map.options, {
-      maxPitch: value
-    });
+    if (typeof value !== 'number') return new Error(`非法值：${value}`);
+    this._map.setOptions(
+      Object.assign(this._map.options, {
+        maxPitch: value
+      })
+    );
     return this._map.options.maxPitch;
   }
 
