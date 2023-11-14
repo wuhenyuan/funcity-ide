@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2021-05-13 16:35:26
- * @LastEditTime: 2023-10-27 16:59:27
+ * @LastEditTime: 2023-11-13 10:31:05
  * @LastEditors: su
  * @Description: In User Settings Edit
  * @FilePath: \funcity-ide\src\utils\util.js
@@ -51,33 +51,6 @@ export function getDateObj() {
   };
 }
 
-// 渐变路径 默认从左到右渐变颜色
-export function setLinearColor(res = { xy: [0, 0, 1, 0], colors: { 0: '#6a25f0', 1: '#1086f4' } }) {
-  if (!res.xy) res.xy = [0, 0, 1, 0];
-  const colorStops = [];
-  const keys = Object.keys(res.colors);
-  keys.forEach((item) => {
-    colorStops.push({ offset: item, color: res.colors[item] });
-  });
-  return {
-    type: 'linear',
-    x: res.xy[0],
-    y: res.xy[1],
-    x2: res.xy[2],
-    y2: res.xy[3],
-    colorStops
-  };
-}
-/**
- * @method echart转换大小
- * @param Number 需要转换的数字
- * @param Number 设计图宽度
- *
- * */
-export const getAdaptionValue = (resizeVal, designWidth = 1920) => {
-  const winWidth = document.documentElement.clientWidth;
-  return ceil(parseFloat((winWidth * resizeVal) / designWidth), 2);
-};
 // 取数组平均值
 export function getAvgOfArray(arr) {
   let sum = 0;
