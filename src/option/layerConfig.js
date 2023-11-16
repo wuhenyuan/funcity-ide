@@ -1,11 +1,20 @@
 /*
  * @Author: Su
  * @Date: 2023-10-17 16:38:02
- * @LastEditTime: 2023-10-24 14:39:34
- * @LastEditors: sudongpeng denny@frontop.cn
+ * @LastEditTime: 2023-11-13 10:43:18
+ * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\option\layerConfig.js
  */
+// 校验规则：正整数和0
+export const validateNonnegative = () => (rule, value, callback) => {
+  if (/^([0]|[1-9][0-9]*)$/.test(value) === false) {
+    callback(new Error('请输入一个正确的数值'));
+  } else {
+    callback();
+  }
+};
+
 export const rules = {
   isRequired: [
     {
@@ -18,6 +27,21 @@ export const rules = {
         }
       },
       trigger: 'blur'
+    }
+  ],
+  isNumber: [
+    {
+      isRequired: true,
+      validator: (rule, value, callback) => {
+        console.log('%c [ value ]-23', 'font-size:13px; background:#fee443; color:#ffff87;', value);
+        if (value === '') callback(new Error('不能为空'));
+        else if (/^([0]|[1-9][0-9]*)$/.test(value) === false) {
+          callback(new Error('请输入一个正确的数值'));
+        } else {
+          callback();
+        }
+      },
+      trigger: 'change'
     }
   ]
 };
@@ -146,4 +170,17 @@ export const checkData = [
   '内部道路',
   '其他道路',
   '桥'
+];
+// 图层类别
+export const layerStatus = [
+  'ThreeLayer',
+  'TileLayer',
+  'VectorLayer',
+  'VectorTileLayer',
+  'GeoJSONVectorTileLayer',
+  'GLTFLayer',
+  'PointLayer',
+  'LineStringLayer',
+  'PolygonLayer',
+  'Geo3DTilesLayer'
 ];

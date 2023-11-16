@@ -2,10 +2,11 @@
   <div class="map-control flex flex-center">
     <div
       class="control-list"
-      v-for="item in state.list"
+      v-for="(item, index) in state.list"
       :key="item.id"
       :title="item.name"
-      @click="handleClick(item)"
+      @click="handleClick(item, index)"
+      :style="{ display: item.disabled ? 'none' : 'inline-block' }"
     >
       <i :class="`list-item iconfont ${item.icon}`" v-if="item.icon"></i>
       <span class="list-item" v-if="item.label">{{ item.label }}</span>
@@ -14,7 +15,7 @@
 </template>
 
 <script setup>
-import { reactive, defineProps, watch, ref } from 'vue';
+import { reactive, defineProps, watch, ref, onMounted } from 'vue';
 
 const isWatchZoom = ref(false);
 
@@ -23,10 +24,13 @@ const props = defineProps({
 });
 const state = reactive({
   list: [
-    { id: 1, name: '还原', icon: 'iconfont-shuaxin', isGroup: false },
-    { id: 2, name: '层级', icon: '', label: 16, isGroup: false },
-    { id: 1, name: '放大', icon: 'iconfont-addIcon', isGroup: true },
-    { id: 1, name: '缩小', icon: 'iconfont-subtract', isGroup: true }
+    { id: 1, name: '指北针', icon: 'iconfont-zhibei', isGroup: false, disabled: false },
+    { id: 2, name: '放大', icon: 'iconfont-addIcon', isGroup: true, disabled: false },
+    { id: 3, name: '缩小', icon: 'iconfont-subtract', isGroup: true, disabled: false },
+    { id: 4, name: '默认视角', icon: 'iconfont-shuaxin', isGroup: false, disabled: false },
+    { id: 5, name: '层级', icon: '', label: 16, isGroup: false, disabled: false },
+    { id: 6, name: '全屏', icon: 'iconfont-full-screen', isGroup: false, disabled: false },
+    { id: 7, name: '退出全屏', icon: `iconfont-tuichuquanping`, isGroup: false, disabled: true }
   ]
 });
 
@@ -37,26 +41,73 @@ const zoom = (val) => {
   map.setZoom(map.getZoom() + val);
   return true;
 };
+// 进入全屏
+function enterFullScreen() {
+  const element = document.documentElement;
+  if (element.requestFullscreen) {
+    element.requestFullscreen();
+  } else if (element.mozRequestFullScreen) {
+    // Firefox
+    element.mozRequestFullScreen();
+  } else if (element.webkitRequestFullscreen) {
+    // Chrome, Safari and Opera
+    element.webkitRequestFullscreen();
+  } else if (element.msRequestFullscreen) {
+    // IE/Edge
+    element.msRequestFullscreen();
+  }
+}
 
-const handleClick = (params) => {
-  if (params.name === '放大') {
-    zoom(1);
+// 退出全屏
+function exitFullScreen() {
+  if (document.exitFullscreen) {
+    document.exitFullscreen();
+  } else if (document.mozCancelFullScreen) {
+    // Firefox
+    document.mozCancelFullScreen();
+  } else if (document.webkitExitFullscreen) {
+    // Chrome, Safari and Opera
+    document.webkitExitFullscreen();
+  } else if (document.msExitFullscreen) {
+    // IE/Edge
+    document.msExitFullscreen();
   }
-  if (params.name === '缩小') {
-    zoom(-1);
+}
+const defaultScene = () => {
+  const { funcity } = window;
+  if (!funcity) return new Error('funcity is not found;');
+  const { map, defaultView } = funcity;
+  if (map && defaultView) {
+    map.animateTo(funcity.defaultView, {
+      duration: 1000
+    });
   }
-  if (params.name === '还原') {
-    const { funcity } = window;
-    if (!funcity) return new Error('funcity is not found;');
-    console.log('funcity.defaultView', funcity.defaultView);
-    const { map, defaultView } = funcity;
-    if (map && defaultView) {
-      map.animateTo(funcity.defaultView, {
-        duration: 1000
-      });
-    }
+  return true;
+};
+const handleClick = (params, index) => {
+  switch (params.name) {
+    case '放大':
+      zoom(1);
+      break;
+    case '缩小':
+      zoom(-1);
+      break;
+    case '默认视角':
+      defaultScene();
+      break;
+    case '全屏':
+      state.list[index].disabled = true;
+      state.list[index + 1].disabled = false;
+      enterFullScreen();
+      break;
+    case '退出全屏':
+      state.list[index].disabled = true;
+      state.list[index - 1].disabled = false;
+      exitFullScreen();
+      break;
+    default:
+      break;
   }
-  return false;
 };
 
 watch(
@@ -72,6 +123,14 @@ watch(
   },
   { immediate: true }
 );
+onMounted(() => {
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'Escape' && state.list[5].disabled) {
+      state.list[5].disabled = false;
+      state.list[6].disabled = true;
+    }
+  });
+});
 </script>
 
 <style lang="scss" scoped>
