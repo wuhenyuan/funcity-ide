@@ -1,8 +1,8 @@
 /*
  * @Author: 苏东鹏
  * @Date: 2023-10-17 17:24:17
- * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2023-10-30 14:22:06
+ * @LastEditors: sudongpeng denny@frontop.cn
+ * @LastEditTime: 2023-11-16 16:56:15
  * @Description: 图层加载器 耦合关联LayerManager
  */
 
@@ -10,6 +10,7 @@
 /* eslint-disable class-methods-use-this */
 import Tools from '../../utils/Tools';
 import { MaptalksMvtTypes } from '../../config';
+import { defaultStyle } from '../../config/default';
 
 const { maptalks } = window;
 export default class LayerLoader {
@@ -97,74 +98,13 @@ export default class LayerLoader {
     return layer;
   }
 
-  loadGeoJson(
-    dataOrUrl,
-    name,
-    styles = {
-      custom: undefined,
-      point: {
-        markerType: 'ellipse',
-        markerFill: '#1bbc9b',
-        markerHeight: 21,
-        markerWidth: 21
-      },
-      line: {
-        lineColor: '#E2E2E2',
-        lineOpacity: 1,
-        lineWidth: 2
-      },
-      polygon: {
-        polygonFill: '#577570'
-      }
-    }
-  ) {
+  loadGeoJson(dataOrUrl, dataType, name) {
     const _name = name || `geojson_${Tools.generateRandom().slice(0, 5)}`;
     const layer = new maptalks.GeoJSONVectorTileLayer(_name, {
       data: dataOrUrl
     });
-    layer.setStyle({
-      style: styles.custom || [
-        // 点
-        {
-          filter: true,
-          renderPlugin: {
-            dataConfig: {
-              type: 'point'
-            },
-            sceneConfig: {
-              collision: true,
-              fading: false,
-              depthFunc: 'always'
-            },
-            type: 'icon'
-          },
-          symbol: styles.point
-        },
-        // 线
-        {
-          filter: true,
-          renderPlugin: {
-            dataConfig: {
-              type: 'line'
-            },
-            sceneConfig: {},
-            type: 'line'
-          },
-          symbol: styles.line
-        },
-        // 面
-        {
-          filter: true,
-          renderPlugin: {
-            dataConfig: {
-              type: 'fill'
-            },
-            type: 'fill'
-          },
-          symbol: styles.polygon
-        }
-      ]
-    });
+    const style = defaultStyle[dataType || 'polygon'];
+    if (style) layer.setStyle({ style });
     this.layerManager.add(layer);
     return layer;
   }

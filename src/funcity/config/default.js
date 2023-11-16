@@ -98,3 +98,53 @@ export const sceneConfig = {
     }
   }
 };
+
+export const defaultStyle = {
+  point: {
+    filter: true,
+    renderPlugin: {
+      dataConfig: {
+        type: 'point'
+      },
+      sceneConfig: {
+        collision: true,
+        fading: false,
+        depthFunc: 'always'
+      },
+      type: 'icon'
+    },
+    symbol: {
+      markerType: 'ellipse',
+      markerFill: '#1bbc9b',
+      markerHeight: 21,
+      markerWidth: 21
+    }
+  },
+  line: {
+    filter: true,
+    renderPlugin: {
+      dataConfig: {
+        type: 'line'
+      },
+      sceneConfig: {},
+      type: 'line'
+    },
+    symbol: {
+      lineColor: '#E2E2E2',
+      lineOpacity: 1,
+      lineWidth: 2
+    }
+  },
+  polygon: {
+    filter: true,
+    renderPlugin: {
+      dataConfig: {
+        type: 'fill'
+      },
+      type: 'fill'
+    },
+    symbol: {
+      polygonFill: '#577570'
+    }
+  }
+};
