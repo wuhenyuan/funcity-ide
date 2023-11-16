@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2021-04-22 16:14:10
- * @LastEditTime: 2023-10-09 16:52:52
+ * @LastEditTime: 2023-11-13 16:36:24
  * @LastEditors: su
  * @Description: In User Settings Edit
  * @FilePath: \funcity-ide\src\main.js
@@ -9,6 +9,7 @@
 import { createApp } from 'vue';
 import ElementPlus from 'element-plus';
 // import { post, get } from '@/utils/http';
+import components from '@/components/ft-element';
 import router from './router/index';
 import store from './store/index';
 import App from './App.vue';
@@ -21,4 +22,4 @@ import './assets/scss/style.scss';
 // app.config.globalProperties.$axiosGet = get;
 // app.config.globalProperties.$axiosPost = post;
 
-createApp(App).use(router).use(store).use(ElementPlus).mount('#app');
+createApp(App).use(components).use(router).use(store).use(ElementPlus).mount('#app');

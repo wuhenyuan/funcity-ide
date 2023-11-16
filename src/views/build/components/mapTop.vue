@@ -63,12 +63,12 @@
 </template>
 
 <script setup>
-import { reactive, defineProps, defineEmits } from 'vue';
+import { reactive, defineProps, defineEmits, watch } from 'vue';
 
 const emits = defineEmits(['click']);
-const prpos = defineProps({ data: { type: [Object, Array], default: () => [] } });
+const props = defineProps({ data: { type: [Object, Array], default: () => [] } });
 const state = reactive({
-  cloudData: prpos.data,
+  cloudData: props.data,
   headData: {
     list: [
       { id: 1, label: '模型', enLabel: 'model', icon: 'iconfont-model', disabled: true },
@@ -103,8 +103,6 @@ const state = reactive({
       { id: 4, label: '导入场景', icon: 'iconfont-daoru1', disabled: true },
       // { id: 5, label: '返回场景', icon: 'iconfont-scenes', disabled: false },
       { id: 6, label: '保存', icon: 'iconfont-save1', disabled: true }
-      // { id: 5, label: '右侧栏', icon: 'iconfont-youce', disabled: true },
-      // { id: 6, label: '右侧栏', icon: 'iconfont-youce', disabled: true }
     ]
   }
 });
@@ -112,6 +110,12 @@ const state = reactive({
 const handleMenu = (params) => {
   emits('click', params);
 };
+watch(
+  () => props.data,
+  (n) => {
+    state.cloudData = n;
+  }
+);
 </script>
 
 <style lang="scss" scoped>
