@@ -33,9 +33,21 @@ onMounted(() => {
   window.layerManager = layerManager;
   const { loader: layerLoader } = layerManager;
   if (!layerLoader) return;
-  const dianlayer = layerLoader.loadGeoJson(`${window.location.origin}/data/dian.geojson`);
-  const xianlayer = layerLoader.loadGeoJson(`${window.location.origin}/data/xian.geojson`);
-  const mianlayer = layerLoader.loadGeoJson(`${window.location.origin}/data/mian.geojson`);
+  const dianlayer = layerLoader.loadGeoJson(
+    `${window.location.origin}/data/dian.geojson`,
+    'point',
+    'dian'
+  );
+  const xianlayer = layerLoader.loadGeoJson(
+    `${window.location.origin}/data/xian.geojson`,
+    'line',
+    'xian'
+  );
+  const mianlayer = layerLoader.loadGeoJson(
+    `${window.location.origin}/data/mian.geojson`,
+    'polygon',
+    'mian'
+  );
   const wmtsLayerName = ref();
   const f1 = gui.value.addFolder('WMTS加载');
   f1.add({ 加载: false }, '加载').onChange((val) => {
