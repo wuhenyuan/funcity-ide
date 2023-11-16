@@ -3,7 +3,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-27 15:33:44
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-11-16 16:40:40
+ * @LastEditTime: 2023-11-16 17:53:10
  * @Description:  Geojson 数据
  */
 import Tools from '../../../utils/Tools';
@@ -17,7 +17,12 @@ export default class GeojsonData extends Base {
       zIndex: index || 0,
       visible: geoLayer.options.visible
     });
-    this.label = GeojsonData.getName(geoLayer.options.data || '');
+    try {
+      this.label = GeojsonData.getName(geoLayer.options.data || '');
+    } catch (error) {
+      this.label = 'singleData';
+      console.log('error', error);
+    }
     this.parent = geoLayer.getId();
     this.pid = layerData.id;
     this.style = Tools.copy(style);
@@ -37,11 +42,16 @@ export default class GeojsonData extends Base {
   }
 
   static getName(url) {
-    // eslint-disable-next-line no-useless-escape
-    const pattern = /\/([^\/]+)$/;
-    const match = url.match(pattern);
-    if (match) {
-      return match[1];
+    let _url = url;
+    if (typeof _url !== 'string') _url = url.name;
+    if (_url) {
+      // eslint-disable-next-line no-useless-escape
+      const pattern = /\/([^\/]+)$/;
+      const match = _url.match(pattern);
+      if (match) {
+        return match[1];
+      }
+      return _url;
     }
     return '单体数据';
   }
