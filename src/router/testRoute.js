@@ -23,6 +23,11 @@ const testRoute = [
     path: 'ViewControl',
     name: 'ViewControl',
     component: () => import('@/components/test/ViewControl.vue')
+  },
+  {
+    path: 'DrawPolygon',
+    name: 'DrawPolygon',
+    component: () => import('@/components/test/DrawPolygon.vue')
   }
 ];
 
