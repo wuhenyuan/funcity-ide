@@ -34,47 +34,16 @@ onMounted(() => {
       data: `${window.location.origin}/data/mian.geojson`
     });
     geoJsonLayer.setStyle({
-      style: [
-        // 点
-        {
-          filter: true,
-          renderPlugin: {
-            dataConfig: {
-              type: 'point'
-            },
-            sceneConfig: {
-              collision: true,
-              fading: false,
-              depthFunc: 'always'
-            },
-            type: 'icon'
-          },
-          symbol: defaultStyle.point
-        },
-        // 线
-        {
-          filter: true,
-          renderPlugin: {
-            dataConfig: {
-              type: 'line'
-            },
-            sceneConfig: {},
-            type: 'line'
-          },
-          symbol: defaultStyle.line
-        },
-        // 面
-        {
-          filter: true,
-          renderPlugin: {
-            dataConfig: {
-              type: 'fill'
-            },
+      style: {
+        filter: true,
+        renderPlugin: {
+          dataConfig: {
             type: 'fill'
           },
-          symbol: defaultStyle.polygon
-        }
-      ]
+          type: 'fill'
+        },
+        symbol: defaultStyle.polygon
+      }
     });
     geoJsonLayer.addTo(map.getLayer('group'));
 
@@ -93,7 +62,7 @@ onMounted(() => {
     const f1 = gui.value.addFolder('切换面效果');
     f1.add({ '3d': false }, '3d').onChange((val) => {
       if (val) {
-        style[2].renderPlugin = {
+        style.renderPlugin = {
           type: 'lit',
           dataConfig: {
             type: '3d-extrusion',
@@ -102,13 +71,13 @@ onMounted(() => {
             altitudeScale: 1,
             defaultAltitude: 10,
             topThickness: 0,
-            top: false,
+            top: true,
             side: true
           },
           sceneConfig: {}
         };
 
-        style[2].symbol = {
+        style.symbol = {
           material: {
             baseColorTexture: `${window.location.origin}/images/maps/b_side.png`,
             normalTexture: `${window.location.origin}/images/maps/b_side.png`,
@@ -120,47 +89,20 @@ onMounted(() => {
             uvRotation: 0
           }
         };
-        style.push({
-          filter: true,
-          renderPlugin: {
-            type: 'lit',
-            dataConfig: {
-              type: '3d-extrusion',
-              altitudeProperty: 'height',
-              minHeightProperty: 'min_height',
-              altitudeScale: 1,
-              defaultAltitude: 10,
-              topThickness: 0,
-              top: true,
-              side: false
-            },
-            sceneConfig: {}
-          },
-          symbol: {
-            material: {
-              baseColorTexture: `${window.location.origin}/images/maps/b_top.png`,
-              baseColorFactor: [1, 1, 1, 1],
-              roughnessFactor: 1,
-              metallicFactor: 1,
-              uvScale: [0.1, 0.1],
-              uvOffset: [0, 0],
-              uvRotation: 0
-            }
-          }
-        });
         geoJsonLayer.setStyle({ style });
       } else {
-        style[2].renderPlugin = {
+        style.renderPlugin = {
           dataConfig: {
             type: 'fill'
           },
           type: 'fill'
         };
-        style[2].symbol = defaultStyle.polygon;
-        style.splice(3, 1);
+        style.symbol = defaultStyle.polygon;
         geoJsonLayer.setStyle({ style });
       }
     });
+
+    window.geoJsonLayer = geoJsonLayer;
   }
 });
 </script>
