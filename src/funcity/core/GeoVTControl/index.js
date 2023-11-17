@@ -3,31 +3,33 @@
 /* eslint-disable class-methods-use-this */
 import renderPlugins from './renderPlugins';
 import symbols from './symbols';
+import LayerData from '../LayerManager/models/LayerData';
 
 // const DataType = ['line', 'point', 'Polygon'];
-export default class LayerControl {
+export default class GeoVTControl {
   constructor() {
+    // 当前图层
     this.selectedLayer = undefined;
+    // geojson 数据
+    this.geojsonData = undefined;
+    // 当前style
     this.curStyle = undefined;
+    // 当前的数据类型
     this.curDataType = undefined;
     return this;
   }
 
   static isTargetLayer(layer) {
-    const targetList = [
-      'VectorTileLayer',
-      'GeoJSONVectorTileLayer',
-      'PointLayer',
-      'LineStringLayer',
-      'PolygonLayer'
-    ];
-    return targetList.includes(layer.getJSONType());
+    return layer.getJSONType() === 'GeoJSONVectorTileLayer';
   }
 
-  select(layer) {
-    if (LayerControl.isTargetLayer(layer)) {
-      this.selectedLayer = layer;
-      this.curStyle = this.selectedLayer.getStyle().style || undefined;
+  select(layerData) {
+    if (layerData instanceof LayerData && GeoVTControl.isTargetLayer(layerData._layer)) {
+      this.selectedLayer = layerData._layer;
+      // eslint-disable-next-line prefer-destructuring
+      this.geojsonData = layerData.content[0];
+      this.curStyle = this.geojsonData.style();
+      this.curDataType = layerData.dataType || undefined;
     }
     return this.selectedLayer;
   }
