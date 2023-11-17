@@ -13,8 +13,6 @@ export default class GeoVTControl {
     this.selectedLayer = undefined;
     // geojson 数据
     this.geojsonData = undefined;
-    // 当前的数据类型
-    this.curDataType = undefined;
     return this;
   }
 
@@ -23,12 +21,12 @@ export default class GeoVTControl {
   }
 
   select(layerData) {
+    console.log('layerData', layerData);
     if (layerData instanceof LayerData && GeoVTControl.isTargetLayer(layerData._layer)) {
       this.layerData = layerData;
       this.selectedLayer = layerData._layer;
       // eslint-disable-next-line prefer-destructuring
       this.geojsonData = layerData.content[0];
-      this.curDataType = layerData.dataType || undefined;
     }
     return this.selectedLayer;
   }
@@ -45,34 +43,66 @@ export default class GeoVTControl {
     }
   }
 
-  // 基础设置-图层类型
+  // 更新symbol
+  matchSymbol(dataType, pluginType) {
+    const symbols = {
+      polygon: {
+        lit: {
+          material: {
+            baseColorFactor: [0.66, 0.55, 0.99, 1],
+            roughnessFactor: 1,
+            metallicFactor: 1
+          }
+        },
+        water: {
+          texWaveNormal: `${window.location.origin}/images/maps/texWaveNormal.png`,
+          texWavePerturbation: `${window.location.origin}/images/maps/texWavePerturbation.png`,
+          waterBaseColor: [0.611764705882353, 0.7529411764705882, 0.9764705882352941, 1],
+          contrast: 1.425,
+          hsv: [0, -0.596, 0],
+          uvScale: 3,
+          animation: true,
+          waterSpeed: 1,
+          waterDirection: 0
+        }
+      },
+      line: {}
+    };
+
+    const data = symbols[dataType];
+    if (data && Object.keys(data).includes(pluginType)) {
+      return Object.assign(data[pluginType], this.geojsonData.style[0].symbol);
+    }
+    return this.geojsonData.style[0].symbol;
+  }
+
+  // 基础设置-图层类型  关联symbol更新
   setRenderPlugin(dataType, pluginType) {
     const plugins = renderPlugins[dataType];
     if (!(plugins && plugins[pluginType])) return `renderPlugin: ${pluginType} 为不支持的渲染插件`;
-    if (pluginType !== 'fill') {
+    if (pluginType === 'fill') {
       this.geojsonData.style[0].renderPlugin = plugins[pluginType];
       this.selectedLayer.setStyle({ style: this.geojsonData.style });
+      this.geojsonData.effectType = '2d';
       return this.geojsonData.style;
     }
 
-    this.curStyle3d
-      ? (this.curStyle3d[0].renderPlugin = plugins[pluginType])
+    this.geojsonData.style3d
+      ? (this.geojsonData.style3d[0].renderPlugin = plugins[pluginType])
       : (() => {
-          this.curStyle3d = [
+          this.geojsonData.style3d = [
             {
-              filter: true,
+              filter: ['all', ['==', '$type', 'Polygon']],
               renderPlugin: plugins[pluginType],
-              symbol: {
-                baseColorFactor: [1, 1, 1, 1],
-                roughnessFactor: 1,
-                metallicFactor: 1
-              }
+              symbol: {}
             }
           ];
         })();
-    this.geojsonData.style3d = this.curStyle3d;
-    this.selectedLayer.setStyle({ style: this.curStyle3d });
-    return this.curStyle3d;
+    this.geojsonData.effectType = '3d';
+    const targetSymbol = this.matchSymbol(dataType, pluginType);
+    this.geojsonData.style3d[0].symbol = targetSymbol;
+    this.selectedLayer.setStyle({ style: this.geojsonData.style3d });
+    return this.geojsonData.style3d;
   }
 
   setLayerOpacity(val) {
@@ -91,10 +121,10 @@ export default class GeoVTControl {
   switchSymbol(effectType) {
     switch (effectType) {
       case '2d':
-        this.selectedLayer.setStyle({ style: this.geojsonData });
+        this.selectedLayer.setStyle({ style: this.geojsonData.style });
         break;
       case '3d':
-        this.selectedLayer.setStyle({ style: this.curStyle3d });
+        this.selectedLayer.setStyle({ style: this.geojsonData.style3d });
         break;
       default:
         console.warn('unknow effectType');

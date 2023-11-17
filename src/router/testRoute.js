@@ -28,6 +28,11 @@ const testRoute = [
     path: 'DrawPolygon',
     name: 'DrawPolygon',
     component: () => import('@/components/test/DrawPolygon.vue')
+  },
+  {
+    path: 'GeoVTControl',
+    name: 'GeoVTControl',
+    component: () => import('@/components/test/GeoVTControl.vue')
   }
 ];
 
