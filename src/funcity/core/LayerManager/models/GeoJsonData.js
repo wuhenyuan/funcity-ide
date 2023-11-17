@@ -26,6 +26,7 @@ export default class GeojsonData extends Base {
     this.parent = geoLayer.getId();
     this.pid = layerData.id;
     this.style = Tools.copy(style);
+    this.style3d = undefined;
     return new Proxy(this, {
       get: (target, property) => target[property],
       set: (target, property, value) => {
