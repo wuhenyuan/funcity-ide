@@ -2,18 +2,17 @@
 /* eslint-disable no-unused-expressions */
 /* eslint-disable class-methods-use-this */
 import renderPlugins from './renderPlugins';
-import symbols from './symbols';
 import LayerData from '../LayerManager/models/LayerData';
+import Tools from '../../utils/Tools';
 
 // const DataType = ['line', 'point', 'Polygon'];
 export default class GeoVTControl {
   constructor() {
+    this.layerData = undefined;
     // 当前图层
     this.selectedLayer = undefined;
     // geojson 数据
     this.geojsonData = undefined;
-    // 当前style
-    this.curStyle = undefined;
     // 当前的数据类型
     this.curDataType = undefined;
     return this;
@@ -25,10 +24,10 @@ export default class GeoVTControl {
 
   select(layerData) {
     if (layerData instanceof LayerData && GeoVTControl.isTargetLayer(layerData._layer)) {
+      this.layerData = layerData;
       this.selectedLayer = layerData._layer;
       // eslint-disable-next-line prefer-destructuring
       this.geojsonData = layerData.content[0];
-      this.curStyle = this.geojsonData.style();
       this.curDataType = layerData.dataType || undefined;
     }
     return this.selectedLayer;
@@ -46,14 +45,34 @@ export default class GeoVTControl {
     }
   }
 
-  // 基础设置
+  // 基础设置-图层类型
   setRenderPlugin(dataType, pluginType) {
     const plugins = renderPlugins[dataType];
-    if (plugins && plugins[pluginType]) {
-      this.curStyle[0] = [pluginType];
-      this.selectedLayer.setStyle({ style: this.curStyle[0] });
+    if (!(plugins && plugins[pluginType])) return `renderPlugin: ${pluginType} 为不支持的渲染插件`;
+    if (pluginType !== 'fill') {
+      this.geojsonData.style[0].renderPlugin = plugins[pluginType];
+      this.selectedLayer.setStyle({ style: this.geojsonData.style });
+      return this.geojsonData.style;
     }
-    return `renderPlugin: ${pluginType} 为不支持的渲染插件`;
+
+    this.curStyle3d
+      ? (this.curStyle3d[0].renderPlugin = plugins[pluginType])
+      : (() => {
+          this.curStyle3d = [
+            {
+              filter: true,
+              renderPlugin: plugins[pluginType],
+              symbol: {
+                baseColorFactor: [1, 1, 1, 1],
+                roughnessFactor: 1,
+                metallicFactor: 1
+              }
+            }
+          ];
+        })();
+    this.geojsonData.style3d = this.curStyle3d;
+    this.selectedLayer.setStyle({ style: this.curStyle3d });
+    return this.curStyle3d;
   }
 
   setLayerOpacity(val) {
@@ -69,25 +88,33 @@ export default class GeoVTControl {
   }
 
   // 效果设置
-  switchSymbol(dataType, pluginType, styleType) {
-    const targetSymbol = symbols[dataType];
-    if (!targetSymbol) throw new Error(`dataType: ${dataType}不是有效类型`);
-    const _styleType = Object.keys(targetSymbol);
-    if (!_styleType.includes(styleType)) throw new Error(`styleType: ${styleType}不是有效类型`);
-
-    const strategy = {
-      polygon: () => {
-        if (pluginType === 'lit' || pluginType === 'phong') {
-          this.curStyle[0].symbol.material = symbols[dataType][styleType];
-        }
-      },
-      line: () => {}
-    };
-    strategy[dataType]();
-    this.selectedLayer.setStyle({ style: this.curStyle[0] });
+  switchSymbol(effectType) {
+    switch (effectType) {
+      case '2d':
+        this.selectedLayer.setStyle({ style: this.geojsonData });
+        break;
+      case '3d':
+        this.selectedLayer.setStyle({ style: this.curStyle3d });
+        break;
+      default:
+        console.warn('unknow effectType');
+        break;
+    }
   }
 
-  setFillColor() {}
+  setFillColor(rgb) {
+    const { effectType } = this.geojsonData;
+    if (effectType === '2d') {
+      this.geojsonData.style[0].symbol.polygonFill = rgb;
+      this.selectedLayer.setStyle({ style: this.geojsonData.style });
+    }
+    if (effectType === '3d') {
+      const normalizeRgb = Tools.normalizeRGB(Tools.parseColor(rgb));
+      normalizeRgb &&
+        (this.geojsonData.style3d[0].symbol.material.baseColorFactor = normalizeRgb.push(1));
+      this.selectedLayer.setStyle({ style: this.geojsonData.style3d });
+    }
+  }
 
   setOutlineWidth(val) {
     const index =
