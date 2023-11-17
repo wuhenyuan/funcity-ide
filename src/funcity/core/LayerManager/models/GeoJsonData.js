@@ -12,7 +12,7 @@ import Base from './Base';
 export default class GeojsonData extends Base {
   constructor(layerData, index) {
     const { _layer: geoLayer } = layerData;
-    const style = geoLayer.getStyle();
+    const { style } = geoLayer.getStyle();
     super({
       zIndex: index || 0,
       visible: geoLayer.options.visible
