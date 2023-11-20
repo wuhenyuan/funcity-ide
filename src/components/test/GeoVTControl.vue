@@ -53,6 +53,10 @@ onMounted(() => {
       geojsonData.setOutlineWidth(val);
     });
 
+    f1.addColor({ outlineColor: '#fffb0d' }, 'outlineColor').onChange((val) => {
+      geojsonData.setOutlineColor(val);
+    });
+
     map.animateTo(
       {
         center: [114.38746983, 22.72216629],
