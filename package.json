@@ -21,7 +21,7 @@
     "crypto-js": "^4.1.1",
     "dat.gui": "^0.7.9",
     "echarts": "5.1.2",
-    "element-plus": "^2.3.14",
+    "element-plus": "2.3.14",
     "ft-component-set": "^1.0.1-beta-3",
     "html2canvas": "^1.4.1",
     "lodash": "^4.17.21",

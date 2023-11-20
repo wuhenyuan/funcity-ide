@@ -79,36 +79,18 @@ select:-webkit-autofill {
 .icon {
   display: inline-block;
 }
-
-$width: 858px;
-@mixin base {
-  // width: $width;
-  // height: fit-content;
-  // max-height: calc(100% - 300px);
-  // position: absolute;
-  // top: 221px;
-  pointer-events: auto;
-  z-index: 2;
-  background-size: contain;
-}
-.content_left {
-  // left: 38px;
-  animation: left-in 2s normal;
-  @include base;
-}
-.content_rigth {
-  right: 27px;
-  animation: rigth-in 2s normal;
-  @include base;
-}
-.content_center {
-  @include base;
-  width: calc(100% - $width * 2);
-  // height: 100%;
-  left: $width;
-  animation: rigth-in 2s normal;
-  pointer-events: none;
-  > * {
-    pointer-events: auto;
+.inputBox {
+  margin-left: 16px;
+  position: relative;
+  &:nth-child(1) {
+    margin-left: 0;
   }
+}
+[class|='iconfont-'],
+[class*='iconfont-'] {
+  font-family: 'iconfont' !important;
+  font-size: 16px;
+  font-style: normal;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
