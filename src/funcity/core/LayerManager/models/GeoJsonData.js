@@ -1,13 +1,15 @@
+/* eslint-disable no-unused-expressions */
 /* eslint-disable no-param-reassign */
 /*
  * @Author: 苏东鹏
  * @Date: 2023-10-27 15:33:44
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-11-16 17:53:10
+ * @LastEditTime: 2023-11-20 11:16:43
  * @Description:  Geojson 数据
  */
 import Tools from '../../../utils/Tools';
 import Base from './Base';
+import renderPlugins from '../../../config/renderPlugins';
 
 export default class GeojsonData extends Base {
   constructor(layerData, index) {
@@ -28,6 +30,12 @@ export default class GeojsonData extends Base {
     this.style = Tools.copy(style);
     this.style3d = undefined;
     this.effectType = '2d';
+    Object.defineProperty(this, '_layer', {
+      value: geoLayer,
+      enumerable: false,
+      writable: false,
+      configurable: false
+    });
     return new Proxy(this, {
       get: (target, property) => target[property],
       set: (target, property, value) => {
@@ -56,5 +64,101 @@ export default class GeojsonData extends Base {
       return _url;
     }
     return '单体数据';
+  }
+
+  // 基础设置-图层类型  关联symbol更新
+  setRenderPlugin(dataType, pluginType) {
+    const plugins = renderPlugins[dataType];
+    if (!(plugins && plugins[pluginType])) return `renderPlugin: ${pluginType} 为不支持的渲染插件`;
+    if (pluginType === 'fill') {
+      this.style[0].renderPlugin = plugins[pluginType];
+      this._layer.setStyle({ style: this.style });
+      this.effectType = '2d';
+      return this.style;
+    }
+    this.style3d
+      ? (this.style3d[0].renderPlugin = plugins[pluginType])
+      : (() => {
+          this.style3d = [
+            {
+              filter: ['all', ['==', '$type', 'Polygon']],
+              renderPlugin: plugins[pluginType],
+              symbol: {}
+            }
+          ];
+        })();
+    this.effectType = '3d';
+    const targetSymbol = this.matchSymbol(dataType, pluginType);
+    this.style3d[0].symbol = targetSymbol;
+    this._layer.setStyle({ style: this.style3d });
+    return this.style3d;
+  }
+
+  // 更新symbol
+  matchSymbol(dataType, pluginType) {
+    const symbols = {
+      polygon: {
+        lit: {
+          material: {
+            baseColorFactor: [0.66, 0.55, 0.99, 1],
+            roughnessFactor: 1,
+            metallicFactor: 1
+          }
+        },
+        water: {
+          texWaveNormal: `${window.location.origin}/images/maps/texWaveNormal.png`,
+          texWavePerturbation: `${window.location.origin}/images/maps/texWavePerturbation.png`,
+          waterBaseColor: [0.611764705882353, 0.7529411764705882, 0.9764705882352941, 1],
+          contrast: 1.425,
+          hsv: [0, -0.596, 0],
+          uvScale: 3,
+          animation: true,
+          waterSpeed: 1,
+          waterDirection: 0
+        }
+      },
+      line: {}
+    };
+
+    const data = symbols[dataType];
+    if (data && Object.keys(data).includes(pluginType)) {
+      return Object.assign(data[pluginType], this.style[0].symbol);
+    }
+    return this.style[0].symbol;
+  }
+
+  // 效果设置
+  switchSymbol(effectType) {
+    switch (effectType) {
+      case '2d':
+        this._layer.setStyle({ style: this.style });
+        break;
+      case '3d':
+        this._layer.setStyle({ style: this.style3d });
+        break;
+      default:
+        console.warn('unknow effectType');
+        break;
+    }
+    return this.effectType;
+  }
+
+  // 设置填充色
+  setFillColor(rgb) {
+    const { effectType } = this;
+    if (effectType === '2d') {
+      this.style[0].symbol.polygonFill = rgb;
+      this._layer.setStyle({ style: this.style });
+    }
+    if (effectType === '3d') {
+      const alpha = 1;
+      const colorArr = Tools.parseColor(rgb);
+      const normalizeRgb = Tools.normalizeRGB(...colorArr);
+      if (normalizeRgb && !normalizeRgb.includes(NaN) && this.style3d[0].symbol.material) {
+        normalizeRgb.push(alpha);
+        this.style3d[0].symbol.material.baseColorFactor = normalizeRgb;
+        this._layer.setStyle({ style: this.style3d });
+      }
+    }
   }
 }
