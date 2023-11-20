@@ -1,7 +1,7 @@
 /*
  * @Author: Su
  * @Date: 2023-10-17 16:38:02
- * @LastEditTime: 2023-11-13 10:43:18
+ * @LastEditTime: 2023-11-20 10:57:57
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\option\layerConfig.js
@@ -33,7 +33,6 @@ export const rules = {
     {
       isRequired: true,
       validator: (rule, value, callback) => {
-        console.log('%c [ value ]-23', 'font-size:13px; background:#fee443; color:#ffff87;', value);
         if (value === '') callback(new Error('不能为空'));
         else if (/^([0]|[1-9][0-9]*)$/.test(value) === false) {
           callback(new Error('请输入一个正确的数值'));
@@ -183,4 +182,134 @@ export const layerStatus = [
   'LineStringLayer',
   'PolygonLayer',
   'Geo3DTilesLayer'
+];
+// 灯光类型
+export const lightType = [
+  { label: '环境光', value: 'ambientLight' },
+  { label: '平行光', value: 'directionalLight' },
+  { label: '点光源', value: 'pointLight' },
+  { label: '聚光灯', value: 'spotLight' },
+  { label: '半球光', value: 'hemiLight' }
+];
+// 灯光阴影质量
+export const mapSize = [
+  { label: '超高', value: '2048,2048' },
+  { label: '高', value: '1024,1024' },
+  { label: '中', value: '512,512' },
+  { label: '低', value: '256,256' }
+];
+// 环境贴图
+export const environmentType = [
+  { label: 'hdr', value: 'hdr' },
+  { label: 'neutral', value: 'neutral' },
+  { label: '无', value: 'none' }
+];
+export const toneMappingType = [
+  { label: 'ACESFilmic', value: 4 },
+  { label: 'Linear', value: 1 }
+];
+export const dofMaxblur = [
+  { label: '天空盒', value: 'skyBox' },
+  { label: '图片', value: 'image' },
+  { label: '颜色', value: 'color' },
+  { label: '无背景', value: 'noBackGround' }
+];
+// 云层类型
+export const cloudType = [
+  { label: '高层云', value: 0 },
+  { label: '双层云', value: 1 },
+  { label: '积云', value: 2 },
+  { label: '积雨云', value: 3 }
+];
+export const spaceEffectType = [
+  // {
+  //   label: '萤火虫',
+  //   value: 'glowworm'
+  // },
+  // {
+  //   label: '烟花',
+  //   value: 'fireworks'
+  // },
+  {
+    label: '信息雨',
+    value: 'skyFlyLine'
+  },
+  {
+    label: '雨',
+    value: 'rain'
+  },
+  {
+    label: '雪',
+    value: 'snow'
+  }
+  // {
+  //   label: '道路实线',
+  //   value: 'soildLine'
+  // },
+  // {
+  //   label: '围墙',
+  //   value: 'repeatWall'
+  // }
+];
+export const lutMap = [
+  {
+    label: '暮光',
+    value: 'Arabica 12'
+  },
+  {
+    label: '青松',
+    value: 'Chemical 168'
+  },
+  {
+    label: '灰度',
+    value: 'Clayton 33'
+  },
+  {
+    label: '老街',
+    value: 'Django 25'
+  },
+  {
+    label: '褪色',
+    value: 'Faded 47'
+  },
+  {
+    label: '庞贝城',
+    value: 'Fusion 88'
+  },
+  {
+    label: '粉黛',
+    value: 'Hyla 68'
+  },
+  {
+    label: '碧波',
+    value: 'Lenox 340'
+  },
+  {
+    label: '白日梦',
+    value: 'Lucky 64'
+  },
+  {
+    label: '沙尘暴',
+    value: 'Paladin 1875'
+  },
+  {
+    label: '西西里',
+    value: 'Pasadena 21'
+  },
+  {
+    label: '莫奈',
+    value: 'Pitaya 15'
+  },
+  {
+    label: '江南',
+    value: 'Sprocket 231'
+  },
+  {
+    label: '糖果',
+    value: 'Teigen 28'
+  },
+  {
+    label: '暗房',
+    value: 'Zeke 39'
+  }
 ];
