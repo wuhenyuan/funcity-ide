@@ -1,15 +1,16 @@
 <!--
  * @Author: Su
  * @Date: 2023-11-13 15:20:53
- * @LastEditTime: 2023-11-13 16:48:54
+ * @LastEditTime: 2023-11-17 16:40:49
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\ft-element\input.vue
 -->
 <template>
-  <div class="ft-input">
+  <div class="ft-input inputBox" :style="`${bottomLabel ? 'height: 48px' : ''}`">
     <el-input
-      v-model="state.model"
+      v-if="type === 'text'"
+      v-model="data"
       :type="type"
       :size="size"
       :clearable="isClearable"
@@ -24,14 +25,40 @@
       <!-- 输入框后置内容 -->
       <template #append v-if="append"></template>
     </el-input>
+    <template v-else-if="type == 'number'">
+      <el-input-number
+        v-model="data"
+        @click.stop="handleClick"
+        @focus="handleFocus"
+        @blur="handleBlur"
+        :precision="precision"
+        :placeholder="placeholder"
+        :size="size"
+        :min="min"
+        :max="max"
+        :step="step"
+        :clearable="isClearable"
+        :readonly="readonly"
+        :controls-position="controlsPosition"
+        :controls="controls"
+        :label="placeholder"
+        :disabled="disabled"
+      ></el-input-number>
+      <div class="unit" :style="{ right: `${unitPosition === 'append' ? '83%' : '8%'}` }">
+        {{ unit }}
+      </div>
+      <div class="bottomLabel" v-if="bottomLabel">
+        {{ bottomLabel }}
+      </div>
+    </template>
   </div>
 </template>
 
 <script setup>
-import { computed, defineProps, onMounted, reactive, defineExpose } from 'vue';
+import { computed, defineProps, defineEmits } from 'vue';
 
 const props = defineProps({
-  model: null,
+  modelValue: { type: [String, Number] },
   type: {
     type: String,
     default: 'text'
@@ -47,15 +74,77 @@ const props = defineProps({
   placeholder: {
     type: String,
     default: ''
+  },
+  precision: { type: Number },
+  min: { type: Number },
+  max: { type: Number },
+  step: { type: Number, default: 1 },
+  readonly: { type: Boolean },
+  controlsPosition: {
+    type: String,
+    default: 'right'
+  },
+  controls: {
+    type: Boolean,
+    default: true
+  },
+  disabled: {
+    type: Boolean,
+    default: false
+  },
+  unit: {
+    type: String,
+    default: ''
+  },
+  bottomLabel: {
+    type: String,
+    default: ''
   }
 });
 const isClearable = computed(() => props.clearable);
-const state = reactive({
-  model: props.model
-});
-onMounted(() => {
-  defineExpose({ state });
+
+const emits = defineEmits(['update:modelValue']);
+
+const data = computed({
+  get() {
+    return props.modelValue;
+  },
+  set(value) {
+    emits('update:modelValue', value);
+  }
 });
 </script>
 
-<style></style>
+<style lang="scss" scoped>
+.el-input-number--mini,
+.el-input-number {
+  width: 100% !important;
+}
+.inputBox {
+  width: 100%;
+  position: relative;
+  .unit {
+    position: absolute;
+    top: 0%;
+    right: 8%;
+    height: 12px;
+    font-family: Source Han Sans CN-Normal, Source Han Sans CN;
+    font-size: 12px;
+    font-weight: 400;
+    color: #525355;
+    background-clip: text;
+    -webkit-background-clip: text;
+  }
+  .bottomLabel {
+    position: absolute;
+    top: 52%;
+    width: 100%;
+    text-align: center;
+    font-family: Source Han Sans CN-Normal, Source Han Sans CN;
+    font-size: 12px;
+    font-weight: 400;
+    color: #b4b7c1;
+    -webkit-background-clip: text;
+  }
+}
+</style>
