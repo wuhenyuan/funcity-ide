@@ -43,6 +43,12 @@ onMounted(() => {
       console.log('val', val);
     });
 
+    f1.add({ addOutline: false }, 'addOutline').onChange((val) => {
+      // eslint-disable-next-line no-unused-expressions
+      val ? geojsonData.addOutline(val) : geojsonData.removeOutline();
+      console.log('val', val);
+    });
+
     map.animateTo(
       {
         center: [114.38746983, 22.72216629],
@@ -57,7 +63,11 @@ onMounted(() => {
 });
 
 onUnmounted(() => {
-  gui.value.remove();
+  try {
+    gui.value.remove();
+  } catch (error) {
+    console.log('error', error);
+  }
 });
 </script>
 
