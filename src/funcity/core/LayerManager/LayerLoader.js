@@ -2,7 +2,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-17 17:24:17
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-11-17 10:53:53
+ * @LastEditTime: 2023-11-20 18:05:58
  * @Description: 图层加载器 耦合关联LayerManager
  */
 
@@ -101,7 +101,8 @@ export default class LayerLoader {
   loadGeoJson(dataOrUrl, dataType, name) {
     const _name = name || `geojson_${Tools.generateRandom().slice(0, 5)}`;
     const layer = new maptalks.GeoJSONVectorTileLayer(_name, {
-      data: dataOrUrl
+      data: dataOrUrl,
+      features: true
     });
     const style = [defaultStyle[dataType || 'polygon']];
     if (style) layer.setStyle({ style });
