@@ -55,4 +55,14 @@ export default class LayerData extends Base {
       }
     });
   }
+
+  // 设置多级显示
+  setDisplayZoom(min = 0, max) {
+    this._layer.setOptions(
+      Object.assign(this._layer.options, {
+        minZoom: min,
+        maxZoom: max || 22
+      })
+    );
+  }
 }
