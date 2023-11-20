@@ -4,7 +4,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-27 15:33:44
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-11-20 14:33:31
+ * @LastEditTime: 2023-11-20 15:49:30
  * @Description:  Geojson 数据
  */
 import Tools from '../../../utils/Tools';
@@ -188,15 +188,43 @@ export default class GeojsonData extends Base {
       ? (this._style2d[0].symbol.bloom = isBloom)
       : (this._style3d[0].symbol.bloom = isBloom);
     this._layer.setStyle({ style: this.style });
+
+    return this.style;
   }
 
-  // 设置边界线
+  // 增加边界线
+  addOutline() {
+    const lineStyle = { filter: true, renderPlugin: undefined, symbol: undefined };
+    lineStyle.renderPlugin = renderPlugins.line.line;
+    lineStyle.symbol = {
+      lineWidth: 3,
+      lineColor: '#fffb0d'
+    };
+
+    this.style.push(lineStyle);
+    this.effectType === '2d' ? this._style2d.push(lineStyle) : this._style3d.push(lineStyle);
+    this._layer.setStyle({ style: this.style });
+  }
+
+  // 移出线
+  removeOutline() {
+    // eslint-disable-next-line array-callback-return, consistent-return
+    this.style = this.style.filter((item, index) => {
+      if (item.renderPlugin.type !== 'line') {
+        return item;
+      }
+      this.effectType === '2d' ? this._style2d.splice(index, 1) : this._style3d.splice(index, 1);
+    });
+    this._layer.setStyle({ style: this.style });
+    return this.style;
+  }
+
+  // 设置边界线宽度
   setOutlineWidth(val) {
-    const index =
-      this.curStyle && this.curStyle.findIndex((item) => item.renderPlugin.type === 'line');
+    const index = this.style && this.style.findIndex((item) => item.renderPlugin.type === 'line');
     if (index && index !== -1) {
-      this.curStyle[index].symbol.lineWidth = val;
-      this._layer.setStyle({ style: this.curStyle });
+      this.style[index].symbol.lineWidth = val;
+      this._layer.setStyle({ style: this.style });
       return this._layer.options;
     }
     return '没有设置线段渲染插件';

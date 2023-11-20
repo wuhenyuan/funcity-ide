@@ -121,21 +121,21 @@ const line = {
       }
     }
   },
-  fill: {
-    type: 'fill',
-    dataConfig: {
-      type: 'fill',
-      only2D: true
-    },
-    sceneConfig: {
-      blendSrc: 'src alpha',
-      blendDst: 'one minus src alpha',
-      depthRange: [0, 1],
-      excludes: [],
-      depthFunc: '<=',
-      antialias: false
-    }
-  },
+  // fill: {
+  //   type: 'fill',
+  //   dataConfig: {
+  //     type: 'fill',
+  //     only2D: true
+  //   },
+  //   sceneConfig: {
+  //     blendSrc: 'src alpha',
+  //     blendDst: 'one minus src alpha',
+  //     depthRange: [0, 1],
+  //     excludes: [],
+  //     depthFunc: '<=',
+  //     antialias: false
+  //   }
+  // },
   nativeLine: {
     type: 'native-point',
     dataConfig: {
