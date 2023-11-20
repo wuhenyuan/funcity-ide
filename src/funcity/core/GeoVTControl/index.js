@@ -30,46 +30,14 @@ export default class GeoVTControl {
   }
 
   // 多级设置
-  displayZoom(min, max) {
+  displayZoom(min = 0, max) {
     if (this.selectedLayer) {
       this.selectedLayer.setOptions(
         Object.assign(this.selectedLayer.options, {
           minZoom: min,
-          maxZoom: max
+          maxZoom: max || 22
         })
       );
     }
-  }
-
-  setLayerOpacity(val) {
-    if (typeof val !== 'number') return '非法值。';
-    if (this.selectedLayer) {
-      this.selectedLayer.setOptions(
-        Object.assign(this.selectedLayer.options, {
-          visible: val
-        })
-      );
-    }
-    return this.selectedLayer.options;
-  }
-
-  setOutlineWidth(val) {
-    const index =
-      this.curStyle && this.curStyle.findIndex((item) => item.renderPlugin.type === 'line');
-    if (index && index !== -1) {
-      this.curStyle[index].symbol.lineWidth = val;
-      this.selectedLayer.setStyle({ style: this.curStyle });
-      return this.selectedLayer.options;
-    }
-    return '没有设置线段渲染插件';
-  }
-
-  setBloom(isBloom) {
-    this.curStyle &&
-      this.curStyle.forEach((element) => {
-        element.symbol.bloom = isBloom;
-      });
-
-    this.selectedLayer.setStyle({ style: this.curStyle });
   }
 }
