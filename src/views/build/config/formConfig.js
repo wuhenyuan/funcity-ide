@@ -90,11 +90,6 @@ export const sceneForm = [
 // 特效
 export const specialEffectsForm = [
   {
-    name: '开启后处理',
-    disabled: true,
-    model: 'enable'
-  },
-  {
     name: '抗锯齿',
     disabled: true,
     model: 'antialias',
@@ -107,9 +102,8 @@ export const specialEffectsForm = [
   },
   {
     name: '反射',
-    disabled: true,
     model: 'ssr',
-    subModel: 'enable'
+    config: [{ type: 'switch', name: '是否开启', model: 'enable' }]
   },
   {
     name: '泛光',
