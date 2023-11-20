@@ -32,10 +32,15 @@ onMounted(() => {
       水体效果: 'water'
     }).onChange((val) => {
       geojsonData.setRenderPlugin('polygon', val);
-      console.log('>>>', layerData._layer.getStyle().style);
+      console.log('>>>', geojsonData.style);
     });
     f1.addColor({ color: 'rgb(233,233,233)' }, 'color').onChange((val) => {
       geojsonData.setFillColor(val);
+    });
+
+    f1.add({ isBloom: false }, 'isBloom').onChange((val) => {
+      geojsonData.setBloom(val);
+      console.log('val', val);
     });
 
     map.animateTo(
