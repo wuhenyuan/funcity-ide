@@ -392,7 +392,7 @@ textarea,
   color: #999 !important;
 }
 .el-collapse-item__header {
-  padding-left: 20px;
+  padding-left: 35px;
   height: 40px;
   line-height: 40px;
   background: transparent;
@@ -451,10 +451,6 @@ textarea,
     border: none !important;
     box-shadow: none;
   }
-}
-.el-input-number__decrease,
-.el-input-number__increase {
-  border-color: #333 !important;
 }
 .icon-gauge {
   font-size: 12px !important;
@@ -534,6 +530,7 @@ textarea,
     border: none !important;
     .el-input__inner {
       padding: 0 10px !important;
+      text-align: left;
     }
   }
   .el-input-number__decrease:hover ~ .el-input:not(.is-disabled) .el-input__wrapper,

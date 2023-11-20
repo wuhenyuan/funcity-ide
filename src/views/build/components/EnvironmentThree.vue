@@ -1,0 +1,987 @@
+<!--
+ * @Author: Su
+ * @Date: 2023-10-31 14:20:50
+ * @LastEditTime: 2023-11-20 14:14:05
+ * @LastEditors: su
+ * @Description: 场景设置
+ * @FilePath: \funcity-ide\src\views\build\components\EnvironmentThree.vue
+-->
+<template>
+  <el-tabs v-model="state.sceneActiveTabs" @tab-click="handleClick">
+    <el-tab-pane
+      :label="item.label"
+      :name="item.label"
+      v-for="item in state.sceneTabs"
+      :key="item.id"
+    >
+      <template v-if="state.sceneActiveTabs === '场景'">
+        <ft-collapse-item
+          title="灯光"
+          :isSeriesTabs="true"
+          type="dataSeries"
+          @handleSeries="handleLights"
+        >
+          <ft-series-tabs
+            @tabClick="handleLightTabClick"
+            @change="state.lightsTabs = $event"
+            :option="state.lightsTabsName"
+            class=""
+          ></ft-series-tabs>
+          <div class="light-list" v-for="(item, index) in state.lightsTabsName" :key="index">
+            <template v-if="state.lightsTabs === item">
+              <el-form-item label="启用">
+                <el-checkbox v-model="state.lights[index].show"></el-checkbox>
+              </el-form-item>
+              <el-form-item label="类型">
+                <ft-select v-model="state.lights[index].type" :dic="lightType"></ft-select>
+              </el-form-item>
+              <el-form-item label="强度">
+                <ft-slider-input
+                  v-model="state.lights[index].intensity"
+                  :min="0"
+                  :max="50"
+                  :step="0.1"
+                  type="input"
+                  showInput
+                >
+                </ft-slider-input>
+              </el-form-item>
+              <template v-if="state.lights[index].type === 'hemiLight'">
+                <el-form-item label="天空颜色">
+                  <ft-color-picker v-model="state.lights[index].skyColor" format="rgb" showInput />
+                </el-form-item>
+                <el-form-item label="地面颜色">
+                  <ft-color-picker
+                    v-model="state.lights[index].groundColor"
+                    format="rgb"
+                    showInput
+                  />
+                </el-form-item>
+              </template>
+              <el-form-item label="颜色" v-else>
+                <ft-color-picker v-model="state.lights[index].color" format="rgb" showInput />
+              </el-form-item>
+              <template v-if="!['ambientLight', 'hemiLight'].includes(state.lights[index].type)">
+                <el-form-item label="距离">
+                  <ft-input
+                    type="number"
+                    v-model.number="state.lights[index].distance"
+                    :controls="false"
+                  ></ft-input>
+                </el-form-item>
+                <template v-if="state.lights[index].type === 'directionalLight'">
+                  <el-form-item label="旋转角">
+                    <ft-slider-input
+                      v-model="state.lights[index].rotateY"
+                      :min="-180"
+                      :max="180"
+                      showInput
+                    >
+                    </ft-slider-input>
+                  </el-form-item>
+                  <el-form-item label="俯仰角">
+                    <ft-slider-input
+                      v-model="state.lights[index].rotateX"
+                      :min="-90"
+                      :max="90"
+                      showInput
+                    >
+                    </ft-slider-input>
+                  </el-form-item>
+                </template>
+                <template v-if="state.lights[index].type === 'spotLight'">
+                  <el-form-item label="最大范围">
+                    <ft-slider-input
+                      v-model="state.lights[index].angle"
+                      :min="0"
+                      :max="90"
+                      showInput
+                    >
+                    </ft-slider-input>
+                  </el-form-item>
+                </template>
+                <!-- <el-form-item label="灯光投影">
+                    <el-checkbox
+                      v-model="state.light[index].isCastShadow"
+                    ></el-checkbox>
+                  </el-form-item> -->
+                <template v-if="['pointLight', 'spotLight'].includes(state.lights[index].type)">
+                  <el-form-item label="起点位置">
+                    <div class="flex flex-center-between">
+                      <ft-input
+                        type="number"
+                        v-model="state.lights[index].position[0]"
+                        unit="X"
+                        :controls="false"
+                      ></ft-input>
+                      <ft-input
+                        type="number"
+                        v-model="state.lights[index].position[1]"
+                        unit="Y"
+                        :controls="false"
+                      ></ft-input>
+                      <ft-input
+                        type="number"
+                        v-model="state.lights[index].position[2]"
+                        unit="Z"
+                        :controls="false"
+                      ></ft-input>
+                    </div>
+                  </el-form-item>
+                </template>
+                <template v-if="state.lights[index].type !== 'pointLight'">
+                  <el-form-item label="焦点位置">
+                    <div class="flex flex-center-between">
+                      <ft-input
+                        type="number"
+                        v-model="state.lights[index].target[0]"
+                        unit="X"
+                        :controls="false"
+                      ></ft-input>
+                      <ft-input
+                        type="number"
+                        v-model="state.lights[index].target[1]"
+                        unit="Y"
+                        :controls="false"
+                      ></ft-input>
+                      <ft-input
+                        type="number"
+                        v-model="state.lights[index].target[2]"
+                        unit="Z"
+                        :controls="false"
+                      ></ft-input>
+                    </div>
+                  </el-form-item>
+                </template>
+                <template v-if="state.lights[index].type === 'pointLight'">
+                  <el-form-item label="跟随相机">
+                    <el-checkbox v-model="state.lights[index].isFllowCamera"></el-checkbox>
+                  </el-form-item>
+                </template>
+                <div class="second_collapse">
+                  <ft-collapse-item
+                    title="阴影"
+                    :disabled="state.lights[index].isCastShadow"
+                    switchShow
+                  >
+                    <el-form-item
+                      label="范围尺寸"
+                      title="范围尺寸"
+                      v-if="state.lights[index].type === 'directionalLight'"
+                    >
+                      <ft-input
+                        type="number"
+                        v-model="state.lights[index].shadowArea"
+                        :controls="false"
+                      ></ft-input>
+                    </el-form-item>
+                    <el-form-item label="偏移">
+                      <ft-input
+                        type="number"
+                        v-model.number="state.lights[index].bias"
+                        :controls="false"
+                      ></ft-input>
+                    </el-form-item>
+                    <el-form-item label="质量">
+                      <ft-select v-model="state.lights[index].mapSize" :dic="mapSize"></ft-select>
+                    </el-form-item>
+                    <template v-if="state.lights[index].type === 'spotLight'">
+                      <el-form-item label="聚焦">
+                        <ft-input
+                          type="number"
+                          v-model.number="state.lights[index].focus"
+                          :controls="false"
+                        ></ft-input>
+                      </el-form-item>
+                    </template>
+                    <el-form-item label="半径">
+                      <ft-input
+                        type="number"
+                        v-model.number="state.lights[index].radius"
+                        :controls="false"
+                      ></ft-input>
+                    </el-form-item>
+                  </ft-collapse-item>
+                </div>
+              </template>
+            </template>
+          </div>
+        </ft-collapse-item>
+      </template>
+      <template v-if="state.sceneActiveTabs === '特效'">
+        <div class="coordinate-tabs flex flex-center">
+          <div
+            :class="[`tabs-list`, { active: state.effectTabs === item }]"
+            v-for="(item, index) in state.effectOption"
+            :key="index"
+            @click="state.effectTabs = item"
+          >
+            {{ item }}
+          </div>
+        </div>
+        <template v-if="state.effectTabs === '画面特效'">
+          <ft-collapse-item title="渲染器">
+            <el-form-item label="环境贴图">
+              <ft-select v-model="state.renderer.envType" :dic="environmentType"></ft-select>
+              <template v-if="state.renderer.envType === 'hdr'">
+                <div class="upload-box">
+                  <el-upload
+                    class="avatar-uploader"
+                    :show-file-list="false"
+                    :multiple="false"
+                    accept=".hdr"
+                    :drag="true"
+                    :before-upload="beforeAvatarUpload"
+                  >
+                    <i class="iconfont-hdr fs-30"></i>
+                  </el-upload>
+                </div>
+              </template>
+            </el-form-item>
+            <el-form-item label="阴影">
+              <el-checkbox v-model="state.renderer.shadowEnabled"></el-checkbox>
+            </el-form-item>
+            <el-form-item label="色调映射">
+              <ft-select v-model="state.renderer.toneMapping" :dic="toneMappingType"></ft-select>
+            </el-form-item>
+            <el-form-item label="曝光">
+              <ft-slider-input v-model="state.renderer.exposure" :max="20" :step="0.1" showInput />
+            </el-form-item>
+          </ft-collapse-item>
+          <ft-collapse-item
+            title="屏幕空间反射"
+            :disabled="state.postProcessing.ssrEnabled"
+            switchShow
+          >
+            <el-form-item label="最大值距离">
+              <ft-slider-input
+                v-model="state.postProcessing.ssrDistance"
+                :max="100"
+                :step="1"
+                showInput
+              />
+            </el-form-item>
+            <el-form-item label="厚度">
+              <ft-slider-input
+                v-model="state.postProcessing.ssrThickness"
+                :max="100"
+                :step="1"
+                showInput
+              />
+            </el-form-item>
+          </ft-collapse-item>
+          <ft-collapse-item
+            title="全局投影"
+            :disabled="state.postProcessing.ssaoEnabled"
+            switchShow
+          >
+            <el-form-item label="半径">
+              <ft-slider-input
+                v-model="state.postProcessing.ssaoRadius"
+                :max="100"
+                :step="1"
+                showInput
+              />
+            </el-form-item>
+            <el-form-item label="距离">
+              <div class="flex flex-center-between">
+                <ft-input
+                  type="number"
+                  v-model="state.postProcessing.ssaoMinDistance"
+                  bottomLabel="最小值"
+                  :controls="false"
+                ></ft-input>
+                <ft-input
+                  type="number"
+                  v-model="state.postProcessing.ssaoMaxDistance"
+                  bottomLabel="最大值"
+                  :controls="false"
+                ></ft-input>
+              </div>
+            </el-form-item>
+          </ft-collapse-item>
+          <ft-collapse-item title="景深" :disabled="state.postProcessing.dofEnabled" switchShow>
+            <el-form-item label="焦距">
+              <ft-slider-input v-model="state.postProcessing.dofFocus" :max="100" showInput />
+            </el-form-item>
+            <el-form-item label="孔径">
+              <ft-slider-input
+                v-model="state.postProcessing.dofAperture"
+                :max="0.05"
+                :step="0.001"
+                showInput
+              />
+            </el-form-item>
+            <el-form-item label="模糊程度">
+              <ft-select v-model="state.postProcessing.dofMaxblur" :dic="dofMaxblur"></ft-select>
+            </el-form-item>
+          </ft-collapse-item>
+          <ft-collapse-item
+            title="辉光"
+            :disabled="state.postProcessing.unrealBloomEnabled"
+            switchShow
+          >
+            <el-form-item label="亮度">
+              <ft-slider-input
+                v-model="state.postProcessing.bloomStrength"
+                :max="10"
+                :step="0.1"
+                showInput
+              />
+            </el-form-item>
+            <el-form-item label="半径">
+              <ft-slider-input
+                v-model="state.postProcessing.bloomRadius"
+                :max="100"
+                :step="1"
+                showInput
+              />
+            </el-form-item>
+            <el-form-item label="线性衰减">
+              <ft-slider-input
+                v-model="state.postProcessing.bloomThreshold"
+                :max="1"
+                :step="0.01"
+                showInput
+              />
+            </el-form-item>
+          </ft-collapse-item>
+          <ft-collapse-item title="LUT" :disabled="state.postProcessing.lutEnabled" switchShow>
+            <el-form-item label="强度">
+              <ft-slider-input
+                v-model="state.postProcessing.lutIntensity"
+                :max="10"
+                :step="0.1"
+                showInput
+              />
+            </el-form-item>
+            <el-form-item label="预设">
+              <ft-select v-model="state.postProcessing.lutType" :dic="lutMap"></ft-select>
+            </el-form-item>
+          </ft-collapse-item>
+          <ft-collapse-item
+            title="云"
+            v-if="state.skyCloud"
+            :disabled="state.skyCloud.isOpen"
+            switchShow
+          >
+            <el-form-item label="云层类型">
+              <ft-select v-model="state.skyCloud.cloudType" :dic="cloudType"></ft-select>
+            </el-form-item>
+            <el-form-item label="云层密度">
+              <ft-slider-input
+                v-model="state.skyCloud.cloudy"
+                :max="1"
+                :min="0"
+                :step="0.01"
+                showInput
+              />
+            </el-form-item>
+            <el-form-item label="云层高度">
+              <ft-input type="number" v-model="state.skyCloud.height"></ft-input>
+            </el-form-item>
+            <el-form-item label="速度">
+              <ft-slider-input
+                v-model="state.skyCloud.speed"
+                :max="1"
+                :min="0"
+                :step="0.01"
+                showInput
+              />
+            </el-form-item>
+            <el-form-item label="风向角度">
+              <ft-slider-input
+                v-model="state.skyCloud.angle"
+                :max="360"
+                :min="0"
+                :step="1"
+                showInput
+              />
+            </el-form-item>
+            <el-form-item label="曝光等级">
+              <ft-slider-input v-model="state.skyCloud.exposure" :max="20" :step="0.1" showInput />
+            </el-form-item>
+            <el-form-item label="启用云效果">
+              <el-switch v-model="state.skyCloud.enableCloud"></el-switch>
+            </el-form-item>
+            <el-form-item label="时间(单位时)" title="时间(单位时)">
+              <ft-slider-input
+                v-model="state.skyCloud.time"
+                :max="24"
+                :min="0"
+                :step="1"
+                type="input"
+                showInput
+              />
+            </el-form-item>
+            <el-form-item label="启用太阳光">
+              <el-switch v-model="state.skyCloud.enableSunLight"></el-switch>
+            </el-form-item>
+            <el-form-item label="云层厚度">
+              <ft-slider-input
+                v-model="state.skyCloud.thickness"
+                :max="10"
+                :min="0"
+                :step="0.01"
+                showInput
+              />
+            </el-form-item>
+          </ft-collapse-item>
+          <ft-collapse-item title="雾" :disabled="state.fog.isOpen" switchShow>
+            <el-form-item label="颜色">
+              <ft-color-picker v-model="state.fog.color" format="rgb" showInput />
+            </el-form-item>
+            <el-form-item label="开始距离">
+              <ft-input type="number" v-model.number="state.fog.near" :controls="false"></ft-input>
+            </el-form-item>
+            <el-form-item label="结束距离">
+              <ft-input type="number" v-model.number="state.fog.far" :controls="false"></ft-input>
+            </el-form-item>
+          </ft-collapse-item>
+          <ft-collapse-item title="抗锯齿">
+            <el-form-item label="SMAA">
+              <el-checkbox v-model="state.postProcessing.smaaEnabled"></el-checkbox>
+            </el-form-item>
+          </ft-collapse-item>
+        </template>
+        <template v-if="state.effectTabs === '空间特效'">
+          <ft-collapse-item
+            title="空间特效"
+            :isSeriesTabs="true"
+            type="dataSeries"
+            @handleSeries="handleSpaceEffect"
+          >
+            <ft-series-tabs
+              v-if="spaceEffectTabsName.length > 0"
+              @change="state.spaceEffectTabs = $event"
+              :option="spaceEffectTabsName"
+            ></ft-series-tabs>
+            <div v-for="(item, index) in spaceEffectTabsName" :key="index">
+              <div v-if="item === state.spaceEffectTabs">
+                <el-form-item label="启用">
+                  <el-checkbox v-model="state.spaceEffect[index].show"></el-checkbox>
+                </el-form-item>
+                <el-form-item label="类型">
+                  <ft-select
+                    v-model="state.spaceEffect[index].type"
+                    :dic="spaceEffectType"
+                    placeholder="请选择"
+                    @change="handleChangeEffect($event, index)"
+                  ></ft-select>
+                </el-form-item>
+                <!-- 信息雨 -->
+                <template v-if="['skyFlyLine'].includes(state.spaceEffect[index].type)">
+                  <el-form-item label="偏移">
+                    <div class="flex flex-center-between">
+                      <ft-input
+                        type="number"
+                        v-model.number="state.spaceEffect[index].center[0]"
+                        unit="X"
+                        :controls="false"
+                      ></ft-input>
+                      <ft-input
+                        type="number"
+                        v-model.number="state.spaceEffect[index].center[1]"
+                        unit="Y"
+                        :controls="false"
+                      ></ft-input>
+                      <ft-input
+                        type="number"
+                        v-model.number="state.spaceEffect[index].center[2]"
+                        unit="Z"
+                        :controls="false"
+                      ></ft-input>
+                    </div>
+                  </el-form-item>
+                  <el-form-item label="范围">
+                    <div class="flex flex-center-between">
+                      <ft-input
+                        type="number"
+                        v-model.number="state.spaceEffect[index].bounds[0]"
+                        bottomLabel="水平最小值"
+                        :controls="false"
+                      ></ft-input>
+                      <ft-input
+                        type="number"
+                        v-model.number="state.spaceEffect[index].bounds[2]"
+                        bottomLabel="水平最大值"
+                        :controls="false"
+                      ></ft-input>
+                    </div>
+                    <div class="flex flex-center-between">
+                      <ft-input
+                        type="number"
+                        v-model.number="state.spaceEffect[index].bounds[1]"
+                        bottomLabel="垂直最小值"
+                        :controls="false"
+                      ></ft-input>
+                      <ft-input
+                        type="number"
+                        v-model.number="state.spaceEffect[index].bounds[3]"
+                        bottomLabel="垂直最大值"
+                        :controls="false"
+                      ></ft-input>
+                    </div>
+                  </el-form-item>
+                  <el-form-item label="特效贴图">
+                    <div class="upload-box">
+                      <!-- <ft-upload
+                        v-model="state.spaceEffect[index].imgurl"
+                        :multiple="false"
+                        :showFileList="false"
+                        :accept="main.imgUploadAccept"
+                        :resourceType="main.materialTypeOptions[0].value"
+                      >
+                      </ft-upload> -->
+                    </div>
+                  </el-form-item>
+                  <el-form-item label="最小高度">
+                    <ft-input
+                      type="number"
+                      v-model.number="state.spaceEffect[index].height"
+                      :controls="false"
+                    ></ft-input>
+                  </el-form-item>
+                  <el-form-item label="密度">
+                    <ft-input
+                      v-model.number="state.spaceEffect[index].lineNum"
+                      :controls="false"
+                    ></ft-input>
+                  </el-form-item>
+                  <el-form-item label="线长度">
+                    <ft-input
+                      v-model.number="state.spaceEffect[index].scale"
+                      :controls="false"
+                    ></ft-input>
+                  </el-form-item>
+                  <el-form-item label="速度">
+                    <ft-input
+                      v-model.number="state.spaceEffect[index].count"
+                      :controls="false"
+                    ></ft-input>
+                  </el-form-item>
+                </template>
+                <!-- 雨、雪 -->
+                <template v-if="['rain', 'snow'].includes(state.spaceEffect[index].type)">
+                  <el-form-item label="偏移">
+                    <div class="flex flex-center-between">
+                      <ft-input
+                        type="number"
+                        v-model.number="state.spaceEffect[index].position[0]"
+                        unit="X"
+                        :controls="false"
+                      ></ft-input>
+                      <ft-input
+                        type="number"
+                        v-model.number="state.spaceEffect[index].position[1]"
+                        unit="Y"
+                        :controls="false"
+                      ></ft-input>
+                      <ft-input
+                        type="number"
+                        v-model.number="state.spaceEffect[index].position[2]"
+                        unit="Z"
+                        :controls="false"
+                      ></ft-input>
+                    </div>
+                  </el-form-item>
+                  <template v-if="['rain'].includes(state.spaceEffect[index].type)">
+                    <el-form-item label="是否多云">
+                      <el-switch v-model="state.spaceEffect[index].isCloud"></el-switch>
+                    </el-form-item>
+                    <el-form-item label="是否打雷">
+                      <el-switch v-model="state.spaceEffect[index].isThunder"></el-switch>
+                    </el-form-item>
+                  </template>
+                  <el-form-item label="尺寸">
+                    <ft-input
+                      type="number"
+                      v-model.number="state.spaceEffect[index].size"
+                      :controls="false"
+                    ></ft-input>
+                  </el-form-item>
+                  <el-form-item label="密度">
+                    <ft-input
+                      type="number"
+                      v-model.number="state.spaceEffect[index].count"
+                      :controls="false"
+                    ></ft-input>
+                  </el-form-item>
+                  <el-form-item label="速度">
+                    <ft-input
+                      v-model.number="state.spaceEffect[index].speed"
+                      :controls="false"
+                    ></ft-input>
+                  </el-form-item>
+                  <el-form-item label="范围">
+                    <ft-input
+                      v-model.number="state.spaceEffect[index].area"
+                      :controls="false"
+                    ></ft-input>
+                  </el-form-item>
+                </template>
+                <!-- 萤火虫 -->
+                <template v-if="['glowworm'].includes(state.spaceEffect[index].type)">
+                  <el-form-item label="偏移">
+                    <div class="flex flex-center-between">
+                      <ft-input
+                        v-model.number="state.spaceEffect[index].offsetX"
+                        unit="X"
+                        :controls="false"
+                      ></ft-input>
+                      <ft-input
+                        v-model.number="state.spaceEffect[index].offsetY"
+                        unit="Y"
+                        :controls="false"
+                      ></ft-input>
+                      <ft-input
+                        v-model.number="state.spaceEffect[index].offsetZ"
+                        unit="Y"
+                        :controls="false"
+                      ></ft-input>
+                    </div>
+                  </el-form-item>
+                  <el-form-item label="半径">
+                    <ft-input
+                      v-model.number="state.spaceEffect[index].radius"
+                      :controls="false"
+                    ></ft-input>
+                  </el-form-item>
+                  <el-form-item label="高度">
+                    <div class="flex flex-center-between">
+                      <ft-input
+                        v-model.number="state.spaceEffect[index].minHeight"
+                        bottomLabel="最小值"
+                        :controls="false"
+                      ></ft-input>
+                      <ft-input
+                        v-model.number="state.spaceEffect[index].maxHeight"
+                        bottomLabel="最大值"
+                        :controls="false"
+                      ></ft-input>
+                    </div>
+                  </el-form-item>
+                  <el-form-item label="密度">
+                    <ft-input
+                      v-model.number="state.spaceEffect[index].density"
+                      :controls="false"
+                    ></ft-input>
+                  </el-form-item>
+                  <el-form-item label="颜色">
+                    <ft-single-color-picker
+                      v-model="state.spaceEffect[index].color"
+                      :opacityShow="false"
+                    ></ft-single-color-picker>
+                  </el-form-item>
+                  <el-form-item label="亮度">
+                    <ft-input
+                      v-model.number="state.spaceEffect[index].brightness"
+                      :controls="false"
+                    ></ft-input>
+                  </el-form-item>
+                  <el-form-item label="线宽度">
+                    <ft-input
+                      v-model.number="state.spaceEffect[index].lineWidth"
+                      :controls="false"
+                    ></ft-input>
+                  </el-form-item>
+                  <el-form-item label="个体缩放">
+                    <ft-input
+                      v-model.number="state.spaceEffect[index].scale"
+                      :controls="false"
+                    ></ft-input>
+                  </el-form-item>
+                  <el-form-item label="速度">
+                    <ft-input
+                      v-model.number="state.spaceEffect[index].speed"
+                      :controls="false"
+                    ></ft-input>
+                  </el-form-item>
+                  <el-form-item label="可视距离">
+                    <div class="flex flex-center-between">
+                      <ft-input
+                        v-model.number="state.spaceEffect[index].minViewDistance"
+                        bottomLabel="最小值"
+                        :controls="false"
+                      ></ft-input>
+                      <ft-input
+                        v-model.number="state.spaceEffect[index].maxViewDistance"
+                        bottomLabel="最大值"
+                        :controls="false"
+                      ></ft-input>
+                    </div>
+                  </el-form-item>
+                </template>
+                <!-- 烟花 -->
+                <template v-if="state.spaceEffect[index].type === 'fireworks'">
+                  <el-form-item label="偏移">
+                    <div class="flex flex-center-between">
+                      <ft-input
+                        v-model.number="state.spaceEffect[index].offsetX"
+                        unit="X"
+                        :controls="false"
+                      ></ft-input>
+                      <ft-input
+                        v-model.number="state.spaceEffect[index].offsetY"
+                        unit="Y"
+                        :controls="false"
+                      ></ft-input>
+                      <ft-input
+                        v-model.number="state.spaceEffect[index].offsetZ"
+                        unit="Y"
+                        :controls="false"
+                      ></ft-input>
+                    </div>
+                  </el-form-item>
+                  <el-form-item label="半径">
+                    <div class="flex flex-center-between">
+                      <ft-input
+                        v-model.number="state.spaceEffect[index].widthRadius"
+                        bottomLabel="宽度"
+                        :controls="false"
+                      ></ft-input>
+                      <ft-input
+                        v-model.number="state.spaceEffect[index].heightRadius"
+                        bottomLabel="高度"
+                        :controls="false"
+                      ></ft-input>
+                    </div>
+                  </el-form-item>
+                  <el-form-item label="密度">
+                    <ft-input
+                      v-model.number="state.spaceEffect[index].density"
+                      :controls="false"
+                    ></ft-input>
+                  </el-form-item>
+                  <el-form-item label="颜色">
+                    <ft-single-color-picker
+                      v-model="state.spaceEffect[index].color"
+                      :opacityShow="false"
+                    ></ft-single-color-picker>
+                  </el-form-item>
+                  <el-form-item label="个体缩放">
+                    <ft-input
+                      v-model.number="state.spaceEffect[index].scale"
+                      :controls="false"
+                    ></ft-input>
+                  </el-form-item>
+                  <el-form-item label="爆炸速度">
+                    <ft-input
+                      v-model.number="state.spaceEffect[index].speed"
+                      :controls="false"
+                    ></ft-input>
+                  </el-form-item>
+                  <el-form-item label="发射间隔">
+                    <ft-input
+                      v-model.number="state.spaceEffect[index].interval"
+                      :controls="false"
+                    ></ft-input>
+                  </el-form-item>
+                  <el-form-item label="可视距离">
+                    <ft-input
+                      v-model.number="state.spaceEffect[index].maxViewDistance"
+                      bottomLabel="最大值"
+                      :controls="false"
+                    ></ft-input>
+                  </el-form-item>
+                </template>
+              </div>
+            </div>
+          </ft-collapse-item>
+        </template>
+      </template>
+    </el-tab-pane>
+  </el-tabs>
+</template>
+
+<script setup>
+import { computed, reactive } from 'vue';
+// import EnvManager from '@/funcity/core/EnvManager';
+import { environment } from '@/views/build/config/envConfig';
+import { uuid } from '@/utils/util';
+import {
+  lightType,
+  mapSize,
+  environmentType,
+  toneMappingType,
+  dofMaxblur,
+  lutMap,
+  spaceEffectType
+} from '@/option/layerConfig';
+import { cloneDeep } from 'lodash';
+
+const state = reactive({
+  sceneActiveTabs: '场景',
+  effectsActive: '渲染器',
+  sceneTabs: [
+    { id: 1, label: '场景', name: 'scene' },
+    { id: 2, label: '特效', name: 'specialEffects' }
+  ],
+  lightsTabs: '灯光1',
+  lightsTabsName: ['灯光1', '灯光2', '灯光3'],
+  ...environment,
+  effectTabs: '画面特效',
+  effectOption: ['画面特效', '空间特效'],
+  spaceEffectTabs: '特效1',
+  camerasTabs: '视角1',
+  loading: false,
+  lightIconType: ['spotLight', 'directionalLight', 'pointLight'],
+  lightIconPrefix: 'lightIcon-'
+});
+const defaultLight = cloneDeep(environment.lights[0]);
+// 默认空间特效json
+const defaultSpaceEffect = {
+  index: 'ecf4909d-f663-4949-8f1e-a85ac4f6f281', // uuid
+  tabsName: '特效1', // tab名称
+  show: false, // 启用
+  type: '', // 类型
+  offsetX: 0, // 偏移X
+  offsetY: 0, // 偏移Y
+  offsetZ: 0, // 偏移Z
+  radius: 100, // 半径
+  minHeight: 0, // 最小高度
+  maxHeight: 500, // 最大高度
+  size: 10, // 尺寸
+  density: 50, // 密度
+  direction: 0, // 方向
+  color: 'rgba(255, 255, 255, 1)', // 颜色
+  brightness: 1, // 亮度
+  lineWidth: 0.5, // 线宽
+  scale: 1, // 个体缩放
+  speed: 2, // 速度
+  interval: 2, // 间隔
+  minViewDistance: 0, // 最小可视距离
+  maxViewDistance: 2000, // 最大可视距离
+  center: [0, 0, 0], // 偏移
+  bounds: [0, 0, 0, 0], // 范围-水平最小值/最大值 垂直最小值/最大值
+  imgurl: '', // 特效贴图
+  height: 0, // 最小高度
+  lineNum: 600, // 密度
+  count: 2, // 速度
+  position: [0, 1500, 0], // 雨、雪偏移
+  isCloud: true, // 是否多云
+  isThunder: false, // 是否打雷
+  // count: 20000, // 密度
+  area: 3000 //  范围
+};
+// tab名称
+const spaceEffectTabsName = computed(() => {
+  return state.spaceEffect.map((item) => item.tabsName);
+});
+const handleLights = (type) => {
+  switch (type) {
+    case 'add':
+      state.lightsTabsName.push(`灯光${state.lights.length + 1}`);
+      state.lights.push({
+        ...defaultLight,
+        tabsName: `灯光${state.lights.length + 1}`,
+        index: uuid()
+      });
+      break;
+    case 'delete':
+      // 目前只能删除最后一个数组 无法删除指定下标数组
+      state.lightsTabsName.pop();
+      state.lights.pop();
+      break;
+    default:
+      break;
+  }
+};
+// 空间特效tabs
+const handleSpaceEffect = (val) => {
+  const len = spaceEffectTabsName.value.length;
+  if (val === 'add') {
+    state.spaceEffect.push({
+      ...defaultSpaceEffect,
+      tabsName: `特效${len + 1}`,
+      index: uuid()
+    });
+  } else if (val === 'delete' && len > 0) {
+    state.spaceEffect.pop();
+    // const delItem = state.spaceEffect.pop();
+    // functionList['deleteSpaceEffect'].bind(this)(delItem);
+  }
+};
+// 切换空间特效
+const handleChangeEffect = (type, index) => {
+  const option = state.spaceEffect[index];
+  if (option.type) {
+    const item = defaultSpaceEffect[option.type];
+    Object.keys(item).forEach((key) => {
+      this.$set(option, key, item[key]);
+    });
+    if (option.show) {
+      // functionList['deleteSpaceEffect'].bind(this)(option);
+      option.index = uuid();
+      this.updateEffect(type, option);
+    }
+  }
+  console.log(type, option, '切换空间特效');
+};
+const handleLightTabClick = (params) => {
+  console.log('%c [ params ]-108', 'font-size:13px; background:#2345ad; color:#6789f1;', params);
+};
+</script>
+
+<style lang="scss" scoped>
+@import './scss/index.scss';
+.light-list {
+  width: 100%;
+}
+.upload-box {
+  margin-top: 15px;
+  box-sizing: border-box;
+  .avatar-uploader {
+    width: 100%;
+    height: 100%;
+  }
+}
+:deep(.el-upload) {
+  width: 100%;
+  height: 100%;
+  .el-upload-dragger {
+    height: 100px;
+    padding: 0;
+    background-color: rgba(24, 27, 36, 0.8) !important;
+    border: none;
+    box-sizing: border-box;
+  }
+}
+:deep(.cameraView) {
+  border-radius: 5px !important;
+  padding: 0 20px;
+  height: 25px;
+  line-height: 25px;
+  font-size: 14px;
+  margin-left: 160px;
+}
+.form-img {
+  width: 100px;
+  height: 100px;
+}
+
+:deep(.el-tabs__item) {
+  height: 30px;
+  line-height: 30px;
+  border-radius: 5px 5px 0px 0px !important;
+  border-bottom: 2px solid #642cff;
+}
+:deep(.el-tabs__content) {
+  height: calc(100% - 110px) !important;
+  overflow: auto;
+}
+.coordinate-tabs {
+  .tabs-list {
+    padding: 8px 20px;
+    color: #b4b7c1;
+    font-size: 12px;
+    font-weight: 500;
+    background-color: #383b47;
+    cursor: pointer;
+  }
+  .active {
+    color: #fff;
+    background-image: linear-gradient(180deg, #8b58e7 0%, #642cff 100%);
+  }
+}
+</style>
