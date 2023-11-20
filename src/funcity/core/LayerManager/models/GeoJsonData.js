@@ -4,7 +4,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-27 15:33:44
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-11-20 15:49:30
+ * @LastEditTime: 2023-11-20 16:46:32
  * @Description:  Geojson 数据
  */
 import Tools from '../../../utils/Tools';
@@ -229,6 +229,21 @@ export default class GeojsonData extends Base {
           : (this._style3d[index].symbol.lineWidth = val);
 
         this._layer.updateSymbol(index, { lineWidth: val });
+      }
+      return item;
+    });
+    return this.style;
+  }
+
+  // 修改线段颜色
+  setOutlineColor(color) {
+    this.style = this.style.filter((item, index) => {
+      if (item.renderPlugin.type === 'line') {
+        this.style[index].symbol.lineColor = color;
+        this.effectType === '2d'
+          ? (this._style2d[index].symbol.lineColor = color)
+          : (this._style3d[index].symbol.lineColor = color);
+        this._layer.updateSymbol(index, { lineColor: color });
       }
       return item;
     });
