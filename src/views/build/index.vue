@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-11-08 17:43:34
+ * @LastEditTime: 2023-11-14 14:35:00
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -31,7 +31,13 @@
               </div>
             </template>
             <template v-if="state.activeName === 'Environment'">
-              <environment :envData="state.envData"></environment>
+              <environmentCom :envData="state.envData" :data="state.maptalksMap"></environmentCom>
+            </template>
+            <template v-if="state.activeName === 'EnvironmentThree'">
+              <EnvironmentThree
+                :envData="state.envData"
+                :data="state.maptalksMap"
+              ></EnvironmentThree>
             </template>
             <template v-if="state.activeName === 'Rendering'">
               <div class="layer-name fs-14">图层-{{ state.layerActive }}</div>
@@ -69,12 +75,13 @@ import { useStore } from 'vuex';
 import html2canvas from 'html2canvas';
 import layerDrawer from '@/views/build/components/layerDrawer.vue';
 import layerDialog from '@/components/layer/layerDialog.vue';
-import environment from '@/views/build/components/environment.vue';
+import environmentCom from '@/views/build/components/environment.vue';
+import EnvironmentThree from '@/views/build/components/EnvironmentThree.vue';
 import mapTop from '@/views/build/components/mapTop.vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import rendering from '@/views/build/components/rendering.vue';
 import mapControl from '@/views/build/components/mapControl.vue';
-import { cityScenesSave, cityScenesQueryById } from '@/api/build';
+import { cityScenesSave, cityScenesQueryById, getAllCityLayers } from '@/api/build';
 import { getDateObj } from '@/utils/util';
 import Funcity from '../../funcity';
 
@@ -96,10 +103,11 @@ const state = reactive({
   data: [],
   activeName: 'Environment',
   globalTabs: [
-    { id: 1, label: '环境', name: 'Environment', icon: 'iconfont-scenes' }
+    { id: 1, label: '全局设置', name: 'Environment', icon: 'iconfont-yemianshezhi' },
+    { id: 2, label: '场景效果', name: 'EnvironmentThree', icon: 'iconfont-overseas' }
     // { id: 2, label: '后处理', name: 'PostProcessing', icon: 'iconfont-data_btn' }
   ],
-  layerTabs: [{ id: 1, label: '渲染', name: 'Rendering', icon: 'iconfont-interactive_btn' }],
+  layerTabs: [{ id: 1, label: '图层设置', name: 'Rendering', icon: 'iconfont-interactive_btn' }],
   tabsData: [],
   isPostProcessing: true,
   layerInfo: {},
@@ -108,7 +116,10 @@ const state = reactive({
   showLayerDialog: false,
   // 地图相关
   targetMap: undefined,
-  envData: undefined
+  envData: undefined,
+  maptalksMap: {},
+  environment: {},
+  layers: []
 });
 
 // 保存当前场景截图
@@ -264,7 +275,24 @@ const resolveMapJson = (cloudData) =>
     resolve(undefined);
     reject();
   });
-
+// 获取获取所有树列表
+const initScene = () => {
+  getAllCityLayers().then((res) => {
+    const { code, result } = res.data;
+    if (code !== 200) return;
+    const params = result[0];
+    Object.keys(params).forEach((item) => {
+      try {
+        Object.keys(params[item]).forEach((subItem) => {
+          params[item][subItem] = JSON.parse(params[item][subItem]);
+        });
+        state[item] = params[item];
+      } catch (err) {
+        params[item] = [];
+      }
+    });
+  });
+};
 /**
  * 监听获取新建图层数据
  */
@@ -290,8 +318,10 @@ watch(
 );
 
 onMounted(() => {
+  initScene();
   // 保存当前场景id
   state.id = Number(route.params.id);
+
   cityScenesQueryById(state.id).then((res) => {
     // 云端数据本地暂存
     state.cloudData = res.data.result;

@@ -395,8 +395,12 @@ textarea,
 .el-dialog__title {
   color: #999 !important;
 }
+.el-collapse-item__arrow {
+  margin-left: 4px;
+  font-size: 18px;
+}
 .el-collapse-item__header {
-  padding-left: 20px;
+  padding-left: 35px;
   height: 40px;
   line-height: 40px;
   background: transparent;
@@ -440,11 +444,6 @@ textarea,
 
   &:hover {
     border-color: #642cff !important;
-  }
-}
-.el-input-number {
-  .el-input__inner {
-    text-align: left;
   }
 }
 
