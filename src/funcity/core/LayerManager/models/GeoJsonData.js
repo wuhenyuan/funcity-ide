@@ -221,12 +221,17 @@ export default class GeojsonData extends Base {
 
   // 设置边界线宽度
   setOutlineWidth(val) {
-    const index = this.style && this.style.findIndex((item) => item.renderPlugin.type === 'line');
-    if (index && index !== -1) {
-      this.style[index].symbol.lineWidth = val;
-      this._layer.setStyle({ style: this.style });
-      return this._layer.options;
-    }
-    return '没有设置线段渲染插件';
+    this.style = this.style.filter((item, index) => {
+      if (item.renderPlugin.type === 'line') {
+        this.style[index].symbol.lineWidth = val;
+        this.effectType === '2d'
+          ? (this._style2d[index].symbol.lineWidth = val)
+          : (this._style3d[index].symbol.lineWidth = val);
+
+        this._layer.updateSymbol(index, { lineWidth: val });
+      }
+      return item;
+    });
+    return this.style;
   }
 }
