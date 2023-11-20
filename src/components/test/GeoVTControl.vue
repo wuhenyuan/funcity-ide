@@ -49,6 +49,10 @@ onMounted(() => {
       console.log('val', val);
     });
 
+    f1.add({ outlineWidth: 3 }, 'outlineWidth', 1, 10, 1).onChange((val) => {
+      geojsonData.setOutlineWidth(val);
+    });
+
     map.animateTo(
       {
         center: [114.38746983, 22.72216629],
