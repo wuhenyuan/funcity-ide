@@ -5,7 +5,6 @@
 <script setup>
 import { onMounted, ref, onUnmounted } from 'vue';
 import LayerManager from '@/funcity/core/LayerManager/index';
-import GeoVTControl from '@/funcity/core/GeoVTControl';
 import useMap from '@/hooks/useMap';
 import useGUI from '@/hooks/useGUI';
 
@@ -22,9 +21,9 @@ onMounted(() => {
     layerLoader.loadGeoJson(`${window.location.origin}/data/mian.geojson`, 'polygon', 'mian');
 
     const layerData = layerManager.findById('mian');
-    console.log('layerData', layerData);
-    const control = new GeoVTControl();
-    control.select(layerData);
+
+    const geojsonData = layerData.content[0];
+    console.log('geojsonData', geojsonData);
     const f1 = gui.value.addFolder('基础设置');
     f1.open();
     f1.add({ layerType: 'fill' }, 'layerType', {
@@ -32,8 +31,13 @@ onMounted(() => {
       建筑效果: 'lit',
       水体效果: 'water'
     }).onChange((val) => {
-      control.setRenderPlugin('polygon', val);
+      geojsonData.setRenderPlugin('polygon', val);
+      console.log('>>>', layerData._layer.getStyle().style);
     });
+    f1.addColor({ color: 'rgb(233,233,233)' }, 'color').onChange((val) => {
+      geojsonData.setFillColor(val);
+    });
+
     map.animateTo(
       {
         center: [114.38746983, 22.72216629],
