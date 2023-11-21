@@ -4,7 +4,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-27 15:33:44
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-11-20 16:46:32
+ * @LastEditTime: 2023-11-21 15:33:02
  * @Description:  Geojson 数据
  */
 import Tools from '../../../utils/Tools';
@@ -163,7 +163,7 @@ export default class GeojsonData extends Base {
     const { effectType } = this;
     if (effectType === '2d') {
       this._style2d[0].symbol.polygonFill = rgb;
-      this._layer.setStyle({ style: this._style2d });
+      this._layer.updateSymbol(0, { polygonFill: rgb });
     }
     if (effectType === '3d') {
       const alpha = 1;
@@ -172,7 +172,7 @@ export default class GeojsonData extends Base {
       if (normalizeRgb && !normalizeRgb.includes(NaN) && this._style3d[0].symbol.material) {
         normalizeRgb.push(alpha);
         this._style3d[0].symbol.material.baseColorFactor = normalizeRgb;
-        this._layer.setStyle({ style: this._style3d });
+        this._layer.updateSymbol(0, { material: { baseColorFactor: normalizeRgb } });
       }
     }
   }
