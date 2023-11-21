@@ -4,7 +4,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-27 15:33:44
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-11-21 16:44:11
+ * @LastEditTime: 2023-11-21 17:36:55
  * @Description:  Geojson 数据
  */
 import Tools from '../../../utils/Tools';
@@ -253,6 +253,22 @@ export default class GeojsonData extends Base {
       if (item.renderPlugin.type === 'line') {
         this.style[index].symbol.lineColor = color;
         this._layer.updateSymbol(index, { lineColor: color });
+      }
+      return item;
+    });
+    return this.style;
+  }
+
+  // 设置建筑高度判断字段
+  setDataConfig(property, value) {
+    if (this.effectType !== '3d') return '需要将渲染方式切换到3d';
+
+    const cache = {};
+    cache[property] = value;
+    this.style.map((item, index) => {
+      if (Object.keys(renderPlugins.polygon).includes(item.renderPlugin.type)) {
+        item.renderPlugin.dataConfig[property] = value;
+        this._layer.updateDataConfig(index, cache);
       }
       return item;
     });

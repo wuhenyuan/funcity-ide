@@ -18,9 +18,13 @@ onMounted(() => {
     window.layerManager = layerManager;
     const { loader: layerLoader } = layerManager;
     if (!layerLoader) return;
-    layerLoader.loadGeoJson(`${window.location.origin}/data/mian.geojson`, 'polygon', 'mian');
+    layerLoader.loadGeoJson(
+      `${window.location.origin}/data/beijing_floor.geojson`,
+      'polygon',
+      'beijing'
+    );
 
-    const layerData = layerManager.findById('mian');
+    const layerData = layerManager.findById('beijing');
 
     const geojsonData = layerData.content[0];
     console.log('geojsonData', geojsonData);
@@ -57,12 +61,21 @@ onMounted(() => {
       geojsonData.setOutlineColor(val);
     });
 
+    f1.add({ altitudeProperty: null }, 'altitudeProperty', [null, 'Floor']).onChange((val) => {
+      geojsonData.setDataConfig('altitudeProperty', val);
+      console.log(geojsonData.style);
+    });
+
+    f1.add({ altitudeScale: 1 }, 'altitudeScale', 1, 10, 1).onChange((val) => {
+      geojsonData.setDataConfig('altitudeScale', val);
+    });
+
     map.animateTo(
       {
-        center: [114.38746983, 22.72216629],
-        zoom: 16.670813620599482,
-        pitch: 50.45000000000001,
-        bearing: 123.52857619511597
+        center: [116.39106692, 39.90892705],
+        zoom: 16.36752140064314,
+        pitch: 63.05000000000003,
+        bearing: -46.628049506194316
       },
       { duration: 1000 }
     );
