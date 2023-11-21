@@ -19,8 +19,8 @@ const polygon = {
     type: 'lit',
     dataConfig: {
       type: '3d-extrusion',
-      altitudeProperty: 'height',
-      minHeightProperty: 'min_height',
+      altitudeProperty: null,
+      minHeightProperty: null,
       altitudeScale: 1,
       defaultAltitude: 10,
       topThickness: 0,
