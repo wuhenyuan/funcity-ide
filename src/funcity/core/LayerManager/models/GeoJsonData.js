@@ -4,7 +4,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-27 15:33:44
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-11-21 15:33:02
+ * @LastEditTime: 2023-11-21 16:44:11
  * @Description:  Geojson 数据
  */
 import Tools from '../../../utils/Tools';
@@ -27,7 +27,7 @@ export default class GeojsonData extends Base {
     }
     this.parent = geoLayer.getId();
     this.pid = layerData.id;
-    this.style = Tools.copy(style);
+    this.style = undefined;
     this.effectType = '2d';
     Object.defineProperty(this, '_layer', {
       value: geoLayer,
@@ -48,6 +48,8 @@ export default class GeojsonData extends Base {
       writable: true,
       configurable: true
     });
+    // 默认2d渲染
+    this.style = this._style2d;
     return new Proxy(this, {
       get: (target, property) => target[property],
       set: (target, property, value) => {
@@ -143,38 +145,56 @@ export default class GeojsonData extends Base {
   }
 
   // 效果设置
-  switchSymbol(effectType) {
+  switchRendeMode(effectType) {
     switch (effectType) {
       case '2d':
-        this._layer.setStyle({ style: this._style2d });
+        this.style = this._style2d;
         break;
       case '3d':
-        this._layer.setStyle({ style: this._style3d });
+        this.style = this._style3d;
         break;
       default:
-        console.warn('unknow effectType');
-        break;
+        return console.warn('unknow effectType');
     }
+    this._layer.setStyle({ style: this.style });
+
     return this.effectType;
   }
 
   // 设置填充色
   setFillColor(rgb) {
-    const { effectType } = this;
-    if (effectType === '2d') {
-      this._style2d[0].symbol.polygonFill = rgb;
-      this._layer.updateSymbol(0, { polygonFill: rgb });
-    }
-    if (effectType === '3d') {
-      const alpha = 1;
-      const colorArr = Tools.parseColor(rgb);
-      const normalizeRgb = Tools.normalizeRGB(...colorArr);
-      if (normalizeRgb && !normalizeRgb.includes(NaN) && this._style3d[0].symbol.material) {
+    const handles = {
+      '2d': () => {
+        this.style.map((item, index) => {
+          this._layer.updateSymbol(index, { polygonFill: rgb });
+          if (item.renderPlugin.type === 'fill') {
+            item.symbol.polygonFill = rgb;
+          }
+          return item;
+        });
+        return this.style;
+      },
+      '3d': () => {
+        // 处理颜色 必须是归一化四元数组
+        const alpha = 1;
+        const colorArr = Tools.parseColor(rgb);
+        const normalizeRgb = Tools.normalizeRGB(...colorArr);
         normalizeRgb.push(alpha);
-        this._style3d[0].symbol.material.baseColorFactor = normalizeRgb;
-        this._layer.updateSymbol(0, { material: { baseColorFactor: normalizeRgb } });
+        if (!normalizeRgb || normalizeRgb.includes(NaN)) return undefined;
+        this.style.map((item, index) => {
+          if (
+            Object.keys(renderPlugins.polygon).includes(item.renderPlugin.type) &&
+            item.symbol.material
+          ) {
+            this.style.symbol.material.baseColorFactor = normalizeRgb;
+            this._layer.updateSymbol(index, { material: { baseColorFactor: normalizeRgb } });
+          }
+          return item;
+        });
+        return this.style;
       }
-    }
+    };
+    handles[this.effectType] && handles[this.effectType]();
   }
 
   // 设置 泛光
@@ -184,9 +204,6 @@ export default class GeojsonData extends Base {
         element.symbol.bloom = isBloom;
       });
 
-    this.effectType === '2d'
-      ? (this._style2d[0].symbol.bloom = isBloom)
-      : (this._style3d[0].symbol.bloom = isBloom);
     this._layer.setStyle({ style: this.style });
 
     return this.style;
@@ -202,7 +219,6 @@ export default class GeojsonData extends Base {
     };
 
     this.style.push(lineStyle);
-    this.effectType === '2d' ? this._style2d.push(lineStyle) : this._style3d.push(lineStyle);
     this._layer.setStyle({ style: this.style });
   }
 
@@ -224,10 +240,6 @@ export default class GeojsonData extends Base {
     this.style = this.style.filter((item, index) => {
       if (item.renderPlugin.type === 'line') {
         this.style[index].symbol.lineWidth = val;
-        this.effectType === '2d'
-          ? (this._style2d[index].symbol.lineWidth = val)
-          : (this._style3d[index].symbol.lineWidth = val);
-
         this._layer.updateSymbol(index, { lineWidth: val });
       }
       return item;
@@ -240,9 +252,6 @@ export default class GeojsonData extends Base {
     this.style = this.style.filter((item, index) => {
       if (item.renderPlugin.type === 'line') {
         this.style[index].symbol.lineColor = color;
-        this.effectType === '2d'
-          ? (this._style2d[index].symbol.lineColor = color)
-          : (this._style3d[index].symbol.lineColor = color);
         this._layer.updateSymbol(index, { lineColor: color });
       }
       return item;
