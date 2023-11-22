@@ -1,7 +1,7 @@
 /*
  * @Author: Su
  * @Date: 2023-10-26 16:30:12
- * @LastEditTime: 2023-11-13 09:56:05
+ * @LastEditTime: 2023-11-22 15:02:03
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\api\build.js
@@ -41,5 +41,23 @@ export const getAllCityLayers = (moduleId = '65c33cd916eb443488832d0368813aac') 
     url: `/bi-system/cityLayers/getAllCityLayers?moduleId=${moduleId}`,
     method: 'get',
     config: { showLoading: true }
+  });
+};
+// 城市编辑器图层-新增
+export const getAllCityLayersAdd = (params) => {
+  return request({
+    url: `/bi-system/cityLayers/add`,
+    method: 'post',
+    data: params,
+    config: { showLoading: true }
+  });
+};
+// 城市编辑器图层-编辑
+export const getAllCityLayersEdit = (params) => {
+  return request({
+    url: `/bi-system/cityLayers/edit`,
+    method: 'post',
+    data: params,
+    config: { showLoading: false }
   });
 };

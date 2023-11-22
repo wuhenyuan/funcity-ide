@@ -1,13 +1,13 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-11-14 14:35:00
+ * @LastEditTime: 2023-11-22 16:21:03
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
 -->
 <template>
-  <div class="fun-container">
+  <div class="fun-container" v-loading="state.loading">
     <mapTop :data="state.cloudData" @click="handleMenu" />
     <div class="build-container flex">
       <layerDrawer
@@ -31,10 +31,15 @@
               </div>
             </template>
             <template v-if="state.activeName === 'Environment'">
-              <environmentCom :envData="state.envData" :data="state.maptalksMap"></environmentCom>
+              <environmentCom
+                :moduleId="state.id"
+                :envData="state.envData"
+                :data="state.maptalksMap"
+              ></environmentCom>
             </template>
             <template v-if="state.activeName === 'EnvironmentThree'">
               <EnvironmentThree
+                :moduleId="state.id"
                 :envData="state.envData"
                 :data="state.maptalksMap"
               ></EnvironmentThree>
@@ -69,7 +74,7 @@
 </template>
 
 <script setup>
-import { onMounted, reactive, watch, ref, onBeforeUnmount } from 'vue';
+import { onMounted, reactive, watch, ref, onBeforeUnmount, nextTick } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useStore } from 'vuex';
 import html2canvas from 'html2canvas';
@@ -81,7 +86,7 @@ import mapTop from '@/views/build/components/mapTop.vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import rendering from '@/views/build/components/rendering.vue';
 import mapControl from '@/views/build/components/mapControl.vue';
-import { cityScenesSave, cityScenesQueryById, getAllCityLayers } from '@/api/build';
+import { cityScenesSave, getAllCityLayers } from '@/api/build';
 import { getDateObj } from '@/utils/util';
 import Funcity from '../../funcity';
 
@@ -93,6 +98,7 @@ const store = useStore();
 const $layerManager = ref();
 
 const state = reactive({
+  loading: true,
   // 当前场景id
   id: null,
   activeOption: null,
@@ -275,9 +281,29 @@ const resolveMapJson = (cloudData) =>
     resolve(undefined);
     reject();
   });
+// 初始化地图
+const initMap = (cloudData) => {
+  resolveMapJson(cloudData).then((mapjson) => {
+    // 默认地图
+    const funcity = new Funcity.App(dom.value, mapjson, cloudData);
+    const { map, layerManager, envManager } = funcity;
+    // 传值
+    state.envData = envManager;
+    $layerManager.value = layerManager;
+    state.targetMap = map;
+
+    sendLayerList($layerManager.value.rootData.children);
+    window.funcity = funcity;
+    // 开发环境挂载
+    if (import.meta.env.DEV) {
+      window.map = funcity.map;
+    }
+  });
+};
 // 获取获取所有树列表
-const initScene = () => {
-  getAllCityLayers().then((res) => {
+const initScene = (moduleId) => {
+  if (!moduleId) return;
+  getAllCityLayers(moduleId).then((res) => {
     const { code, result } = res.data;
     if (code !== 200) return;
     const params = result[0];
@@ -291,6 +317,9 @@ const initScene = () => {
         params[item] = [];
       }
     });
+    // 初始化地图
+    initMap(state.maptalksMap);
+    state.loading = false;
   });
 };
 /**
@@ -299,9 +328,12 @@ const initScene = () => {
 watch(
   () => store.state.active.layerInfo,
   (n) => {
+    state.loading = true;
     state.layerInfo = n;
-    handleLayerData(state.layerInfo);
+    const layer = handleLayerData(state.layerInfo);
+    console.log('%c [ layer ]-310', 'font-size:13px; background:#88f8f1; color:#ccffff;', layer);
     state.showLayerDialog = false;
+    state.loading = false;
   },
   { deep: true }
 );
@@ -318,30 +350,43 @@ watch(
 );
 
 onMounted(() => {
-  initScene();
-  // 保存当前场景id
-  state.id = Number(route.params.id);
-
-  cityScenesQueryById(state.id).then((res) => {
-    // 云端数据本地暂存
-    state.cloudData = res.data.result;
-    resolveMapJson(state.cloudData).then((mapjson) => {
-      // 默认地图
-      const funcity = new Funcity.App(dom.value, mapjson, state.cloudData);
-      const { map, layerManager, envManager } = funcity;
-      // 传值
-      state.envData = envManager;
-      $layerManager.value = layerManager;
-      state.targetMap = map;
-
-      sendLayerList($layerManager.value.rootData.children);
-      window.funcity = funcity;
-      // 开发环境挂载
-      if (import.meta.env.DEV) {
-        window.map = funcity.map;
-      }
-    });
+  nextTick(() => {
+    // 保存当前场景id
+    state.id = Number(route.params.id);
+    initScene(state.id);
   });
+
+  // cityScenesQueryById(state.id).then((res) => {
+  //   // 云端数据本地暂存
+  //   state.cloudData = res.data.result;
+  //   console.log(
+  //     '%c [ state.cloudData ]-350',
+  //     'font-size:13px; background:#f4b3e4; color:#fff7ff;',
+  //     state.cloudData
+  //   );
+  //   resolveMapJson(state.cloudData).then((mapjson) => {
+  //     // 默认地图
+  //     const funcity = new Funcity.App(dom.value, mapjson, state.cloudData);
+  //     const { map, layerManager, envManager } = funcity;
+  //     // 传值
+  //     state.envData = envManager;
+  //     console.log(
+  //       '%c [ state.envData ]-352',
+  //       'font-size:13px; background:#23eeb3; color:#67fff7;',
+  //       state.envData
+  //     );
+  //     $layerManager.value = layerManager;
+  //     state.targetMap = map;
+
+  //     sendLayerList($layerManager.value.rootData.children);
+  //     window.funcity = funcity;
+  //     // 开发环境挂载
+  //     if (import.meta.env.DEV) {
+  //       window.map = funcity.map;
+  //     }
+  //   });
+  //   state.loading = false;
+  // });
 });
 
 onBeforeUnmount(() => {

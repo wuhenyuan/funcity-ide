@@ -1,7 +1,7 @@
 /*
  * @Author: Su
  * @Date: 2023-10-20 16:57:26
- * @LastEditTime: 2023-10-25 15:08:44
+ * @LastEditTime: 2023-11-22 11:58:25
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\api\display.js
@@ -44,6 +44,15 @@ export const cityScenesDeleteBatch = (params) => {
     url: `/bi-system/tCityScenes/deleteBatch?ids=${params}`,
     method: 'post',
     data: params,
+    config: { showLoading: true }
+  });
+};
+// 城市编辑器图层-初始化接口
+export const cityLayersinit = (moduleId, params) => {
+  return request({
+    url: `/bi-system/cityLayers/init?moduleId=${moduleId}`,
+    method: 'post',
+    data: { data: params },
     config: { showLoading: true }
   });
 };
