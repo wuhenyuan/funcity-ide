@@ -96,7 +96,7 @@ export class Funcity {
     return undefined;
   }
 
-  output() {
+  outputFile() {
     FileManager.saveToFile(this.map);
   }
 
