@@ -81,6 +81,21 @@ export class Funcity {
     });
   }
 
+  outputMaptalksEnv() {
+    const data = this.map.toJSON();
+    delete data.layers;
+    return data;
+  }
+
+  outputLayerGroup() {
+    const group = this.map.getLayer('group');
+    if (group) {
+      const { layers } = group.toJSON();
+      return { layers };
+    }
+    return undefined;
+  }
+
   output() {
     FileManager.saveToFile(this.map);
   }
