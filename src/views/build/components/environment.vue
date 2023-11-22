@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-31 14:20:50
- * @LastEditTime: 2023-11-20 15:36:40
+ * @LastEditTime: 2023-11-22 16:27:26
  * @LastEditors: su
  * @Description: 场景设置
  * @FilePath: \funcity-ide\src\views\build\components\environment.vue
@@ -54,13 +54,7 @@
                     :step="subItem.step"
                     showInput
                     v-model="state.sceneConfig[item.model][subItem.model]"
-                    @update:modelValue="
-                      handleChange(
-                        item.model,
-                        subItem.model,
-                        state.sceneConfig[item.model][subItem.model]
-                      )
-                    "
+                    @update:modelValue="handleChange(item, subItem, 'sceneConfig')"
                   ></ftSliderInput>
                 </template>
                 <ft-color-picker
@@ -68,24 +62,12 @@
                   v-model="state.sceneConfig[item.model][subItem.model]"
                   :format="subItem.format"
                   showInput
-                  @update:modelValue="
-                    handleChange(
-                      item.model,
-                      subItem.model,
-                      state.sceneConfig[item.model][subItem.model]
-                    )
-                  "
+                  @update:modelValue="handleChange(item, subItem, 'sceneConfig')"
                 />
                 <el-select
                   v-model="state.sceneConfig[item.model][subItem.model]"
                   v-if="subItem.type === 'select'"
-                  @change="
-                    handleChange(
-                      item.model,
-                      subItem.model,
-                      state.sceneConfig[item.model][subItem.model]
-                    )
-                  "
+                  @change="handleChange(item, subItem, 'sceneConfig')"
                 >
                   <el-option
                     v-for="optionKey in subItem.data"
@@ -98,13 +80,7 @@
                   v-if="subItem.type === 'switch'"
                   v-model="state.sceneConfig[item.model][subItem.model]"
                   :model-value="Boolean(state.sceneConfig[item.model][subItem.model])"
-                  @change="
-                    handleChange(
-                      item.model,
-                      subItem.model,
-                      state.sceneConfig[item.model][subItem.model]
-                    )
-                  "
+                  @change="handleChange(item, subItem, 'sceneConfig')"
                 ></el-switch>
                 <template v-if="subItem.type === 'img'">
                   <div class="upload-box">
@@ -233,10 +209,11 @@
 </template>
 
 <script setup>
-import { reactive, defineProps, watch } from 'vue';
+import { reactive, defineProps, watch, computed, ref } from 'vue';
 import EnvManager from '@/funcity/core/EnvManager';
 import { sceneConfig, specialEffectsConfig, viewsConfig } from '@/views/build/config/envConfig';
 import { sceneForm, specialEffectsForm } from '@/views/build/config/formConfig';
+import { getAllCityLayersEdit } from '@/api/build';
 
 const state = reactive({
   sceneActiveTabs: '场景',
@@ -248,6 +225,7 @@ const state = reactive({
     { id: 3, label: '视角' }
   ],
   active: '',
+  envConfig: {},
   sceneConfig: { ...sceneConfig },
   specialEffectsConfig: { ...specialEffectsConfig },
   viewsConfig: { ...viewsConfig }
@@ -262,22 +240,33 @@ const props = defineProps({
   data: {
     type: [Array, Object],
     default: () => {}
-  }
+  },
+  moduleId: { type: Number }
 });
-
+const moduleId = computed(() => {
+  return props.moduleId;
+});
 const handleVisible = (item) => {
   state.sceneConfig[item.model].enable = !state.sceneConfig[item.model].enable;
   if (state.sceneActive && state.sceneActive === item.name) state.sceneActive = '';
   else if (state.sceneConfig[item.model].enable) state.sceneActive = item.name;
 };
-const handleChange = (name, item, model) => {
-  console.log(
-    '%c [ name,item, model ]-208',
-    'font-size:13px; background:#442639; color:#886a7d;',
-    name,
-    item,
-    model
-  );
+const handleChange = (item, subItem, name) => {
+  const itemName = item.model;
+  const subItemName = subItem.model;
+  const model = state[name][item.model][subItem.model];
+  const params = {
+    name: 'options',
+    type: 'maptalksMap',
+    moduleId: moduleId.value,
+    config: JSON.stringify(state.envConfig.options)
+  };
+  const envData = ref(props.envData);
+  // 请求接口保存数据
+  getAllCityLayersEdit(params).then((res) => {
+    if (res.data.code !== 200) return;
+    if (state.sceneActiveTabs === '场景') envData.value[itemName][subItemName] = model;
+  });
 };
 const handleeffectsVisible = (item) => {
   const visiable = state.specialEffectsConfig[item.model].enable;
@@ -297,17 +286,17 @@ watch(
   },
   { immediate: true }
 );
-// watch(
-//   () => props.data,
-//   (env) => {
-//     console.log('%c [ env ]-205', 'font-size:13px; background:#f544f5; color:#ff88ff;', env);
-//     if (env) {
-//       // eslint-disable-next-line no-return-assign
-//       Object.keys(env).forEach((key) => (state[key] = env[key]));
-//     }
-//   },
-//   { immediate: true }
-// );
+watch(
+  () => props.data,
+  (env) => {
+    if (env) {
+      state.envConfig = env;
+      const { dirctionLight, shadow, ambient, skybox } = state.envConfig.options;
+      state.sceneConfig = { dirctionLight, shadow, ambient, skybox };
+    }
+  },
+  { deep: true }
+);
 </script>
 
 <style lang="scss" scoped>
