@@ -4,7 +4,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-27 15:33:44
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-11-21 17:36:55
+ * @LastEditTime: 2023-11-22 15:50:49
  * @Description:  Geojson 数据
  */
 import Tools from '../../../utils/Tools';
@@ -145,7 +145,7 @@ export default class GeojsonData extends Base {
   }
 
   // 效果设置
-  switchRendeMode(effectType) {
+  switchRenderMode(effectType) {
     switch (effectType) {
       case '2d':
         this.style = this._style2d;
@@ -272,6 +272,57 @@ export default class GeojsonData extends Base {
       }
       return item;
     });
+    return this.style;
+  }
+
+  // 根据高度设置贴图
+  setTextureByHeight(
+    height,
+    textureSide = 'http://localhost:4000/images/maps/b_side.png',
+    textureTop = 'http://localhost:4000/images/maps/b_top.png'
+  ) {
+    const layerKey = this.style[0].renderPlugin.dataConfig.altitudeProperty;
+    // eslint-disable-next-line array-callback-return
+    if (!layerKey) return undefined;
+    [textureSide, textureTop].forEach((texture, index) => {
+      let cache;
+      if (texture) {
+        cache = {
+          filter: [
+            'all',
+            ['in', '$type', 'Polygon', 'MultiPolygon'],
+            ['>', layerKey, 0],
+            ['<=', layerKey, height]
+          ],
+          renderPlugin: Tools.copy(renderPlugins.polygon.lit),
+          symbol: {
+            material: {
+              baseColorTexture: texture,
+              baseColorFactor: [1, 1, 1, 1],
+              hsv: [0, 0, 0],
+              roughnessFactor: 0.4,
+              metallicFactor: 0.2,
+              uvScale: [1, 1],
+              uvOffset: [0, 0],
+              uvRotation: 0
+            }
+          }
+        };
+        if (index === 0) {
+          cache.renderPlugin.dataConfig.top = false;
+          cache.renderPlugin.dataConfig.side = true;
+        } else {
+          cache.renderPlugin.dataConfig.top = true;
+          cache.renderPlugin.dataConfig.side = false;
+        }
+
+        cache.renderPlugin.dataConfig.altitudeProperty = layerKey;
+        this.style.push(cache);
+      }
+    });
+
+    this._layer.setStyle({ style: this.style });
+
     return this.style;
   }
 }

@@ -1,5 +1,27 @@
 <template>
-  <div class="test" ref="container"></div>
+  <main class="wrap">
+    <div class="test" ref="container"></div>
+    <div class="extend-ui">
+      <ul>
+        <li>
+          <label for="height">建组高度</label>
+          <input id="height" type="text" v-model="cacheHeight" />
+
+          <label for="textureSide">侧边贴图url</label>
+          <input id="textureSide" type="text" v-model="textureRight" />
+
+          <label for="textureTop">顶面贴图url</label>
+          <input id="textureTop" type="text" v-model="textureTop" />
+          <button @click="handleSave">保存</button>
+        </li>
+        <li v-for="(item, index) in renderList" :key="index">
+          <p>{{ item.height }}</p>
+          <p>{{ item.textureRight }}</p>
+          <p>{{ item.textureTop }}</p>
+        </li>
+      </ul>
+    </div>
+  </main>
 </template>
 
 <script setup>
@@ -10,7 +32,21 @@ import useGUI from '@/hooks/useGUI';
 
 const { gui } = useGUI();
 
+const cacheHeight = ref(0);
+const textureRight = ref('');
+const textureTop = ref('');
+
+const renderList = ref([]);
 const container = ref();
+let geojsonData;
+const handleSave = () => {
+  renderList.value.push({
+    height: Number(cacheHeight.value),
+    textureRight: textureRight.value,
+    textureTop: textureTop.value
+  });
+  geojsonData.setTextureByHeight(Number(cacheHeight.value), textureRight.value, textureTop.value);
+};
 onMounted(() => {
   const map = useMap(container.value);
   if (map.isLoaded) {
@@ -26,7 +62,8 @@ onMounted(() => {
 
     const layerData = layerManager.findById('beijing');
 
-    const geojsonData = layerData.content[0];
+    // eslint-disable-next-line prefer-destructuring
+    geojsonData = layerData.content[0];
     console.log('geojsonData', geojsonData);
     const f1 = gui.value.addFolder('基础设置');
     f1.open();
@@ -93,9 +130,43 @@ onUnmounted(() => {
 </script>
 
 <style lang="scss" scoped>
+.wrap {
+  width: 100%;
+  height: 100%;
+}
 .test {
   position: relative;
   width: 100%;
   height: 100%;
+}
+.extend-ui {
+  width: 500px;
+  height: 220px;
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  ul {
+    width: 100%;
+    height: 100%;
+    font-size: 13px;
+    li {
+      display: flex;
+      justify-content: space-between;
+      background: #fff;
+      label: {
+        margin-right: 10px;
+      }
+      input {
+        width: 50px;
+        background: #fff;
+        margin-right: 30px;
+        border: 0;
+      }
+      p {
+        background-color: #fff;
+        color: #000;
+      }
+    }
+  }
 }
 </style>
