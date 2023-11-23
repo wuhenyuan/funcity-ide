@@ -696,6 +696,46 @@ export const cityData1 = [
             },
             hsv: [0, 0, 0]
           }
+        },
+        specialEffects: {
+          enable: true,
+          antialias: {
+            enable: true,
+            taa: true
+          },
+          ssr: {
+            enable: true
+          },
+          ssao: {
+            enable: true,
+            bias: 0.03,
+            radius: 0.08,
+            intensity: 1.5
+          },
+          sharpen: {
+            enable: false,
+            factor: 0.2
+          },
+          bloom: {
+            enable: true,
+            factor: 1,
+            threshold: 0,
+            radius: 1
+          },
+          outline: {
+            enable: true
+          }
+        },
+        viewpoint: {
+          isAutoRotate: false,
+          zoom: [0, 18],
+          isRotate: true,
+          maxPitch: 90,
+          minExtent: [0, -90],
+          maxExtend: [180, 90],
+          roamGap: 5,
+          flyTime: 1,
+          roams: []
         }
       }
     },

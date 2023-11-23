@@ -93,7 +93,6 @@ export const specialEffectsForm = [
     name: '抗锯齿',
     disabled: true,
     model: 'antialias',
-    isSubModel: true,
     subModel: 'enable',
     config: [
       { type: 'switch', name: 'TAA', model: 'taa' },
@@ -103,6 +102,7 @@ export const specialEffectsForm = [
   {
     name: '反射',
     model: 'ssr',
+    disabled: false,
     config: [{ type: 'switch', name: '是否开启', model: 'enable' }]
   },
   {
