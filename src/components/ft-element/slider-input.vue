@@ -1,17 +1,24 @@
 <!--
  * @Author: Su
  * @Date: 2023-11-13 11:42:38
- * @LastEditTime: 2023-11-16 16:24:10
+ * @LastEditTime: 2023-11-23 10:07:29
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\ft-element\slider-input.vue
 -->
 <template>
-  <el-slider :show-tooltip="false" v-model="data" :step="step" :min="min" :max="max" />
+  <el-slider
+    :show-tooltip="false"
+    v-model="modelData"
+    :step="step"
+    :min="min"
+    :max="max"
+    @change="hadnleChange"
+  />
 
   <el-input-number
     v-if="showInput"
-    v-model="data"
+    v-model="modelData"
     :step="step"
     :min="min"
     :max="max"
@@ -20,7 +27,7 @@
 </template>
 
 <script setup>
-import { defineProps, defineEmits, computed } from 'vue';
+import { defineProps, defineEmits, ref, watch } from 'vue';
 
 const props = defineProps({
   modelValue: {
@@ -44,14 +51,17 @@ const props = defineProps({
   }
 });
 const emits = defineEmits(['update:modelValue']);
-const data = computed({
-  get() {
-    return props.modelValue;
-  },
-  set(value) {
-    emits('update:modelValue', value);
+
+const modelData = ref(props.modelValue);
+watch(
+  () => props.modelValue,
+  (n) => {
+    modelData.value = n;
   }
-});
+);
+const hadnleChange = (parmas) => {
+  emits('update:modelValue', parmas);
+};
 </script>
 
 <style></style>

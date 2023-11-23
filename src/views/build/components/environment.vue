@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-31 14:20:50
- * @LastEditTime: 2023-11-22 16:27:26
+ * @LastEditTime: 2023-11-23 10:22:59
  * @LastEditors: su
  * @Description: 场景设置
  * @FilePath: \funcity-ide\src\views\build\components\environment.vue
@@ -259,7 +259,8 @@ const handleChange = (item, subItem, name) => {
     name: 'options',
     type: 'maptalksMap',
     moduleId: moduleId.value,
-    config: JSON.stringify(state.envConfig.options)
+    config: JSON.stringify(state.envConfig.options),
+    historyName: `修改${state.sceneActiveTabs}-${item.name}-${subItem.name}`
   };
   const envData = ref(props.envData);
   // 请求接口保存数据
@@ -276,16 +277,6 @@ const handleeffectsVisible = (item) => {
 };
 // 获取相机当前视角
 const getCameraView = () => {};
-watch(
-  () => props.envData,
-  (env) => {
-    if (env) {
-      // eslint-disable-next-line no-return-assign
-      Object.keys(env).forEach((key) => (state[key] = env[key]));
-    }
-  },
-  { immediate: true }
-);
 watch(
   () => props.data,
   (env) => {
