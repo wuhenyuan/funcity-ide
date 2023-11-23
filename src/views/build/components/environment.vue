@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-31 14:20:50
- * @LastEditTime: 2023-11-23 16:30:45
+ * @LastEditTime: 2023-11-23 17:15:23
  * @LastEditors: su
  * @Description: 场景设置
  * @FilePath: \funcity-ide\src\views\build\components\environment.vue
@@ -350,7 +350,7 @@ const getCameraView = () => {};
 watch(
   () => props.data,
   (env) => {
-    if (env) {
+    if (Object.keys(env).length > 0) {
       state.envConfig = cloneDeep(env);
       const { dirctionLight, shadow, ambient, skybox, specialEffects, viewpoint } =
         state.envConfig.options;
@@ -359,7 +359,7 @@ watch(
       state.viewsConfig = viewpoint;
     }
   },
-  { deep: true }
+  { deep: true, immediate: true }
 );
 </script>
 
