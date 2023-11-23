@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-11-13 15:20:53
- * @LastEditTime: 2023-11-17 16:40:49
+ * @LastEditTime: 2023-11-23 16:22:05
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\ft-element\input.vue
@@ -10,11 +10,12 @@
   <div class="ft-input inputBox" :style="`${bottomLabel ? 'height: 48px' : ''}`">
     <el-input
       v-if="type === 'text'"
-      v-model="data"
+      v-model="modelData"
       :type="type"
       :size="size"
       :clearable="isClearable"
       :placeholder="placeholder"
+      @change="handleChange"
     >
       <!-- 输入框头部内容 -->
       <template #prefix v-if="prefix"></template>
@@ -27,7 +28,8 @@
     </el-input>
     <template v-else-if="type == 'number'">
       <el-input-number
-        v-model="data"
+        v-model="modelData"
+        @change="handleChange"
         @click.stop="handleClick"
         @focus="handleFocus"
         @blur="handleBlur"
@@ -55,7 +57,7 @@
 </template>
 
 <script setup>
-import { computed, defineProps, defineEmits } from 'vue';
+import { computed, defineProps, defineEmits, watch, ref } from 'vue';
 
 const props = defineProps({
   modelValue: { type: [String, Number] },
@@ -103,19 +105,28 @@ const props = defineProps({
 });
 const isClearable = computed(() => props.clearable);
 
-const emits = defineEmits(['update:modelValue']);
-
-const data = computed({
-  get() {
-    return props.modelValue;
-  },
-  set(value) {
-    emits('update:modelValue', value);
+const emits = defineEmits(['change', 'update:modelValue']);
+const modelData = ref(props.modelValue);
+watch(
+  () => props.modelValue,
+  (n) => {
+    modelData.value = n;
   }
-});
+);
+const handleClick = () => {};
+const handleFocus = () => {};
+const handleBlur = () => {};
+const handleChange = (params) => {
+  emits('change', emits('update:modelValue', params));
+};
 </script>
 
 <style lang="scss" scoped>
+:deep(.el-input) {
+  .el-input__wrapper {
+    background-color: #1b1e25 !important;
+  }
+}
 .el-input-number--mini,
 .el-input-number {
   width: 100% !important;

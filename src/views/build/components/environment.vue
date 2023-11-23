@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-31 14:20:50
- * @LastEditTime: 2023-11-23 10:22:59
+ * @LastEditTime: 2023-11-23 16:30:45
  * @LastEditors: su
  * @Description: 场景设置
  * @FilePath: \funcity-ide\src\views\build\components\environment.vue
@@ -54,7 +54,7 @@
                     :step="subItem.step"
                     showInput
                     v-model="state.sceneConfig[item.model][subItem.model]"
-                    @update:modelValue="handleChange(item, subItem, 'sceneConfig')"
+                    @change="handleChange(item, subItem, 'sceneConfig')"
                   ></ftSliderInput>
                 </template>
                 <ft-color-picker
@@ -62,7 +62,7 @@
                   v-model="state.sceneConfig[item.model][subItem.model]"
                   :format="subItem.format"
                   showInput
-                  @update:modelValue="handleChange(item, subItem, 'sceneConfig')"
+                  @change="handleChange(item, subItem, 'sceneConfig')"
                 />
                 <el-select
                   v-model="state.sceneConfig[item.model][subItem.model]"
@@ -101,7 +101,16 @@
         <el-collapse accordion v-model="state.effectsActive">
           <el-collapse-item name="开启后处理" title="开启后处理">
             <el-form-item label="是否开启">
-              <el-switch v-model="state.specialEffectsConfig.enable"></el-switch>
+              <el-switch
+                v-model="state.specialEffectsConfig.enable"
+                @change="
+                  handleChange(
+                    { ...state.specialEffectsConfig, model: 'enable', name: '开启后处理' },
+                    '',
+                    'specialEffectsConfig'
+                  )
+                "
+              ></el-switch>
             </el-form-item>
           </el-collapse-item>
           <template v-if="state.specialEffectsConfig.enable">
@@ -109,17 +118,19 @@
               :name="item.name"
               :title="item.name"
               :disabled="
-                state.specialEffectsConfig[item.model].hasOwnProperty('enable')
+                state.specialEffectsConfig[item.model].hasOwnProperty('enable') &&
+                item.name !== '反射'
                   ? !state.specialEffectsConfig[item.model]?.enable
                   : false
               "
               v-for="item in specialEffectsForm"
               :key="item.name"
             >
-              <template #title v-if="item.disabled">
+              <template #title>
                 <div class="flex collapse-title-content">
                   <span class="collapse-title">{{ item.name }}</span>
                   <span
+                    v-if="item.disabled"
                     :class="`iconfont iconEye fs-12 ${
                       state.specialEffectsConfig[item.model].enable
                         ? 'iconfont-eye_open'
@@ -137,14 +148,17 @@
                       :max="subItem.max"
                       :step="subItem.step"
                       showInput
-                      :model="state.specialEffectsConfig[item.model][subItem.model]"
+                      v-model="state.specialEffectsConfig[item.model][subItem.model]"
+                      @change="handleChange(item, subItem, 'specialEffectsConfig')"
                     ></ftSliderInput>
                   </template>
-                  <el-switch
-                    v-if="subItem.type === 'switch'"
-                    v-model="state.specialEffectsConfig[item.model][subItem.model]"
-                    :model-value="Boolean(state.specialEffectsConfig[item.model][subItem.model])"
-                  ></el-switch>
+                  <template v-if="subItem.type === 'switch'">
+                    <el-switch
+                      v-model="state.specialEffectsConfig[item.model][subItem.model]"
+                      :model-value="Boolean(state.specialEffectsConfig[item.model][subItem.model])"
+                      @change="handleChange(item, subItem, 'specialEffectsConfig')"
+                    ></el-switch>
+                  </template>
                 </el-form-item>
               </div>
             </el-collapse-item>
@@ -156,51 +170,89 @@
           获取相机当前视角
         </el-button>
         <el-form-item label="自动旋转">
-          <el-checkbox v-model="state.viewsConfig.isAutoRotate"></el-checkbox>
+          <el-checkbox
+            v-model="state.viewsConfig.isAutoRotate"
+            @change="handleChange('isAutoRotate', '视角-自动旋转', 'viewsConfig')"
+          ></el-checkbox>
         </el-form-item>
         <el-form-item label="缩放">
           <div class="flex flex-center-between">
-            <div class="inputBox">
-              <el-input v-model="state.viewsConfig.zoom[0]" placeholder=""></el-input>
-              <div class="label-name fs-12">最小值</div>
-            </div>
-            <div class="inputBox">
-              <el-input v-model="state.viewsConfig.zoom[1]" placeholder=""></el-input>
-              <div class="label-name fs-12">最大值</div>
-            </div>
+            <ft-input
+              type="number"
+              :controls="false"
+              v-model="state.viewsConfig.zoom[0]"
+              bottomLabel="最小值"
+              @change="handleChange('zoom[0]', '视角-缩放最小值', 'viewsConfig')"
+            ></ft-input>
+            <ft-input
+              type="number"
+              :controls="false"
+              v-model="state.viewsConfig.zoom[1]"
+              bottomLabel="最大值"
+              @change="handleChange('zoom[1]', '视角-缩放最大值', 'viewsConfig')"
+            ></ft-input>
           </div>
         </el-form-item>
         <el-form-item label="旋转角限制">
-          <el-checkbox v-model="state.viewsConfig.isRotate"></el-checkbox>
+          <el-checkbox
+            v-model="state.viewsConfig.isRotate"
+            @change="handleChange('isRotate', '视角-缩放最大值', 'viewsConfig')"
+          ></el-checkbox>
         </el-form-item>
         <el-form-item label="最大俯仰角">
-          <el-input-number
-            v-model="state.viewsConfig.maxPitch"
-            controls-position="right"
-          ></el-input-number>
+          <div class="inputBox">
+            <ft-input
+              type="number"
+              v-model="state.viewsConfig.maxPitch"
+              controlsPosition="right"
+              @change="handleChange('maxPitch', '视角-最大俯仰角', 'viewsConfig')"
+            ></ft-input>
+          </div>
         </el-form-item>
         <el-form-item label="最小坐标">
           <div class="flex flex-center-between">
-            <el-input class="inputBox" size="small" v-model="state.viewsConfig.minExtent[0]">
-              <template #suffix> X </template>
-            </el-input>
-            <el-input class="inputBox" size="small" v-model="state.viewsConfig.minExtent[1]">
-              <template #suffix> Y </template>
-            </el-input>
+            <ft-input
+              type="number"
+              :controls="false"
+              v-model="state.viewsConfig.minExtent[0]"
+              unit="X"
+              @change="handleChange('minExtent[0]', '视角-最小坐标-X', 'viewsConfig')"
+            ></ft-input>
+            <ft-input
+              type="number"
+              :controls="false"
+              v-model="state.viewsConfig.minExtent[1]"
+              unit="Y"
+              @change="handleChange('minExtent[1]', '视角-最小坐标-Y', 'viewsConfig')"
+            ></ft-input>
           </div>
         </el-form-item>
         <el-form-item label="最大坐标">
           <div class="flex flex-center-between">
-            <el-input class="inputBox" size="small" v-model="state.viewsConfig.maxExtend[0]">
-              <template #suffix> X </template>
-            </el-input>
-            <el-input class="inputBox" size="small" v-model="state.viewsConfig.maxExtend[1]">
-              <template #suffix> Y </template>
-            </el-input>
+            <ft-input
+              type="number"
+              :controls="false"
+              v-model="state.viewsConfig.maxExtend[0]"
+              unit="X"
+              @change="handleChange('maxExtend[0]', '视角-最大坐标-X', 'viewsConfig')"
+            ></ft-input>
+            <ft-input
+              type="number"
+              :controls="false"
+              v-model="state.viewsConfig.maxExtend[1]"
+              unit="Y"
+              @change="handleChange('maxExtend[1]', '视角-最大坐标-Y', 'viewsConfig')"
+            ></ft-input>
           </div>
         </el-form-item>
         <el-form-item label="漫游间隔">
-          <el-input v-model="state.viewsConfig.roamGap" placeholder=""></el-input>
+          <ft-input
+            type="number"
+            :controls="false"
+            v-model="state.viewsConfig.roamGap"
+            unit="s"
+            @change="handleChange('roamGap', '漫游间隔', 'viewsConfig')"
+          ></ft-input>
         </el-form-item>
         <el-collapse-item title="漫游视角"></el-collapse-item>
       </template>
@@ -211,9 +263,10 @@
 <script setup>
 import { reactive, defineProps, watch, computed, ref } from 'vue';
 import EnvManager from '@/funcity/core/EnvManager';
-import { sceneConfig, specialEffectsConfig, viewsConfig } from '@/views/build/config/envConfig';
+// import { sceneConfig, specialEffectsConfig, viewsConfig } from '@/views/build/config/envConfig';
 import { sceneForm, specialEffectsForm } from '@/views/build/config/formConfig';
 import { getAllCityLayersEdit } from '@/api/build';
+import { cloneDeep } from 'lodash';
 
 const state = reactive({
   sceneActiveTabs: '场景',
@@ -226,9 +279,9 @@ const state = reactive({
   ],
   active: '',
   envConfig: {},
-  sceneConfig: { ...sceneConfig },
-  specialEffectsConfig: { ...specialEffectsConfig },
-  viewsConfig: { ...viewsConfig }
+  sceneConfig: null,
+  specialEffectsConfig: null,
+  viewsConfig: null
 });
 
 const props = defineProps({
@@ -246,34 +299,51 @@ const props = defineProps({
 const moduleId = computed(() => {
   return props.moduleId;
 });
-const handleVisible = (item) => {
-  state.sceneConfig[item.model].enable = !state.sceneConfig[item.model].enable;
-  if (state.sceneActive && state.sceneActive === item.name) state.sceneActive = '';
-  else if (state.sceneConfig[item.model].enable) state.sceneActive = item.name;
-};
 const handleChange = (item, subItem, name) => {
-  const itemName = item.model;
-  const subItemName = subItem.model;
-  const model = state[name][item.model][subItem.model];
+  let historyName = '';
+  if (name === 'viewsConfig') {
+    historyName = `修改-${subItem}`;
+  } else {
+    historyName = subItem?.name
+      ? `修改${state.sceneActiveTabs}-${item.name}-${subItem?.name}`
+      : `修改${state.sceneActiveTabs}-${item.name}`;
+  }
   const params = {
     name: 'options',
     type: 'maptalksMap',
     moduleId: moduleId.value,
     config: JSON.stringify(state.envConfig.options),
-    historyName: `修改${state.sceneActiveTabs}-${item.name}-${subItem.name}`
+    historyName
   };
+  console.log(
+    '%c [ params ]-271',
+    'font-size:13px; background:#70db31; color:#b4ff75;',
+    state.envConfig.options
+  );
+
   const envData = ref(props.envData);
   // 请求接口保存数据
   getAllCityLayersEdit(params).then((res) => {
     if (res.data.code !== 200) return;
-    if (state.sceneActiveTabs === '场景') envData.value[itemName][subItemName] = model;
+    if (state.sceneActiveTabs === '场景') {
+      const itemName = item.model;
+      const subItemName = subItem?.model;
+      const model = subItem ? state[name][item.model][subItem.model] : state[name][item.model];
+      envData.value[itemName][subItemName] = model;
+    }
   });
+};
+const handleVisible = (item) => {
+  state.sceneConfig[item.model].enable = !state.sceneConfig[item.model].enable;
+  if (state.sceneActive && state.sceneActive === item.name) state.sceneActive = '';
+  else if (state.sceneConfig[item.model].enable) state.sceneActive = item.name;
 };
 const handleeffectsVisible = (item) => {
   const visiable = state.specialEffectsConfig[item.model].enable;
   state.specialEffectsConfig[item.model].enable = !visiable;
   if (state.effectsActive && state.effectsActive === item.name) state.effectsActive = '';
   else if (!visiable) state.effectsActive = item.name;
+  handleChange(item, { model: item.subModel }, 'specialEffectsConfig');
 };
 // 获取相机当前视角
 const getCameraView = () => {};
@@ -281,9 +351,12 @@ watch(
   () => props.data,
   (env) => {
     if (env) {
-      state.envConfig = env;
-      const { dirctionLight, shadow, ambient, skybox } = state.envConfig.options;
+      state.envConfig = cloneDeep(env);
+      const { dirctionLight, shadow, ambient, skybox, specialEffects, viewpoint } =
+        state.envConfig.options;
       state.sceneConfig = { dirctionLight, shadow, ambient, skybox };
+      state.specialEffectsConfig = specialEffects;
+      state.viewsConfig = viewpoint;
     }
   },
   { deep: true }

@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-11-13 11:42:38
- * @LastEditTime: 2023-11-23 10:07:29
+ * @LastEditTime: 2023-11-23 16:23:05
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\ft-element\slider-input.vue
@@ -13,7 +13,7 @@
     :step="step"
     :min="min"
     :max="max"
-    @change="hadnleChange"
+    @change="handleChange"
   />
 
   <el-input-number
@@ -23,6 +23,7 @@
     :min="min"
     :max="max"
     controls-position="right"
+    @change="handleChange"
   ></el-input-number>
 </template>
 
@@ -50,7 +51,7 @@ const props = defineProps({
     default: false
   }
 });
-const emits = defineEmits(['update:modelValue']);
+const emits = defineEmits(['change', 'update:modelValue']);
 
 const modelData = ref(props.modelValue);
 watch(
@@ -59,8 +60,8 @@ watch(
     modelData.value = n;
   }
 );
-const hadnleChange = (parmas) => {
-  emits('update:modelValue', parmas);
+const handleChange = (params) => {
+  emits('change', emits('update:modelValue', params));
 };
 </script>
 

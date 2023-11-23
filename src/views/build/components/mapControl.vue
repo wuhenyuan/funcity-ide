@@ -116,7 +116,7 @@ watch(
     if (n && !isWatchZoom.value) {
       const map = n;
       map.on('zooming', () => {
-        state.list[1].label = Number(map.getZoom().toFixed(1));
+        state.list[4].label = Number(map.getZoom().toFixed(1));
       });
       isWatchZoom.value = true;
     }

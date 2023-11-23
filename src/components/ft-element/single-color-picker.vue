@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-11-14 21:48:28
- * @LastEditTime: 2023-11-16 14:52:20
+ * @LastEditTime: 2023-11-23 16:23:23
  * @LastEditors: su
  * @Description: 颜色选择器
  * @FilePath: \funcity-ide\src\components\ft-element\single-color-picker.vue
@@ -10,18 +10,19 @@
   <div class="flex flex-100 flex-align-between">
     <ElConfigProvider :locale="zhCn">
       <el-color-picker
-        v-model="data"
+        v-model="modelData"
         :color-format="format"
         :show-alpha="alpha"
         :predefine="predefineColors"
+        @change="handleChange"
       />
     </ElConfigProvider>
-    <el-input v-model="data" disabled placeholder="" v-if="showInput"></el-input>
+    <el-input v-model="modelData" disabled placeholder="" v-if="showInput"></el-input>
   </div>
 </template>
 
 <script setup>
-import { defineProps, defineEmits, computed, ref } from 'vue';
+import { defineProps, defineEmits, watch, ref } from 'vue';
 import { ElConfigProvider } from 'element-plus';
 import zhCn from 'element-plus/es/locale/lang/zh-cn';
 
@@ -37,15 +38,17 @@ const props = defineProps({
 });
 
 const predefineColors = ref(null);
-const emits = defineEmits(['update:modelValue']);
-const data = computed({
-  get() {
-    return props.modelValue;
-  },
-  set(value) {
-    emits('update:modelValue', value);
+const emits = defineEmits(['change', 'update:modelValue']);
+const modelData = ref(props.modelValue);
+watch(
+  () => props.modelValue,
+  (n) => {
+    modelData.value = n;
   }
-});
+);
+const handleChange = (params) => {
+  emits('change', emits('update:modelValue', params));
+};
 </script>
 
 <style></style>
