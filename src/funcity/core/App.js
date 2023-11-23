@@ -4,6 +4,7 @@ import LayerManager from './LayerManager';
 import EnvManager from './EnvManager';
 import Tools from '../utils/Tools';
 import FileManager from './FileManager';
+import ViewControl from './ViewControl';
 
 const { maptalks } = window;
 export class Funcity {
@@ -12,6 +13,7 @@ export class Funcity {
     this.layerManager = undefined;
     this.envManager = undefined;
     this.defaultView = undefined;
+    this.viewControl = undefined;
     if (options && options.defaultView) {
       this.defaultView = Tools.copy(options.defaultView);
     }
@@ -28,6 +30,9 @@ export class Funcity {
       this.layerManager.log();
       // 环境模块
       this.envManager = new EnvManager(map);
+
+      // 视角模块
+      this.viewControl = new ViewControl(map);
     }
     this.map = map;
     return this;
