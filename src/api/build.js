@@ -61,3 +61,12 @@ export const getAllCityLayersEdit = (params) => {
     config: { showLoading: false }
   });
 };
+// 城市编辑器图层历史-按时间倒序查询
+export const getQueryByTimeList = (params) => {
+  return request({
+    url: `/bi-system/cityLayersHistory/queryByTimeList`,
+    method: 'post',
+    data: params,
+    config: { showLoading: false }
+  });
+};
