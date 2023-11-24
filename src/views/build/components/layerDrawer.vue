@@ -1,15 +1,20 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-16 11:22:40
- * @LastEditTime: 2023-11-24 11:02:15
+ * @LastEditTime: 2023-11-24 14:47:28
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\components\layerDrawer.vue
 -->
 <template>
   <div class="layer-drawer">
-    <el-tabs type="border-card" class="tabs-container" @tab-change="handleChange">
-      <el-tab-pane label="图层">
+    <el-tabs
+      type="border-card"
+      v-model="state.active"
+      class="tabs-container"
+      @tab-change="handleChange"
+    >
+      <el-tab-pane name="图层" label="图层">
         <div class="drawer-header flex flex-justify-evenly flex-align-center">
           <i
             v-for="item in state.footer"
@@ -22,11 +27,16 @@
         </div>
         <layerListCom :list="state.layerList"></layerListCom>
       </el-tab-pane>
-      <el-tab-pane label="历史记录">
+      <el-tab-pane name="历史记录" label="历史记录">
         <div class="history-content">
           <template v-if="state.historyList.length === 0"> 暂无操作纪录 </template>
           <template v-else>
-            <div class="history-list" v-for="item in state.historyList" :key="item.id">
+            <div
+              :class="[`history-list`, { active: item.id === state.historyActive }]"
+              v-for="item in state.historyList"
+              :key="item.id"
+              @click="handleClick(item)"
+            >
               {{ item.historyName || item.type }}
             </div>
           </template>
@@ -44,9 +54,11 @@ import store from '../../../store';
 
 const emits = defineEmits(['handleBtn']);
 const props = defineProps({
-  moduleId: { type: Number }
+  moduleId: { type: Number },
+  data: { type: Array }
 });
 const state = reactive({
+  active: '图层',
   footer: [
     { id: 1, title: '添加', icon: 'tianjia', disabled: false },
     { id: 2, title: '上移', icon: 'zhiding', disabled: false },
@@ -72,15 +84,16 @@ const state = reactive({
       zIndex: 0
     }
   ],
-  layerList: [],
-  historyList: []
+  layerList: props.data,
+  historyList: [],
+  historyActive: null
 });
 // 底部按钮点击
 const handleClickBtn = (params) => {
   if (!params.disabled) emits('handleBtn', params);
 };
 const handleChange = (params) => {
-  if (params === '1') {
+  if (params === '历史记录') {
     const time = localStorage.getItem('historyCreatTime');
     getQueryByTimeList({ moduleId: props.moduleId, createdTime: time }).then((res) => {
       const { code, result } = res.data;
@@ -89,23 +102,31 @@ const handleChange = (params) => {
     });
   }
 };
-watch(
-  () => store.state.active.layerList,
-  (n) => {
-    state.layerList = [];
-    if (n) {
-      /**
-       * 在深度监听关闭的情况下，只能通过赋值的形式进行传值
-       * 这样子组件才能监听到数据。
-       * 由于子组件也进行深度监听，双重深度监听会导致vue出现一个报错
-       */
-      // state.layerList = n;
-      state.layerList = n;
-      state.layerList.push(...state.defaultLayer);
-    }
-  },
-  { immediate: true, deep: false }
-);
+const handleClick = (params) => {
+  if (state.historyActive === params.id) return;
+  state.historyActive = params.id;
+  console.log('%c [ params ]-106', 'font-size:13px; background:#e7abc3; color:#ffefff;', params);
+};
+// const initTreeData = (params) => {
+//   console.log('%c [ params ]-94', 'font-size:13px; background:#4fba76; color:#93feba;', params);
+// };
+// watch(
+//   () => store.state.active.layerList,
+//   (n) => {
+//     state.layerList = [];
+//     if (n) {
+//       /**
+//        * 在深度监听关闭的情况下，只能通过赋值的形式进行传值
+//        * 这样子组件才能监听到数据。
+//        * 由于子组件也进行深度监听，双重深度监听会导致vue出现一个报错
+//        */
+//       // state.layerList = n;
+//       state.layerList = n;
+//       state.layerList.push(...state.defaultLayer);
+//     }
+//   },
+//   { immediate: true, deep: false }
+// );
 watch(
   () => store.state.active.layerChecked,
   (n) => {
@@ -113,6 +134,21 @@ watch(
     state.footer[2].disabled = n?.label === '地面';
   },
   { immediate: true, deep: false }
+);
+watch(
+  () => props.data,
+  (n) => {
+    state.layerList = n;
+    // initTreeData(n);
+  },
+  { deep: true }
+);
+watch(
+  () => store.state.active.change,
+  () => {
+    handleChange(state.active);
+    state.historyActive = null;
+  }
 );
 onMounted(() => {});
 </script>
@@ -204,8 +240,19 @@ onMounted(() => {});
     overflow: hidden;
     text-overflow: ellipsis;
     cursor: pointer;
+    text-align: left;
+    box-sizing: border-box;
+    padding-left: 10px;
+    font-size: 13px;
     &:nth-child(odd) {
       background: rgba(61, 64, 73, 0.5) !important;
+    }
+    &.active {
+      background-image: linear-gradient(
+        180deg,
+        rgba(138, 88, 231, 0.5) 0%,
+        rgba(100, 44, 255, 0.5) 100%
+      ) !important;
     }
   }
 }

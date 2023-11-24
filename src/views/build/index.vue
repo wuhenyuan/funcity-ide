@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-11-24 11:20:11
+ * @LastEditTime: 2023-11-24 16:09:32
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -12,7 +12,7 @@
     <div class="build-container flex">
       <layerDrawer
         :class="`layerDrawer vivify ${state.layerDrawer ? 'fadeInLeft' : 'fadeOutLeft'}`"
-        :data="$layerManager"
+        :data="state.layers"
         :moduleId="state.id"
         @handleBtn="layerDrawerFun"
       />
@@ -106,7 +106,6 @@ const state = reactive({
   layerActive: '地面',
   layerDrawer: true,
   propertyDrawer: true,
-
   data: [],
   activeName: 'Environment',
   globalTabs: [
