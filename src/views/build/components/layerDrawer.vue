@@ -1,14 +1,14 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-16 11:22:40
- * @LastEditTime: 2023-11-08 11:24:31
+ * @LastEditTime: 2023-11-24 11:02:15
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\components\layerDrawer.vue
 -->
 <template>
   <div class="layer-drawer">
-    <el-tabs type="border-card" class="tabs-container">
+    <el-tabs type="border-card" class="tabs-container" @tab-change="handleChange">
       <el-tab-pane label="图层">
         <div class="drawer-header flex flex-justify-evenly flex-align-center">
           <i
@@ -22,17 +22,30 @@
         </div>
         <layerListCom :list="state.layerList"></layerListCom>
       </el-tab-pane>
-      <el-tab-pane label="历史记录"></el-tab-pane>
+      <el-tab-pane label="历史记录">
+        <div class="history-content">
+          <template v-if="state.historyList.length === 0"> 暂无操作纪录 </template>
+          <template v-else>
+            <div class="history-list" v-for="item in state.historyList" :key="item.id">
+              {{ item.historyName || item.type }}
+            </div>
+          </template>
+        </div>
+      </el-tab-pane>
     </el-tabs>
   </div>
 </template>
 
 <script setup>
-import { defineEmits, onMounted, reactive, watch } from 'vue';
+import { defineEmits, onMounted, reactive, watch, defineProps } from 'vue';
 import layerListCom from '@/views/build/components/layerList.vue';
+import { getQueryByTimeList } from '@/api/build';
 import store from '../../../store';
 
 const emits = defineEmits(['handleBtn']);
+const props = defineProps({
+  moduleId: { type: Number }
+});
 const state = reactive({
   footer: [
     { id: 1, title: '添加', icon: 'tianjia', disabled: false },
@@ -46,13 +59,6 @@ const state = reactive({
       id: 'layer-0',
       visible: true,
       label: '地面',
-      // content: [
-      //   { id: '0-1', label: '地面1' },
-      //   { id: '0-2', label: '地面2' },
-      //   { id: '0-3', label: '地面3' },
-      //   { id: '0-4', label: '地面4' },
-      //   { id: '0-5', label: '地面5' }
-      // ],
       renderPlugin: {
         type: 'fill'
       },
@@ -66,13 +72,23 @@ const state = reactive({
       zIndex: 0
     }
   ],
-  layerList: []
+  layerList: [],
+  historyList: []
 });
 // 底部按钮点击
 const handleClickBtn = (params) => {
   if (!params.disabled) emits('handleBtn', params);
 };
-
+const handleChange = (params) => {
+  if (params === '1') {
+    const time = localStorage.getItem('historyCreatTime');
+    getQueryByTimeList({ moduleId: props.moduleId, createdTime: time }).then((res) => {
+      const { code, result } = res.data;
+      if (code !== 200) return;
+      state.historyList = result;
+    });
+  }
+};
 watch(
   () => store.state.active.layerList,
   (n) => {
@@ -174,6 +190,22 @@ onMounted(() => {});
   .el-tree-node:not(.is-checked) {
     .el-checkbox__inner {
       background-image: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABcAAAAOBAMAAAA23ZrAAAAAG1BMVEUAAAD////////////////////////////////rTT7CAAAACHRSTlMAv59Af2DfIJNcE8UAAABhSURBVAjXY8AGWOGs4mAGCQMo27FDgLEJymZsU2GQUCiAcCQcGBib2FvAbJZWIF+BXQysiU2BAaQjQgHEYW4FSjAwt0H0OAAl2D2SIRyghElHWwHU8ibmjqQAqAQ7iIEJAKoEDhs04WuLAAAAAElFTkSuQmCC');
+    }
+  }
+}
+.history-content {
+  height: 100%;
+  overflow: auto;
+  color: #fff;
+  .history-list {
+    height: 40px;
+    line-height: 40px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+    &:nth-child(odd) {
+      background: rgba(61, 64, 73, 0.5) !important;
     }
   }
 }
