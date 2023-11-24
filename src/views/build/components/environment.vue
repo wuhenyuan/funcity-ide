@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-31 14:20:50
- * @LastEditTime: 2023-11-24 14:18:36
+ * @LastEditTime: 2023-11-24 14:32:05
  * @LastEditors: sudongpeng denny@frontop.cn
  * @Description: 场景设置
  * @FilePath: \funcity-ide\src\views\build\components\environment.vue
@@ -358,7 +358,13 @@ const handleeffectsVisible = (item) => {
   handleChange(item, { model: item.subModel }, 'specialEffectsConfig');
 };
 // 获取相机当前视角
-const getCameraView = () => {};
+const getCameraView = () => {
+  const { funcity } = window;
+  if (funcity) {
+    funcity.viewControl.pushViewpoint(funcity.map.getView());
+    console.log('roams >>> ', funcity.viewControl.roams);
+  }
+};
 watch(
   () => props.data,
   (env) => {

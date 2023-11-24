@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-11-09 14:24:12
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-11-24 11:18:53
+ * @LastEditTime: 2023-11-24 14:33:17
  * @Description: 视角控制器
  */
 import Viewpoint from './Viewpoint';
@@ -85,7 +85,18 @@ export default class ViewControl {
 
   // 设置最大最小缩放
   setZoom(min, max) {
-    console.log('min, max', min, max);
+    if (max < min) return new Error('最大值比最小值小');
+    // 判断当前Zoom，缩到区间内
+    const curZoom = this._map.getZoom();
+    if (curZoom < min) this._map.setZoom(min);
+    if (curZoom > max) this._map.setZoom(max);
+    this._map.setOptions(
+      Object.assign(this._map.options, {
+        minZoom: min,
+        maxZoom: max
+      })
+    );
+    return this.zoom;
   }
 
   /**
@@ -198,7 +209,6 @@ export default class ViewControl {
    * 漫游
    */
   roamPlay(callback) {
-    console.log('callback', callback);
     const playTime = (this.roamGap + this.flyTime) * 1000;
     const animation = () => {
       if (this.counter === this.roams.length) {
