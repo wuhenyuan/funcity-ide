@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-31 14:20:50
- * @LastEditTime: 2023-11-24 11:33:23
- * @LastEditors: su
+ * @LastEditTime: 2023-11-24 14:18:36
+ * @LastEditors: sudongpeng denny@frontop.cn
  * @Description: 场景设置
  * @FilePath: \funcity-ide\src\views\build\components\environment.vue
 -->
@@ -299,6 +299,7 @@ const props = defineProps({
 const moduleId = computed(() => {
   return props.moduleId;
 });
+// eslint-disable-next-line sonarjs/cognitive-complexity
 const handleChange = (item, subItem, name) => {
   let historyName = '';
   if (name === 'viewsConfig') {
@@ -332,6 +333,17 @@ const handleChange = (item, subItem, name) => {
       envData.value[itemName][subItemName] = model;
     }
   });
+
+  if (name === 'viewsConfig') {
+    const { viewControl } = window.funcity;
+    if (viewControl) {
+      try {
+        viewControl[item] = state[name][item];
+      } catch (error) {
+        console.log('error', error);
+      }
+    }
+  }
 };
 const handleVisible = (item) => {
   state.sceneConfig[item.model].enable = !state.sceneConfig[item.model].enable;
