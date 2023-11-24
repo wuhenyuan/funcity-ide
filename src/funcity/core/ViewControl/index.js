@@ -48,7 +48,7 @@ export default class ViewControl {
         try {
           handle[property]();
         } catch (error) {
-          console.log('视角控制error: ', error);
+          throw new Error(error);
         }
         return true;
       }
