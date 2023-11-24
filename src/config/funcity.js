@@ -742,21 +742,15 @@ export const cityData1 = [
     },
     layers: [
       {
-        type: 'threeLayer',
-        id: 'threeLayer01',
-        models: []
-      },
-      {
         type: 'TileLayer',
         id: 'base',
-        options: {
-          urlTemplate: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png',
-          subdomains: ['a', 'b', 'c', 'd'],
-          // eslint-disable-next-line no-useless-escape
-          attribution: `&copy; <a href=\'http://osm.org\'>OpenStreetMap</a> contributors, &copy; <a href=\'https://carto.com/\'>CARTO</a>`,
-          fadeAnimation: true,
-          visible: true
-        }
+        name: '底图',
+        urlTemplate: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png',
+        subdomains: ['a', 'b', 'c', 'd'],
+        attribution:
+          '&copy; <a href="http://osm.org">OpenStreetMap</a> contributors, &copy; <a href="https://carto.com/">CARTO</a>',
+        visible: true,
+        rightSideOptions: {}
       }
     ]
   }

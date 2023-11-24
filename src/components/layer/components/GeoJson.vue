@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-12 16:53:13
- * @LastEditTime: 2023-11-24 14:10:28
- * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2023-11-24 14:27:42
+ * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\components\layer\components\GeoJson.vue
 -->
@@ -150,7 +150,7 @@ const handleSubmit = () => {
       ElMessage.error('请上传GeoJson文件');
       return;
     }
-    const data = DataGenerator.generateGeojson(GeoJson.localFile);
+    const data = { ...DataGenerator.generateGeojson(GeoJson.localFile), name: state.localFileName };
     console.log(data, GeoJson);
     store.commit('updateActiveField', {
       fields: ['layerInfo'],

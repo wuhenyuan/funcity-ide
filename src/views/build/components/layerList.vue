@@ -39,8 +39,8 @@ const props = defineProps({
 const treeRef = ref(null);
 const state = reactive({
   defaultProps: {
-    children: 'content',
-    label: 'label'
+    children: 'child',
+    label: 'name'
   },
   isActive: null,
   isMouseId: null,

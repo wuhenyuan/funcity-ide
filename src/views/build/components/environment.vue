@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-31 14:20:50
- * @LastEditTime: 2023-11-24 14:32:05
- * @LastEditors: sudongpeng denny@frontop.cn
+ * @LastEditTime: 2023-11-24 16:07:14
+ * @LastEditors: su
  * @Description: 场景设置
  * @FilePath: \funcity-ide\src\views\build\components\environment.vue
 -->
@@ -193,10 +193,10 @@
             ></ft-input>
           </div>
         </el-form-item>
-        <el-form-item label="旋转角限制">
+        <el-form-item label="允许旋转">
           <el-checkbox
             v-model="state.viewsConfig.isRotate"
-            @change="handleChange('isRotate', '视角-缩放最大值', 'viewsConfig')"
+            @change="handleChange('isRotate', '视角-允许旋转', 'viewsConfig')"
           ></el-checkbox>
         </el-form-item>
         <el-form-item label="最大俯仰角">
@@ -254,7 +254,7 @@
             @change="handleChange('roamGap', '漫游间隔', 'viewsConfig')"
           ></ft-input>
         </el-form-item>
-        <el-collapse-item title="漫游视角"></el-collapse-item>
+        <el-collapse-item title="视角漫游"> </el-collapse-item>
       </template>
     </el-tab-pane>
   </el-tabs>
@@ -267,6 +267,7 @@ import EnvManager from '@/funcity/core/EnvManager';
 import { sceneForm, specialEffectsForm } from '@/views/build/config/formConfig';
 import { getAllCityLayersEdit } from '@/api/build';
 import { cloneDeep } from 'lodash';
+import { useStore } from 'vuex';
 
 const state = reactive({
   sceneActiveTabs: '场景',
@@ -283,7 +284,7 @@ const state = reactive({
   specialEffectsConfig: null,
   viewsConfig: null
 });
-
+const store = useStore();
 const props = defineProps({
   envData: {
     type: EnvManager,
@@ -326,24 +327,32 @@ const handleChange = (item, subItem, name) => {
   // 请求接口保存数据
   getAllCityLayersEdit(params).then((res) => {
     if (res.data.code !== 200) return;
-    if (state.sceneActiveTabs === '场景') {
-      const itemName = item.model;
+
+    // 视角单独处理
+    if (name === 'viewsConfig') {
+      const { viewControl } = window.funcity;
+      if (viewControl) {
+        try {
+          viewControl[item] = state[name][item];
+        } catch (error) {
+          console.log('error', error);
+        }
+      }
+    } else {
+      const itemName = item?.model;
       const subItemName = subItem?.model;
       const model = subItem ? state[name][item.model][subItem.model] : state[name][item.model];
-      envData.value[itemName][subItemName] = model;
-    }
-  });
-
-  if (name === 'viewsConfig') {
-    const { viewControl } = window.funcity;
-    if (viewControl) {
-      try {
-        viewControl[item] = state[name][item];
-      } catch (error) {
-        console.log('error', error);
+      if (state.sceneActiveTabs === '场景') {
+        envData.value[itemName][subItemName] = model;
       }
     }
-  }
+
+    // 通知更新历史记录
+    store.commit('updateActiveField', {
+      fields: ['change'],
+      values: [new Date().getTime()]
+    });
+  });
 };
 const handleVisible = (item) => {
   state.sceneConfig[item.model].enable = !state.sceneConfig[item.model].enable;
@@ -362,6 +371,8 @@ const getCameraView = () => {
   const { funcity } = window;
   if (funcity) {
     funcity.viewControl.pushViewpoint(funcity.map.getView());
+    // 视角漫游数新增
+    state.viewsConfig.roams.push(funcity.viewControl.roams);
     console.log('roams >>> ', funcity.viewControl.roams);
   }
 };
