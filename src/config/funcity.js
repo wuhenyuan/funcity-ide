@@ -642,11 +642,12 @@ export const cityData1 = [
       options: {
         scaleControl: false,
         shadow: {
-          blurOffset: 1,
-          color: 'rgb(255,255,255)',
+          type: 'esm',
           enable: true,
+          quality: 'high',
           opacity: 1,
-          quality: '高'
+          color: 'rgb(0,0,0)',
+          blurOffset: 1
         },
         bearing: 47.920734132529674,
         center: {
@@ -655,19 +656,19 @@ export const cityData1 = [
         },
         zoom: 18.249521605302057,
         ambient: {
-          orientation: 0,
-          brightness: 0,
-          exposure: 0,
           HDR: '',
-          hue: 1,
+          hue: 0,
           saturability: 0,
-          quality: '普通'
+          brightness: 0,
+          exposure: 1,
+          orientation: 0,
+          quality: 512
         },
         skybox: {
-          mode: 1,
-          brightness: 0,
+          enable: true,
+          mode: 0,
           level: 0,
-          enable: true
+          brightness: 0
         },
         overviewControl: false,
         centerCross: true,
@@ -676,10 +677,10 @@ export const cityData1 = [
         pitch: 79.70000000000002,
         spatialReference: {},
         dirctionLight: {
-          dirctionZ: -1,
-          color: 'rgb(255,255,255)',
-          dirctionX: 1,
-          dirctionY: 0
+          dirctionX: -0.35,
+          dirctionY: -0.35,
+          dirctionZ: -0.55,
+          color: 'rgb(255,255,255)'
         },
         lights: {
           directional: {

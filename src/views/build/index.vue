@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-11-24 10:01:59
- * @LastEditors: sudongpeng denny@frontop.cn
+ * @LastEditTime: 2023-11-24 10:21:58
+ * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
 -->
@@ -13,6 +13,7 @@
       <layerDrawer
         :class="`layerDrawer vivify ${state.layerDrawer ? 'fadeInLeft' : 'fadeOutLeft'}`"
         :data="$layerManager"
+        :moduleId="state.id"
         @handleBtn="layerDrawerFun"
       />
       <div id="map-container" class="map-container" ref="dom"></div>
