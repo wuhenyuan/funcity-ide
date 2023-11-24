@@ -1,10 +1,11 @@
+/* eslint-disable no-param-reassign */
 /* eslint-disable no-unused-expressions */
 /* eslint-disable class-methods-use-this */
 /*
  * @Author: 苏东鹏
  * @Date: 2023-11-09 14:24:12
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-11-10 15:52:57
+ * @LastEditTime: 2023-11-24 11:18:53
  * @Description: 视角控制器
  */
 import Viewpoint from './Viewpoint';
@@ -30,7 +31,28 @@ export default class ViewControl {
       writable: false,
       configurable: false
     });
-    return this;
+    return new Proxy(this, {
+      get: (target, property) => target[property],
+      set: (target, property, value) => {
+        target[property] = value;
+
+        const handle = {
+          isAutoRotate: () => this.autoRotate(value),
+          zoom: () => this.setZoom(...value),
+          isRotate: () => this.lockRotate(value),
+          maxPitch: () => this.setMaxPitch(value),
+          minExtent: () => this.setMinLonlat(...value),
+          maxExtend: () => this.setMaxLonlat(...value),
+          roamGap: () => this.setRoamGap(value)
+        };
+        try {
+          handle[property]();
+        } catch (error) {
+          console.log('视角控制error: ', error);
+        }
+        return true;
+      }
+    });
   }
 
   rotatePlay() {
@@ -58,7 +80,6 @@ export default class ViewControl {
 
   // 控制自动旋转
   autoRotate(isAutoRotate) {
-    this.isAutoRotate = isAutoRotate;
     isAutoRotate ? this.rotatePlay() : this.rotatePause();
   }
 
