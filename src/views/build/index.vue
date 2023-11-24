@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-11-24 10:21:58
+ * @LastEditTime: 2023-11-24 11:20:11
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -84,7 +84,7 @@ import layerDialog from '@/components/layer/layerDialog.vue';
 import environmentCom from '@/views/build/components/environment.vue';
 import EnvironmentThree from '@/views/build/components/EnvironmentThree.vue';
 import mapTop from '@/views/build/components/mapTop.vue';
-import { ElMessage, ElMessageBox } from 'element-plus';
+import { ElMessage } from 'element-plus';
 import rendering from '@/views/build/components/rendering.vue';
 import mapControl from '@/views/build/components/mapControl.vue';
 import { cityScenesSave, getAllCityLayers } from '@/api/build';
@@ -174,19 +174,19 @@ const handleSave = (type) => {
   return true;
 };
 // 退出
-const logout = () => {
-  ElMessageBox.confirm(`是否保存? `, '提示', {
-    cancelButtonText: '取消',
-    confirmButtonText: '确定',
-    type: 'warning'
-  })
-    .then(() => {
-      handleSave('out');
-    })
-    .catch(() => {
-      router.push({ path: '/display' });
-    });
-};
+// const logout = () => {
+// ElMessageBox.confirm(`是否保存? `, '提示', {
+//   cancelButtonText: '取消',
+//   confirmButtonText: '确定',
+//   type: 'warning'
+// })
+//   .then(() => {
+//     handleSave('out');
+//   })
+//   .catch(() => {
+// router.push({ path: '/display' });
+// });
+// };
 const layerDrawerFun = (params) => {
   const selected = store.state.active.layerChecked;
   switch (params.title) {
@@ -233,7 +233,8 @@ const handleMenu = (params) => {
       handleSave();
       break;
     case '退出场景':
-      logout();
+      router.push({ path: '/display' });
+      // logout();
       // case '预览':
       // 保存后跳转
       // handleSave();

@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-31 14:20:50
- * @LastEditTime: 2023-11-23 17:15:23
+ * @LastEditTime: 2023-11-24 11:33:23
  * @LastEditors: su
  * @Description: 场景设置
  * @FilePath: \funcity-ide\src\views\build\components\environment.vue
@@ -182,14 +182,14 @@
               :controls="false"
               v-model="state.viewsConfig.zoom[0]"
               bottomLabel="最小值"
-              @change="handleChange('zoom[0]', '视角-缩放最小值', 'viewsConfig')"
+              @change="handleChange('zoom', '视角-缩放最小值', 'viewsConfig')"
             ></ft-input>
             <ft-input
               type="number"
               :controls="false"
               v-model="state.viewsConfig.zoom[1]"
               bottomLabel="最大值"
-              @change="handleChange('zoom[1]', '视角-缩放最大值', 'viewsConfig')"
+              @change="handleChange('zoom', '视角-缩放最大值', 'viewsConfig')"
             ></ft-input>
           </div>
         </el-form-item>
@@ -216,14 +216,14 @@
               :controls="false"
               v-model="state.viewsConfig.minExtent[0]"
               unit="X"
-              @change="handleChange('minExtent[0]', '视角-最小坐标-X', 'viewsConfig')"
+              @change="handleChange('minExtent', '视角-最小坐标-X', 'viewsConfig')"
             ></ft-input>
             <ft-input
               type="number"
               :controls="false"
               v-model="state.viewsConfig.minExtent[1]"
               unit="Y"
-              @change="handleChange('minExtent[1]', '视角-最小坐标-Y', 'viewsConfig')"
+              @change="handleChange('minExtent', '视角-最小坐标-Y', 'viewsConfig')"
             ></ft-input>
           </div>
         </el-form-item>
@@ -234,14 +234,14 @@
               :controls="false"
               v-model="state.viewsConfig.maxExtend[0]"
               unit="X"
-              @change="handleChange('maxExtend[0]', '视角-最大坐标-X', 'viewsConfig')"
+              @change="handleChange('maxExtend', '视角-最大坐标-X', 'viewsConfig')"
             ></ft-input>
             <ft-input
               type="number"
               :controls="false"
               v-model="state.viewsConfig.maxExtend[1]"
               unit="Y"
-              @change="handleChange('maxExtend[1]', '视角-最大坐标-Y', 'viewsConfig')"
+              @change="handleChange('maxExtend', '视角-最大坐标-Y', 'viewsConfig')"
             ></ft-input>
           </div>
         </el-form-item>
