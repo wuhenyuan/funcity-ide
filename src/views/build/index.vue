@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-11-22 16:21:03
- * @LastEditors: su
+ * @LastEditTime: 2023-11-24 10:01:59
+ * @LastEditors: sudongpeng denny@frontop.cn
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
 -->
@@ -283,14 +283,21 @@ const resolveMapJson = (cloudData) =>
   });
 // 初始化地图
 const initMap = (cloudData) => {
-  resolveMapJson(cloudData).then((mapjson) => {
+  resolveMapJson(cloudData).then(() => {
     // 默认地图
-    const funcity = new Funcity.App(dom.value, mapjson, cloudData);
+    const funcity = new Funcity.App(dom.value);
     const { map, layerManager, envManager } = funcity;
     // 传值
     state.envData = envManager;
     $layerManager.value = layerManager;
     state.targetMap = map;
+
+    // template fix
+    Object.keys(envManager).forEach((key) => {
+      Object.keys(envManager[key]).forEach((subKey) => {
+        envManager[key][subKey] = cloudData.options[key][subKey];
+      });
+    });
 
     sendLayerList($layerManager.value.rootData.children);
     window.funcity = funcity;
