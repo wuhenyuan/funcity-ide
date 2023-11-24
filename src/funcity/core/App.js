@@ -5,6 +5,7 @@ import EnvManager from './EnvManager';
 import Tools from '../utils/Tools';
 import FileManager from './FileManager';
 import ViewControl from './ViewControl';
+import PostEffect from './PostEffect';
 
 const { maptalks } = window;
 export class Funcity {
@@ -14,6 +15,7 @@ export class Funcity {
     this.envManager = undefined;
     this.defaultView = undefined;
     this.viewControl = undefined;
+    this.postEffect = undefined;
     if (options && options.defaultView) {
       this.defaultView = Tools.copy(options.defaultView);
     }
@@ -33,6 +35,9 @@ export class Funcity {
 
       // 视角模块
       this.viewControl = new ViewControl(map);
+
+      // 后处理
+      this.postEffect = new PostEffect(map);
     }
     this.map = map;
     return this;

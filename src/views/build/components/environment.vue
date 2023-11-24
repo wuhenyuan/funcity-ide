@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-31 14:20:50
- * @LastEditTime: 2023-11-24 16:07:14
- * @LastEditors: su
+ * @LastEditTime: 2023-11-24 16:15:26
+ * @LastEditors: sudongpeng denny@frontop.cn
  * @Description: 场景设置
  * @FilePath: \funcity-ide\src\views\build\components\environment.vue
 -->
@@ -302,6 +302,9 @@ const moduleId = computed(() => {
 });
 // eslint-disable-next-line sonarjs/cognitive-complexity
 const handleChange = (item, subItem, name) => {
+  console.log('name', name);
+  console.log('subItem', subItem);
+  console.log('item', item);
   let historyName = '';
   if (name === 'viewsConfig') {
     historyName = `修改-${subItem}`;
@@ -344,6 +347,11 @@ const handleChange = (item, subItem, name) => {
       const model = subItem ? state[name][item.model][subItem.model] : state[name][item.model];
       if (state.sceneActiveTabs === '场景') {
         envData.value[itemName][subItemName] = model;
+      }
+      if (state.sceneActiveTabs === '特效') {
+        const { postEffect } = window.funcity;
+        postEffect[item.model] = JSON.parse(JSON.stringify(state[name][item.model]));
+        console.log(state[name][item.model]);
       }
     }
 
