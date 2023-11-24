@@ -1,9 +1,9 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-12 16:53:13
- * @LastEditTime: 2023-10-17 16:54:43
- * @LastEditors: su
- * @Description: 
+ * @LastEditTime: 2023-11-24 14:10:28
+ * @LastEditors: chris.c Chris.C@frontop.cn
+ * @Description:
  * @FilePath: \funcity-ide\src\components\layer\components\GeoJson.vue
 -->
 <template>
@@ -92,6 +92,7 @@
 import { useStore } from 'vuex';
 import { reactive, ref } from 'vue';
 import { ElMessage } from 'element-plus';
+import DataGenerator from '@/funcity/utils/DataGenerator';
 import { dataSourceToGeoJson, methodData, rules } from '@/option/layerConfig';
 
 const store = useStore();
@@ -149,9 +150,11 @@ const handleSubmit = () => {
       ElMessage.error('请上传GeoJson文件');
       return;
     }
+    const data = DataGenerator.generateGeojson(GeoJson.localFile);
+    console.log(data, GeoJson);
     store.commit('updateActiveField', {
       fields: ['layerInfo'],
-      values: [{ name: 'geojson', data: GeoJson }]
+      values: [{ name: 'geojson', data }]
     });
   });
 };
