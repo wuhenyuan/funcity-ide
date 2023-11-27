@@ -33,6 +33,11 @@ const testRoute = [
     path: 'GeoVTControl',
     name: 'GeoVTControl',
     component: () => import('@/components/test/GeoVTControl.vue')
+  },
+  {
+    path: 'EnvThree',
+    name: 'EnvThree',
+    component: () => import('@/components/test/EnvThree.vue')
   }
 ];
 
