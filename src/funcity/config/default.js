@@ -15,8 +15,8 @@ export const mapConfig = {
     },
     ambient: {
       resource: {
-        url: ``,
-        // url: `${window.location.origin}/hdr/syferfontein_6d_clear_1k.hdr`,
+        // url: ``,
+        url: `${window.location.origin}/hdr/syferfontein_6d_clear_1k.hdr`,
         prefilterCubeSize: 512
       },
       exposure: 1,
