@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-31 14:20:50
- * @LastEditTime: 2023-11-24 16:15:26
+ * @LastEditTime: 2023-11-27 14:07:40
  * @LastEditors: sudongpeng denny@frontop.cn
  * @Description: 场景设置
  * @FilePath: \funcity-ide\src\views\build\components\environment.vue
@@ -254,7 +254,69 @@
             @change="handleChange('roamGap', '漫游间隔', 'viewsConfig')"
           ></ft-input>
         </el-form-item>
-        <el-collapse-item title="视角漫游"> </el-collapse-item>
+        <ft-collapse-item
+          title="视角漫游"
+          :isSeriesTabs="true"
+          type="dataSeries"
+          :playShow="true"
+          @handleSeries="handleRomas"
+        >
+          <ft-series-tabs
+            @tabClick="handleLightTabClick"
+            @change="state.romasTabs = $event"
+            :option="romesTabsName"
+            class=""
+          ></ft-series-tabs>
+          <div class="romes-list" v-for="(item, index) in romesTabsName" :key="index">
+            <template v-if="state.romasTabs === item">
+              <el-form-item label="偏转角">
+                <ft-input
+                  v-model="state.viewsConfig.roams[index].bearing"
+                  type="number"
+                  :min="-180"
+                  :max="180"
+                  @change="handleChange('roams', '视角-视角漫游-偏转角', 'viewsConfig')"
+                ></ft-input>
+              </el-form-item>
+              <el-form-item label="坐标">
+                <div class="flex flex-center-between">
+                  <ft-input
+                    type="number"
+                    :controls="false"
+                    v-model="state.viewsConfig.roams[index].center[0]"
+                    bottomLabel="X"
+                    @change="handleChange('roams', '视角-视角漫游-坐标X', 'viewsConfig')"
+                  ></ft-input>
+                  <ft-input
+                    type="number"
+                    :controls="false"
+                    v-model="state.viewsConfig.roams[index].center[1]"
+                    bottomLabel="Y"
+                    @change="handleChange('roams', '视角-视角漫游-坐标Y', 'viewsConfig')"
+                  ></ft-input>
+                </div>
+              </el-form-item>
+              <el-form-item label="俯仰角">
+                <ft-input
+                  v-model="state.viewsConfig.roams[index].pitch"
+                  type="number"
+                  :min="0"
+                  :max="90"
+                  @change="handleChange('roams', '视角-视角漫游-俯仰角', 'viewsConfig')"
+                ></ft-input>
+              </el-form-item>
+              <el-form-item label="缩放层级">
+                <ft-input
+                  v-model="state.viewsConfig.roams[index].zoom"
+                  type="number"
+                  :min="0"
+                  :max="22"
+                  @change="handleChange('roams', '视角-视角漫游-缩放层级', 'viewsConfig')"
+                ></ft-input>
+              </el-form-item>
+            </template>
+          </div>
+        </ft-collapse-item>
       </template>
     </el-tab-pane>
   </el-tabs>
@@ -272,6 +334,7 @@ import { useStore } from 'vuex';
 const state = reactive({
   sceneActiveTabs: '场景',
   sceneActive: '有向光',
+  romasTabs: '视角1',
   effectsActive: '开启后处理',
   sceneTabs: [
     { id: 1, label: '场景' },
@@ -300,35 +363,29 @@ const props = defineProps({
 const moduleId = computed(() => {
   return props.moduleId;
 });
-// eslint-disable-next-line sonarjs/cognitive-complexity
-const handleChange = (item, subItem, name) => {
-  console.log('name', name);
-  console.log('subItem', subItem);
-  console.log('item', item);
-  let historyName = '';
-  if (name === 'viewsConfig') {
-    historyName = `修改-${subItem}`;
-  } else {
-    historyName = subItem?.name
-      ? `修改${state.sceneActiveTabs}-${item.name}-${subItem?.name}`
-      : `修改${state.sceneActiveTabs}-${item.name}`;
-  }
+const romesTabsName = computed(() => {
+  return state.viewsConfig.roams.map((item, index) => `视角${index + 1}`);
+});
+// 接口更新
+const handleUpdate = (name) => {
   const params = {
     name: 'options',
     type: 'maptalksMap',
     moduleId: moduleId.value,
     config: JSON.stringify(state.envConfig.options),
-    historyName
+    historyName: name
   };
-  console.log(
-    '%c [ params ]-271',
-    'font-size:13px; background:#70db31; color:#b4ff75;',
-    state.envConfig.options
-  );
+  return getAllCityLayersEdit(params);
+};
+// eslint-disable-next-line sonarjs/cognitive-complexity
+const handleChange = (item, subItem, name) => {
+  const historyName = subItem?.name
+    ? `修改${state.sceneActiveTabs}-${item.name}-${subItem?.name}`
+    : `修改${state.sceneActiveTabs}-${item.name}`;
 
   const envData = ref(props.envData);
   // 请求接口保存数据
-  getAllCityLayersEdit(params).then((res) => {
+  handleUpdate(name === 'viewsConfig' ? `修改-${subItem}` : historyName).then((res) => {
     if (res.data.code !== 200) return;
 
     // 视角单独处理
@@ -380,8 +437,26 @@ const getCameraView = () => {
   if (funcity) {
     funcity.viewControl.pushViewpoint(funcity.map.getView());
     // 视角漫游数新增
-    state.viewsConfig.roams.push(funcity.viewControl.roams);
+    state.viewsConfig.roams = funcity.viewControl.roams;
+    handleUpdate();
     console.log('roams >>> ', funcity.viewControl.roams);
+  }
+};
+// 视角漫游操作
+const handleRomas = (params) => {
+  switch (params) {
+    case 'play':
+      break;
+    case 'add':
+      getCameraView();
+      break;
+    case 'delete':
+      romesTabsName.value.pop();
+      state.viewsConfig.roams.pop();
+      handleUpdate();
+      break;
+    default:
+      break;
   }
 };
 watch(

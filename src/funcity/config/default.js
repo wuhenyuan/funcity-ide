@@ -151,7 +151,9 @@ export const defaultStyle = {
 
 export const LineGeojsonRightOptions = [
   {
-    id: '0_22',
+    // 多级设置 区间
+    zoomId: '0-22',
+    // 图层类型
     renderType: '普通线', // 普通线、管状线
     style: {
       // 透明度
@@ -177,16 +179,17 @@ export const LineGeojsonRightOptions = [
 ];
 export const PointGeojsonRightOptions = [
   {
-    id: '0_22',
+    // 多级设置 区间
+    zoomId: '0-22',
+    // 图层类型
     renderType: '常规点',
+    // 透明度
+    markerFillOpacity: 1,
+    // 离地高度
+    altitude: 0,
+    // 效果设置
+    ftMarkerType: 0, // 0矢量/1图片/2模型
     style: {
-      // 透明度
-      markerFillOpacity: 1,
-      // 离地高度
-      altitude: 0,
-      // 效果设置
-      ftMarkerType: 0, // 0矢量/1图片/2模型
-
       // 矢量
       // 图形
       markerType: null, // ellipse, cross, x, diamond, bar, square, triangle, pin, pie, rectangle
@@ -206,22 +209,6 @@ export const PointGeojsonRightOptions = [
       fitView: false,
       // 总是在最前面
       bringToTop: false
-
-      // 图片
-      // 填充
-      // markerFile: '',
-      // // 宽度
-      // markerWidth: 20,
-      // // 高度
-      // markerHeight: 20,
-      // // 颜色叠加
-      // markerFill: [0.53, 0.77, 0.94, 1],
-      // // 泛光
-      // markerBloom: false,
-      // // 随视图缩放
-      // fitView: false,
-      // // 总是在最前面
-      // bringToTop: false
     }
   }
 ];
