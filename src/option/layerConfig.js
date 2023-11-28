@@ -1,7 +1,7 @@
 /*
  * @Author: Su
  * @Date: 2023-10-17 16:38:02
- * @LastEditTime: 2023-11-20 10:57:57
+ * @LastEditTime: 2023-11-28 09:49:58
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\option\layerConfig.js
@@ -311,5 +311,71 @@ export const lutMap = [
   {
     label: '暗房',
     value: 'Zeke 39'
+  }
+];
+export const layerLinesDic = [
+  {
+    label: '普通线',
+    value: '普通线',
+    disabled: false
+  },
+  {
+    label: '3D飞线',
+    value: '3D飞线',
+    disabled: true
+  },
+  {
+    label: '聚合线',
+    value: '聚合线',
+    disabled: true
+  },
+  {
+    label: '3D围栏',
+    value: '3D围栏',
+    disabled: true
+  }
+];
+export const layerPointsDic = [
+  {
+    label: '常规点',
+    value: '常规点',
+    disabled: false
+  },
+  {
+    label: '热力图',
+    value: '热力图',
+    disabled: false
+  },
+  {
+    label: '海量点',
+    value: '海量点',
+    disabled: false
+  },
+  {
+    label: '点聚合',
+    value: '点聚合',
+    disabled: false
+  },
+  {
+    label: '网格聚合',
+    value: '网格聚合',
+    disabled: false
+  }
+];
+export const layerPolygonsDic = [
+  {
+    label: '区域面',
+    value: '区域面',
+    disabled: false
+  },
+  {
+    label: '建筑效果',
+    value: '建筑效果',
+    disabled: false
+  },
+  {
+    label: '水体效果',
+    value: '水体效果',
+    disabled: false
   }
 ];

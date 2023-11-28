@@ -1,3 +1,11 @@
+/*
+ * @Author: Su
+ * @Date: 2023-11-24 14:23:35
+ * @LastEditTime: 2023-11-27 15:30:23
+ * @LastEditors: su
+ * @Description:
+ * @FilePath: \funcity-ide\src\funcity\utils\DataGenerator.js
+ */
 import { LineGeojsonRightOptions, PointGeojsonRightOptions } from '../config/default';
 
 const { maptalks } = window;
@@ -8,7 +16,7 @@ export default class DataGenerator {
     const formSet = {
       type: 'geojson',
       name: '线数据',
-      visible: true,
+      enable: true,
       dataType
     };
     formSet.rightSideOptions = DataGenerator.genGeojsonOptionsByDataType(dataType);

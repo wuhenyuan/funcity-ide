@@ -149,66 +149,66 @@ export const defaultStyle = {
   }
 };
 
-export const LineGeojsonRightOptions = [
-  {
-    // 多级设置 区间
-    zoomId: '0-22',
-    // 图层类型
-    renderType: '普通线', // 普通线、管状线
-    style: {
-      // 透明度
-      opacity: 1,
-      // 离地高度
-      altitude: 0,
-      // 线宽
-      lineWidth: 5,
-      // 颜色
-      color: '#fff',
-      // 填充
-      fill: null,
-      // x轴缩放
-      repeatX: 1,
-      // y轴缩放
-      repeatY: 1,
-      // 速度
-      speed: 0.0001,
-      // 发光
-      bloom: false
-    }
-  }
-];
-export const PointGeojsonRightOptions = [
-  {
-    // 多级设置 区间
-    zoomId: '0-22',
-    // 图层类型
-    renderType: '常规点',
+export const LineGeojsonRightOptions = {
+  // 多级设置 区间
+  // zoomId: '0-22',
+  maxZoom: 22,
+  minZoom: 0,
+  // 图层类型
+  renderType: '普通线', // 普通线、管状线
+  style: {
     // 透明度
-    markerFillOpacity: 1,
+    opacity: 1,
     // 离地高度
     altitude: 0,
-    // 效果设置
-    ftMarkerType: 0, // 0矢量/1图片/2模型
-    style: {
-      // 矢量
-      // 图形
-      markerType: null, // ellipse, cross, x, diamond, bar, square, triangle, pin, pie, rectangle
-      // 填充
-      markerFill: [0.53, 0.77, 0.94, 1],
-      // 宽度
-      markerWidth: 20,
-      // 高度
-      markerHeight: 20,
-      // 描边宽度
-      markerLineWidth: 1,
-      // 描边
-      markerLineColor: [0.2, 0.29, 0.39, 1],
-      // 泛光
-      markerBloom: false,
-      // 随视图缩放
-      fitView: false,
-      // 总是在最前面
-      bringToTop: false
-    }
+    // 线宽
+    lineWidth: 5,
+    // 颜色
+    color: '#fff',
+    // 填充
+    fill: null,
+    // x轴缩放 -10~10
+    repeatX: 1,
+    // y轴缩放
+    repeatY: 1,
+    // 速度
+    speed: 0.0001,
+    // 发光
+    bloom: false
   }
-];
+};
+export const PointGeojsonRightOptions = {
+  // 多级设置 区间
+  // zoomId: '0-22',
+  maxZoom: 22,
+  minZoom: 0,
+  // 图层类型
+  renderType: '常规点',
+  // 透明度
+  markerFillOpacity: 1,
+  // 离地高度
+  altitude: 0,
+  // 效果设置
+  ftMarkerType: 0, // 0矢量/1图片/2模型
+  style: {
+    // 矢量
+    // 图形
+    markerType: null, // ellipse, cross, x, diamond, bar, square, triangle, pin, pie, rectangle
+    // 填充
+    markerFill: [0.53, 0.77, 0.94, 1],
+    // 宽度
+    markerWidth: 20,
+    // 高度
+    markerHeight: 20,
+    // 描边宽度
+    markerLineWidth: 1,
+    // 描边
+    markerLineColor: [0.2, 0.29, 0.39, 1],
+    // 泛光
+    markerBloom: false,
+    // 随视图缩放
+    fitView: false,
+    // 总是在最前面
+    bringToTop: false
+  }
+};

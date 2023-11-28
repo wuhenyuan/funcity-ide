@@ -1,17 +1,24 @@
 /*
  * @Author: oyzy
  * @Date: 2022-02-28 17:53:42
- * @LastEditTime: 2022-07-28 11:01:14
+ * @LastEditTime: 2023-11-28 10:55:44
  * @LastEditors: su
  * @Description:
- * @FilePath: \vue3_vite_template\src\config\index.js
+ * @FilePath: \funcity-ide\src\config\index.js
  */
-const ApiConfigures = window.ApiConfigure;
-// axios 地址
-const axiosServerUrl = ApiConfigures.axiosServer_api;
-// 静态资源 服务地址
-const resourceServerUrl = ApiConfigures.resourceServer_api;
-// websocket 地址
-const websocketServerUrl = ApiConfigures.websocketServer_api;
-
-export { axiosServerUrl, resourceServerUrl, websocketServerUrl };
+export default {
+  COMPNAME: 'ft-echart-',
+  undefined: 'ft-echart-',
+  map: 'map-',
+  NAME: 'list',
+  DEAFNAME: 'item',
+  password: 'frontop'
+};
+const { VITE_APP_MINIO_BASE_URL } = process.env;
+const pattern = /(data:image)|(http[s]?:\/\/)/;
+// minio资源域名公共拼接方法
+export const setMinioUrl = (url) => {
+  if (!url) return url; // 若为空(null/undefined)直接返回不做判断操作
+  if (url && url.slice(0, 2) === './') return url;
+  return pattern.test(url) ? url : VITE_APP_MINIO_BASE_URL + url;
+};

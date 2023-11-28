@@ -749,7 +749,7 @@ export const cityData1 = [
         subdomains: ['a', 'b', 'c', 'd'],
         attribution:
           '&copy; <a href="http://osm.org">OpenStreetMap</a> contributors, &copy; <a href="https://carto.com/">CARTO</a>',
-        visible: true,
+        enable: true,
         rightSideOptions: {}
       }
     ]
