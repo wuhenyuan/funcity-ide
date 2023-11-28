@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-11-14 21:48:28
- * @LastEditTime: 2023-11-23 16:23:23
+ * @LastEditTime: 2023-11-28 10:30:55
  * @LastEditors: su
  * @Description: 颜色选择器
  * @FilePath: \funcity-ide\src\components\ft-element\single-color-picker.vue
@@ -51,4 +51,27 @@ const handleChange = (params) => {
 };
 </script>
 
-<style></style>
+<style lang="scss" scoped>
+:deep(.el-color-picker) {
+  border: 1px solid #393e48 !important;
+  margin-right: 20px;
+  height: 30px !important;
+  box-sizing: border-box;
+  border-radius: 4px;
+  .el-color-picker__trigger {
+    padding: 6px !important;
+    box-sizing: border-box;
+  }
+  .el-color-picker__color-inner svg {
+    display: none;
+  }
+}
+.el-input {
+  // width: 90px;
+  height: 30px;
+  background-color: #1b1e25;
+  border: 1px solid #393e48;
+  box-sizing: border-box;
+  border-radius: 4px;
+}
+</style>

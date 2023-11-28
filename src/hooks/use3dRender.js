@@ -16,7 +16,7 @@ export default (state, props) => {
   const store = useStore();
 
   const initVtManager = () => {
-    const currentChecked = store.state.active.layerChecked;
+    const currentChecked = store.state.active.layerActive;
 
     if (vtManager) vtManager = null;
     const curLayer = window.map.getLayer('group').getLayer(currentChecked.parent);
@@ -51,7 +51,7 @@ export default (state, props) => {
   watch(
     () => props.name,
     () => {
-      const currentChecked = store.state.active.layerChecked;
+      const currentChecked = store.state.active.layerActive;
       if (
         !currentChecked.parent ||
         (currentChecked.parent &&

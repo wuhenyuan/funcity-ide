@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-12 16:53:13
- * @LastEditTime: 2023-11-24 14:27:42
+ * @LastEditTime: 2023-11-27 11:26:57
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\components\layer\components\GeoJson.vue
@@ -154,7 +154,7 @@ const handleSubmit = () => {
     console.log(data, GeoJson);
     store.commit('updateActiveField', {
       fields: ['layerInfo'],
-      values: [{ name: 'geojson', data }]
+      values: [{ name: 'geojson', data, localFile: GeoJson.localFile }]
     });
   });
 };
