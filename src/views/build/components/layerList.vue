@@ -1,29 +1,22 @@
 <template>
   <el-tree
     ref="treeRef"
-    show-checkbox
     node-key="id"
     highlight-current
     :data="state.list"
     :default-expand-all="true"
-    :default-checked-keys="state.allNodes"
     :allow-drag="handleDrag"
     :allow-drop="handleDrop"
-    :check-on-click-node="false"
     :props="state.defaultProps"
     :draggable="true"
-    :check-strictly="true"
     :render-content="renderContent"
-    @node-click="handleClick"
-    @check-change="handleChange"
-    :key="state.allNodes"
   ></el-tree>
 </template>
 
 <script setup>
 import { defineProps, ref, reactive, watch } from 'vue';
 import { useStore } from 'vuex';
-import Base from '../../../funcity/core/LayerManager/models/Base';
+// import Base from '../../../funcity/core/LayerManager/models/Base';
 
 const store = useStore();
 const props = defineProps({
@@ -47,6 +40,16 @@ const state = reactive({
   list: [],
   allNodes: []
 });
+// 监听点击
+const handleClick = (e) => {
+  // state.isActive = e.id === state.isActive || e instanceof Base ? e.id : null;
+  state.isActive = e.id !== state.isActive ? e.id : null;
+  treeRef.value.setCurrentKey(state.isActive);
+  store.commit('updateActiveField', {
+    fields: ['layerActive'],
+    values: [state.isActive ? e : '']
+  });
+};
 // 点击定位
 const handlePosition = (params) => {
   console.log(
@@ -55,16 +58,17 @@ const handlePosition = (params) => {
     params
   );
 };
-// 点击查看子菜单
-// const handleShowMenu = (params) => {
-//   console.log(
-//     '%c [ 点击查看子菜单 ]-50',
-//     'font-size:13px; background:#893480; color:#cd78c4;',
-//     params
-//   );
-// };
+
 const handleMove = (params, status) => {
+  const e = window.event;
+  e.stopPropagation();
   state.isMouseId = status === 'over' ? params.id : null;
+};
+// 控制显隐
+const handleVisible = (e) => {
+  const { event } = window;
+  event.stopPropagation();
+  e.data.enable = !e.data.enable;
 };
 const renderContent = (h, { node, data }) => {
   return h(
@@ -73,9 +77,20 @@ const renderContent = (h, { node, data }) => {
       style: 'width:100%',
       class: 'custom-tree-node flex flex-justify-between',
       onmouseover: () => handleMove(data, 'over'),
-      onmouseout: () => handleMove(data, 'out')
+      onmouseout: () => handleMove(data, 'out'),
+      onClick: () => handleClick(data)
     },
-    h('span', null, node.label),
+    h(
+      'div',
+      { class: 'node-info' },
+      h('span', {
+        style: 'padding-right:10px',
+        class: `iconfont ${node.data.enable ? 'iconfont-yanjing' : 'iconfont-biyanjing'}`,
+        onClick: () => handleVisible(node)
+      }),
+      h('span', null, node.label)
+    ),
+
     h(
       'span',
       null,
@@ -93,24 +108,6 @@ const renderContent = (h, { node, data }) => {
   );
 };
 
-const getCheckAll = (params) => {
-  const data = params;
-  const ids = [];
-  if (data) {
-    data.forEach((item) => {
-      if (item.visible) ids.push(item.id);
-      if (item.content) {
-        const cache = getCheckAll(item.content);
-        ids.push(...cache);
-      }
-    });
-  }
-  return ids;
-};
-const initTree = () => {
-  state.allNodes = [];
-  state.allNodes = getCheckAll(state.list);
-};
 const handleDrag = (nodes) => {
   return nodes.data.label !== '地面';
 };
@@ -126,24 +123,11 @@ const handleDrop = (nodes, dropNode, type) => {
 // const handleNodeDrop = () => {
 //   console.log('%c [  ]-72', 'font-size:13px; background:#5454c1; color:#9898ff;', state.list);
 // };
-// 监听选中
-const handleChange = (e) => {
-  e.visible = !e.visible;
-};
-// 监听点击
-const handleClick = (e) => {
-  state.isActive = e.id === state.isActive || e instanceof Base ? e.id : null;
-  treeRef.value.setCurrentKey(state.isActive);
-  store.commit('updateActiveField', {
-    fields: ['layerChecked'],
-    values: [state.isActive ? e : '']
-  });
-};
+
 watch(
   () => props.list,
   (n) => {
     state.list = n;
-    initTree();
   },
   {
     immediate: true,
@@ -193,5 +177,8 @@ watch(
       padding-left: 24px;
     }
   }
+}
+:deep(.icon-item) {
+  padding-right: 10px;
 }
 </style>

@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-11-24 16:09:32
+ * @LastEditTime: 2023-11-28 12:00:13
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -47,7 +47,8 @@
             </template>
             <template v-if="state.activeName === 'Rendering'">
               <div class="layer-name fs-14">图层-{{ state.layerActive }}</div>
-              <rendering :name="state.layerActive" />
+              <!-- <rendering :name="state.layerActive" /> -->
+              <layerConfig :name="state.layerActive"></layerConfig>
             </template>
             <template v-if="state.activeName === 'PostProcessing'">
               <div class="collapse-item flex">
@@ -84,11 +85,13 @@ import layerDialog from '@/components/layer/layerDialog.vue';
 import environmentCom from '@/views/build/components/environment.vue';
 import EnvironmentThree from '@/views/build/components/EnvironmentThree.vue';
 import mapTop from '@/views/build/components/mapTop.vue';
-import { ElMessage } from 'element-plus';
-import rendering from '@/views/build/components/rendering.vue';
+import { ElMessage, ElMessageBox } from 'element-plus';
+// import rendering from '@/views/build/components/rendering.vue';
+import layerConfig from '@/views/build/components/layerConfig.vue';
 import mapControl from '@/views/build/components/mapControl.vue';
-import { cityScenesSave, getAllCityLayers } from '@/api/build';
-import { getDateObj } from '@/utils/util';
+import { cityScenesSave, getAllCityLayers, getLayersAdd, getLayersDelete } from '@/api/build';
+import { getDateObj, uuid } from '@/utils/util';
+import { getActive } from '@/utils/auth';
 import Funcity from '../../funcity';
 
 // 全局代理的数据
@@ -186,22 +189,7 @@ const handleSave = (type) => {
 // router.push({ path: '/display' });
 // });
 // };
-const layerDrawerFun = (params) => {
-  const selected = store.state.active.layerChecked;
-  switch (params.title) {
-    case '复制':
-      $layerManager.value.copy(selected);
-      break;
-    case '添加':
-      state.showLayerDialog = true;
-      break;
-    case '删除图层':
-      $layerManager.value.remove(selected);
-      break;
-    default:
-      break;
-  }
-};
+
 const downloadBase64Image = (base64, fileName) => {
   const a = document.createElement('a');
   a.href = base64;
@@ -263,7 +251,7 @@ const handleLayerData = (layerInfo) => {
       layerLoader.loadVectorTileLayer(layerInfo.data);
     },
     geojson: () => {
-      const fileData = layerInfo.data.localFile;
+      const fileData = layerInfo.localFile;
       layerLoader.loadGeoJson(JSON.parse(fileData));
     }
   };
@@ -330,6 +318,79 @@ const initScene = (moduleId) => {
     state.loading = false;
   });
 };
+const initLayers = (config) => {
+  const userInfo = getActive('userInfo');
+  const params = {
+    name: config.name,
+    historyName: '新增图层',
+    type: 'layers',
+    userId: userInfo.id,
+    moduleId: state.id,
+    config: JSON.stringify({ ...config.data, id: uuid() }),
+    versionCode: 1,
+    // createdTime: '',
+    activeStatus: true
+  };
+  getLayersAdd(params)
+    .then((res) => {
+      const { code, result } = res.data;
+      if (code !== 200) return;
+      state.layers.push({ id: result.id, ...JSON.parse(result.config) });
+      // 通知更新历史记录
+      store.commit('updateActiveField', {
+        fields: ['change'],
+        values: [new Date().getTime()]
+      });
+    })
+    .then(() => {
+      handleLayerData(state.layerInfo);
+      state.showLayerDialog = false;
+      state.loading = false;
+    });
+};
+const layerDrawerFun = (params) => {
+  const selected = store.state.active.layerActive;
+  switch (params.title) {
+    case '复制':
+      $layerManager.value.copy(selected);
+      break;
+    case '添加':
+      state.showLayerDialog = true;
+      break;
+    case '删除图层':
+      if (selected.id === 'base') {
+        ElMessage.warning('该图层不可删除');
+        return;
+      }
+      ElMessageBox.confirm(`确认删除【${selected.name}】图层？`, '提示', {
+        cancelButtonText: '返回',
+        confirmButtonText: '删除',
+        type: 'warning'
+      }).then(() => {
+        getLayersDelete({
+          id: selected.id,
+          historyName: '删除图层',
+          moduleId: state.id
+        })
+          .then((res) => {
+            const { code } = res.data;
+            if (code !== 200) return;
+            $layerManager.value.remove(selected);
+            store.commit('updateActiveField', {
+              fields: ['layerActive'],
+              values: ['']
+            });
+          })
+          .catch((err) => {
+            ElMessage.error(err);
+          });
+      });
+
+      break;
+    default:
+      break;
+  }
+};
 /**
  * 监听获取新建图层数据
  */
@@ -338,21 +399,18 @@ watch(
   (n) => {
     state.loading = true;
     state.layerInfo = n;
-    const layer = handleLayerData(state.layerInfo);
-    console.log('%c [ layer ]-310', 'font-size:13px; background:#88f8f1; color:#ccffff;', layer);
-    state.showLayerDialog = false;
-    state.loading = false;
+    initLayers(n);
   },
   { deep: true }
 );
 
 // 监听当前图层选中
 watch(
-  () => store.state.active.layerChecked,
+  () => store.state.active.layerActive,
   (n) => {
     state.tabsData = n ? state.layerTabs : state.globalTabs;
     state.activeName = state.tabsData[0].name;
-    state.layerActive = n ? n.label : '';
+    state.layerActive = n ? n.name : '';
   },
   { immediate: true, deep: true }
 );

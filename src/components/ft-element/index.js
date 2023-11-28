@@ -1,7 +1,7 @@
 /*
  * @Author: Su
  * @Date: 2023-11-13 15:36:42
- * @LastEditTime: 2023-11-20 09:39:59
+ * @LastEditTime: 2023-11-28 11:06:32
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\components\ft-element\index.js
@@ -11,6 +11,7 @@ import ftSliderInput from './slider-input.vue';
 import ftCollapseItem from './collapse.vue';
 import ftSeriesTabs from './series-tabs.vue';
 import ftSelect from './select.vue';
+import ftUpload from './upload.vue';
 import ftColorPicker from './single-color-picker.vue';
 
 const components = [
@@ -19,6 +20,7 @@ const components = [
   { title: 'ftCollapseItem', componentName: ftCollapseItem },
   { title: 'ftSeriesTabs', componentName: ftSeriesTabs },
   { title: 'ftSelect', componentName: ftSelect },
+  { title: 'ftUpload', componentName: ftUpload },
   { title: 'ftColorPicker', componentName: ftColorPicker }
 ];
 

@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-16 11:22:40
- * @LastEditTime: 2023-11-24 14:47:28
+ * @LastEditTime: 2023-11-28 12:00:28
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\components\layerDrawer.vue
@@ -105,7 +105,6 @@ const handleChange = (params) => {
 const handleClick = (params) => {
   if (state.historyActive === params.id) return;
   state.historyActive = params.id;
-  console.log('%c [ params ]-106', 'font-size:13px; background:#e7abc3; color:#ffefff;', params);
 };
 // const initTreeData = (params) => {
 //   console.log('%c [ params ]-94', 'font-size:13px; background:#4fba76; color:#93feba;', params);
@@ -128,7 +127,7 @@ const handleClick = (params) => {
 //   { immediate: true, deep: false }
 // );
 watch(
-  () => store.state.active.layerChecked,
+  () => store.state.active.layerActive,
   (n) => {
     state.footer[0].disabled = n?.label === '地面';
     state.footer[2].disabled = n?.label === '地面';
