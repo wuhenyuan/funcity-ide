@@ -6,10 +6,84 @@
 import { ref, onMounted } from 'vue';
 import useMap from '@/hooks/useMap';
 import useGUI from '@/hooks/useGUI';
-import EnvThree from '@/funcity/core/EnvThree';
+import LightsGroup from '@/funcity/core/Three/LightsGroup';
+import LightsControl from '@/funcity/core/Three/LightsControl';
 
 const { gui } = useGUI();
 const container = ref();
+
+const lightsData = [
+  {
+    index: '4dd07431-99e4-4dd8-9393-073c52705685',
+    tabsName: '灯光1',
+    show: true,
+    type: 'spotLight',
+    intensity: 1,
+    color: 'rgba(255,235,255,1)',
+    skyColor: 'rgba(255,245,255,1)',
+    groundColor: 'rgba(255,225,255,1)',
+    distance: 3000,
+    rotateY: -180,
+    rotateX: -50,
+    angle: 60,
+    position: [1000, 1000, 1000],
+    target: [0, 0, 0],
+    isFllowCamera: false,
+    isCastShadow: true,
+    bias: 0.0001,
+    mapSize: '2048,2048',
+    radius: 100,
+    focus: 1,
+    isHelper: true
+  },
+  {
+    index: '43635eb4-3d1e-4023-8ab3-8a32f6dacdd1',
+    tabsName: '灯光2',
+    show: true,
+    type: 'directionalLight',
+    intensity: 0.2,
+    color: 'rgba(255,253,255,1)',
+    skyColor: 'rgba(255,254,255,1)',
+    groundColor: 'rgba(255,252,255,1)',
+    distance: 1000,
+    rotateY: -45,
+    rotateX: -45,
+    angle: 60,
+    position: [1000, 1000, 1000],
+    shadowArea: 512,
+    target: [0, 0, 0],
+    isFllowCamera: false,
+    isCastShadow: false,
+    bias: 0.0001,
+    mapSize: '2048,2048',
+    radius: 100,
+    focus: 1,
+    isHelper: true
+  },
+  {
+    index: 'c895b298-bbb7-40a1-b7d0-5df166535e3f',
+    tabsName: '灯光3',
+    show: true,
+    type: 'ambientLight',
+    intensity: 0.8,
+    color: 'rgba(255,255,235,1)',
+    skyColor: 'rgba(255,255,255,1)',
+    groundColor: 'rgba(255,255,255,1)',
+    distance: 1000,
+    rotateY: -180,
+    rotateX: -50,
+    angle: 60,
+    position: [1000, 1000, 1000],
+    target: [0, 0, 0],
+    isFllowCamera: false,
+    isCastShadow: true,
+    bias: 0.0001,
+    mapSize: '2048,2048',
+    focus: 1,
+    radius: 100,
+    isHelper: true
+  }
+];
 
 // eslint-disable-next-line sonarjs/cognitive-complexity
 onMounted(() => {
@@ -18,17 +92,11 @@ onMounted(() => {
 
     const map = useMap(container.value);
     window.map = map;
-    // const gltfMarker = new maptalks.GLTFMarker([113.33565432, 23.14565], {
-    //   symbol: {
-    //     url: `${window.location.origin}/model/building.glb`,
-    //     shadow: true,
-    //     modelHeight: 20 // model height,Unit is meters
-    //   }
-    // });
-
     const group = map.getLayer('group');
     group.getLayer('three').remove();
-
+    const { sceneConfig } = map.getLayer('group').options;
+    sceneConfig.postProcess.enable = false;
+    group.setOptions({ sceneConfig });
     const threeLayer = new maptalks.ThreeLayer('three1', {
       forceRenderOnZooming: true,
       forceRenderOnRotating: true,
@@ -46,13 +114,30 @@ onMounted(() => {
       const geometry = new THREE.BoxGeometry(10, 10, 10);
       const material = new THREE.MeshBasicMaterial({ color: 0x00ff00 });
       const cube = new THREE.Mesh(geometry, material);
-      cube.position.set(pos.x, pos.y, pos.z);
+      cube.position.set(pos.x, pos.y, pos.z + 10);
       scene.add(cube);
+
+      const planeGeometry = new THREE.PlaneGeometry(100, 100);
+      const planeMmaterial = new THREE.MeshBasicMaterial({
+        color: 0xeeeeee,
+        side: THREE.DoubleSide
+      });
+      const plane = new THREE.Mesh(planeGeometry, planeMmaterial);
+      plane.position.set(pos.x, pos.y, pos.z);
+      scene.add(plane);
+
+      const directionalLight = new THREE.DirectionalLight(0xffffff, 0.5);
+      scene.add(directionalLight);
+
+      const lightsGroup = new LightsGroup(lightsData);
+      const lightsControl = new LightsControl(lightsGroup);
+
+      console.log('lightsGroup', lightsGroup);
+
+      console.log('lightsControl', lightsControl);
     };
     threeLayer.addTo(group);
 
-    const envThreeControl = new EnvThree(threeLayer);
-    console.log('envThreeControl', envThreeControl);
     const f1 = gui.value.addFolder('有向光');
     f1.open();
   }
