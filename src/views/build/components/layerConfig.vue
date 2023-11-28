@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-11-27 16:39:39
- * @LastEditTime: 2023-11-28 12:00:35
+ * @LastEditTime: 2023-11-28 15:37:16
  * @LastEditors: su
  * @Description: 图层设置
  * @FilePath: \funcity-ide\src\views\build\components\layerConfig.vue
@@ -10,7 +10,6 @@
   <div class="layer-config" v-if="state.data.id !== 'base'">
     <el-form-item label="层级设置" v-if="state.showZoom">
       <ftSliderInput
-        @change="handleChange"
         v-model="state.zoomInterval"
         range
         :show-stops="true"
@@ -27,6 +26,7 @@
             v-model="state.data.rightSideOptions.renderType"
             :dic="dataTypeDic"
             placeholder="placeholder"
+            @change="handleChange('renderType', state.data.rightSideOptions.renderType)"
           >
           </ft-select>
         </el-form-item>
@@ -37,20 +37,40 @@
             :step="0.01"
             showInput
             v-model="state.styleConfig.opacity"
+            @change="handleChange('opacity', state.styleConfig.opacity)"
           ></ft-slider-input>
         </el-form-item>
         <el-form-item label="离地高度">
-          <ft-input type="number" :controls="false" v-model="state.styleConfig.altitude"></ft-input>
+          <ft-input
+            type="number"
+            :controls="false"
+            v-model="state.styleConfig.altitude"
+            @change="handleChange('altitude', state.styleConfig.altitude)"
+          ></ft-input>
         </el-form-item>
       </el-collapse-item>
       <el-collapse-item name="效果设置" title="效果设置">
         <el-form-item label="颜色填充">
-          <ft-color-picker v-model="state.styleConfig.color" format="rgb" showInput />
+          <ft-color-picker
+            v-model="state.styleConfig.color"
+            format="rgb"
+            showInput
+            @change="handleChange('altitude', state.styleConfig.color)"
+          />
         </el-form-item>
         <el-form-item label="图片填充">
           <!-- 需要先上传资源 -->
-          <!-- <ft-upload></ft-upload>
-          <ft-color-picker v-model="state.styleConfig.fill" format="rgb" showInput /> -->
+          <div class="upload-box">
+            <!-- <ft-upload
+              v-model="state.styleConfig.fill"
+              :multiple="false"
+              :showFileList="false"
+              accept="['.jpg','.jpeg','.png']"
+              resourceType="1"
+            >
+            </ft-upload> -->
+          </div>
+          <!-- <ft-color-picker v-model="state.styleConfig.fill" format="rgb" showInput /> -->
         </el-form-item>
         <template v-if="state.styleConfig.fill">
           <el-form-item label="x轴缩放">
@@ -60,6 +80,7 @@
               :step="0.1"
               showInput
               v-model="state.styleConfig.repeatX"
+              @change="handleChange('repeatX', state.styleConfig.repeatX)"
             ></ft-slider-input>
           </el-form-item>
           <el-form-item label="y轴缩放">
@@ -69,15 +90,23 @@
               :step="0.1"
               showInput
               v-model="state.styleConfig.repeatY"
+              @change="handleChange('repeatY', state.styleConfig.repeatY)"
             ></ft-slider-input>
           </el-form-item>
         </template>
 
         <el-form-item label="线宽">
-          <ft-input v-model="state.styleConfig.lineWidth" type="number"></ft-input>
+          <ft-input
+            v-model="state.styleConfig.lineWidth"
+            type="number"
+            @change="handleChange('lineWidth', state.styleConfig.lineWidth)"
+          ></ft-input>
         </el-form-item>
         <el-form-item label="发光">
-          <el-checkbox v-model="state.styleConfig.bloom"></el-checkbox>
+          <el-checkbox
+            v-model="state.styleConfig.bloom"
+            @change="handleChange('bloom', state.styleConfig.bloom)"
+          ></el-checkbox>
         </el-form-item>
       </el-collapse-item>
     </el-collapse>
@@ -87,6 +116,7 @@
 <script setup>
 import { computed, onMounted, reactive, watch } from 'vue';
 import { useStore } from 'vuex';
+import { getAllCityLayersEdit } from '@/api/build';
 import { layerLinesDic, layerPointsDic, layerPolygonsDic } from '@/option/layerConfig';
 
 const store = useStore();
@@ -105,21 +135,51 @@ const dateTypeArr = {
 const dataTypeDic = computed(() => {
   return dateTypeArr[state.data.dataType];
 });
-const handleChange = (params) => {
-  console.log('%c [ params ]-37', 'font-size:13px; background:#2d8293; color:#71c6d7;', params);
+const handleChange = (name, value) => {
+  getAllCityLayersEdit({
+    id: state.data.id,
+    historyName: '图层编辑',
+    type: 'layers',
+    moduleId: localStorage.getItem('sceneId'),
+    config: JSON.stringify(state.data),
+    activeStatus: true
+  }).then((res) => {
+    const { code } = res.data;
+    if (code !== 200) return;
+    store.commit('updateActiveField', {
+      fields: ['layerActiveObj'],
+      values: [{ name, value }]
+    });
+  });
 };
 watch(
   () => store.state.active.layerActive,
   (n) => {
     state.data = n;
-    state.styleConfig = n.rightSideOptions?.style || null;
+    state.styleConfig = state.data.rightSideOptions?.style || null;
     state.showZoom = state.data.rightSideOptions?.maxZoom >= 0;
 
     if (state.showZoom) {
-      state.zoomInterval = [n.rightSideOptions.minZoom, n.rightSideOptions.maxZoom];
+      state.zoomInterval = [
+        state.data.rightSideOptions.minZoom,
+        state.data.rightSideOptions.maxZoom
+      ];
     }
   },
   { deep: true, immediate: true }
+);
+watch(
+  () => state.zoomInterval,
+  (n) => {
+    if (n[0] !== state.data.rightSideOptions.minZoom) {
+      state.data.rightSideOptions.minZoom = Number(n[0]);
+      handleChange('minZoom', Number(n[0]));
+    }
+    if (n[1] !== state.data.rightSideOptions.maxZoom) {
+      state.data.rightSideOptions.maxZoom = Number(n[1]);
+      handleChange('maxZoom', Number(n[1]));
+    }
+  }
 );
 onMounted(() => {});
 </script>
