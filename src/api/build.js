@@ -1,7 +1,7 @@
 /*
  * @Author: Su
  * @Date: 2023-10-26 16:30:12
- * @LastEditTime: 2023-11-22 15:02:03
+ * @LastEditTime: 2023-11-27 10:26:49
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\api\build.js
@@ -65,6 +65,24 @@ export const getAllCityLayersEdit = (params) => {
 export const getQueryByTimeList = (params) => {
   return request({
     url: `/bi-system/cityLayersHistory/queryByTimeList`,
+    method: 'post',
+    data: params,
+    config: { showLoading: false }
+  });
+};
+// 城市编辑器图层-添加
+export const getLayersAdd = (params) => {
+  return request({
+    url: `/bi-system/cityLayers/add`,
+    method: 'post',
+    data: params,
+    config: { showLoading: false }
+  });
+};
+// 城市编辑器图层-通过id删除
+export const getLayersDelete = (params) => {
+  return request({
+    url: `/bi-system/cityLayers/delete`,
     method: 'post',
     data: params,
     config: { showLoading: false }

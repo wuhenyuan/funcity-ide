@@ -1,12 +1,11 @@
 /*
  * @Author: your name
  * @Date: 2021-05-13 16:35:26
- * @LastEditTime: 2023-11-13 10:31:05
+ * @LastEditTime: 2023-11-28 10:53:30
  * @LastEditors: su
  * @Description: In User Settings Edit
  * @FilePath: \funcity-ide\src\utils\util.js
  */
-// import { designW, maxW } from '@/config/index';
 import { cloneDeep, ceil, round } from 'lodash';
 
 export function getDateObj() {
