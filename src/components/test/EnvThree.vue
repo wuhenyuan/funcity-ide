@@ -13,29 +13,29 @@ const { gui } = useGUI();
 const container = ref();
 
 const lightsData = [
-  {
-    index: '4dd07431-99e4-4dd8-9393-073c52705685',
-    tabsName: '灯光1',
-    show: true,
-    type: 'spotLight',
-    intensity: 1,
-    color: 'rgba(255,235,255,1)',
-    skyColor: 'rgba(255,245,255,1)',
-    groundColor: 'rgba(255,225,255,1)',
-    distance: 3000,
-    rotateY: -180,
-    rotateX: -50,
-    angle: 60,
-    position: [1000, 1000, 1000],
-    target: [0, 0, 0],
-    isFllowCamera: false,
-    isCastShadow: true,
-    bias: 0.0001,
-    mapSize: '2048,2048',
-    radius: 100,
-    focus: 1,
-    isHelper: true
-  },
+  // {
+  //   index: '4dd07431-99e4-4dd8-9393-073c52705685',
+  //   tabsName: '灯光1',
+  //   show: true,
+  //   type: 'spotLight',
+  //   intensity: 1,
+  //   color: 'rgba(255,235,255,1)',
+  //   skyColor: 'rgba(255,245,255,1)',
+  //   groundColor: 'rgba(255,225,255,1)',
+  //   distance: 3000,
+  //   rotateY: -180,
+  //   rotateX: -50,
+  //   angle: 60,
+  //   position: [0, 0, 1000],
+  //   target: [0, 0, 0],
+  //   isFllowCamera: false,
+  //   isCastShadow: true,
+  //   bias: 0.0001,
+  //   mapSize: '2048,2048',
+  //   radius: 100,
+  //   focus: 1,
+  //   isHelper: true
+  // },
   {
     index: '43635eb4-3d1e-4023-8ab3-8a32f6dacdd1',
     tabsName: '灯光2',
@@ -49,11 +49,11 @@ const lightsData = [
     rotateY: -45,
     rotateX: -45,
     angle: 60,
-    position: [1000, 1000, 1000],
+    position: [100, 100, 100],
     shadowArea: 512,
     target: [0, 0, 0],
     isFllowCamera: false,
-    isCastShadow: false,
+    isCastShadow: true,
     bias: 0.0001,
     mapSize: '2048,2048',
     radius: 100,
@@ -65,7 +65,7 @@ const lightsData = [
     tabsName: '灯光3',
     show: true,
     type: 'ambientLight',
-    intensity: 0.8,
+    intensity: 0.5,
     color: 'rgba(255,255,235,1)',
     skyColor: 'rgba(255,255,255,1)',
     groundColor: 'rgba(255,255,255,1)',
@@ -73,7 +73,7 @@ const lightsData = [
     rotateY: -180,
     rotateX: -50,
     angle: 60,
-    position: [1000, 1000, 1000],
+    position: [0, 0, 0],
     target: [0, 0, 0],
     isFllowCamera: false,
     isCastShadow: true,
@@ -104,7 +104,9 @@ onMounted(() => {
     });
     threeLayer.prepareToDraw = () => {
       const scene = threeLayer.getScene();
-
+      const renderer = threeLayer.getThreeRenderer();
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       const center = map.getCenter();
       const pos = threeLayer.coordinateToVector3(center, 0);
       const axes = new THREE.AxesHelper(100);
@@ -112,31 +114,48 @@ onMounted(() => {
       scene.add(axes);
 
       const geometry = new THREE.BoxGeometry(10, 10, 10);
-      const material = new THREE.MeshBasicMaterial({ color: 0x00ff00 });
+      const material = new THREE.MeshPhongMaterial({ color: 0x00ff00 });
       const cube = new THREE.Mesh(geometry, material);
+      cube.castShadow = true;
+      cube.receiveShadow = false;
       cube.position.set(pos.x, pos.y, pos.z + 10);
       scene.add(cube);
-
+      window.cube = cube;
       const planeGeometry = new THREE.PlaneGeometry(100, 100);
-      const planeMmaterial = new THREE.MeshBasicMaterial({
+      const planeMmaterial = new THREE.MeshPhongMaterial({
         color: 0xeeeeee,
         side: THREE.DoubleSide
       });
       const plane = new THREE.Mesh(planeGeometry, planeMmaterial);
+      plane.receiveShadow = true;
       plane.position.set(pos.x, pos.y, pos.z);
       scene.add(plane);
-
-      const directionalLight = new THREE.DirectionalLight(0xffffff, 0.5);
-      scene.add(directionalLight);
-
       const lightsGroup = new LightsGroup(lightsData);
+      // lightsGroup.position.set(pos.x, pos.y, pos.z);
+      lightsGroup.children.forEach((item) => {
+        if (item.name === 'spotLightTarget') {
+          item.position.set(pos.x, pos.y, pos.z);
+          // eslint-disable-next-line no-param-reassign
+        } else {
+          item.position.set(pos.x + 100, pos.y - 100, pos.z + 100);
+        }
+        if (item instanceof THREE.Light) {
+          // eslint-disable-next-line no-param-reassign
+          item.target = cube;
+        }
+      });
+      scene.add(lightsGroup);
       const lightsControl = new LightsControl(lightsGroup);
-
+      window.lightsControl = lightsControl;
       console.log('lightsGroup', lightsGroup);
 
       console.log('lightsControl', lightsControl);
     };
     threeLayer.addTo(group);
+    (function animation() {
+      threeLayer.redraw();
+      requestAnimationFrame(animation);
+    })();
 
     const f1 = gui.value.addFolder('有向光');
     f1.open();
