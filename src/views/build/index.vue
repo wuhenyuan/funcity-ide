@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-11-28 12:00:13
+ * @LastEditTime: 2023-11-28 16:15:58
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -335,7 +335,7 @@ const initLayers = (config) => {
     .then((res) => {
       const { code, result } = res.data;
       if (code !== 200) return;
-      state.layers.push({ id: result.id, ...JSON.parse(result.config) });
+      state.layers.push(JSON.parse(result.config));
       // 通知更新历史记录
       store.commit('updateActiveField', {
         fields: ['change'],
@@ -414,11 +414,17 @@ watch(
   },
   { immediate: true, deep: true }
 );
-
+// watch(
+//   () => store.state.active.layerActiveObj,
+//   (n) => {
+//     console.log('%c [ n ]-418', 'font-size:13px; background:#16cba8; color:#5affec;', n);
+//   }
+// );
 onMounted(() => {
   nextTick(() => {
     // 保存当前场景id
     state.id = Number(route.params.id);
+    localStorage.setItem('sceneId', state.id);
     initScene(state.id);
   });
 
@@ -460,6 +466,7 @@ onBeforeUnmount(() => {
   state.cloudData = null;
   if (window.funcity) {
     window.funcity.remove();
+    localStorage.removeItem('sceneId');
   }
 });
 </script>

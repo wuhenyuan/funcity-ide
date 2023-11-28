@@ -1,7 +1,7 @@
 <!--
  * @Author: your name
  * @Date: 2023-04-23 14:08:27
- * @LastEditTime: 2023-11-28 11:04:33
+ * @LastEditTime: 2023-11-28 15:32:41
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\ft-element\upload.vue
@@ -185,7 +185,7 @@ $assets: '~@/assets';
 .local-upload,
 .item-upload {
   width: 100%;
-  height: 1.68rem;
+  height: 100%;
   font-size: 12px;
   .el-upload,
   .el-upload-dragger {
@@ -193,28 +193,30 @@ $assets: '~@/assets';
     width: 100%;
     background: #0f1014;
     border: none;
-    border-radius: 0.04rem;
+    border-radius: 4px;
   }
   .el-upload-dragger {
     display: flex;
     justify-content: center;
     flex-direction: column;
+    padding: 10px !important;
+    box-sizing: border-box;
   }
   .promptBox {
+    width: 100%;
+    height: 100%;
     .el-icon-upload-x {
       font-size: 40px;
-      // width: 0.27rem;
-      // height: 0.2rem;
-      width: 100px;
-      height: 100px;
+      // width: 100px;
+      height: calc(100% - 20px);
       margin: 0 auto;
-      border-radius: 4px;
+      object-fit: fill;
     }
   }
 
   .text-progress {
     width: 50%;
-    margin: 0.01rem auto;
+    margin: 1px auto;
   }
   .el-upload__text {
     color: #ffffff;
@@ -232,8 +234,8 @@ $assets: '~@/assets';
     position: absolute;
     font-size: 20px;
     color: #ffffff;
-    top: 0.05rem;
-    right: 0.3rem;
+    top: 5px;
+    right: 3px;
     &:hover {
       color: #9483ff;
     }
