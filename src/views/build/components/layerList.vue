@@ -66,9 +66,13 @@ const handleMove = (params, status) => {
 };
 // 控制显隐
 const handleVisible = (e) => {
-  const { event } = window;
-  event.stopPropagation();
+  // const { event } = window;
+  // event.stopPropagation();
   e.data.enable = !e.data.enable;
+  store.commit('updateActiveField', {
+    fields: ['layerActiveObj'],
+    values: [{ name: 'enable', value: e.data.enable }]
+  });
 };
 const renderContent = (h, { node, data }) => {
   return h(
@@ -128,6 +132,11 @@ watch(
   () => props.list,
   (n) => {
     state.list = n;
+    console.log(
+      '%c [ state.list ]-131',
+      'font-size:13px; background:#e2433a; color:#ff877e;',
+      state.list
+    );
   },
   {
     immediate: true,
