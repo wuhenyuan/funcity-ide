@@ -3,14 +3,31 @@
 
 const { THREE, maptalks } = window;
 export default class LightsControl {
-  constructor(lightGroup, threeLayer, scene) {
+  constructor(lightGroup, threeLayer) {
     this.lights = lightGroup;
     this.threeLayer = threeLayer;
-    this.scene = scene;
+    this.followList = [];
+  }
+
+  syncCameraPosition(map) {
+    return new THREE.Vector3(...map.cameraPosition);
+  }
+
+  syncCenterPosition(map) {
+    const center = map.getCenter();
+    const altitude = map.getFrustumAltitude();
+    if (!this.threeLayer) return new Error('threeLayer未实例化');
+    const z = this.threeLayer.altitudeToVector3(altitude, altitude).x;
+    return this.threeLayer.coordinateToVector3(center, z);
   }
 
   list() {
     return this.lights.children;
+  }
+
+  findSingleByName(name) {
+    const result = this.lights.children.filter((item) => item.name === name);
+    return result.length !== 0 ? result[0] : undefined;
   }
 
   findLightsByName(name) {
@@ -46,8 +63,13 @@ export default class LightsControl {
     return this.lights;
   }
 
-  // 设置距离 平行光没有
-  setDistance(id, val) {}
+  // 设置距离
+  setDistance(id, val) {
+    const target = this.findLightByUUID(id);
+    if (target) {
+      target.shadow.camera.far = val;
+    }
+  }
 
   // 设置旋转角
   setRotateZ(id, val) {
@@ -88,7 +110,7 @@ export default class LightsControl {
     const light = this.findLightByUUID(id);
     const handle = {
       mapSize: () => {
-        light.shadow.mapSize.set(val);
+        light.shadow.mapSize.set(val, val);
       },
       bias: () => {
         light.shadow.bias = val;
@@ -101,7 +123,20 @@ export default class LightsControl {
   }
 
   // 设置起点位置
-  setStartPosition(id, val) {}
+  setStartPosition(id, lonlat, height) {
+    if (!this.threeLayer) return new Error('this.threeLayer为undefined');
+    let z;
+    if (height) {
+      const altitude = height;
+      z = this.threeLayer.altitudeToVector3(altitude, altitude).x;
+    }
+    const result = this.threeLayer.coordinateToVector3(lonlat, z);
+    const light = this.findLightByUUID(id);
+    if (light) {
+      light.postion.copy(result);
+    }
+    return light.postion;
+  }
 
   // 设置最大范围
   setMaxRenge(id, val) {}
@@ -114,4 +149,33 @@ export default class LightsControl {
 
   // 设置可见性
   setVisible(id, val) {}
+
+  followCamera(id) {
+    const light = this.findLightByUUID(id);
+    if (light) {
+      this.followList.push(light);
+      return 'succeed';
+    }
+    return 'fail';
+  }
+
+  registEventRendering(map, callback) {
+    map.on(
+      'moving dragrotating animating zooming touchacting',
+      () => {
+        // handle
+        const newPosition = this.syncCameraPosition(map);
+        if (newPosition) {
+          this.followList.forEach((light) => {
+            light.position.copy(newPosition);
+          });
+        }
+
+        if (callback && callback instanceof Function) {
+          callback();
+        }
+      },
+      this
+    );
+  }
 }
