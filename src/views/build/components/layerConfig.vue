@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-11-27 16:39:39
- * @LastEditTime: 2023-11-28 15:37:16
+ * @LastEditTime: 2023-11-29 14:14:05
  * @LastEditors: su
  * @Description: 图层设置
  * @FilePath: \funcity-ide\src\views\build\components\layerConfig.vue
@@ -32,6 +32,7 @@
         </el-form-item>
         <el-form-item label="透明度">
           <ft-slider-input
+            v-if="state.data.dataType === 'line'"
             :min="0"
             :max="1"
             :step="0.01"
@@ -39,8 +40,19 @@
             v-model="state.styleConfig.opacity"
             @change="handleChange('opacity', state.styleConfig.opacity)"
           ></ft-slider-input>
+          <ft-slider-input
+            v-if="state.data.dataType === 'point'"
+            :min="0"
+            :max="1"
+            :step="0.01"
+            showInput
+            v-model="state.data.rightSideOptions.markerFillOpacity"
+            @change="
+              handleChange('markerFillOpacity', state.data.rightSideOptions.markerFillOpacity)
+            "
+          ></ft-slider-input>
         </el-form-item>
-        <el-form-item label="离地高度">
+        <el-form-item v-if="state.data.dataType === 'line'" label="离地高度">
           <ft-input
             type="number"
             :controls="false"
@@ -48,66 +60,134 @@
             @change="handleChange('altitude', state.styleConfig.altitude)"
           ></ft-input>
         </el-form-item>
+        <el-form-item v-if="state.data.dataType === 'point'" label="拔高倍数">
+          <ft-input
+            type="number"
+            :controls="false"
+            v-model="state.data.rightSideOptions.altitude"
+            @change="handleChange('altitude', state.data.rightSideOptions.altitude)"
+          ></ft-input>
+        </el-form-item>
       </el-collapse-item>
       <el-collapse-item name="效果设置" title="效果设置">
-        <el-form-item label="颜色填充">
-          <ft-color-picker
-            v-model="state.styleConfig.color"
-            format="rgb"
-            showInput
-            @change="handleChange('altitude', state.styleConfig.color)"
-          />
-        </el-form-item>
-        <el-form-item label="图片填充">
-          <!-- 需要先上传资源 -->
-          <div class="upload-box">
-            <!-- <ft-upload
-              v-model="state.styleConfig.fill"
-              :multiple="false"
-              :showFileList="false"
-              accept="['.jpg','.jpeg','.png']"
-              resourceType="1"
-            >
-            </ft-upload> -->
-          </div>
-          <!-- <ft-color-picker v-model="state.styleConfig.fill" format="rgb" showInput /> -->
-        </el-form-item>
-        <template v-if="state.styleConfig.fill">
-          <el-form-item label="x轴缩放">
-            <ft-slider-input
-              :min="-10"
-              :max="10"
-              :step="0.1"
+        <template v-if="state.data.dataType === 'line'">
+          <el-form-item label="颜色填充">
+            <ft-color-picker
+              v-model="state.styleConfig.color"
+              format="rgb"
               showInput
-              v-model="state.styleConfig.repeatX"
-              @change="handleChange('repeatX', state.styleConfig.repeatX)"
-            ></ft-slider-input>
+              @change="handleChange('altitude', state.styleConfig.color)"
+            />
           </el-form-item>
-          <el-form-item label="y轴缩放">
-            <ft-slider-input
-              :min="-10"
-              :max="10"
-              :step="0.1"
-              showInput
-              v-model="state.styleConfig.repeatY"
-              @change="handleChange('repeatY', state.styleConfig.repeatY)"
-            ></ft-slider-input>
+          <el-form-item label="图片填充">
+            <!-- 需要先上传资源 -->
+            <div class="upload-box">
+              <ft-upload
+                v-model="state.styleConfig.fill"
+                :multiple="false"
+                :showFileList="false"
+                :accept="['.jpg', '.jpeg', '.png']"
+                resourceType="1"
+                @change="handleChange('fill', state.styleConfig.fill)"
+              >
+              </ft-upload>
+            </div>
+          </el-form-item>
+          <template v-if="state.styleConfig.fill">
+            <el-form-item label="x轴缩放">
+              <ft-slider-input
+                :min="-10"
+                :max="10"
+                :step="0.1"
+                showInput
+                v-model="state.styleConfig.repeatX"
+                @change="handleChange('repeatX', state.styleConfig.repeatX)"
+              ></ft-slider-input>
+            </el-form-item>
+            <el-form-item label="y轴缩放">
+              <ft-slider-input
+                :min="-10"
+                :max="10"
+                :step="0.1"
+                showInput
+                v-model="state.styleConfig.repeatY"
+                @change="handleChange('repeatY', state.styleConfig.repeatY)"
+              ></ft-slider-input>
+            </el-form-item>
+          </template>
+          <el-form-item label="线宽">
+            <ft-input
+              v-model="state.styleConfig.lineWidth"
+              type="number"
+              @change="handleChange('lineWidth', state.styleConfig.lineWidth)"
+            ></ft-input>
+          </el-form-item>
+          <el-form-item label="发光">
+            <el-checkbox
+              v-model="state.styleConfig.bloom"
+              @change="handleChange('bloom', state.styleConfig.bloom)"
+            ></el-checkbox>
           </el-form-item>
         </template>
 
-        <el-form-item label="线宽">
-          <ft-input
-            v-model="state.styleConfig.lineWidth"
-            type="number"
-            @change="handleChange('lineWidth', state.styleConfig.lineWidth)"
-          ></ft-input>
-        </el-form-item>
-        <el-form-item label="发光">
-          <el-checkbox
-            v-model="state.styleConfig.bloom"
-            @change="handleChange('bloom', state.styleConfig.bloom)"
-          ></el-checkbox>
-        </el-form-item>
+        <template v-if="state.data.dataType === 'point'">
+          <el-form-item label="图形">
+            <ft-select
+              v-model="state.styleConfig.markerType"
+              :dic="markerType"
+              placeholder="placeholder"
+              @change="handleChange('markerType', state.styleConfig.markerType)"
+            >
+            </ft-select>
+          </el-form-item>
+          <el-form-item label="填充"> </el-form-item>
+          <el-form-item label="宽度">
+            <ft-slider-input
+              :min="0"
+              :max="1000"
+              showInput
+              v-model="state.styleConfig.markerWidth"
+              @change="handleChange('markerWidth', state.styleConfig.markerWidth)"
+            ></ft-slider-input>
+          </el-form-item>
+          <el-form-item label="高度">
+            <ft-slider-input
+              :min="0"
+              :max="1000"
+              showInput
+              v-model="state.styleConfig.markerHeight"
+              @change="handleChange('markerHeight', state.styleConfig.markerHeight)"
+            ></ft-slider-input>
+          </el-form-item>
+          <el-form-item label="描边宽度">
+            <ft-slider-input
+              :min="0"
+              :max="50"
+              showInput
+              v-model="state.styleConfig.markerLineWidth"
+              @change="handleChange('markerLineWidth', state.styleConfig.markerLineWidth)"
+            ></ft-slider-input>
+          </el-form-item>
+          <el-form-item label="描边"> </el-form-item>
+          <el-form-item label="泛光">
+            <el-checkbox
+              v-model="state.styleConfig.markerBloom"
+              @change="handleChange('markerBloom', state.styleConfig.markerBloom)"
+            ></el-checkbox>
+          </el-form-item>
+          <el-form-item label="随视图缩放">
+            <el-checkbox
+              v-model="state.styleConfig.fitView"
+              @change="handleChange('fitView', state.styleConfig.fitView)"
+            ></el-checkbox>
+          </el-form-item>
+          <el-form-item label="总是在最前">
+            <el-checkbox
+              v-model="state.styleConfig.bringToTop"
+              @change="handleChange('bringToTop', state.styleConfig.bringToTop)"
+            ></el-checkbox>
+          </el-form-item>
+        </template>
       </el-collapse-item>
     </el-collapse>
   </div>
@@ -117,7 +197,7 @@
 import { computed, onMounted, reactive, watch } from 'vue';
 import { useStore } from 'vuex';
 import { getAllCityLayersEdit } from '@/api/build';
-import { layerLinesDic, layerPointsDic, layerPolygonsDic } from '@/option/layerConfig';
+import { layerLinesDic, layerPointsDic, layerPolygonsDic, markerType } from '@/option/layerConfig';
 
 const store = useStore();
 const state = reactive({
@@ -136,6 +216,7 @@ const dataTypeDic = computed(() => {
   return dateTypeArr[state.data.dataType];
 });
 const handleChange = (name, value) => {
+  console.log('%c [ value ]-219', 'font-size:13px; background:#97688c; color:#dbacd0;', value);
   getAllCityLayersEdit({
     id: state.data.id,
     historyName: '图层编辑',

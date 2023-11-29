@@ -750,6 +750,7 @@ export const cityData1 = [
         attribution:
           '&copy; <a href="http://osm.org">OpenStreetMap</a> contributors, &copy; <a href="https://carto.com/">CARTO</a>',
         enable: true,
+        isbaselayer: true, // 基础图层
         rightSideOptions: {}
       }
     ]

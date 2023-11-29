@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-12 16:53:13
- * @LastEditTime: 2023-11-27 11:26:57
+ * @LastEditTime: 2023-11-29 11:18:43
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\components\layer\components\GeoJson.vue
@@ -94,6 +94,8 @@ import { reactive, ref } from 'vue';
 import { ElMessage } from 'element-plus';
 import DataGenerator from '@/funcity/utils/DataGenerator';
 import { dataSourceToGeoJson, methodData, rules } from '@/option/layerConfig';
+import { minioUploadFile } from '@/api/build';
+import { setMinioUrl } from '@/config';
 
 const store = useStore();
 const GeoJsonForm = ref(null);
@@ -114,6 +116,7 @@ const state = reactive({
   }
   `,
   localFileName: '',
+  fileUrl: '',
   viewActiveName: '数据预览'
 });
 // GeoJson
@@ -128,6 +131,26 @@ const GeoJson = reactive({
 });
 const uploadFile = (options) => {
   const { file } = options;
+  const formdata = new FormData();
+  const params = {
+    file,
+    fileType: '4',
+    name: file.name,
+    resourceType: '4'
+  };
+  Object.keys(params).forEach((item) => {
+    formdata.append(item, params[item]);
+  });
+  minioUploadFile(formdata).then((res) => {
+    const { code, result } = res.data;
+    if (code !== 200) return;
+    state.fileUrl = result.url;
+    console.log(
+      '%c [ res ]-139',
+      'font-size:13px; background:#e9cdbc; color:#ffffff;',
+      setMinioUrl(state.fileUrl)
+    );
+  });
   GeoJson.localFileType = file.name.split('.').pop();
   state.localFileName = file.name;
   // 创建一个FileReader对象
@@ -150,8 +173,11 @@ const handleSubmit = () => {
       ElMessage.error('请上传GeoJson文件');
       return;
     }
-    const data = { ...DataGenerator.generateGeojson(GeoJson.localFile), name: state.localFileName };
-    console.log(data, GeoJson);
+    const data = {
+      ...DataGenerator.generateGeojson(GeoJson.localFile),
+      name: state.localFileName,
+      url: state.fileUrl
+    };
     store.commit('updateActiveField', {
       fields: ['layerInfo'],
       values: [{ name: 'geojson', data, localFile: GeoJson.localFile }]
