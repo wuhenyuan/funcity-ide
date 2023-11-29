@@ -1,243 +1,154 @@
 <!--
  * @Author: your name
  * @Date: 2023-04-23 14:08:27
- * @LastEditTime: 2023-11-28 15:32:41
+ * @LastEditTime: 2023-11-29 14:16:28
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\ft-element\upload.vue
 -->
 <template>
-  <div class="local-upload">
+  <div
+    class="local-upload"
+    @mouseenter.stop="state.showTip = true"
+    @mouseleave.stop="state.showTip = false"
+  >
     <el-upload
-      :class="{ 'item-upload': true, 'not-allowed': disabled }"
       ref="uploadRef"
-      drag
+      v-model="modelData"
       action="#"
-      :auto-upload="false"
+      :auto-upload="true"
       :show-file-list="false"
-      :on-change="handleChange"
+      :on-remove="handleRemove"
+      :http-request="uploadFile"
       :accept="acceptList"
     >
-      <div class="promptBox" v-if="fileFlag">
-        <img
-          v-if="
-            uploadOption.url
-              ? uploadOption.url.indexOf('.glb') !== -1 || uploadOption.url.indexOf('.gltf') !== -1
-              : fileList[0] &&
-                (fileList[0].name.indexOf('.glb') !== -1 || fileList[0].name.indexOf('.glb') !== -1)
-          "
-          class="el-icon-upload-x"
-          :src="getTypeIcons('modal')"
-          alt=""
-        />
-        <img
-          v-else
-          class="el-icon-upload-x"
-          :src="uploadOption.url ? uploadOption.url : getTypeIcons()"
-          alt=""
-        />
-        <div class="el-upload__text">点击更换文件</div>
-      </div>
-      <div class="promptBox" v-else>
-        <img class="el-icon-upload-x" :src="getTypeIcons()" alt="" />
-        <div class="el-upload__text">
-          <span class="text-tip">单击或拖放文件至此处进行上传</span>
-        </div>
-      </div>
+      <template v-if="!modelData || state.showTip">
+        <el-button type="purple">点击上传</el-button>
+        <i
+          v-if="modelData && state.showTip"
+          @click.stop="handleRemove"
+          class="remove iconfont iconfont-shanchu1"
+        ></i>
+      </template>
+      <template v-if="modelData">
+        <img class="upload-img" :src="setMinioUrl(modelData)" alt="" />
+      </template>
     </el-upload>
-    <a class="el-icon-close close" href="#" @click="deleteFile" v-if="uploadOption.url"></a>
   </div>
 </template>
-<script>
+<script setup>
+import { defineProps, defineEmits, ref, watch, computed, reactive } from 'vue';
+import { minioUploadFile } from '@/api/build';
 import { setMinioUrl } from '@/config';
-import { getVideoBase64 } from '@/config/baseSetting';
-import { ElMessage } from 'element-plus';
-import csv from '@/assets/images/table/csv.png';
-import xls from '@/assets/images/table/xls.png';
-import shp from '@/assets/images/table/shp.png';
-import json from '@/assets/images/table/json.png';
-import modal from '@/assets/images/assets-icon-modal.png';
+// import { getVideoBase64 } from '@/config/baseSetting';
+// import { ElMessage } from 'element-plus';
 
-export default {
-  name: 'SourceUpload',
-  props: {
-    option: Object,
-    newReg: String,
-    uploadIcon: String,
-    accept: {
-      type: Array,
-      default: () => []
-    }
-  },
-  data() {
-    return {
-      uploadOption: {},
-      fileFlag: false,
-      fileList: [],
-      uploadType: '', // 上传类型
-      uploadPercent: 0,
-      reg: null,
-      iconList: {
-        csv,
-        xls,
-        xlsx: xls,
-        shp,
-        json,
-        geojson: json,
-        modal
-      }
-    };
-  },
-  watch: {
-    newReg: {
-      handler(val) {
-        if (val) {
-          this.reg = val;
-        }
-      },
-      deep: true,
-      immediate: true
-    },
-    option: {
-      handler(val) {
-        if (this.fileList?.length > 0) {
-          return;
-        }
-        if (!val || !val.url) {
-          this.uploadOption = {};
-          this.fileFlag = false;
-          return;
-        }
-        if (val.url === this.uploadOption.url) {
-          return;
-        }
-        // 视频格式 视频reg：/(.mp4)|(.webm)/
-        if (String(this.reg).indexOf('.mp4') !== -1 && this.reg.test(val.url)) {
-          console.log('val.url', val.url, setMinioUrl(val.url));
-          const vUrl = `${setMinioUrl(val.url)}?${new Date().getTime()}`;
-          getVideoBase64(vUrl).then((vedioUrl) => {
-            this.$set(this.uploadOption, 'url', vedioUrl);
-          });
-        } else {
-          this.$set(this.uploadOption, 'url', `${setMinioUrl(val.url)}?${new Date().getTime()}`);
-        }
-        this.fileFlag = true;
-        this.fileList = [];
-      },
-      immediate: true
-    }
-  },
-  computed: {
-    uploadAction() {
-      return `/bi-system/avue/largeScreen/put-file`;
-    },
-    acceptList() {
-      if (Array.isArray(this.accept)) {
-        return this.accept.join(',');
-      }
-      return this.accept;
-    }
-  },
-  methods: {
-    setMinioUrl: (url) => setMinioUrl(url),
-    getTypeIcons(type) {
-      let params = this.uploadIcon ? this.uploadIcon : this.iconList.xlsx;
-      if (type) {
-        params = this.iconList[type];
-      }
-      return params;
-    },
-    handleChange(file) {
-      if (!this.reg.test(file.name)) {
-        ElMessage.error('上传文件类型不支持');
-        return false;
-      }
-      this.fileFlag = true;
-      this.fileList = [file];
+const props = defineProps({
+  modelValue: { type: [String, Number] },
+  accept: { type: [Array, String] },
+  // 显示文件列表
+  showFileList: { type: Boolean, default: false },
+  multiple: { type: Boolean, default: false },
+  resourceType: { type: String }
+});
 
-      if (file?.raw?.type && file?.raw?.type.indexOf('video') !== -1) {
-        getVideoBase64(URL.createObjectURL(file.raw)).then((vedioUrl) => {
-          this.$set(this.uploadOption, 'url', vedioUrl);
-        });
-      } else if (file?.raw?.type === '') {
-        this.$set(this.uploadOption, 'url', '');
-      } else {
-        this.$set(this.uploadOption, 'url', URL.createObjectURL(file.raw));
-      }
-      this.$emit('onSuccess', this.fileList[0]);
-      return true;
-    },
-    deleteFile() {
-      this.$set(this.uploadOption, 'url', '');
-      this.$emit('onSuccess', null);
-    }
+const emits = defineEmits(['change', `update:modelValue`]);
+const modelData = ref(props.modelValue);
+const state = reactive({
+  showTip: false
+});
+const acceptList = computed(() => {
+  let res = props.accept;
+  if (Array.isArray(props.accept)) {
+    res = props.accept.join(',');
   }
+  console.log('%c [ res ]-45', 'font-size:13px; background:#c7dd76; color:#ffffba;', res);
+  return res;
+});
+const uploadFile = (options) => {
+  const { file } = options;
+  const formdata = new FormData();
+  const params = {
+    file,
+    fileType: '4',
+    name: file.name,
+    // 资源类型 0.三维模型,1.图片,2.视频，3.材质贴图，4.GEOJSON
+    resourceType: props.resourceType
+  };
+  Object.keys(params).forEach((item) => {
+    formdata.append(item, params[item]);
+  });
+  minioUploadFile(formdata).then((res) => {
+    const { code, result } = res.data;
+    if (code !== 200) return;
+    emits('change', emits(`update:modelValue`, result.url));
+    console.log('%c [ res ]-139', 'font-size:13px; background:#e9cdbc; color:#ffffff;', res);
+  });
 };
+const handleRemove = () => {
+  emits('change', emits(`update:modelValue`, ''));
+};
+watch(
+  () => props.modelValue,
+  (n) => {
+    modelData.value = n;
+  }
+);
 </script>
-<style lang="scss">
-$assets: '~@/assets';
+<style lang="scss" scoped>
+.local-upload,
+.local-upload > div,
+img {
+  width: 100%;
+  height: 100%;
+}
 .not-allowed {
   cursor: not-allowed !important;
   & > div {
     pointer-events: none;
   }
 }
-.local-upload,
-.item-upload {
+.upload-box {
   width: 100%;
-  height: 100%;
+  height: 102px;
   font-size: 12px;
-  .el-upload,
-  .el-upload-dragger {
-    height: 100%;
-    width: 100%;
-    background: #0f1014;
-    border: none;
-    border-radius: 4px;
+  box-sizing: border-box;
+  &:hover {
+    border-color: #642cff;
   }
-  .el-upload-dragger {
-    display: flex;
-    justify-content: center;
-    flex-direction: column;
-    padding: 10px !important;
-    box-sizing: border-box;
+  img {
+    object-fit: contain;
   }
-  .promptBox {
-    width: 100%;
-    height: 100%;
-    .el-icon-upload-x {
-      font-size: 40px;
-      // width: 100px;
-      height: calc(100% - 20px);
-      margin: 0 auto;
-      object-fit: fill;
-    }
-  }
-
-  .text-progress {
-    width: 50%;
-    margin: 1px auto;
-  }
-  .el-upload__text {
-    color: #ffffff;
-    line-height: 1;
-    font-size: 12px;
-    .text-name {
-      color: #9483ff;
-    }
-    .text-tip {
-      color: #848484;
-    }
-  }
-  .close {
-    cursor: pointer;
+  .remove {
+    height: 20px;
+    line-height: 20px;
+    color: #fff;
     position: absolute;
-    font-size: 20px;
-    color: #ffffff;
-    top: 5px;
-    right: 3px;
+    font-size: 16px;
+    right: 5px;
+    top: 3px;
+    z-index: 2;
+  }
+  .upload-img {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 0;
+  }
+}
+:deep(.el-upload) {
+  width: 100%;
+  height: 100px;
+  background: #1b1e25;
+  border: none;
+  border-radius: 4px;
+  position: relative;
+  .el-upload-dragger {
+    box-sizing: border-box;
+    background: transparent !important;
+    padding: 0 !important;
     &:hover {
-      color: #9483ff;
+      border: none !important;
     }
   }
 }

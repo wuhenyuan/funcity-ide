@@ -329,7 +329,6 @@ const initLayers = (config) => {
     moduleId: state.id,
     config: JSON.stringify({ ...config.data, id: uuid() }),
     versionCode: 1,
-    // createdTime: '',
     activeStatus: true
   };
   getLayersAdd(params)
@@ -359,10 +358,10 @@ const layerDrawerFun = (params) => {
       state.showLayerDialog = true;
       break;
     case '删除图层':
-      if (selected.id === 'base') {
-        ElMessage.warning('该图层不可删除');
-        return;
-      }
+      // if (selected.id === 'base') {
+      //   ElMessage.warning('该图层不可删除');
+      //   return;
+      // }
       ElMessageBox.confirm(`确认删除【${selected.name}】图层？`, '提示', {
         cancelButtonText: '返回',
         confirmButtonText: '删除',
