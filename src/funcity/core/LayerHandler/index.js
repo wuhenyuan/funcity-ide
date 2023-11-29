@@ -2,7 +2,7 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-11-28 14:36:33
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2023-11-29 10:53:49
+ * @LastEditTime: 2023-11-29 15:14:09
  * @FilePath: \funcity-ide\src\funcity\core\LayerHandler\index.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -44,8 +44,8 @@ export default class LayerHandler {
   loadGeojson(data) {
     if (data.dataType === 'line') {
       const testData = data;
-      testData.url = '/road.geojson';
-      testData.rightSideOptions.style.fill = '/nanshan-road1.png';
+      // testData.url = '/road.geojson';
+      // testData.rightSideOptions.style.fill = '/nanshan-road1.png';
       this.labor.geoLineLabor.initLayerByConfig(testData, { isinit: true });
     }
   }
