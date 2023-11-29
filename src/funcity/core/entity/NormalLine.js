@@ -1,7 +1,9 @@
+/* eslint-disable sonarjs/no-identical-functions */
+import { setMinioUrl } from '@/config';
 import * as meshline from '../../effects/meshline/main';
 import SpriteLine from '../../effects/SpriteLine';
 
-const { THREE } = window;
+const { THREE, maptalks } = window;
 
 export default class NormalLine {
   constructor(lyr, options) {
@@ -28,31 +30,14 @@ export default class NormalLine {
     let meshes = [];
     // eslint-disable-next-line no-restricted-syntax
     for (const multiLineString of LineStrings) {
-      // eslint-disable-next-line no-loop-func
-      const lines = multiLineString._geometries.map((lineString) => {
-        return new SpriteLine(
-          lineString,
-          {
-            speed: config.speed / 1000 || 0.0001,
-            bloom: config.bloom || false
-          },
-          this.material,
-          this.lyr
-        );
-      });
-      lines.forEach((line) => {
-        ['mouseout', 'mouseover'].forEach((eventType) => {
-          const self = this;
-          line.on(eventType, function (e) {
-            if (e.type === 'mouseout') {
-              this.setSymbol(self.material);
-            }
-            if (e.type === 'mouseover') {
-              this.setSymbol(self.highlightmaterial);
-            }
-          });
+      let lines = null;
+      if (multiLineString instanceof maptalks.MultiLineString) {
+        lines = multiLineString._geometries.map((lineString) => {
+          return this.createLine(lineString, config);
         });
-      });
+      } else {
+        lines = this.createLine(multiLineString, config);
+      }
       this.lyr.addMesh(lines);
       meshes = meshes.concat(lines);
     }
@@ -61,13 +46,37 @@ export default class NormalLine {
     this.added = true;
   }
 
+  createLine(lineString, config) {
+    const line = new SpriteLine(
+      lineString,
+      {
+        speed: config.speed / 1000 || 0.0001,
+        bloom: config.bloom || false
+      },
+      this.material,
+      this.lyr
+    );
+    ['mouseout', 'mouseover'].forEach((eventType) => {
+      const self = this;
+      line.on(eventType, function (e) {
+        if (e.type === 'mouseout') {
+          this.setSymbol(self.material);
+        }
+        if (e.type === 'mouseover') {
+          this.setSymbol(self.highlightmaterial);
+        }
+      });
+    });
+    return line;
+  }
+
   // 创建普通线纹理
   getNormalMaterial(config) {
     if (this.material) return this.material;
     // 创建纹理
     let texture = null;
     if (config.fill) {
-      texture = new THREE.TextureLoader().load(config.fill);
+      texture = new THREE.TextureLoader().load(setMinioUrl(config.fill));
       texture.anisotropy = 16;
       texture.wrapS = THREE.RepeatWrapping;
       texture.wrapT = THREE.RepeatWrapping;
@@ -128,11 +137,17 @@ export default class NormalLine {
       this.setAltitude(Number(val));
     } else if (key === 'color') {
       curMaterial.uniforms[key].value = new THREE.Color(val);
-    } else if (key === 'fill' && val) {
-      const texture = new THREE.TextureLoader().load(val);
+    } else if (key === 'fill') {
+      if (!val) {
+        curMaterial.uniforms.map.value = undefined;
+        curMaterial.uniforms.useMap.value = false;
+        return;
+      }
+      const texture = new THREE.TextureLoader().load(setMinioUrl(val));
       texture.anisotropy = 16;
       texture.wrapS = THREE.RepeatWrapping;
       texture.wrapT = THREE.RepeatWrapping;
+      curMaterial.uniforms.useMap.value = true;
       curMaterial.uniforms.map.value = texture;
     } else if (key === 'repeatX') {
       curMaterial.uniforms.repeat.value.x = val;
