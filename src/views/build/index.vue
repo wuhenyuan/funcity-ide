@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-11-29 10:52:12
- * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2023-11-29 17:38:56
+ * @LastEditors: sudongpeng denny@frontop.cn
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
 -->
@@ -254,7 +254,6 @@ const handleLayerData = (layerInfo) => {
     }
   };
   handle[type]();
-  // sendLayerList($layerManager.value.rootData.children);
   return type;
 };
 
@@ -289,7 +288,6 @@ const initMap = (cloudData) => {
     //   });
     // });
 
-    // sendLayerList($layerManager.value.rootData.children);
     window.funcity = funcity;
     // 开发环境挂载
     if (import.meta.env.DEV) {
@@ -441,7 +439,7 @@ onMounted(() => {
   //   resolveMapJson(state.cloudData).then((mapjson) => {
   //     // 默认地图
   //     const funcity = new Funcity.App(dom.value, mapjson, state.cloudData);
-  //     const { map, layerManager, envManager } = funcity;
+  //     const { map, envManager } = funcity;
   //     // 传值
   //     state.envData = envManager;
   //     console.log(
@@ -449,10 +447,8 @@ onMounted(() => {
   //       'font-size:13px; background:#23eeb3; color:#67fff7;',
   //       state.envData
   //     );
-  //     $layerManager.value = layerManager;
   //     state.targetMap = map;
 
-  //     sendLayerList($layerManager.value.rootData.children);
   //     window.funcity = funcity;
   //     // 开发环境挂载
   //     if (import.meta.env.DEV) {

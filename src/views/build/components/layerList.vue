@@ -16,7 +16,6 @@
 <script setup>
 import { defineProps, ref, reactive, watch } from 'vue';
 import { useStore } from 'vuex';
-// import Base from '../../../funcity/core/LayerManager/models/Base';
 
 const store = useStore();
 const props = defineProps({
