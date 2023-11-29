@@ -1,7 +1,7 @@
 /*
  * @Author: Su
  * @Date: 2023-10-17 16:38:02
- * @LastEditTime: 2023-11-28 09:49:58
+ * @LastEditTime: 2023-11-28 18:39:19
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\option\layerConfig.js
@@ -378,4 +378,16 @@ export const layerPolygonsDic = [
     value: '水体效果',
     disabled: false
   }
+];
+export const markerType = [
+  { label: '椭圆', value: 'ellipse' },
+  { label: '十字形', value: 'cross' },
+  { label: 'X', value: 'x' },
+  { label: '菱形', value: 'diamond' },
+  { label: '条形', value: 'bar' },
+  { label: '正方形', value: 'square' },
+  { label: '三角形', value: 'triangle' },
+  { label: '钉', value: 'pin' },
+  { label: '饼图', value: 'pie' },
+  { label: '矩形', value: 'rectangle' }
 ];

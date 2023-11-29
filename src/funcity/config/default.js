@@ -172,7 +172,7 @@ export const LineGeojsonRightOptions = {
     // y轴缩放
     repeatY: 1,
     // 速度
-    speed: 0.0001,
+    speed: 1,
     // 发光
     bloom: false
   }

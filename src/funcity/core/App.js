@@ -1,17 +1,17 @@
 /* eslint-disable class-methods-use-this */
 import { mapConfig, sceneConfig } from '../config/default';
-import LayerManager from './LayerManager';
 import EnvManager from './EnvManager';
 import Tools from '../utils/Tools';
 import FileManager from './FileManager';
 import ViewControl from './ViewControl';
 import PostEffect from './PostEffect';
+// import GeoPointLayer from './vtLayer/geoPointLayer';
+import LayerHandler from './LayerHandler';
 
 const { maptalks } = window;
 export class Funcity {
   constructor(dom, mapjson, options) {
     this.map = undefined;
-    this.layerManager = undefined;
     this.envManager = undefined;
     this.defaultView = undefined;
     this.viewControl = undefined;
@@ -24,12 +24,12 @@ export class Funcity {
 
   init(dom, mapjson) {
     if (!(dom instanceof HTMLElement)) return undefined;
-    const map = mapjson ? FileManager.input(dom, mapjson) : this.create(dom);
+    const map = this.create(dom);
     if (map.isLoaded()) {
       map.options.centerCross = true;
-      // 图层管理模块
-      this.layerManager = new LayerManager(map);
-      this.layerManager.log();
+
+      this.layerHandler = new LayerHandler(map);
+      this.layerHandler.initLayers(mapjson.layers);
       // 环境模块
       this.envManager = new EnvManager(map);
 
@@ -40,6 +40,8 @@ export class Funcity {
       this.postEffect = new PostEffect(map);
     }
     this.map = map;
+    // const pointLayer = GeoPointLayer.createDefaultLayer(map);
+    // window.pointLayer = new GeoPointLayer(pointLayer);
     return this;
   }
 
@@ -74,8 +76,19 @@ export class Funcity {
       }
     );
     gltfLayer.addGeometry(cube);
+
+    // 生成默认threeLayer图层
+    const threeLayer = new maptalks.ThreeLayer('threeLayer', {
+      interactive: true,
+      forceRenderOnMoving: true,
+      forceRenderOnRotating: true,
+      animation: true
+    });
+
     // 根图层-必须
-    const groupLayer = new maptalks.GroupGLLayer('group', [tileLayer, gltfLayer], { sceneConfig });
+    const groupLayer = new maptalks.GroupGLLayer('group', [tileLayer, gltfLayer, threeLayer], {
+      sceneConfig
+    });
     groupLayer.addTo(map);
     return map;
   }
@@ -111,7 +124,6 @@ export class Funcity {
   }
 
   remove() {
-    this.layerManager.list = [];
     this.envManager = undefined;
     this.map.remove();
     setTimeout(() => {
