@@ -4,7 +4,7 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-11-07 16:07:10
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2023-11-29 10:13:59
+ * @LastEditTime: 2023-11-29 14:37:42
  * @FilePath: \funcity-ide\src\funcity\core\vtLayer\geoPointLayer.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -42,6 +42,7 @@ class GeoLineLayer {
   }
 
   fitExtent(layer) {
+    if (!this.resource[layer.id]) return;
     const firstMesh = this.resource[layer.id].meshes[0];
     this.map.setCenter(firstMesh.getCenter());
   }
