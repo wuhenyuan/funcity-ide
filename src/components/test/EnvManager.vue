@@ -7,7 +7,6 @@ import { ref, onMounted } from 'vue';
 import useMap from '@/hooks/useMap';
 import useGUI from '@/hooks/useGUI';
 import EnvManager from '@/funcity/core/EnvManager';
-import LayerManager from '@/funcity/core/LayerManager';
 
 const { gui } = useGUI();
 const container = ref();
@@ -16,10 +15,9 @@ const container = ref();
 onMounted(() => {
   if (container.value) {
     const map = useMap(container.value);
-    const layerManager = new LayerManager(map);
     const { maptalks } = window;
     const gltfLayer = new maptalks.GLTFLayer('gltfLayer');
-    layerManager.unshift(gltfLayer);
+    gltfLayer.addTo(map.getLayer('group'));
     const gltfMarker = new maptalks.GLTFMarker([113.33565432, 23.14565], {
       symbol: {
         url: `${window.location.origin}/model/building.glb`,

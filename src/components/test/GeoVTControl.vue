@@ -26,7 +26,6 @@
 
 <script setup>
 import { onMounted, ref, onUnmounted } from 'vue';
-import LayerManager from '@/funcity/core/LayerManager/index';
 import useMap from '@/hooks/useMap';
 import useGUI from '@/hooks/useGUI';
 
@@ -50,20 +49,6 @@ const handleSave = () => {
 onMounted(() => {
   const map = useMap(container.value);
   if (map.isLoaded) {
-    const layerManager = new LayerManager(map);
-    window.layerManager = layerManager;
-    const { loader: layerLoader } = layerManager;
-    if (!layerLoader) return;
-    layerLoader.loadGeoJson(
-      `${window.location.origin}/data/beijing_floor.geojson`,
-      'polygon',
-      'beijing'
-    );
-
-    const layerData = layerManager.findById('beijing');
-
-    // eslint-disable-next-line prefer-destructuring
-    geojsonData = layerData.content[0];
     console.log('geojsonData', geojsonData);
     const f1 = gui.value.addFolder('基础设置');
     f1.open();
