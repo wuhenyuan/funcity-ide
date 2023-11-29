@@ -191,24 +191,43 @@ export const PointGeojsonRightOptions = {
   // 效果设置
   ftMarkerType: 0, // 0矢量/1图片/2模型
   style: {
-    // 矢量
-    // 图形
-    markerType: null, // ellipse, cross, x, diamond, bar, square, triangle, pin, pie, rectangle
-    // 填充
-    markerFill: [0.53, 0.77, 0.94, 1],
-    // 宽度
-    markerWidth: 20,
-    // 高度
-    markerHeight: 20,
-    // 描边宽度
-    markerLineWidth: 1,
-    // 描边
-    markerLineColor: [0.2, 0.29, 0.39, 1],
-    // 泛光
-    markerBloom: false,
-    // 随视图缩放
-    fitView: false,
-    // 总是在最前面
-    bringToTop: false
+    0: {
+      // 矢量
+      // 图形
+      markerType: 'ellipse', // ellipse, cross, x, diamond, bar, square, triangle, pin, pie, rectangle
+      // 填充
+      markerFill: [0.53, 0.77, 0.94, 1],
+      // 尺寸
+      markerWidth: 20,
+      // 高度
+      markerHeight: 20,
+      // 描边宽度
+      markerLineWidth: 1,
+      // 边框
+      markerLineColor: [0.2, 0.29, 0.39, 1],
+      // 泛光
+      markerBloom: false,
+      // 随视图缩放
+      fitView: false,
+      // 总是在最前面
+      bringToTop: false
+    },
+    1: {
+      // 图片
+      // 填充
+      markerFile: '',
+      // 宽度
+      markerWidth: 20,
+      // 高度
+      markerHeight: 20,
+      // 颜色叠加
+      markerFill: [0.53, 0.77, 0.94, 1],
+      // 泛光
+      markerBloom: false,
+      // 随视图缩放
+      fitView: false,
+      // 总是在最前面
+      bringToTop: false
+    }
   }
 };

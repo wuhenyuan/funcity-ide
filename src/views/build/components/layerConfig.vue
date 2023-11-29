@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-11-27 16:39:39
- * @LastEditTime: 2023-11-29 14:14:05
+ * @LastEditTime: 2023-11-29 17:36:36
  * @LastEditors: su
  * @Description: 图层设置
  * @FilePath: \funcity-ide\src\views\build\components\layerConfig.vue
@@ -114,6 +114,16 @@
                 @change="handleChange('repeatY', state.styleConfig.repeatY)"
               ></ft-slider-input>
             </el-form-item>
+            <el-form-item label="速度">
+              <ft-slider-input
+                :min="-10"
+                :max="10"
+                :step="0.1"
+                showInput
+                v-model="state.styleConfig.speed"
+                @change="handleChange('speed', state.styleConfig.speed)"
+              ></ft-slider-input>
+            </el-form-item>
           </template>
           <el-form-item label="线宽">
             <ft-input
@@ -131,62 +141,143 @@
         </template>
 
         <template v-if="state.data.dataType === 'point'">
-          <el-form-item label="图形">
-            <ft-select
-              v-model="state.styleConfig.markerType"
-              :dic="markerType"
-              placeholder="placeholder"
-              @change="handleChange('markerType', state.styleConfig.markerType)"
-            >
-            </ft-select>
-          </el-form-item>
-          <el-form-item label="填充"> </el-form-item>
-          <el-form-item label="宽度">
-            <ft-slider-input
-              :min="0"
-              :max="1000"
-              showInput
-              v-model="state.styleConfig.markerWidth"
-              @change="handleChange('markerWidth', state.styleConfig.markerWidth)"
-            ></ft-slider-input>
-          </el-form-item>
-          <el-form-item label="高度">
-            <ft-slider-input
-              :min="0"
-              :max="1000"
-              showInput
-              v-model="state.styleConfig.markerHeight"
-              @change="handleChange('markerHeight', state.styleConfig.markerHeight)"
-            ></ft-slider-input>
-          </el-form-item>
-          <el-form-item label="描边宽度">
-            <ft-slider-input
-              :min="0"
-              :max="50"
-              showInput
-              v-model="state.styleConfig.markerLineWidth"
-              @change="handleChange('markerLineWidth', state.styleConfig.markerLineWidth)"
-            ></ft-slider-input>
-          </el-form-item>
-          <el-form-item label="描边"> </el-form-item>
-          <el-form-item label="泛光">
-            <el-checkbox
-              v-model="state.styleConfig.markerBloom"
-              @change="handleChange('markerBloom', state.styleConfig.markerBloom)"
-            ></el-checkbox>
-          </el-form-item>
-          <el-form-item label="随视图缩放">
-            <el-checkbox
-              v-model="state.styleConfig.fitView"
-              @change="handleChange('fitView', state.styleConfig.fitView)"
-            ></el-checkbox>
-          </el-form-item>
-          <el-form-item label="总是在最前">
-            <el-checkbox
-              v-model="state.styleConfig.bringToTop"
-              @change="handleChange('bringToTop', state.styleConfig.bringToTop)"
-            ></el-checkbox>
-          </el-form-item>
+          <el-tabs
+            v-model="state.data.rightSideOptions.ftMarkerType"
+            @tab-change="handleChange('ftMarkerType', state.data.rightSideOptions.ftMarkerType)"
+          >
+            <el-tab-pane label="矢量" :name="0">
+              <el-form-item label="图形">
+                <ft-select
+                  v-model="state.styleConfig['0'].markerType"
+                  :dic="markerType"
+                  placeholder="placeholder"
+                  @change="handleChange('markerType', state.styleConfig['0'].markerType)"
+                >
+                </ft-select>
+              </el-form-item>
+              <el-form-item label="填充">
+                <ft-color-picker
+                  v-model="state.styleConfig['0'].markerFill"
+                  format="rgb"
+                  :alpha="true"
+                  showInput
+                  @change="handleChange('markerFill', state.styleConfig['0'].markerFill)"
+                />
+              </el-form-item>
+              <el-form-item label="尺寸">
+                <div class="flex">
+                  <ft-input
+                    type="number"
+                    v-model="state.styleConfig['0'].markerWidth"
+                    :min="0"
+                    bottomLabel="宽度"
+                    @change="handleChange('markerWidth', state.styleConfig['0'].markerWidth)"
+                  ></ft-input>
+                  <ft-input
+                    type="number"
+                    v-model="state.styleConfig['0'].markerHeight"
+                    :min="0"
+                    bottomLabel="高度"
+                    @change="handleChange('markerHeight', state.styleConfig['0'].markerHeight)"
+                  ></ft-input>
+                </div>
+              </el-form-item>
+              <el-form-item label="描边宽度">
+                <ft-input
+                  type="number"
+                  :min="0"
+                  v-model="state.styleConfig['0'].markerLineWidth"
+                  @change="handleChange('markerLineWidth', state.styleConfig['0'].markerLineWidth)"
+                ></ft-input>
+              </el-form-item>
+              <el-form-item label="描边颜色">
+                <ft-color-picker
+                  v-model="state.styleConfig['0'].markerLineColor"
+                  format="rgb"
+                  :alpha="true"
+                  showInput
+                  @change="handleChange('markerLineColor', state.styleConfig['0'].markerLineColor)"
+                />
+              </el-form-item>
+              <el-form-item label="泛光">
+                <el-checkbox
+                  v-model="state.styleConfig['0'].markerBloom"
+                  @change="handleChange('markerBloom', state.styleConfig['0'].markerBloom)"
+                ></el-checkbox>
+              </el-form-item>
+              <el-form-item label="随视图缩放">
+                <el-checkbox
+                  v-model="state.styleConfig['0'].fitView"
+                  @change="handleChange('fitView', state.styleConfig['0'].fitView)"
+                ></el-checkbox>
+              </el-form-item>
+              <el-form-item label="总是在最前">
+                <el-checkbox
+                  v-model="state.styleConfig['0'].bringToTop"
+                  @change="handleChange('bringToTop', state.styleConfig['0'].bringToTop)"
+                ></el-checkbox>
+              </el-form-item>
+            </el-tab-pane>
+            <el-tab-pane label="图片" :name="1">
+              <el-form-item label="图片填充">
+                <div class="upload-box">
+                  <ft-upload
+                    v-model="state.styleConfig['1'].markerFile"
+                    :multiple="false"
+                    :showFileList="false"
+                    :accept="['.jpg', '.jpeg', '.png']"
+                    resourceType="1"
+                    @change="handleChange('markerFile', state.styleConfig['1'].markerFile)"
+                  ></ft-upload>
+                </div>
+              </el-form-item>
+              <el-form-item label="尺寸">
+                <div class="flex">
+                  <ft-input
+                    type="number"
+                    v-model="state.styleConfig['1'].markerWidth"
+                    :min="0"
+                    bottomLabel="宽度"
+                    @change="handleChange('markerWidth', state.styleConfig['1'].markerWidth)"
+                  ></ft-input>
+                  <ft-input
+                    type="number"
+                    v-model="state.styleConfig['1'].markerHeight"
+                    :min="0"
+                    bottomLabel="高度"
+                    @change="handleChange('markerHeight', state.styleConfig['1'].markerHeight)"
+                  ></ft-input>
+                </div>
+              </el-form-item>
+              <el-form-item label="颜色叠加">
+                <ft-color-picker
+                  v-model="state.styleConfig['1'].markerFill"
+                  format="rgb"
+                  :alpha="true"
+                  showInput
+                  @change="handleChange('markerFill', state.styleConfig['1'].markerFill)"
+                />
+              </el-form-item>
+              <el-form-item label="泛光">
+                <el-checkbox
+                  v-model="state.styleConfig['1'].markerBloom"
+                  @change="handleChange('markerBloom', state.styleConfig['1'].markerBloom)"
+                ></el-checkbox>
+              </el-form-item>
+              <el-form-item label="随视图缩放">
+                <el-checkbox
+                  v-model="state.styleConfig['1'].fitView"
+                  @change="handleChange('fitView', state.styleConfig['1'].fitView)"
+                ></el-checkbox>
+              </el-form-item>
+              <el-form-item label="总在最前面">
+                <el-checkbox
+                  v-model="state.styleConfig['1'].bringToTop"
+                  @change="handleChange('bringToTop', state.styleConfig['1'].bringToTop)"
+                ></el-checkbox>
+              </el-form-item>
+            </el-tab-pane>
+          </el-tabs>
         </template>
       </el-collapse-item>
     </el-collapse>
@@ -216,7 +307,6 @@ const dataTypeDic = computed(() => {
   return dateTypeArr[state.data.dataType];
 });
 const handleChange = (name, value) => {
-  console.log('%c [ value ]-219', 'font-size:13px; background:#97688c; color:#dbacd0;', value);
   getAllCityLayersEdit({
     id: state.data.id,
     historyName: '图层编辑',
