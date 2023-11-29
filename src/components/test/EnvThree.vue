@@ -17,7 +17,7 @@ const lightsData = [
     index: '4dd07431-99e4-4dd8-9393-073c52705685',
     tabsName: '灯光1',
     show: true,
-    type: 'spotLight',
+    type: 'hemiLight',
     intensity: 1,
     color: 'rgba(255,235,255,1)',
     skyColor: 'rgba(255,245,255,1)',

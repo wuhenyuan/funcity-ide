@@ -54,7 +54,7 @@ export default class LightsControl {
     return this.lights;
   }
 
-  // 设置颜色
+  // 设置颜色   半球光天空颜色
   setColor(id, val) {
     const target = this.findLightByUUID(id);
     if (target) {
@@ -141,14 +141,18 @@ export default class LightsControl {
   // 设置最大范围
   setMaxRenge(id, val) {}
 
-  // 天空颜色
-  setSkyColor(id, val) {}
-
   // 设置地面颜色
-  setGroundColor(id, val) {}
+  setGroundColor(id, val) {
+    const light = this.findLightByUUID(id);
+    if (light && light.type === 'HemisphereLight') {
+      light.color = new THREE.Color(val);
+    }
+  }
 
   // 设置可见性
-  setVisible(id, val) {}
+  setVisible(id, val) {
+    if (this.findLightByUUID(id)) this.findLightByUUID(id).visible = Boolean(val);
+  }
 
   setFocus(id, val) {
     const light = this.findLightByUUID(id);
