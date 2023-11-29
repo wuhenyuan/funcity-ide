@@ -202,6 +202,7 @@ export default class LightsGroup {
     pointLight.name = name || tabsName;
     pointLight.position.set(...position);
     pointLight.castShadow = isCastShadow;
+
     if (isCastShadow) {
       // eslint-disable-next-line no-param-reassign
       mapSize = this.getLightShadowMapSize(mapSize);
@@ -273,9 +274,8 @@ export default class LightsGroup {
     return this.lightGroup;
   }
 
-  reload(lightsConfig) {
-    this.options.data = lightsConfig;
-    this.initLights();
+  reload(data) {
+    this.initLights(data);
   }
 
   clear() {
