@@ -6,8 +6,8 @@
 import { ref, onMounted } from 'vue';
 import useMap from '@/hooks/useMap';
 import useGUI from '@/hooks/useGUI';
-import LightsGroup from '@/funcity/core/Three/LightsGroup';
-import LightsControl from '@/funcity/core/Three/LightsControl';
+import LightsGroup from '@/funcity/core/ThreeManager/LightsGroup';
+import LightsControl from '@/funcity/core/ThreeManager/LightsControl';
 
 const { gui } = useGUI();
 const container = ref();
