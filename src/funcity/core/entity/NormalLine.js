@@ -1,0 +1,169 @@
+import * as meshline from '../../effects/meshline/main';
+import SpriteLine from '../../effects/SpriteLine';
+
+const { THREE } = window;
+
+export default class NormalLine {
+  constructor(lyr, options) {
+    this.lyr = lyr;
+    this.configs = {
+      maxZoom: options.config.rightSideOptions.maxZoom,
+      minZoom: options.config.rightSideOptions.minZoom
+    };
+    this.create(options.lineStrings, options.config);
+    this.initZoomHandle();
+  }
+
+  // 创建普通线
+  create(LineStrings, configs) {
+    const config = configs.rightSideOptions.style;
+    this.highlightmaterial = new meshline.MeshLineMaterial({
+      useMap: false,
+      color: '#00ffff',
+      lineWidth: 5 * 2,
+      sizeAttenuation: false,
+      transparent: true
+    });
+    this.getNormalMaterial(config);
+    let meshes = [];
+    // eslint-disable-next-line no-restricted-syntax
+    for (const multiLineString of LineStrings) {
+      // eslint-disable-next-line no-loop-func
+      const lines = multiLineString._geometries.map((lineString) => {
+        return new SpriteLine(
+          lineString,
+          {
+            speed: config.speed || 0.0001,
+            bloom: config.bloom || false
+          },
+          this.material,
+          this.lyr
+        );
+      });
+      lines.forEach((line) => {
+        ['mouseout', 'mouseover'].forEach((eventType) => {
+          const self = this;
+          line.on(eventType, function (e) {
+            if (e.type === 'mouseout') {
+              this.setSymbol(self.material);
+            }
+            if (e.type === 'mouseover') {
+              this.setSymbol(self.highlightmaterial);
+            }
+          });
+        });
+      });
+      this.lyr.addMesh(lines);
+      meshes = meshes.concat(lines);
+    }
+    this.meshes = meshes;
+    this.setAltitude(config.altitude);
+    this.added = true;
+  }
+
+  // 创建普通线纹理
+  getNormalMaterial(config) {
+    if (this.material) return this.material;
+    // 创建纹理
+    let texture = null;
+    if (config.fill) {
+      texture = new THREE.TextureLoader().load(config.fill);
+      texture.anisotropy = 16;
+      texture.wrapS = THREE.RepeatWrapping;
+      texture.wrapT = THREE.RepeatWrapping;
+      texture.repeat.setX(config.repeatX || 1);
+      texture.repeat.setY(config.repeatY || 1);
+    }
+    this.material = new meshline.MeshLineMaterial({
+      color: config.color || '#fff',
+      map: texture || undefined,
+      useMap: !!texture,
+      lineWidth: config.lineWidth || 5,
+      sizeAttenuation: false,
+      transparent: true
+    });
+    return this.material;
+  }
+
+  initZoomHandle() {
+    const zoomHandle = () => {
+      const zoom = this.lyr.map.getZoom();
+      const { maxZoom, minZoom } = this.configs;
+      if (zoom <= maxZoom && zoom > minZoom) {
+        if (!this.added) {
+          this.added = true;
+          this.lyr.addMesh(this.meshes);
+        }
+      } else if (this.added) {
+        this.added = false;
+        this.lyr.removeMesh(this.meshes);
+      }
+    };
+    this.zoomHandle = zoomHandle;
+    this.lyr.map.off('zoomend', this.zoomHandle);
+    this.lyr.map.on('zoomend', this.zoomHandle);
+    this.zoomHandle();
+  }
+
+  // 更新某个层级的style
+  setStyle() {
+    // 如果当前renderType不一样，需要找到相应的纹理（后面做）
+    const curRightOption = this.configs.rightSideOptions.style;
+    const { style } = curRightOption;
+    Object.keys(style).forEach((key) => {
+      const val = style[key];
+      this.updateLineSymbol(key, val);
+    });
+  }
+
+  // 更新normalLine的样式
+  updateLineSymbol(key, val) {
+    if (['minZoom', 'maxZoom'].includes(key)) {
+      this.configs[key] = val;
+      this.zoomHandle();
+      return;
+    }
+    const curMaterial = this.material;
+    if (key === 'altitude') {
+      this.setAltitude(Number(val));
+    } else if (key === 'color') {
+      curMaterial.uniforms[key].value = new THREE.Color(val);
+    } else if (key === 'fill' && val) {
+      const texture = new THREE.TextureLoader().load(val);
+      texture.anisotropy = 16;
+      texture.wrapS = THREE.RepeatWrapping;
+      texture.wrapT = THREE.RepeatWrapping;
+      curMaterial.uniforms.map.value = texture;
+    } else if (key === 'repeatX') {
+      curMaterial.uniforms.repeat.value.x = val;
+    } else if (key === 'repeatY') {
+      curMaterial.uniforms.repeat.value.y = val;
+    } else if (key === 'bloom') {
+      this.setOptions({ key: 'bloom', value: val });
+    } else {
+      curMaterial.uniforms[key].value = val;
+    }
+  }
+
+  // bloom/speed
+  setOptions(params) {
+    this.meshes.forEach((mesh) => {
+      // eslint-disable-next-line no-param-reassign
+      mesh.options[params.key] = params.value;
+    });
+  }
+
+  setAltitude(alt) {
+    this.meshes.forEach((mesh) => {
+      mesh.setAltitude(alt);
+    });
+  }
+
+  destroy() {
+    this.lyr.removeMesh(this.meshes);
+    window.map.off('zoomend', this.zoomHandle);
+    this.meshes = null;
+    this.material = null;
+    this.highlightmaterial = null;
+  }
+}

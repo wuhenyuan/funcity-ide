@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-11-28 16:15:58
- * @LastEditors: su
+ * @LastEditTime: 2023-11-29 10:52:12
+ * @LastEditors: chris.c Chris.C@frontop.cn
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
 -->
@@ -92,6 +92,7 @@ import mapControl from '@/views/build/components/mapControl.vue';
 import { cityScenesSave, getAllCityLayers, getLayersAdd, getLayersDelete } from '@/api/build';
 import { getDateObj, uuid } from '@/utils/util';
 import { getActive } from '@/utils/auth';
+import useFrontToMap from '@/hooks/useFrontToMap';
 import Funcity from '../../funcity';
 
 // 全局代理的数据
@@ -99,7 +100,6 @@ const dom = ref();
 const router = useRouter();
 const route = useRoute();
 const store = useStore();
-const $layerManager = ref();
 
 const state = reactive({
   loading: true,
@@ -130,6 +130,7 @@ const state = reactive({
   environment: {},
   layers: []
 });
+useFrontToMap();
 
 // 保存当前场景截图
 const saveScenePic = () => {
@@ -189,7 +190,6 @@ const handleSave = (type) => {
 // router.push({ path: '/display' });
 // });
 // };
-
 const downloadBase64Image = (base64, fileName) => {
   const a = document.createElement('a');
   a.href = base64;
@@ -230,33 +230,31 @@ const handleMenu = (params) => {
       break;
   }
 };
-const sendLayerList = (arr) => {
-  store.commit('updateActiveField', {
-    fields: ['layerList'],
-    values: [arr]
-  });
-};
+// const sendLayerList = (arr) => {
+//   store.commit('updateActiveField', {
+//     fields: ['layerList'],
+//     values: [arr]
+//   });
+// };
 
 const handleLayerData = (layerInfo) => {
-  const { map } = window.funcity;
-  const { loader: layerLoader } = $layerManager.value;
-  const { name: type } = layerInfo;
+  const { map, layerHandler } = window.funcity;
+  const { type } = layerInfo;
   if (!map) return '地图未初始化';
-  if (!layerLoader) return new Error('layerLoader is undefined');
   const handle = {
     瓦片图层: () => {
-      layerLoader.loadWMTS(layerInfo.data);
+      layerHandler.loadWMTS(layerInfo);
     },
     矢量切片: () => {
-      layerLoader.loadVectorTileLayer(layerInfo.data);
+      layerHandler.loadVectorTileLayer(layerInfo);
     },
     geojson: () => {
-      const fileData = layerInfo.localFile;
-      layerLoader.loadGeoJson(JSON.parse(fileData));
+      console.log(layerInfo);
+      layerHandler.loadGeojson(JSON.parse(JSON.stringify(layerInfo)));
     }
   };
   handle[type]();
-  sendLayerList($layerManager.value.rootData.children);
+  // sendLayerList($layerManager.value.rootData.children);
   return type;
 };
 
@@ -274,21 +272,24 @@ const resolveMapJson = (cloudData) =>
 const initMap = (cloudData) => {
   resolveMapJson(cloudData).then(() => {
     // 默认地图
-    const funcity = new Funcity.App(dom.value);
-    const { map, layerManager, envManager } = funcity;
+    window.state = state;
+    const config = {
+      layers: state.layers
+    };
+    const funcity = new Funcity.App(dom.value, config);
+    const { map, envManager } = funcity;
     // 传值
     state.envData = envManager;
-    $layerManager.value = layerManager;
     state.targetMap = map;
 
     // template fix
-    Object.keys(envManager).forEach((key) => {
-      Object.keys(envManager[key]).forEach((subKey) => {
-        envManager[key][subKey] = cloudData.options[key][subKey];
-      });
-    });
+    // Object.keys(envManager).forEach((key) => {
+    //   Object.keys(envManager[key]).forEach((subKey) => {
+    //     envManager[key][subKey] = cloudData.options[key][subKey];
+    //   });
+    // });
 
-    sendLayerList($layerManager.value.rootData.children);
+    // sendLayerList($layerManager.value.rootData.children);
     window.funcity = funcity;
     // 开发环境挂载
     if (import.meta.env.DEV) {
@@ -335,7 +336,8 @@ const initLayers = (config) => {
     .then((res) => {
       const { code, result } = res.data;
       if (code !== 200) return;
-      state.layers.push(JSON.parse(result.config));
+      state.layerInfo = JSON.parse(result.config);
+      state.layers.push(state.layerInfo);
       // 通知更新历史记录
       store.commit('updateActiveField', {
         fields: ['change'],
@@ -352,7 +354,6 @@ const layerDrawerFun = (params) => {
   const selected = store.state.active.layerActive;
   switch (params.title) {
     case '复制':
-      $layerManager.value.copy(selected);
       break;
     case '添加':
       state.showLayerDialog = true;
@@ -375,7 +376,7 @@ const layerDrawerFun = (params) => {
           .then((res) => {
             const { code } = res.data;
             if (code !== 200) return;
-            $layerManager.value.remove(selected);
+            window.funcity.layerHandler.remove(selected);
             store.commit('updateActiveField', {
               fields: ['layerActive'],
               values: ['']
@@ -411,6 +412,8 @@ watch(
     state.tabsData = n ? state.layerTabs : state.globalTabs;
     state.activeName = state.tabsData[0].name;
     state.layerActive = n ? n.name : '';
+    // eslint-disable-next-line no-unused-expressions
+    n && window.funcity.layerHandler.fitExtentToLayer(n);
   },
   { immediate: true, deep: true }
 );
