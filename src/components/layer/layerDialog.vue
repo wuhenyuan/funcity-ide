@@ -47,11 +47,11 @@ const state = reactive({
   layerVisible: false,
   menuActive: 1,
   menuList: [
-    { id: 1, label: '瓦片图层' },
-    { id: 2, label: '矢量切片' },
-    { id: 3, label: 'GeoJson' },
+    { id: 1, label: '瓦片图层', name: 'tilelayer' },
+    { id: 2, label: '矢量切片', name: '矢量切片' },
+    { id: 3, label: 'GeoJson', name: 'GeoJson' },
     // 地形有且仅有一份 判断已有地形前提下 禁止再次上传地形数据
-    { id: 4, label: '地形服务' }
+    { id: 4, label: '地形服务', name: '地形服务' }
   ]
 });
 watch(

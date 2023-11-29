@@ -101,6 +101,12 @@ const router = useRouter();
 const route = useRoute();
 const store = useStore();
 
+const menu = {
+  瓦片图层: 'tilelayer',
+  矢量切片: '矢量切片',
+  geojson: 'geojson',
+  地形服务: '地形服务'
+};
 const state = reactive({
   loading: true,
   // 当前场景id
@@ -176,20 +182,6 @@ const handleSave = (type) => {
 
   return true;
 };
-// 退出
-// const logout = () => {
-// ElMessageBox.confirm(`是否保存? `, '提示', {
-//   cancelButtonText: '取消',
-//   confirmButtonText: '确定',
-//   type: 'warning'
-// })
-//   .then(() => {
-//     handleSave('out');
-//   })
-//   .catch(() => {
-// router.push({ path: '/display' });
-// });
-// };
 const downloadBase64Image = (base64, fileName) => {
   const a = document.createElement('a');
   a.href = base64;
@@ -230,16 +222,10 @@ const handleMenu = (params) => {
       break;
   }
 };
-// const sendLayerList = (arr) => {
-//   store.commit('updateActiveField', {
-//     fields: ['layerList'],
-//     values: [arr]
-//   });
-// };
 
 const handleLayerData = (layerInfo) => {
   const { map, layerHandler } = window.funcity;
-  const { type } = layerInfo;
+  const type = layerInfo?.data?.type || layerInfo?.type;
   if (!map) return '地图未初始化';
   const handle = {
     瓦片图层: () => {
@@ -320,7 +306,7 @@ const initScene = (moduleId) => {
 const initLayers = (config) => {
   const userInfo = getActive('userInfo');
   const params = {
-    name: config.name,
+    name: menu[config.name],
     historyName: '新增图层',
     type: 'layers',
     userId: userInfo.id,
@@ -356,10 +342,6 @@ const layerDrawerFun = (params) => {
       state.showLayerDialog = true;
       break;
     case '删除图层':
-      // if (selected.id === 'base') {
-      //   ElMessage.warning('该图层不可删除');
-      //   return;
-      // }
       ElMessageBox.confirm(`确认删除【${selected.name}】图层？`, '提示', {
         cancelButtonText: '返回',
         confirmButtonText: '删除',
@@ -373,11 +355,16 @@ const layerDrawerFun = (params) => {
           .then((res) => {
             const { code } = res.data;
             if (code !== 200) return;
-            window.funcity.layerHandler.remove(selected);
+            // state.layers = state.layers.filter((item) => item.id !== selected.id);
+            const index = state.layers.findIndex((item) => item.id === selected.id);
+            if (index !== -1) {
+              state.layers.splice(index, 1);
+            }
             store.commit('updateActiveField', {
               fields: ['layerActive'],
               values: ['']
             });
+            window.funcity.layerHandler.remove(selected);
           })
           .catch((err) => {
             ElMessage.error(err);
