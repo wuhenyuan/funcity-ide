@@ -4,11 +4,12 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-11-07 16:07:10
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2023-11-29 14:37:42
+ * @LastEditTime: 2023-11-29 15:56:43
  * @FilePath: \funcity-ide\src\funcity\core\vtLayer\geoPointLayer.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
 import { useStore } from 'vuex';
+import { setMinioUrl } from '@/config';
 import NormalLine from '../entity/NormalLine';
 
 const { maptalks } = window;
@@ -30,7 +31,7 @@ class GeoLineLayer {
     if (data) {
       geojson = data;
     } else {
-      geojson = await fetch(url).then((json) => json.json());
+      geojson = await fetch(setMinioUrl(url)).then((json) => json.json());
     }
     // 生成Line
     const LineStrings = maptalks.GeoJSON.toGeometry(geojson);
