@@ -33,7 +33,7 @@ export default class LightsGroup {
   constructor(data) {
     this.lightGroup = new Group();
     this.lightGroup.name = 'lightGroup';
-    return data ? this.initLights(data) : this.lightGroup;
+    return data && data.length !== 0 ? this.initLights(data) : this.lightGroup;
   }
 
   /**

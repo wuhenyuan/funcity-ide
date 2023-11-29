@@ -13,20 +13,44 @@ const { gui } = useGUI();
 const container = ref();
 
 const lightsData = [
+  {
+    index: '4dd07431-99e4-4dd8-9393-073c52705685',
+    tabsName: '灯光1',
+    show: true,
+    type: 'pointLight',
+    intensity: 1,
+    color: 'rgba(255,235,255,1)',
+    skyColor: 'rgba(255,245,255,1)',
+    groundColor: 'rgba(255,225,255,1)',
+    distance: 3000,
+    rotateY: -180,
+    rotateX: -50,
+    angle: 60,
+    position: [0, 0, 1000],
+    target: [0, 0, 0],
+    isFllowCamera: false,
+    isCastShadow: true,
+    bias: 0.0001,
+    mapSize: '2048,2048',
+    radius: 100,
+    focus: 1,
+    isHelper: true
+  }
   // {
-  //   index: '4dd07431-99e4-4dd8-9393-073c52705685',
-  //   tabsName: '灯光1',
+  //   index: '43635eb4-3d1e-4023-8ab3-8a32f6dacdd1',
+  //   tabsName: '灯光2',
   //   show: true,
-  //   type: 'spotLight',
-  //   intensity: 1,
-  //   color: 'rgba(255,235,255,1)',
-  //   skyColor: 'rgba(255,245,255,1)',
-  //   groundColor: 'rgba(255,225,255,1)',
-  //   distance: 3000,
-  //   rotateY: -180,
-  //   rotateX: -50,
+  //   type: 'directionalLight',
+  //   intensity: 0.2,
+  //   color: 'rgba(255,253,255,1)',
+  //   skyColor: 'rgba(255,254,255,1)',
+  //   groundColor: 'rgba(255,252,255,1)',
+  //   distance: 1000,
+  //   rotateY: -45,
+  //   rotateX: -45,
   //   angle: 60,
-  //   position: [0, 0, 1000],
+  //   position: [100, 100, 100],
+  //   shadowArea: 512,
   //   target: [0, 0, 0],
   //   isFllowCamera: false,
   //   isCastShadow: true,
@@ -36,53 +60,29 @@ const lightsData = [
   //   focus: 1,
   //   isHelper: true
   // },
-  {
-    index: '43635eb4-3d1e-4023-8ab3-8a32f6dacdd1',
-    tabsName: '灯光2',
-    show: true,
-    type: 'directionalLight',
-    intensity: 0.2,
-    color: 'rgba(255,253,255,1)',
-    skyColor: 'rgba(255,254,255,1)',
-    groundColor: 'rgba(255,252,255,1)',
-    distance: 1000,
-    rotateY: -45,
-    rotateX: -45,
-    angle: 60,
-    position: [100, 100, 100],
-    shadowArea: 512,
-    target: [0, 0, 0],
-    isFllowCamera: false,
-    isCastShadow: true,
-    bias: 0.0001,
-    mapSize: '2048,2048',
-    radius: 100,
-    focus: 1,
-    isHelper: true
-  },
-  {
-    index: 'c895b298-bbb7-40a1-b7d0-5df166535e3f',
-    tabsName: '灯光3',
-    show: true,
-    type: 'ambientLight',
-    intensity: 0.5,
-    color: 'rgba(255,255,235,1)',
-    skyColor: 'rgba(255,255,255,1)',
-    groundColor: 'rgba(255,255,255,1)',
-    distance: 1000,
-    rotateY: -180,
-    rotateX: -50,
-    angle: 60,
-    position: [0, 0, 0],
-    target: [0, 0, 0],
-    isFllowCamera: false,
-    isCastShadow: true,
-    bias: 0.0001,
-    mapSize: '2048,2048',
-    focus: 1,
-    radius: 100,
-    isHelper: true
-  }
+  // {
+  //   index: 'c895b298-bbb7-40a1-b7d0-5df166535e3f',
+  //   tabsName: '灯光3',
+  //   show: true,
+  //   type: 'ambientLight',
+  //   intensity: 0.5,
+  //   color: 'rgba(255,255,235,1)',
+  //   skyColor: 'rgba(255,255,255,1)',
+  //   groundColor: 'rgba(255,255,255,1)',
+  //   distance: 1000,
+  //   rotateY: -180,
+  //   rotateX: -50,
+  //   angle: 60,
+  //   position: [0, 0, 0],
+  //   target: [0, 0, 0],
+  //   isFllowCamera: false,
+  //   isCastShadow: true,
+  //   bias: 0.0001,
+  //   mapSize: '2048,2048',
+  //   focus: 1,
+  //   radius: 100,
+  //   isHelper: true
+  // }
 ];
 
 // eslint-disable-next-line sonarjs/cognitive-complexity
@@ -145,20 +145,33 @@ onMounted(() => {
         }
       });
       scene.add(lightsGroup);
-      const lightsControl = new LightsControl(lightsGroup);
+      const lightsControl = new LightsControl(lightsGroup, threeLayer);
       window.lightsControl = lightsControl;
+      lightsControl.registEventRendering(map, () => {
+        console.log('rendering');
+      });
       console.log('lightsGroup', lightsGroup);
 
       console.log('lightsControl', lightsControl);
     };
     threeLayer.addTo(group);
+    window.threeLayer = threeLayer;
+
     (function animation() {
       threeLayer.redraw();
       requestAnimationFrame(animation);
     })();
 
-    const f1 = gui.value.addFolder('有向光');
+    const f1 = gui.value.addFolder('场景特效');
     f1.open();
+
+    f1.add({ followCamera: false }, 'followCamera').onChange((val) => {
+      const targetLight = window.lightsControl.findSingleByName('灯光1');
+      // eslint-disable-next-line no-unused-expressions
+      val
+        ? window.lightsControl.followCamera(targetLight.uuid)
+        : (window.lightsControl.followList = []);
+    });
   }
 });
 </script>
