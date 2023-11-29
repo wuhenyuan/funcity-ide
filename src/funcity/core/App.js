@@ -40,8 +40,7 @@ export class Funcity {
       this.postEffect = new PostEffect(map);
     }
     this.map = map;
-    // const pointLayer = GeoPointLayer.createDefaultLayer(map);
-    // window.pointLayer = new GeoPointLayer(pointLayer);
+
     return this;
   }
 
