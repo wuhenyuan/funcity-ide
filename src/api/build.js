@@ -1,13 +1,23 @@
 /*
  * @Author: Su
  * @Date: 2023-10-26 16:30:12
- * @LastEditTime: 2023-11-27 10:26:49
+ * @LastEditTime: 2023-11-28 17:36:42
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\api\build.js
  */
 import request from '@/utils/axios';
 
+// 大屏封面-上传资源
+export const minioUploadFile = (params) =>
+  request({
+    url: `/bi-system/minio/uploadFile`,
+    method: 'post',
+    data: params,
+    headers: {
+      'Content-Type': 'multipart/form-data'
+    }
+  });
 export const cityScenesSave = (
   params = {
     id: 0,
