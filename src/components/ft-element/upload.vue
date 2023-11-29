@@ -1,7 +1,7 @@
 <!--
  * @Author: your name
  * @Date: 2023-04-23 14:08:27
- * @LastEditTime: 2023-11-29 14:16:28
+ * @LastEditTime: 2023-11-29 17:38:43
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\ft-element\upload.vue
@@ -22,14 +22,15 @@
       :http-request="uploadFile"
       :accept="acceptList"
     >
-      <template v-if="!modelData || state.showTip">
+      <!-- <template v-if="!modelData || state.showTip"> -->
+      <div class="upload-tips" v-if="!modelData || state.showTip">
         <el-button type="purple">点击上传</el-button>
         <i
           v-if="modelData && state.showTip"
           @click.stop="handleRemove"
           class="remove iconfont iconfont-shanchu1"
         ></i>
-      </template>
+      </div>
       <template v-if="modelData">
         <img class="upload-img" :src="setMinioUrl(modelData)" alt="" />
       </template>
@@ -62,7 +63,6 @@ const acceptList = computed(() => {
   if (Array.isArray(props.accept)) {
     res = props.accept.join(',');
   }
-  console.log('%c [ res ]-45', 'font-size:13px; background:#c7dd76; color:#ffffba;', res);
   return res;
 });
 const uploadFile = (options) => {
@@ -118,6 +118,14 @@ img {
   }
   img {
     object-fit: contain;
+  }
+  .upload-tips {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
   }
   .remove {
     height: 20px;
