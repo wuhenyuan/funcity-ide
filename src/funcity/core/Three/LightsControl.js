@@ -95,7 +95,7 @@ export default class LightsControl {
   }
 
   // 设置焦点 平行光
-  setFocus(id, lonlat, height) {
+  setTargetPosition(id, lonlat, height) {
     const light = this.findLightByUUID(id);
     if (light) {
       const coordinate = new maptalks.Coordinate(...lonlat);
@@ -149,6 +149,13 @@ export default class LightsControl {
 
   // 设置可见性
   setVisible(id, val) {}
+
+  setFocus(id, val) {
+    const light = this.findLightByUUID(id);
+    if (light && light.shadow) {
+      light.shadow.focus = Number(val);
+    }
+  }
 
   followCamera(id) {
     const light = this.findLightByUUID(id);

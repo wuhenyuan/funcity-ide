@@ -17,7 +17,7 @@ const lightsData = [
     index: '4dd07431-99e4-4dd8-9393-073c52705685',
     tabsName: '灯光1',
     show: true,
-    type: 'pointLight',
+    type: 'spotLight',
     intensity: 1,
     color: 'rgba(255,235,255,1)',
     skyColor: 'rgba(255,245,255,1)',
@@ -147,9 +147,7 @@ onMounted(() => {
       scene.add(lightsGroup);
       const lightsControl = new LightsControl(lightsGroup, threeLayer);
       window.lightsControl = lightsControl;
-      lightsControl.registEventRendering(map, () => {
-        console.log('rendering');
-      });
+      lightsControl.registEventRendering(map);
       console.log('lightsGroup', lightsGroup);
 
       console.log('lightsControl', lightsControl);
