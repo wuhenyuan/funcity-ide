@@ -137,11 +137,17 @@ export default class NormalLine {
       this.setAltitude(Number(val));
     } else if (key === 'color') {
       curMaterial.uniforms[key].value = new THREE.Color(val);
-    } else if (key === 'fill' && val) {
+    } else if (key === 'fill') {
+      if (!val) {
+        curMaterial.uniforms.map.value = undefined;
+        curMaterial.uniforms.useMap.value = false;
+        return;
+      }
       const texture = new THREE.TextureLoader().load(setMinioUrl(val));
       texture.anisotropy = 16;
       texture.wrapS = THREE.RepeatWrapping;
       texture.wrapT = THREE.RepeatWrapping;
+      curMaterial.uniforms.useMap.value = true;
       curMaterial.uniforms.map.value = texture;
     } else if (key === 'repeatX') {
       curMaterial.uniforms.repeat.value.x = val;
