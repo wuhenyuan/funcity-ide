@@ -1,23 +1,27 @@
 <!--
  * @Author: Su
  * @Date: 2023-11-14 21:48:28
- * @LastEditTime: 2023-11-29 10:58:27
+ * @LastEditTime: 2023-11-29 16:42:56
  * @LastEditors: su
  * @Description: 颜色选择器
  * @FilePath: \funcity-ide\src\components\ft-element\single-color-picker.vue
 -->
 <template>
   <div class="flex flex-100 flex-align-between">
-    <!-- <ElConfigProvider :locale="zhCn">
-        <el-color-picker
-          v-model="modelData"
-          :color-format="format"
-          :show-alpha="alpha"
-          :predefine="predefineColors"
-          @change="handleChange"
-        />
-      </ElConfigProvider> -->
+    <template v-if="type === 'pureColor'">
+      <ColorPicker
+        :pureColor="modelData"
+        :format="format"
+        shape="square"
+        lang="ZH-cn"
+        :roundHistory="true"
+        theme="black"
+        :disableAlpha="!alpha"
+        @update:pureColor="handleChange"
+      ></ColorPicker>
+    </template>
     <ColorPicker
+      v-else
       :pureColor="modelData"
       :gradientColor="modelData"
       :format="format"
@@ -35,7 +39,7 @@
 </template>
 
 <script setup>
-import { defineProps, defineEmits, watch, ref } from 'vue';
+import { defineProps, defineEmits, watch, ref, onMounted } from 'vue';
 // import { ElConfigProvider } from 'element-plus';
 // import zhCn from 'element-plus/es/locale/lang/zh-cn';
 import { ColorPicker } from 'vue3-colorpicker';
@@ -47,6 +51,7 @@ const props = defineProps({
     type: String,
     default: 'pureColor' // 纯色 pureColor 渐变 gradientColor
   },
+  // 透明度 true 不显示 false 显示
   alpha: { type: Boolean, default: false },
   format: { type: String }, // rgb prgb hex/6/3/4/8 name hsl hsv
   showInput: { type: Boolean, default: true }
@@ -66,17 +71,33 @@ const handleChange = (params) => {
   console.log('%c [ params ]-74', 'font-size:13px; background:#3cc2c0; color:#80ffff;', params);
   emits('change', emits('update:modelValue', params));
 };
+function rgbArrayToRgbString(arr) {
+  const r = Math.round(arr[0] * 255);
+  const g = Math.round(arr[1] * 255);
+  const b = Math.round(arr[2] * 255);
+  const a = arr[3] && arr[3] >= 0 ? Math.round(arr[3]) : 1;
+  return `rgba(${r}, ${g}, ${b},${a})`;
+}
+
+onMounted(() => {
+  if (Array.isArray(modelData.value)) {
+    modelData.value = rgbArrayToRgbString(modelData.value);
+  }
+});
 </script>
 
 <style lang="scss" scoped>
-:deep(.el-color-picker) {
+:deep(.vc-color-wrap) {
   border: 1px solid #393e48 !important;
-  margin-right: 20px;
+  background-color: #1b1e25;
+  background-image: none !important;
+  margin-right: 10px;
+  width: 40px;
   height: 30px !important;
   box-sizing: border-box;
   border-radius: 4px;
+  padding: 3px !important;
   .el-color-picker__trigger {
-    padding: 6px !important;
     box-sizing: border-box;
   }
   .el-color-picker__color-inner svg {
