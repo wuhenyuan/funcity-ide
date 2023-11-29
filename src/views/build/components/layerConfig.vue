@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-11-27 16:39:39
- * @LastEditTime: 2023-11-28 15:37:16
- * @LastEditors: su
+ * @LastEditTime: 2023-11-29 11:00:15
+ * @LastEditors: chris.c Chris.C@frontop.cn
  * @Description: 图层设置
  * @FilePath: \funcity-ide\src\views\build\components\layerConfig.vue
 -->
@@ -55,7 +55,7 @@
             v-model="state.styleConfig.color"
             format="rgb"
             showInput
-            @change="handleChange('altitude', state.styleConfig.color)"
+            @change="handleChange('color', state.styleConfig.color)"
           />
         </el-form-item>
         <el-form-item label="图片填充">

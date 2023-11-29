@@ -1,0 +1,98 @@
+/*
+ * @Author: chris.c Chris.C@frontop.cn
+ * @Date: 2023-11-28 14:36:33
+ * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2023-11-29 10:53:49
+ * @FilePath: \funcity-ide\src\funcity\core\LayerHandler\index.js
+ * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
+ */
+import GeoLineLayer from '../vtLayer/geoLineLayer';
+
+export default class LayerHandler {
+  constructor(map) {
+    this.map = map;
+    this.labor = {};
+    this.initLabor();
+  }
+
+  // 初始化图层
+  initLayers(layers = []) {
+    if (!Array.isArray(layers)) return;
+    layers.forEach((layer) => {
+      this.loadLayerByType(layer);
+    });
+  }
+
+  // 根据不同图层初始化
+  loadLayerByType(config) {
+    switch (config.type) {
+      case 'geojson':
+        this.loadGeojson(config);
+        break;
+      case '瓦片图层':
+        break;
+      case '矢量切片':
+        break;
+      case '地形服务':
+        break;
+      default:
+        break;
+    }
+  }
+
+  // 加载geojson数据
+  loadGeojson(data) {
+    if (data.dataType === 'line') {
+      const testData = data;
+      testData.url = '/road.geojson';
+      testData.rightSideOptions.style.fill = '/nanshan-road1.png';
+      this.labor.geoLineLabor.initLayerByConfig(testData, { isinit: true });
+    }
+  }
+
+  // labor是不同图层的主管集合，有需要可以加
+  initLabor() {
+    const threeLayer = this.map.getLayer('group').getLayer('threeLayer');
+    this.labor.geoLineLabor = new GeoLineLayer(this.map, threeLayer);
+  }
+
+  // 根据数据类型获取主管labor
+  getLaborByType(lyr) {
+    let labor = null;
+    if (lyr.type === 'geojson' && lyr.dataType === 'line') {
+      labor = this.labor.geoLineLabor;
+    }
+    return labor;
+  }
+
+  // 跳转到图层范围
+  fitExtentToLayer(layer) {
+    if (!layer) return;
+    switch (layer.type) {
+      case 'geojson':
+        this.labor.geoLineLabor.fitExtent(layer);
+        break;
+      case '瓦片图层':
+        break;
+      case '矢量切片':
+        break;
+      case '地形服务':
+        break;
+      default:
+        break;
+    }
+  }
+
+  // 删除图层
+  remove(lyr) {
+    switch (lyr.type) {
+      case 'geojson':
+        this.getLaborByType(lyr).remove(lyr.id);
+        break;
+      case 'wmts':
+        break;
+      default:
+        break;
+    }
+  }
+}
