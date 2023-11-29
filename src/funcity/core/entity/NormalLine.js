@@ -33,7 +33,7 @@ export default class NormalLine {
         return new SpriteLine(
           lineString,
           {
-            speed: config.speed || 0.0001,
+            speed: config.speed / 1000 || 0.0001,
             bloom: config.bloom || false
           },
           this.material,
@@ -140,6 +140,8 @@ export default class NormalLine {
       curMaterial.uniforms.repeat.value.y = val;
     } else if (key === 'bloom') {
       this.setOptions({ key: 'bloom', value: val });
+    } else if (key === 'speed') {
+      this.setOptions({ key: 'speed', value: val / 1000 });
     } else {
       curMaterial.uniforms[key].value = val;
     }
