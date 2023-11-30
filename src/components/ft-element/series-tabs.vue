@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2022-01-18 10:39:48
- * @LastEditTime: 2023-11-20 15:24:20
+ * @LastEditTime: 2023-11-30 11:59:31
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\ft-element\series-tabs.vue
@@ -16,7 +16,6 @@
         :tab-position="parentOption.position"
         :type="parentOption.type"
         :stretch="false"
-        :style="`margin-left: ${marginLeft}px`"
         @tab-click="handleClick"
       >
         <el-tab-pane
@@ -176,6 +175,7 @@ export default {
       }
     }
     .el-tabs__nav {
+      width: fit-content !important;
       height: 27px;
     }
     .el-tabs__nav-wrap::after {

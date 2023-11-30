@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-11-13 15:20:53
- * @LastEditTime: 2023-11-23 16:22:05
+ * @LastEditTime: 2023-11-30 15:25:21
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\ft-element\input.vue
@@ -25,6 +25,16 @@
       <template #prepend v-if="prepend"></template>
       <!-- 输入框后置内容 -->
       <template #append v-if="append"></template>
+    </el-input>
+    <el-input
+      v-if="type === 'textarea'"
+      v-model="modelData"
+      :type="type"
+      :size="size"
+      :clearable="isClearable"
+      :placeholder="placeholder"
+      @change="handleChange"
+    >
     </el-input>
     <template v-else-if="type == 'number'">
       <el-input-number

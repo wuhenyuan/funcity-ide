@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-11-30 09:52:49
+ * @LastEditTime: 2023-11-30 16:20:37
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -228,8 +228,8 @@ const handleLayerData = (layerInfo) => {
   const type = layerInfo?.data?.type || layerInfo?.type;
   if (!map) return '地图未初始化';
   const handle = {
-    瓦片图层: () => {
-      layerHandler.loadWMTS(layerInfo);
+    TileLayer: () => {
+      // layerHandler.loadWMTS(layerInfo);
     },
     矢量切片: () => {
       layerHandler.loadVectorTileLayer(layerInfo);
@@ -320,7 +320,8 @@ const initLayers = (config) => {
       const { code, result } = res.data;
       if (code !== 200) return;
       state.layerInfo = JSON.parse(result.config);
-      state.layers.push(state.layerInfo);
+      state.layers = Array.isArray(state.layers) ? state.layers : [];
+      if (Array.isArray(state.layers)) state.layers.push(state.layerInfo);
       // 通知更新历史记录
       store.commit('updateActiveField', {
         fields: ['change'],

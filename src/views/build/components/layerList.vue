@@ -138,6 +138,13 @@ watch(
   () => props.list,
   (n) => {
     state.list = n;
+    const isBase = n.filter(
+      (item) => item.type === 'TileLayer' && item.rightSideOptions.isBaseLayer
+    );
+    store.commit('updateActiveField', {
+      fields: ['isBaseLayer'],
+      values: [isBase[0] || null]
+    });
   },
   {
     immediate: true,

@@ -1,9 +1,9 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-12 16:53:13
- * @LastEditTime: 2023-10-25 14:23:18
+ * @LastEditTime: 2023-11-30 14:15:45
  * @LastEditors: su
- * @Description: 
+ * @Description:
  * @FilePath: \funcity-ide\src\components\layer\components\tileLayer.vue
 -->
 <template>
@@ -34,9 +34,9 @@
         ></el-option>
       </el-select>
     </el-form-item>
-    <el-form-item label="瓦片矩阵ID" :rules="rules.isRequired">
+    <!-- <el-form-item label="瓦片矩阵ID" :rules="rules.isRequired">
       <el-input v-model="tileLayer.tileMatrixSetID" placeholder="请输入瓦片矩阵ID"></el-input>
-    </el-form-item>
+    </el-form-item> -->
     <el-form-item label="坐标系" :rules="rules.isRequired">
       <el-input v-model="tileLayer.crs" placeholder="请输入坐标系"></el-input>
     </el-form-item>
@@ -52,6 +52,7 @@
 <script setup>
 import { useStore } from 'vuex';
 import { reactive, ref } from 'vue';
+import DataGenerator from '@/funcity/utils/DataGenerator';
 import { tileType, imageType, rules } from '@/option/layerConfig';
 
 const store = useStore();
@@ -73,9 +74,10 @@ const tileLayer = reactive({
 const handleSubmit = () => {
   tileLayerForm.value.validate((flag) => {
     if (!flag) return;
+    console.log(DataGenerator.generateTileDefault(tileLayer));
     store.commit('updateActiveField', {
       fields: ['layerInfo'],
-      values: [{ name: '瓦片图层', data: tileLayer }]
+      values: [{ name: '瓦片图层', data: DataGenerator.generateTileDefault(tileLayer) }]
     });
   });
 };
