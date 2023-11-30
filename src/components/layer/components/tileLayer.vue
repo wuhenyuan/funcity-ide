@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-12 16:53:13
- * @LastEditTime: 2023-11-30 14:26:43
- * @LastEditors: cy
+ * @LastEditTime: 2023-11-30 14:15:45
+ * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\components\layer\components\tileLayer.vue
 -->
@@ -74,11 +74,10 @@ const tileLayer = reactive({
 const handleSubmit = () => {
   tileLayerForm.value.validate((flag) => {
     if (!flag) return;
-    console.log(tileLayer);
     console.log(DataGenerator.generateTileDefault(tileLayer));
     store.commit('updateActiveField', {
       fields: ['layerInfo'],
-      values: [{ name: '瓦片图层', data: tileLayer }]
+      values: [{ name: '瓦片图层', data: DataGenerator.generateTileDefault(tileLayer) }]
     });
   });
 };

@@ -444,12 +444,15 @@ textarea,
   &.is-disabled .el-input__wrapper {
     box-shadow: none !important;
   }
-}
-.el-input {
   .el-input__wrapper {
     background-color: transparent !important;
     border: none !important;
     box-shadow: none;
+  }
+}
+.el-textarea {
+  .el-textarea__inner {
+    box-shadow: none !important;
   }
 }
 .icon-gauge {
