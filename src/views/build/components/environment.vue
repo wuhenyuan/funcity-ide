@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-31 14:20:50
- * @LastEditTime: 2023-11-30 11:00:55
+ * @LastEditTime: 2023-11-30 11:09:24
  * @LastEditors: su
  * @Description: 场景设置
  * @FilePath: \funcity-ide\src\views\build\components\environment.vue
@@ -438,9 +438,8 @@ const getCameraView = () => {
     const cache = funcity.map.getView();
     // 视角漫游数新增
     state.viewsConfig.roams.push(cache);
-    // funcity.viewControl.roams = cloneDeep(state.viewsConfig.roams);
+    funcity.viewControl.roams = cloneDeep(state.viewsConfig.roams);
     handleUpdate();
-    handleChange('roams', '视角-视角漫游-新增视角', 'viewsConfig');
     console.log('roams >>> ', state.viewsConfig.roams);
   }
 };
@@ -464,7 +463,6 @@ const handleRomas = (params) => {
       state.viewsConfig.roams.pop();
       if (window.funcity) window.funcity.viewControl.roams = cloneDeep(state.viewsConfig.roams);
       handleUpdate();
-      handleChange('roams', '视角-视角漫游-删除视角', 'viewsConfig');
       break;
     default:
       break;
