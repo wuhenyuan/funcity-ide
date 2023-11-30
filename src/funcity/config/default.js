@@ -313,3 +313,22 @@ export const PolygonGeojsonRightOptions = {
     }
   }
 };
+
+export const Tiledefault = {
+  type: 'TileLayer',
+  name: '底图',
+  id: 'base',
+  enable: true,
+  layerType: 'wmts',
+  rightSideOptions: {
+    url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png',
+    layerName: 'mars:hfgh',
+    layerFormat: 'png',
+    crs: 'EPSG:4326',
+    token: '',
+    subdomains: ['a', 'b', 'c', 'd'],
+    attribution:
+      '&copy; <a href="http://osm.org">OpenStreetMap</a> contributors, &copy; <a href="https://carto.com/">CARTO</a>',
+    isBaseLayer: true
+  }
+};

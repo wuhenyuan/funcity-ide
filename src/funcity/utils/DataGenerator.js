@@ -1,12 +1,14 @@
 /*
  * @Author: Su
  * @Date: 2023-11-24 14:23:35
- * @LastEditTime: 2023-11-27 15:30:23
+ * @LastEditTime: 2023-11-30 16:18:54
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\funcity\utils\DataGenerator.js
  */
-import { LineGeojsonRightOptions, PointGeojsonRightOptions } from '../config/default';
+
+import { cloneDeep } from 'lodash';
+import { LineGeojsonRightOptions, PointGeojsonRightOptions, Tiledefault } from '../config/default';
 
 const { maptalks } = window;
 export default class DataGenerator {
@@ -82,5 +84,16 @@ export default class DataGenerator {
       };
     }
     return config;
+  }
+
+  static generateTileDefault(data) {
+    const defaultdata = cloneDeep(Tiledefault);
+    defaultdata.layerType = data.type;
+    defaultdata.rightSideOptions.url = data.url;
+    defaultdata.rightSideOptions.layerName = data.layer;
+    defaultdata.rightSideOptions.layerFormat = data.format;
+    defaultdata.rightSideOptions.crs = data.crs;
+    defaultdata.rightSideOptions.token = data.token;
+    return defaultdata;
   }
 }
