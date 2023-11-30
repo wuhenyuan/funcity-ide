@@ -8,7 +8,12 @@
  */
 
 import { cloneDeep } from 'lodash';
-import { LineGeojsonRightOptions, PointGeojsonRightOptions, Tiledefault } from '../config/default';
+import {
+  LineGeojsonRightOptions,
+  PointGeojsonRightOptions,
+  PolygonGeojsonRightOptions,
+  Tiledefault
+} from '../config/default';
 
 const { maptalks } = window;
 export default class DataGenerator {
@@ -28,7 +33,7 @@ export default class DataGenerator {
   static genGeojsonOptionsByDataType(dataType) {
     if (dataType === 'line') return LineGeojsonRightOptions;
     if (dataType === 'point') return PointGeojsonRightOptions;
-    if (dataType === 'polygon') return [];
+    if (dataType === 'polygon') return PolygonGeojsonRightOptions;
     return [];
   }
 
