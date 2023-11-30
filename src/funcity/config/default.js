@@ -231,3 +231,85 @@ export const PointGeojsonRightOptions = {
     }
   }
 };
+// 面
+export const PolygonGeojsonRightOptions = {
+  // 多级设置 区间
+  // zoomId: '0-22',
+  maxZoom: 22,
+  minZoom: 0,
+  // 图层类型
+  renderType: '区域面', // 区域面 || 建筑效果 || 水体效果
+  // 透明度
+  markerFillOpacity: 1,
+  // 离地高度
+  altitude: 0,
+  // 拔高
+  heightKey: ['无'],
+  heightVal: 0,
+
+  style: {
+    // 填充效果
+    fillEffect: {
+      enable: true,
+      config: {
+        opacity: 1, // 透明度
+        verticalLight: false, // 垂直灯光
+        polygonFill: '#f60',
+        polygonPatternFile: '' //  填充贴图
+      }
+    },
+    // 边框效果
+    outline: {
+      renderType: '普通线', // 普通线, 3d围栏
+      enable: false,
+      config: {
+        linePatternFile: '', // 线填充
+        linePatternAnimSpeed: 0, //  模型动画
+        lineOpacity: 1, // 透明度
+        lineWidth: 14, // 线宽
+        lineColor: '#f00', // 填充色
+        bloom: false // 发光
+      }
+    },
+    // 窗体效果
+    window: {
+      enable: false,
+      config: {
+        baseColorTexture: '', // 窗体贴图
+        baseColorFactor: [1, 1, 1, 1], // 窗体颜色
+        emissiveFactor: [1, 1, 1], // 自发光颜色
+        emitColorFactor: 1, // 窗体颜色
+        emitMultiplicative: 0, // 自发光混合模式 0（相加） || 1（相乘）
+        hsv: [0, 0, 0], // hsv
+        roughnessFactor: 0.4, // 金属度
+        metallicFactor: 0.2, // 粗糙度
+        uvScale: [1, 1], // UV 偏移
+        uvOffset: [0, 0], // UV 重复
+        bloom: false
+      }
+    },
+    // 反射
+    ssr: {
+      enable: false,
+      config: {
+        metallicRoughnessTexture: '', // 金属贴图
+        roughnessFactor: 0.2, // 粗糙度
+        metallicFactor: 0.2, // 金属度
+
+        normalTexture: '', // 法线贴图（凹凸）
+        normalMapFactor: 1 // 法线强度因子
+      }
+    },
+    // AO 效果设置
+    aoEffect: {
+      enable: false,
+      config: {
+        occlusionTexture: '', // 环境光遮蔽纹理, 即反射图
+        clearCoatThickness: 5, // 清漆厚度
+        clearCoatFactor: 0, // 清漆强度因子
+        clearCoatIor: 1.4, // 反射强度
+        clearCoatRoughnessFactor: 0.04 // 清漆粗糙度
+      }
+    }
+  }
+};
