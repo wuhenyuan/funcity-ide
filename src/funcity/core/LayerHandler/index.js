@@ -24,7 +24,7 @@ export default class LayerHandler {
   }
 
   // 根据不同图层初始化
-  loadLayreByType(config) {
+  loadLayerByType(config) {
     switch (config.type) {
       case 'geojson':
         this.loadGeojson(config);
