@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-12 16:53:13
- * @LastEditTime: 2023-10-25 14:23:18
+ * @LastEditTime: 2023-11-30 10:56:09
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\layer\components\tileLayer.vue
@@ -34,9 +34,9 @@
         ></el-option>
       </el-select>
     </el-form-item>
-    <el-form-item label="瓦片矩阵ID" :rules="rules.isRequired">
+    <!-- <el-form-item label="瓦片矩阵ID" :rules="rules.isRequired">
       <el-input v-model="tileLayer.tileMatrixSetID" placeholder="请输入瓦片矩阵ID"></el-input>
-    </el-form-item>
+    </el-form-item> -->
     <el-form-item label="坐标系" :rules="rules.isRequired">
       <el-input v-model="tileLayer.crs" placeholder="请输入坐标系"></el-input>
     </el-form-item>
