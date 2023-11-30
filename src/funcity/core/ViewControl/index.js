@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-11-09 14:24:12
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-11-24 14:33:17
+ * @LastEditTime: 2023-11-30 10:52:25
  * @Description: 视角控制器
  */
 import Viewpoint from './Viewpoint';
@@ -46,7 +46,7 @@ export default class ViewControl {
           roamGap: () => this.setRoamGap(value)
         };
         try {
-          handle[property]();
+          handle[property] && handle[property]();
         } catch (error) {
           throw new Error(error);
         }

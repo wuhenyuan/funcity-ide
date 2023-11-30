@@ -435,17 +435,25 @@ const handleeffectsVisible = (item) => {
 const getCameraView = () => {
   const { funcity } = window;
   if (funcity) {
-    funcity.viewControl.pushViewpoint(funcity.map.getView());
+    const cache = funcity.map.getView();
     // 视角漫游数新增
-    state.viewsConfig.roams = funcity.viewControl.roams;
+    state.viewsConfig.roams.push(cache);
+    funcity.viewControl.roams = cloneDeep(state.viewsConfig.roams);
     handleUpdate();
-    console.log('roams >>> ', funcity.viewControl.roams);
+    console.log('roams >>> ', state.viewsConfig.roams);
   }
 };
 // 视角漫游操作
 const handleRomas = (params) => {
   switch (params) {
     case 'play':
+      {
+        const { funcity } = window;
+        if (funcity)
+          funcity.viewControl.roamPlay(() => {
+            console.log('播放完成');
+          });
+      }
       break;
     case 'add':
       getCameraView();
@@ -453,6 +461,7 @@ const handleRomas = (params) => {
     case 'delete':
       romesTabsName.value.pop();
       state.viewsConfig.roams.pop();
+      if (window.funcity) window.funcity.viewControl.roams = cloneDeep(state.viewsConfig.roams);
       handleUpdate();
       break;
     default:
