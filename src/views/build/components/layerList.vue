@@ -2,7 +2,8 @@
   <el-tree
     ref="treeRef"
     node-key="id"
-    highlight-current
+    :highlight-current="true"
+    :current-node-key="state.isActive"
     :data="state.list"
     :default-expand-all="true"
     :allow-drag="handleDrag"
@@ -10,6 +11,7 @@
     :props="state.defaultProps"
     :draggable="true"
     :render-content="renderContent"
+    @node-drop="handleNodeDrop"
   ></el-tree>
 </template>
 
@@ -41,7 +43,6 @@ const state = reactive({
 });
 // 监听点击
 const handleClick = (e) => {
-  // state.isActive = e.id === state.isActive || e instanceof Base ? e.id : null;
   state.isActive = e.id !== state.isActive ? e.id : null;
   treeRef.value.setCurrentKey(state.isActive);
   store.commit('updateActiveField', {
@@ -122,6 +123,15 @@ const handleDrop = (nodes, dropNode, type) => {
   // 不同级进行处理
   return false;
 };
+// 拖拽结束
+const handleNodeDrop = (params) => {
+  console.log(
+    '%c [  ]-136',
+    'font-size:13px; background:#8445bd; color:#c889ff;',
+    params,
+    state.list
+  );
+};
 // 监听拖拽完成
 // const handleNodeDrop = () => {
 //   console.log('%c [  ]-72', 'font-size:13px; background:#5454c1; color:#9898ff;', state.list);
@@ -131,15 +141,17 @@ watch(
   () => props.list,
   (n) => {
     state.list = n;
-    console.log(
-      '%c [ state.list ]-131',
-      'font-size:13px; background:#e2433a; color:#ff877e;',
-      state.list
-    );
   },
   {
     immediate: true,
     deep: true
+  }
+);
+
+watch(
+  () => store.state.active.layerRemove,
+  (n) => {
+    if (n && n.id) treeRef.value.remove(n);
   }
 );
 </script>
