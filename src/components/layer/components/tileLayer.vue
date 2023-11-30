@@ -1,9 +1,9 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-12 16:53:13
- * @LastEditTime: 2023-11-30 10:56:09
- * @LastEditors: su
- * @Description: 
+ * @LastEditTime: 2023-11-30 14:06:56
+ * @LastEditors: cy
+ * @Description:
  * @FilePath: \funcity-ide\src\components\layer\components\tileLayer.vue
 -->
 <template>
@@ -52,6 +52,7 @@
 <script setup>
 import { useStore } from 'vuex';
 import { reactive, ref } from 'vue';
+import DataGenerator from '@/funcity/utils/DataGenerator';
 import { tileType, imageType, rules } from '@/option/layerConfig';
 
 const store = useStore();
@@ -73,6 +74,8 @@ const tileLayer = reactive({
 const handleSubmit = () => {
   tileLayerForm.value.validate((flag) => {
     if (!flag) return;
+    console.log(tileLayer);
+    console.log(DataGenerator.generateTileDefault(tileLayer));
     store.commit('updateActiveField', {
       fields: ['layerInfo'],
       values: [{ name: '瓦片图层', data: tileLayer }]
