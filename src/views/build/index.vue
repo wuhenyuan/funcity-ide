@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-11-29 17:38:56
- * @LastEditors: sudongpeng denny@frontop.cn
+ * @LastEditTime: 2023-11-30 09:52:49
+ * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
 -->
@@ -355,14 +355,13 @@ const layerDrawerFun = (params) => {
           .then((res) => {
             const { code } = res.data;
             if (code !== 200) return;
-            // state.layers = state.layers.filter((item) => item.id !== selected.id);
-            const index = state.layers.findIndex((item) => item.id === selected.id);
-            if (index !== -1) {
-              state.layers.splice(index, 1);
-            }
             store.commit('updateActiveField', {
               fields: ['layerActive'],
               values: ['']
+            });
+            store.commit('updateActiveField', {
+              fields: ['layerRemove'],
+              values: [selected]
             });
             window.funcity.layerHandler.remove(selected);
           })
