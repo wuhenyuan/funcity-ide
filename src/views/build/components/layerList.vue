@@ -12,6 +12,7 @@
     :draggable="true"
     :render-content="renderContent"
     @node-drop="handleNodeDrop"
+    @node-click="handleClick"
   ></el-tree>
 </template>
 
@@ -45,6 +46,7 @@ const state = reactive({
 const handleClick = (e) => {
   state.isActive = e.id !== state.isActive ? e.id : null;
   treeRef.value.setCurrentKey(state.isActive);
+
   store.commit('updateActiveField', {
     fields: ['layerActive'],
     values: [state.isActive ? e : '']
@@ -81,8 +83,7 @@ const renderContent = (h, { node, data }) => {
       style: 'width:100%',
       class: 'custom-tree-node flex flex-justify-between',
       onmouseover: () => handleMove(data, 'over'),
-      onmouseout: () => handleMove(data, 'out'),
-      onClick: () => handleClick(data)
+      onmouseout: () => handleMove(data, 'out')
     },
     h(
       'div',
@@ -132,10 +133,6 @@ const handleNodeDrop = (params) => {
     state.list
   );
 };
-// 监听拖拽完成
-// const handleNodeDrop = () => {
-//   console.log('%c [  ]-72', 'font-size:13px; background:#5454c1; color:#9898ff;', state.list);
-// };
 
 watch(
   () => props.list,
