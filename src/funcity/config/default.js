@@ -236,7 +236,7 @@ export const Tiledefault = {
   type: 'TileLayer',
   name: '底图',
   id: 'base',
-  visible: true,
+  enable: true,
   layerType: 'wmts',
   rightSideOptions: {
     url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png',

@@ -740,19 +740,6 @@ export const cityData1 = [
         }
       }
     },
-    layers: [
-      {
-        type: 'TileLayer',
-        id: 'base',
-        name: '底图',
-        urlTemplate: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png',
-        subdomains: ['a', 'b', 'c', 'd'],
-        attribution:
-          '&copy; <a href="http://osm.org">OpenStreetMap</a> contributors, &copy; <a href="https://carto.com/">CARTO</a>',
-        enable: true,
-        isbaselayer: true, // 基础图层
-        rightSideOptions: {}
-      }
-    ]
+    layers: []
   }
 ];

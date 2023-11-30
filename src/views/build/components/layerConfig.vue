@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-11-27 16:39:39
- * @LastEditTime: 2023-11-29 17:36:36
+ * @LastEditTime: 2023-11-30 16:14:42
  * @LastEditors: su
  * @Description: 图层设置
  * @FilePath: \funcity-ide\src\views\build\components\layerConfig.vue
@@ -20,6 +20,61 @@
       />
     </el-form-item>
     <el-collapse accordion v-model="state.layerActive">
+      <el-collapse-item name="底图设置" title="底图设置" v-if="state.data.type === 'TileLayer'">
+        <el-form-item label="类型选择">
+          <ft-select
+            v-model="state.data.layerType"
+            :dic="tileType"
+            placeholder="请选择"
+            @change="handleChange('layerType', state.data.layerType)"
+          />
+        </el-form-item>
+        <el-form-item label="图层名称">
+          <ft-input
+            v-model="state.data.name"
+            placeholder="请输入底图名称"
+            @change="handleChange('name', state.data.name)"
+          />
+        </el-form-item>
+        <el-form-item label="数据源地址">
+          <ft-input
+            type="textarea"
+            v-model="state.data.rightSideOptions.url"
+            placeholder="请输入数据源地址"
+            @change="handleChange('url', state.data.rightSideOptions.url)"
+          />
+        </el-form-item>
+        <el-form-item label="数据格式">
+          <ft-select
+            v-model="state.data.rightSideOptions.layerFormat"
+            :dic="imageType"
+            placeholder="请选择"
+            @change="handleChange('layerFormat', state.data.rightSideOptions.layerFormat)"
+          />
+        </el-form-item>
+        <el-form-item label="坐标系">
+          <ft-input
+            v-model="state.data.rightSideOptions.crs"
+            placeholder="请输入坐标系"
+            @change="handleChange('crs', state.data.rightSideOptions.crs)"
+          />
+        </el-form-item>
+        <el-form-item label="token">
+          <ft-input
+            type="textarea"
+            v-model="state.data.rightSideOptions.token"
+            placeholder="请输入token"
+            @change="handleChange('token', state.data.rightSideOptions.token)"
+          />
+        </el-form-item>
+        <el-form-item label="设为底图">
+          <el-checkbox
+            :disabled="!isBaseLayer"
+            v-model="state.data.rightSideOptions.isBaseLayer"
+            @change="handleChange('isBaseLayer', state.data.rightSideOptions.isBaseLayer)"
+          />
+        </el-form-item>
+      </el-collapse-item>
       <el-collapse-item name="基础设置" title="基础设置" v-if="state.styleConfig">
         <el-form-item label="图层类型">
           <ft-select
@@ -69,7 +124,7 @@
           ></ft-input>
         </el-form-item>
       </el-collapse-item>
-      <el-collapse-item name="效果设置" title="效果设置">
+      <el-collapse-item name="效果设置" title="效果设置" v-if="state.styleConfig">
         <template v-if="state.data.dataType === 'line'">
           <el-form-item label="颜色填充">
             <ft-color-picker
@@ -288,7 +343,14 @@
 import { computed, onMounted, reactive, watch } from 'vue';
 import { useStore } from 'vuex';
 import { getAllCityLayersEdit } from '@/api/build';
-import { layerLinesDic, layerPointsDic, layerPolygonsDic, markerType } from '@/option/layerConfig';
+import {
+  layerLinesDic,
+  layerPointsDic,
+  layerPolygonsDic,
+  markerType,
+  tileType,
+  imageType
+} from '@/option/layerConfig';
 
 const store = useStore();
 const state = reactive({
@@ -305,6 +367,19 @@ const dateTypeArr = {
 };
 const dataTypeDic = computed(() => {
   return dateTypeArr[state.data.dataType];
+});
+const isBaseLayer = computed(() => {
+  /**
+   * 是否可设置底图
+   * 1.未设置默认底图时 可勾选
+   * 2.已设置默认底图 且当前选中图层为已勾选图层时 可操作
+   */
+  let res = true;
+  //  已有默认底图
+  if (store.state.active.isBaseLayer && store.state.active.isBaseLayer.id !== state.data.id) {
+    res = false;
+  }
+  return res;
 });
 const handleChange = (name, value) => {
   getAllCityLayersEdit({
@@ -327,9 +402,9 @@ watch(
   () => store.state.active.layerActive,
   (n) => {
     state.data = n;
+    if (n.type === 'TileLayer') state.layerActive = '底图设置';
     state.styleConfig = state.data.rightSideOptions?.style || null;
     state.showZoom = state.data.rightSideOptions?.maxZoom >= 0;
-
     if (state.showZoom) {
       state.zoomInterval = [
         state.data.rightSideOptions.minZoom,
