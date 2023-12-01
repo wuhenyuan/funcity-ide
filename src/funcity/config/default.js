@@ -89,8 +89,8 @@ export const sceneConfig = {
     },
     bloom: {
       enable: true, // 是否开启泛光
-      factor: 1, // 强度因子 0.1 - 5
-      threshold: 0, // 最小阈值（亮度低于阈值的区域不发光） 0 - 1
+      factor: 5, // 强度因子 0.1 - 5
+      threshold: 0.5, // 最小阈值（亮度低于阈值的区域不发光） 0 - 1
       radius: 1 // 泛光半径 0.1 - 4
     },
     outline: {

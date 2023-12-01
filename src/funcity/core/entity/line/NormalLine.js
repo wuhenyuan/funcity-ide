@@ -1,7 +1,7 @@
 /* eslint-disable sonarjs/no-identical-functions */
 import { setMinioUrl } from '@/config';
-import * as meshline from '../../effects/meshline/main';
-import SpriteLine from '../../effects/SpriteLine';
+import * as meshline from '../../../effects/meshline/main';
+import SpriteLine from '../../../effects/SpriteLine';
 
 const { THREE, maptalks } = window;
 
@@ -126,7 +126,7 @@ export default class NormalLine {
   }
 
   // 更新normalLine的样式
-  updateLineSymbol(key, val) {
+  updateFtSymbol(key, val) {
     if (['minZoom', 'maxZoom'].includes(key)) {
       this.configs[key] = val;
       this.zoomHandle();
