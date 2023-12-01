@@ -2,116 +2,19 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-11-07 16:07:10
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2023-11-09 17:08:56
+ * @LastEditTime: 2023-12-01 17:32:53
  * @FilePath: \funcity-ide\src\funcity\core\vtLayer\geoPointLayer.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
+import { setMinioUrl } from '@/config';
+import NormalPoint from '../entity/point/NormalPoint';
 
 const { maptalks } = window;
 
 class GeoPointLayer {
-  constructor(pointLayer) {
-    this.pointLayer = pointLayer;
-  }
-
-  /**
-   * @description 初始化PointLayer
-   */
-  static _createDefaultLayer(map) {
-    const data = {
-      type: 'FeatureCollection',
-      features: [
-        {
-          type: 'Feature',
-          geometry: {
-            type: 'Point',
-            coordinates: [120.1862434, 30.31784858, 100]
-          },
-          properties: {}
-        },
-        {
-          type: 'Feature',
-          geometry: {
-            type: 'Point',
-            coordinates: [120.194314, 30.34644838, 100]
-          },
-          properties: {}
-        },
-        {
-          type: 'Feature',
-          geometry: {
-            type: 'Point',
-            coordinates: [120.1911453, 30.33728535, 100]
-          },
-          properties: {}
-        },
-        {
-          type: 'Feature',
-          geometry: {
-            type: 'Point',
-            coordinates: [120.1924787, 30.32657846, 300]
-          },
-          properties: {}
-        },
-        {
-          type: 'Feature',
-          geometry: {
-            type: 'Point',
-            coordinates: [120.1723801, 30.27646996, 300]
-          },
-          properties: {}
-        }
-      ]
-    };
-    for (let i = 0; i < 100000; i += 1) {
-      data.features.push({
-        type: 'Feature',
-        geometry: {
-          type: 'Point',
-          coordinates: [120.1723801 + Math.random(), 30.27646996 + Math.random(), 300]
-        },
-        properties: {}
-      });
-    }
-    const layer = new maptalks.GeoJSONVectorTileLayer(`point`, {
-      data
-    });
-    layer.on('dataload', (e) => {
-      map.fitExtent(e.extent);
-      // map.on('mousemove', (ee) => {
-      //   const features = layer.identify(ee.coordinate);
-      //   if (!features || !features.length) {
-      //     return;
-      //   }
-      //   const { feature } = features[features.length - 1].data;
-      //   console.log(feature);
-      // });
-    });
-    layer.setStyle([
-      {
-        filter: true,
-        renderPlugin: {
-          dataConfig: {
-            type: 'point'
-          },
-          sceneConfig: {
-            collision: true,
-            fading: false,
-            depthFunc: 'always'
-          },
-          type: 'icon'
-        },
-        symbol: {
-          markerType: 'ellipse',
-          markerFill: '#1bbc9b',
-          markerHeight: 21,
-          markerWidth: 21
-        }
-      }
-    ]);
-
-    layer.addTo(map.getLayer('group'));
-    return layer;
+  constructor(map) {
+    this.map = map;
+    this.resource = {};
   }
 
   /**
@@ -190,6 +93,7 @@ class GeoPointLayer {
           type: 'icon'
         },
         symbol: {
+          markerBloom: true,
           markerType: 'ellipse',
           markerFill: '#1bbc9b',
           markerHeight: 21,
@@ -226,11 +130,51 @@ class GeoPointLayer {
     return layer;
   }
 
-  /**
-   * @description 更新
-   */
-  updateSymbol(updateData) {
-    this.pointLayer.updateSymbol(0, updateData);
+  async initLayerByConfig(config, options = {}) {
+    this.configs = config;
+    const { data, url } = config;
+    // 获取数据
+    let geojson = null;
+    if (data) {
+      geojson = data;
+    } else {
+      geojson = await fetch(setMinioUrl(url)).then((json) => json.json());
+    }
+    this.createPoint(geojson, config, options);
+  }
+
+  fitExtent(layer) {
+    if (!(this.map && this.map.getLayer('group'))) return;
+    const layer3d = this.map.getLayer('group').getLayer(layer.id);
+    if (layer3d) {
+      this.map.fitExtent(layer3d.getExtent());
+    }
+  }
+
+  createPoint(geojson, config, options) {
+    const { renderType } = config.rightSideOptions;
+    if (renderType === '常规点') {
+      const optionsCopy = options;
+      optionsCopy.data = geojson;
+      const data = {
+        config,
+        options: optionsCopy
+      };
+      const np = new NormalPoint(this.map, data);
+      this.resource[config.id] = np;
+    } else if (renderType === '热力图') {
+      console.log('热力图');
+    }
+  }
+
+  update(id, key, val) {
+    const curLayer = this.resource[id];
+    curLayer.updateFtSymbol(key, val);
+  }
+
+  remove(id) {
+    this.resource[id].destroy();
+    delete this.resource[id];
   }
 }
 

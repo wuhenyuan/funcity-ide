@@ -1,3 +1,4 @@
+/* eslint-disable import/no-named-as-default-member */
 /* eslint-disable class-methods-use-this */
 import { mapConfig, sceneConfig } from '../config/default';
 import EnvManager from './EnvManager';
@@ -5,7 +6,6 @@ import Tools from '../utils/Tools';
 import FileManager from './FileManager';
 import ViewControl from './ViewControl';
 import PostEffect from './PostEffect';
-// import GeoPointLayer from './vtLayer/geoPointLayer';
 import LayerHandler from './LayerHandler';
 
 const { maptalks } = window;
@@ -40,7 +40,6 @@ export class Funcity {
       this.postEffect = new PostEffect(map);
     }
     this.map = map;
-
     return this;
   }
 
