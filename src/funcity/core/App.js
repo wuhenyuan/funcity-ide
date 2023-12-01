@@ -2,7 +2,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-11-29 15:54:21
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-12-01 15:41:14
+ * @LastEditTime: 2023-12-01 18:12:35
  * @Description:Funcity 根模块，用于挂载各个组件
  */
 /* eslint-disable class-methods-use-this */
@@ -12,7 +12,6 @@ import Tools from '../utils/Tools';
 import FileManager from './FileManager';
 import ViewControl from './ViewControl';
 import PostEffect from './PostEffect';
-// import GeoPointLayer from './vtLayer/geoPointLayer';
 import LayerHandler from './LayerHandler';
 
 const { maptalks } = window;
@@ -47,7 +46,6 @@ export class Funcity {
       this.postEffect = new PostEffect(map);
     }
     this.map = map;
-
     return this;
   }
 

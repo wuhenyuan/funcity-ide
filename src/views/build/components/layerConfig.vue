@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-11-27 16:39:39
- * @LastEditTime: 2023-12-01 15:36:55
+ * @LastEditTime: 2023-12-01 18:14:15
  * @LastEditors: sudongpeng denny@frontop.cn
  * @Description: 图层设置
  * @FilePath: \funcity-ide\src\views\build\components\layerConfig.vue
@@ -198,7 +198,7 @@
         <template v-if="state.data.dataType === 'point'">
           <el-tabs
             v-model="state.data.rightSideOptions.ftMarkerType"
-            @tab-change="handleChange('ftMarkerType', state.data.rightSideOptions.ftMarkerType)"
+            @tab-change="handleChange('ftMarkerType', store.state.active.layerActive)"
           >
             <el-tab-pane label="矢量" :name="0">
               <el-form-item label="图形">
