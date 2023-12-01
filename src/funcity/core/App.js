@@ -1,3 +1,10 @@
+/*
+ * @Author: 苏东鹏
+ * @Date: 2023-11-29 15:54:21
+ * @LastEditors: sudongpeng denny@frontop.cn
+ * @LastEditTime: 2023-12-01 15:41:14
+ * @Description:Funcity 根模块，用于挂载各个组件
+ */
 /* eslint-disable class-methods-use-this */
 import { mapConfig, sceneConfig } from '../config/default';
 import EnvManager from './EnvManager';
