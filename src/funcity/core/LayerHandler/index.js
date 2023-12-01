@@ -1,13 +1,14 @@
 /*
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-11-28 14:36:33
- * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-12-01 09:48:25
+ * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2023-12-01 17:36:04
  * @FilePath: \funcity-ide\src\funcity\core\LayerHandler\index.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
 import GeoLineLayer from '../vtLayer/geoLineLayer';
 import GeoPolygonLayer from './GeoPolygonLayer';
+import GeoPointLayer from '../vtLayer/geoPointLayer';
 
 export default class LayerHandler {
   constructor(map) {
@@ -44,10 +45,9 @@ export default class LayerHandler {
   // 加载geojson数据
   loadGeojson(data) {
     if (data.dataType === 'line') {
-      const testData = data;
-      // testData.url = '/road.geojson';
-      // testData.rightSideOptions.style.fill = '/nanshan-road1.png';
-      this.labor.geoLineLabor.initLayerByConfig(testData, { isinit: true });
+      this.labor.geoLineLabor.initLayerByConfig(data, { isinit: true });
+    } else if (data.dataType === 'point') {
+      this.labor.geoPointLabor.initLayerByConfig(data, { isinit: true });
     }
     if (data.dataType === 'polygon') {
       console.log('data', data);
@@ -60,6 +60,7 @@ export default class LayerHandler {
     const threeLayer = this.map.getLayer('group').getLayer('threeLayer');
     this.labor.geoLineLabor = new GeoLineLayer(this.map, threeLayer);
     this.labor.geoPolygonLabor = new GeoPolygonLayer(this.map);
+    this.labor.geoPointLabor = new GeoPointLayer(this.map);
   }
 
   // 根据数据类型获取主管labor
@@ -67,6 +68,9 @@ export default class LayerHandler {
     let labor = null;
     if (lyr.type === 'geojson' && lyr.dataType === 'line') {
       labor = this.labor.geoLineLabor;
+    }
+    if (lyr.type === 'geojson' && lyr.dataType === 'point') {
+      labor = this.labor.geoPointLabor;
     }
     return labor;
   }
@@ -76,7 +80,7 @@ export default class LayerHandler {
     if (!layer) return;
     switch (layer.type) {
       case 'geojson':
-        this.labor.geoLineLabor.fitExtent(layer);
+        this.getLaborByType(layer).fitExtent(layer);
         break;
       case '瓦片图层':
         break;
