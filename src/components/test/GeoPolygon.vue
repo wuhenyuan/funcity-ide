@@ -93,57 +93,56 @@ onMounted(() => {
   const map = useMap(container.value);
   if (map.isLoaded()) {
     const geopolygonManager = new GeoPolygonLayer(map);
+    window.geopolygonManager = geopolygonManager;
     geopolygonManager.initLayerByConfig(testdata).then((layer) => {
       layer.addTo(map.getLayer('group'));
       layer.on('dataload', (e) => {
         map.fitExtent(e.extent);
       });
-      geopolygonManager.controler.setFillColor('#fff');
     });
     const f1 = gui.value.addFolder('基础设置');
     f1.open();
-    f1.add({ layerType: 'fill' }, 'layerType', {
-      区域面: 'fill',
-      建筑效果: 'lit',
-      水体效果: 'water'
-    }).onChange((val) => {
-      geopolygonManager.controler.setRenderPlugin('polygon', val);
-      console.log('>>>', geopolygonManager.controler.style);
-    });
-    f1.addColor({ color: 'rgb(233,233,233)' }, 'color').onChange((val) => {
-      geopolygonManager.controler.setFillColor(val);
-    });
+    // f1.add({ layerType: 'fill' }, 'layerType', {
+    //   区域面: 'fill',
+    //   建筑效果: 'lit',
+    //   水体效果: 'water'
+    // }).onChange((val) => {
+    //   geopolygonManager.controler.setRenderPlugin('polygon', val);
+    //   console.log('>>>', geopolygonManager.controler.style);
+    // });
+    // f1.addColor({ color: 'rgb(233,233,233)' }, 'color').onChange((val) => {
+    //   geopolygonManager.controler.setFillColor(val);
+    // });
 
-    f1.add({ isBloom: false }, 'isBloom').onChange((val) => {
-      geopolygonManager.controler.setBloom(val);
-      console.log('controler', geopolygonManager.controler);
-    });
+    // f1.add({ isBloom: false }, 'isBloom').onChange((val) => {
+    //   geopolygonManager.controler.setBloom(val);
+    //   console.log('controler', geopolygonManager.controler);
+    // });
 
-    f1.add({ addOutline: false }, 'addOutline').onChange((val) => {
-      // eslint-disable-next-line no-unused-expressions
-      val
-        ? geopolygonManager.controler.addOutline(val)
-        : geopolygonManager.controler.removeOutline();
-      console.log('val', val);
-    });
+    // f1.add({ addOutline: false }, 'addOutline').onChange((val) => {
+    //   // eslint-disable-next-line no-unused-expressions
+    //   val
+    //     ? geopolygonManager.controler.addOutline(val)
+    //     : geopolygonManager.controler.removeOutline();
+    //   console.log('val', val);
+    // });
 
-    f1.add({ outlineWidth: 3 }, 'outlineWidth', 1, 10, 1).onChange((val) => {
-      geopolygonManager.controler.setOutlineWidth(val);
-    });
+    // f1.add({ outlineWidth: 3 }, 'outlineWidth', 1, 10, 1).onChange((val) => {
+    //   geopolygonManager.controler.setOutlineWidth(val);
+    // });
 
-    f1.addColor({ outlineColor: '#fffb0d' }, 'outlineColor').onChange((val) => {
-      geopolygonManager.controler.setOutlineColor(val);
-    });
+    // f1.addColor({ outlineColor: '#fffb0d' }, 'outlineColor').onChange((val) => {
+    //   geopolygonManager.controler.setOutlineColor(val);
+    // });
 
-    f1.add({ altitudeProperty: null }, 'altitudeProperty', [null, 'Floor']).onChange((val) => {
-      geopolygonManager.controler.setDataConfig('altitudeProperty', val);
-      console.log(geopolygonManager.controler.style);
-    });
+    // f1.add({ altitudeProperty: null }, 'altitudeProperty', [null, 'Floor']).onChange((val) => {
+    //   geopolygonManager.controler.setDataConfig('altitudeProperty', val);
+    //   console.log(geopolygonManager.controler.style);
+    // });
 
-    f1.add({ altitudeScale: 1 }, 'altitudeScale', 1, 10, 1).onChange((val) => {
-      geopolygonManager.controler.setDataConfig('altitudeScale', val);
-    });
-    window.map = map;
+    // f1.add({ altitudeScale: 1 }, 'altitudeScale', 1, 10, 1).onChange((val) => {
+    //   geopolygonManager.controler.setDataConfig('altitudeScale', val);
+    // });
   }
 });
 </script>
