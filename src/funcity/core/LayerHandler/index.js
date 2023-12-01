@@ -2,11 +2,12 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-11-28 14:36:33
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-11-30 17:19:21
+ * @LastEditTime: 2023-12-01 09:48:25
  * @FilePath: \funcity-ide\src\funcity\core\LayerHandler\index.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
 import GeoLineLayer from '../vtLayer/geoLineLayer';
+import GeoPolygonLayer from './GeoPolygonLayer';
 
 export default class LayerHandler {
   constructor(map) {
@@ -50,6 +51,7 @@ export default class LayerHandler {
     }
     if (data.dataType === 'polygon') {
       console.log('data', data);
+      this.labor.geoPolygonLabor.initLayerByConfig(data, { isinit: true });
     }
   }
 
@@ -57,6 +59,7 @@ export default class LayerHandler {
   initLabor() {
     const threeLayer = this.map.getLayer('group').getLayer('threeLayer');
     this.labor.geoLineLabor = new GeoLineLayer(this.map, threeLayer);
+    this.labor.geoPolygonLabor = new GeoPolygonLayer(this.map);
   }
 
   // 根据数据类型获取主管labor

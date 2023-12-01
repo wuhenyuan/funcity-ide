@@ -20,14 +20,14 @@ const testRoute = [
     component: () => import('@/components/test/DrawPolygon.vue')
   },
   {
-    path: 'GeoVTControl',
-    name: 'GeoVTControl',
-    component: () => import('@/components/test/GeoVTControl.vue')
-  },
-  {
     path: 'EnvThree',
     name: 'EnvThree',
     component: () => import('@/components/test/EnvThree.vue')
+  },
+  {
+    path: 'GeoPolygon',
+    name: 'GeoPolygon',
+    component: () => import('@/components/test/GeoPolygon.vue')
   }
 ];
 
