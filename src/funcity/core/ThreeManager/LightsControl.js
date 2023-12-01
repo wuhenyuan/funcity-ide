@@ -1,3 +1,10 @@
+/*
+ * @Author: 苏东鹏
+ * @Date: 2023-11-28 11:45:14
+ * @LastEditors: sudongpeng denny@frontop.cn
+ * @LastEditTime: 2023-12-01 15:44:22
+ * @Description:灯光管理器
+ */
 /* eslint-disable no-unused-vars */
 /* eslint-disable class-methods-use-this */
 

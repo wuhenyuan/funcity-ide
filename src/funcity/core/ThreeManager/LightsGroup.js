@@ -1,3 +1,10 @@
+/*
+ * @Author: 苏东鹏
+ * @Date: 2023-11-28 10:57:06
+ * @LastEditors: sudongpeng denny@frontop.cn
+ * @LastEditTime: 2023-12-01 15:44:34
+ * @Description: 灯光组 初始化
+ */
 /* eslint-disable class-methods-use-this */
 
 const { THREE } = window;

@@ -9,14 +9,12 @@ import EnvManager from './core/EnvManager';
 import FileManager from './core/FileManager';
 import VtLayerManager from './core/vtLayer';
 import Tools from './utils/Tools';
-import Constant from './core/Constant';
 import { Funcity as _Funcity } from './core/App';
 import ViewControl from './core/ViewControl';
 
 const Funcity = {
   App: _Funcity,
   Tools,
-  Constant,
   EnvManager,
   FileManager,
   VtLayerManager,

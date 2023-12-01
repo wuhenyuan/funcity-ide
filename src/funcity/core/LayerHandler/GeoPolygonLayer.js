@@ -2,8 +2,8 @@
  * @Author: 苏东鹏
  * @Date: 2023-11-30 17:42:13
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-12-01 11:39:35
- * @Description:
+ * @LastEditTime: 2023-12-01 15:45:33
+ * @Description:GeoPolygon 集合
  */
 /* eslint-disable no-param-reassign */
 /* eslint-disable sonarjs/no-identical-functions */
@@ -59,8 +59,8 @@ class GeoPolygonLayer {
   }
 
   update(id, key, val) {
-    const curLayer = this.resource[id];
-    curLayer.updateLineSymbol(key, val);
+    console.log('id, key, val', id, key, val);
+    return this;
   }
 
   remove(id) {

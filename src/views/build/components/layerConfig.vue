@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-11-27 16:39:39
- * @LastEditTime: 2023-11-30 16:14:42
- * @LastEditors: su
+ * @LastEditTime: 2023-12-01 15:36:55
+ * @LastEditors: sudongpeng denny@frontop.cn
  * @Description: 图层设置
  * @FilePath: \funcity-ide\src\views\build\components\layerConfig.vue
 -->
@@ -390,6 +390,7 @@ const handleChange = (name, value) => {
     config: JSON.stringify(state.data),
     activeStatus: true
   }).then((res) => {
+    console.log('res', res);
     const { code } = res.data;
     if (code !== 200) return;
     store.commit('updateActiveField', {
