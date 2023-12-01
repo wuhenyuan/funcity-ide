@@ -1,17 +1,18 @@
+/* eslint-disable sonarjs/cognitive-complexity */
 /* eslint-disable no-unused-expressions */
 /* eslint-disable no-param-reassign */
 /*
  * @Author: 苏东鹏
  * @Date: 2023-10-27 15:33:44
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-12-01 11:42:58
+ * @LastEditTime: 2023-12-01 17:08:12
  * @Description:  Geojson 数据
  */
 import renderPlugins from '../../config/renderPlugins';
 import Tools from '../../utils/Tools';
 
 export default class GeoPolygon {
-  constructor(geoLayer) {
+  constructor(geoLayer, renderType) {
     const { style } = geoLayer.getStyle();
     try {
       this.label = GeoPolygon.getName(geoLayer.options.data || '');
@@ -21,7 +22,12 @@ export default class GeoPolygon {
     }
     this.parent = geoLayer.getId();
     this.style = undefined;
-    this.effectType = '2d';
+    if (renderType) {
+      this.effectType = renderType === '区域面' ? '2d' : '3d';
+    } else {
+      this.effectType = '2d';
+    }
+    this.effectType = renderType === '区域面' ? '2d' : '3d';
     Object.defineProperty(this, '_layer', {
       value: geoLayer,
       enumerable: false,
@@ -30,13 +36,13 @@ export default class GeoPolygon {
     });
 
     Object.defineProperty(this, '_style2d', {
-      value: Tools.copy(style),
+      value: this.effectType === '2d' ? Tools.copy(style) : undefined,
       enumerable: false,
       writable: true,
       configurable: true
     });
     Object.defineProperty(this, '_style3d', {
-      value: undefined,
+      value: this.effectType === '3d' ? Tools.copy(style) : undefined,
       enumerable: false,
       writable: true,
       configurable: true
