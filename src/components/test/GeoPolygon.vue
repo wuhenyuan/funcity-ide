@@ -28,6 +28,7 @@ onMounted(() => {
   if (map.isLoaded()) {
     const geopolygonManager = new GeoPolygonLayer(map);
     window.geopolygonManager = geopolygonManager;
+    console.log('geopolygonManager', geopolygonManager);
     geopolygonManager.initLayerByConfig(testdata).then((layer) => {
       layer.addTo(map.getLayer('group'));
       layer.on('dataload', (e) => {

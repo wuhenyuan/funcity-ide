@@ -15,19 +15,14 @@ export default class GeoPolygon {
   constructor(geoLayer, renderType) {
     const { style } = geoLayer.getStyle();
     try {
-      this.label = GeoPolygon.getName(geoLayer.options.data || '');
+      this.dataName = GeoPolygon.getName(geoLayer.options.data);
     } catch (error) {
-      this.label = 'singleData';
+      this.dataName = 'singleData';
       console.log('error', error);
     }
-    this.parent = geoLayer.getId();
-    this.style = undefined;
-    if (renderType) {
-      this.effectType = renderType === '区域面' ? '2d' : '3d';
-    } else {
-      this.effectType = '2d';
-    }
-    this.effectType = renderType === '区域面' ? '2d' : '3d';
+    this.layerId = geoLayer.getId();
+    this.style = style;
+    this.renderType = renderType;
     Object.defineProperty(this, '_layer', {
       value: geoLayer,
       enumerable: false,
@@ -35,33 +30,22 @@ export default class GeoPolygon {
       configurable: false
     });
 
-    Object.defineProperty(this, '_style2d', {
-      value: this.effectType === '2d' ? Tools.copy(style) : undefined,
-      enumerable: false,
-      writable: true,
-      configurable: true
-    });
-    Object.defineProperty(this, '_style3d', {
-      value: this.effectType === '3d' ? Tools.copy(style) : undefined,
-      enumerable: false,
-      writable: true,
-      configurable: true
-    });
-    // 默认2d渲染
-    this.style = this._style2d;
+    // Object.defineProperty(this, '_style2d', {
+    //   value: this.effectType === '2d' ? Tools.copy(style) : undefined,
+    //   enumerable: false,
+    //   writable: true,
+    //   configurable: true
+    // });
+    // Object.defineProperty(this, '_style3d', {
+    //   value: this.effectType === '3d' ? Tools.copy(style) : undefined,
+    //   enumerable: false,
+    //   writable: true,
+    //   configurable: true
+    // });
     return new Proxy(this, {
       get: (target, property) => target[property],
       set: (target, property, value) => {
         target[property] = value;
-        if (property === 'visible') {
-          geoLayer.options.visible = target[property];
-        }
-        if (property === 'label') {
-          geoLayer.options.data.name = target[property];
-        }
-        if (property === 'effectType') {
-          value === '3d' ? (this.style = this._style3d) : (this.style = this._style2d);
-        }
         return true;
       }
     });
