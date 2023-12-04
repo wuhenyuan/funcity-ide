@@ -48,6 +48,9 @@ export default class GeoPolygon {
       get: (target, property) => target[property],
       set: (target, property, value) => {
         target[property] = value;
+        if (property === 'renderType') {
+          this.switchRenderType(value);
+        }
         return true;
       }
     });
