@@ -250,13 +250,15 @@ export const PolygonGeojsonRightOptions = {
   style: {
     /** 平面 */
     // 填充效果
-    fillEffect: {
+    topPolygon: {
       enable: true,
       config: {
-        opacity: 1, // 透明度
-        verticalLight: false, // 垂直灯光
-        polygonFill: '#f60',
-        polygonPatternFile: '' //  填充贴图
+        bloom: false,
+        ssr: false,
+        polygonOpacity: 1, // 透明度
+        material: {
+          baseColorFactor: [1, 1, 1, 1] // 颜色
+        }
       }
     },
     // 边框效果
@@ -275,7 +277,7 @@ export const PolygonGeojsonRightOptions = {
 
     /** 建筑面 */
     // 窗体效果
-    window: {
+    sidePolygon: {
       enable: false,
       config: {
         material: {
