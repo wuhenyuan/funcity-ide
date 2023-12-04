@@ -1,14 +1,14 @@
 <!--
  * @Author: Su
  * @Date: 2023-11-14 18:00:58
- * @LastEditTime: 2023-11-17 14:31:48
+ * @LastEditTime: 2023-12-04 10:24:12
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\ft-element\select.vue
 -->
 <template>
   <div class="ft-select">
-    <el-select v-model="data" :placeholder="placeholder">
+    <el-select v-model="modelData" :placeholder="placeholder" @change="handleChange">
       <el-option
         v-for="item in dic"
         :key="item.value"
@@ -22,7 +22,7 @@
 </template>
 
 <script setup>
-import { computed, defineProps, defineEmits } from 'vue';
+import { defineProps, defineEmits, ref, watch } from 'vue';
 
 const props = defineProps({
   modelValue: { type: String },
@@ -33,14 +33,16 @@ const props = defineProps({
 });
 
 const emits = defineEmits(['update:modelValue']);
-const data = computed({
-  get() {
-    return props.modelValue;
-  },
-  set(value) {
-    emits('update:modelValue', value);
+const modelData = ref(props.modelValue);
+watch(
+  () => props.modelValue,
+  (n) => {
+    modelData.value = n;
   }
-});
+);
+const handleChange = (params) => {
+  emits('change', emits('update:modelValue', params));
+};
 </script>
 
 <style lang="scss" scoped>

@@ -244,7 +244,7 @@ export const PolygonGeojsonRightOptions = {
   // 离地高度
   altitude: 0,
   // 拔高
-  heightKey: ['无'],
+  heightKey: '无',
   heightVal: 0,
 
   style: {
@@ -260,7 +260,7 @@ export const PolygonGeojsonRightOptions = {
     },
     // 边框效果
     outline: {
-      renderType: '普通线', // 普通线, 3d围栏
+      renderType: '普通线', // 普通线, 3d围栏(暂时不做)
       enable: false,
       config: {
         linePatternFile: '', // 线填充
@@ -278,13 +278,13 @@ export const PolygonGeojsonRightOptions = {
         baseColorTexture: '', // 窗体贴图
         baseColorFactor: [1, 1, 1, 1], // 窗体颜色
         emissiveFactor: [1, 1, 1], // 自发光颜色
-        emitColorFactor: 1, // 窗体颜色
+        emitColorFactor: '#07A8FF', // 窗体颜色 rgb
         emitMultiplicative: 0, // 自发光混合模式 0（相加） || 1（相乘）
         hsv: [0, 0, 0], // hsv
         roughnessFactor: 0.4, // 金属度
         metallicFactor: 0.2, // 粗糙度
         uvScale: [1, 1], // UV 偏移
-        uvOffset: [0, 0], // UV 重复
+        uvOffset: [0, 0], // UV 重复 0.01-1
         bloom: false
       }
     },
