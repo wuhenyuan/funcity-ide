@@ -1,8 +1,9 @@
+/* eslint-disable class-methods-use-this */
 /*
  * @Author: 苏东鹏
  * @Date: 2023-11-30 17:42:13
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-12-01 17:18:47
+ * @LastEditTime: 2023-12-04 10:22:38
  * @Description:GeoPolygon 集合
  */
 /* eslint-disable no-param-reassign */
@@ -20,34 +21,8 @@ class GeoPolygonLayer {
     this.entities = new Map();
   }
 
-  async initLayerByConfig(config) {
-    console.log('config', config);
-    this.configs = config;
-    const { data, url, name, rightSideOptions, renderType } = config;
-    // 获取数据
-    let geojson = null;
-    if (data) {
-      geojson = data;
-    } else {
-      geojson = await fetch(setMinioUrl(url)).then((json) => json.json());
-    }
-
-    const layer = new maptalks.GeoJSONVectorTileLayer(name, {
-      data: geojson,
-      minZoom: rightSideOptions.minZoom,
-      maxZoom: rightSideOptions.maxZoom,
-      features: true
-    });
-    const style = [];
-
-    // 区域面 || 建筑效果 || 水体效果
-    // const handleStyle = {
-    //   区域面: () => {},
-    //   建筑效果: () => {},
-    //   水体效果: () => {}
-    // };
-
-    const testStyle = [];
+  handleOptionStyle(rightSideOptions) {
+    const result = new Map();
     Object.keys(rightSideOptions.style).forEach((key) => {
       const _data = rightSideOptions.style[key];
       const cache = {
@@ -69,11 +44,36 @@ class GeoPolygonLayer {
       if (['window', 'ssr', 'aoEffect'].includes(key)) {
         cache.renderPlugin = renderPlugins.polygon.lit;
       }
-      testStyle.push(cache);
+      if (key === 'water') {
+        cache.renderPlugin = renderPlugins.polygon.water;
+      }
+      result.set(key, cache);
     });
+    return result;
+  }
 
-    console.log('testStyle', testStyle);
-    if (style) layer.setStyle({ style: testStyle });
+  async initLayerByConfig(config) {
+    console.log('config', config);
+    this.configs = config;
+    const { data, url, name, rightSideOptions, renderType } = config;
+    // 获取数据
+    let geojson = null;
+    if (data) {
+      geojson = data;
+    } else {
+      geojson = await fetch(setMinioUrl(url)).then((json) => json.json());
+    }
+
+    const layer = new maptalks.GeoJSONVectorTileLayer(name, {
+      data: geojson,
+      minZoom: rightSideOptions.minZoom,
+      maxZoom: rightSideOptions.maxZoom,
+      features: true
+    });
+    const styleMap = this.handleOptionStyle(rightSideOptions);
+    console.log('testStyle', styleMap);
+
+    if (styleMap) layer.setStyle({ style: [...styleMap.values()] });
     this.entities.set(name, new GeoPolygon(layer, renderType));
     return layer;
   }

@@ -248,6 +248,7 @@ export const PolygonGeojsonRightOptions = {
   heightVal: 0,
 
   style: {
+    /** 平面 */
     // 填充效果
     fillEffect: {
       enable: true,
@@ -271,20 +272,24 @@ export const PolygonGeojsonRightOptions = {
         bloom: false // 发光
       }
     },
+
+    /** 建筑面 */
     // 窗体效果
     window: {
       enable: false,
       config: {
-        baseColorTexture: '', // 窗体贴图
-        baseColorFactor: [1, 1, 1, 1], // 窗体颜色
-        emissiveFactor: [1, 1, 1], // 自发光颜色
-        emitColorFactor: 1, // 窗体颜色
-        emitMultiplicative: 0, // 自发光混合模式 0（相加） || 1（相乘）
-        hsv: [0, 0, 0], // hsv
-        roughnessFactor: 0.4, // 金属度
-        metallicFactor: 0.2, // 粗糙度
-        uvScale: [1, 1], // UV 偏移
-        uvOffset: [0, 0], // UV 重复
+        material: {
+          baseColorTexture: '', // 窗体贴图
+          baseColorFactor: [1, 1, 1, 1], // 窗体颜色
+          emissiveFactor: [1, 1, 1], // 自发光颜色
+          emitColorFactor: 1, // 窗体颜色
+          emitMultiplicative: 0, // 自发光混合模式 0（相加） || 1（相乘）
+          hsv: [0, 0, 0], // hsv
+          roughnessFactor: 0.4, // 金属度
+          metallicFactor: 0.2, // 粗糙度
+          uvScale: [1, 1], // UV 偏移
+          uvOffset: [0, 0] // UV 重复
+        },
         bloom: false
       }
     },
@@ -292,23 +297,44 @@ export const PolygonGeojsonRightOptions = {
     ssr: {
       enable: false,
       config: {
-        metallicRoughnessTexture: '', // 金属贴图
-        roughnessFactor: 0.2, // 粗糙度
-        metallicFactor: 0.2, // 金属度
+        material: {
+          metallicRoughnessTexture: '', // 金属贴图
+          roughnessFactor: 0.2, // 粗糙度
+          metallicFactor: 0.2, // 金属度
 
-        normalTexture: '', // 法线贴图（凹凸）
-        normalMapFactor: 1 // 法线强度因子
+          normalTexture: '', // 法线贴图（凹凸）
+          normalMapFactor: 1 // 法线强度因子
+        }
       }
     },
     // AO 效果设置
     aoEffect: {
       enable: false,
       config: {
-        occlusionTexture: '', // 环境光遮蔽纹理, 即反射图
-        clearCoatThickness: 5, // 清漆厚度
-        clearCoatFactor: 0, // 清漆强度因子
-        clearCoatIor: 1.4, // 反射强度
-        clearCoatRoughnessFactor: 0.04 // 清漆粗糙度
+        material: {
+          occlusionTexture: '', // 环境光遮蔽纹理, 即反射图
+          clearCoatThickness: 5, // 清漆厚度
+          clearCoatFactor: 0, // 清漆强度因子
+          clearCoatIor: 1.4, // 反射强度
+          clearCoatRoughnessFactor: 0.04 // 清漆粗糙度
+        }
+      }
+    },
+    /** 水体 */
+    // water
+    water: {
+      enable: false,
+      config: {
+        ssr: false,
+        texWaveNormal: `${window.location.origin}/images/maps/texWaveNormal.png`,
+        texWavePerturbation: `${window.location.origin}/images/maps/texWavePerturbation.png`,
+        waterBaseColor: [0.611764705882353, 0.7529411764705882, 0.9764705882352941, 1],
+        contrast: 1.425,
+        hsv: [0, -0.596, 0],
+        uvScale: 3,
+        animation: true,
+        waterSpeed: 1,
+        waterDirection: 0
       }
     }
   }
