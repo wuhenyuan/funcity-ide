@@ -140,6 +140,7 @@ const handleNodeDrop = (params) => {
 watch(
   () => props.list,
   (n) => {
+    if (n.length === 0 || !n) return;
     state.list = n;
     const isBase = n.filter(
       (item) => item.type === 'TileLayer' && item.rightSideOptions.isBaseLayer
