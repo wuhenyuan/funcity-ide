@@ -9,76 +9,10 @@ import { onMounted, ref } from 'vue';
 import useMap from '@/hooks/useMap';
 import useGUI from '@/hooks/useGUI';
 import GeoPolygonLayer from '../../funcity/core/LayerHandler/GeoPolygonLayer';
+import { PolygonGeojsonRightOptions } from '../../funcity/config/default';
 
 const testdata = {
-  rightSideOptions: {
-    altitude: 0,
-    maxZoom: 22,
-    minZoom: 0,
-    markerFillOpacity: 1,
-    style: {
-      outline: {
-        enable: false,
-        renderType: '普通线',
-        config: {
-          bloom: false,
-          linePatternFile: '',
-          lineColor: '#f00',
-          lineOpacity: 1,
-          lineWidth: 14,
-          linePatternAnimSpeed: 0
-        }
-      },
-      ssr: {
-        enable: false,
-        config: {
-          metallicFactor: 0.2,
-          roughnessFactor: 0.2,
-          metallicRoughnessTexture: '',
-          normalTexture: '',
-          normalMapFactor: 1
-        }
-      },
-      fillEffect: {
-        enable: true,
-        config: {
-          polygonFill: '#f60',
-          verticalLight: false,
-          opacity: 1,
-          polygonPatternFile: ''
-        }
-      },
-      window: {
-        enable: false,
-        config: {
-          baseColorTexture: '',
-          emitColorFactor: 1,
-          metallicFactor: 0.2,
-          roughnessFactor: 0.4,
-          uvOffset: [0, 0],
-          bloom: false,
-          hsv: [0, 0, 0],
-          baseColorFactor: [1, 1, 1, 1],
-          uvScale: [1, 1],
-          emissiveFactor: [1, 1, 1],
-          emitMultiplicative: 0
-        }
-      },
-      aoEffect: {
-        enable: false,
-        config: {
-          clearCoatThickness: 5,
-          clearCoatIor: 1.4,
-          occlusionTexture: '',
-          clearCoatRoughnessFactor: 0.04,
-          clearCoatFactor: 0
-        }
-      }
-    },
-    renderType: '区域面',
-    heightKey: ['无'],
-    heightVal: 0
-  },
+  rightSideOptions: PolygonGeojsonRightOptions,
   enable: true,
   dataType: 'polygon',
   name: 'mian.geojson',

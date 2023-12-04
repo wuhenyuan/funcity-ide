@@ -3,7 +3,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-11-30 17:42:13
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-12-04 10:22:38
+ * @LastEditTime: 2023-12-04 11:27:31
  * @Description:GeoPolygon 集合
  */
 /* eslint-disable no-param-reassign */
@@ -11,6 +11,7 @@
 
 import { setMinioUrl } from '@/config';
 import renderPlugins from '../../config/renderPlugins';
+import Tools from '../../utils/Tools';
 import GeoPolygon from '../entity/GeoPolygon';
 
 const { maptalks } = window;
@@ -22,8 +23,10 @@ class GeoPolygonLayer {
   }
 
   handleOptionStyle(rightSideOptions) {
+    console.log('rightSideOptions', rightSideOptions);
     const result = new Map();
     Object.keys(rightSideOptions.style).forEach((key) => {
+      console.log('key', key);
       const _data = rightSideOptions.style[key];
       const cache = {
         filter: true,
@@ -35,17 +38,24 @@ class GeoPolygonLayer {
         },
         symbol: Object.assign(_data.config, { visible: _data.enable })
       };
-      if (key === 'fillEffect') {
-        cache.renderPlugin = renderPlugins.polygon.fill;
+      if (key === 'topPolygon') {
+        cache.renderPlugin = Tools.copy(renderPlugins.polygon.lit);
+        cache.renderPlugin.dataConfig.top = _data.enable;
+        cache.renderPlugin.dataConfig.side = false;
+      }
+      if (key === 'sidePolygon') {
+        cache.renderPlugin = Tools.copy(renderPlugins.polygon.lit);
+        cache.renderPlugin.dataConfig.top = false;
+        cache.renderPlugin.dataConfig.side = _data.enable;
       }
       if (key === 'outline') {
-        cache.renderPlugin = renderPlugins.line.line;
+        cache.renderPlugin = Tools.copy(renderPlugins.line.line);
       }
-      if (['window', 'ssr', 'aoEffect'].includes(key)) {
-        cache.renderPlugin = renderPlugins.polygon.lit;
+      if (['ssr', 'aoEffect'].includes(key)) {
+        cache.renderPlugin = Tools.copy(renderPlugins.polygon.lit);
       }
       if (key === 'water') {
-        cache.renderPlugin = renderPlugins.polygon.water;
+        cache.renderPlugin = Tools.copy(renderPlugins.polygon.water);
       }
       result.set(key, cache);
     });
