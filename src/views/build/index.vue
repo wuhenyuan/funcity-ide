@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-12-04 16:10:13
- * @LastEditors: cy
+ * @LastEditTime: 2023-12-04 17:19:33
+ * @LastEditors: chris.c Chris.C@frontop.cn
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
 -->
@@ -236,7 +236,7 @@ const handleLayerData = (layerInfo) => {
     },
     geojson: () => {
       console.log(layerInfo);
-      layerHandler.loadGeojson(JSON.parse(JSON.stringify(layerInfo)));
+      layerHandler.loadGeojson(JSON.parse(JSON.stringify(layerInfo)), { isinit: false });
     }
   };
   handle[type]();
@@ -398,7 +398,7 @@ watch(
     state.activeName = state.tabsData[0].name;
     state.layerActive = n ? n.name : '';
     // eslint-disable-next-line no-unused-expressions
-    n && window.funcity.layerHandler.fitExtentToLayer(n);
+    // n && window.funcity.layerHandler.fitExtentToLayer(n);
   },
   { immediate: true, deep: true }
 );
