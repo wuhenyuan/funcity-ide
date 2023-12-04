@@ -1,7 +1,7 @@
 /*
  * @Author: Su
  * @Date: 2023-10-17 16:38:02
- * @LastEditTime: 2023-11-28 18:39:19
+ * @LastEditTime: 2023-11-30 17:36:39
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\option\layerConfig.js
@@ -390,4 +390,11 @@ export const markerType = [
   { label: '钉', value: 'pin' },
   { label: '饼图', value: 'pie' },
   { label: '矩形', value: 'rectangle' }
+];
+export const heightKey = [
+  { label: '无', value: '无' },
+  { label: '孪生体ID', value: '孪生体ID' },
+  { label: 'JA_ID', value: 'JA_ID' },
+  { label: 'MESH', value: 'MESH' },
+  { label: 'TYPE', value: 'TYPE' }
 ];

@@ -244,7 +244,7 @@ export const PolygonGeojsonRightOptions = {
   // 离地高度
   altitude: 0,
   // 拔高
-  heightKey: ['无'],
+  heightKey: '无',
   heightVal: 0,
 
   style: {
@@ -261,7 +261,7 @@ export const PolygonGeojsonRightOptions = {
     },
     // 边框效果
     outline: {
-      renderType: '普通线', // 普通线, 3d围栏
+      renderType: '普通线', // 普通线, 3d围栏(暂时不做)
       enable: false,
       config: {
         linePatternFile: '', // 线填充
