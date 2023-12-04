@@ -5,14 +5,15 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-27 15:33:44
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-12-04 11:46:52
+ * @LastEditTime: 2023-12-04 16:08:19
  * @Description:  Geojson 数据
  */
 import renderPlugins from '../../../config/renderPlugins';
 import Tools from '../../../utils/Tools';
 
 export default class GeoPolygon {
-  constructor(geoLayer, renderType) {
+  constructor(geoLayer, renderType, styleMap) {
+    if (!styleMap) return console.error(new Error('未传入style的Map数据结构'));
     const { style } = geoLayer.getStyle();
     try {
       this.dataName = GeoPolygon.getName(geoLayer.options.data);
@@ -21,6 +22,7 @@ export default class GeoPolygon {
       console.log('error', error);
     }
     this.layerId = geoLayer.getId();
+    this.styleMap = styleMap;
     this.style = style;
     this.renderType = renderType;
     Object.defineProperty(this, '_layer', {
@@ -67,81 +69,98 @@ export default class GeoPolygon {
   }
 
   // 基础设置-图层类型  关联symbol更新
-  setRenderPlugin(dataType, pluginType) {
-    const plugins = renderPlugins[dataType];
-    if (!(plugins && plugins[pluginType])) return `renderPlugin: ${pluginType} 为不支持的渲染插件`;
-    if (pluginType === 'fill') {
-      this._style2d[0].renderPlugin = plugins[pluginType];
-      this._layer.setStyle({ style: this._style2d });
-      this.effectType = '2d';
-      return this._style2d;
-    }
-    this._style3d
-      ? (this._style3d[0].renderPlugin = plugins[pluginType])
-      : (() => {
-          this._style3d = [
-            {
-              filter: ['all', ['==', '$type', 'Polygon']],
-              renderPlugin: plugins[pluginType],
-              symbol: {}
-            }
-          ];
-        })();
-    this.effectType = '3d';
-    const targetSymbol = this.matchSymbol(dataType, pluginType);
-    this._style3d[0].symbol = targetSymbol;
-    this._layer.setStyle({ style: this._style3d });
-    return this._style3d;
-  }
+  // setRenderPlugin(dataType, pluginType) {
+  //   const plugins = renderPlugins[dataType];
+  //   if (!(plugins && plugins[pluginType])) return `renderPlugin: ${pluginType} 为不支持的渲染插件`;
+  //   if (pluginType === 'fill') {
+  //     this._style2d[0].renderPlugin = plugins[pluginType];
+  //     this._layer.setStyle({ style: this._style2d });
+  //     this.effectType = '2d';
+  //     return this._style2d;
+  //   }
+  //   this._style3d
+  //     ? (this._style3d[0].renderPlugin = plugins[pluginType])
+  //     : (() => {
+  //         this._style3d = [
+  //           {
+  //             filter: ['all', ['==', '$type', 'Polygon']],
+  //             renderPlugin: plugins[pluginType],
+  //             symbol: {}
+  //           }
+  //         ];
+  //       })();
+  //   this.effectType = '3d';
+  //   const targetSymbol = this.matchSymbol(dataType, pluginType);
+  //   this._style3d[0].symbol = targetSymbol;
+  //   this._layer.setStyle({ style: this._style3d });
+  //   return this._style3d;
+  // }
 
-  // 更新symbol
-  matchSymbol(dataType, pluginType) {
-    const symbols = {
-      polygon: {
-        lit: {
-          material: {
-            baseColorFactor: [0.66, 0.55, 0.99, 1],
-            roughnessFactor: 1,
-            metallicFactor: 1
-          }
-        },
-        water: {
-          texWaveNormal: `${window.location.origin}/images/maps/texWaveNormal.png`,
-          texWavePerturbation: `${window.location.origin}/images/maps/texWavePerturbation.png`,
-          waterBaseColor: [0.611764705882353, 0.7529411764705882, 0.9764705882352941, 1],
-          contrast: 1.425,
-          hsv: [0, -0.596, 0],
-          uvScale: 3,
-          animation: true,
-          waterSpeed: 1,
-          waterDirection: 0
-        }
-      },
-      line: {}
-    };
+  // // 更新symbol
+  // matchSymbol(dataType, pluginType) {
+  //   const symbols = {
+  //     polygon: {
+  //       lit: {
+  //         material: {
+  //           baseColorFactor: [0.66, 0.55, 0.99, 1],
+  //           roughnessFactor: 1,
+  //           metallicFactor: 1
+  //         }
+  //       },
+  //       water: {
+  //         texWaveNormal: `${window.location.origin}/images/maps/texWaveNormal.png`,
+  //         texWavePerturbation: `${window.location.origin}/images/maps/texWavePerturbation.png`,
+  //         waterBaseColor: [0.611764705882353, 0.7529411764705882, 0.9764705882352941, 1],
+  //         contrast: 1.425,
+  //         hsv: [0, -0.596, 0],
+  //         uvScale: 3,
+  //         animation: true,
+  //         waterSpeed: 1,
+  //         waterDirection: 0
+  //       }
+  //     },
+  //     line: {}
+  //   };
 
-    const data = symbols[dataType];
-    if (data && Object.keys(data).includes(pluginType)) {
-      return Object.assign(data[pluginType], this.style[0].symbol);
-    }
-    return this.style[0].symbol;
-  }
+  //   const data = symbols[dataType];
+  //   if (data && Object.keys(data).includes(pluginType)) {
+  //     return Object.assign(data[pluginType], this.style[0].symbol);
+  //   }
+  //   return this.style[0].symbol;
+  // }
 
   // 效果设置
-  switchRenderMode(effectType) {
-    switch (effectType) {
-      case '2d':
-        this.style = this._style2d;
-        break;
-      case '3d':
-        this.style = this._style3d;
-        break;
-      default:
-        return console.warn('unknow effectType');
-    }
-    this._layer.setStyle({ style: this.style });
+  // 区域面 || 建筑效果 || 水体效果
+  switchRenderType(renderType) {
+    const isShow = {
+      区域面: ['topPolygon', 'outline', 'ssr', 'aoEffect'],
+      建筑效果: ['topPolygon', 'sidePolygon', 'outline', 'ssr', 'aoEffect'],
+      水体效果: ['water']
+    };
+    const handle = (showList) => {
+      [...this.styleMap.keys()].forEach((key) => {
+        const targetStyle = this.styleMap.get(key);
+        if (!targetStyle) return;
+        if (showList.includes(key)) {
+          targetStyle.symbol.visible = true;
+        } else {
+          targetStyle.symbol.visible = false;
+        }
+        if (renderType === '区域面') {
+          targetStyle.renderPlugin.dataConfig.top = true;
+          targetStyle.renderPlugin.dataConfig.side = false;
+        } else {
+          targetStyle.renderPlugin.dataConfig.top = true;
+          targetStyle.renderPlugin.dataConfig.side = true;
+        }
+      });
+    };
 
-    return this.effectType;
+    handle(isShow[renderType]);
+
+    this._layer.setStyle({ style: [...this.styleMap.values()] });
+
+    return this.styleMap;
   }
 
   // 设置填充色
