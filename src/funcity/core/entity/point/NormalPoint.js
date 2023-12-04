@@ -6,7 +6,7 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-11-29 17:29:33
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2023-12-01 17:26:42
+ * @LastEditTime: 2023-12-04 15:31:24
  * @FilePath: \funcity-ide\src\funcity\core\entity\point\NormalPoint.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -58,6 +58,16 @@ export default class NormalPoint {
       }
     });
     layer.addTo(this.map.getLayer('group'));
+    // 处理fitView/bringToFront
+    if (style.bringToFront) {
+      layer.bringToFront();
+    }
+    this.markerWidth = symbol.markerWidth;
+    this.markerHeight = symbol.markerHeight;
+    if (style.fitView) {
+      this.fitView(layer, style.fitView);
+    }
+    window.plyr = layer;
     return layer;
   }
 
@@ -148,6 +158,12 @@ export default class NormalPoint {
     if (key === 'markerFillOpacity') {
       key = 'markerOpacity';
     }
+    if (key === 'markerWidth') {
+      this.markerWidth = val;
+    }
+    if (key === 'markerHeight') {
+      this.markerHeight = val;
+    }
     switch (key) {
       case 'maxZoom':
       case 'minZoom':
@@ -160,6 +176,7 @@ export default class NormalPoint {
         this.lyr.bringToFront();
         break;
       case 'fitView':
+        this.fitView(this.lyr, val);
         break;
       case 'ftMarkerType':
         this.changeFtMarkerType(val);
@@ -168,6 +185,25 @@ export default class NormalPoint {
         this.setStyle(key, val);
         break;
     }
+  }
+
+  fitView(layer, isBool) {
+    const style = layer.getStyle();
+    const target = Array.isArray(style) ? style[0] : style;
+    if (isBool) {
+      const widthList = new Array(9).fill(1).map((v, i) => (i + 1) * 0.1);
+
+      target.symbol.markerHeight = {
+        stops: widthList.map((v) => [v * 22, this.markerWidth * v])
+      };
+      target.symbol.markerWidth = {
+        stops: widthList.map((v) => [v * 22, this.markerHeight * (v + 0.1)])
+      };
+    } else {
+      target.symbol.markerHeight = this.markerHeight;
+      target.symbol.markerWidth = this.markerWidth;
+    }
+    layer.setStyle([target]);
   }
 
   changeFtMarkerType(layer) {
