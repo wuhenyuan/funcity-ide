@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-27 15:33:44
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-12-04 16:08:19
+ * @LastEditTime: 2023-12-04 17:51:06
  * @Description:  Geojson 数据
  */
 import renderPlugins from '../../../config/renderPlugins';
@@ -54,6 +54,17 @@ export default class GeoPolygon {
         return true;
       }
     });
+  }
+
+  static normalizeColor(_rgb) {
+    console.log('_rgb', _rgb);
+    const alpha = 1;
+    const colorArr = Tools.parseColor(_rgb);
+    const result = Tools.normalizeRGB(...colorArr);
+    result.push(alpha);
+    console.log('result', result);
+    if (!result || result.includes(NaN)) return [1, 1, 1, 1];
+    return result;
   }
 
   static getName(url) {
@@ -136,8 +147,8 @@ export default class GeoPolygon {
   // 区域面 || 建筑效果 || 水体效果
   switchRenderType(renderType) {
     const isShow = {
-      区域面: ['topPolygon', 'outline', 'ssr', 'aoEffect'],
-      建筑效果: ['topPolygon', 'sidePolygon', 'outline', 'ssr', 'aoEffect'],
+      区域面: ['topPolygon', 'outline'],
+      建筑效果: ['topPolygon', 'sidePolygon', 'outline'],
       水体效果: ['water']
     };
     const handle = (showList) => {
@@ -167,39 +178,38 @@ export default class GeoPolygon {
   }
 
   // 设置填充色
-  setFillColor(rgb) {
-    const handles = {
-      '2d': () => {
-        this.style.map((item, index) => {
-          this._layer.updateSymbol(index, { polygonFill: rgb });
-          if (item.renderPlugin.type === 'fill') {
-            item.symbol.polygonFill = rgb;
-          }
-          return item;
+  // styleType: topPolygon || outline || sidePolygon || water
+  // unusable: ssr || aoEffect;
+  setFillColor(styleType, rgb) {
+    const handle = {
+      topPolygon: (target, index) => {
+        const result = GeoPolygon.normalizeColor(rgb);
+        console.log('result', result);
+        target.symbol.material.baseColorFactor = result;
+        this._layer.updateSymbol(index, {
+          material: { baseColorFactor: result }
         });
-        return this.style;
       },
-      '3d': () => {
-        // 处理颜色 必须是归一化四元数组
-        const alpha = 1;
-        const colorArr = Tools.parseColor(rgb);
-        const normalizeRgb = Tools.normalizeRGB(...colorArr);
-        normalizeRgb.push(alpha);
-        if (!normalizeRgb || normalizeRgb.includes(NaN)) return undefined;
-        this.style.map((item, index) => {
-          if (
-            Object.keys(renderPlugins.polygon).includes(item.renderPlugin.type) &&
-            item.symbol.material
-          ) {
-            this.style.symbol.material.baseColorFactor = normalizeRgb;
-            this._layer.updateSymbol(index, { material: { baseColorFactor: normalizeRgb } });
-          }
-          return item;
+      sidePolygon(target, index) {
+        this.topPolygon(target, index);
+      },
+      outline: (target, index) => {
+        target.symbol.lineColor = rgb;
+        this._layer.updateSymbol(index, { lineColor: target.symbol.lineColor });
+      },
+      water: (target, index) => {
+        target.symbol.waterBaseColor = GeoPolygon.normalizeColor(rgb);
+        this._layer.updateSymbol(index, {
+          waterBaseColor: target.symbol.waterBaseColor
         });
-        return this.style;
       }
     };
-    handles[this.effectType] && handles[this.effectType]();
+    [...this.styleMap.keys()].forEach((key, index) => {
+      const target = this.styleMap.get(key);
+      if (Object.keys(handle).includes(key) && key === styleType) {
+        handle[styleType](target, index);
+      }
+    });
   }
 
   // 设置 泛光
