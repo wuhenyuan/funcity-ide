@@ -15,6 +15,7 @@ const testdata = {
   rightSideOptions: PolygonGeojsonRightOptions,
   enable: true,
   dataType: 'polygon',
+  // eslint-disable-next-line sonarjs/no-duplicate-string
   name: 'mian.geojson',
   id: 612,
   type: 'geojson',
@@ -44,9 +45,14 @@ onMounted(() => {
     }).onChange((val) => {
       geopolygonManager.switchLayerType('mian.geojson', val);
     });
-    // f1.addColor({ color: 'rgb(233,233,233)' }, 'color').onChange((val) => {
-    //   geopolygonManager.controler.setFillColor(val);
-    // });
+
+    f1.addColor({ color: 'rgb(233,233,233)' }, 'color').onChange((val) => {
+      geopolygonManager.entities.get('mian.geojson').setFillColor('sidePolygon', val);
+      console.log(
+        'geopolygonManager',
+        geopolygonManager.entities.get('mian.geojson')._layer.getStyle()
+      );
+    });
 
     // f1.add({ isBloom: false }, 'isBloom').onChange((val) => {
     //   geopolygonManager.controler.setBloom(val);
