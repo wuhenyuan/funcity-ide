@@ -5,11 +5,11 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-27 15:33:44
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-12-01 17:08:12
+ * @LastEditTime: 2023-12-04 11:46:52
  * @Description:  Geojson 数据
  */
-import renderPlugins from '../../config/renderPlugins';
-import Tools from '../../utils/Tools';
+import renderPlugins from '../../../config/renderPlugins';
+import Tools from '../../../utils/Tools';
 
 export default class GeoPolygon {
   constructor(geoLayer, renderType) {

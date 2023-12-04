@@ -12,7 +12,7 @@
 import { setMinioUrl } from '@/config';
 import renderPlugins from '../../config/renderPlugins';
 import Tools from '../../utils/Tools';
-import GeoPolygon from '../entity/GeoPolygon';
+import GeoPolygon from '../entity/polygon/GeoPolygon';
 
 const { maptalks } = window;
 
@@ -23,10 +23,8 @@ class GeoPolygonLayer {
   }
 
   handleOptionStyle(rightSideOptions) {
-    console.log('rightSideOptions', rightSideOptions);
     const result = new Map();
     Object.keys(rightSideOptions.style).forEach((key) => {
-      console.log('key', key);
       const _data = rightSideOptions.style[key];
       const cache = {
         filter: true,
@@ -86,6 +84,11 @@ class GeoPolygonLayer {
     if (styleMap) layer.setStyle({ style: [...styleMap.values()] });
     this.entities.set(name, new GeoPolygon(layer, renderType));
     return layer;
+  }
+
+  fitExtent() {
+    // handle
+    console.log('fit');
   }
 
   update(id, key, val) {
