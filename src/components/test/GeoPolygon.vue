@@ -42,8 +42,7 @@ onMounted(() => {
       建筑效果: '建筑效果',
       水体效果: '水体效果'
     }).onChange((val) => {
-      const target = geopolygonManager.entities.get('mian.geojson');
-      target.switchRenderType(val);
+      geopolygonManager.switchLayerType('mian.geojson', val);
     });
     // f1.addColor({ color: 'rgb(233,233,233)' }, 'color').onChange((val) => {
     //   geopolygonManager.controler.setFillColor(val);

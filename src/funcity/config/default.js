@@ -269,8 +269,8 @@ export const PolygonGeojsonRightOptions = {
         linePatternFile: '', // 线填充
         linePatternAnimSpeed: 0, //  模型动画
         lineOpacity: 1, // 透明度
-        lineWidth: 14, // 线宽
-        lineColor: '#f00', // 填充色
+        lineWidth: 5, // 线宽
+        lineColor: '#f1cca5', // 填充色
         bloom: false // 发光
       }
     },
