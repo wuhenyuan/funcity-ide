@@ -1,14 +1,17 @@
+/* eslint-disable no-new */
 /*
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-11-28 14:36:33
- * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-12-01 18:13:18
+ * @LastEditors: cy
+ * @LastEditTime: 2023-12-04 16:17:59
  * @FilePath: \funcity-ide\src\funcity\core\LayerHandler\index.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
 import GeoLineLayer from '../vtLayer/geoLineLayer';
 import GeoPolygonLayer from './GeoPolygonLayer';
 import GeoPointLayer from '../vtLayer/geoPointLayer';
+
+const { funcityTools } = window;
 
 export default class LayerHandler {
   constructor(map) {
@@ -31,7 +34,8 @@ export default class LayerHandler {
       case 'geojson':
         this.loadGeojson(config);
         break;
-      case '瓦片图层':
+      case 'TileLayer':
+        this.loadTiles(config);
         break;
       case '矢量切片':
         break;
@@ -52,6 +56,20 @@ export default class LayerHandler {
     if (data.dataType === 'polygon') {
       console.log('data', data);
       this.labor.geoPolygonLabor.initLayerByConfig(data, { isinit: true });
+    }
+  }
+
+  // 加载tiles数据
+  loadTiles(data) {
+    switch (data.layerType) {
+      case 'wmts':
+        new funcityTools.FTTileLayer({ map: this.map }, data);
+        break;
+      case 'wms':
+        new funcityTools.FTWmsTileLayer({ map: this.map }, data);
+        break;
+      default:
+        break;
     }
   }
 

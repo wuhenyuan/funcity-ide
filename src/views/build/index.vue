@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-11-30 16:20:37
- * @LastEditors: su
+ * @LastEditTime: 2023-12-04 16:10:13
+ * @LastEditors: cy
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
 -->
@@ -229,7 +229,7 @@ const handleLayerData = (layerInfo) => {
   if (!map) return '地图未初始化';
   const handle = {
     TileLayer: () => {
-      // layerHandler.loadWMTS(layerInfo);
+      layerHandler.loadTiles(layerInfo);
     },
     矢量切片: () => {
       layerHandler.loadVectorTileLayer(layerInfo);
@@ -329,6 +329,7 @@ const initLayers = (config) => {
       });
     })
     .then(() => {
+      console.log(state.layerInfo);
       handleLayerData(state.layerInfo);
       state.showLayerDialog = false;
       state.loading = false;
