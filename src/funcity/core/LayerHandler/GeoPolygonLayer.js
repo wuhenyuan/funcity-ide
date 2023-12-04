@@ -3,7 +3,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-11-30 17:42:13
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-12-04 11:27:31
+ * @LastEditTime: 2023-12-04 16:06:42
  * @Description:GeoPolygon 集合
  */
 /* eslint-disable no-param-reassign */
@@ -36,15 +36,15 @@ class GeoPolygonLayer {
         },
         symbol: Object.assign(_data.config, { visible: _data.enable })
       };
-      if (key === 'topPolygon') {
-        cache.renderPlugin = Tools.copy(renderPlugins.polygon.lit);
+      if (rightSideOptions.renderType === '区域面') {
         cache.renderPlugin.dataConfig.top = _data.enable;
         cache.renderPlugin.dataConfig.side = false;
       }
+      if (key === 'topPolygon') {
+        cache.renderPlugin = Tools.copy(renderPlugins.polygon.lit);
+      }
       if (key === 'sidePolygon') {
         cache.renderPlugin = Tools.copy(renderPlugins.polygon.lit);
-        cache.renderPlugin.dataConfig.top = false;
-        cache.renderPlugin.dataConfig.side = _data.enable;
       }
       if (key === 'outline') {
         cache.renderPlugin = Tools.copy(renderPlugins.line.line);
@@ -63,7 +63,7 @@ class GeoPolygonLayer {
   async initLayerByConfig(config) {
     console.log('config', config);
     this.configs = config;
-    const { data, url, name, rightSideOptions, renderType } = config;
+    const { data, url, name, rightSideOptions } = config;
     // 获取数据
     let geojson = null;
     if (data) {
@@ -82,7 +82,9 @@ class GeoPolygonLayer {
     console.log('testStyle', styleMap);
 
     if (styleMap) layer.setStyle({ style: [...styleMap.values()] });
-    this.entities.set(name, new GeoPolygon(layer, renderType));
+    const entity = new GeoPolygon(layer, rightSideOptions.renderType, styleMap);
+    entity.switchRenderType(rightSideOptions.renderType);
+    this.entities.set(name, entity);
     return layer;
   }
 

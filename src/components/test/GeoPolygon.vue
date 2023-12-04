@@ -37,14 +37,14 @@ onMounted(() => {
     });
     const f1 = gui.value.addFolder('基础设置');
     f1.open();
-    // f1.add({ layerType: 'fill' }, 'layerType', {
-    //   区域面: 'fill',
-    //   建筑效果: 'lit',
-    //   水体效果: 'water'
-    // }).onChange((val) => {
-    //   geopolygonManager.controler.setRenderPlugin('polygon', val);
-    //   console.log('>>>', geopolygonManager.controler.style);
-    // });
+    f1.add({ layerType: '区域面' }, 'layerType', {
+      区域面: '区域面',
+      建筑效果: '建筑效果',
+      水体效果: '水体效果'
+    }).onChange((val) => {
+      const target = geopolygonManager.entities.get('mian.geojson');
+      target.switchRenderType(val);
+    });
     // f1.addColor({ color: 'rgb(233,233,233)' }, 'color').onChange((val) => {
     //   geopolygonManager.controler.setFillColor(val);
     // });
