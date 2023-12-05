@@ -3,7 +3,8 @@
   "version": "0.0.0",
   "scripts": {
     "dev": "vite --mode development",
-    "build": "vite build --mode production",
+    "build:development": "vite build --mode development",
+    "build:production": "vite build --mode production",
     "serve": "vite preview",
     "prepare": "husky install",
     "lint": "eslint --ext .js,.vue src",

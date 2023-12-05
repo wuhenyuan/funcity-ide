@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2021-04-22 16:25:54
  * @LastEditors: su
- * @LastEditTime: 2023-11-28 12:00:44
+ * @LastEditTime: 2023-12-05 16:32:01
  */
 import { createRouter, createWebHistory } from 'vue-router';
 // eslint-disable-next-line import/no-unresolved
@@ -27,8 +27,8 @@ const routes = [
     component: () => import('@/views/display/index.vue')
   },
   {
-    path: '/mapCityBuild/:id',
-    name: 'mapCityBuild',
+    path: '/cityBuild/:id',
+    name: 'cityBuild',
     component: () => import('@/views/build/index.vue')
   },
   {
@@ -54,11 +54,18 @@ const router = createRouter({
   routes
 });
 router.beforeEach((to, from, next) => {
-  // 获取userName
+  const isBI = localStorage.getItem('cityBuildId');
   const userName = localStorage.getItem('userInfo');
-  if (to.name !== 'Login' && !userName) {
-    next('/login');
+  if (isBI) {
+    next({ path: `/cityBuild/${isBI}` });
+  } else {
+    // 获取userName
+    if (to.name !== 'Login' && !userName) {
+      next('/login');
+    }
+    next();
   }
-  next();
+
+  // next();
 });
 export default router;

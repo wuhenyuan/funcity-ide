@@ -19,6 +19,7 @@
 <script setup>
 import { defineProps, ref, reactive, watch } from 'vue';
 import { useStore } from 'vuex';
+import { getAllCityLayersEdit } from '@/api/build';
 
 const store = useStore();
 const props = defineProps({
@@ -54,11 +55,6 @@ const handleClick = (e) => {
 };
 // 点击定位
 const handlePosition = (params) => {
-  console.log(
-    '%c [ handlePosition ]-50',
-    'font-size:13px; background:#893480; color:#cd78c4;',
-    params
-  );
   // eslint-disable-next-line no-unused-expressions
   params && window.funcity.layerHandler.fitExtentToLayer(params);
 };
@@ -70,12 +66,22 @@ const handleMove = (params, status) => {
 };
 // 控制显隐
 const handleVisible = (e) => {
-  // const { event } = window;
-  // event.stopPropagation();
+  // 禁止事件穿透
+  const { event } = window;
+  event.stopPropagation();
   e.data.enable = !e.data.enable;
-  store.commit('updateActiveField', {
-    fields: ['layerActiveObj'],
-    values: [{ name: 'enable', value: e.data.enable }]
+  // store.commit('updateActiveField', {
+  //   fields: ['layerActiveObj'],
+  //   values: [{ name: 'enable', value: e.data.enable }]
+  // });
+  // 更新后台数据
+  getAllCityLayersEdit({
+    id: e.data.id,
+    historyName: `${e.data.enable ? '显示' : '隐藏'}${e.data.name}图层`,
+    type: 'layers',
+    moduleId: localStorage.getItem('sceneId'),
+    config: JSON.stringify(e.data),
+    activeStatus: true
   });
   window.funcity.layerHandler.toggleLayer(e.data, e.data.enable);
 };

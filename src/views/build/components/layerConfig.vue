@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-11-27 16:39:39
- * @LastEditTime: 2023-12-05 10:11:05
+ * @LastEditTime: 2023-12-05 16:30:42
  * @LastEditors: su
  * @Description: 图层设置
  * @FilePath: \funcity-ide\src\views\build\components\layerConfig.vue
@@ -94,9 +94,9 @@
             showInput
             v-model="state.styleConfig.opacity"
             @change="handleChange('opacity', state.styleConfig.opacity)"
-          ></ft-slider-input>
+          />
           <ft-slider-input
-            v-if="state.data.dataType === 'point' || state.data.dataType === 'polygon'"
+            v-if="state.data.dataType === 'point'"
             :min="0"
             :max="1"
             :step="0.01"
@@ -105,7 +105,16 @@
             @change="
               handleChange('markerFillOpacity', state.data.rightSideOptions.markerFillOpacity)
             "
-          ></ft-slider-input>
+          />
+          <ft-slider-input
+            v-if="state.data.dataType === 'polygon'"
+            :min="0"
+            :max="1"
+            :step="0.01"
+            showInput
+            v-model="state.data.rightSideOptions.opacity"
+            @change="handleChange('opacity', state.data.rightSideOptions.opacity)"
+          />
         </el-form-item>
         <el-form-item v-if="state.data.dataType === 'line'" label="离地高度">
           <ft-input
