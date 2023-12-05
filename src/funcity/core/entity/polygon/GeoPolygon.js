@@ -44,7 +44,7 @@ export default class GeoPolygon {
   }
 
   static normalizeColor(_rgb) {
-    if (_rgb instanceof Array) return Tools.normalizeRGB(..._rgb);
+    if (_rgb instanceof Array) return _rgb;
     const alpha = 1;
     const colorArr = Tools.parseColor(_rgb);
     const result = Tools.normalizeRGB(...colorArr);
