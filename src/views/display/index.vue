@@ -288,7 +288,7 @@ const handleClickReveal = () => {
 };
 // 进入编辑页
 const handleEdits = (params) => {
-  router.push({ path: `/mapCityBuild/${params.id}` });
+  router.push({ path: `/cityBuild/${params.id}` });
   window.localStorage.setItem('historyCreatTime', new Date().toLocaleString().replaceAll('/', '-'));
 };
 // 翻页

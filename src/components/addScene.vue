@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-16 18:44:19
- * @LastEditTime: 2023-11-22 12:02:52
+ * @LastEditTime: 2023-12-05 15:11:40
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\addScene.vue
@@ -41,7 +41,7 @@ import { getDateObj } from '@/utils/util';
 import { cityScenesAdd, cityLayersinit } from '@/api/display';
 import { getActive } from '@/utils/auth';
 import { ElMessage } from 'element-plus';
-import { cityData1 } from '@/config/funcity';
+import { cityData } from '@/config/funcity';
 
 // 对接后台后删除
 // const store = useStore();
@@ -79,9 +79,9 @@ const handleSubmit = () => {
       emits('close', false);
       // 新建场景-发送默认场景数据
       const { id } = res.data.result;
-      cityLayersinit(id, cityData1).then((params) => {
+      cityLayersinit(id, cityData).then((params) => {
         if (params.data.code === 200) {
-          router.push({ path: `/mapCityBuild/${res.data.result.id}` });
+          router.push({ path: `/cityBuild/${res.data.result.id}` });
         }
       });
       //

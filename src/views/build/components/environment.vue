@@ -1,13 +1,13 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-31 14:20:50
- * @LastEditTime: 2023-11-30 11:09:24
+ * @LastEditTime: 2023-12-05 16:25:32
  * @LastEditors: su
  * @Description: 场景设置
  * @FilePath: \funcity-ide\src\views\build\components\environment.vue
 -->
 <template>
-  <el-tabs v-model="state.sceneActiveTabs" @tab-click="handleClick">
+  <el-tabs class="environment-tabs" v-model="state.sceneActiveTabs" @tab-click="handleClick">
     <el-tab-pane
       :label="item.label"
       :name="item.label"
@@ -254,6 +254,53 @@
             @change="handleChange('roamGap', '漫游间隔', 'viewsConfig')"
           ></ft-input>
         </el-form-item>
+        <ft-collapse-item title="默认视角">
+          <el-form-item label="偏转角">
+            <ft-input
+              v-model="state.envConfig.options.bearing"
+              type="number"
+              :min="-180"
+              :max="180"
+              @change="handleChange('bearing', '视角-默认视角-偏转角', 'options')"
+            ></ft-input>
+          </el-form-item>
+          <el-form-item label="坐标">
+            <div class="flex flex-center-between">
+              <ft-input
+                type="number"
+                :controls="false"
+                v-model="state.envConfig.options.center.x"
+                bottomLabel="X"
+                @change="handleChange('center', '视角-默认视角-坐标X', 'options')"
+              ></ft-input>
+              <ft-input
+                type="number"
+                :controls="false"
+                v-model="state.envConfig.options.center.y"
+                bottomLabel="Y"
+                @change="handleChange('center', '视角-默认视角-坐标Y', 'options')"
+              ></ft-input>
+            </div>
+          </el-form-item>
+          <el-form-item label="俯仰角">
+            <ft-input
+              v-model="state.envConfig.options.pitch"
+              type="number"
+              :min="0"
+              :max="90"
+              @change="handleChange('pitch', '视角-默认视角-俯仰角', 'options')"
+            ></ft-input>
+          </el-form-item>
+          <el-form-item label="缩放层级">
+            <ft-input
+              v-model="state.envConfig.options.zoom"
+              type="number"
+              :min="0"
+              :max="22"
+              @change="handleChange('zoom', '视角-默认视角-缩放层级', 'options')"
+            ></ft-input>
+          </el-form-item>
+        </ft-collapse-item>
         <ft-collapse-item
           title="视角漫游"
           :isSeriesTabs="true"
@@ -381,43 +428,45 @@ const handleUpdate = (name) => {
 const handleChange = (item, subItem, name) => {
   const historyName = subItem?.name
     ? `修改${state.sceneActiveTabs}-${item.name}-${subItem?.name}`
-    : `修改${state.sceneActiveTabs}-${item.name}`;
+    : `修改${state.sceneActiveTabs}-${item?.name}`;
 
   const envData = ref(props.envData);
   // 请求接口保存数据
-  handleUpdate(name === 'viewsConfig' ? `修改-${subItem}` : historyName).then((res) => {
-    if (res.data.code !== 200) return;
+  handleUpdate(name === 'viewsConfig' || name === 'options' ? `修改-${subItem}` : historyName).then(
+    (res) => {
+      if (res.data.code !== 200) return;
 
-    // 视角单独处理
-    if (name === 'viewsConfig') {
-      const { viewControl } = window.funcity;
-      if (viewControl) {
-        try {
-          viewControl[item] = state[name][item];
-        } catch (error) {
-          console.log('error', error);
+      // 视角单独处理
+      if (name === 'viewsConfig') {
+        const { viewControl } = window.funcity;
+        if (viewControl) {
+          try {
+            viewControl[item] = state[name][item];
+          } catch (error) {
+            console.log('error', error);
+          }
+        }
+      } else if (name !== 'options') {
+        const itemName = item?.model;
+        const subItemName = subItem?.model;
+        const model = subItem ? state[name][item.model][subItem.model] : state[name][item.model];
+        if (state.sceneActiveTabs === '场景') {
+          envData.value[itemName][subItemName] = model;
+        }
+        if (state.sceneActiveTabs === '特效') {
+          const { postEffect } = window.funcity;
+          postEffect[item.model] = JSON.parse(JSON.stringify(state[name][item.model]));
+          console.log(state[name][item.model]);
         }
       }
-    } else {
-      const itemName = item?.model;
-      const subItemName = subItem?.model;
-      const model = subItem ? state[name][item.model][subItem.model] : state[name][item.model];
-      if (state.sceneActiveTabs === '场景') {
-        envData.value[itemName][subItemName] = model;
-      }
-      if (state.sceneActiveTabs === '特效') {
-        const { postEffect } = window.funcity;
-        postEffect[item.model] = JSON.parse(JSON.stringify(state[name][item.model]));
-        console.log(state[name][item.model]);
-      }
-    }
 
-    // 通知更新历史记录
-    store.commit('updateActiveField', {
-      fields: ['change'],
-      values: [new Date().getTime()]
-    });
-  });
+      // 通知更新历史记录
+      store.commit('updateActiveField', {
+        fields: ['change'],
+        values: [new Date().getTime()]
+      });
+    }
+  );
 };
 const handleVisible = (item) => {
   state.sceneConfig[item.model].enable = !state.sceneConfig[item.model].enable;
@@ -503,5 +552,11 @@ watch(
   line-height: 30px;
   border-radius: 5px 5px 0px 0px !important;
   border-bottom: 2px solid #642cff;
+}
+.el-tabs {
+  .el-tabs__content .el-tab-pane {
+    height: calc(100% - 40px) !important;
+    overflow: auto;
+  }
 }
 </style>
