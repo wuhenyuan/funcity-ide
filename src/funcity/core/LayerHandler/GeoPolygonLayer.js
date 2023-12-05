@@ -53,15 +53,19 @@ class GeoPolygonLayer {
         },
         symbol: Object.assign(_data.config, { visible: _data.enable })
       };
-      if (rightSideOptions.renderType === '区域面') {
-        cache.renderPlugin.dataConfig.top = true;
-        cache.renderPlugin.dataConfig.side = false;
-      }
-      if (rightSideOptions.renderType === '建筑效果') {
-        cache.renderPlugin.dataConfig.top = true;
-        cache.renderPlugin.dataConfig.side = false;
-      }
+
       cache.renderPlugin = this.getRenderPlugin[key]();
+      if (cache.renderPlugin.type === 'lit') {
+        cache.renderPlugin.dataConfig.top = true;
+        cache.renderPlugin.dataConfig.side = false;
+        cache.symbol.material.baseColorFactor = GeoPolygon.normalizeColor(
+          _data.config.material.baseColorFactor
+        );
+      }
+      if (cache.renderPlugin.type === 'water') {
+        cache.symbol.waterBaseColor = GeoPolygon.normalizeColor(_data.config.waterBaseColor);
+      }
+
       result.set(key, cache);
     });
 
