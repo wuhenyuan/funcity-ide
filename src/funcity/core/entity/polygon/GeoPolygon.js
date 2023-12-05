@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-27 15:33:44
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-12-05 17:47:36
+ * @LastEditTime: 2023-12-05 18:11:01
  * @Description:  Geojson 数据
  */
 import renderPlugins from '../../../config/renderPlugins';
@@ -110,7 +110,7 @@ export default class GeoPolygon {
   }
 
   // 设置线透明度
-  setLineOpacity(val) {
+  setOutlineOpacity(val) {
     const position = [...this.styleMap.keys()].indexOf('outline');
     this.styleMap.get('outline').symbol.lineOpacity = val;
     this._layer.updateSymbol(position, { lineOpacity: val });
