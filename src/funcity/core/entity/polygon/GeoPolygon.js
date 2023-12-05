@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-27 15:33:44
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-12-05 10:48:07
+ * @LastEditTime: 2023-12-05 14:59:36
  * @Description:  Geojson 数据
  */
 import renderPlugins from '../../../config/renderPlugins';
@@ -44,12 +44,10 @@ export default class GeoPolygon {
   }
 
   static normalizeColor(_rgb) {
-    console.log('_rgb', _rgb);
     const alpha = 1;
     const colorArr = Tools.parseColor(_rgb);
     const result = Tools.normalizeRGB(...colorArr);
     result.push(alpha);
-    console.log('result', result);
     if (!result || result.includes(NaN)) return [1, 1, 1, 1];
     return result;
   }
@@ -106,7 +104,6 @@ export default class GeoPolygon {
     const handle = {
       topPolygon: (target, index) => {
         const result = GeoPolygon.normalizeColor(rgb);
-        console.log('result', result);
         target.symbol.material.baseColorFactor = result;
         this._layer.updateSymbol(index, {
           material: { baseColorFactor: result }

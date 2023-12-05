@@ -3,7 +3,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-11-30 17:42:13
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-12-05 11:33:48
+ * @LastEditTime: 2023-12-05 14:51:34
  * @Description:GeoPolygon 集合
  */
 /* eslint-disable no-param-reassign */
@@ -122,14 +122,23 @@ class GeoPolygonLayer {
     if (target) this.map.fitExtent(target.getExtent());
   }
 
-  update(id, key, val) {
-    console.log('id, key, val', id, key, val);
+  update(layerOptions, data) {
+    console.log('layerOptions, data', layerOptions, data);
+    const { id } = layerOptions;
+    const { name, value, configName: styleType } = data;
     const handle = {
       renderType: () => {
-        this.switchLayerType(id, val);
+        this.switchLayerType(id, value);
+      },
+      baseColorFactor: () => {
+        const entity = this.entities.get(id);
+        entity.setFillColor(styleType, value);
+      },
+      waterBaseColor() {
+        this.baseColorFactor();
       }
     };
-    handle[key]();
+    if (handle[name]) handle[name]();
     return this;
   }
 
