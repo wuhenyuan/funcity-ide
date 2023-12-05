@@ -1,8 +1,8 @@
 /*
  * @Author: 苏东鹏
  * @Date: 2023-11-29 15:54:21
- * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-12-05 15:08:48
+ * @LastEditors: cy
+ * @LastEditTime: 2023-12-05 16:47:37
  * @Description:Funcity 根模块，用于挂载各个组件
  */
 /* eslint-disable class-methods-use-this */
@@ -70,6 +70,7 @@ export class Funcity {
       sceneConfig
     });
     groupLayer.addTo(map);
+    map.groupLayer = groupLayer;
     return map;
   }
 
