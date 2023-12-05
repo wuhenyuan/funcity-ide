@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-12-05 18:04:26
+ * @LastEditTime: 2023-12-05 18:18:29
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -214,7 +214,7 @@ const handleMenu = (params) => {
     case '退出场景':
       // 如果通过BI页面进入 限制仅能访问编辑页
       // window.localStorage.setItem('cityBuildId', params.id);
-      window.open(`${window.location.origin}/cityMap`, '_self');
+      window.open(`${process.env.VITE_APP_FUNCITY_BASE_URL}/cityMap`, '_self');
       // router.push({ path: '/display' });
       // logout();
       // case '预览':
