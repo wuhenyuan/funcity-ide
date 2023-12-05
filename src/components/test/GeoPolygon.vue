@@ -65,26 +65,17 @@ onMounted(() => {
       console.log('geopolygonManager', geopolygonManager.entities.get(612)._layer.getStyle());
     });
 
-    // f1.add({ isBloom: false }, 'isBloom').onChange((val) => {
-    //   geopolygonManager.controler.setBloom(val);
-    //   console.log('controler', geopolygonManager.controler);
-    // });
+    f1.add({ isBloom: false }, 'isBloom').onChange((val) => {
+      geopolygonManager.entities.get(612).setBloom('water', val);
+    });
 
-    // f1.add({ addOutline: false }, 'addOutline').onChange((val) => {
-    //   // eslint-disable-next-line no-unused-expressions
-    //   val
-    //     ? geopolygonManager.controler.addOutline(val)
-    //     : geopolygonManager.controler.removeOutline();
-    //   console.log('val', val);
-    // });
+    f1.add({ outlineWidth: 3 }, 'outlineWidth', 1, 10, 1).onChange((val) => {
+      geopolygonManager.entities.get(612).setOutlineWidth(val);
+    });
 
-    // f1.add({ outlineWidth: 3 }, 'outlineWidth', 1, 10, 1).onChange((val) => {
-    //   geopolygonManager.controler.setOutlineWidth(val);
-    // });
-
-    // f1.addColor({ outlineColor: '#fffb0d' }, 'outlineColor').onChange((val) => {
-    //   geopolygonManager.controler.setOutlineColor(val);
-    // });
+    f1.addColor({ outlineColor: '#fffb0d' }, 'outlineColor').onChange((val) => {
+      geopolygonManager.entities.get(612).setOutlineColor(val);
+    });
 
     // f1.add({ altitudeProperty: null }, 'altitudeProperty', [null, 'Floor']).onChange((val) => {
     //   geopolygonManager.controler.setDataConfig('altitudeProperty', val);
