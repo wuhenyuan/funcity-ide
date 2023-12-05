@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-11-27 16:39:39
- * @LastEditTime: 2023-12-04 18:37:31
+ * @LastEditTime: 2023-12-05 10:11:05
  * @LastEditors: su
  * @Description: 图层设置
  * @FilePath: \funcity-ide\src\views\build\components\layerConfig.vue
@@ -1151,6 +1151,6 @@ onMounted(() => {});
 @import './scss/index.scss';
 .layer-config {
   height: calc(100% - 84px);
-  overflow: auto;
+  overflow: hidden;
 }
 </style>
