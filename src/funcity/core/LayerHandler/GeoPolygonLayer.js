@@ -3,7 +3,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-11-30 17:42:13
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-12-05 14:51:34
+ * @LastEditTime: 2023-12-05 16:30:55
  * @Description:GeoPolygon 集合
  */
 /* eslint-disable no-param-reassign */
@@ -118,6 +118,14 @@ class GeoPolygonLayer {
   switchLayerType(entityId, renderType) {
     const entity = this.entities.get(entityId);
     if (renderType) entity.renderType = renderType;
+  }
+
+  setLayerOpacity(id, val) {
+    const entity = this.entities.get(id);
+    const layer = entity?.getLayer();
+    if (layer) {
+      layer.setOpacity(val);
+    }
   }
 
   fitExtent({ id }) {
