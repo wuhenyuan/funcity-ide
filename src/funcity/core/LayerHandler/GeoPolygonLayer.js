@@ -20,12 +20,8 @@ class GeoPolygonLayer {
   constructor(map) {
     this.map = map;
     this.entities = new Map();
-  }
-
-  handleOptionStyle(rightSideOptions) {
-    const result = new Map();
-
-    const getRenderPlugin = {
+    this.effectList = ['ssr', 'aoEffect'];
+    this.getRenderPlugin = {
       topPolygon: () => {
         return Tools.copy(renderPlugins.polygon.lit);
       },
@@ -39,8 +35,13 @@ class GeoPolygonLayer {
         return Tools.copy(renderPlugins.polygon.water);
       }
     };
+  }
+
+  handleOptionStyle(rightSideOptions) {
+    const result = new Map();
+
     // 处理根样式
-    Object.keys(getRenderPlugin).forEach((key) => {
+    Object.keys(this.getRenderPlugin).forEach((key) => {
       const _data = rightSideOptions.style[key];
       const cache = {
         filter: true,
@@ -60,10 +61,12 @@ class GeoPolygonLayer {
         cache.renderPlugin.dataConfig.top = true;
         cache.renderPlugin.dataConfig.side = false;
       }
-      cache.renderPlugin = getRenderPlugin[key]();
+      cache.renderPlugin = this.getRenderPlugin[key]();
       result.set(key, cache);
     });
-    ['ssr', 'aoEffect'].forEach((key) => {
+
+    // 处理后处理效果
+    this.effectList.forEach((key) => {
       const targetStyle = rightSideOptions.style[key];
       if (targetStyle && targetStyle.enable) {
         Object.assign(result.get('topPolygon').symbol.material, targetStyle.config.material);
