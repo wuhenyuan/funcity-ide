@@ -2,7 +2,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-11-29 15:54:21
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-12-01 18:12:35
+ * @LastEditTime: 2023-12-05 15:08:48
  * @Description:Funcity 根模块，用于挂载各个组件
  */
 /* eslint-disable class-methods-use-this */
@@ -57,30 +57,6 @@ export class Funcity {
       pitch: mapConfig.pitch,
       bearing: mapConfig.bearing
     };
-    // 生成默认瓦片曾
-    const tileLayer = new maptalks.TileLayer('base', {
-      urlTemplate: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png',
-      subdomains: ['a', 'b', 'c', 'd'],
-      attribution:
-        '&copy; <a href="http://osm.org">OpenStreetMap</a> contributors, &copy; <a href="https://carto.com/">CARTO</a>'
-    });
-
-    // 生成默认gltf图层
-    const gltfLayer = new maptalks.GLTFLayer('gltfLayer');
-    const cube = new maptalks.GLTFMarker(
-      new maptalks.Coordinate([map.getCenter().x, map.getCenter().y, 150]),
-      {
-        symbol: {
-          url: 'cube',
-          shadow: true,
-          scaleX: 1,
-          scaleY: 1,
-          scaleZ: 1
-        }
-      }
-    );
-    gltfLayer.addGeometry(cube);
-
     // 生成默认threeLayer图层
     const threeLayer = new maptalks.ThreeLayer('threeLayer', {
       interactive: true,
@@ -90,7 +66,7 @@ export class Funcity {
     });
 
     // 根图层-必须
-    const groupLayer = new maptalks.GroupGLLayer('group', [tileLayer, gltfLayer, threeLayer], {
+    const groupLayer = new maptalks.GroupGLLayer('group', [threeLayer], {
       sceneConfig
     });
     groupLayer.addTo(map);
