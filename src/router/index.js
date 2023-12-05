@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2021-04-22 16:25:54
  * @LastEditors: su
- * @LastEditTime: 2023-12-05 18:32:17
+ * @LastEditTime: 2023-12-05 18:38:51
  */
 import { createRouter, createWebHistory } from 'vue-router';
 // eslint-disable-next-line import/no-unresolved
@@ -65,7 +65,8 @@ router.beforeEach((to, from, next) => {
   } else if (to.name !== 'notfound' && !isCityBuild) {
     next('/404');
   } else {
-    next();
+    const path = to.path.split('/cityBuild')[1];
+    next({ path: `/cityBuild${path}` });
   }
   // 测试用-非BI环境下
   // // 获取userName
