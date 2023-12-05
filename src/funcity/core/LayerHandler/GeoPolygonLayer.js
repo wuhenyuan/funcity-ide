@@ -3,7 +3,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-11-30 17:42:13
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-12-04 16:21:28
+ * @LastEditTime: 2023-12-04 18:37:34
  * @Description:GeoPolygon 集合
  */
 /* eslint-disable no-param-reassign */
@@ -24,7 +24,23 @@ class GeoPolygonLayer {
 
   handleOptionStyle(rightSideOptions) {
     const result = new Map();
-    Object.keys(rightSideOptions.style).forEach((key) => {
+
+    const getRenderPlugin = {
+      topPolygon: () => {
+        return Tools.copy(renderPlugins.polygon.lit);
+      },
+      sidePolygon: () => {
+        return Tools.copy(renderPlugins.polygon.lit);
+      },
+      outline: () => {
+        return Tools.copy(renderPlugins.line.line);
+      },
+      water: () => {
+        return Tools.copy(renderPlugins.polygon.water);
+      }
+    };
+    // 处理根样式
+    Object.keys(getRenderPlugin).forEach((key) => {
       const _data = rightSideOptions.style[key];
       const cache = {
         filter: true,
@@ -37,26 +53,25 @@ class GeoPolygonLayer {
         symbol: Object.assign(_data.config, { visible: _data.enable })
       };
       if (rightSideOptions.renderType === '区域面') {
-        cache.renderPlugin.dataConfig.top = _data.enable;
+        cache.renderPlugin.dataConfig.top = true;
         cache.renderPlugin.dataConfig.side = false;
       }
-      if (key === 'topPolygon') {
-        cache.renderPlugin = Tools.copy(renderPlugins.polygon.lit);
+      if (rightSideOptions.renderType === '建筑效果') {
+        cache.renderPlugin.dataConfig.top = true;
+        cache.renderPlugin.dataConfig.side = false;
       }
-      if (key === 'sidePolygon') {
-        cache.renderPlugin = Tools.copy(renderPlugins.polygon.lit);
-      }
-      if (key === 'outline') {
-        cache.renderPlugin = Tools.copy(renderPlugins.line.line);
-      }
-      if (['ssr', 'aoEffect'].includes(key)) {
-        cache.renderPlugin = Tools.copy(renderPlugins.polygon.lit);
-      }
-      if (key === 'water') {
-        cache.renderPlugin = Tools.copy(renderPlugins.polygon.water);
-      }
+      cache.renderPlugin = getRenderPlugin[key]();
       result.set(key, cache);
     });
+    ['ssr', 'aoEffect'].forEach((key) => {
+      const targetStyle = rightSideOptions.style[key];
+      if (targetStyle && targetStyle.enable) {
+        Object.assign(result.get('topPolygon').symbol.material, targetStyle.config.material);
+        if (rightSideOptions.renderType === '建筑面')
+          Object.assign(result.get('sidePolygon').symbol.material, targetStyle.config.material);
+      }
+    });
+
     return result;
   }
 
