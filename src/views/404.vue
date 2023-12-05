@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-11-06 10:20:41
- * @LastEditTime: 2023-11-06 14:57:33
+ * @LastEditTime: 2023-12-05 17:56:24
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\views\404.vue
@@ -30,7 +30,9 @@ export default {
   methods: {
     onBack() {
       // this.$router.go(-1)// 返回BI登录页
-      this.$router.replace({ path: '/login' });
+      // this.$router.replace({ path: '/login' });
+      const { origin } = window.location;
+      window.open(`${origin}/login`, '_self');
     }
   },
   mounted() {
