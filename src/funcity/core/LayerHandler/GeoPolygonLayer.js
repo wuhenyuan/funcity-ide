@@ -3,7 +3,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-11-30 17:42:13
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-12-05 10:52:58
+ * @LastEditTime: 2023-12-05 11:33:48
  * @Description:GeoPolygon 集合
  */
 /* eslint-disable no-param-reassign */
@@ -81,7 +81,7 @@ class GeoPolygonLayer {
   async initLayerByConfig(config) {
     console.log('config', config);
     this.configs = config;
-    const { data, url, name, rightSideOptions } = config;
+    const { data, url, name, rightSideOptions, id } = config;
     // 获取数据
     let geojson = null;
     if (data) {
@@ -100,10 +100,14 @@ class GeoPolygonLayer {
     console.log('testStyle', styleMap);
 
     if (styleMap) layer.setStyle({ style: [...styleMap.values()] });
+    try {
+      layer.addTo(this.map.getLayer('group'));
+    } catch (error) {
+      console.warn('根结点没有创建或使用别名', error);
+    }
     const entity = new GeoPolygon(layer, rightSideOptions.renderType, styleMap);
     entity.switchRenderType(rightSideOptions.renderType);
-    this.entities.set(name, entity);
-    this.fitExtent(name);
+    this.entities.set(id, entity);
     return layer;
   }
 

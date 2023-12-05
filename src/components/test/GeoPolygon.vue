@@ -31,7 +31,6 @@ onMounted(() => {
     window.geopolygonManager = geopolygonManager;
     console.log('geopolygonManager', geopolygonManager);
     geopolygonManager.initLayerByConfig(testdata).then((layer) => {
-      layer.addTo(map.getLayer('group'));
       layer.on('dataload', (e) => {
         map.fitExtent(e.extent);
       });
@@ -43,15 +42,12 @@ onMounted(() => {
       建筑效果: '建筑效果',
       水体效果: '水体效果'
     }).onChange((val) => {
-      geopolygonManager.switchLayerType('mian.geojson', val);
+      geopolygonManager.switchLayerType(612, val);
     });
 
     f1.addColor({ color: 'rgb(233,233,233)' }, 'color').onChange((val) => {
-      geopolygonManager.entities.get('mian.geojson').setFillColor('sidePolygon', val);
-      console.log(
-        'geopolygonManager',
-        geopolygonManager.entities.get('mian.geojson')._layer.getStyle()
-      );
+      geopolygonManager.entities.get(612).setFillColor('topPolygon', val);
+      console.log('geopolygonManager', geopolygonManager.entities.get(612)._layer.getStyle());
     });
 
     // f1.add({ isBloom: false }, 'isBloom').onChange((val) => {

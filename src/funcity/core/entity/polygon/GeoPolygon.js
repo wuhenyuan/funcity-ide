@@ -69,6 +69,10 @@ export default class GeoPolygon {
     return '单体数据';
   }
 
+  getLayer() {
+    return this._layer;
+  }
+
   // 效果设置
   // 区域面 || 建筑效果 || 水体效果
   switchRenderType(renderType) {
