@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-11-06 10:20:41
- * @LastEditTime: 2023-12-05 17:56:24
+ * @LastEditTime: 2023-12-05 18:18:04
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\views\404.vue
@@ -31,8 +31,8 @@ export default {
     onBack() {
       // this.$router.go(-1)// 返回BI登录页
       // this.$router.replace({ path: '/login' });
-      const { origin } = window.location;
-      window.open(`${origin}/login`, '_self');
+      const baseurl = process.env.VITE_APP_FUNCITY_BASE_URL;
+      window.open(`${baseurl}/login`, '_self');
     }
   },
   mounted() {
