@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-27 15:33:44
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-12-05 17:12:44
+ * @LastEditTime: 2023-12-05 17:47:36
  * @Description:  Geojson 数据
  */
 import renderPlugins from '../../../config/renderPlugins';
@@ -116,6 +116,7 @@ export default class GeoPolygon {
     this._layer.updateSymbol(position, { lineOpacity: val });
   }
 
+  // 设置高度
   setHeight(val) {
     ['topPolygon', 'sidePolygon'].forEach((key) => {
       this.styleMap.get(key).renderPlugin.dataConfig.altitudeScale = val;
@@ -125,6 +126,7 @@ export default class GeoPolygon {
     });
   }
 
+  // 设置默认高度
   setDefaultHeight(val) {
     ['topPolygon', 'sidePolygon'].forEach((key) => {
       this.styleMap.get(key).renderPlugin.dataConfig.defaultAltitude = val;
@@ -169,39 +171,31 @@ export default class GeoPolygon {
   }
 
   // 设置 泛光
-  setBloom(isBloom) {
-    this.style &&
-      this.style.forEach((element) => {
-        element.symbol.bloom = isBloom;
-      });
-
-    this._layer.setStyle({ style: this.style });
-
-    return this.style;
+  setBloom(styleType, isBloom) {
+    const target = styleType !== 'outline' ? this.styleMap.get(styleType) : undefined;
+    if (target) {
+      target.symbol.bloom = isBloom;
+      const index = this.getIndexByKey(styleType);
+      this._layer.updateSymbol(index, { bloom: isBloom });
+    }
   }
 
   // 设置边界线宽度
   setOutlineWidth(val) {
-    this.style = this.style.filter((item, index) => {
-      if (item.renderPlugin.type === 'line') {
-        this.style[index].symbol.lineWidth = val;
-        this._layer.updateSymbol(index, { lineWidth: val });
-      }
-      return item;
-    });
-    return this.style;
+    const index = this.getIndexByKey('outline');
+    if (index !== -1) {
+      this.styleMap.get('outline').symbol.lineWidth = val;
+      this._layer.updateSymbol(index, { lineWidth: val });
+    }
   }
 
   // 修改线段颜色
-  setOutlineColor(color) {
-    this.style = this.style.filter((item, index) => {
-      if (item.renderPlugin.type === 'line') {
-        this.style[index].symbol.lineColor = color;
-        this._layer.updateSymbol(index, { lineColor: color });
-      }
-      return item;
-    });
-    return this.style;
+  setOutlineColor(haxColor) {
+    const index = this.getIndexByKey('outline');
+    if (index !== -1) {
+      this.styleMap.get('outline').symbol.lineColor = haxColor;
+      this._layer.updateSymbol(index, { lineColor: haxColor });
+    }
   }
 
   // 设置建筑高度判断字段
