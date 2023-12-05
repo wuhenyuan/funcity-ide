@@ -51,7 +51,7 @@ onMounted(() => {
     });
 
     f1.add({ opacity: 1 }, 'opacity', 0, 1).onChange((val) => {
-      geopolygonManager.entities.get(612).setBasicOpacity(val);
+      geopolygonManager.setLayerOpacity(612, val);
       console.log('geopolygonManager', geopolygonManager.entities.get(612)._layer.getStyle());
     });
 
