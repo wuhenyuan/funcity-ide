@@ -3,9 +3,9 @@
  * @Autor: xjh
  * @Date: 2021-04-22 16:25:54
  * @LastEditors: su
- * @LastEditTime: 2023-12-05 18:56:56
+ * @LastEditTime: 2023-12-05 19:05:06
  */
-import { createRouter, createWebHistory } from 'vue-router';
+import { createRouter, createWebHashHistory } from 'vue-router';
 // eslint-disable-next-line import/no-unresolved
 // import Home from '@/views/Home.vue';
 import testRoute from './testRoute';
@@ -50,13 +50,12 @@ const routes = [
 ];
 
 const router = createRouter({
-  history: createWebHistory(),
+  history: createWebHashHistory(),
   routes
 });
 router.beforeEach((to, from, next) => {
   const userName = localStorage.getItem('userInfo');
   const isCityBuild = to.path.indexOf('cityBuild') >= 0;
-  console.log('%c [ userName ]-58', 'font-size:13px; background:#6c0e0e; color:#b05252;', userName);
   const baseurl = process.env.VITE_APP_FUNCITY_BASE_URL;
   const path = to.path.split('/cityBuild/')[1];
 
