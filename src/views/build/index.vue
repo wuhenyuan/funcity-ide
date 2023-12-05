@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-12-05 18:18:29
+ * @LastEditTime: 2023-12-05 18:58:33
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -415,6 +415,12 @@ onMounted(() => {
   nextTick(() => {
     // 保存当前场景id
     state.id = Number(route.params.id);
+    console.log(
+      '%c [ state.id ]-418',
+      'font-size:13px; background:#3e44ce; color:#8288ff;',
+      state.id,
+      localStorage.getItem('sceneId')
+    );
     localStorage.setItem('sceneId', state.id);
     initScene(state.id);
   });
