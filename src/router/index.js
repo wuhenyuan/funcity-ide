@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2021-04-22 16:25:54
  * @LastEditors: su
- * @LastEditTime: 2023-12-05 19:10:22
+ * @LastEditTime: 2023-12-05 19:34:17
  */
 import { createRouter, createWebHistory } from 'vue-router';
 // eslint-disable-next-line import/no-unresolved
@@ -62,15 +62,13 @@ router.beforeEach((to, from, next) => {
   // // 从BI进入-未登录-回到登录页
   if (!userName) {
     window.open(`${baseurl}/login`, '_self');
-    // window.open(`http://10.0.9.138:8089/login`, '_self');
   } else if (to.name !== 'notfound' && !isCityBuild) {
     next('/404');
   } else if (path) {
     localStorage.setItem('sceneId', path);
-    console.log('%c [ path ]-70', 'font-size:13px; background:#e9fa40; color:#ffff84;', path);
     next({ path: `/cityBuild/${path}` });
   }
-  next();
+  next({ path: `/cityBuild/${path}` });
   // 测试用-非BI环境下
   // // 获取userName
   // if (to.name !== 'Login' && !userName) {
