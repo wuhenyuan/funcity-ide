@@ -50,6 +50,11 @@ onMounted(() => {
       console.log('geopolygonManager', geopolygonManager.entities.get(612)._layer.getStyle());
     });
 
+    f1.add({ opacity: 1 }, 'opacity', 0, 1).onChange((val) => {
+      geopolygonManager.entities.get(612).setBasicOpacity(val);
+      console.log('geopolygonManager', geopolygonManager.entities.get(612)._layer.getStyle());
+    });
+
     // f1.add({ isBloom: false }, 'isBloom').onChange((val) => {
     //   geopolygonManager.controler.setBloom(val);
     //   console.log('controler', geopolygonManager.controler);

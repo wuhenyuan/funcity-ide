@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-27 15:33:44
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-12-05 14:59:36
+ * @LastEditTime: 2023-12-05 16:20:15
  * @Description:  Geojson 数据
  */
 import renderPlugins from '../../../config/renderPlugins';
@@ -97,6 +97,23 @@ export default class GeoPolygon {
     return this.styleMap;
   }
 
+  setTopPolygon(val) {
+    const position = [...this.styleMap.keys()].indexOf('topPolygon');
+    this.styleMap.get('topPolygon').symbol.polygonOpacity = val;
+    this._layer.updateSymbol(position, { polygonOpacity: val });
+  }
+
+  setLinePolygon(val) {
+    const position = [...this.styleMap.keys()].indexOf('outline');
+    this.styleMap.get('outline').symbol.lineOpacity = val;
+    this._layer.updateSymbol(position, { lineOpacity: val });
+  }
+
+  setBasicOpacity(val) {
+    this.setTopPolygon(val);
+    this.setLinePolygon(val);
+  }
+
   // 设置填充色
   // styleType: topPolygon || outline || sidePolygon || water
   // unusable: ssr || aoEffect;
@@ -140,19 +157,6 @@ export default class GeoPolygon {
 
     this._layer.setStyle({ style: this.style });
 
-    return this.style;
-  }
-
-  // 移出线
-  removeOutline() {
-    // eslint-disable-next-line array-callback-return, consistent-return
-    this.style = this.style.filter((item, index) => {
-      if (item.renderPlugin.type !== 'line') {
-        return item;
-      }
-      this.effectType === '2d' ? this._style2d.splice(index, 1) : this._style3d.splice(index, 1);
-    });
-    this._layer.setStyle({ style: this.style });
     return this.style;
   }
 
