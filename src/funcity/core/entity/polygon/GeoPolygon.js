@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-27 15:33:44
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-12-05 16:20:15
+ * @LastEditTime: 2023-12-05 17:12:44
  * @Description:  Geojson 数据
  */
 import renderPlugins from '../../../config/renderPlugins';
@@ -72,6 +72,10 @@ export default class GeoPolygon {
     return this._layer;
   }
 
+  getIndexByKey(key) {
+    return [...this.styleMap.keys()].indexOf(key);
+  }
+
   // 效果设置
   // 区域面 || 建筑效果 || 水体效果
   switchRenderType(renderType) {
@@ -98,16 +102,36 @@ export default class GeoPolygon {
     return this.styleMap;
   }
 
-  setTopPolygon(val) {
+  // 设置顶面透明度
+  setTopOpacity(val) {
     const position = [...this.styleMap.keys()].indexOf('topPolygon');
     this.styleMap.get('topPolygon').symbol.polygonOpacity = val;
     this._layer.updateSymbol(position, { polygonOpacity: val });
   }
 
-  setLinePolygon(val) {
+  // 设置线透明度
+  setLineOpacity(val) {
     const position = [...this.styleMap.keys()].indexOf('outline');
     this.styleMap.get('outline').symbol.lineOpacity = val;
     this._layer.updateSymbol(position, { lineOpacity: val });
+  }
+
+  setHeight(val) {
+    ['topPolygon', 'sidePolygon'].forEach((key) => {
+      this.styleMap.get(key).renderPlugin.dataConfig.altitudeScale = val;
+      const index = this.getIndexByKey(key);
+      if (index !== undefined && index !== -1)
+        this._layer.updateDataConfig(index, { altitudeScale: val });
+    });
+  }
+
+  setDefaultHeight(val) {
+    ['topPolygon', 'sidePolygon'].forEach((key) => {
+      this.styleMap.get(key).renderPlugin.dataConfig.defaultAltitude = val;
+      const index = this.getIndexByKey(key);
+      if (index !== undefined && index !== -1)
+        this._layer.updateDataConfig(index, { defaultAltitude: val });
+    });
   }
 
   // 设置填充色

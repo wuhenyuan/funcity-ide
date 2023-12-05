@@ -55,6 +55,16 @@ onMounted(() => {
       console.log('geopolygonManager', geopolygonManager.entities.get(612)._layer.getStyle());
     });
 
+    f1.add({ heightVal: 1 }, 'heightVal', 0, 10).onChange((val) => {
+      geopolygonManager.entities.get(612).setHeight(val);
+      console.log('geopolygonManager', geopolygonManager.entities.get(612)._layer.getStyle());
+    });
+
+    f1.add({ altitude: 10 }, 'altitude', 0, 50).onChange((val) => {
+      geopolygonManager.entities.get(612).setDefaultHeight(val);
+      console.log('geopolygonManager', geopolygonManager.entities.get(612)._layer.getStyle());
+    });
+
     // f1.add({ isBloom: false }, 'isBloom').onChange((val) => {
     //   geopolygonManager.controler.setBloom(val);
     //   console.log('controler', geopolygonManager.controler);
