@@ -143,19 +143,6 @@ export default class GeoPolygon {
     return this.style;
   }
 
-  // 增加边界线
-  addOutline() {
-    const lineStyle = { filter: true, renderPlugin: undefined, symbol: undefined };
-    lineStyle.renderPlugin = renderPlugins.line.line;
-    lineStyle.symbol = {
-      lineWidth: 3,
-      lineColor: '#fffb0d'
-    };
-
-    this.style.push(lineStyle);
-    this._layer.setStyle({ style: this.style });
-  }
-
   // 移出线
   removeOutline() {
     // eslint-disable-next-line array-callback-return, consistent-return

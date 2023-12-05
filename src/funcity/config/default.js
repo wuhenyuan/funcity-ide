@@ -257,7 +257,7 @@ export const PolygonGeojsonRightOptions = {
         ssr: false,
         polygonOpacity: 1, // 透明度
         material: {
-          baseColorFactor: [1, 1, 1, 1] // 颜色
+          baseColorFactor: 'rgb(225,225,225)' // 颜色
         }
       }
     },
@@ -277,11 +277,11 @@ export const PolygonGeojsonRightOptions = {
     /** 建筑面 */
     // 窗体效果(建筑)
     sidePolygon: {
-      enable: false,
+      enable: true,
       config: {
         material: {
           baseColorTexture: '', // 窗体贴图
-          baseColorFactor: [1, 1, 1, 1], // 窗体颜色
+          baseColorFactor: 'rgb(205,205,205)', // 窗体颜色
           emissiveFactor: [1, 1, 1], // 自发光颜色
           emitColorFactor: 1, // 发光因子 0-5 step:0.1
           emitMultiplicative: 0, // 自发光混合模式 0（相加） || 1（相乘）
@@ -337,14 +337,12 @@ export const PolygonGeojsonRightOptions = {
         // [可选] 默认为0
         // 水体流向方向，取值范围，0-360，单位度
         waterDirection: 0,
-        // [可选] 默认为 [0.1451, 0.2588, 0.4863, 1]
-        // 水体基础色，归一化的4位数组
-        waterBaseColor: [0.1451, 0.2588, 0.4863, 1],
+        waterBaseColor: 'rgb(200,200,200)',
         // [可选] 默认为true
         // 是否开启动画
         animation: true,
         contrast: 1.425, // 对比度
-        hsv: [0, -0.596, 0],
+        hsv: [0, -0.59, 0],
         uvScale: 1, // 缩放
         // 水流速度
         waterSpeed: 1
