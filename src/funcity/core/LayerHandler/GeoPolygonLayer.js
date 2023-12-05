@@ -116,14 +116,20 @@ class GeoPolygonLayer {
     if (renderType) entity.renderType = renderType;
   }
 
-  fitExtent({ name }) {
-    const entity = this.entities.get(name);
+  fitExtent({ id }) {
+    const entity = this.entities.get(id);
     const target = entity?.getLayer();
     if (target) this.map.fitExtent(target.getExtent());
   }
 
   update(id, key, val) {
     console.log('id, key, val', id, key, val);
+    const handle = {
+      renderType: () => {
+        this.switchLayerType(id, val);
+      }
+    };
+    handle[key]();
     return this;
   }
 
