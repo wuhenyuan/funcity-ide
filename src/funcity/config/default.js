@@ -240,7 +240,7 @@ export const PolygonGeojsonRightOptions = {
   // 图层类型
   renderType: '区域面', // 区域面 || 建筑效果 || 水体效果
   // 透明度
-  markerFillOpacity: 1,
+  opacity: 1,
   // 离地高度
   altitude: 0,
   // 拔高
@@ -323,7 +323,7 @@ export const PolygonGeojsonRightOptions = {
     /** 水体 */
     // water
     water: {
-      enable: false,
+      enable: true,
       config: {
         // [可选] 默认为false
         // 是否开启ssr后处理
@@ -366,6 +366,6 @@ export const Tiledefault = {
     subdomains: ['a', 'b', 'c', 'd'],
     attribution:
       '&copy; <a href="http://osm.org">OpenStreetMap</a> contributors, &copy; <a href="https://carto.com/">CARTO</a>',
-    isBaseLayer: true
+    isBaseLayer: false
   }
 };
