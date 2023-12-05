@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-12-05 16:33:01
+ * @LastEditTime: 2023-12-05 18:04:26
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -192,7 +192,6 @@ const downloadBase64Image = (base64, fileName) => {
   document.body.removeChild(a);
 };
 const handleMenu = (params) => {
-  const isBI = getActive('cityBuildId');
   switch (params.label) {
     case '左侧栏':
       state.layerDrawer = !state.layerDrawer;
@@ -214,13 +213,9 @@ const handleMenu = (params) => {
       break;
     case '退出场景':
       // 如果通过BI页面进入 限制仅能访问编辑页
-      if (isBI) {
-        window.localStorage.setItem('cityBuildId', params.id);
-        const origin = window.location;
-        window.open(`${origin}/cityMap`, '_blank');
-      } else {
-        router.push({ path: '/display' });
-      }
+      // window.localStorage.setItem('cityBuildId', params.id);
+      window.open(`${window.location.origin}/cityMap`, '_self');
+      // router.push({ path: '/display' });
       // logout();
       // case '预览':
       // 保存后跳转

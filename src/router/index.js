@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2021-04-22 16:25:54
  * @LastEditors: su
- * @LastEditTime: 2023-12-05 16:32:01
+ * @LastEditTime: 2023-12-05 18:01:16
  */
 import { createRouter, createWebHistory } from 'vue-router';
 // eslint-disable-next-line import/no-unresolved
@@ -54,18 +54,22 @@ const router = createRouter({
   routes
 });
 router.beforeEach((to, from, next) => {
-  const isBI = localStorage.getItem('cityBuildId');
   const userName = localStorage.getItem('userInfo');
-  if (isBI) {
-    next({ path: `/cityBuild/${isBI}` });
+  // // 从BI进入-未登录-回到登录页
+  if (!userName) {
+    const { origin } = window.location;
+    window.open(`${origin}/login`, '_self');
+    // window.open(`http://10.0.9.138:8089/login`, '_self');
+  } else if (to.name !== 'notfound' && to.name !== 'cityBuild') {
+    next('/404');
   } else {
-    // 获取userName
-    if (to.name !== 'Login' && !userName) {
-      next('/login');
-    }
     next();
   }
-
+  // 测试用-非BI环境下
+  // // 获取userName
+  // if (to.name !== 'Login' && !userName) {
+  //   next('/login');
+  // }
   // next();
 });
 export default router;
