@@ -3,9 +3,9 @@
  * @Autor: xjh
  * @Date: 2021-04-22 16:25:54
  * @LastEditors: su
- * @LastEditTime: 2023-12-05 19:05:06
+ * @LastEditTime: 2023-12-05 19:10:22
  */
-import { createRouter, createWebHashHistory } from 'vue-router';
+import { createRouter, createWebHistory } from 'vue-router';
 // eslint-disable-next-line import/no-unresolved
 // import Home from '@/views/Home.vue';
 import testRoute from './testRoute';
@@ -50,7 +50,7 @@ const routes = [
 ];
 
 const router = createRouter({
-  history: createWebHashHistory(),
+  history: createWebHistory(),
   routes
 });
 router.beforeEach((to, from, next) => {
@@ -70,6 +70,7 @@ router.beforeEach((to, from, next) => {
     console.log('%c [ path ]-70', 'font-size:13px; background:#e9fa40; color:#ffff84;', path);
     next({ path: `/cityBuild/${path}` });
   }
+  next();
   // 测试用-非BI环境下
   // // 获取userName
   // if (to.name !== 'Login' && !userName) {
