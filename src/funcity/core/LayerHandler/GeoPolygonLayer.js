@@ -3,7 +3,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-11-30 17:42:13
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-12-05 16:30:55
+ * @LastEditTime: 2023-12-05 18:12:14
  * @Description:GeoPolygon 集合
  */
 /* eslint-disable no-param-reassign */
@@ -148,6 +148,30 @@ class GeoPolygonLayer {
       },
       waterBaseColor() {
         this.baseColorFactor();
+      },
+      opacity: () => {
+        this.setLayerOpacity(id, value);
+      },
+      altitude: () => {
+        this.entities.get(id).setDefaultHeight(value);
+      },
+      heightVal: () => {
+        this.entities.get(id).setHeight(value);
+      },
+      bloom: () => {
+        this.entities.get(id).setBloom(styleType, value);
+      },
+      polygonOpacity: () => {
+        this.entities.get(id).setTopOpacity(value);
+      },
+      lineWidth: () => {
+        this.entities.get(id).setOutlineWidth(value);
+      },
+      lineOpacity: () => {
+        this.entities.get(id).setOutlineOpacity(value);
+      },
+      lineColor: () => {
+        this.entities.get(id).setOutlineColor(value);
       }
     };
     if (handle[name]) handle[name]();
