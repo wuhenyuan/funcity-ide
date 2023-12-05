@@ -6,10 +6,11 @@
 }
 :deep(.el-form-item) {
   .el-form-item__label {
-    min-width: 70px !important;
+    min-width: 80px !important;
     max-width: 100px !important;
     padding: 0 !important;
     padding-right: 16px !important;
+    text-align: left;
   }
   .el-select {
     width: 100%;
