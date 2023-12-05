@@ -1,7 +1,7 @@
 /*
  * @Author: Su
  * @Date: 2023-10-17 16:38:02
- * @LastEditTime: 2023-11-30 17:36:39
+ * @LastEditTime: 2023-12-04 16:46:27
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\option\layerConfig.js
@@ -397,4 +397,12 @@ export const heightKey = [
   { label: 'JA_ID', value: 'JA_ID' },
   { label: 'MESH', value: 'MESH' },
   { label: 'TYPE', value: 'TYPE' }
+];
+export const polygonRenderType = [
+  { label: '普通线', value: '普通线' },
+  { label: '3d围栏', value: '3d围栏' }
+];
+export const emitMultiplicative = [
+  { label: '相加', value: 0 },
+  { label: '相乘', value: 1 }
 ];

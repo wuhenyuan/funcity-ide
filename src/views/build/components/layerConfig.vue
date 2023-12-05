@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-11-27 16:39:39
- * @LastEditTime: 2023-12-01 18:14:15
- * @LastEditors: sudongpeng denny@frontop.cn
+ * @LastEditTime: 2023-12-04 18:37:31
+ * @LastEditors: su
  * @Description: 图层设置
  * @FilePath: \funcity-ide\src\views\build\components\layerConfig.vue
 -->
@@ -19,7 +19,7 @@
         showInput
       />
     </el-form-item>
-    <el-collapse accordion v-model="state.layerActive">
+    <el-collapse v-model="state.layerActive">
       <el-collapse-item name="底图设置" title="底图设置" v-if="state.data.type === 'TileLayer'">
         <el-form-item label="类型选择">
           <ft-select
@@ -96,7 +96,7 @@
             @change="handleChange('opacity', state.styleConfig.opacity)"
           ></ft-slider-input>
           <ft-slider-input
-            v-if="state.data.dataType === 'point'"
+            v-if="state.data.dataType === 'point' || state.data.dataType === 'polygon'"
             :min="0"
             :max="1"
             :step="0.01"
@@ -123,6 +123,30 @@
             @change="handleChange('altitude', state.data.rightSideOptions.altitude)"
           ></ft-input>
         </el-form-item>
+        <template v-if="state.data.dataType === 'polygon'">
+          <el-form-item label="离地高度">
+            <ft-input
+              type="number"
+              :controls="false"
+              v-model="state.data.rightSideOptions.altitude"
+              @change="handleChange('altitude', state.data.rightSideOptions.altitude)"
+            ></ft-input>
+          </el-form-item>
+          <el-form-item label="拔高设置">
+            <div class="flex">
+              <ft-select
+                v-model="state.data.rightSideOptions.heightKey"
+                :dic="heightKey"
+                @change="handleChange('heightKey', state.data.rightSideOptions.heightKey)"
+              />
+              <ft-input
+                type="number"
+                v-model="state.data.rightSideOptions.heightVal"
+                @change="handleChange('heightVal', state.data.rightSideOptions.heightVal)"
+              ></ft-input>
+            </div>
+          </el-form-item>
+        </template>
       </el-collapse-item>
       <el-collapse-item name="效果设置" title="效果设置" v-if="state.styleConfig">
         <template v-if="state.data.dataType === 'line'">
@@ -131,7 +155,7 @@
               v-model="state.styleConfig.color"
               format="rgb"
               showInput
-              @change="handleChange('altitude', state.styleConfig.color)"
+              @change="handleChange('color', state.styleConfig.color)"
             />
           </el-form-item>
           <el-form-item label="图片填充">
@@ -194,7 +218,6 @@
             ></el-checkbox>
           </el-form-item>
         </template>
-
         <template v-if="state.data.dataType === 'point'">
           <el-tabs
             v-model="state.data.rightSideOptions.ftMarkerType"
@@ -334,6 +357,698 @@
             </el-tab-pane>
           </el-tabs>
         </template>
+        <template v-if="state.data.dataType === 'polygon'">
+          <ft-collapse-item
+            v-if="state.data.rightSideOptions.renderType !== '水体效果'"
+            title="填充效果"
+            v-model:disabled="state.styleConfig.topPolygon.enable"
+            switchShow
+            @handleVisible="
+              handleChange('enable', state.styleConfig.topPolygon.enable, 'topPolygon')
+            "
+          >
+            <el-form-item label="自发光">
+              <el-checkbox
+                v-model="state.styleConfig.topPolygon.config.bloom"
+                @change="
+                  handleChange('bloom', state.styleConfig.topPolygon.config.bloom, 'topPolygon')
+                "
+              ></el-checkbox>
+            </el-form-item>
+            <el-form-item label="ssr">
+              <el-checkbox
+                v-model="state.styleConfig.topPolygon.config.ssr"
+                @change="handleChange('ssr', state.styleConfig.topPolygon.config.ssr, 'topPolygon')"
+              ></el-checkbox>
+            </el-form-item>
+            <el-form-item label="透明度">
+              <ftSliderInput
+                v-model="state.styleConfig.topPolygon.config.polygonOpacity"
+                :min="0"
+                :max="1"
+                :step="0.1"
+                showInput
+                @change="
+                  handleChange(
+                    'polygonOpacity',
+                    state.styleConfig.topPolygon.config.polygonOpacity,
+                    'topPolygon'
+                  )
+                "
+              />
+            </el-form-item>
+            <el-form-item label="填充颜色">
+              <ft-color-picker
+                v-model="state.styleConfig.topPolygon.config.material.baseColorFactor"
+                format="rgb"
+                showInput
+                @change="
+                  handleChange(
+                    'baseColorFactor',
+                    state.styleConfig.topPolygon.config.material.baseColorFactor,
+                    'topPolygon'
+                  )
+                "
+              />
+            </el-form-item>
+            <!-- <el-form-item label="垂直灯光"></el-form-item>
+            <el-form-item label="填充颜色"></el-form-item>
+            <el-form-item label="填充贴图"></el-form-item> -->
+          </ft-collapse-item>
+          <ft-collapse-item
+            v-if="state.data.rightSideOptions.renderType !== '水体效果'"
+            title="边框效果"
+            v-model:disabled="state.styleConfig.outline.enable"
+            switchShow
+            @handleVisible="handleChange('enable', state.styleConfig.outline.enable, 'outline')"
+          >
+            <el-form-item label="类型">
+              <ft-select
+                v-model="state.styleConfig.outline.renderType"
+                :dic="polygonRenderType"
+                placeholder="placeholder"
+                @change="
+                  handleChange('renderType', state.styleConfig.outline.renderType, 'outline')
+                "
+              >
+              </ft-select>
+            </el-form-item>
+            <el-form-item label="线填充">
+              <div class="upload-box">
+                <ft-upload
+                  v-model="state.styleConfig.outline.config.linePatternFile"
+                  :multiple="false"
+                  :showFileList="false"
+                  :accept="['.jpg', '.jpeg', '.png']"
+                  resourceType="1"
+                  @change="
+                    handleChange(
+                      'linePatternFile',
+                      state.styleConfig.outline.config.linePatternFile,
+                      'outline'
+                    )
+                  "
+                >
+                </ft-upload>
+              </div>
+            </el-form-item>
+            <el-form-item label="模型动画">
+              <ft-slider-input
+                :min="0"
+                :max="5"
+                :step="0.01"
+                showInput
+                v-model="state.styleConfig.outline.config.linePatternAnimSpeed"
+                @change="
+                  handleChange(
+                    'linePatternAnimSpeed',
+                    state.styleConfig.outline.config.linePatternAnimSpeed,
+                    'outline'
+                  )
+                "
+              />
+            </el-form-item>
+            <el-form-item label="透明度">
+              <ft-slider-input
+                :min="0"
+                :max="1"
+                :step="0.01"
+                showInput
+                v-model="state.styleConfig.outline.config.lineOpacity"
+                @change="
+                  handleChange(
+                    'lineOpacity',
+                    state.styleConfig.outline.config.lineOpacity,
+                    'outline'
+                  )
+                "
+              />
+            </el-form-item>
+            <el-form-item label="线宽">
+              <ft-slider-input
+                :min="0"
+                :step="0.1"
+                showInput
+                v-model="state.styleConfig.outline.config.lineWidth"
+                @change="
+                  handleChange('lineWidth', state.styleConfig.outline.config.lineWidth, 'outline')
+                "
+              />
+            </el-form-item>
+            <el-form-item label="填充色">
+              <ft-color-picker
+                v-model="state.styleConfig.outline.config.lineColor"
+                format="rgb"
+                showInput
+                @change="
+                  handleChange('lineColor', state.styleConfig.outline.config.lineColor, 'outline')
+                "
+              />
+            </el-form-item>
+            <el-form-item label="发光">
+              <el-checkbox
+                v-model="state.styleConfig.outline.config.bloom"
+                @change="handleChange('bloom', state.styleConfig.outline.config.bloom, 'outline')"
+              ></el-checkbox>
+            </el-form-item>
+          </ft-collapse-item>
+          <!-- 图层类型为 建筑面 -->
+          <ft-collapse-item
+            v-if="state.data.rightSideOptions.renderType === '建筑效果'"
+            title="窗体效果"
+            v-model:disabled="state.styleConfig.sidePolygon.enable"
+            switchShow
+            @handleVisible="
+              handleChange('enable', state.styleConfig.sidePolygon.enable, 'sidePolygon')
+            "
+          >
+            <el-form-item label="窗体贴图">
+              <div class="upload-box">
+                <ft-upload
+                  v-model="state.styleConfig.sidePolygon.config.material.baseColorTexture"
+                  :multiple="false"
+                  :showFileList="false"
+                  :accept="['.jpg', '.jpeg', '.png']"
+                  resourceType="1"
+                  @change="
+                    handleChange(
+                      'baseColorTexture',
+                      state.styleConfig.sidePolygon.config.material.baseColorTexture,
+                      'sidePolygon'
+                    )
+                  "
+                >
+                </ft-upload>
+              </div>
+            </el-form-item>
+            <el-form-item label="窗体颜色">
+              <ft-color-picker
+                v-model="state.styleConfig.sidePolygon.config.material.baseColorFactor"
+                format="rgb"
+                showInput
+                @change="
+                  handleChange(
+                    'baseColorFactor',
+                    state.styleConfig.sidePolygon.config.material.baseColorFactor,
+                    'sidePolygon'
+                  )
+                "
+              />
+            </el-form-item>
+            <el-form-item label="自发光颜色">
+              <ft-color-picker
+                v-model="state.styleConfig.sidePolygon.config.material.emissiveFactor"
+                format="rgb"
+                showInput
+                @change="
+                  handleChange(
+                    'emissiveFactor',
+                    state.styleConfig.sidePolygon.config.material.emissiveFactor,
+                    'sidePolygon'
+                  )
+                "
+              />
+            </el-form-item>
+            <el-form-item label="发光因子">
+              <ft-slider-input
+                showInput
+                :min="0"
+                :max="5"
+                v-model="state.styleConfig.sidePolygon.config.material.emitColorFactor"
+                @change="
+                  handleChange(
+                    'emitColorFactor',
+                    state.styleConfig.sidePolygon.config.material.emitColorFactor,
+                    'sidePolygon'
+                  )
+                "
+              />
+            </el-form-item>
+            <el-form-item label="混合模式">
+              <ft-select
+                v-model="state.styleConfig.sidePolygon.config.material.emitMultiplicative"
+                :dic="emitMultiplicative"
+                @change="
+                  handleChange(
+                    'emitMultiplicative',
+                    state.styleConfig.sidePolygon.config.material.emitMultiplicative,
+                    'sidePolygon'
+                  )
+                "
+              />
+            </el-form-item>
+            <el-form-item label="色相">
+              <ft-input
+                type="number"
+                v-model="state.styleConfig.sidePolygon.config.material.hsv[0]"
+                @change="
+                  handleChange(
+                    'hsv',
+                    state.styleConfig.sidePolygon.config.material.hsv,
+                    'sidePolygon'
+                  )
+                "
+              />
+            </el-form-item>
+            <el-form-item label="饱和度">
+              <ft-input
+                type="number"
+                v-model="state.styleConfig.sidePolygon.config.material.hsv[1]"
+                @change="
+                  handleChange(
+                    'hsv',
+                    state.styleConfig.sidePolygon.config.material.hsv,
+                    'sidePolygon'
+                  )
+                "
+              />
+            </el-form-item>
+            <el-form-item label="明度">
+              <ft-input
+                type="number"
+                v-model="state.styleConfig.sidePolygon.config.material.hsv[2]"
+                @change="
+                  handleChange(
+                    'hsv',
+                    state.styleConfig.sidePolygon.config.material.hsv,
+                    'sidePolygon'
+                  )
+                "
+              />
+            </el-form-item>
+            <el-form-item label="金属度">
+              <ft-slider-input
+                showInput
+                :min="0"
+                :max="1"
+                v-model="state.styleConfig.sidePolygon.config.material.roughnessFactor"
+                @change="
+                  handleChange(
+                    'roughnessFactor',
+                    state.styleConfig.sidePolygon.config.material.roughnessFactor,
+                    'sidePolygon'
+                  )
+                "
+              />
+            </el-form-item>
+            <el-form-item label="粗糙度">
+              <ft-slider-input
+                showInput
+                :min="0"
+                :max="1"
+                v-model="state.styleConfig.sidePolygon.config.material.metallicFactor"
+                @change="
+                  handleChange(
+                    'metallicFactor',
+                    state.styleConfig.sidePolygon.config.material.metallicFactor,
+                    'sidePolygon'
+                  )
+                "
+              />
+            </el-form-item>
+            <el-form-item label="UV 偏移">
+              <div class="flex">
+                <ft-input
+                  type="number"
+                  bottomLabel="x"
+                  v-model="state.styleConfig.sidePolygon.config.material.uvScale[0]"
+                  @change="
+                    handleChange(
+                      'uvScale',
+                      state.styleConfig.sidePolygon.config.material.uvScale,
+                      'sidePolygon'
+                    )
+                  "
+                />
+                <ft-input
+                  type="number"
+                  bottomLabel="y"
+                  v-model="state.styleConfig.sidePolygon.config.material.uvScale[1]"
+                  @change="
+                    handleChange(
+                      'uvScale',
+                      state.styleConfig.sidePolygon.config.material.uvScale,
+                      'sidePolygon'
+                    )
+                  "
+                />
+              </div>
+            </el-form-item>
+            <el-form-item label="UV 重复">
+              <div class="flex">
+                <ft-input
+                  type="number"
+                  bottomLabel="x"
+                  v-model="state.styleConfig.sidePolygon.config.material.uvOffset[0]"
+                  @change="
+                    handleChange(
+                      'uvOffset',
+                      state.styleConfig.sidePolygon.config.material.uvOffset,
+                      'sidePolygon'
+                    )
+                  "
+                />
+                <ft-input
+                  type="number"
+                  bottomLabel="y"
+                  v-model="state.styleConfig.sidePolygon.config.material.uvOffset[1]"
+                  @change="
+                    handleChange(
+                      'uvOffset',
+                      state.styleConfig.sidePolygon.config.material.uvOffset,
+                      'sidePolygon'
+                    )
+                  "
+                />
+              </div>
+            </el-form-item>
+            <el-form-item label="自发光">
+              <el-switch
+                v-model="state.styleConfig.sidePolygon.config.bloom"
+                @change="
+                  handleChange('bloom', state.styleConfig.sidePolygon.config.bloom, 'sidePolygon')
+                "
+              ></el-switch>
+            </el-form-item>
+          </ft-collapse-item>
+          <ft-collapse-item
+            v-if="state.data.rightSideOptions.renderType !== '水体效果'"
+            title="反射"
+            v-model:disabled="state.styleConfig.ssr.enable"
+            switchShow
+            @handleVisible="handleChange('enable', state.styleConfig.ssr.enable, 'ssr')"
+          >
+            <el-form-item label="金属贴图">
+              <div class="upload-box">
+                <ft-upload
+                  v-model="state.styleConfig.ssr.config.material.metallicRoughnessTexture"
+                  :multiple="false"
+                  :showFileList="false"
+                  :accept="['.jpg', '.jpeg', '.png']"
+                  resourceType="1"
+                  @change="
+                    handleChange(
+                      'metallicRoughnessTexture',
+                      state.styleConfig.ssr.config.material.metallicRoughnessTexture,
+                      'ssr'
+                    )
+                  "
+                />
+              </div>
+            </el-form-item>
+            <el-form-item label="粗糙度">
+              <ftSliderInput
+                v-model="state.styleConfig.ssr.config.material.roughnessFactor"
+                :min="0"
+                :max="1"
+                :step="0.01"
+                showInput
+                @change="
+                  handleChange(
+                    'roughnessFactor',
+                    state.styleConfig.ssr.config.material.roughnessFactor,
+                    'ssr'
+                  )
+                "
+              />
+            </el-form-item>
+            <el-form-item label="金属度">
+              <ftSliderInput
+                v-model="state.styleConfig.ssr.config.material.metallicFactor"
+                :min="0"
+                :max="1"
+                :step="0.01"
+                showInput
+                @change="
+                  handleChange(
+                    'metallicFactor',
+                    state.styleConfig.ssr.config.material.metallicFactor,
+                    'ssr'
+                  )
+                "
+              />
+            </el-form-item>
+            <el-form-item label="法线贴图">
+              <div class="upload-box">
+                <ft-upload
+                  v-model="state.styleConfig.ssr.config.material.normalTexture"
+                  :multiple="false"
+                  :showFileList="false"
+                  :accept="['.jpg', '.jpeg', '.png']"
+                  resourceType="1"
+                  @change="
+                    handleChange(
+                      'normalTexture',
+                      state.styleConfig.ssr.config.material.normalTexture,
+                      'ssr'
+                    )
+                  "
+                />
+              </div>
+            </el-form-item>
+            <el-form-item label="法线强度因子">
+              <ftSliderInput
+                v-model="state.styleConfig.ssr.config.material.normalMapFactor"
+                :min="0"
+                :max="2"
+                :step="0.01"
+                showInput
+                @change="
+                  handleChange(
+                    'normalMapFactor',
+                    state.styleConfig.ssr.config.material.normalMapFactor,
+                    'ssr'
+                  )
+                "
+              />
+            </el-form-item>
+          </ft-collapse-item>
+          <ft-collapse-item
+            v-if="state.data.rightSideOptions.renderType !== '水体效果'"
+            title="AO 效果设置"
+            v-model:disabled="state.styleConfig.aoEffect.enable"
+            switchShow
+            @handleVisible="handleChange('enable', state.styleConfig.aoEffect.enable, 'aoEffect')"
+          >
+            <el-form-item label="遮蔽纹理">
+              <div class="upload-box">
+                <ft-upload
+                  v-model="state.styleConfig.aoEffect.config.material.occlusionTexture"
+                  :multiple="false"
+                  :showFileList="false"
+                  :accept="['.jpg', '.jpeg', '.png']"
+                  resourceType="1"
+                  @change="
+                    handleChange(
+                      'occlusionTexture',
+                      state.styleConfig.aoEffect.config.material.occlusionTexture,
+                      'aoEffect'
+                    )
+                  "
+                />
+              </div>
+            </el-form-item>
+            <el-form-item label="清漆厚度">
+              <ft-input
+                type="number"
+                v-model="state.styleConfig.aoEffect.config.material.clearCoatThickness"
+                @change="
+                  handleChange(
+                    'clearCoatThickness',
+                    state.styleConfig.aoEffect.config.material.clearCoatThickness,
+                    'aoEffect'
+                  )
+                "
+              />
+            </el-form-item>
+            <el-form-item label="清漆强度因子">
+              <ftSliderInput
+                v-model="state.styleConfig.aoEffect.config.material.clearCoatFactor"
+                :min="0"
+                :max="2"
+                :step="0.01"
+                showInput
+                @change="
+                  handleChange(
+                    'clearCoatFactor',
+                    state.styleConfig.aoEffect.config.material.clearCoatFactor,
+                    'aoEffect'
+                  )
+                "
+              />
+            </el-form-item>
+            <el-form-item label="反射强度">
+              <ftSliderInput
+                v-model="state.styleConfig.aoEffect.config.material.clearCoatIor"
+                :min="0"
+                :max="2"
+                :step="0.01"
+                showInput
+                @change="
+                  handleChange(
+                    'clearCoatIor',
+                    state.styleConfig.aoEffect.config.material.clearCoatIor,
+                    'aoEffect'
+                  )
+                "
+              />
+            </el-form-item>
+            <el-form-item label="清漆粗糙度">
+              <ftSliderInput
+                v-model="state.styleConfig.aoEffect.config.material.clearCoatRoughnessFactor"
+                :min="0"
+                :max="1"
+                :step="0.01"
+                showInput
+                @change="
+                  handleChange(
+                    'clearCoatRoughnessFactor',
+                    state.styleConfig.aoEffect.config.material.clearCoatRoughnessFactor,
+                    'aoEffect'
+                  )
+                "
+              />
+            </el-form-item>
+          </ft-collapse-item>
+          <template v-if="state.data.rightSideOptions.renderType === '水体效果'">
+            <el-form-item label="显示">
+              <el-switch
+                v-model="state.styleConfig.water.enable"
+                @change="handleChange('enable', state.styleConfig.water.enable, 'water')"
+              ></el-switch>
+            </el-form-item>
+            <template v-if="state.styleConfig.water.enable">
+              <el-form-item label="开启后处理">
+                <el-switch
+                  v-model="state.styleConfig.water.config.ssr"
+                  @change="handleChange('ssr', state.styleConfig.water.config.ssr, 'water')"
+                ></el-switch>
+              </el-form-item>
+              <el-form-item label="水波法线纹理">
+                <!-- 需要先上传资源 -->
+                <div class="upload-box">
+                  <ft-upload
+                    v-model="state.styleConfig.water.config.texWaveNormal"
+                    :multiple="false"
+                    :showFileList="false"
+                    :accept="['.jpg', '.jpeg', '.png']"
+                    resourceType="1"
+                    @change="
+                      handleChange(
+                        'texWaveNormal',
+                        state.styleConfig.water.config.texWaveNormal,
+                        'water'
+                      )
+                    "
+                  />
+                </div>
+              </el-form-item>
+              <el-form-item label="水波扰动纹理">
+                <!-- 需要先上传资源 -->
+                <div class="upload-box">
+                  <ft-upload
+                    v-model="state.styleConfig.water.config.texWavePerturbation"
+                    :multiple="false"
+                    :showFileList="false"
+                    :accept="['.jpg', '.jpeg', '.png']"
+                    resourceType="1"
+                    @change="
+                      handleChange(
+                        'texWavePerturbation',
+                        state.styleConfig.water.config.texWavePerturbation,
+                        'water'
+                      )
+                    "
+                  />
+                </div>
+              </el-form-item>
+              <el-form-item label="水体流向方向">
+                <ft-slider-input
+                  :min="0"
+                  :max="360"
+                  showInput
+                  v-model="state.styleConfig.water.config.waterDirection"
+                  @change="
+                    handleChange(
+                      'waterDirection',
+                      state.styleConfig.water.config.waterDirection,
+                      'water'
+                    )
+                  "
+                />
+              </el-form-item>
+              <el-form-item label="水体基础色">
+                <ft-color-picker
+                  v-model="state.styleConfig.water.config.waterBaseColor"
+                  format="rgb"
+                  showInput
+                  @change="
+                    handleChange(
+                      'waterBaseColor',
+                      state.styleConfig.water.config.waterBaseColor,
+                      'water'
+                    )
+                  "
+                />
+              </el-form-item>
+              <el-form-item label="开启动画">
+                <el-switch
+                  v-model="state.styleConfig.water.config.animation"
+                  @change="
+                    handleChange('animation', state.styleConfig.water.config.animation, 'water')
+                  "
+                ></el-switch>
+              </el-form-item>
+              <el-form-item label="contrast">
+                <ft-input
+                  type="number"
+                  v-model="state.styleConfig.water.config.contrast"
+                  @change="
+                    handleChange('contrast', state.styleConfig.water.config.contrast, 'water')
+                  "
+                />
+              </el-form-item>
+              <el-form-item label="色相">
+                <ft-input
+                  type="number"
+                  v-model="state.styleConfig.water.config.hsv[0]"
+                  @change="handleChange('hsv', state.styleConfig.water.config.hsv, 'water')"
+                />
+              </el-form-item>
+              <el-form-item label="饱和度">
+                <ft-input
+                  type="number"
+                  v-model="state.styleConfig.water.config.hsv[1]"
+                  @change="handleChange('hsv', state.styleConfig.water.config.hsv, 'water')"
+                />
+              </el-form-item>
+              <el-form-item label="明度">
+                <ft-input
+                  type="number"
+                  v-model="state.styleConfig.water.config.hsv[2]"
+                  @change="handleChange('hsv', state.styleConfig.water.config.hsv, 'water')"
+                />
+              </el-form-item>
+              <el-form-item label="缩放">
+                <ft-input
+                  type="number"
+                  :min="0"
+                  :max="100"
+                  v-model="state.styleConfig.water.config.uvScale"
+                />
+              </el-form-item>
+              <el-form-item label="水流速度">
+                <ft-input
+                  type="number"
+                  v-model="state.styleConfig.water.config.waterSpeed"
+                  @change="
+                    handleChange('waterSpeed', state.styleConfig.water.config.waterSpeedm, 'water')
+                  "
+                />
+              </el-form-item>
+            </template>
+          </template>
+        </template>
       </el-collapse-item>
     </el-collapse>
   </div>
@@ -349,7 +1064,10 @@ import {
   layerPolygonsDic,
   markerType,
   tileType,
-  imageType
+  imageType,
+  heightKey,
+  polygonRenderType,
+  emitMultiplicative
 } from '@/option/layerConfig';
 
 const store = useStore();
@@ -381,7 +1099,7 @@ const isBaseLayer = computed(() => {
   }
   return res;
 });
-const handleChange = (name, value) => {
+const handleChange = (name, value, configName) => {
   getAllCityLayersEdit({
     id: state.data.id,
     historyName: '图层编辑',
@@ -390,12 +1108,11 @@ const handleChange = (name, value) => {
     config: JSON.stringify(state.data),
     activeStatus: true
   }).then((res) => {
-    console.log('res', res);
     const { code } = res.data;
     if (code !== 200) return;
     store.commit('updateActiveField', {
       fields: ['layerActiveObj'],
-      values: [{ name, value }]
+      values: [{ name, value, configName }]
     });
   });
 };
@@ -432,4 +1149,8 @@ onMounted(() => {});
 </script>
 <style lang="scss" scoped>
 @import './scss/index.scss';
+.layer-config {
+  height: calc(100% - 84px);
+  overflow: auto;
+}
 </style>

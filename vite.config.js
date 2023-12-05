@@ -1,8 +1,8 @@
 /*
  * @Author: your name
  * @Date: 2021-04-22 16:14:10
- * @LastEditTime: 2023-11-29 11:22:51
- * @LastEditors: su
+ * @LastEditTime: 2023-12-01 10:09:20
+ * @LastEditors: cy
  * @Description: In User Settings Edit
  * @FilePath: \funcity-ide\vite.config.js
  */
@@ -31,7 +31,7 @@ export default ({ mode }) => {
       }
     },
     server: {
-      port: 4000, // 设置服务启动端口号
+      port: 4050, // 设置服务启动端口号
       open: true, // 设置服务启动时是否自动打开浏览器
       cors: true, // 允许跨域
       host: '0.0.0.0',
