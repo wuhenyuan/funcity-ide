@@ -1,14 +1,17 @@
+/* eslint-disable no-new */
 /*
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-11-28 14:36:33
- * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-12-01 18:13:18
+ * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2023-12-04 17:19:43
  * @FilePath: \funcity-ide\src\funcity\core\LayerHandler\index.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
 import GeoLineLayer from '../vtLayer/geoLineLayer';
 import GeoPolygonLayer from './GeoPolygonLayer';
 import GeoPointLayer from '../vtLayer/geoPointLayer';
+
+const { funcityTools } = window;
 
 export default class LayerHandler {
   constructor(map) {
@@ -29,9 +32,10 @@ export default class LayerHandler {
   loadLayerByType(config) {
     switch (config.type) {
       case 'geojson':
-        this.loadGeojson(config);
+        this.loadGeojson(config, { isinit: true });
         break;
-      case '瓦片图层':
+      case 'TileLayer':
+        this.loadTiles(config);
         break;
       case '矢量切片':
         break;
@@ -43,15 +47,29 @@ export default class LayerHandler {
   }
 
   // 加载geojson数据
-  loadGeojson(data) {
+  loadGeojson(data, options) {
     if (data.dataType === 'line') {
-      this.labor.geoLineLabor.initLayerByConfig(data, { isinit: true });
+      this.labor.geoLineLabor.initLayerByConfig(data, { isinit: options.isinit });
     } else if (data.dataType === 'point') {
-      this.labor.geoPointLabor.initLayerByConfig(data, { isinit: true });
+      this.labor.geoPointLabor.initLayerByConfig(data, { isinit: options.isinit });
     }
     if (data.dataType === 'polygon') {
       console.log('data', data);
-      this.labor.geoPolygonLabor.initLayerByConfig(data, { isinit: true });
+      this.labor.geoPolygonLabor.initLayerByConfig(data, { isinit: options.isinit });
+    }
+  }
+
+  // 加载tiles数据
+  loadTiles(data) {
+    switch (data.layerType) {
+      case 'wmts':
+        new funcityTools.FTTileLayer({ map: this.map }, data);
+        break;
+      case 'wms':
+        new funcityTools.FTWmsTileLayer({ map: this.map }, data);
+        break;
+      default:
+        break;
     }
   }
 
@@ -84,6 +102,24 @@ export default class LayerHandler {
     switch (layer.type) {
       case 'geojson':
         this.getLaborByType(layer).fitExtent(layer);
+        break;
+      case '瓦片图层':
+        break;
+      case '矢量切片':
+        break;
+      case '地形服务':
+        break;
+      default:
+        break;
+    }
+  }
+
+  // 控制图层显示隐藏
+  toggleLayer(layer, isBool) {
+    if (!layer) return;
+    switch (layer.type) {
+      case 'geojson':
+        this.getLaborByType(layer).toggle(layer.id, isBool);
         break;
       case '瓦片图层':
         break;

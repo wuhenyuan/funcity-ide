@@ -59,6 +59,8 @@ const handlePosition = (params) => {
     'font-size:13px; background:#893480; color:#cd78c4;',
     params
   );
+  // eslint-disable-next-line no-unused-expressions
+  params && window.funcity.layerHandler.fitExtentToLayer(params);
 };
 
 const handleMove = (params, status) => {
@@ -75,6 +77,7 @@ const handleVisible = (e) => {
     fields: ['layerActiveObj'],
     values: [{ name: 'enable', value: e.data.enable }]
   });
+  window.funcity.layerHandler.toggleLayer(e.data, e.data.enable);
 };
 const renderContent = (h, { node, data }) => {
   return h(
@@ -137,6 +140,7 @@ const handleNodeDrop = (params) => {
 watch(
   () => props.list,
   (n) => {
+    if (n.length === 0 || !n) return;
     state.list = n;
     const isBase = n.filter(
       (item) => item.type === 'TileLayer' && item.rightSideOptions.isBaseLayer

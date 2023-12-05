@@ -13,6 +13,7 @@ export default class NormalLine {
       minZoom: options.config.rightSideOptions.minZoom
     };
     this.create(options.lineStrings, options.config);
+    this.toggle(options.config.enable);
     this.initZoomHandle();
   }
 
@@ -157,6 +158,8 @@ export default class NormalLine {
       this.setOptions({ key: 'bloom', value: val });
     } else if (key === 'speed') {
       this.setOptions({ key: 'speed', value: val / 1000 });
+    } else if (key === 'enable') {
+      console.log(1);
     } else {
       curMaterial.uniforms[key].value = val;
     }
@@ -174,6 +177,14 @@ export default class NormalLine {
     this.meshes.forEach((mesh) => {
       mesh.setAltitude(alt);
     });
+  }
+
+  toggle(isBool) {
+    if (isBool) {
+      this.lyr.addMesh(this.meshes);
+      return;
+    }
+    this.lyr.removeMesh(this.meshes);
   }
 
   destroy() {

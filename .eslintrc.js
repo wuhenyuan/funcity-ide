@@ -1,10 +1,10 @@
 /*
  * @Author: your name
  * @Date: 2021-04-22 18:00:11
- * @LastEditTime: 2022-05-16 15:51:05
- * @LastEditors: xjh
+ * @LastEditTime: 2023-12-04 17:59:19
+ * @LastEditors: su
  * @Description: In User Settings Edit
- * @FilePath: \vite_harp_template\.eslintrc.js
+ * @FilePath: \funcity-ide\.eslintrc.js
  */
 module.exports = {
   env: {
@@ -29,7 +29,8 @@ module.exports = {
     'no-underscore-dangle': 'off',
     'prettier/prettier': 'error',
     'arrow-body-style': 'off',
-    'prefer-arrow-callback': 'off'
+    'prefer-arrow-callback': 'off',
+    'vue/no-v-model-argument': 'off'
   },
   settings: {
     'import/resolver': {

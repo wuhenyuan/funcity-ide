@@ -249,7 +249,7 @@ export const PolygonGeojsonRightOptions = {
 
   style: {
     /** 平面 */
-    // 填充效果
+    // 填充效果(区域、建筑)
     topPolygon: {
       enable: true,
       config: {
@@ -261,22 +261,21 @@ export const PolygonGeojsonRightOptions = {
         }
       }
     },
-    // 边框效果
+    // 边框效果(区域、建筑)
     outline: {
       renderType: '普通线', // 普通线, 3d围栏(暂时不做)
       enable: false,
       config: {
         linePatternFile: '', // 线填充
-        linePatternAnimSpeed: 0, //  模型动画
+        linePatternAnimSpeed: 0, //  模型动画 0-5
         lineOpacity: 1, // 透明度
         lineWidth: 5, // 线宽
         lineColor: '#f1cca5', // 填充色
         bloom: false // 发光
       }
     },
-
     /** 建筑面 */
-    // 窗体效果
+    // 窗体效果(建筑)
     sidePolygon: {
       enable: false,
       config: {
@@ -284,32 +283,31 @@ export const PolygonGeojsonRightOptions = {
           baseColorTexture: '', // 窗体贴图
           baseColorFactor: [1, 1, 1, 1], // 窗体颜色
           emissiveFactor: [1, 1, 1], // 自发光颜色
-          emitColorFactor: 1, // 窗体颜色
+          emitColorFactor: 1, // 发光因子 0-5 step:0.1
           emitMultiplicative: 0, // 自发光混合模式 0（相加） || 1（相乘）
-          hsv: [0, 0, 0], // hsv
-          roughnessFactor: 0.4, // 金属度
-          metallicFactor: 0.2, // 粗糙度
-          uvScale: [1, 1], // UV 偏移
-          uvOffset: [0, 0] // UV 重复
+          hsv: [0, 0, 0], // hsv 0-1 色相 饱和度 明度
+          roughnessFactor: 0.4, // 金属度 0-1
+          metallicFactor: 0.2, // 粗糙度 0-1
+          uvScale: [1, 1], // UV 偏移x-y
+          uvOffset: [0, 0] // UV 重复 x-y
         },
         bloom: false
       }
     },
-    // 反射
+    // 反射 (区域、建筑)
     ssr: {
       enable: false,
       config: {
         material: {
           metallicRoughnessTexture: '', // 金属贴图
-          roughnessFactor: 0.2, // 粗糙度
-          metallicFactor: 0.2, // 金属度
-
+          roughnessFactor: 0.2, // 粗糙度 0-1
+          metallicFactor: 0.2, // 金属度 0-1
           normalTexture: '', // 法线贴图（凹凸）
-          normalMapFactor: 1 // 法线强度因子
+          normalMapFactor: 1 // 法线强度因子 0-2
         }
       }
     },
-    // AO 效果设置
+    // AO 效果设置(区域、建筑)
     aoEffect: {
       enable: false,
       config: {
@@ -327,16 +325,29 @@ export const PolygonGeojsonRightOptions = {
     water: {
       enable: false,
       config: {
+        // [可选] 默认为false
+        // 是否开启ssr后处理
         ssr: false,
+        // [必填] 默认为null
+        // 水波法线纹理。
         texWaveNormal: `${window.location.origin}/images/maps/texWaveNormal.png`,
+        // [必填] 默认为null
+        // 水波扰动纹理。
         texWavePerturbation: `${window.location.origin}/images/maps/texWavePerturbation.png`,
-        waterBaseColor: [0.611764705882353, 0.7529411764705882, 0.9764705882352941, 1],
-        contrast: 1.425,
-        hsv: [0, -0.596, 0],
-        uvScale: 3,
+        // [可选] 默认为0
+        // 水体流向方向，取值范围，0-360，单位度
+        waterDirection: 0,
+        // [可选] 默认为 [0.1451, 0.2588, 0.4863, 1]
+        // 水体基础色，归一化的4位数组
+        waterBaseColor: [0.1451, 0.2588, 0.4863, 1],
+        // [可选] 默认为true
+        // 是否开启动画
         animation: true,
-        waterSpeed: 1,
-        waterDirection: 0
+        contrast: 1.425, // 对比度
+        hsv: [0, -0.596, 0],
+        uvScale: 1, // 缩放
+        // 水流速度
+        waterSpeed: 1
       }
     }
   }

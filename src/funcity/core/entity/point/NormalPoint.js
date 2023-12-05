@@ -6,7 +6,7 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-11-29 17:29:33
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2023-12-04 15:31:24
+ * @LastEditTime: 2023-12-04 17:17:59
  * @FilePath: \funcity-ide\src\funcity\core\entity\point\NormalPoint.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -18,7 +18,7 @@ export default class NormalPoint {
   constructor(map, options) {
     this.map = map;
     this.lyr = this.create(options.config, options.options);
-    window.lyr = this.lyr;
+    this.toggle(options.config.enable);
   }
 
   create(config, options) {
@@ -52,7 +52,7 @@ export default class NormalPoint {
       }
     ]);
     layer.config({ altitude: rightSideOptions.altitude });
-    layer.on('renderercreate', () => {
+    layer.on('dataload', () => {
       if (!options.isinit) {
         this.map.fitExtent(layer.getExtent());
       }
@@ -67,7 +67,6 @@ export default class NormalPoint {
     if (style.fitView) {
       this.fitView(layer, style.fitView);
     }
-    window.plyr = layer;
     return layer;
   }
 
@@ -135,6 +134,10 @@ export default class NormalPoint {
     const data = {};
     for (const key in symbol) {
       if (['bringToTop', 'fitView'].includes(key)) continue;
+      if (key === 'markerFile') {
+        data[key] = setMinioUrl(symbol[key]);
+        continue;
+      }
       data[key] = symbol[key];
     }
     return data;
@@ -219,6 +222,10 @@ export default class NormalPoint {
 
   setAltitude(alt) {
     this.lyr.config({ altitude: alt });
+  }
+
+  toggle(isBool) {
+    this.lyr[isBool ? 'show' : 'hide']();
   }
 
   destroy() {

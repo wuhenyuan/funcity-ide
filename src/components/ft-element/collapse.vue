@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-11-14 15:20:40
- * @LastEditTime: 2023-11-17 15:01:48
+ * @LastEditTime: 2023-12-04 18:33:37
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\ft-element\collapse.vue
@@ -10,7 +10,7 @@
   <div v-if="!switchShow" class="ft-collapse-item collapseBox flex">
     <i
       v-if="disabledField"
-      :class="`${isDisabled ? state.disabledIcon[0] : state.disabledIcon[1]}`"
+      :class="`iconBox ${isDisabled ? state.disabledIcon[0] : state.disabledIcon[1]}`"
       @click.stop="onDisabled"
     ></i>
     <div v-if="type === 'dataSeries' && state.isSeriesTabs" class="iconBox">
@@ -40,7 +40,7 @@
   </div>
   <div v-else class="ft-collapse-item collapseBox">
     <i
-      :class="`${state.curDisabled ? state.disabledIcon[0] : state.disabledIcon[1]}`"
+      :class="`iconBox ${state.curDisabled ? state.disabledIcon[0] : state.disabledIcon[1]}`"
       @click.stop="handleClick"
     ></i>
     <div v-if="type === 'dataSeries' && state.isSeriesTabs" class="iconBox">
@@ -71,7 +71,7 @@
 </template>
 
 <script setup>
-import { defineProps, reactive, defineEmits } from 'vue';
+import { defineProps, reactive, defineEmits, onMounted } from 'vue';
 
 const props = defineProps({
   optionName: {
@@ -131,11 +131,8 @@ const state = reactive({
   isSeriesTabs: props.isSeriesTabs
 });
 
-const emits = defineEmits(['update', 'handleSeries']);
+const emits = defineEmits(['update', 'handleSeries', 'handleVisible']);
 
-const handleClick = () => {
-  emits('update:disabled', state.curDisabled);
-};
 const handleChange = (name) => {
   state.isOpen = !state.isOpen;
   state.isSeriesTabs = name.indexOf('dataSeries') !== -1;
@@ -143,6 +140,20 @@ const handleChange = (name) => {
 const handleItem = (val) => {
   emits('handleSeries', val);
 };
+const handleClick = () => {
+  state.curDisabled = !state.curDisabled;
+  // emits('handleVisible', state.curDisabled);
+  emits('handleVisible', emits('update:disabled', !state.curDisabled));
+  state.activeNames = state.curDisabled ? [] : ['', 'dataSeries'];
+};
+const onDisabled = () => {
+  emits('handleVisible', emits('update:disabled', !state.curDisabled));
+};
+
+onMounted(() => {
+  state.curDisabled = !props.disabled;
+  state.activeNames = !props.disabled ? [] : ['', 'dataSeries'];
+});
 </script>
 <style lang="scss" scoped>
 :deep(.el-collapse) {
