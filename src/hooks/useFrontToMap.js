@@ -17,10 +17,15 @@ export default () => {
     (n) => {
       console.log('%c [ n ]-418', 'font-size:13px; background:#16cba8; color:#5affec;', n);
       const curLayer = store.state.active.layerActive;
+      console.log('curLayer', curLayer);
       if (!curLayer) return;
       if (curLayer.type === 'geojson') {
         const labor = window.funcity.layerHandler.getLaborByType(curLayer);
-        labor.update(curLayer.id, n.name, n.value);
+        if (curLayer.dataType === 'polygon') {
+          labor.update(curLayer, n);
+        } else {
+          labor.update(curLayer.id, n.name, n.value);
+        }
       }
     }
   );

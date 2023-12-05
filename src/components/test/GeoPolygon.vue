@@ -46,7 +46,7 @@ onMounted(() => {
     });
 
     f1.addColor({ color: 'rgb(233,233,233)' }, 'color').onChange((val) => {
-      geopolygonManager.entities.get(612).setFillColor('topPolygon', val);
+      geopolygonManager.entities.get(612).setFillColor('sidePolygon', val);
       console.log('geopolygonManager', geopolygonManager.entities.get(612)._layer.getStyle());
     });
 
