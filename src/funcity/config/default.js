@@ -254,7 +254,7 @@ export const PolygonGeojsonRightOptions = {
       enable: true,
       config: {
         bloom: false,
-        ssr: false,
+        ssr: false, // 屏幕空间反射
         polygonOpacity: 1, // 透明度
         material: {
           baseColorFactor: 'rgb(225,225,225)' // 颜色
@@ -286,22 +286,23 @@ export const PolygonGeojsonRightOptions = {
           emitColorFactor: 1, // 发光因子 0-5 step:0.1
           emitMultiplicative: 0, // 自发光混合模式 0（相加） || 1（相乘）
           hsv: [1, 1, 1], // hsv 0-1 色相 饱和度 明度
-          roughnessFactor: 0, // 金属度 0-1
-          metallicFactor: 0, // 粗糙度 0-1
+          roughnessFactor: 0, // 金属度 0-1  // BUG 重复
+          metallicFactor: 0, // 粗糙度 0-1  //BUG 重复
           uvScale: [1, 1], // UV 偏移x-y
           uvOffset: [0, 0] // UV 重复 x-y
         },
+        ssr: false, // TODO 屏幕空间反射
         bloom: false
       }
     },
-    // 反射 (区域、建筑)
+    // 反射 (区域、建筑) 反射细节
     ssr: {
       enable: false,
       config: {
         material: {
           metallicRoughnessTexture: '', // 金属贴图
-          roughnessFactor: 0.2, // 粗糙度 0-1
-          metallicFactor: 0.2, // 金属度 0-1
+          roughnessFactor: 0.4, // 粗糙度 0-1
+          metallicFactor: 0, // 金属度 0-1
           normalTexture: '', // 法线贴图（凹凸）
           normalMapFactor: 1 // 法线强度因子 0-2
         }

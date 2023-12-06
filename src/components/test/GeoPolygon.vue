@@ -81,6 +81,9 @@ onMounted(() => {
       geopolygonManager.entities.get(612).setOutlineColor(val);
     });
 
+    f1.add({ ssr: false }, 'ssr').onChange((val) => {
+      geopolygonManager.entities.get(612).setSSR('topPolygon', val);
+    });
     // f1.add({ altitudeProperty: null }, 'altitudeProperty', [null, 'Floor']).onChange((val) => {
     //   geopolygonManager.controler.setDataConfig('altitudeProperty', val);
     //   console.log(geopolygonManager.controler.style);
