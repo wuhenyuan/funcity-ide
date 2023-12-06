@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2021-04-22 16:25:54
  * @LastEditors: oyzy
- * @LastEditTime: 2023-12-06 18:26:39
+ * @LastEditTime: 2023-12-06 18:38:35
  */
 import { createRouter, createWebHashHistory } from 'vue-router';
 // eslint-disable-next-line import/no-unresolved
@@ -74,7 +74,7 @@ router.beforeEach((to, from, next) => {
       next('/404');
     } else if (path && !to.name) {
       localStorage.setItem('sceneId', path);
-      next({ path: `/cityBuild/${path}` });
+      next({ path: `${process.env.VITE_APP_PUBLIC_PATH}cityBuild/${path}` });
     } else next();
   }
 });
