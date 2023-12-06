@@ -180,6 +180,14 @@ export default class GeoPolygon {
     }
   }
 
+  setOutlineVisible(val) {
+    const index = this.getIndexByKey('outline');
+    if (index !== -1) {
+      this.styleMap.get('outline').symbol.visible = val;
+      this._layer.updateSymbol(index, { visible: val });
+    }
+  }
+
   // 设置边界线宽度
   setOutlineWidth(val) {
     const index = this.getIndexByKey('outline');

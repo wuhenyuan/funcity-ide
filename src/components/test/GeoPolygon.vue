@@ -69,6 +69,10 @@ onMounted(() => {
       geopolygonManager.entities.get(612).setBloom('water', val);
     });
 
+    f1.add({ outlineVisible: false }, 'outlineVisible').onChange((val) => {
+      geopolygonManager.entities.get(612).setOutlineVisible(val);
+    });
+
     f1.add({ outlineWidth: 3 }, 'outlineWidth', 1, 10, 1).onChange((val) => {
       geopolygonManager.entities.get(612).setOutlineWidth(val);
     });
