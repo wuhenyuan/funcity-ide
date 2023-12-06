@@ -3,7 +3,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-11-30 17:42:13
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-12-06 10:37:38
+ * @LastEditTime: 2023-12-06 11:41:01
  * @Description:GeoPolygon 集合
  */
 /* eslint-disable no-param-reassign */
@@ -20,21 +20,31 @@ class GeoPolygonLayer {
   constructor(map) {
     this.map = map;
     this.entities = new Map();
-    this.effectList = ['ssr', 'aoEffect'];
-    this.getRenderPlugin = {
-      topPolygon: () => {
-        return Tools.copy(renderPlugins.polygon.lit);
+    Object.defineProperty(this, 'effectList', {
+      value: ['ssr', 'aoEffect'],
+      enumerable: false,
+      writable: false,
+      configurable: false
+    });
+    Object.defineProperty(this, 'getRenderPlugin', {
+      value: {
+        topPolygon: () => {
+          return Tools.copy(renderPlugins.polygon.lit);
+        },
+        sidePolygon: () => {
+          return Tools.copy(renderPlugins.polygon.lit);
+        },
+        outline: () => {
+          return Tools.copy(renderPlugins.line.line);
+        },
+        water: () => {
+          return Tools.copy(renderPlugins.polygon.water);
+        }
       },
-      sidePolygon: () => {
-        return Tools.copy(renderPlugins.polygon.lit);
-      },
-      outline: () => {
-        return Tools.copy(renderPlugins.line.line);
-      },
-      water: () => {
-        return Tools.copy(renderPlugins.polygon.water);
-      }
-    };
+      enumerable: false,
+      writable: false,
+      configurable: false
+    });
   }
 
   handleOptionStyle(rightSideOptions) {
@@ -176,6 +186,19 @@ class GeoPolygonLayer {
       },
       lineColor: () => {
         this.entities.get(id).setOutlineColor(value);
+      },
+      enable: () => {
+        switch (styleType) {
+          case 'outline':
+            this.entities.get(id).setOutlineVisible(value);
+            break;
+          case 'ssr':
+            break;
+          case 'aoEffect':
+            break;
+          default:
+            break;
+        }
       }
     };
     if (handle[name]) handle[name]();
@@ -183,8 +206,7 @@ class GeoPolygonLayer {
   }
 
   remove(id) {
-    this.resource[id].destroy();
-    delete this.resource[id];
+    console.log('id', id);
   }
 }
 
