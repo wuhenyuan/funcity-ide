@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-27 15:33:44
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-12-06 11:36:48
+ * @LastEditTime: 2023-12-06 14:38:31
  * @Description:  Geojson 数据
  */
 import renderPlugins from '../../../config/renderPlugins';
@@ -91,12 +91,6 @@ export default class GeoPolygon {
       // 处理可见性 outline 特殊处理
       if (key !== 'outline') {
         targetStyle.symbol.visible = showList.includes(key);
-      }
-      // 处理显示的面
-      if (targetStyle.renderPlugin.type === 'lit') {
-        targetStyle.renderPlugin.dataConfig.top = true;
-        targetStyle.renderPlugin.dataConfig.side = renderType !== '区域面';
-        targetStyle.renderPlugin.dataConfig.top = key !== 'sidePolygon';
       }
     });
 
