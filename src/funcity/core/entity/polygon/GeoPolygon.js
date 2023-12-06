@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-27 15:33:44
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-12-05 18:11:01
+ * @LastEditTime: 2023-12-06 11:36:48
  * @Description:  Geojson 数据
  */
 import renderPlugins from '../../../config/renderPlugins';
@@ -24,6 +24,7 @@ export default class GeoPolygon {
     this.layerId = geoLayer.getId();
     this.styleMap = styleMap;
     this.style = style;
+    this.outlineVisible = this.styleMap.get('outline').symbol.visible;
     this.renderType = renderType;
     Object.defineProperty(this, '_layer', {
       value: geoLayer,
@@ -87,8 +88,10 @@ export default class GeoPolygon {
     const showList = isShow[renderType];
     [...this.styleMap.keys()].forEach((key) => {
       const targetStyle = this.styleMap.get(key);
-      // 处理可见性
-      targetStyle.symbol.visible = showList.includes(key);
+      // 处理可见性 outline 特殊处理
+      if (key !== 'outline') {
+        targetStyle.symbol.visible = showList.includes(key);
+      }
       // 处理显示的面
       if (targetStyle.renderPlugin.type === 'lit') {
         targetStyle.renderPlugin.dataConfig.top = true;
