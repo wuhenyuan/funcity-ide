@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2021-04-22 16:25:54
  * @LastEditors: su
- * @LastEditTime: 2023-12-05 19:43:44
+ * @LastEditTime: 2023-12-06 10:09:57
  */
 import { createRouter, createWebHistory } from 'vue-router';
 // eslint-disable-next-line import/no-unresolved
@@ -58,7 +58,7 @@ router.beforeEach((to, from, next) => {
   const userName = localStorage.getItem('userInfo');
   const isCityBuild = to.path.indexOf('cityBuild') >= 0;
   const baseurl = process.env.VITE_APP_FUNCITY_BASE_URL;
-  const path = to.path.split('/cityBuild/')[1];
+  const path = isCityBuild ? to.path.split('/cityBuild/')[1] : null;
 
   // // 从BI进入-未登录-回到登录页
   if (!userName) {
@@ -69,11 +69,13 @@ router.beforeEach((to, from, next) => {
     localStorage.setItem('sceneId', path);
     next({ path: `/cityBuild/${path}` });
   } else next();
-  // 测试用-非BI环境下
-  // // 获取userName
-  // if (to.name !== 'Login' && !userName) {
-  //   next('/login');
-  // }
-  // next();
 });
+// 测试用-非BI环境下
+// router.beforeEach((to, form, next) => {
+//   const userName = localStorage.getItem('userInfo');
+//   if (to.name !== 'Login' && !userName) {
+//     next('/login');
+//   }
+//   next();
+// });
 export default router;
