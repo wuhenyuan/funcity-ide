@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-27 15:33:44
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-12-06 16:17:03
+ * @LastEditTime: 2023-12-06 17:24:35
  * @Description:  Geojson 数据
  */
 import renderPlugins from '../../../config/renderPlugins';
@@ -237,13 +237,73 @@ export default class GeoPolygon {
     }
   }
 
-  useSR(isUse) {
+  useSRDetail(isUse) {
     if (this.renderType === '区域面') {
       this.setDefaultSR('topPolygon', isUse);
     }
     if (this.renderType === '建筑效果') {
       this.setDefaultSR('topPolygon', isUse);
       this.setDefaultSR('sidePolygon', isUse);
+    }
+  }
+
+  setSRDetail(name, value) {
+    const handle = (styleType) => {
+      const index = this.getIndexByKey(styleType);
+      if (index !== -1) {
+        this.styleMap.get(styleType).symbol.material[name] = value;
+        const material = {};
+        material[name] = value;
+        this._layer.updateSymbol(index, { material });
+      }
+    };
+    if (this.renderType === '区域面') {
+      handle('topPolygon');
+    }
+
+    if (this.renderType === '建筑效果') {
+      handle('topPolygon');
+      handle('sidePolygon');
+    }
+  }
+
+  setRoughnessFactor(val) {
+    const index = this.getIndexByKey('ssr');
+    if (index !== -1) {
+      this.styleMap.get('ssr').symbol.material.roughnessFactor = val;
+      this._layer.updateSymbol(index, { material: { roughnessFactor: val } });
+    }
+  }
+
+  setMetallicTexture(val) {
+    const index = this.getIndexByKey('ssr');
+    if (index !== -1) {
+      this.styleMap.get('ssr').symbol.material.metallicRoughnessTexture = val;
+      this._layer.updateSymbol(index, { material: { metallicRoughnessTexture: val } });
+    }
+  }
+
+  setMetallicFactor(val) {
+    const index = this.getIndexByKey('ssr');
+    if (index !== -1) {
+      this.styleMap.get('ssr').symbol.material.metallicFactor = val;
+      this._layer.updateSymbol(index, { material: { metallicFactor: val } });
+    }
+  }
+
+  setNormalTexture(val) {
+    const index = this.getIndexByKey('ssr');
+    if (index !== -1) {
+      this.styleMap.get('ssr').symbol.material.normalTexture = val;
+      this._layer.updateSymbol(index, { material: { normalTexture: val } });
+    }
+  }
+
+  setNormalMapFactor(val) {
+    const index = this.getIndexByKey('ssr');
+    if (index !== -1) {
+      this.styleMap.get('ssr').symbol.material.normalMapFactor = val;
+      this._layer.updateSymbol(index, { material: { normalMapFactor: val } });
     }
   }
 

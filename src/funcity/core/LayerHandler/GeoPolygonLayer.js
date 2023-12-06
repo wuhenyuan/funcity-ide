@@ -3,7 +3,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-11-30 17:42:13
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-12-06 16:36:34
+ * @LastEditTime: 2023-12-06 17:01:30
  * @Description:GeoPolygon 集合
  */
 /* eslint-disable no-param-reassign */
@@ -217,12 +217,32 @@ class GeoPolygonLayer {
             break;
           // 反射细节
           case 'ssr':
+            this.entities.get(id).useSRDetail(value);
             break;
           case 'aoEffect':
             break;
           default:
             break;
         }
+      },
+      setSRDetailByID: () => {
+        this.entities.get(id).setSRDetail(name, value);
+        console.log('this.entities.get(id)', this.entities.get(id));
+      },
+      roughnessFactor() {
+        this.setSRDetailByID();
+      },
+      metallicRoughnessTexture() {
+        this.setSRDetailByID();
+      },
+      metallicFactor() {
+        this.setSRDetailByID();
+      },
+      normalTexture() {
+        this.setSRDetailByID();
+      },
+      normalMapFactor() {
+        this.setSRDetailByID();
       }
     };
     if (handle[name]) handle[name]();
