@@ -241,9 +241,9 @@ export const PolygonGeojsonRightOptions = {
   renderType: '区域面', // 区域面 || 建筑效果 || 水体效果
   // 透明度
   opacity: 1,
-  // 离地高度
+  // 离地高度(defaultAltitude)
   altitude: 0,
-  // 拔高
+  // 拔高(altitudeScale)
   heightKey: '无',
   heightVal: 0,
 
