@@ -102,20 +102,6 @@ export default class GeoPolygon {
     return this.styleMap;
   }
 
-  // 设置顶面透明度
-  setTopOpacity(val) {
-    const position = [...this.styleMap.keys()].indexOf('topPolygon');
-    this.styleMap.get('topPolygon').symbol.polygonOpacity = val;
-    this._layer.updateSymbol(position, { polygonOpacity: val });
-  }
-
-  // 设置线透明度
-  setOutlineOpacity(val) {
-    const position = [...this.styleMap.keys()].indexOf('outline');
-    this.styleMap.get('outline').symbol.lineOpacity = val;
-    this._layer.updateSymbol(position, { lineOpacity: val });
-  }
-
   // 设置高度
   setHeight(val) {
     ['topPolygon', 'sidePolygon'].forEach((key) => {
@@ -134,6 +120,13 @@ export default class GeoPolygon {
       if (index !== undefined && index !== -1)
         this._layer.updateDataConfig(index, { defaultAltitude: val });
     });
+  }
+
+  // 设置顶面透明度
+  setTopOpacity(val) {
+    const position = [...this.styleMap.keys()].indexOf('topPolygon');
+    this.styleMap.get('topPolygon').symbol.polygonOpacity = val;
+    this._layer.updateSymbol(position, { polygonOpacity: val });
   }
 
   // 设置填充色
@@ -186,6 +179,13 @@ export default class GeoPolygon {
       this.styleMap.get('outline').symbol.visible = val;
       this._layer.updateSymbol(index, { visible: val });
     }
+  }
+
+  // 设置线透明度
+  setOutlineOpacity(val) {
+    const position = [...this.styleMap.keys()].indexOf('outline');
+    this.styleMap.get('outline').symbol.lineOpacity = val;
+    this._layer.updateSymbol(position, { lineOpacity: val });
   }
 
   // 设置边界线宽度
