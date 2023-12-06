@@ -74,6 +74,12 @@ const handleVisible = (e) => {
   //   fields: ['layerActiveObj'],
   //   values: [{ name: 'enable', value: e.data.enable }]
   // });
+
+  console.log(
+    '%c [  ]-78',
+    'font-size:13px; background:#5aea94; color:#9effd8;',
+    localStorage.getItem('sceneId')
+  );
   // 更新后台数据
   getAllCityLayersEdit({
     id: e.data.id,
