@@ -3,7 +3,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-11-30 17:42:13
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-12-05 18:12:14
+ * @LastEditTime: 2023-12-06 10:37:38
  * @Description:GeoPolygon 集合
  */
 /* eslint-disable no-param-reassign */
@@ -56,8 +56,12 @@ class GeoPolygonLayer {
 
       cache.renderPlugin = this.getRenderPlugin[key]();
       if (cache.renderPlugin.type === 'lit') {
-        cache.renderPlugin.dataConfig.top = true;
+        cache.renderPlugin.dataConfig.top = rightSideOptions.renderType === '区域面';
         cache.renderPlugin.dataConfig.side = false;
+        cache.renderPlugin.dataConfig.defaultAltitude = rightSideOptions.altitude;
+        cache.renderPlugin.dataConfig.altitudeScale = rightSideOptions.heightVal;
+        cache.renderPlugin.dataConfig.altitudeProperty =
+          rightSideOptions.heightKey !== '无' ? rightSideOptions.heightKey : null;
         cache.symbol.material.baseColorFactor = GeoPolygon.normalizeColor(
           _data.config.material.baseColorFactor
         );

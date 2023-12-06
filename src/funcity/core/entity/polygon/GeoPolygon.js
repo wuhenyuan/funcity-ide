@@ -80,8 +80,8 @@ export default class GeoPolygon {
   // 区域面 || 建筑效果 || 水体效果
   switchRenderType(renderType) {
     const isShow = {
-      区域面: ['topPolygon', 'outline'],
-      建筑效果: ['topPolygon', 'sidePolygon', 'outline'],
+      区域面: ['topPolygon'],
+      建筑效果: ['topPolygon', 'sidePolygon'],
       水体效果: ['water']
     };
     const showList = isShow[renderType];
