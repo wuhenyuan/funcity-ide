@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2021-04-22 16:25:54
  * @LastEditors: su
- * @LastEditTime: 2023-12-05 16:32:01
+ * @LastEditTime: 2023-12-05 19:43:44
  */
 import { createRouter, createWebHistory } from 'vue-router';
 // eslint-disable-next-line import/no-unresolved
@@ -54,18 +54,26 @@ const router = createRouter({
   routes
 });
 router.beforeEach((to, from, next) => {
-  const isBI = localStorage.getItem('cityBuildId');
+  console.log('%c [ to ]-57', 'font-size:13px; background:#5509ea; color:#994dff;', to);
   const userName = localStorage.getItem('userInfo');
-  if (isBI) {
-    next({ path: `/cityBuild/${isBI}` });
-  } else {
-    // 获取userName
-    if (to.name !== 'Login' && !userName) {
-      next('/login');
-    }
-    next();
-  }
+  const isCityBuild = to.path.indexOf('cityBuild') >= 0;
+  const baseurl = process.env.VITE_APP_FUNCITY_BASE_URL;
+  const path = to.path.split('/cityBuild/')[1];
 
+  // // 从BI进入-未登录-回到登录页
+  if (!userName) {
+    window.open(`${baseurl}/login`, '_self');
+  } else if (to.name !== 'notfound' && !isCityBuild) {
+    next('/404');
+  } else if (path && !to.name) {
+    localStorage.setItem('sceneId', path);
+    next({ path: `/cityBuild/${path}` });
+  } else next();
+  // 测试用-非BI环境下
+  // // 获取userName
+  // if (to.name !== 'Login' && !userName) {
+  //   next('/login');
+  // }
   // next();
 });
 export default router;
