@@ -63,11 +63,10 @@ class GeoPolygonLayer {
         },
         symbol: Object.assign(_data.config, { visible: _data.enable })
       };
-
       cache.renderPlugin = this.getRenderPlugin[key]();
       if (cache.renderPlugin.type === 'lit') {
-        cache.renderPlugin.dataConfig.top = rightSideOptions.renderType === '区域面';
-        cache.renderPlugin.dataConfig.side = false;
+        cache.renderPlugin.dataConfig.top = key === 'topPolygon';
+        cache.renderPlugin.dataConfig.side = key === 'sidePolygon';
         cache.renderPlugin.dataConfig.defaultAltitude = rightSideOptions.altitude;
         cache.renderPlugin.dataConfig.altitudeScale = rightSideOptions.heightVal;
         cache.renderPlugin.dataConfig.altitudeProperty =
