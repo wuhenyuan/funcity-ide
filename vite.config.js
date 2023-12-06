@@ -1,8 +1,8 @@
 /*
  * @Author: your name
  * @Date: 2021-04-22 16:14:10
- * @LastEditTime: 2023-12-06 14:27:24
- * @LastEditors: su
+ * @LastEditTime: 2023-12-06 14:47:16
+ * @LastEditors: oyzy
  * @Description: In User Settings Edit
  * @FilePath: \funcity-ide\vite.config.js
  */
@@ -20,7 +20,7 @@ export default ({ mode }) => {
         '@img': resolve(__dirname, 'src/assets/images')
       }
     },
-    base: process.env.VITE_APP_PUBLIC_PATH, // 设置打包路径
+    base: loadEnv(mode, process.cwd()).VITE_APP_PUBLIC_PATH, // 设置打包路径
     define: {
       'process.env': {
         BASE_URL: loadEnv(mode, process.cwd()).VITE_APP_API_BASE_URL,
