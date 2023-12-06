@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-27 15:33:44
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-12-06 14:38:31
+ * @LastEditTime: 2023-12-06 16:17:03
  * @Description:  Geojson 数据
  */
 import renderPlugins from '../../../config/renderPlugins';
@@ -203,6 +203,50 @@ export default class GeoPolygon {
     }
   }
 
+  // 设置屏幕空间反射
+  setSSR(styleType, val) {
+    const index = this.getIndexByKey(styleType);
+    if (index !== -1) {
+      this.styleMap.get(styleType).symbol.ssr = val;
+      this._layer.updateSymbol(index, { ssr: val });
+    }
+  }
+
+  // 设置反射细节
+  setDefaultSR(styleType, val) {
+    if (!['topPolygon', 'sidePolygon'].includes(styleType)) return;
+    const defaultData = {
+      metallicRoughnessTexture: '', // 金属贴图
+      roughnessFactor: 0.4, // 粗糙度 0-1
+      metallicFactor: 0, // 金属度 0-1
+      normalTexture: '', // 法线贴图（凹凸）
+      normalMapFactor: 1 // 法线强度因子 0-2
+    };
+    if (!val) {
+      const index = this.getIndexByKey(styleType);
+      if (index !== -1) {
+        // Object.assign(this.styleMap.get(styleType).symbol.material, defaultData);
+        this._layer.updateSymbol(index, { material: defaultData });
+      }
+    } else {
+      const index = this.getIndexByKey(styleType);
+      if (index !== -1) {
+        const ssrData = this.styleMap.get(styleType).symbol.material;
+        this._layer.updateSymbol(index, { material: ssrData });
+      }
+    }
+  }
+
+  useSR(isUse) {
+    if (this.renderType === '区域面') {
+      this.setDefaultSR('topPolygon', isUse);
+    }
+    if (this.renderType === '建筑效果') {
+      this.setDefaultSR('topPolygon', isUse);
+      this.setDefaultSR('sidePolygon', isUse);
+    }
+  }
+
   // 设置建筑高度判断字段
   setDataConfig(property, value) {
     if (this.effectType !== '3d') return '需要将渲染方式切换到3d';
@@ -222,8 +266,8 @@ export default class GeoPolygon {
   // 根据高度设置贴图
   setTextureByHeight(
     height,
-    textureSide = 'http://localhost:4000/images/maps/b_side.png',
-    textureTop = 'http://localhost:4000/images/maps/b_top.png'
+    textureSide = `${window.location.origin}/images/maps/b_top.png`,
+    textureTop = `${window.location.origin}/images/maps/b_top.png`
   ) {
     const layerKey = this.style[0].renderPlugin.dataConfig.altitudeProperty;
     // eslint-disable-next-line array-callback-return

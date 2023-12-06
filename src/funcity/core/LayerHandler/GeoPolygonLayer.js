@@ -3,7 +3,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-11-30 17:42:13
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-12-06 11:41:01
+ * @LastEditTime: 2023-12-06 16:14:54
  * @Description:GeoPolygon 集合
  */
 /* eslint-disable no-param-reassign */
@@ -47,6 +47,30 @@ class GeoPolygonLayer {
     });
   }
 
+  handleSSR(styleMap, style) {
+    const targetStyle = style;
+    if (targetStyle.enable) {
+      Object.assign(styleMap.get('topPolygon').symbol.material, targetStyle.config.material);
+      Object.assign(styleMap.get('sidePolygon').symbol.material, targetStyle.config.material);
+    } else {
+      const defaultData = {
+        metallicRoughnessTexture: '', // 金属贴图
+        roughnessFactor: 0.4, // 粗糙度 0-1
+        metallicFactor: 0, // 金属度 0-1
+        normalTexture: '', // 法线贴图（凹凸）
+        normalMapFactor: 1 // 法线强度因子 0-2
+      };
+      Object.assign(styleMap.get('topPolygon').symbol.material, defaultData);
+      Object.assign(styleMap.get('sidePolygon').symbol.material, targetStyle.config.material);
+    }
+  }
+
+  // eslint-disable-next-line no-unused-vars
+  handleAOEffect(styleMap, style) {
+    // handleAOEffect
+    console.log('handleAOEffect');
+  }
+
   handleOptionStyle(rightSideOptions) {
     const result = new Map();
 
@@ -85,11 +109,8 @@ class GeoPolygonLayer {
     // 处理后处理效果
     this.effectList.forEach((key) => {
       const targetStyle = rightSideOptions.style[key];
-      if (targetStyle && targetStyle.enable) {
-        Object.assign(result.get('topPolygon').symbol.material, targetStyle.config.material);
-        if (rightSideOptions.renderType === '建筑面')
-          Object.assign(result.get('sidePolygon').symbol.material, targetStyle.config.material);
-      }
+      if (key === 'ssr') this.handleSSR(result, targetStyle);
+      if (key === 'aoEffect') this.handleAOEffect(result, targetStyle);
     });
 
     return result;
