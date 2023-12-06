@@ -3,7 +3,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-11-30 17:42:13
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-12-06 16:14:54
+ * @LastEditTime: 2023-12-06 16:36:34
  * @Description:GeoPolygon 集合
  */
 /* eslint-disable no-param-reassign */
@@ -207,11 +207,15 @@ class GeoPolygonLayer {
       lineColor: () => {
         this.entities.get(id).setOutlineColor(value);
       },
+      ssr: () => {
+        this.entities.get(id).setSSR(styleType, value);
+      },
       enable: () => {
         switch (styleType) {
           case 'outline':
             this.entities.get(id).setOutlineVisible(value);
             break;
+          // 反射细节
           case 'ssr':
             break;
           case 'aoEffect':

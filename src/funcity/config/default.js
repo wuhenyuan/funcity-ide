@@ -245,7 +245,7 @@ export const PolygonGeojsonRightOptions = {
   altitude: 0,
   // 拔高(altitudeScale)
   heightKey: '无',
-  heightVal: 0,
+  heightVal: 1,
 
   style: {
     /** 平面 */
