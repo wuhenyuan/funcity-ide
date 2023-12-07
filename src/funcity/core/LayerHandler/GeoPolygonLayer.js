@@ -135,15 +135,14 @@ class GeoPolygonLayer {
       features: true
     });
     const styleMap = this.handleOptionStyle(rightSideOptions);
-    console.log('testStyle', styleMap);
-
-    if (styleMap) layer.setStyle({ style: [...styleMap.values()] });
+    const style = [...styleMap.values()];
+    if (styleMap) layer.setStyle({ style: Tools.copy(style) });
     try {
       layer.addTo(this.map.getLayer('group'));
     } catch (error) {
       console.warn('根结点没有创建或使用别名', error);
     }
-    const entity = new GeoPolygon(layer, rightSideOptions, styleMap);
+    const entity = new GeoPolygon(layer, rightSideOptions.renderType, styleMap);
     entity.switchRenderType(rightSideOptions.renderType);
     this.entities.set(id, entity);
     return layer;
