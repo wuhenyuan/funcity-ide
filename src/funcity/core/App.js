@@ -1,8 +1,8 @@
 /*
  * @Author: 苏东鹏
  * @Date: 2023-11-29 15:54:21
- * @LastEditors: cy
- * @LastEditTime: 2023-12-05 16:47:37
+ * @LastEditors: sudongpeng denny@frontop.cn
+ * @LastEditTime: 2023-12-07 16:54:49
  * @Description:Funcity 根模块，用于挂载各个组件
  */
 /* eslint-disable class-methods-use-this */
@@ -16,26 +16,50 @@ import LayerHandler from './LayerHandler';
 
 const { maptalks } = window;
 export class Funcity {
-  constructor(dom, mapjson, options) {
+  constructor(dom, config) {
+    console.log('mapjson', config);
     this.map = undefined;
     this.envManager = undefined;
     this.defaultView = undefined;
     this.viewControl = undefined;
     this.postEffect = undefined;
-    if (options && options.defaultView) {
-      this.defaultView = Tools.copy(options.defaultView);
-    }
-    return this.init(dom, mapjson);
+    // if (options && options.defaultView) {
+    //   this.defaultView = Tools.copy(options.defaultView);
+    // }
+    return this.init(dom, config);
   }
 
-  init(dom, mapjson) {
+  initByConfig(dom, config) {
+    const map = new maptalks.Map(dom, {
+      ...config.defaultView,
+      lights: {
+        ...mapConfig.lights
+      }
+    });
+    this.defaultView = config.defaultView;
+    const extent = new maptalks.Extent(config.extent);
+    map.setMaxExtent(extent);
+    const threeLayer = new maptalks.ThreeLayer('threeLayer', {
+      interactive: true,
+      forceRenderOnMoving: true,
+      forceRenderOnRotating: true,
+      animation: true
+    });
+    const groupLayer = new maptalks.GroupGLLayer('group', [threeLayer], {
+      sceneConfig
+    });
+    groupLayer.addTo(map);
+    return map;
+  }
+
+  init(dom, config) {
     if (!(dom instanceof HTMLElement)) return undefined;
-    const map = this.create(dom);
+    const map = config ? this.initByConfig(dom, config) : this.create(dom);
     if (map.isLoaded()) {
       map.options.centerCross = true;
 
       this.layerHandler = new LayerHandler(map);
-      this.layerHandler.initLayers(mapjson.layers);
+      this.layerHandler.initLayers(config.layers);
       // 环境模块
       this.envManager = new EnvManager(map);
 
