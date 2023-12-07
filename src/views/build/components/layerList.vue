@@ -74,12 +74,6 @@ const handleVisible = (e) => {
   //   fields: ['layerActiveObj'],
   //   values: [{ name: 'enable', value: e.data.enable }]
   // });
-
-  console.log(
-    '%c [  ]-78',
-    'font-size:13px; background:#5aea94; color:#9effd8;',
-    localStorage.getItem('sceneId')
-  );
   // 更新后台数据
   getAllCityLayersEdit({
     id: e.data.id,
@@ -141,12 +135,11 @@ const handleDrop = (nodes, dropNode, type) => {
 };
 // 拖拽结束
 const handleNodeDrop = (params) => {
-  console.log(
-    '%c [  ]-136',
-    'font-size:13px; background:#8445bd; color:#c889ff;',
-    params,
-    state.list
-  );
+  console.log('%c [ params ]-138', 'font-size:13px; background:#887da1; color:#ccc1e5;', params);
+  // const index = state.list.findIndex((item) => item.id === params.data.id);
+  // getLayersSort({ id: params.data.id, sortNo: index }).then((res) => {
+  //   console.log('%c [ res ]-146', 'font-size:13px; background:#9c5ba1; color:#e09fe5;', res);
+  // });
 };
 
 watch(
