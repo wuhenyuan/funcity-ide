@@ -2,7 +2,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-11-29 15:54:21
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-12-07 16:54:49
+ * @LastEditTime: 2023-12-07 17:10:04
  * @Description:Funcity 根模块，用于挂载各个组件
  */
 /* eslint-disable class-methods-use-this */
