@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-12-07 14:18:02
- * @LastEditors: su
+ * @LastEditTime: 2023-12-07 17:39:02
+ * @LastEditors: sudongpeng denny@frontop.cn
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
 -->
@@ -257,21 +257,36 @@ const handleLayerData = (layerInfo) => {
 
 const resolveMapJson = (cloudData) =>
   new Promise((resolve, reject) => {
-    if (cloudData && cloudData.config) {
-      const config = JSON.parse(state.cloudData.config);
-      const _mapjson = config && config.mapjson;
-      resolve(_mapjson);
+    if (cloudData && cloudData.options) {
+      const { bearing, center, pitch, zoom, ambient, dirctionLight, shadow, skybox } =
+        cloudData.options;
+
+      const data = {
+        defaultView: {
+          bearing,
+          center,
+          pitch,
+          zoom
+        },
+        extent: cloudData.options.extent || { xmin: 0, ymin: 0, xmax: 180, ymax: 90 },
+        ambient,
+        dirctionLight,
+        shadow,
+        skybox
+      };
+      resolve(data);
     }
     resolve(undefined);
     reject();
   });
 // 初始化地图
 const initMap = (cloudData) => {
-  resolveMapJson(cloudData).then(() => {
+  resolveMapJson(cloudData).then((data) => {
     // 默认地图
     window.state = state;
     const config = {
-      layers: state.layers
+      layers: state.layers,
+      ...data
     };
     const funcity = new Funcity.App(dom.value, config);
     const { map, envManager } = funcity;
@@ -279,12 +294,11 @@ const initMap = (cloudData) => {
     state.envData = envManager;
     state.targetMap = map;
 
-    // template fix
-    // Object.keys(envManager).forEach((key) => {
-    //   Object.keys(envManager[key]).forEach((subKey) => {
-    //     envManager[key][subKey] = cloudData.options[key][subKey];
-    //   });
-    // });
+    Object.keys(envManager).forEach((key) => {
+      Object.keys(envManager[key]).forEach((subKey) => {
+        envManager[key][subKey] = cloudData.options[key][subKey];
+      });
+    });
 
     window.funcity = funcity;
     // 开发环境挂载
