@@ -1,13 +1,16 @@
 <!--
  * @Author: Su
  * @Date: 2023-11-27 16:39:39
- * @LastEditTime: 2023-12-05 16:30:42
+ * @LastEditTime: 2023-12-07 10:31:38
  * @LastEditors: su
  * @Description: 图层设置
  * @FilePath: \funcity-ide\src\views\build\components\layerConfig.vue
 -->
 <template>
-  <div class="layer-config" v-if="state.data.id !== 'base'">
+  <div class="layer-config">
+    <el-form-item label="图层名称">
+      <ft-input v-model="state.data.name" @change="handleChange('name', state.data.name)" />
+    </el-form-item>
     <el-form-item label="层级设置" v-if="state.showZoom">
       <ftSliderInput
         v-model="state.zoomInterval"
@@ -29,13 +32,13 @@
             @change="handleChange('layerType', state.data.layerType)"
           />
         </el-form-item>
-        <el-form-item label="图层名称">
+        <!-- <el-form-item label="图层名称">
           <ft-input
             v-model="state.data.name"
             placeholder="请输入底图名称"
             @change="handleChange('name', state.data.name)"
           />
-        </el-form-item>
+        </el-form-item> -->
         <el-form-item label="数据源地址">
           <ft-input
             type="textarea"

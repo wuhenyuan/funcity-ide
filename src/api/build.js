@@ -1,7 +1,7 @@
 /*
  * @Author: Su
  * @Date: 2023-10-26 16:30:12
- * @LastEditTime: 2023-11-28 17:36:42
+ * @LastEditTime: 2023-12-07 14:07:04
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\api\build.js
@@ -71,6 +71,14 @@ export const getAllCityLayersEdit = (params) => {
     config: { showLoading: false }
   });
 };
+// 城市编辑器图层-复制
+export const getAllCityLayersCopy = (id) => {
+  return request({
+    url: `/bi-system/cityLayers/copy?id=${id}&historyName=复制图层`,
+    method: 'post',
+    config: { showLoading: false }
+  });
+};
 // 城市编辑器图层历史-按时间倒序查询
 export const getQueryByTimeList = (params) => {
   return request({
@@ -95,6 +103,15 @@ export const getLayersDelete = (params) => {
     url: `/bi-system/cityLayers/delete`,
     method: 'post',
     data: params,
+    config: { showLoading: false }
+  });
+};
+// 排序
+export const getLayersSort = (params) => {
+  return request({
+    url: `/bi-system/cityLayers/sort`,
+    method: 'post',
+    data: [params],
     config: { showLoading: false }
   });
 };
