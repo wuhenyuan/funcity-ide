@@ -249,7 +249,8 @@ class GeoPolygonLayer {
   }
 
   remove(id) {
-    console.log('id', id);
+    this.entities.get(id).destroy();
+    this.entities.delete(id);
   }
 }
 
