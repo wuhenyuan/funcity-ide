@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-12-05 18:58:33
+ * @LastEditTime: 2023-12-07 14:18:02
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -89,7 +89,13 @@ import { ElMessage, ElMessageBox } from 'element-plus';
 // import rendering from '@/views/build/components/rendering.vue';
 import layerConfig from '@/views/build/components/layerConfig.vue';
 import mapControl from '@/views/build/components/mapControl.vue';
-import { cityScenesSave, getAllCityLayers, getLayersAdd, getLayersDelete } from '@/api/build';
+import {
+  cityScenesSave,
+  getAllCityLayers,
+  getLayersAdd,
+  getLayersDelete,
+  getAllCityLayersCopy
+} from '@/api/build';
 import { getDateObj, uuid } from '@/utils/util';
 import { getActive } from '@/utils/auth';
 import useFrontToMap from '@/hooks/useFrontToMap';
@@ -214,8 +220,11 @@ const handleMenu = (params) => {
     case '退出场景':
       // 如果通过BI页面进入 限制仅能访问编辑页
       // window.localStorage.setItem('cityBuildId', params.id);
-      window.open(`${process.env.VITE_APP_FUNCITY_BASE_URL}/cityMap`, '_self');
-      // router.push({ path: '/display' });
+      if (process.env.VITE_APP_PUBLIC_PATH === '/') {
+        router.push({ path: '/display' });
+      } else {
+        window.open(`${process.env.VITE_APP_FUNCITY_BASE_URL}/cityMap`, '_self');
+      }
       // logout();
       // case '预览':
       // 保存后跳转
@@ -342,6 +351,18 @@ const layerDrawerFun = (params) => {
   const selected = store.state.active.layerActive;
   switch (params.title) {
     case '复制':
+      if (!selected) {
+        ElMessage.warning('请选中需要复制的图层!');
+      } else if (selected.type === 'TileLayer') {
+        ElMessage.warning('当前图层不可复制!');
+      } else {
+        getAllCityLayersCopy(selected.id).then((res) => {
+          const { code, result } = res.data;
+          if (code !== 200) return;
+          const index = state.layers.findIndex((item) => item.id === selected.id);
+          state.layers.splice(index, 0, JSON.parse(result.config));
+        });
+      }
       break;
     case '添加':
       state.showLayerDialog = true;
@@ -356,23 +377,21 @@ const layerDrawerFun = (params) => {
           id: selected.id,
           historyName: '删除图层',
           moduleId: state.id
-        })
-          .then((res) => {
-            const { code } = res.data;
-            if (code !== 200) return;
-            store.commit('updateActiveField', {
-              fields: ['layerActive'],
-              values: ['']
-            });
-            store.commit('updateActiveField', {
-              fields: ['layerRemove'],
-              values: [selected]
-            });
-            window.funcity.layerHandler.remove(selected);
-          })
-          .catch((err) => {
-            ElMessage.error(err);
+        }).then((res) => {
+          const { code } = res.data;
+          if (code !== 200) return;
+          // 重置清空当前选中图层
+          store.commit('updateActiveField', {
+            fields: ['layerActive'],
+            values: ['']
           });
+          // 删除图层数据---图层列表更新数据使用
+          store.commit('updateActiveField', {
+            fields: ['layerRemove'],
+            values: [selected]
+          });
+          window.funcity.layerHandler.remove(selected);
+        });
       });
 
       break;
