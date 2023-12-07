@@ -143,7 +143,7 @@ class GeoPolygonLayer {
     } catch (error) {
       console.warn('根结点没有创建或使用别名', error);
     }
-    const entity = new GeoPolygon(layer, rightSideOptions.renderType, styleMap);
+    const entity = new GeoPolygon(layer, rightSideOptions, styleMap);
     entity.switchRenderType(rightSideOptions.renderType);
     this.entities.set(id, entity);
     return layer;
