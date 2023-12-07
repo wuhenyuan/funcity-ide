@@ -285,7 +285,7 @@ export const PolygonGeojsonRightOptions = {
           emissiveFactor: [1, 1, 1], // 自发光颜色
           emitColorFactor: 1, // 发光因子 0-5 step:0.1
           emitMultiplicative: 0, // 自发光混合模式 0（相加） || 1（相乘）
-          hsv: [1, 1, 1], // hsv 0-1 色相 饱和度 明度
+          hsv: [0, 0, 0], // hsv 0-1 色相 饱和度 明度
           roughnessFactor: 0, // 金属度 0-1  // BUG 重复
           metallicFactor: 0, // 粗糙度 0-1  //BUG 重复
           uvScale: [1, 1], // UV 偏移x-y
