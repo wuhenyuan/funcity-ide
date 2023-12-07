@@ -5,16 +5,16 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-27 15:33:44
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-12-06 17:24:35
+ * @LastEditTime: 2023-12-07 10:24:18
  * @Description:  Geojson 数据
  */
 import renderPlugins from '../../../config/renderPlugins';
 import Tools from '../../../utils/Tools';
 
 export default class GeoPolygon {
-  constructor(geoLayer, renderType, styleMap) {
+  constructor(geoLayer, rightSideOptions, styleMap) {
     if (!styleMap) return console.error(new Error('未传入style的Map数据结构'));
-    const { style } = geoLayer.getStyle();
+    const { renderType, style } = rightSideOptions;
     try {
       this.dataName = GeoPolygon.getName(geoLayer.options.data);
     } catch (error) {
@@ -23,9 +23,16 @@ export default class GeoPolygon {
     }
     this.layerId = geoLayer.getId();
     this.styleMap = styleMap;
-    this.style = style;
     this.outlineVisible = this.styleMap.get('outline').symbol.visible;
     this.renderType = renderType;
+    this.srDetail = {
+      metallicRoughnessTexture: '',
+      roughnessFactor: 0.4,
+      metallicFactor: 0,
+      normalTexture: '',
+      normalMapFactor: 1,
+      ...style.ssr.config.material
+    };
     Object.defineProperty(this, '_layer', {
       value: geoLayer,
       enumerable: false,
@@ -215,25 +222,20 @@ export default class GeoPolygon {
   // 设置反射细节
   setDefaultSR(styleType, val) {
     if (!['topPolygon', 'sidePolygon'].includes(styleType)) return;
-    const defaultData = {
-      metallicRoughnessTexture: '', // 金属贴图
-      roughnessFactor: 0.4, // 粗糙度 0-1
-      metallicFactor: 0, // 金属度 0-1
-      normalTexture: '', // 法线贴图（凹凸）
-      normalMapFactor: 1 // 法线强度因子 0-2
-    };
-    if (!val) {
+    if (val) {
       const index = this.getIndexByKey(styleType);
-      if (index !== -1) {
-        // Object.assign(this.styleMap.get(styleType).symbol.material, defaultData);
-        this._layer.updateSymbol(index, { material: defaultData });
-      }
+      const ssrData = Tools.copy(this.srDetail);
+      this._layer.updateSymbol(index, { material: ssrData });
     } else {
       const index = this.getIndexByKey(styleType);
-      if (index !== -1) {
-        const ssrData = this.styleMap.get(styleType).symbol.material;
-        this._layer.updateSymbol(index, { material: ssrData });
-      }
+      const cache = {
+        metallicRoughnessTexture: '', // 金属贴图
+        roughnessFactor: 0.4, // 粗糙度 0-1
+        metallicFactor: 0, // 金属度 0-1
+        normalTexture: '', // 法线贴图（凹凸）
+        normalMapFactor: 1 // 法线强度因子 0-2
+      };
+      this._layer.updateSymbol(index, { material: { ...cache } });
     }
   }
 
@@ -251,6 +253,7 @@ export default class GeoPolygon {
     const handle = (styleType) => {
       const index = this.getIndexByKey(styleType);
       if (index !== -1) {
+        this.srDetail[name] = value;
         this.styleMap.get(styleType).symbol.material[name] = value;
         const material = {};
         material[name] = value;
@@ -264,46 +267,6 @@ export default class GeoPolygon {
     if (this.renderType === '建筑效果') {
       handle('topPolygon');
       handle('sidePolygon');
-    }
-  }
-
-  setRoughnessFactor(val) {
-    const index = this.getIndexByKey('ssr');
-    if (index !== -1) {
-      this.styleMap.get('ssr').symbol.material.roughnessFactor = val;
-      this._layer.updateSymbol(index, { material: { roughnessFactor: val } });
-    }
-  }
-
-  setMetallicTexture(val) {
-    const index = this.getIndexByKey('ssr');
-    if (index !== -1) {
-      this.styleMap.get('ssr').symbol.material.metallicRoughnessTexture = val;
-      this._layer.updateSymbol(index, { material: { metallicRoughnessTexture: val } });
-    }
-  }
-
-  setMetallicFactor(val) {
-    const index = this.getIndexByKey('ssr');
-    if (index !== -1) {
-      this.styleMap.get('ssr').symbol.material.metallicFactor = val;
-      this._layer.updateSymbol(index, { material: { metallicFactor: val } });
-    }
-  }
-
-  setNormalTexture(val) {
-    const index = this.getIndexByKey('ssr');
-    if (index !== -1) {
-      this.styleMap.get('ssr').symbol.material.normalTexture = val;
-      this._layer.updateSymbol(index, { material: { normalTexture: val } });
-    }
-  }
-
-  setNormalMapFactor(val) {
-    const index = this.getIndexByKey('ssr');
-    if (index !== -1) {
-      this.styleMap.get('ssr').symbol.material.normalMapFactor = val;
-      this._layer.updateSymbol(index, { material: { normalMapFactor: val } });
     }
   }
 
