@@ -268,7 +268,7 @@ const resolveMapJson = (cloudData) =>
           pitch,
           zoom
         },
-        extent: cloudData.options.extent || { xmin: 0, ymin: 0, xmax: 180, ymax: 90 },
+        extent: cloudData.extent || { xmin: 0, ymin: 0, xmax: 180, ymax: 90 },
         ambient,
         dirctionLight,
         shadow,
