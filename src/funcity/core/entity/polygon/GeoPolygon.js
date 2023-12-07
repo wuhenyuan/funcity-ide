@@ -327,4 +327,8 @@ export default class GeoPolygon {
 
     return this.style;
   }
+
+  destroy() {
+    this._layer.remove();
+  }
 }
