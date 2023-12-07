@@ -85,7 +85,7 @@ class GeoPolygonLayer {
           },
           type: 'fill'
         },
-        symbol: Object.assign(_data.config, { visible: _data.enable })
+        symbol: Object.assign(Tools.copy(_data.config), { visible: _data.enable })
       };
       cache.renderPlugin = this.getRenderPlugin[key]();
       if (cache.renderPlugin.type === 'lit') {
