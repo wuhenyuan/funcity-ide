@@ -12,9 +12,8 @@ import renderPlugins from '../../../config/renderPlugins';
 import Tools from '../../../utils/Tools';
 
 export default class GeoPolygon {
-  constructor(geoLayer, rightSideOptions, styleMap) {
+  constructor(geoLayer, renderType, styleMap) {
     if (!styleMap) return console.error(new Error('未传入style的Map数据结构'));
-    const { renderType, style } = rightSideOptions;
     try {
       this.dataName = GeoPolygon.getName(geoLayer.options.data);
     } catch (error) {
@@ -25,14 +24,6 @@ export default class GeoPolygon {
     this.styleMap = styleMap;
     this.outlineVisible = this.styleMap.get('outline').symbol.visible;
     this.renderType = renderType;
-    this.srDetail = {
-      metallicRoughnessTexture: '',
-      roughnessFactor: 0.4,
-      metallicFactor: 0,
-      normalTexture: '',
-      normalMapFactor: 1,
-      ...style.ssr.config.material
-    };
     Object.defineProperty(this, '_layer', {
       value: geoLayer,
       enumerable: false,
@@ -87,6 +78,7 @@ export default class GeoPolygon {
   // 效果设置
   // 区域面 || 建筑效果 || 水体效果
   switchRenderType(renderType) {
+    this.renderType = renderType;
     const isShow = {
       区域面: ['topPolygon'],
       建筑效果: ['topPolygon', 'sidePolygon'],
@@ -100,9 +92,8 @@ export default class GeoPolygon {
         targetStyle.symbol.visible = showList.includes(key);
       }
     });
-
-    this._layer.setStyle({ style: [...this.styleMap.values()] });
-
+    const cache = [...this.styleMap.values()];
+    this._layer.setStyle({ style: Tools.copy(cache) });
     return this.styleMap;
   }
 
@@ -224,8 +215,8 @@ export default class GeoPolygon {
     if (!['topPolygon', 'sidePolygon'].includes(styleType)) return;
     if (val) {
       const index = this.getIndexByKey(styleType);
-      const ssrData = Tools.copy(this.srDetail);
-      this._layer.updateSymbol(index, { material: ssrData });
+      const srData = Tools.copy(this.styleMap.get(styleType).symbol.material);
+      this._layer.updateSymbol(index, { material: srData });
     } else {
       const index = this.getIndexByKey(styleType);
       const cache = {
