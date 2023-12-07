@@ -169,10 +169,10 @@ export const cityData = [
     },
     maptalksMap: {
       extent: {
-        ymin: 22.720094133747324,
-        xmin: 114.37922143009291,
-        ymax: 22.78289618766175,
-        xmax: 114.44939595774372
+        ymin: 0,
+        xmin: 0,
+        ymax: 90,
+        xmax: 180
       },
       options: {
         scaleControl: false,
