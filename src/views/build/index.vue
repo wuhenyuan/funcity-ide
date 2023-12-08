@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-12-07 17:39:02
- * @LastEditors: sudongpeng denny@frontop.cn
+ * @LastEditTime: 2023-12-08 15:09:20
+ * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
 -->
@@ -42,7 +42,7 @@
               <EnvironmentThree
                 :moduleId="state.id"
                 :envData="state.envData"
-                :data="state.maptalksMap"
+                :data="state.environment"
               ></EnvironmentThree>
             </template>
             <template v-if="state.activeName === 'Rendering'">
@@ -226,7 +226,10 @@ const handleMenu = (params) => {
         window.open(`${process.env.VITE_APP_FUNCITY_BASE_URL}/cityMap`, '_self');
       }
       // logout();
-      // case '预览':
+      break;
+    case '预览':
+      // router.push({ path: `/cityView/${state.id}` });
+      window.open(`#/cityView/${state.id}`, '_blank');
       // 保存后跳转
       // handleSave();
       break;

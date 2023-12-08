@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-11-06 10:20:41
- * @LastEditTime: 2023-12-05 18:18:04
+ * @LastEditTime: 2023-12-07 17:53:33
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\views\404.vue
@@ -46,11 +46,11 @@ export default {
 </script>
 <style lang="scss" scoped>
 .exception {
-  min-height: 5rem;
+  min-height: 500px;
   height: 80%;
   align-items: center;
   text-align: center;
-  margin-top: 1.5rem;
+  margin-top: 150px;
   color: #ffffff;
   font-family: Source Han Sans CN-Normal, Source Han Sans CN;
   .content {
@@ -58,14 +58,14 @@ export default {
     flex: auto;
     h1 {
       color: #bfbfbf;
-      font-size: 1rem;
+      font-size: 100px;
       font-weight: 600;
-      margin-bottom: 0.24rem;
+      margin-bottom: 24px;
     }
     .desc {
       color: #bfbfbf;
-      font-size: 0.2rem;
-      margin-bottom: 0.16rem;
+      font-size: 20px;
+      margin-bottom: 16px;
     }
     .action {
       cursor: pointer;
