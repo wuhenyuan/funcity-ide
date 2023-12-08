@@ -275,6 +275,9 @@ class GeoPolygonLayer {
       },
       emissiveFactor: () => {
         this.entities.get(id).setEmissiveColor(value);
+      },
+      emitColorFactor: () => {
+        this.entities.get(id).setEmitFactor(value);
       }
     };
     if (handle[name]) handle[name]();
