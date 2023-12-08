@@ -56,9 +56,11 @@ export const sceneForm = [
     model: 'ambient',
     config: [
       {
-        type: 'img',
+        type: 'hdr',
         name: 'HDR',
-        model: 'HDR'
+        model: 'HDR',
+        accept: ['.hdr'],
+        resourceType: '3'
       },
       { type: `slider-input`, name: '色相', model: 'hue', min: -1, max: 1, step: 0.01 },
       { type: `slider-input`, name: '饱和度', model: 'saturability', min: -1, max: 1, step: 0.01 },

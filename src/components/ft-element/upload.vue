@@ -1,7 +1,7 @@
 <!--
  * @Author: your name
  * @Date: 2023-04-23 14:08:27
- * @LastEditTime: 2023-11-29 17:38:43
+ * @LastEditTime: 2023-12-08 15:43:57
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\ft-element\upload.vue
@@ -32,7 +32,8 @@
         ></i>
       </div>
       <template v-if="modelData">
-        <img class="upload-img" :src="setMinioUrl(modelData)" alt="" />
+        <img v-if="!isHDR" class="upload-img" :src="setMinioUrl(modelData)" alt="" />
+        <i v-else class="iconfont-hdr fs-30"></i>
       </template>
     </el-upload>
   </div>
@@ -64,6 +65,9 @@ const acceptList = computed(() => {
     res = props.accept.join(',');
   }
   return res;
+});
+const isHDR = computed(() => {
+  return acceptList.indexOf('.hdr') >= 0;
 });
 const uploadFile = (options) => {
   const { file } = options;
