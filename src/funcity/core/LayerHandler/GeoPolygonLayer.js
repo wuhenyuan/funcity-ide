@@ -3,7 +3,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-11-30 17:42:13
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-12-06 17:01:30
+ * @LastEditTime: 2023-12-08 15:00:24
  * @Description:GeoPolygon 集合
  */
 /* eslint-disable no-param-reassign */
@@ -13,6 +13,8 @@ import { setMinioUrl } from '@/config';
 import renderPlugins from '../../config/renderPlugins';
 import Tools from '../../utils/Tools';
 import GeoPolygon from '../entity/polygon/GeoPolygon';
+import texWaveNormal from '../../data/waterTexture/texWaveNormal.png';
+import texWavePerturbation from '../../data/waterTexture/texWavePerturbation.png';
 
 const { maptalks } = window;
 
@@ -98,9 +100,19 @@ class GeoPolygonLayer {
         cache.symbol.material.baseColorFactor = GeoPolygon.normalizeColor(
           _data.config.material.baseColorFactor
         );
+        cache.symbol.material.baseColorTexture = _data.config.material.baseColorTexture
+          ? setMinioUrl(_data.config.material.baseColorTexture)
+          : null;
       }
       if (cache.renderPlugin.type === 'water') {
         cache.symbol.waterBaseColor = GeoPolygon.normalizeColor(_data.config.waterBaseColor);
+        cache.symbol.texWaveNormal =
+          _data.config.texWaveNormal && _data.config.texWaveNormal !== ''
+            ? setMinioUrl(_data.config.texWaveNormal)
+            : texWaveNormal;
+        cache.symbol.texWavePerturbation = _data.config.texWavePerturbation
+          ? setMinioUrl(_data.config.texWavePerturbation)
+          : texWavePerturbation;
       }
 
       result.set(key, cache);
@@ -226,7 +238,6 @@ class GeoPolygonLayer {
       },
       setSRDetailByID: () => {
         this.entities.get(id).setSRDetail(name, value);
-        console.log('this.entities.get(id)', this.entities.get(id));
       },
       roughnessFactor() {
         this.setSRDetailByID();
@@ -245,6 +256,15 @@ class GeoPolygonLayer {
       },
       hsv: () => {
         this.entities.get(id).setHSV(styleType, value);
+      },
+      baseColorTexture: () => {
+        this.entities.get(id).setTexture(styleType, name, setMinioUrl(value));
+      },
+      texWaveNormal: () => {
+        this.entities.get(id).setTexture(styleType, name, setMinioUrl(value));
+      },
+      texWavePerturbation: () => {
+        this.entities.get(id).setTexture(styleType, name, setMinioUrl(value));
       }
     };
     if (handle[name]) handle[name]();

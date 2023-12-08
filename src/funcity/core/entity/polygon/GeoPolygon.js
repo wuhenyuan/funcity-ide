@@ -5,11 +5,13 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-27 15:33:44
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-12-08 10:51:44
+ * @LastEditTime: 2023-12-08 16:42:11
  * @Description:  Geojson 数据
  */
 import renderPlugins from '../../../config/renderPlugins';
 import Tools from '../../../utils/Tools';
+import texWaveNormal from '../../../data/waterTexture/texWaveNormal.png';
+import texWavePerturbation from '../../../data/waterTexture/texWavePerturbation.png';
 
 export default class GeoPolygon {
   constructor(geoLayer, renderType, styleMap) {
@@ -260,12 +262,44 @@ export default class GeoPolygon {
     }
   }
 
+  setTexture(styleType, name, url) {
+    const index = this.getIndexByKey(styleType);
+    if (styleType === 'water' && ['texWaveNormal', 'texWavePerturbation'].includes(name)) {
+      const img = {
+        texWaveNormal,
+        texWavePerturbation
+      };
+
+      Tools.loadImageAsBase64()
+        .then((dataURL) => {
+          console.log('dataURL', dataURL);
+          this.styleMap.get(styleType).symbol[name] = dataURL;
+          this._layer.setStyle({ style: [...this.styleMap.values()] });
+        })
+        .catch((err) => {
+          console.log('图片无法加载', err);
+          this.styleMap.get(styleType).symbol[name] = img[name];
+          this._layer.setStyle({ style: [...this.styleMap.values()] });
+        });
+    } else {
+      this.styleMap.get(styleType).symbol.material[name] = url;
+      const material = {};
+      material[name] = url;
+      this._layer.updateSymbol(index, { material });
+    }
+  }
+
   setHSV(styleType, array) {
     if (!['sidePolygon', 'water'].includes(styleType)) return;
     const index = this.getIndexByKey(styleType);
     const target = this.styleMap.get(styleType);
-    target.symbol.material.hsv = Tools.copy(array);
-    this._layer.updateSymbol(index, { material: { hsv: target.symbol.material.hsv } });
+    if (styleType === 'water') {
+      target.symbol.hsv = Tools.copy(array);
+      this._layer.updateSymbol(index, { hsv: target.symbol.material.hsv });
+    } else {
+      target.symbol.material.hsv = Tools.copy(array);
+      this._layer.updateSymbol(index, { material: { hsv: target.symbol.material.hsv } });
+    }
   }
 
   // 设置建筑高度判断字段
