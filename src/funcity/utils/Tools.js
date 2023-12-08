@@ -4,8 +4,8 @@
 /*
  * @Author: 苏东鹏
  * @Date: 2023-10-18 10:03:31
- * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2023-10-30 15:00:50
+ * @LastEditors: sudongpeng denny@frontop.cn
+ * @LastEditTime: 2023-12-08 16:05:23
  * @Description:工具类
  */
 import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader';
@@ -289,5 +289,41 @@ export default class Tools {
       return coord[0];
     }
     return coord;
+  }
+
+  static isImageLoaded(imageUrl) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.src = imageUrl;
+      img.onload = () => {
+        resolve(true);
+      };
+      img.onerror = () => {
+        resolve(false);
+      };
+    });
+  }
+
+  static loadImageAsBase64(imageUrl) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = img.width;
+        canvas.height = img.height;
+
+        const context = canvas.getContext('2d');
+        context.drawImage(img, 0, 0);
+
+        const dataURL = canvas.toDataURL('image/png'); // 可根据需要改变图片格式
+
+        resolve(dataURL);
+      };
+      img.onerror = (err) => {
+        reject(new Error('无法加载图片', err));
+      };
+      img.src = imageUrl;
+    });
   }
 }

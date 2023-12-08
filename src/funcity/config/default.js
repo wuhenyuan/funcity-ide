@@ -280,7 +280,7 @@ export const PolygonGeojsonRightOptions = {
       enable: true,
       config: {
         material: {
-          baseColorTexture: '', // 窗体贴图
+          baseColorTexture: null, // 窗体贴图
           baseColorFactor: 'rgb(205,205,205)', // 窗体颜色
           emissiveFactor: [0, 0, 0], // 自发光颜色
           emitColorFactor: 1, // 发光因子 0-5 step:0.1
@@ -331,10 +331,10 @@ export const PolygonGeojsonRightOptions = {
         ssr: false,
         // [必填] 默认为null
         // 水波法线纹理。
-        texWaveNormal: `${window.location.origin}/images/maps/texWaveNormal.png`,
+        texWaveNormal: '',
         // [必填] 默认为null
         // 水波扰动纹理。
-        texWavePerturbation: `${window.location.origin}/images/maps/texWavePerturbation.png`,
+        texWavePerturbation: '',
         // [可选] 默认为0
         // 水体流向方向，取值范围，0-360，单位度
         waterDirection: 0,
