@@ -3,7 +3,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-11-30 17:42:13
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-12-08 17:41:48
+ * @LastEditTime: 2023-12-08 17:52:14
  * @Description:GeoPolygon 集合
  */
 /* eslint-disable no-param-reassign */
@@ -278,6 +278,9 @@ class GeoPolygonLayer {
       },
       emitColorFactor: () => {
         this.entities.get(id).setEmitFactor(value);
+      },
+      emitMultiplicative: () => {
+        this.entities.get(id).setEmitMultiplicative(value);
       }
     };
     if (handle[name]) handle[name]();

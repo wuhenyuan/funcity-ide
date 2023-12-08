@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-27 15:33:44
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-12-08 17:38:52
+ * @LastEditTime: 2023-12-08 17:59:43
  * @Description:  Geojson 数据
  */
 import renderPlugins from '../../../config/renderPlugins';
@@ -335,6 +335,15 @@ export default class GeoPolygon {
     target.symbol.material.emitColorFactor = Number(val);
     this._layer.updateSymbol(index, {
       material: { emitColorFactor: target.symbol.material.emitColorFactor }
+    });
+  }
+
+  setEmitMultiplicative(val) {
+    const index = this.getIndexByKey('sidePolygon');
+    const target = this.styleMap.get('sidePolygon');
+    target.symbol.material.emitMultiplicative = Number(val);
+    this._layer.updateSymbol(index, {
+      material: { emitMultiplicative: target.symbol.material.emitMultiplicative }
     });
   }
 
