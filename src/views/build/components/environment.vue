@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-31 14:20:50
- * @LastEditTime: 2023-12-05 16:25:32
+ * @LastEditTime: 2023-12-08 15:44:38
  * @LastEditors: su
  * @Description: 场景设置
  * @FilePath: \funcity-ide\src\views\build\components\environment.vue
@@ -82,13 +82,15 @@
                   :model-value="Boolean(state.sceneConfig[item.model][subItem.model])"
                   @change="handleChange(item, subItem, 'sceneConfig')"
                 ></el-switch>
-                <template v-if="subItem.type === 'img'">
+                <template v-if="subItem.type === 'hdr'">
                   <div class="upload-box">
-                    <img
-                      v-if="subItem.type === 'img' && state.sceneConfig[item.model][subItem.model]"
-                      class="form-img"
-                      :src="state.sceneConfig[item.model][subItem.model]"
-                      alt=""
+                    <ft-upload
+                      v-model="state.sceneConfig[item.model][subItem.model]"
+                      :multiple="false"
+                      :showFileList="false"
+                      :accept="subItem.accept"
+                      :resourceType="subItem.resourceType"
+                      @change="handleChange(item, subItem, 'sceneConfig')"
                     />
                   </div>
                 </template>
@@ -521,7 +523,8 @@ watch(
   () => props.data,
   (env) => {
     if (Object.keys(env).length > 0) {
-      state.envConfig = cloneDeep(env);
+      state.envConfig = env;
+      // state.envConfig = cloneDeep(env);
       const { dirctionLight, shadow, ambient, skybox, specialEffects, viewpoint } =
         state.envConfig.options;
       state.sceneConfig = { dirctionLight, shadow, ambient, skybox };
