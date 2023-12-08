@@ -329,6 +329,15 @@ export default class GeoPolygon {
     });
   }
 
+  setEmitFactor(val) {
+    const index = this.getIndexByKey('sidePolygon');
+    const target = this.styleMap.get('sidePolygon');
+    target.symbol.material.emitColorFactor = Number(val);
+    this._layer.updateSymbol(index, {
+      material: { emitColorFactor: target.symbol.material.emitColorFactor }
+    });
+  }
+
   // 根据高度设置贴图
   setTextureByHeight(
     height,
