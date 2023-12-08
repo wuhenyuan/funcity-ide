@@ -242,6 +242,9 @@ class GeoPolygonLayer {
       },
       normalMapFactor() {
         this.setSRDetailByID();
+      },
+      hsv: () => {
+        this.entities.get(id).setHSV(styleType, value);
       }
     };
     if (handle[name]) handle[name]();
