@@ -294,12 +294,6 @@ const initMap = (cloudData) => {
     state.envData = envManager;
     state.targetMap = map;
 
-    Object.keys(envManager).forEach((key) => {
-      Object.keys(envManager[key]).forEach((subKey) => {
-        envManager[key][subKey] = cloudData.options[key][subKey];
-      });
-    });
-
     window.funcity = funcity;
     // 开发环境挂载
     if (import.meta.env.DEV) {
