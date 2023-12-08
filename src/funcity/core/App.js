@@ -62,7 +62,11 @@ export class Funcity {
       this.layerHandler.initLayers(config.layers);
       // 环境模块
       this.envManager = new EnvManager(map);
-
+      Object.keys(this.envManager).forEach((key) => {
+        Object.keys(this.envManager[key]).forEach((subKey) => {
+          this.envManager[key][subKey] = config[key][subKey];
+        });
+      });
       // 视角模块
       this.viewControl = new ViewControl(map);
 
