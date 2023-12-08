@@ -3,7 +3,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-11-30 17:42:13
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-12-08 15:00:24
+ * @LastEditTime: 2023-12-08 17:41:48
  * @Description:GeoPolygon 集合
  */
 /* eslint-disable no-param-reassign */
@@ -103,6 +103,13 @@ class GeoPolygonLayer {
         cache.symbol.material.baseColorTexture = _data.config.material.baseColorTexture
           ? setMinioUrl(_data.config.material.baseColorTexture)
           : null;
+
+        if (key === 'sidePolygon') {
+          cache.symbol.material.emissiveFactor = GeoPolygon.normalizeColor(
+            _data.config.material.emissiveFactor,
+            false
+          );
+        }
       }
       if (cache.renderPlugin.type === 'water') {
         cache.symbol.waterBaseColor = GeoPolygon.normalizeColor(_data.config.waterBaseColor);
@@ -265,6 +272,9 @@ class GeoPolygonLayer {
       },
       texWavePerturbation: () => {
         this.entities.get(id).setTexture(styleType, name, setMinioUrl(value));
+      },
+      emissiveFactor: () => {
+        this.entities.get(id).setEmissiveColor(value);
       }
     };
     if (handle[name]) handle[name]();

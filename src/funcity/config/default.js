@@ -282,7 +282,7 @@ export const PolygonGeojsonRightOptions = {
         material: {
           baseColorTexture: null, // 窗体贴图
           baseColorFactor: 'rgb(205,205,205)', // 窗体颜色
-          emissiveFactor: [0, 0, 0], // 自发光颜色
+          emissiveFactor: 'rgb(255, 255, 255)', // 自发光颜色
           emitColorFactor: 1, // 发光因子 0-5 step:0.1
           emitMultiplicative: 0, // 自发光混合模式 0（相加） || 1（相乘）
           hsv: [0, 0, 0], // hsv 0-1 色相 饱和度 明度
