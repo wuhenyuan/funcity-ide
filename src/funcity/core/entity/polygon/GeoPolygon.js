@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-27 15:33:44
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-12-07 10:24:18
+ * @LastEditTime: 2023-12-08 10:51:44
  * @Description:  Geojson 数据
  */
 import renderPlugins from '../../../config/renderPlugins';
@@ -244,7 +244,6 @@ export default class GeoPolygon {
     const handle = (styleType) => {
       const index = this.getIndexByKey(styleType);
       if (index !== -1) {
-        this.srDetail[name] = value;
         this.styleMap.get(styleType).symbol.material[name] = value;
         const material = {};
         material[name] = value;
@@ -259,6 +258,14 @@ export default class GeoPolygon {
       handle('topPolygon');
       handle('sidePolygon');
     }
+  }
+
+  setHSV(styleType, array) {
+    if (!['sidePolygon', 'water'].includes(styleType)) return;
+    const index = this.getIndexByKey(styleType);
+    const target = this.styleMap.get(styleType);
+    target.symbol.material.hsv = Tools.copy(array);
+    this._layer.updateSymbol(index, { material: { hsv: target.symbol.material.hsv } });
   }
 
   // 设置建筑高度判断字段
