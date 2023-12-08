@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-27 15:33:44
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-12-08 16:42:11
+ * @LastEditTime: 2023-12-08 17:38:52
  * @Description:  Geojson 数据
  */
 import renderPlugins from '../../../config/renderPlugins';
@@ -44,13 +44,14 @@ export default class GeoPolygon {
     });
   }
 
-  static normalizeColor(_rgb) {
+  static normalizeColor(_rgb, isAlpha = true) {
     if (_rgb instanceof Array) return _rgb;
-    const alpha = 1;
     const colorArr = Tools.parseColor(_rgb);
     const result = Tools.normalizeRGB(...colorArr);
-    result.push(alpha);
-    if (!result || result.includes(NaN)) return [1, 1, 1, 1];
+    if (isAlpha) {
+      result.push(1);
+    }
+    if (!result || result.includes(NaN)) return isAlpha ? [1, 1, 1, 1] : [1, 1, 1];
     return result;
   }
 
@@ -316,6 +317,16 @@ export default class GeoPolygon {
       return item;
     });
     return this.style;
+  }
+
+  setEmissiveColor(rgb) {
+    const colorArr = GeoPolygon.normalizeColor(rgb);
+    const index = this.getIndexByKey('sidePolygon');
+    const target = this.styleMap.get('sidePolygon');
+    target.symbol.material.emissiveFactor = colorArr;
+    this._layer.updateSymbol(index, {
+      material: { emissiveFactor: target.symbol.material.emissiveFactor }
+    });
   }
 
   // 根据高度设置贴图
