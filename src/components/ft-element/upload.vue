@@ -1,7 +1,7 @@
 <!--
  * @Author: your name
  * @Date: 2023-04-23 14:08:27
- * @LastEditTime: 2023-12-08 15:43:57
+ * @LastEditTime: 2023-12-11 14:49:09
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\ft-element\upload.vue
@@ -40,7 +40,7 @@
 </template>
 <script setup>
 import { defineProps, defineEmits, ref, watch, computed, reactive } from 'vue';
-import { minioUploadFile } from '@/api/build';
+import { vectorUploadFile } from '@/api/build';
 import { setMinioUrl } from '@/config';
 // import { getVideoBase64 } from '@/config/baseSetting';
 // import { ElMessage } from 'element-plus';
@@ -74,15 +74,14 @@ const uploadFile = (options) => {
   const formdata = new FormData();
   const params = {
     file,
-    fileType: '4',
-    name: file.name,
+    id: localStorage.getItem('sceneId'),
     // 资源类型 0.三维模型,1.图片,2.视频，3.材质贴图，4.GEOJSON
     resourceType: props.resourceType
   };
   Object.keys(params).forEach((item) => {
     formdata.append(item, params[item]);
   });
-  minioUploadFile(formdata).then((res) => {
+  vectorUploadFile(formdata).then((res) => {
     const { code, result } = res.data;
     if (code !== 200) return;
     emits('change', emits(`update:modelValue`, result.url));

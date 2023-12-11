@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-12 16:53:13
- * @LastEditTime: 2023-12-08 11:28:23
+ * @LastEditTime: 2023-12-11 16:01:01
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\components\layer\components\GeoJson.vue
@@ -94,7 +94,7 @@ import { reactive, ref } from 'vue';
 import { ElMessage } from 'element-plus';
 import DataGenerator from '@/funcity/utils/DataGenerator';
 import { dataSourceToGeoJson, methodData, rules } from '@/option/layerConfig';
-import { minioUploadFile } from '@/api/build';
+import { vectorUploadFile } from '@/api/build';
 // import { setMinioUrl } from '@/config';
 
 const store = useStore();
@@ -116,7 +116,6 @@ const state = reactive({
   }
   `,
   localFileName: '',
-  fileUrl: '',
   viewActiveName: '数据预览',
   formData: null
 });
@@ -135,8 +134,7 @@ const uploadFile = (options) => {
   const formdata = new FormData();
   const params = {
     file,
-    fileType: '4',
-    name: file.name,
+    id: localStorage.getItem('sceneId'),
     resourceType: '4'
   };
   Object.keys(params).forEach((item) => {
@@ -165,17 +163,20 @@ const handleSubmit = () => {
       ElMessage.error('请上传GeoJson文件');
       return;
     }
-    minioUploadFile(state.formdata)
+    vectorUploadFile(state.formData)
       .then((res) => {
         const { code, result } = res.data;
-        if (code !== 200) return;
-        state.fileUrl = result.url;
+        if (code !== 200) return false;
+        return result;
       })
-      .then(() => {
+      .then((res) => {
         const data = {
           ...DataGenerator.generateGeojson(GeoJson.localFile),
-          name: state.localFileName,
-          url: state.fileUrl
+          fileName: res.name,
+          name: res.originalName,
+          url: res.url,
+          dropList: res.dropList,
+          fileType: res.type
         };
         store.commit('updateActiveField', {
           fields: ['layerInfo'],

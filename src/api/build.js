@@ -1,7 +1,7 @@
 /*
  * @Author: Su
  * @Date: 2023-10-26 16:30:12
- * @LastEditTime: 2023-12-07 14:07:04
+ * @LastEditTime: 2023-12-11 14:55:13
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\api\build.js
@@ -12,6 +12,20 @@ import request from '@/utils/axios';
 export const minioUploadFile = (params) =>
   request({
     url: `/bi-system/minio/uploadFile`,
+    method: 'post',
+    data: params
+    // headers: {
+    //   'Content-Type': 'multipart/form-data'
+    // }
+  });
+/**
+ * 城市编辑器-上传资源
+ * id 场景id
+ * resourceType 资源类型 0.三维模型,1.图片,2.视频，3.材质贴图,4.geoJson
+ */
+export const vectorUploadFile = (params) =>
+  request({
+    url: `/bi-system/vector-data/uploadFile`,
     method: 'post',
     data: params,
     headers: {

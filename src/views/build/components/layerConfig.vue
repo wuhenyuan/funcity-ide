@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-11-27 16:39:39
- * @LastEditTime: 2023-12-07 10:31:38
+ * @LastEditTime: 2023-12-11 16:26:14
  * @LastEditors: su
  * @Description: 图层设置
  * @FilePath: \funcity-ide\src\views\build\components\layerConfig.vue
@@ -1067,7 +1067,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, watch } from 'vue';
+import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useStore } from 'vuex';
 import { getAllCityLayersEdit } from '@/api/build';
 import {
@@ -1077,7 +1077,6 @@ import {
   markerType,
   tileType,
   imageType,
-  heightKey,
   polygonRenderType,
   emitMultiplicative
 } from '@/option/layerConfig';
@@ -1098,6 +1097,7 @@ const dateTypeArr = {
 const dataTypeDic = computed(() => {
   return dateTypeArr[state.data.dataType];
 });
+const heightKey = ref(null);
 const isBaseLayer = computed(() => {
   /**
    * 是否可设置底图
@@ -1141,6 +1141,11 @@ watch(
         state.data.rightSideOptions.maxZoom
       ];
     }
+    const dropList = n.dropList.slice(1, -1).split(', ');
+    heightKey.value =
+      dropList.map((item) => {
+        return { label: item, value: item };
+      }) || [];
   },
   { deep: true, immediate: true }
 );
