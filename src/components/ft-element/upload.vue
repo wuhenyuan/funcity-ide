@@ -1,7 +1,7 @@
 <!--
  * @Author: your name
  * @Date: 2023-04-23 14:08:27
- * @LastEditTime: 2023-12-11 14:49:09
+ * @LastEditTime: 2023-12-11 18:06:24
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\ft-element\upload.vue
@@ -67,7 +67,7 @@ const acceptList = computed(() => {
   return res;
 });
 const isHDR = computed(() => {
-  return acceptList.indexOf('.hdr') >= 0;
+  return acceptList.value.indexOf('.hdr') >= 0;
 });
 const uploadFile = (options) => {
   const { file } = options;
