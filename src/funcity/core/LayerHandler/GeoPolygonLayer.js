@@ -3,7 +3,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-11-30 17:42:13
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-12-11 15:21:30
+ * @LastEditTime: 2023-12-11 16:57:46
  * @Description:GeoPolygon 集合
  */
 /* eslint-disable no-param-reassign */
@@ -280,6 +280,12 @@ class GeoPolygonLayer {
       },
       linePatternAnimSpeed: () => {
         this.entities.get(id).setLineAnimation(value);
+      },
+      uvScale: () => {
+        this.entities.get(id).setUVScale(value);
+      },
+      uvOffset: () => {
+        this.entities.get(id).setUVOffset(value);
       }
     };
     if (handle[name]) handle[name]();
