@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-27 15:33:44
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-12-11 15:15:56
+ * @LastEditTime: 2023-12-11 16:56:28
  * @Description:  Geojson 数据
  */
 import renderPlugins from '../../../config/renderPlugins';
@@ -363,6 +363,24 @@ export default class GeoPolygon {
     target.symbol.material.emitMultiplicative = Number(val);
     this._layer.updateSymbol(index, {
       material: { emitMultiplicative: target.symbol.material.emitMultiplicative }
+    });
+  }
+
+  setUVScale(val) {
+    const index = this.getIndexByKey('sidePolygon');
+    const target = this.styleMap.get('sidePolygon');
+    target.symbol.material.uvScale = [...val];
+    this._layer.updateSymbol(index, {
+      material: { uvScale: target.symbol.material.uvScale }
+    });
+  }
+
+  setUVOffset(val) {
+    const index = this.getIndexByKey('sidePolygon');
+    const target = this.styleMap.get('sidePolygon');
+    target.symbol.material.uvOffset = [...val];
+    this._layer.updateSymbol(index, {
+      material: { uvOffset: target.symbol.material.uvOffset }
     });
   }
 
