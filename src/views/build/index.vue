@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-12-08 15:09:20
+ * @LastEditTime: 2023-12-11 16:39:58
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -360,6 +360,7 @@ const initLayers = (config) => {
 };
 const layerDrawerFun = (params) => {
   const selected = store.state.active.layerActive;
+  if (!selected && params.title === '删除图层') return;
   switch (params.title) {
     case '复制':
       if (!selected) {
