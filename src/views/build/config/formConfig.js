@@ -96,22 +96,26 @@ export const specialEffectsForm = [
     disabled: true,
     model: 'antialias',
     subModel: 'enable',
+    type: 'collapse',
     config: [
-      { type: 'switch', name: 'TAA', model: 'taa' },
-      { type: `slider-input`, name: '抖动量', model: 'taa' }
+      { type: 'switch', name: 'TAA', model: 'taa' }
+      // { type: `slider-input`, name: '抖动量', model: 'taa' }
     ]
   },
   {
-    name: '反射',
+    name: '开启反射',
     model: 'ssr',
     disabled: false,
-    config: [{ type: 'switch', name: '是否开启', model: 'enable' }]
+    type: 'switch',
+    subModel: 'enable'
+    // config: [{ type: 'switch', name: '是否开启', model: 'enable' }]
   },
   {
     name: '泛光',
     disabled: true,
     model: 'bloom',
     subModel: 'enable',
+    type: 'collapse',
     config: [
       { type: `slider-input`, name: '最小阈值', model: 'threshold' },
       { type: `slider-input`, name: '强度因子', model: 'factor' },
@@ -123,6 +127,7 @@ export const specialEffectsForm = [
     disabled: true,
     model: 'ssao',
     subModel: 'enable',
+    type: 'collapse',
     config: [
       { type: `slider-input`, name: '阴影偏移', model: 'bias' },
       { type: `slider-input`, name: '遮蔽半径', model: 'radius' },
@@ -134,6 +139,7 @@ export const specialEffectsForm = [
     disabled: true,
     model: 'sharpen',
     subModel: 'enable',
+    type: 'collapse',
     config: [{ type: `slider-input`, name: '强度因子', model: 'factor' }]
   }
 ];
