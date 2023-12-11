@@ -1,38 +1,100 @@
 <!--
  * @Author: Su
  * @Date: 2023-12-06 15:03:11
- * @LastEditTime: 2023-12-07 17:59:59
- * @LastEditors: su
- * @Description: 
+ * @LastEditTime: 2023-12-11 14:26:11
+ * @LastEditors: cy
+ * @Description:
  * @FilePath: \funcity-ide\src\views\view\index.vue
 -->
 <template>
-  <div class="cityView" ref="cityView">预览</div>
+  <div class="cityView" ref="cityView">
+    <canvas ref="maptalkcanvas" id="maptalkcanvas" class="maptalks-canvas"></canvas>
+  </div>
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
+import { getAllCityLayers } from '@/api/build';
+
+const { funcityTools } = window;
+const { VITE_APP_MINIO_BASE_URL } = process.env;
 
 const router = useRouter();
 const route = useRoute();
 const cityView = ref(null);
-const state = reactive({
-  id: null
-});
-state.id = Number(route.params.id);
+const maptalkcanvas = ref(null);
 const viewId = computed(() => {
   return Number(route.params.id) || window.localStorage.getItem('sceneId');
 });
+
+// JSON.stringify to JSON.parse
+const getDataForParse = (data) => {
+  return data.map((item) => {
+    const { camera, fog, lights, postProcessing, renderer, skyBox, skyCloud, spaceEffect } =
+      item.environment;
+    const { extent, options } = item.maptalksMap;
+    const layers = item.layers && item.layers.length ? item.layers.map((a) => JSON.parse(a)) : [];
+    return {
+      layers,
+      environment: {
+        camera: camera ? JSON.parse(camera) : {},
+        fog: camera ? JSON.parse(fog) : {},
+        lights: camera ? JSON.parse(lights) : [],
+        postProcessing: camera ? JSON.parse(postProcessing) : {},
+        renderer: camera ? JSON.parse(renderer) : {},
+        skyBox: camera ? JSON.parse(skyBox) : {},
+        skyCloud: camera ? JSON.parse(skyCloud) : {},
+        spaceEffect: camera ? JSON.parse(spaceEffect) : []
+      },
+      maptalksMap: {
+        extent: extent ? JSON.parse(extent) : {},
+        options: options ? JSON.parse(options) : {}
+      }
+    };
+  });
+};
+
+const setInitCity = (configData) => {
+  const maptalksCanvas = maptalkcanvas.value;
+  maptalksCanvas.width = maptalksCanvas.offsetWidth;
+  maptalksCanvas.height = maptalksCanvas.offsetHeight;
+  const map = new funcityTools.MapInit(maptalksCanvas, configData[0], VITE_APP_MINIO_BASE_URL);
+  window.maptalksmap = map;
+  maptalksCanvas.addEventListener('resize', () => {
+    this.funcityMap.resizeMap();
+  });
+};
+const initByEditorId = async (id) => {
+  // 获取场景配置
+  // const isOpen = !this.main.isBuild && this.main.visual.status;
+  // const isLoadScene = !this.main.isBuild || this.option.isInitLoading;
+  // const largeScreenId = this.main.visual.id; // 用于多人协作其他子用户拥有权限访问
+  // 获取城市配置信息
+  const result = await getAllCityLayers(id.value).then((res) => res.data.result);
+  const resultArr = getDataForParse(result);
+  // if (resultArr && resultArr.length) this.main.cityList = cloneDeep(resultArr);
+  // if (this.funcityMap) {
+  //   FunCity.reLoad(this.funcityMap, resultArr);
+  // } else {
+  setInitCity(resultArr);
+  // }
+};
 onMounted(() => {
   if (!viewId) {
     router.push('/login');
+  } else {
+    initByEditorId(viewId);
   }
 });
 </script>
 
 <style lang="scss" scoped>
 .cityView {
+  width: 100%;
+  height: 100%;
+}
+.maptalks-canvas {
   width: 100%;
   height: 100%;
 }
