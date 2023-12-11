@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-31 14:20:50
- * @LastEditTime: 2023-12-08 15:44:38
+ * @LastEditTime: 2023-12-11 16:39:17
  * @LastEditors: su
  * @Description: 场景设置
  * @FilePath: \funcity-ide\src\views\build\components\environment.vue
@@ -101,7 +101,7 @@
       </template>
       <template v-if="state.sceneActiveTabs === '特效'">
         <el-collapse accordion v-model="state.effectsActive">
-          <el-collapse-item name="开启后处理" title="开启后处理">
+          <!-- <el-collapse-item name="开启后处理" title="开启后处理">h
             <el-form-item label="是否开启">
               <el-switch
                 v-model="state.specialEffectsConfig.enable"
@@ -114,7 +114,7 @@
                 "
               ></el-switch>
             </el-form-item>
-          </el-collapse-item>
+          </el-collapse-item> -->
           <template v-if="state.specialEffectsConfig.enable">
             <el-collapse-item
               :name="item.name"
