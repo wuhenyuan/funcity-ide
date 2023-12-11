@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-27 15:33:44
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-12-08 17:59:43
+ * @LastEditTime: 2023-12-11 15:15:56
  * @Description:  Geojson 数据
  */
 import renderPlugins from '../../../config/renderPlugins';
@@ -202,6 +202,25 @@ export default class GeoPolygon {
       this.styleMap.get('outline').symbol.lineColor = haxColor;
       this._layer.updateSymbol(index, { lineColor: haxColor });
     }
+  }
+
+  // setOutlinePattern
+  setOutlinePattern(url) {
+    const index = this.getIndexByKey('outline');
+    const target = this.styleMap.get('outline');
+    target.symbol.linePatternFile = url;
+    this._layer.updateSymbol(index, {
+      linePatternFile: target
+    });
+  }
+
+  setLineAnimation(speed) {
+    const index = this.getIndexByKey('outline');
+    const target = this.styleMap.get('outline');
+    target.symbol.linePatternAnimSpeed = speed;
+    this._layer.updateSymbol(index, {
+      linePatternAnimSpeed: target.symbol.linePatternAnimSpeed
+    });
   }
 
   // 设置屏幕空间反射

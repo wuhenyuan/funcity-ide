@@ -84,6 +84,18 @@ onMounted(() => {
     f1.add({ ssr: false }, 'ssr').onChange((val) => {
       geopolygonManager.entities.get(612).setSSR('topPolygon', val);
     });
+    f1.add({ useLinePattern: false }, 'useLinePattern').onChange((val) => {
+      // eslint-disable-next-line no-unused-expressions
+      val
+        ? geopolygonManager.entities
+            .get(612)
+            .setOutlinePattern(`${window.location.origin}/images/maps/b_top.png`)
+        : geopolygonManager.entities.get(612).setOutlinePattern('');
+    });
+    f1.add({ lineSpeed: 0 }, 'lineSpeed', 0, 10).onChange((val) => {
+      geopolygonManager.entities.get(612).setLineAnimation(val);
+    });
+
     // f1.add({ altitudeProperty: null }, 'altitudeProperty', [null, 'Floor']).onChange((val) => {
     //   geopolygonManager.controler.setDataConfig('altitudeProperty', val);
     //   console.log(geopolygonManager.controler.style);
