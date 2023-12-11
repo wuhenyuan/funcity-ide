@@ -2,7 +2,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-11-29 15:54:21
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-12-07 17:10:04
+ * @LastEditTime: 2023-12-11 11:15:22
  * @Description:Funcity 根模块，用于挂载各个组件
  */
 /* eslint-disable class-methods-use-this */
@@ -17,7 +17,6 @@ import LayerHandler from './LayerHandler';
 const { maptalks } = window;
 export class Funcity {
   constructor(dom, config) {
-    console.log('mapjson', config);
     this.map = undefined;
     this.envManager = undefined;
     this.defaultView = undefined;
