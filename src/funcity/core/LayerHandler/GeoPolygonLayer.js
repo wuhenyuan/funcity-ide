@@ -3,7 +3,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-11-30 17:42:13
  * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-12-08 17:52:14
+ * @LastEditTime: 2023-12-11 11:12:56
  * @Description:GeoPolygon 集合
  */
 /* eslint-disable no-param-reassign */
@@ -136,17 +136,11 @@ class GeoPolygonLayer {
   }
 
   async initLayerByConfig(config) {
-    console.log('config', config);
     this.configs = config;
-    const { data, url, name, rightSideOptions, id } = config;
+    const { url, name, rightSideOptions, id } = config;
     // 获取数据
-    let geojson = null;
-    if (data) {
-      geojson = data;
-    } else {
-      geojson = await fetch(setMinioUrl(url)).then((json) => json.json());
-    }
-
+    const geojson = await fetch(setMinioUrl(url)).then((json) => json.json());
+    if (!geojson) return undefined;
     const layer = new maptalks.GeoJSONVectorTileLayer(name, {
       data: geojson,
       minZoom: rightSideOptions.minZoom,
