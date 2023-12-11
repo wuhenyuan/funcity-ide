@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-31 14:20:50
- * @LastEditTime: 2023-12-11 16:39:17
+ * @LastEditTime: 2023-12-11 17:44:00
  * @LastEditors: su
  * @Description: 场景设置
  * @FilePath: \funcity-ide\src\views\build\components\environment.vue
@@ -100,72 +100,47 @@
         </el-collapse>
       </template>
       <template v-if="state.sceneActiveTabs === '特效'">
-        <el-collapse accordion v-model="state.effectsActive">
-          <!-- <el-collapse-item name="开启后处理" title="开启后处理">h
-            <el-form-item label="是否开启">
-              <el-switch
-                v-model="state.specialEffectsConfig.enable"
-                @change="
-                  handleChange(
-                    { ...state.specialEffectsConfig, model: 'enable', name: '开启后处理' },
-                    '',
-                    'specialEffectsConfig'
-                  )
-                "
-              ></el-switch>
-            </el-form-item>
-          </el-collapse-item> -->
-          <template v-if="state.specialEffectsConfig.enable">
-            <el-collapse-item
-              :name="item.name"
-              :title="item.name"
-              :disabled="
-                state.specialEffectsConfig[item.model].hasOwnProperty('enable') &&
-                item.name !== '反射'
-                  ? !state.specialEffectsConfig[item.model]?.enable
-                  : false
-              "
-              v-for="item in specialEffectsForm"
-              :key="item.name"
-            >
-              <template #title>
-                <div class="flex collapse-title-content">
-                  <span class="collapse-title">{{ item.name }}</span>
-                  <span
-                    v-if="item.disabled"
-                    :class="`iconfont iconEye fs-12 ${
-                      state.specialEffectsConfig[item.model].enable
-                        ? 'iconfont-eye_open'
-                        : 'iconfont-eye_hide'
-                    }`"
-                    @click.stop="handleeffectsVisible(item)"
-                  ></span>
-                </div>
-              </template>
-              <div class="form-item-list" v-for="subItem in item.config" :key="subItem.name">
-                <el-form-item :label="subItem.name">
-                  <template v-if="subItem.type === `slider-input`">
-                    <ftSliderInput
-                      :min="subItem.min"
-                      :max="subItem.max"
-                      :step="subItem.step"
-                      showInput
-                      v-model="state.specialEffectsConfig[item.model][subItem.model]"
-                      @change="handleChange(item, subItem, 'specialEffectsConfig')"
-                    ></ftSliderInput>
-                  </template>
-                  <template v-if="subItem.type === 'switch'">
-                    <el-switch
-                      v-model="state.specialEffectsConfig[item.model][subItem.model]"
-                      :model-value="Boolean(state.specialEffectsConfig[item.model][subItem.model])"
-                      @change="handleChange(item, subItem, 'specialEffectsConfig')"
-                    ></el-switch>
-                  </template>
-                </el-form-item>
-              </div>
-            </el-collapse-item>
-          </template>
-        </el-collapse>
+        <div class="collapse-content" v-for="subItem in specialEffectsForm" :key="subItem.name">
+          <ft-collapse-item
+            v-if="subItem.type === 'collapse'"
+            :title="subItem.name"
+            accordion
+            v-model:disabled="state.specialEffectsConfig[subItem.model].enable"
+            switchShow
+            @handleVisible="
+              handleChange(subItem, { model: subItem.subModel }, 'specialEffectsConfig')
+            "
+          >
+            <div class="form-item-list" v-for="config in subItem.config" :key="config.name">
+              <el-form-item :label="config.name">
+                <template v-if="config.type === `slider-input`">
+                  <ftSliderInput
+                    :min="config.min"
+                    :max="config.max"
+                    :step="config.step"
+                    showInput
+                    v-model="state.specialEffectsConfig[subItem.model][config.model]"
+                    @change="handleChange(subItem, config, 'specialEffectsConfig')"
+                  ></ftSliderInput>
+                </template>
+                <template v-if="config.type === 'switch'">
+                  <el-switch
+                    v-model="state.specialEffectsConfig[subItem.model][config.model]"
+                    :model-value="Boolean(state.specialEffectsConfig[subItem.model][config.model])"
+                    @change="handleChange(subItem, config, 'specialEffectsConfig')"
+                  ></el-switch>
+                </template>
+              </el-form-item>
+            </div>
+          </ft-collapse-item>
+          <el-form-item v-else-if="subItem.type === 'switch'" :label="subItem.name">
+            <el-switch
+              v-model="state.specialEffectsConfig[subItem.model]"
+              :model-value="Boolean(state.specialEffectsConfig[subItem.model])"
+              @change="handleChange(subItem, '', 'specialEffectsConfig')"
+            ></el-switch>
+          </el-form-item>
+        </div>
       </template>
       <template v-if="state.sceneActiveTabs === '视角'">
         <el-button type="purple" class="cameraView" @click="getCameraView">
@@ -374,7 +349,6 @@
 <script setup>
 import { reactive, defineProps, watch, computed, ref } from 'vue';
 import EnvManager from '@/funcity/core/EnvManager';
-// import { sceneConfig, specialEffectsConfig, viewsConfig } from '@/views/build/config/envConfig';
 import { sceneForm, specialEffectsForm } from '@/views/build/config/formConfig';
 import { getAllCityLayersEdit } from '@/api/build';
 import { cloneDeep } from 'lodash';
@@ -458,7 +432,6 @@ const handleChange = (item, subItem, name) => {
         if (state.sceneActiveTabs === '特效') {
           const { postEffect } = window.funcity;
           postEffect[item.model] = JSON.parse(JSON.stringify(state[name][item.model]));
-          console.log(state[name][item.model]);
         }
       }
 
@@ -474,13 +447,6 @@ const handleVisible = (item) => {
   state.sceneConfig[item.model].enable = !state.sceneConfig[item.model].enable;
   if (state.sceneActive && state.sceneActive === item.name) state.sceneActive = '';
   else if (state.sceneConfig[item.model].enable) state.sceneActive = item.name;
-};
-const handleeffectsVisible = (item) => {
-  const visiable = state.specialEffectsConfig[item.model].enable;
-  state.specialEffectsConfig[item.model].enable = !visiable;
-  if (state.effectsActive && state.effectsActive === item.name) state.effectsActive = '';
-  else if (!visiable) state.effectsActive = item.name;
-  handleChange(item, { model: item.subModel }, 'specialEffectsConfig');
 };
 // 获取相机当前视角
 const getCameraView = () => {
