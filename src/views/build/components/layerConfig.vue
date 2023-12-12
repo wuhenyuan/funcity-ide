@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-11-27 16:39:39
- * @LastEditTime: 2023-12-11 16:26:14
+ * @LastEditTime: 2023-12-12 14:28:25
  * @LastEditors: su
  * @Description: 图层设置
  * @FilePath: \funcity-ide\src\views\build\components\layerConfig.vue
@@ -1131,6 +1131,7 @@ const handleChange = (name, value, configName) => {
 watch(
   () => store.state.active.layerActive,
   (n) => {
+    if (!n) return;
     state.data = n;
     if (n.type === 'TileLayer') state.layerActive = '底图设置';
     state.styleConfig = state.data.rightSideOptions?.style || null;
@@ -1141,9 +1142,9 @@ watch(
         state.data.rightSideOptions.maxZoom
       ];
     }
-    const dropList = n.dropList.slice(1, -1).split(', ');
+    const dropList = n?.dropList.slice(1, -1).split(', ');
     heightKey.value =
-      dropList.map((item) => {
+      dropList?.map((item) => {
         return { label: item, value: item };
       }) || [];
   },
