@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-09 16:39:19
- * @LastEditTime: 2023-11-24 09:41:28
+ * @LastEditTime: 2023-12-12 17:29:28
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\views\display\index.vue
@@ -288,8 +288,8 @@ const handleClickReveal = () => {
 };
 // 进入编辑页
 const handleEdits = (params) => {
-  router.push({ path: `/cityBuild/${params.id}` });
   window.localStorage.setItem('historyCreatTime', new Date().toLocaleString().replaceAll('/', '-'));
+  router.push({ path: `/cityBuild/${params.id}` });
 };
 // 翻页
 const handleCurrentChange = (params) => {

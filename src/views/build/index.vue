@@ -1,14 +1,14 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-12-12 15:01:02
+ * @LastEditTime: 2023-12-12 17:12:48
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
 -->
 <template>
   <div class="fun-container" v-loading="state.loading">
-    <mapTop :data="state.cloudData" @click="handleMenu" />
+    <mapTop :moduleId="state.id" @click="handleMenu" v-if="state.id" />
     <div class="build-container flex">
       <layerDrawer
         :class="`layerDrawer vivify ${state.layerDrawer ? 'fadeInLeft' : 'fadeOutLeft'}`"
@@ -438,36 +438,6 @@ onMounted(() => {
     localStorage.setItem('sceneId', state.id);
     initScene(state.id);
   });
-
-  // cityScenesQueryById(state.id).then((res) => {
-  //   // 云端数据本地暂存
-  //   state.cloudData = res.data.result;
-  //   console.log(
-  //     '%c [ state.cloudData ]-350',
-  //     'font-size:13px; background:#f4b3e4; color:#fff7ff;',
-  //     state.cloudData
-  //   );
-  //   resolveMapJson(state.cloudData).then((mapjson) => {
-  //     // 默认地图
-  //     const funcity = new Funcity.App(dom.value, mapjson, state.cloudData);
-  //     const { map, envManager } = funcity;
-  //     // 传值
-  //     state.envData = envManager;
-  //     console.log(
-  //       '%c [ state.envData ]-352',
-  //       'font-size:13px; background:#23eeb3; color:#67fff7;',
-  //       state.envData
-  //     );
-  //     state.targetMap = map;
-
-  //     window.funcity = funcity;
-  //     // 开发环境挂载
-  //     if (import.meta.env.DEV) {
-  //       window.map = funcity.map;
-  //     }
-  //   });
-  //   state.loading = false;
-  // });
 });
 
 onBeforeUnmount(() => {
