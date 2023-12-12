@@ -63,12 +63,15 @@
 </template>
 
 <script setup>
-import { reactive, defineProps, defineEmits, watch } from 'vue';
+import { reactive, defineProps, defineEmits, onMounted, nextTick } from 'vue';
+import { cityScenesQueryById } from '@/api/build';
 
 const emits = defineEmits(['click']);
-const props = defineProps({ data: { type: [Object, Array], default: () => [] } });
+const props = defineProps({
+  moduleId: { type: [Number, String] }
+});
 const state = reactive({
-  cloudData: props.data,
+  cloudData: null,
   headData: {
     list: [
       { id: 1, label: '模型', enLabel: 'model', icon: 'iconfont-model', disabled: true },
@@ -112,12 +115,16 @@ const handleMenu = (e) => {
   if (e.disabled) e.active = !e?.active;
   emits('click', e);
 };
-watch(
-  () => props.data,
-  (n) => {
-    state.cloudData = n;
-  }
-);
+onMounted(() => {
+  nextTick(() => {
+    cityScenesQueryById(props.moduleId).then((res) => {
+      const { code, result } = res.data;
+      if (code !== 200) return;
+      state.cloudData = result;
+      window.localStorage.setItem('historyCreatTime', result.createdTime);
+    });
+  });
+});
 </script>
 
 <style lang="scss" scoped>
