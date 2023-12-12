@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-31 14:20:50
- * @LastEditTime: 2023-12-11 14:38:52
+ * @LastEditTime: 2023-12-12 11:01:21
  * @LastEditors: su
  * @Description: 场景设置
  * @FilePath: \funcity-ide\src\views\build\components\EnvironmentThree.vue
@@ -1012,7 +1012,7 @@ const state = reactive({
 
 // 默认灯光数据
 const defaultLight = {
-  index: '4dd07431-99e4-4dd8-9393-073c52705685',
+  index: uuid(),
   tabsName: '聚光灯',
   show: true,
   type: 'spotLight',
@@ -1036,7 +1036,7 @@ const defaultLight = {
 };
 // 默认空间特效json
 const defaultSpaceEffect = {
-  index: 'ecf4909d-f663-4949-8f1e-a85ac4f6f281', // uuid
+  index: uuid(), // uuid
   tabsName: '特效1', // tab名称
   show: false, // 启用
   type: '', // 类型
@@ -1093,14 +1093,10 @@ const handleChange = (name, historyName) => {
   handleUpdate(name, `修改场景效果-${historyName}`);
 };
 const handleLights = (type) => {
-  const lastLight = state.lights[state.lights.length - 1];
-  console.log(
-    '%c [ lastLight ]-1095',
-    'font-size:13px; background:#ab61aa; color:#efa5ee;',
-    lastLight,
-    lightSeriesTabs.value
-  );
-  const addLabel = Number(lastLight.tabsName.split('灯光')[1]) + 1;
+  const lastLight = state.lights[state.lights.length - 1] || { tabsName: '灯光0' };
+  const addLabel = lastLight.tabsName.split('灯光')
+    ? Number(lastLight.tabsName.split('灯光')[1]) + 1
+    : 1;
   switch (type) {
     case 'add':
       state.lightsTabsName.push(`灯光${addLabel}`);
@@ -1113,8 +1109,10 @@ const handleLights = (type) => {
       handleChange('lights', '新增灯光');
       break;
     case 'delete':
-      state.lightsTabsName.splice(state.lightActive, 1);
-      state.lights.splice(state.lightActive, 1);
+      // state.lightsTabsName.splice(state.lightActive, 1);
+      // state.lights.splice(state.lightActive, 1);
+      state.lightsTabsName.pop();
+      state.lights.pop();
       handleChange('lights', '删除灯光');
       break;
     default:
@@ -1161,7 +1159,7 @@ onMounted(() => {
     state.lightsTabsName = state.lights.map((item) => {
       return `${item.tabsName}`;
     });
-    console.log('%c [  ]-1127', 'font-size:13px; background:#1df107; color:#61ff4b;', state.lights);
+    state.lightsTabs = state.lightsTabsName[0] || '';
   });
 });
 </script>
