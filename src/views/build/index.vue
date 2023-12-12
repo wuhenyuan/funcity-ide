@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-12-11 16:39:58
+ * @LastEditTime: 2023-12-12 15:01:02
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -49,22 +49,6 @@
               <div class="layer-name fs-14">图层-{{ state.layerActive }}</div>
               <!-- <rendering :name="state.layerActive" /> -->
               <layerConfig :name="state.layerActive"></layerConfig>
-            </template>
-            <template v-if="state.activeName === 'PostProcessing'">
-              <div class="collapse-item flex">
-                <span>开启后处理</span>
-                <el-switch v-model="state.isPostProcessing" />
-              </div>
-              <el-collapse accordion v-if="state.isPostProcessing">
-                <el-collapse-item name="抗锯齿" title="抗锯齿"></el-collapse-item>
-                <div class="collapse-item flex">
-                  <span>反射</span>
-                  <el-switch v-model="value1" />
-                </div>
-                <el-collapse-item name="泛光" title="泛光"></el-collapse-item>
-                <el-collapse-item name="环境光遮蔽阴影" title="环境光遮蔽阴影"></el-collapse-item>
-                <el-collapse-item name="锐化" title="锐化"></el-collapse-item>
-              </el-collapse>
             </template>
           </el-tab-pane>
         </el-tabs>
@@ -126,7 +110,6 @@ const state = reactive({
   globalTabs: [
     { id: 1, label: '全局设置', name: 'Environment', icon: 'iconfont-yemianshezhi' },
     { id: 2, label: '场景效果', name: 'EnvironmentThree', icon: 'iconfont-overseas' }
-    // { id: 2, label: '后处理', name: 'PostProcessing', icon: 'iconfont-data_btn' }
   ],
   layerTabs: [{ id: 1, label: '图层设置', name: 'Rendering', icon: 'iconfont-interactive_btn' }],
   tabsData: [],
