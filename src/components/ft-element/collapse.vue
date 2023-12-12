@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-11-14 15:20:40
- * @LastEditTime: 2023-12-04 18:33:37
+ * @LastEditTime: 2023-12-12 10:08:53
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\ft-element\collapse.vue
@@ -40,6 +40,7 @@
   </div>
   <div v-else class="ft-collapse-item collapseBox">
     <i
+      v-if="isDisabled"
       :class="`iconBox ${state.curDisabled ? state.disabledIcon[0] : state.disabledIcon[1]}`"
       @click.stop="handleClick"
     ></i>

@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-31 14:20:50
- * @LastEditTime: 2023-12-11 17:44:00
+ * @LastEditTime: 2023-12-12 10:32:39
  * @LastEditors: su
  * @Description: 场景设置
  * @FilePath: \funcity-ide\src\views\build\components\environment.vue
@@ -15,89 +15,75 @@
       :key="item.id"
     >
       <template v-if="state.sceneActiveTabs === '场景' && state.sceneConfig">
-        <el-collapse accordion v-model="state.sceneActive">
-          <el-collapse-item
-            v-for="item in sceneForm"
-            :key="item.name"
-            :name="item.name"
-            :title="item.name"
-            :disabled="
-              state.sceneConfig[item.model].hasOwnProperty('enable')
-                ? !state.sceneConfig[item.model]?.enable
-                : false
-            "
+        <div class="collapse-content" v-for="subItem in sceneForm" :key="subItem.name">
+          <ft-collapse-item
+            v-if="subItem.type === 'collapse'"
+            :title="subItem.name"
+            :isDisabled="subItem.disabled"
+            v-model:disabled="state.sceneConfig[subItem.model].enable"
+            switchShow
+            @handleVisible="handleChange(subItem, { model: subItem.subModel }, 'sceneConfig')"
           >
-            <template #title v-if="item.disabled">
-              <div class="flex collapse-title-content">
-                <span class="collapse-title">{{ item.name }}</span>
-                <span
-                  :class="`iconfont fs-12 ${
-                    state.sceneConfig[item.model].enable ? 'iconfont-eye_open' : 'iconfont-eye_hide'
-                  }`"
-                  @click.stop="handleVisible(item)"
-                ></span>
-              </div>
-            </template>
-            <div class="form-item-list" v-for="subItem in item.config" :key="subItem.name">
+            <div class="form-item-list" v-for="config in subItem.config" :key="config.name">
               <el-form-item
-                :label="subItem.name"
+                :label="config.name"
                 v-if="
-                  subItem.hasOwnProperty('concat')
-                    ? state.sceneConfig[item.model][subItem.concat]
+                  config.hasOwnProperty('concat')
+                    ? state.sceneConfig[subItem.model][config.concat]
                     : true
                 "
               >
-                <template v-if="subItem.type === `slider-input`">
+                <template v-if="config.type === `slider-input`">
                   <ftSliderInput
-                    :min="subItem.min"
-                    :max="subItem.max"
-                    :step="subItem.step"
+                    :min="config.min"
+                    :max="config.max"
+                    :step="config.step"
                     showInput
-                    v-model="state.sceneConfig[item.model][subItem.model]"
-                    @change="handleChange(item, subItem, 'sceneConfig')"
+                    v-model="state.sceneConfig[subItem.model][config.model]"
+                    @change="handleChange(subItem, config, 'sceneConfig')"
                   ></ftSliderInput>
                 </template>
                 <ft-color-picker
-                  v-if="subItem.type === 'color'"
-                  v-model="state.sceneConfig[item.model][subItem.model]"
-                  :format="subItem.format"
+                  v-if="config.type === 'color'"
+                  v-model="state.sceneConfig[subItem.model][config.model]"
+                  :format="config.format"
                   showInput
-                  @change="handleChange(item, subItem, 'sceneConfig')"
+                  @change="handleChange(subItem, config, 'sceneConfig')"
                 />
                 <el-select
-                  v-model="state.sceneConfig[item.model][subItem.model]"
-                  v-if="subItem.type === 'select'"
-                  @change="handleChange(item, subItem, 'sceneConfig')"
+                  v-model="state.sceneConfig[subItem.model][config.model]"
+                  v-if="config.type === 'select'"
+                  @change="handleChange(subItem, config, 'sceneConfig')"
                 >
                   <el-option
-                    v-for="optionKey in subItem.data"
+                    v-for="optionKey in config.data"
                     :key="optionKey.id"
                     :label="optionKey.label"
                     :value="optionKey.value"
                   ></el-option>
                 </el-select>
                 <el-switch
-                  v-if="subItem.type === 'switch'"
-                  v-model="state.sceneConfig[item.model][subItem.model]"
-                  :model-value="Boolean(state.sceneConfig[item.model][subItem.model])"
-                  @change="handleChange(item, subItem, 'sceneConfig')"
+                  v-if="config.type === 'switch'"
+                  v-model="state.sceneConfig[subItem.model][config.model]"
+                  :model-value="Boolean(state.sceneConfig[subItem.model][config.model])"
+                  @change="handleChange(subItem, config, 'sceneConfig')"
                 ></el-switch>
-                <template v-if="subItem.type === 'hdr'">
+                <template v-if="config.type === 'hdr'">
                   <div class="upload-box">
                     <ft-upload
-                      v-model="state.sceneConfig[item.model][subItem.model]"
+                      v-model="state.sceneConfig[subItem.model][config.model]"
                       :multiple="false"
                       :showFileList="false"
-                      :accept="subItem.accept"
-                      :resourceType="subItem.resourceType"
-                      @change="handleChange(item, subItem, 'sceneConfig')"
+                      :accept="config.accept"
+                      :resourceType="config.resourceType"
+                      @change="handleChange(subItem, config, 'sceneConfig')"
                     />
                   </div>
                 </template>
               </el-form-item>
             </div>
-          </el-collapse-item>
-        </el-collapse>
+          </ft-collapse-item>
+        </div>
       </template>
       <template v-if="state.sceneActiveTabs === '特效'">
         <div class="collapse-content" v-for="subItem in specialEffectsForm" :key="subItem.name">
@@ -105,6 +91,7 @@
             v-if="subItem.type === 'collapse'"
             :title="subItem.name"
             accordion
+            :isDisabled="subItem.disabled"
             v-model:disabled="state.specialEffectsConfig[subItem.model].enable"
             switchShow
             @handleVisible="
@@ -443,11 +430,11 @@ const handleChange = (item, subItem, name) => {
     }
   );
 };
-const handleVisible = (item) => {
-  state.sceneConfig[item.model].enable = !state.sceneConfig[item.model].enable;
-  if (state.sceneActive && state.sceneActive === item.name) state.sceneActive = '';
-  else if (state.sceneConfig[item.model].enable) state.sceneActive = item.name;
-};
+// const handleVisible = (item) => {
+//   state.sceneConfig[item.model].enable = !state.sceneConfig[item.model].enable;
+//   if (state.sceneActive && state.sceneActive === item.name) state.sceneActive = '';
+//   else if (state.sceneConfig[item.model].enable) state.sceneActive = item.name;
+// };
 // 获取相机当前视角
 const getCameraView = () => {
   const { funcity } = window;

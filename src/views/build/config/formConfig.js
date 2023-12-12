@@ -6,6 +6,7 @@ export const sceneForm = [
     name: '有向光',
     disabled: false,
     model: 'dirctionLight',
+    type: 'collapse',
     config: [
       {
         type: `slider-input`,
@@ -44,6 +45,7 @@ export const sceneForm = [
     disabled: true,
     model: 'shadow',
     subModel: 'enable',
+    type: 'collapse',
     config: [
       { type: 'select', name: '质量', model: 'quality', data: quality },
       { type: 'color', name: '颜色', model: 'color', format: 'rgb' },
@@ -55,6 +57,7 @@ export const sceneForm = [
     name: '环境光',
     disabled: false,
     model: 'ambient',
+    type: 'collapse',
     config: [
       {
         type: 'hdr',
@@ -76,6 +79,7 @@ export const sceneForm = [
     disabled: true,
     model: 'skybox',
     subModel: 'enable',
+    type: 'collapse',
     config: [
       { type: 'switch', name: '实景模式', model: 'mode' },
       {
