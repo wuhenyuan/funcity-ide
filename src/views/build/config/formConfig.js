@@ -43,6 +43,7 @@ export const sceneForm = [
     name: '阴影',
     disabled: true,
     model: 'shadow',
+    subModel: 'enable',
     config: [
       { type: 'select', name: '质量', model: 'quality', data: quality },
       { type: 'color', name: '颜色', model: 'color', format: 'rgb' },
@@ -74,6 +75,7 @@ export const sceneForm = [
     name: '天空盒',
     disabled: true,
     model: 'skybox',
+    subModel: 'enable',
     config: [
       { type: 'switch', name: '实景模式', model: 'mode' },
       {
