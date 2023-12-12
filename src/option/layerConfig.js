@@ -1,7 +1,7 @@
 /*
  * @Author: Su
  * @Date: 2023-10-17 16:38:02
- * @LastEditTime: 2023-12-04 16:46:27
+ * @LastEditTime: 2023-12-12 16:46:11
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\option\layerConfig.js
@@ -332,7 +332,7 @@ export const layerLinesDic = [
   {
     label: '3D围栏',
     value: '3D围栏',
-    disabled: true
+    disabled: false
   }
 ];
 export const layerPointsDic = [

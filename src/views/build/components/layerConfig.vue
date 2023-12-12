@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-11-27 16:39:39
- * @LastEditTime: 2023-12-12 14:28:25
+ * @LastEditTime: 2023-12-12 16:40:01
  * @LastEditors: su
  * @Description: 图层设置
  * @FilePath: \funcity-ide\src\views\build\components\layerConfig.vue
@@ -1142,11 +1142,13 @@ watch(
         state.data.rightSideOptions.maxZoom
       ];
     }
-    const dropList = n?.dropList.slice(1, -1).split(', ');
-    heightKey.value =
-      dropList?.map((item) => {
-        return { label: item, value: item };
-      }) || [];
+    if (n.dropList) {
+      const dropList = n?.dropList.slice(1, -1).split(', ');
+      heightKey.value =
+        dropList?.map((item) => {
+          return { label: item, value: item };
+        }) || [];
+    }
   },
   { deep: true, immediate: true }
 );

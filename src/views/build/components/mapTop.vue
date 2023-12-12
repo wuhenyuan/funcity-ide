@@ -7,12 +7,12 @@
           <div class="scene-name">
             {{ state.cloudData?.name || '未标题' }}
           </div>
-          <div class="scene-version flex flex-justify-between">
+          <!-- <div class="scene-version flex flex-justify-between">
             <span class="scene-versionCode">
               版本: {{ state.cloudData?.versionCode || 'V1' }}
             </span>
             <span class="scene-versionCode-action">切换版本</span>
-          </div>
+          </div> -->
         </div>
       </div>
       <div class="menu flex flex-justify-between">
@@ -32,7 +32,7 @@
         </div>
         <div class="menu-operation flex flex-center">
           <div
-            class="menu-operation-item"
+            :class="[`menu-operation-item`, { active: item.active }]"
             :title="item.label"
             v-for="item in state.headData.common"
             :key="item.id"
@@ -97,18 +97,20 @@ const state = reactive({
       }
     ],
     common: [
-      { id: 1, label: '左侧栏', icon: 'iconfont-zuoce', disabled: true },
-      { id: 2, label: '右侧栏', icon: 'iconfont-youce', disabled: true },
-      { id: 3, label: '导出图片', icon: 'iconfont-picture', disabled: true },
-      { id: 4, label: '导入场景', icon: 'iconfont-daoru1', disabled: true }
+      { id: 1, label: '左侧栏', icon: 'iconfont-zuoce', active: true, disabled: true },
+      { id: 2, label: '右侧栏', icon: 'iconfont-youce', active: true, disabled: true },
+      { id: 3, label: '导出图片', icon: 'iconfont-picture', disabled: false }
+      // { id: 4, label: '导入场景', icon: 'iconfont-daoru1', disabled: false },
       // { id: 5, label: '返回场景', icon: 'iconfont-scenes', disabled: false },
-      // { id: 6, label: '保存', icon: 'iconfont-save1', disabled: true }
+      // { id: 6, label: '保存', icon: 'iconfont-save1', disabled: false }
     ]
-  }
+  },
+  activeLabel: null
 });
 
-const handleMenu = (params) => {
-  emits('click', params);
+const handleMenu = (e) => {
+  if (e.disabled) e.active = !e?.active;
+  emits('click', e);
 };
 watch(
   () => props.data,
@@ -197,6 +199,10 @@ watch(
           font-size: 12px;
           margin-right: 12px;
           border-radius: 4px;
+          &.active {
+            background: linear-gradient(180deg, #8b58e7 0%, #642cff 100%);
+            color: #fff;
+          }
         }
       }
     }
