@@ -1,14 +1,13 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-16 18:44:19
- * @LastEditTime: 2023-12-05 15:11:40
+ * @LastEditTime: 2023-12-13 15:07:11
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\addScene.vue
 -->
 <template>
   <el-dialog
-    custom-class="add-screen-dialog"
     title="新建场景"
     width="30%"
     destroy-on-close
@@ -25,8 +24,8 @@
     </el-form-item>
     <el-form-item>
       <div class="scene-footer flex flex-center">
-        <el-button type="purple" @click="handleClose">取消</el-button>
-        <el-button type="purple" @click="handleSubmit">提交</el-button>
+        <el-button class="purple" @click="handleClose">取消</el-button>
+        <el-button class="purple" @click="handleSubmit">提交</el-button>
       </div>
     </el-form-item>
   </el-dialog>

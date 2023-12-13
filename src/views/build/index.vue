@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-12-13 14:16:25
+ * @LastEditTime: 2023-12-13 15:16:34
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -23,7 +23,7 @@
           state.propertyDrawer ? 'fadeInRight' : 'fadeOutRight'
         }`"
       >
-        <el-tabs type="card" v-model="state.activeName" class="demo-tabs" @tab-click="handleClick">
+        <el-tabs type="card" v-model="state.activeName" class="demo-tabs">
           <el-tab-pane :name="item.name" v-for="item in state.tabsData" :key="item.id">
             <template #label>
               <div class="tabs-label">
@@ -33,6 +33,7 @@
             </template>
             <template v-if="state.activeName === 'Environment'">
               <environmentCom
+                v-if="state.envData"
                 :moduleId="state.id"
                 :envData="state.envData"
                 :data="state.maptalksMap"
@@ -40,6 +41,7 @@
             </template>
             <template v-if="state.activeName === 'EnvironmentThree'">
               <EnvironmentThree
+                v-if="state.envData"
                 :moduleId="state.id"
                 :envData="state.envData"
                 :data="state.environment"

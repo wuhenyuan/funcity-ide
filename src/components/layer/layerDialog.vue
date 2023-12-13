@@ -5,7 +5,6 @@
     width="50%"
     destroy-on-close
     center
-    @close="handleClose"
     :close-on-click-modal="false"
     :draggable="true"
   >

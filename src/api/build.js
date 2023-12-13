@@ -1,7 +1,7 @@
 /*
  * @Author: Su
  * @Date: 2023-10-26 16:30:12
- * @LastEditTime: 2023-12-11 14:55:13
+ * @LastEditTime: 2023-12-13 14:48:43
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\api\build.js
@@ -125,7 +125,7 @@ export const getLayersSort = (params) => {
   return request({
     url: `/bi-system/cityLayers/sort`,
     method: 'post',
-    data: [params],
+    data: params,
     config: { showLoading: false }
   });
 };

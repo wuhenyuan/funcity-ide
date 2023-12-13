@@ -1,13 +1,13 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-31 14:20:50
- * @LastEditTime: 2023-12-12 10:32:39
+ * @LastEditTime: 2023-12-13 15:25:08
  * @LastEditors: su
  * @Description: 场景设置
  * @FilePath: \funcity-ide\src\views\build\components\environment.vue
 -->
 <template>
-  <el-tabs class="environment-tabs" v-model="state.sceneActiveTabs" @tab-click="handleClick">
+  <el-tabs class="environment-tabs" v-model="state.sceneActiveTabs">
     <el-tab-pane
       :label="item.label"
       :name="item.label"
@@ -122,17 +122,15 @@
           </ft-collapse-item>
           <el-form-item v-else-if="subItem.type === 'switch'" :label="subItem.name">
             <el-switch
-              v-model="state.specialEffectsConfig[subItem.model]"
-              :model-value="Boolean(state.specialEffectsConfig[subItem.model])"
+              v-model="state.specialEffectsConfig[subItem.model][subItem.subModel]"
+              :model-value="Boolean(state.specialEffectsConfig[subItem.model][subItem.subModel])"
               @change="handleChange(subItem, '', 'specialEffectsConfig')"
             ></el-switch>
           </el-form-item>
         </div>
       </template>
       <template v-if="state.sceneActiveTabs === '视角'">
-        <el-button type="purple" class="cameraView" @click="getCameraView">
-          获取相机当前视角
-        </el-button>
+        <el-button class="cameraView purple" @click="getCameraView"> 获取相机当前视角 </el-button>
         <el-form-item label="自动旋转">
           <el-checkbox
             v-model="state.viewsConfig.isAutoRotate"

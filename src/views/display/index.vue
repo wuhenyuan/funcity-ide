@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-09 16:39:19
- * @LastEditTime: 2023-12-13 14:18:58
+ * @LastEditTime: 2023-12-13 15:08:55
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\views\display\index.vue
@@ -141,7 +141,7 @@
           </template>
           <template v-else>
             <div class="operation-btns">
-              <el-button type="purple" @click="handleDeleteBatch" class="el-button--purple"
+              <el-button @click="handleDeleteBatch" class="purple"
                 ><i class="iconfont iconfont-shanchu1"></i> 删除</el-button
               >
               <!-- <el-button type="purple"><i class="iconfont iconfont-fabu1"></i> 发布</el-button> -->
