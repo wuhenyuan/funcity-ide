@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2021-05-13 16:35:26
- * @LastEditTime: 2023-11-28 10:53:30
+ * @LastEditTime: 2023-12-13 14:20:29
  * @LastEditors: su
  * @Description: In User Settings Edit
  * @FilePath: \funcity-ide\src\utils\util.js
@@ -196,6 +196,30 @@ export const encode = (str) => {
 export const decode = (base64) => {
   // 编码转字符串(对base64转编码)
   return decodeURI(atob(base64));
+};
+/** base64 转 File 对象
+   /* @param data base64
+   /* @param filename 自定义文件名
+   /* @return File 对象
+   */
+export const base64ToFile = (data, filename) => {
+  const arr = data.split(',');
+  const mime = arr[0].match(/:(.*?);/)[1];
+  const bstr = atob(arr[1]);
+  let n = bstr.length;
+  const u8arr = new Uint8Array(n);
+  const suffixArr = mime.split('/');
+  let name = '';
+  if (suffixArr.length && !filename) {
+    const suffix = suffixArr[suffixArr.length - 1];
+    // eslint-disable-next-line prefer-template
+    name = new Date().getTime() + '-' + Math.floor(Math.random() * 10000) + '.' + suffix;
+  }
+  // eslint-disable-next-line no-plusplus
+  while (n--) {
+    u8arr[n] = bstr.charCodeAt(n);
+  }
+  return new File([u8arr], name, { type: mime });
 };
 // 中文提取
 export const getChinese = (res) => {

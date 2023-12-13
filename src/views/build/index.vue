@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-12-12 17:12:48
+ * @LastEditTime: 2023-12-13 14:16:25
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -78,10 +78,11 @@ import {
   getAllCityLayers,
   getLayersAdd,
   getLayersDelete,
-  getAllCityLayersCopy
+  getAllCityLayersCopy,
+  vectorUploadFile
 } from '@/api/build';
-import { getDateObj, uuid } from '@/utils/util';
-import { getActive } from '@/utils/auth';
+import { getDateObj, uuid, base64ToFile } from '@/utils/util';
+import { getActive, setActive } from '@/utils/auth';
 import useFrontToMap from '@/hooks/useFrontToMap';
 import Funcity from '../../funcity';
 
@@ -191,6 +192,40 @@ const handleMenu = (params) => {
     case '导出图片':
       saveScenePic().then((res) => {
         downloadBase64Image(res, `${state.id}.jpg`);
+      });
+      break;
+    case '保存封面':
+      saveScenePic().then((dataURL) => {
+        const file = base64ToFile(dataURL);
+        const formdata = new FormData();
+        const fileParams = {
+          file,
+          id: state.id,
+          resourceType: '1'
+        };
+        Object.keys(fileParams).forEach((item) => {
+          formdata.append(item, fileParams[item]);
+        });
+        vectorUploadFile(formdata).then((res) => {
+          const { code, result } = res.data;
+          if (code !== 200) return;
+          // 封面地址缓存
+          setActive('thumbnail_url', result.url);
+          const { y, m, d, h, mm, s } = getDateObj();
+          cityScenesSave({
+            id: state.id,
+            updatedTime: `${y}-${m}-${d} ${h}:${mm}:${s}`,
+            config: '{}',
+            imgUrl: result.url,
+            thumbnailUrl: result.url
+          }).then((save) => {
+            if (save.code === 200) {
+              ElMessage.success('封面保存成功');
+            } else {
+              ElMessage.error('封面保存失败');
+            }
+          });
+        });
       });
       break;
     case '导入场景':
@@ -429,12 +464,6 @@ onMounted(() => {
   nextTick(() => {
     // 保存当前场景id
     state.id = Number(route.params.id);
-    console.log(
-      '%c [ state.id ]-418',
-      'font-size:13px; background:#3e44ce; color:#8288ff;',
-      state.id,
-      localStorage.getItem('sceneId')
-    );
     localStorage.setItem('sceneId', state.id);
     initScene(state.id);
   });
@@ -446,6 +475,7 @@ onBeforeUnmount(() => {
   if (window.funcity) {
     window.funcity.remove();
     localStorage.removeItem('sceneId');
+    localStorage.removeItem('thumbnail_url');
   }
 });
 </script>
