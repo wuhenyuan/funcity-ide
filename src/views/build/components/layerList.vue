@@ -19,7 +19,8 @@
 <script setup>
 import { defineProps, ref, reactive, watch } from 'vue';
 import { useStore } from 'vuex';
-import { getAllCityLayersEdit } from '@/api/build';
+import { getAllCityLayersEdit, getLayersSort } from '@/api/build';
+import { ElMessage } from 'element-plus';
 
 const store = useStore();
 const props = defineProps({
@@ -134,12 +135,17 @@ const handleDrop = (nodes, dropNode, type) => {
   return false;
 };
 // 拖拽结束
-const handleNodeDrop = (params) => {
-  console.log('%c [ params ]-138', 'font-size:13px; background:#887da1; color:#ccc1e5;', params);
-  // const index = state.list.findIndex((item) => item.id === params.data.id);
-  // getLayersSort({ id: params.data.id, sortNo: index }).then((res) => {
-  //   console.log('%c [ res ]-146', 'font-size:13px; background:#9c5ba1; color:#e09fe5;', res);
-  // });
+const handleNodeDrop = () => {
+  store.commit('updateActiveField', {
+    fields: ['layerActive'],
+    values: ['']
+  });
+  const listIdSort = state.list.map((item, index) => {
+    return { id: item.id, sortNo: index };
+  });
+  getLayersSort(listIdSort).then((res) => {
+    if (res.data.code !== 200) ElMessage.error('排序失败');
+  });
 };
 
 watch(

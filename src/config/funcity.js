@@ -244,10 +244,10 @@ export const cityData = [
             taa: true
           },
           ssr: {
-            enable: true
+            enable: false
           },
           ssao: {
-            enable: true,
+            enable: false,
             bias: 0.03,
             radius: 0.08,
             intensity: 1.5
@@ -263,7 +263,7 @@ export const cityData = [
             radius: 1
           },
           outline: {
-            enable: true
+            enable: false
           }
         },
         viewpoint: {

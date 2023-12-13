@@ -1,7 +1,7 @@
 <!--
  * @Author: your name
  * @Date: 2023-04-23 14:08:27
- * @LastEditTime: 2023-12-11 18:06:24
+ * @LastEditTime: 2023-12-13 15:07:19
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\ft-element\upload.vue
@@ -24,7 +24,7 @@
     >
       <!-- <template v-if="!modelData || state.showTip"> -->
       <div class="upload-tips" v-if="!modelData || state.showTip">
-        <el-button type="purple">点击上传</el-button>
+        <el-button class="purple">点击上传</el-button>
         <i
           v-if="modelData && state.showTip"
           @click.stop="handleRemove"

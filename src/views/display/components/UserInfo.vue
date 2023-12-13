@@ -1,15 +1,15 @@
 <!--
  * @Author: your name
  * @Date: 2023-04-23 14:08:28
- * @LastEditTime: 2023-10-25 10:19:14
+ * @LastEditTime: 2023-12-13 14:59:22
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\views\display\components\UserInfo.vue
 -->
 <template>
   <div class="header-user">
-    <el-avatar class="user-image" v-if="avatar" :src="avatar" fit="contain" />
-    <img class="user-image" v-else src="@img/login/head.png" alt="" />
+    <!-- <el-avatar class="user-image" v-if="avatar" :src="avatar" fit="contain" />
+    <img class="user-image" v-else src="@img/login/head.png" alt="" /> -->
     <div class="user-setting">
       <el-dropdown :teleported="false" trigger="click" @command="handleCommand">
         <span class="el-dropdown-link">
