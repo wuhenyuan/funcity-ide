@@ -156,6 +156,7 @@ export const LineGeojsonRightOptions = {
   minZoom: 0,
   // 图层类型
   renderType: '普通线', // 普通线、管状线
+  ftMaterialType: 'ripple',
   style: {
     // 透明度
     opacity: 1,
@@ -177,22 +178,46 @@ export const LineGeojsonRightOptions = {
     bloom: false
   },
   style_rippleWall: {
-    // 透明度
-    opacity: 0.5,
-    // 离地高度
-    altitude: 0,
-    // 高度
-    height: 0.01,
-    // 颜色
-    color: '#9999FF',
-    // 上升速度
-    speed: 0.015,
-    // 间隔数
-    num: 3,
-    // 延伸速度
-    hiz: 0.15,
-    // 发光
-    bloom: false
+    ripple: {
+      // 透明度
+      opacity: 0.5,
+      // 离地高度
+      altitude: 0,
+      // 高度
+      height: 0.01,
+      // 颜色
+      color: '#9999FF',
+      // 上升速度
+      speed: 0.015,
+      // 间隔数
+      num: 3,
+      // 延伸速度
+      hiz: 0.15,
+      // 发光
+      bloom: false
+    },
+    img: {
+      // 透明度
+      opacity: 1,
+      // 离地高度
+      altitude: 0,
+      // 高度
+      height: 0.01,
+      // 颜色
+      color: '#fff',
+      // 贴图
+      fill: '',
+      // 水平缩放 -10-10
+      repeatX: 1,
+      // 垂直缩放 -10-10
+      repeatY: 1,
+      // 水平偏移
+      offsetX: 0,
+      // 垂直偏移
+      offsetY: 0,
+      // 发光
+      bloom: false
+    }
   }
 };
 export const PointGeojsonRightOptions = {
