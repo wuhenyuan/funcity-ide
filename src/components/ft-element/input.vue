@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-11-13 15:20:53
- * @LastEditTime: 2023-11-30 15:25:21
+ * @LastEditTime: 2023-12-13 15:42:46
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\ft-element\input.vue
@@ -56,7 +56,7 @@
         :label="placeholder"
         :disabled="disabled"
       ></el-input-number>
-      <div class="unit" :style="{ right: `${unitPosition === 'append' ? '83%' : '8%'}` }">
+      <div class="unit" style="right: 8%">
         {{ unit }}
       </div>
       <div class="bottomLabel" v-if="bottomLabel">
@@ -76,7 +76,7 @@ const props = defineProps({
     default: 'text'
   },
   size: {
-    type: Number,
+    type: [Number, String],
     default: 100
   },
   clearable: {
@@ -165,6 +165,7 @@ const handleChange = (params) => {
     font-size: 12px;
     font-weight: 400;
     color: #b4b7c1;
+    background-clip: text;
     -webkit-background-clip: text;
   }
 }

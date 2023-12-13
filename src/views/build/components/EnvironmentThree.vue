@@ -1,13 +1,13 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-31 14:20:50
- * @LastEditTime: 2023-12-12 11:01:21
+ * @LastEditTime: 2023-12-13 15:39:39
  * @LastEditors: su
  * @Description: 场景设置
  * @FilePath: \funcity-ide\src\views\build\components\EnvironmentThree.vue
 -->
 <template>
-  <el-tabs v-model="state.sceneActiveTabs" @tab-click="handleClick">
+  <el-tabs v-model="state.sceneActiveTabs">
     <el-tab-pane
       :label="item.label"
       :name="item.label"
@@ -821,12 +821,12 @@
                     ></ft-input>
                   </el-form-item>
                   <el-form-item label="颜色">
-                    <ft-single-color-picker
+                    <ft-color-picker
                       v-model="state.spaceEffect[index].color"
                       :alpha="false"
                       format="rgb"
                       @change="handleChange('spaceEffect', `空间特效-颜色`)"
-                    ></ft-single-color-picker>
+                    ></ft-color-picker>
                   </el-form-item>
                   <el-form-item label="亮度">
                     <ft-input
@@ -915,10 +915,10 @@
                     ></ft-input>
                   </el-form-item>
                   <el-form-item label="颜色">
-                    <ft-single-color-picker
+                    <ft-color-picker
                       v-model="state.spaceEffect[index].color"
                       :opacityShow="false"
-                    ></ft-single-color-picker>
+                    ></ft-color-picker>
                   </el-form-item>
                   <el-form-item label="个体缩放">
                     <ft-input

@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-12 16:53:13
- * @LastEditTime: 2023-12-11 16:01:01
+ * @LastEditTime: 2023-12-13 15:35:08
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\components\layer\components\GeoJson.vue
@@ -29,7 +29,7 @@
         id="file"
         class="filepath"
         drag
-        accept=".csv,.geojson,.json"
+        accept=".geojson"
         :http-request="uploadFile"
         :show-file-list="false"
         :before-upload="beforeUpload"
@@ -40,9 +40,7 @@
         </template>
         <template v-else>
           <i class="iconfont iconfont-daoru1"></i>
-          <div class="el-upload__text">
-            将文件拖拽至此处或点击上传<br />支持的文件格式：CSV、GeoJson/JSON
-          </div>
+          <div class="el-upload__text">将文件拖拽至此处或点击上传<br />支持的文件格式：GeoJson</div>
         </template>
       </el-upload>
     </el-form-item>

@@ -239,23 +239,28 @@ export const cityData = [
         },
         specialEffects: {
           enable: true,
+          // 抗锯齿
           antialias: {
             enable: true,
             taa: true
           },
+          // 反射
           ssr: {
             enable: false
           },
+          // 环境光遮蔽阴影
           ssao: {
             enable: false,
             bias: 0.03,
             radius: 0.08,
             intensity: 1.5
           },
+          // 锐化
           sharpen: {
             enable: false,
             factor: 0.2
           },
+          // 泛光
           bloom: {
             enable: true,
             factor: 1,

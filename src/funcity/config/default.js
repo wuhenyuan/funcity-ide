@@ -178,13 +178,13 @@ export const LineGeojsonRightOptions = {
     bloom: false
   },
   style_rippleWall: {
+    // 透明度
+    opacity: 0.5,
+    // 离地高度
+    altitude: 0,
+    // 高度
+    height: 0.01,
     ripple: {
-      // 透明度
-      opacity: 0.5,
-      // 离地高度
-      altitude: 0,
-      // 高度
-      height: 0.01,
       // 颜色
       color: '#9999FF',
       // 上升速度
@@ -197,12 +197,6 @@ export const LineGeojsonRightOptions = {
       bloom: false
     },
     img: {
-      // 透明度
-      opacity: 1,
-      // 离地高度
-      altitude: 0,
-      // 高度
-      height: 0.01,
       // 颜色
       color: '#fff',
       // 贴图
