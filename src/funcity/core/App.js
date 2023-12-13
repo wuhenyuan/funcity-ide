@@ -1,8 +1,8 @@
 /*
  * @Author: 苏东鹏
  * @Date: 2023-11-29 15:54:21
- * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-12-11 11:15:22
+ * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2023-12-12 17:48:25
  * @Description:Funcity 根模块，用于挂载各个组件
  */
 /* eslint-disable class-methods-use-this */
@@ -35,20 +35,27 @@ export class Funcity {
         ...mapConfig.lights
       }
     });
+
     this.defaultView = config.defaultView;
     const extent = new maptalks.Extent(config.extent);
     map.setMaxExtent(extent);
-    const threeLayer = new maptalks.ThreeLayer('threeLayer', {
-      interactive: true,
-      forceRenderOnMoving: true,
-      forceRenderOnRotating: true,
-      animation: true
-    });
+
+    const threeLayer = this.initThreeLayer(map);
+
     const groupLayer = new maptalks.GroupGLLayer('group', [threeLayer], {
       sceneConfig
     });
     groupLayer.addTo(map);
     return map;
+  }
+
+  initThreeLayer() {
+    return new maptalks.ThreeLayer('threeLayer', {
+      forceRenderOnMoving: true,
+      forceRenderOnRotating: true,
+      animation: true,
+      zIndex: 999
+    });
   }
 
   init(dom, config) {

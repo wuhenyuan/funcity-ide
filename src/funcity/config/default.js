@@ -75,10 +75,10 @@ export const sceneConfig = {
       taa: true // 是否开启taa后处理
     },
     ssr: {
-      enable: true // 是否开启屏幕空间反射
+      enable: false // 是否开启屏幕空间反射
     },
     ssao: {
-      enable: true, // 是否开启屏幕空间环境光遮蔽
+      enable: false, // 是否开启屏幕空间环境光遮蔽
       bias: 0.03, // 阴影偏移值，越大，阴影就越清晰，0.05 - 1
       radius: 0.08, // 遮蔽半径，越大，阴影就越清晰， 0.05 - 1
       intensity: 1.5 // 强度因子， 0.1 - 5
@@ -94,7 +94,7 @@ export const sceneConfig = {
       radius: 1 // 泛光半径 0.1 - 4
     },
     outline: {
-      enable: true // 是否开启高亮后处理
+      enable: false // 是否开启高亮后处理
     }
   }
 };
@@ -173,6 +173,24 @@ export const LineGeojsonRightOptions = {
     repeatY: 1,
     // 速度
     speed: 1,
+    // 发光
+    bloom: false
+  },
+  style_rippleWall: {
+    // 透明度
+    opacity: 0.5,
+    // 离地高度
+    altitude: 0,
+    // 高度
+    height: 0.01,
+    // 颜色
+    color: '#9999FF',
+    // 上升速度
+    speed: 0.015,
+    // 间隔数
+    num: 3,
+    // 延伸速度
+    hiz: 0.15,
     // 发光
     bloom: false
   }

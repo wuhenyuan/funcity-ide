@@ -4,13 +4,14 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-11-07 16:07:10
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2023-12-04 16:56:06
+ * @LastEditTime: 2023-12-12 18:03:03
  * @FilePath: \funcity-ide\src\funcity\core\vtLayer\geoPointLayer.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
 import { useStore } from 'vuex';
 import { setMinioUrl } from '@/config';
 import NormalLine from '../entity/line/NormalLine';
+import RippleWallLine from '../entity/line/RippleWallLine';
 
 const { maptalks } = window;
 
@@ -52,18 +53,29 @@ class GeoLineLayer {
 
   createLine(LineStrings, config) {
     const { renderType } = config.rightSideOptions;
+    let entity = null;
     if (renderType === '普通线') {
-      const normalLine = new NormalLine(this.lyr, {
+      entity = new NormalLine(this.lyr, {
         lineStrings: LineStrings,
         config
       });
-      this.resource[config.id] = normalLine;
-    } else if (renderType === '管状线') {
-      this.createTubeLine(LineStrings, config);
+    } else if (renderType === '3D围栏') {
+      entity = new RippleWallLine(this.lyr, {
+        lineStrings: LineStrings,
+        config
+      });
     }
+    this.resource[config.id] = entity;
   }
 
+  // changeRenderType(id) {
+  //   this.resource[id]
+  // }
+
   update(id, key, val) {
+    if (key === 'renderType') {
+      this.changeRenderType(id);
+    }
     const curLayer = this.resource[id];
     curLayer.updateFtSymbol(key, val);
   }

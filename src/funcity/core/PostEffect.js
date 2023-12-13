@@ -4,8 +4,8 @@
 /*
  * @Author: 苏东鹏
  * @Date: 2023-11-24 15:30:56
- * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-11-24 17:32:29
+ * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2023-12-12 16:46:33
  * @Description: GroupGLLayer 特效管理
  */
 export default class PostEffect {
@@ -16,10 +16,10 @@ export default class PostEffect {
       taa: true // 是否开启taa后处理
     };
     this.ssr = {
-      enable: true // 是否开启屏幕空间反射
+      enable: false // 是否开启屏幕空间反射
     };
     this.ssao = {
-      enable: true, // 是否开启环境光遮蔽
+      enable: false, // 是否开启环境光遮蔽
       bias: 0.03, // 阴影偏移值，越大，阴影就越清晰，0.05 - 1
       radius: 0.08, // 遮蔽半径，越大，阴影就越清晰， 0.05 - 1
       intensity: 1.5 // 强度因子， 0.1 - 5
@@ -35,7 +35,7 @@ export default class PostEffect {
       radius: 1 // 泛光半径 0.1 - 4
     };
     this.outline = {
-      enable: true // 是否开启高亮后处理
+      enable: false // 是否开启高亮后处理
     };
     const layer = map.getLayer('group');
     if (!layer) return undefined;
