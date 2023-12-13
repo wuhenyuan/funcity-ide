@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-09 16:39:19
- * @LastEditTime: 2023-12-12 17:29:28
+ * @LastEditTime: 2023-12-13 14:18:58
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\views\display\index.vue
@@ -78,8 +78,8 @@
               <div class="main-list__item">
                 <img
                   class="main-list-img"
-                  v-if="item.backgroundUrl"
-                  :src="item.backgroundUrl"
+                  v-if="item.thumbnailUrl"
+                  :src="setMinioUrl(item.thumbnailUrl)"
                   alt=""
                 />
                 <img class="main-list-img" v-else src="@img/bg/default_content_item.png" alt="" />
@@ -216,6 +216,7 @@ import addScene from '@/components/addScene.vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { cityScenesList, cityScenesDelete, cityScenesDeleteBatch } from '@/api/display';
 import { exportFileJSON } from '@/utils/util';
+import { setMinioUrl } from '@/config';
 import UserInfoVue from './components/UserInfo.vue';
 
 const router = useRouter();
