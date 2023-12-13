@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-11-27 16:39:39
- * @LastEditTime: 2023-12-12 16:40:01
+ * @LastEditTime: 2023-12-13 17:51:01
  * @LastEditors: su
  * @Description: 图层设置
  * @FilePath: \funcity-ide\src\views\build\components\layerConfig.vue
@@ -22,7 +22,7 @@
         showInput
       />
     </el-form-item>
-    <el-collapse v-model="state.layerActive">
+    <el-collapse v-model="state.layerActive" class="layer-collapse">
       <el-collapse-item name="底图设置" title="底图设置" v-if="state.data.type === 'TileLayer'">
         <el-form-item label="类型选择">
           <ft-select
@@ -95,9 +95,10 @@
             :max="1"
             :step="0.01"
             showInput
-            v-model="state.styleConfig.opacity"
-            @change="handleChange('opacity', state.styleConfig.opacity)"
+            v-model="lineStyle.opacity"
+            @change="handleChange('opacity', lineStyle.opacity)"
           />
+
           <ft-slider-input
             v-if="state.data.dataType === 'point'"
             :min="0"
@@ -123,8 +124,21 @@
           <ft-input
             type="number"
             :controls="false"
-            v-model="state.styleConfig.altitude"
-            @change="handleChange('altitude', state.styleConfig.altitude)"
+            v-model="lineStyle.altitude"
+            @change="handleChange('altitude', lineStyle.altitude)"
+          ></ft-input>
+        </el-form-item>
+        <el-form-item
+          v-if="
+            state.data.dataType === 'line' && state.data.rightSideOptions.renderType === '3D围栏'
+          "
+          label="高度"
+        >
+          <ft-input
+            type="number"
+            :controls="false"
+            v-model="lineStyle.height"
+            @change="handleChange('altitude', lineStyle.height)"
           ></ft-input>
         </el-form-item>
         <el-form-item v-if="state.data.dataType === 'point'" label="拔高倍数">
@@ -162,73 +176,192 @@
       </el-collapse-item>
       <el-collapse-item name="效果设置" title="效果设置" v-if="state.styleConfig">
         <template v-if="state.data.dataType === 'line'">
-          <el-form-item label="颜色填充">
-            <ft-color-picker
-              v-model="state.styleConfig.color"
-              format="rgb"
-              showInput
-              @change="handleChange('color', state.styleConfig.color)"
-            />
-          </el-form-item>
-          <el-form-item label="图片填充">
-            <!-- 需要先上传资源 -->
-            <div class="upload-box">
-              <ft-upload
-                v-model="state.styleConfig.fill"
-                :multiple="false"
-                :showFileList="false"
-                :accept="['.jpg', '.jpeg', '.png']"
-                resourceType="1"
-                @change="handleChange('fill', state.styleConfig.fill)"
-              >
-              </ft-upload>
-            </div>
-          </el-form-item>
-          <template v-if="state.styleConfig.fill">
-            <el-form-item label="x轴缩放">
-              <ft-slider-input
-                :min="-10"
-                :max="10"
-                :step="0.1"
+          <template v-if="state.data.rightSideOptions.renderType === '普通线'">
+            <el-form-item label="颜色填充">
+              <ft-color-picker
+                v-model="state.styleConfig.color"
+                format="rgb"
                 showInput
-                v-model="state.styleConfig.repeatX"
-                @change="handleChange('repeatX', state.styleConfig.repeatX)"
-              ></ft-slider-input>
+                @change="handleChange('color', state.styleConfig.color)"
+              />
             </el-form-item>
-            <el-form-item label="y轴缩放">
-              <ft-slider-input
-                :min="-10"
-                :max="10"
-                :step="0.1"
-                showInput
-                v-model="state.styleConfig.repeatY"
-                @change="handleChange('repeatY', state.styleConfig.repeatY)"
-              ></ft-slider-input>
+            <el-form-item label="图片填充">
+              <!-- 需要先上传资源 -->
+              <div class="upload-box">
+                <ft-upload
+                  v-model="state.styleConfig.fill"
+                  :multiple="false"
+                  :showFileList="false"
+                  :accept="['.jpg', '.jpeg', '.png']"
+                  resourceType="1"
+                  @change="handleChange('fill', state.styleConfig.fill)"
+                >
+                </ft-upload>
+              </div>
             </el-form-item>
-            <el-form-item label="速度">
-              <ft-slider-input
-                :min="-10"
-                :max="10"
-                :step="0.1"
-                showInput
-                v-model="state.styleConfig.speed"
-                @change="handleChange('speed', state.styleConfig.speed)"
-              ></ft-slider-input>
+            <template v-if="state.styleConfig.fill">
+              <el-form-item label="x轴缩放">
+                <ft-slider-input
+                  :min="-10"
+                  :max="10"
+                  :step="0.1"
+                  showInput
+                  v-model="state.styleConfig.repeatX"
+                  @change="handleChange('repeatX', state.styleConfig.repeatX)"
+                ></ft-slider-input>
+              </el-form-item>
+              <el-form-item label="y轴缩放">
+                <ft-slider-input
+                  :min="-10"
+                  :max="10"
+                  :step="0.1"
+                  showInput
+                  v-model="state.styleConfig.repeatY"
+                  @change="handleChange('repeatY', state.styleConfig.repeatY)"
+                ></ft-slider-input>
+              </el-form-item>
+              <el-form-item label="速度">
+                <ft-slider-input
+                  :min="-10"
+                  :max="10"
+                  :step="0.1"
+                  showInput
+                  v-model="state.styleConfig.speed"
+                  @change="handleChange('speed', state.styleConfig.speed)"
+                ></ft-slider-input>
+              </el-form-item>
+            </template>
+            <el-form-item label="线宽">
+              <ft-input
+                v-model="state.styleConfig.lineWidth"
+                type="number"
+                @change="handleChange('lineWidth', state.styleConfig.lineWidth)"
+              ></ft-input>
+            </el-form-item>
+            <el-form-item label="发光">
+              <el-checkbox
+                v-model="state.styleConfig.bloom"
+                @change="handleChange('bloom', state.styleConfig.bloom)"
+              ></el-checkbox>
             </el-form-item>
           </template>
-          <el-form-item label="线宽">
-            <ft-input
-              v-model="state.styleConfig.lineWidth"
-              type="number"
-              @change="handleChange('lineWidth', state.styleConfig.lineWidth)"
-            ></ft-input>
-          </el-form-item>
-          <el-form-item label="发光">
-            <el-checkbox
-              v-model="state.styleConfig.bloom"
-              @change="handleChange('bloom', state.styleConfig.bloom)"
-            ></el-checkbox>
-          </el-form-item>
+          <template v-if="state.data.rightSideOptions.renderType === '3D围栏'">
+            <el-tabs
+              v-model="state.data.rightSideOptions.ftMaterialType"
+              @tab-change="handleChange('ftMaterialType', store.state.active.layerActive)"
+            >
+              <el-tab-pane label="矢量" name="ripple">
+                <el-form-item label="颜色">
+                  <ft-color-picker
+                    v-model="lineStyle.ripple.color"
+                    format="rgb"
+                    :alpha="true"
+                    showInput
+                    @change="handleChange('color', lineStyle.ripple.color)"
+                  />
+                </el-form-item>
+                <el-form-item label="上升速度">
+                  <ft-input
+                    type="number"
+                    :step="0.001"
+                    v-model="lineStyle.ripple.speed"
+                    @change="handleChange('speed', lineStyle.ripple.speed)"
+                  />
+                </el-form-item>
+                <el-form-item label="间隔数">
+                  <ft-input
+                    type="number"
+                    :step="0.1"
+                    v-model="lineStyle.ripple.num"
+                    @change="handleChange('num', lineStyle.ripple.num)"
+                  />
+                </el-form-item>
+                <el-form-item label="延伸速度">
+                  <ft-input
+                    type="number"
+                    :step="0.01"
+                    v-model="lineStyle.ripple.hiz"
+                    @change="handleChange('hiz', lineStyle.ripple.hiz)"
+                  />
+                </el-form-item>
+                <el-form-item label="发光">
+                  <el-switch
+                    v-model="lineStyle.ripple.bloom"
+                    @change="handleChange('bloom', lineStyle.ripple.bloom)"
+                  ></el-switch>
+                </el-form-item>
+              </el-tab-pane>
+              <el-tab-pane label="图片" name="img">
+                <el-form-item label="颜色">
+                  <ft-color-picker
+                    v-model="lineStyle.img.color"
+                    format="rgb"
+                    :alpha="true"
+                    showInput
+                    @change="handleChange('color', lineStyle.img.color)"
+                  />
+                </el-form-item>
+                <el-form-item label="贴图">
+                  <div class="upload-box">
+                    <ft-upload
+                      v-model="lineStyle.img.fill"
+                      :multiple="false"
+                      :showFileList="false"
+                      :accept="['.jpg', '.jpeg', '.png']"
+                      resourceType="1"
+                      @change="handleChange('fill', lineStyle.img.fill)"
+                    />
+                  </div>
+                </el-form-item>
+                <el-form-item label="水平缩放">
+                  <ft-slider-input
+                    :min="-10"
+                    :max="10"
+                    :step="0.1"
+                    showInput
+                    v-model="lineStyle.img.repeatX"
+                    @change="handleChange('repeatX', lineStyle.img.repeatX)"
+                  />
+                </el-form-item>
+                <el-form-item label="垂直缩放">
+                  <ft-slider-input
+                    :min="-10"
+                    :max="10"
+                    :step="0.1"
+                    showInput
+                    v-model="lineStyle.img.repeatY"
+                    @change="handleChange('repeatY', lineStyle.img.repeatY)"
+                  />
+                </el-form-item>
+                <el-form-item label="水平偏移">
+                  <ft-slider-input
+                    :min="-10"
+                    :max="10"
+                    :step="0.1"
+                    showInput
+                    v-model="lineStyle.img.offsetX"
+                    @change="handleChange('offsetX', lineStyle.img.offsetX)"
+                  />
+                </el-form-item>
+                <el-form-item label="垂直偏移">
+                  <ft-slider-input
+                    :min="-10"
+                    :max="10"
+                    :step="0.1"
+                    showInput
+                    v-model="lineStyle.img.offsetY"
+                    @change="handleChange('offsetY', lineStyle.img.offsetY)"
+                  />
+                </el-form-item>
+                <el-form-item label="发光">
+                  <el-switch
+                    v-model="lineStyle.img.bloom"
+                    @change="handleChange('bloom', lineStyle.img.bloom)"
+                  ></el-switch>
+                </el-form-item>
+              </el-tab-pane>
+            </el-tabs>
+          </template>
         </template>
         <template v-if="state.data.dataType === 'point'">
           <el-tabs
@@ -373,6 +506,7 @@
           <ft-collapse-item
             v-if="state.data.rightSideOptions.renderType !== '水体效果'"
             title="填充效果"
+            :isDisabled="true"
             v-model:disabled="state.styleConfig.topPolygon.enable"
             switchShow
             @handleVisible="
@@ -430,6 +564,7 @@
           <ft-collapse-item
             v-if="state.data.rightSideOptions.renderType !== '水体效果'"
             title="边框效果"
+            :isDisabled="true"
             v-model:disabled="state.styleConfig.outline.enable"
             switchShow
             @handleVisible="handleChange('enable', state.styleConfig.outline.enable, 'outline')"
@@ -528,6 +663,7 @@
           <ft-collapse-item
             v-if="state.data.rightSideOptions.renderType === '建筑效果'"
             title="窗体效果"
+            :isDisabled="true"
             v-model:disabled="state.styleConfig.sidePolygon.enable"
             switchShow
             @handleVisible="
@@ -746,6 +882,7 @@
           <ft-collapse-item
             v-if="state.data.rightSideOptions.renderType !== '水体效果'"
             title="反射"
+            :isDisabled="true"
             v-model:disabled="state.styleConfig.ssr.enable"
             switchShow
             @handleVisible="handleChange('enable', state.styleConfig.ssr.enable, 'ssr')"
@@ -838,6 +975,7 @@
           <ft-collapse-item
             v-if="state.data.rightSideOptions.renderType !== '水体效果'"
             title="AO 效果设置"
+            :isDisabled="true"
             v-model:disabled="state.styleConfig.aoEffect.enable"
             switchShow
             @handleVisible="handleChange('enable', state.styleConfig.aoEffect.enable, 'aoEffect')"
@@ -1097,6 +1235,13 @@ const dateTypeArr = {
 const dataTypeDic = computed(() => {
   return dateTypeArr[state.data.dataType];
 });
+const lineStyle = computed(() => {
+  const style = {
+    普通线: state.data.rightSideOptions.style,
+    '3D围栏': state.data.rightSideOptions.style_rippleWall
+  };
+  return style[state.data.rightSideOptions.renderType];
+});
 const heightKey = ref(null);
 const isBaseLayer = computed(() => {
   /**
@@ -1172,5 +1317,19 @@ onMounted(() => {});
 .layer-config {
   height: calc(100% - 84px);
   overflow: hidden;
+}
+.layer-collapse {
+  height: calc(100% - 110px) !important;
+}
+:deep(.el-tabs) {
+  .el-tabs__header {
+    width: fit-content !important;
+    margin: 0 auto;
+  }
+  .el-tabs__item {
+    height: 30px !important;
+    line-height: 30px !important;
+    padding: 0 30px !important;
+  }
 }
 </style>
