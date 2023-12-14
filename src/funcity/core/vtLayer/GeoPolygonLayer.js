@@ -2,8 +2,8 @@
 /*
  * @Author: 苏东鹏
  * @Date: 2023-11-30 17:42:13
- * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-12-11 16:57:46
+ * @LastEditors: cy
+ * @LastEditTime: 2023-12-14 15:34:48
  * @Description:GeoPolygon 集合
  */
 /* eslint-disable no-param-reassign */
@@ -19,8 +19,9 @@ import texWavePerturbation from '../../data/waterTexture/texWavePerturbation.png
 const { maptalks } = window;
 
 class GeoPolygonLayer {
-  constructor(map) {
-    this.map = map;
+  constructor(viewer) {
+    this.viewer = viewer;
+    this.map = viewer.map;
     this.entities = new Map();
     Object.defineProperty(this, 'effectList', {
       value: ['ssr', 'aoEffect'],
