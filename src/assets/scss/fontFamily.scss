@@ -18,13 +18,18 @@
   font-family: 'LcdD';
   src: url('../font/LcdD.ttf');
 }
+@font-face {
+  font-family: '优设标题黑';
+  src: url('../font/优设标题黑.ttf');
+}
 $font-list: (
   'YouSheBiaoTiHei',
   'AlibabaPuHuiTiR',
   'AlibabaPuHuiTiB',
   'DigifaceWide',
   'PangMenZhengDaoBiaoTiTi',
-  'LcdD'
+  'LcdD',
+  '优设标题黑'
 );
 @each $family in $font-list {
   .#{$family} {

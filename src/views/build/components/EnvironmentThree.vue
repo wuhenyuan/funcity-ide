@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-31 14:20:50
- * @LastEditTime: 2023-12-13 15:39:39
+ * @LastEditTime: 2023-12-14 15:07:51
  * @LastEditors: su
  * @Description: 场景设置
  * @FilePath: \funcity-ide\src\views\build\components\EnvironmentThree.vue
@@ -1005,7 +1005,6 @@ const state = reactive({
   effectOption: ['画面特效', '空间特效'],
   spaceEffectTabs: '特效1',
   camerasTabs: '视角1',
-  loading: false,
   lightIconType: ['spotLight', 'directionalLight', 'pointLight'],
   lightIconPrefix: 'lightIcon-'
 });
