@@ -3,12 +3,12 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-11-28 14:36:33
  * @LastEditors: cy
- * @LastEditTime: 2023-12-14 14:49:58
+ * @LastEditTime: 2023-12-14 15:06:33
  * @FilePath: \funcity-ide\src\funcity\core\LayerHandler\index.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
 import GeoLineLayer from '../vtLayer/geoLineLayer';
-import GeoPolygonLayer from './GeoPolygonLayer';
+import GeoPolygonLayer from '../vtLayer/GeoPolygonLayer';
 import GeoPointLayer from '../vtLayer/geoPointLayer';
 
 const { funcityTools } = window;
@@ -77,7 +77,7 @@ export default class LayerHandler {
   initLabor() {
     const threeLayer = this.map.getLayer('group').getLayer('threeLayer');
     this.labor.geoLineLabor = new GeoLineLayer(this.map, threeLayer);
-    this.labor.geoPolygonLabor = new GeoPolygonLayer(this.map);
+    this.labor.geoPolygonLabor = new GeoPolygonLayer(this.viewer);
     this.labor.geoPointLabor = new GeoPointLayer(this.viewer);
   }
 
