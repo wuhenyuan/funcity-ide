@@ -183,12 +183,12 @@ export const LineGeojsonRightOptions = {
     // 离地高度
     altitude: 0,
     // 高度
-    height: 0.01,
+    height: 1000,
     ripple: {
       // 颜色
       color: '#9999FF',
       // 上升速度
-      speed: 0.015,
+      speed: 10,
       // 间隔数
       num: 3,
       // 延伸速度

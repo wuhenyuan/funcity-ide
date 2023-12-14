@@ -4,7 +4,7 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-11-07 16:07:10
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2023-12-12 18:03:03
+ * @LastEditTime: 2023-12-14 10:58:47
  * @FilePath: \funcity-ide\src\funcity\core\vtLayer\geoPointLayer.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -37,18 +37,25 @@ class GeoLineLayer {
     }
     // 生成Line
     const LineStrings = maptalks.GeoJSON.toGeometry(geojson);
+    this.curExtent = GeoLineLayer.computeLineExtent(LineStrings);
     if (!options.isinit) {
-      map.setCenter(LineStrings[0].getCenter());
+      map.fitExtent(this.curExtent);
     }
 
     this.createLine(LineStrings, config);
   }
 
+  static computeLineExtent(lineStrings) {
+    return lineStrings
+      .map((v) => v.getExtent())
+      .reduce((prev, cur) => {
+        return prev.combine(cur);
+      }, new maptalks.Extent());
+  }
+
   fitExtent(layer) {
     if (!this.resource[layer.id]) return;
-    const firstMesh = this.resource[layer.id].meshes[0];
-    this.map.setCenter(firstMesh.getCenter());
-    this.map.setZoom(12.5);
+    this.map.fitExtent(this.resource[layer.id].extent);
   }
 
   createLine(LineStrings, config) {
@@ -65,16 +72,21 @@ class GeoLineLayer {
         config
       });
     }
+    entity.extent = this.curExtent;
     this.resource[config.id] = entity;
   }
 
-  // changeRenderType(id) {
-  //   this.resource[id]
-  // }
+  changeRenderType(id, changeObj) {
+    const entity = this.resource[id];
+    if (!entity) return;
+    this.remove(id);
+    this.initLayerByConfig(changeObj, { isinit: true });
+  }
 
   update(id, key, val) {
     if (key === 'renderType') {
-      this.changeRenderType(id);
+      this.changeRenderType(id, val);
+      return;
     }
     const curLayer = this.resource[id];
     curLayer.updateFtSymbol(key, val);

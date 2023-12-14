@@ -2,9 +2,12 @@
 /* eslint-disable no-plusplus */
 /* eslint-disable no-unused-expressions */
 // import * as THREE from 'three';
+import { setMinioUrl } from '@/config';
+
 const { maptalks, THREE } = window;
+
 export default class RippleWall extends maptalks.BaseObject {
-  constructor(polygon, options, layer) {
+  constructor(polygon, material, options, layer) {
     let newPolygon = polygon;
     if (Array.isArray(polygon)) {
       const len = newPolygon.length;
@@ -13,27 +16,86 @@ export default class RippleWall extends maptalks.BaseObject {
       }
       newPolygon = new maptalks.Polygon([newPolygon]);
     }
-    const OPTIONS = {
-      altitude: 0,
-      speed: 0.015,
-      height: 1000,
-      opacity: 0.5,
-      num: 5,
-      hiz: 0.15,
-      color: '#9999FF',
-      interactive: false
-    };
-    const opts = maptalks.Util.extend({}, OPTIONS, {}, { layer, newPolygon });
+    const OPTIONS = RippleWall.getDefaultOptions(options.type);
+    OPTIONS.heightEnable = true;
+    // eslint-disable-next-line no-param-reassign
+    options.speed /= 1000;
+
+    const opts = maptalks.Util.extend({}, OPTIONS, options, { layer, newPolygon });
     super();
     // Initialize internal configuration
     // https://github.com/maptalks/maptalks.three/blob/1e45f5238f500225ada1deb09b8bab18c1b52cf2/src/BaseObject.js#L135
     this._initOptions(opts);
-    const { altitude, height, opacity, num, hiz, color } = opts;
+    const { altitude, height, type } = opts;
     // generate geometry
     // Initialize internal object3d
     // https://github.com/maptalks/maptalks.three/blob/1e45f5238f500225ada1deb09b8bab18c1b52cf2/src/BaseObject.js#L140
     const geometry = RippleWall.createGeometry(newPolygon, layer, height);
 
+    let wallMaterial = material;
+    if (!material) {
+      wallMaterial =
+        type === 'ripple'
+          ? RippleWall.createRippleMaterial(opts)
+          : RippleWall.createImgMaterial(opts);
+    }
+    this._createMesh(geometry, wallMaterial);
+
+    // set object3d position
+    const z = layer.distanceToVector3(altitude, altitude).x;
+    const position = layer.coordinateToVector3(newPolygon.getCenter(), z);
+    this.getObject3d().position.copy(position);
+    this.getObject3d().name = options.name;
+    // this.getObject3d().renderOrder = 2;
+  }
+
+  static getDefaultOptions(type) {
+    return type === 'ripple'
+      ? {
+          altitude: 0,
+          speed: 0.015,
+          height: 1000,
+          opacity: 0.5,
+          num: 5,
+          hiz: 0.15,
+          color: '#9999FF',
+          interactive: false
+        }
+      : {
+          altitude: 0,
+          opacity: 1,
+          height: 1000,
+          color: '#fff',
+          fill: '',
+          repeatX: 1,
+          repeatY: 1,
+          offsetX: 0,
+          offsetY: 0,
+          bloom: false
+        };
+  }
+
+  static createImgMaterial(opts) {
+    let texture = null;
+    if (opts.fill) {
+      texture = new THREE.TextureLoader().load(setMinioUrl(opts.fill));
+      texture.anisotropy = 16;
+      texture.wrapS = THREE.RepeatWrapping;
+      texture.wrapT = THREE.RepeatWrapping;
+      texture.repeat.setX(opts.repeatX || 0.1);
+      texture.repeat.setY(opts.repeatY || 0.5);
+    }
+    return new THREE.MeshBasicMaterial({
+      color: new THREE.Color(opts.color),
+      transparent: true,
+      map: texture,
+      opacity: opts.opacity,
+      side: THREE.DoubleSide
+    });
+  }
+
+  static createRippleMaterial(opts) {
+    const { opacity, num, hiz, color } = opts;
     const vertexs = {
       normal_vertex: '\n  precision lowp float;\n  precision lowp int;\n  '
         .concat(
@@ -47,7 +109,7 @@ export default class RippleWall extends maptalks.BaseObject {
       rippleWall_fragment:
         '\n  precision lowp float;\n  precision lowp int;\n  uniform float time;\n  uniform float opacity;\n  uniform vec3 color;\n  uniform float num;\n  uniform float hiz;\n\n  varying vec2 vUv;\n\n  void main() {\n    vec4 fragColor = vec4(0.);\n    float sin = sin((vUv.y - time * hiz) * 10. * num);\n    float high = 0.92;\n    float medium = 0.4;\n    if (sin > high) {\n      fragColor = vec4(mix(vec3(.8, 1., 1.), color, (1. - sin) / (1. - high)), 1.);\n    } else if(sin > medium) {\n      fragColor = vec4(color, mix(1., 0., 1.-(sin - medium) / (high - medium)));\n    } else {\n      fragColor = vec4(color, 0.);\n    }\n\n    vec3 fade = mix(color, vec3(0., 0., 0.), vUv.y);\n    fragColor = mix(fragColor, vec4(fade, 1.), 0.45);\n    gl_FragColor = vec4(fragColor.rgb, fragColor.a * opacity * (1. - vUv.y));\n  }\n'
     };
-    const material = new THREE.ShaderMaterial({
+    return new THREE.ShaderMaterial({
       uniforms: {
         time: {
           type: 'pv2',
@@ -78,14 +140,6 @@ export default class RippleWall extends maptalks.BaseObject {
       depthTest: !0,
       side: THREE.DoubleSide
     });
-    this._createMesh(geometry, material);
-
-    // set object3d position
-    const z = layer.distanceToVector3(altitude, altitude).x;
-    const position = layer.coordinateToVector3(newPolygon.getCenter(), z);
-    this.getObject3d().position.copy(position);
-    this.getObject3d().name = options.name;
-    // this.getObject3d().renderOrder = 2;
   }
 
   static createGeometry(polygon, layer, height) {
@@ -155,7 +209,9 @@ export default class RippleWall extends maptalks.BaseObject {
 
   _animation() {
     const wall = this.getObject3d();
-    const { speed } = this.getOptions();
-    wall.material.uniforms.time.value += speed;
+    const { type, speed } = this.getOptions();
+    if (type === 'ripple') {
+      wall.material.uniforms.time.value += speed;
+    }
   }
 }

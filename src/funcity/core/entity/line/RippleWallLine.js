@@ -1,3 +1,4 @@
+/* eslint-disable no-unused-expressions */
 /* eslint-disable sonarjs/no-identical-functions */
 import { setMinioUrl } from '@/config';
 import RippleWall from '../../../effects/RippleWall';
@@ -15,40 +16,43 @@ export default class RippleWallLine {
     this.initZoomHandle();
   }
 
-  // 创建普通线
   create(LineStrings, configs) {
-    const config = configs.rightSideOptions.style;
+    const config = configs.rightSideOptions.style_rippleWall;
+    const type = configs.rightSideOptions.ftMaterialType;
     let meshes = [];
     // eslint-disable-next-line no-restricted-syntax
     for (const multiLineString of LineStrings) {
       let lines = null;
       if (multiLineString instanceof maptalks.MultiLineString) {
         lines = multiLineString._geometries.map((lineString) => {
-          return this.createLine(lineString, config);
+          return this.createLine(lineString, config, type);
         });
       } else {
-        lines = this.createLine(multiLineString, config);
+        lines = this.createLine(multiLineString, config, type);
       }
       this.lyr.addMesh(lines);
       meshes = meshes.concat(lines);
     }
     this.meshes = meshes;
+    window.meshes = meshes;
     this.setAltitude(config.altitude);
     this.added = true;
   }
 
-  createLine(lineString, config) {
+  createLine(lineString, config, type) {
+    const obj = {
+      altitude: config.altitude || 0,
+      opacity: config.opacity || 1.5,
+      height: config.height || 0.01,
+      type
+    };
+    Object.assign(obj, config[type]);
+    this.material =
+      type === 'ripple' ? RippleWall.createRippleMaterial(obj) : RippleWall.createImgMaterial(obj);
     return new RippleWall(
       lineString.getCoordinates().map((v) => [v.x, v.y]),
-      {
-        height: config.height || 0.01,
-        altitude: config.altitude || 0,
-        speed: config.speed || 0.015,
-        opacity: config.opacity || 1.5,
-        num: config.num || 3,
-        hiz: config.hiz || 0.15,
-        color: config.color || '#9999FF'
-      },
+      this.material,
+      obj,
       this.lyr
     );
   }
@@ -84,42 +88,81 @@ export default class RippleWallLine {
     });
   }
 
+  createMaterialByType(config) {
+    const type = config.ftMaterialType;
+    const obj = {
+      altitude: config.altitude || 0,
+      opacity: config.opacity || 1.5,
+      height: config.height || 0.01,
+      type
+    };
+    Object.assign(obj, config.style_rippleWall[type]);
+    if (obj.speed) {
+      obj.speed /= 1000;
+    }
+    this.material =
+      type === 'ripple' ? RippleWall.createRippleMaterial(obj) : RippleWall.createImgMaterial(obj);
+  }
+
+  setHeight(height) {
+    this.meshes.forEach((v) => {
+      v.setHeight(height);
+    });
+  }
+
   // 更新normalLine的样式
+  // eslint-disable-next-line sonarjs/cognitive-complexity
   updateFtSymbol(key, val) {
     if (['minZoom', 'maxZoom'].includes(key)) {
       this.configs[key] = val;
       this.zoomHandle();
       return;
     }
+    if (key === 'ftMaterialType') {
+      this.createMaterialByType(val);
+      this.meshes.forEach((v) => {
+        const mesh = v;
+        mesh.options.type = val.ftMaterialType;
+        mesh.getObject3d().material = this.material;
+      });
+      return;
+    }
     const curMaterial = this.material;
     if (key === 'altitude') {
       this.setAltitude(Number(val));
     } else if (key === 'color') {
-      curMaterial.uniforms[key].value = new THREE.Color(val);
+      if (curMaterial.uniforms) {
+        curMaterial.uniforms[key].value = new THREE.Color(val);
+      } else {
+        curMaterial.color = new THREE.Color(val);
+      }
+    } else if (key === 'height') {
+      this.setHeight(val);
     } else if (key === 'fill') {
       if (!val) {
-        curMaterial.uniforms.map.value = undefined;
-        curMaterial.uniforms.useMap.value = false;
         return;
       }
       const texture = new THREE.TextureLoader().load(setMinioUrl(val));
       texture.anisotropy = 16;
       texture.wrapS = THREE.RepeatWrapping;
       texture.wrapT = THREE.RepeatWrapping;
-      curMaterial.uniforms.useMap.value = true;
-      curMaterial.uniforms.map.value = texture;
+      curMaterial.map = texture;
     } else if (key === 'repeatX') {
-      curMaterial.uniforms.repeat.value.x = val;
+      curMaterial.map && (curMaterial.map.repeat.x = val);
     } else if (key === 'repeatY') {
-      curMaterial.uniforms.repeat.value.y = val;
+      curMaterial.map && (curMaterial.map.repeat.y = val);
+    } else if (key === 'offsetX') {
+      curMaterial.map && (curMaterial.map.offset.x = val);
+    } else if (key === 'offsetY') {
+      curMaterial.map && (curMaterial.map.offset.y = val);
     } else if (key === 'bloom') {
       this.setOptions({ key: 'bloom', value: val });
     } else if (key === 'speed') {
       this.setOptions({ key: 'speed', value: val / 1000 });
     } else if (key === 'enable') {
-      console.log(1);
+      this.toggle(val);
     } else {
-      curMaterial.uniforms[key].value = val;
+      curMaterial.uniforms ? (curMaterial.uniforms[key].value = val) : (curMaterial[key] = val);
     }
   }
 
