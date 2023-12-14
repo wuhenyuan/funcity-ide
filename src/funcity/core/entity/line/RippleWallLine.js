@@ -20,26 +20,46 @@ export default class RippleWallLine {
     const config = configs.rightSideOptions.style_rippleWall;
     const type = configs.rightSideOptions.ftMaterialType;
     let meshes = [];
+    const options = RippleWallLine.createMaterialObj(config, type);
+    this.material =
+      type === 'ripple'
+        ? RippleWall.createRippleMaterial(options)
+        : RippleWall.createImgMaterial(options);
     // eslint-disable-next-line no-restricted-syntax
     for (const multiLineString of LineStrings) {
       let lines = null;
       if (multiLineString instanceof maptalks.MultiLineString) {
         lines = multiLineString._geometries.map((lineString) => {
-          return this.createLine(lineString, config, type);
+          return this.createLine(lineString, options);
         });
       } else {
-        lines = this.createLine(multiLineString, config, type);
+        lines = this.createLine(multiLineString, options);
       }
-      this.lyr.addMesh(lines);
       meshes = meshes.concat(lines);
     }
+    // 解决RippleWall流动太快问题
+    meshes.forEach((mesh, i) => {
+      if (i > 0) {
+        // eslint-disable-next-line no-param-reassign
+        mesh._animation = function () {
+          const wall = this.getObject3d();
+          // eslint-disable-next-line no-shadow
+          const { type } = this.getOptions();
+          if (type === 'ripple') {
+            wall.material.uniforms.time.value =
+              meshes[0].getObject3d().material.uniforms.time.value;
+          }
+        };
+      }
+    });
+    this.lyr.addMesh(meshes);
     this.meshes = meshes;
     window.meshes = meshes;
     this.setAltitude(config.altitude);
     this.added = true;
   }
 
-  createLine(lineString, config, type) {
+  static createMaterialObj(config, type) {
     const obj = {
       altitude: config.altitude || 0,
       opacity: config.opacity || 1.5,
@@ -47,12 +67,14 @@ export default class RippleWallLine {
       type
     };
     Object.assign(obj, config[type]);
-    this.material =
-      type === 'ripple' ? RippleWall.createRippleMaterial(obj) : RippleWall.createImgMaterial(obj);
+    return obj;
+  }
+
+  createLine(lineString, options) {
     return new RippleWall(
       lineString.getCoordinates().map((v) => [v.x, v.y]),
       this.material,
-      obj,
+      options,
       this.lyr
     );
   }
@@ -90,18 +112,23 @@ export default class RippleWallLine {
 
   createMaterialByType(config) {
     const type = config.ftMaterialType;
+    const wallStyle = config.style_rippleWall;
     const obj = {
-      altitude: config.altitude || 0,
-      opacity: config.opacity || 1.5,
-      height: config.height || 0.01,
+      altitude: wallStyle.altitude || 0,
+      opacity: wallStyle.opacity || 1,
+      height: wallStyle.height || 0.01,
       type
     };
-    Object.assign(obj, config.style_rippleWall[type]);
-    if (obj.speed) {
-      obj.speed /= 1000;
-    }
+    Object.assign(obj, wallStyle[type]);
+    this.material.dispose();
+    this.material = null;
     this.material =
       type === 'ripple' ? RippleWall.createRippleMaterial(obj) : RippleWall.createImgMaterial(obj);
+    this.meshes.forEach((v) => {
+      const mesh = v;
+      Object.assign(mesh.options, obj);
+      mesh.getObject3d().material = this.material;
+    });
   }
 
   setHeight(height) {
@@ -120,11 +147,6 @@ export default class RippleWallLine {
     }
     if (key === 'ftMaterialType') {
       this.createMaterialByType(val);
-      this.meshes.forEach((v) => {
-        const mesh = v;
-        mesh.options.type = val.ftMaterialType;
-        mesh.getObject3d().material = this.material;
-      });
       return;
     }
     const curMaterial = this.material;
@@ -158,7 +180,7 @@ export default class RippleWallLine {
     } else if (key === 'bloom') {
       this.setOptions({ key: 'bloom', value: val });
     } else if (key === 'speed') {
-      this.setOptions({ key: 'speed', value: val / 1000 });
+      this.setOptions({ key: 'speed', value: val });
     } else if (key === 'enable') {
       this.toggle(val);
     } else {

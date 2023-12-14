@@ -18,8 +18,6 @@ export default class RippleWall extends maptalks.BaseObject {
     }
     const OPTIONS = RippleWall.getDefaultOptions(options.type);
     OPTIONS.heightEnable = true;
-    // eslint-disable-next-line no-param-reassign
-    options.speed /= 1000;
 
     const opts = maptalks.Util.extend({}, OPTIONS, options, { layer, newPolygon });
     super();
@@ -53,7 +51,7 @@ export default class RippleWall extends maptalks.BaseObject {
     return type === 'ripple'
       ? {
           altitude: 0,
-          speed: 0.015,
+          speed: 10,
           height: 1000,
           opacity: 0.5,
           num: 5,
@@ -211,7 +209,7 @@ export default class RippleWall extends maptalks.BaseObject {
     const wall = this.getObject3d();
     const { type, speed } = this.getOptions();
     if (type === 'ripple') {
-      wall.material.uniforms.time.value += speed;
+      wall.material.uniforms.time.value += speed / 1000;
     }
   }
 }
