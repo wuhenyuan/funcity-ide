@@ -3,7 +3,7 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-11-28 14:36:33
  * @LastEditors: cy
- * @LastEditTime: 2023-12-08 15:56:56
+ * @LastEditTime: 2023-12-14 14:49:58
  * @FilePath: \funcity-ide\src\funcity\core\LayerHandler\index.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -14,8 +14,9 @@ import GeoPointLayer from '../vtLayer/geoPointLayer';
 const { funcityTools } = window;
 
 export default class LayerHandler {
-  constructor(map) {
-    this.map = map;
+  constructor(viewer) {
+    this.viewer = viewer;
+    this.map = viewer.map;
     this.labor = {};
     this.initLabor();
   }
@@ -60,13 +61,12 @@ export default class LayerHandler {
 
   // 加载tiles数据
   loadTiles(data) {
-    const glayer = this.map.getLayer('group');
     switch (data.layerType) {
       case 'wmts':
-        new funcityTools.FTTileLayer({ map: this.map, groupLayer: glayer }, data);
+        new funcityTools.FTTileLayer(this.viewer, data);
         break;
       case 'wms':
-        new funcityTools.FTWmsTileLayer({ map: this.map }, data);
+        new funcityTools.FTWmsTileLayer(this.viewer, data);
         break;
       default:
         break;
@@ -78,7 +78,7 @@ export default class LayerHandler {
     const threeLayer = this.map.getLayer('group').getLayer('threeLayer');
     this.labor.geoLineLabor = new GeoLineLayer(this.map, threeLayer);
     this.labor.geoPolygonLabor = new GeoPolygonLayer(this.map);
-    this.labor.geoPointLabor = new GeoPointLayer(this.map);
+    this.labor.geoPointLabor = new GeoPointLayer(this.viewer);
   }
 
   // 根据数据类型获取主管labor

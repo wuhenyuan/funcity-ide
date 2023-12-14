@@ -1,8 +1,8 @@
 /*
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-11-07 16:07:10
- * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2023-12-04 17:14:56
+ * @LastEditors: cy
+ * @LastEditTime: 2023-12-14 14:15:12
  * @FilePath: \funcity-ide\src\funcity\core\vtLayer\geoPointLayer.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -12,8 +12,9 @@ import NormalPoint from '../entity/point/NormalPoint';
 const { maptalks } = window;
 
 class GeoPointLayer {
-  constructor(map) {
-    this.map = map;
+  constructor(viewer) {
+    this.viewer = viewer;
+    this.map = viewer.map;
     this.resource = {};
   }
 
@@ -160,7 +161,7 @@ class GeoPointLayer {
         config,
         options: optionsCopy
       };
-      const np = new NormalPoint(this.map, data);
+      const np = new NormalPoint(this.viewer, geojson, data);
       this.resource[config.id] = np;
     } else if (renderType === '热力图') {
       console.log('热力图');

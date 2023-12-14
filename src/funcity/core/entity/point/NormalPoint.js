@@ -5,8 +5,8 @@
 /*
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-11-29 17:29:33
- * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2023-12-04 17:17:59
+ * @LastEditors: cy
+ * @LastEditTime: 2023-12-14 14:30:03
  * @FilePath: \funcity-ide\src\funcity\core\entity\point\NormalPoint.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -15,8 +15,10 @@ import { setMinioUrl } from '@/config';
 const { maptalks } = window;
 
 export default class NormalPoint {
-  constructor(map, options) {
-    this.map = map;
+  constructor(viewer, geojson, options) {
+    this.viewer = viewer;
+    this.geojson = geojson;
+    this.map = viewer.map;
     this.lyr = this.create(options.config, options.options);
     this.toggle(options.config.enable);
   }
@@ -26,7 +28,7 @@ export default class NormalPoint {
     const layer = new maptalks.GeoJSONVectorTileLayer(config.id, {
       minZoom: rightSideOptions.minZoom,
       maxZoom: rightSideOptions.maxZoom,
-      data: setMinioUrl(config.url),
+      data: this.setResUrl(config.url),
       collision: false,
       maxAvailableZoom: 20,
       visible: config.enabled
@@ -135,7 +137,7 @@ export default class NormalPoint {
     for (const key in symbol) {
       if (['bringToTop', 'fitView'].includes(key)) continue;
       if (key === 'markerFile') {
-        data[key] = setMinioUrl(symbol[key]);
+        data[key] = this.setResUrl(symbol[key]);
         continue;
       }
       data[key] = symbol[key];
@@ -156,7 +158,7 @@ export default class NormalPoint {
     let val = value;
     let key = k;
     if (key === 'markerFile') {
-      val = setMinioUrl(value);
+      val = this.setResUrl(value);
     }
     if (key === 'markerFillOpacity') {
       key = 'markerOpacity';
@@ -230,5 +232,9 @@ export default class NormalPoint {
 
   destroy() {
     this.lyr.remove();
+  }
+
+  setResUrl(url) {
+    return this.viewer.baseUrl ? this.viewer.baseUrl + url : setMinioUrl(url);
   }
 }
