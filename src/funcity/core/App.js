@@ -1,8 +1,8 @@
 /*
  * @Author: 苏东鹏
  * @Date: 2023-11-29 15:54:21
- * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2023-12-12 17:48:25
+ * @LastEditors: cy
+ * @LastEditTime: 2023-12-14 14:08:19
  * @Description:Funcity 根模块，用于挂载各个组件
  */
 /* eslint-disable class-methods-use-this */
@@ -29,13 +29,25 @@ export class Funcity {
   }
 
   initByConfig(dom, config) {
+    const viewer = {};
+    Object.defineProperty(viewer, 'document', {
+      value: dom,
+      enumerable: false,
+      writable: false,
+      configurable: false
+    });
     const map = new maptalks.Map(dom, {
       ...config.defaultView,
       lights: {
         ...mapConfig.lights
       }
     });
-
+    Object.defineProperty(viewer, 'map', {
+      value: map,
+      enumerable: false,
+      writable: false,
+      configurable: false
+    });
     this.defaultView = config.defaultView;
     const extent = new maptalks.Extent(config.extent);
     map.setMaxExtent(extent);
@@ -46,7 +58,28 @@ export class Funcity {
       sceneConfig
     });
     groupLayer.addTo(map);
-    return map;
+
+    Object.defineProperty(viewer, 'groupLayer', {
+      value: groupLayer,
+      enumerable: false,
+      writable: false,
+      configurable: false
+    });
+
+    Object.defineProperty(viewer, 'threeLayer', {
+      value: threeLayer,
+      enumerable: false,
+      writable: false,
+      configurable: false
+    });
+
+    Object.defineProperty(viewer, 'baseUrl', {
+      value: process.env.VITE_APP_API_BASE_URL,
+      enumerable: false,
+      writable: false,
+      configurable: false
+    });
+    return viewer;
   }
 
   initThreeLayer() {
@@ -60,11 +93,12 @@ export class Funcity {
 
   init(dom, config) {
     if (!(dom instanceof HTMLElement)) return undefined;
-    const map = config ? this.initByConfig(dom, config) : this.create(dom);
+    const viewer = config ? this.initByConfig(dom, config) : this.create(dom);
+    const { map } = viewer;
     if (map.isLoaded()) {
       map.options.centerCross = true;
 
-      this.layerHandler = new LayerHandler(map);
+      this.layerHandler = new LayerHandler(viewer);
       this.layerHandler.initLayers(config.layers);
       // 环境模块
       this.envManager = new EnvManager(map);
@@ -80,11 +114,25 @@ export class Funcity {
       this.postEffect = new PostEffect(map);
     }
     this.map = map;
+    this.viewer = viewer;
     return this;
   }
 
   create(dom) {
+    const viewer = {};
+    Object.defineProperty(viewer, 'document', {
+      value: dom,
+      enumerable: false,
+      writable: false,
+      configurable: false
+    });
     const map = new maptalks.Map(dom, Tools.copy(mapConfig));
+    Object.defineProperty(viewer, 'map', {
+      value: map,
+      enumerable: false,
+      writable: false,
+      configurable: false
+    });
     this.defaultView = {
       center: [...mapConfig.center],
       zoom: mapConfig.zoom,
@@ -105,7 +153,27 @@ export class Funcity {
     });
     groupLayer.addTo(map);
     map.groupLayer = groupLayer;
-    return map;
+    Object.defineProperty(viewer, 'groupLayer', {
+      value: groupLayer,
+      enumerable: false,
+      writable: false,
+      configurable: false
+    });
+
+    Object.defineProperty(viewer, 'threeLayer', {
+      value: threeLayer,
+      enumerable: false,
+      writable: false,
+      configurable: false
+    });
+
+    Object.defineProperty(viewer, 'baseUrl', {
+      value: process.env.VITE_APP_API_BASE_URL,
+      enumerable: false,
+      writable: false,
+      configurable: false
+    });
+    return viewer;
   }
 
   save() {
