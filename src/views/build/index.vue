@@ -1,13 +1,13 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-12-13 15:50:41
+ * @LastEditTime: 2023-12-14 17:18:57
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
 -->
 <template>
-  <div class="fun-container" v-loading="state.loading">
+  <div class="fun-container">
     <mapTop :moduleId="state.id" @click="handleMenu" v-if="state.id" />
     <div class="build-container flex">
       <layerDrawer
@@ -72,7 +72,6 @@ import environmentCom from '@/views/build/components/environment.vue';
 import EnvironmentThree from '@/views/build/components/EnvironmentThree.vue';
 import mapTop from '@/views/build/components/mapTop.vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
-// import rendering from '@/views/build/components/rendering.vue';
 import layerConfig from '@/views/build/components/layerConfig.vue';
 import mapControl from '@/views/build/components/mapControl.vue';
 import {
@@ -86,6 +85,7 @@ import {
 import { getDateObj, uuid, base64ToFile } from '@/utils/util';
 import { getActive, setActive } from '@/utils/auth';
 import useFrontToMap from '@/hooks/useFrontToMap';
+import LoadingController from '@/utils/loading';
 import Funcity from '../../funcity';
 
 // 全局代理的数据
@@ -93,6 +93,7 @@ const dom = ref();
 const router = useRouter();
 const route = useRoute();
 const store = useStore();
+const loadingController = new LoadingController();
 
 const menu = {
   瓦片图层: 'tilelayer',
@@ -101,7 +102,6 @@ const menu = {
   地形服务: '地形服务'
 };
 const state = reactive({
-  loading: true,
   // 当前场景id
   id: null,
   activeOption: null,
@@ -322,6 +322,7 @@ const initMap = (cloudData) => {
     if (import.meta.env.DEV) {
       window.map = funcity.map;
     }
+    loadingController.hideLoading();
   });
 };
 // 获取获取所有树列表
@@ -343,7 +344,6 @@ const initScene = (moduleId) => {
     });
     // 初始化地图
     initMap(state.maptalksMap);
-    state.loading = false;
   });
 };
 const initLayers = (config) => {
@@ -375,7 +375,6 @@ const initLayers = (config) => {
       console.log(state.layerInfo);
       handleLayerData(state.layerInfo);
       state.showLayerDialog = false;
-      state.loading = false;
     });
 };
 const layerDrawerFun = (params) => {
@@ -431,13 +430,16 @@ const layerDrawerFun = (params) => {
       break;
   }
 };
+const simulateProgress = () => {
+  // 使用示例
+  loadingController.showLoading();
+};
 /**
  * 监听获取新建图层数据
  */
 watch(
   () => store.state.active.layerInfo,
   (n) => {
-    state.loading = true;
     state.layerInfo = n;
     initLayers(n);
   },
@@ -456,18 +458,14 @@ watch(
   },
   { immediate: true, deep: true }
 );
-// watch(
-//   () => store.state.active.layerActiveObj,
-//   (n) => {
-//     console.log('%c [ n ]-418', 'font-size:13px; background:#16cba8; color:#5affec;', n);
-//   }
-// );
+
 onMounted(() => {
   nextTick(() => {
     // 保存当前场景id
     state.id = Number(route.params.id);
     localStorage.setItem('sceneId', state.id);
     initScene(state.id);
+    simulateProgress();
   });
 });
 
