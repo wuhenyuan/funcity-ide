@@ -1,0 +1,112 @@
+/*
+ * @Author: Su
+ * @Date: 2023-12-14 15:58:39
+ * @LastEditTime: 2023-12-14 17:09:03
+ * @LastEditors: su
+ * @Description:
+ * @FilePath: \funcity-ide\src\utils\loading.js
+ */
+import LoadingBar from '@/assets/images/loading/LoadingBar.png';
+import loadBarBg from '@/assets/images/loading/progress1.png';
+
+export default class LoadingController {
+  constructor() {
+    this.loadingElement = document.createElement('div');
+    this.progressElement = document.createElement('div');
+    this.progressBarBoxElement = document.createElement('div');
+    this.progressBarElement = document.createElement('div');
+    this.loadingElement.style.display = 'none';
+    this.loadingElement.className = 'custom-loading';
+    this.progressElement.className = 'custom-loading-text';
+    this.progressBarBoxElement.className = 'custom-loading-bar-box';
+    this.progressBarElement.className = 'custom-loading-bar';
+    this.loadingElement.appendChild(this.progressElement);
+    this.loadingElement.appendChild(this.progressBarBoxElement);
+    this.progressBarBoxElement.appendChild(this.progressBarElement);
+    document.body.appendChild(this.loadingElement);
+    this.loadStyle();
+    this.loadTextStyle();
+    this.loadBoxStyle();
+    this.loadBarStyle();
+  }
+
+  loadStyle() {
+    this.loadingElement.style.width = '100%';
+    this.loadingElement.style.height = '100%';
+    this.loadingElement.style.backgroundColor = 'rgba(0, 0, 0, 0.3)';
+    this.loadingElement.style.backgroundImage = `url(${LoadingBar})`;
+    this.loadingElement.style.backgroundSize = '823px 150px';
+    this.loadingElement.style.backgroundPosition = 'center';
+    this.loadingElement.style.position = 'fixed';
+    this.loadingElement.style.top = '0';
+    this.loadingElement.style.left = '0';
+    this.loadingElement.style.zIndex = '1';
+  }
+
+  loadTextStyle() {
+    this.progressElement.style.position = 'absolute';
+    this.progressElement.style.top = '44%';
+    this.progressElement.style.left = '50%';
+    this.progressElement.style.transform = 'translateX(-50%)';
+    this.progressElement.style.textShadow = '0 0 10px #00fced';
+    this.progressElement.style.fontSize = '24px';
+    this.progressElement.style.color = '#fff';
+    this.progressElement.style.fontFamily = '优设标题黑';
+  }
+
+  loadBoxStyle() {
+    this.progressBarBoxElement.style.position = 'absolute';
+    this.progressBarBoxElement.style.overflow = 'hidden';
+    this.progressBarBoxElement.style.top = '73px';
+    this.progressBarBoxElement.style.left = '228px';
+    this.progressBarBoxElement.style.width = '365px';
+    this.progressBarBoxElement.style.height = '14px';
+    this.progressBarBoxElement.style.top = 'calc(50% - 14px / 2)';
+    this.progressBarBoxElement.style.left = 'calc(50% - 365px / 2)';
+  }
+
+  loadBarStyle() {
+    this.progressBarElement.style.width = '100%';
+    this.progressBarElement.style.height = '100%';
+    this.progressBarElement.style.backgroundImage = `url(${loadBarBg})`;
+    this.progressBarElement.style.backgroundSize = 'cover';
+    this.progressBarElement.style.backgroundRepeat = 'no-repeat';
+    this.progressBarElement.style.backgroundPosition = 'center';
+    this.progressBarElement.style.transition = 'transform 0.8s linear';
+  }
+
+  showLoading(showProgress = true) {
+    this.loadingElement.style.display = 'block';
+    if (showProgress) {
+      this.startProgress();
+    }
+  }
+
+  hideLoading() {
+    this.stopProgress();
+    setTimeout(() => {
+      this.loadingElement.style.display = 'none';
+    }, 100);
+  }
+
+  updateProgress(value) {
+    this.progressBarElement.style.width = `${value}%`;
+    this.progressElement.innerText = `${value}%`;
+  }
+
+  startProgress() {
+    let progress = 0;
+    const interval = setInterval(() => {
+      progress += 10;
+      if (progress > 100) {
+        clearInterval(interval);
+      } else {
+        this.updateProgress(progress);
+      }
+    }, 10);
+  }
+
+  stopProgress() {
+    this.updateProgress(100);
+  }
+}
