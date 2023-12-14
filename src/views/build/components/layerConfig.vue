@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-11-27 16:39:39
- * @LastEditTime: 2023-12-13 17:51:01
- * @LastEditors: su
+ * @LastEditTime: 2023-12-14 11:55:00
+ * @LastEditors: chris.c Chris.C@frontop.cn
  * @Description: 图层设置
  * @FilePath: \funcity-ide\src\views\build\components\layerConfig.vue
 -->
@@ -84,7 +84,7 @@
             v-model="state.data.rightSideOptions.renderType"
             :dic="dataTypeDic"
             placeholder="placeholder"
-            @change="handleChange('renderType', state.data.rightSideOptions.renderType)"
+            @change="handleChange('renderType', state.data)"
           >
           </ft-select>
         </el-form-item>
@@ -138,7 +138,7 @@
             type="number"
             :controls="false"
             v-model="lineStyle.height"
-            @change="handleChange('altitude', lineStyle.height)"
+            @change="handleChange('height', lineStyle.height)"
           ></ft-input>
         </el-form-item>
         <el-form-item v-if="state.data.dataType === 'point'" label="拔高倍数">
@@ -248,7 +248,7 @@
           <template v-if="state.data.rightSideOptions.renderType === '3D围栏'">
             <el-tabs
               v-model="state.data.rightSideOptions.ftMaterialType"
-              @tab-change="handleChange('ftMaterialType', store.state.active.layerActive)"
+              @tab-change="handleChange('ftMaterialType', state.data.rightSideOptions)"
             >
               <el-tab-pane label="矢量" name="ripple">
                 <el-form-item label="颜色">
