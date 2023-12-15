@@ -2,8 +2,8 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2021-04-22 16:25:54
- * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-12-07 17:03:40
+ * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2023-12-08 14:56:54
  */
 import { createRouter, createWebHashHistory } from 'vue-router';
 // eslint-disable-next-line import/no-unresolved
