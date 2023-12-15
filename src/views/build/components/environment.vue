@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-31 14:20:50
- * @LastEditTime: 2023-12-13 15:25:08
- * @LastEditors: su
+ * @LastEditTime: 2023-12-15 16:33:51
+ * @LastEditors: chris.c Chris.C@frontop.cn
  * @Description: 场景设置
  * @FilePath: \funcity-ide\src\views\build\components\environment.vue
 -->
@@ -438,6 +438,8 @@ const getCameraView = () => {
   const { funcity } = window;
   if (funcity) {
     const cache = funcity.map.getView();
+    cache.gap = 0;
+    cache.duration = 1.5;
     // 视角漫游数新增
     state.viewsConfig.roams.push(cache);
     funcity.viewControl.roams = cloneDeep(state.viewsConfig.roams);
