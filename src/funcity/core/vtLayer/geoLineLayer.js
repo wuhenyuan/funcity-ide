@@ -4,11 +4,10 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-11-07 16:07:10
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2023-12-14 10:58:47
+ * @LastEditTime: 2023-12-15 10:00:56
  * @FilePath: \funcity-ide\src\funcity\core\vtLayer\geoPointLayer.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
-import { useStore } from 'vuex';
 import { setMinioUrl } from '@/config';
 import NormalLine from '../entity/line/NormalLine';
 import RippleWallLine from '../entity/line/RippleWallLine';
@@ -16,12 +15,12 @@ import RippleWallLine from '../entity/line/RippleWallLine';
 const { maptalks } = window;
 
 class GeoLineLayer {
-  constructor(map, lyr) {
-    this.map = map;
+  constructor(viewer, lyr) {
+    this.viewer = viewer;
+    this.map = viewer.map;
     // threelayer
     this.lyr = lyr;
     this.resource = {};
-    this.store = useStore();
   }
 
   async initLayerByConfig(config, options = {}) {
