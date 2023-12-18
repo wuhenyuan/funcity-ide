@@ -281,7 +281,23 @@ export const cityData = [
           roamGap: 5,
           flyTime: 1,
           roams: []
-        }
+        },
+        defaultView: [
+          {
+            // 偏转角
+            bearing: 47.92,
+            // 坐标
+            center: [114.382389, 22.722853],
+            // 缩放层级
+            zoom: 18.24,
+            // 俯仰角
+            pitch: 79.7,
+            // 间隔时间
+            gap: 0,
+            // 持续时间
+            duration: 1.5
+          }
+        ]
       }
     },
     layers: []

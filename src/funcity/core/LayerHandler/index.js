@@ -2,8 +2,8 @@
 /*
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-11-28 14:36:33
- * @LastEditors: cy
- * @LastEditTime: 2023-12-14 15:06:33
+ * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2023-12-15 10:01:01
  * @FilePath: \funcity-ide\src\funcity\core\LayerHandler\index.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -76,8 +76,8 @@ export default class LayerHandler {
   // labor是不同图层的主管集合，有需要可以加
   initLabor() {
     const threeLayer = this.map.getLayer('group').getLayer('threeLayer');
-    this.labor.geoLineLabor = new GeoLineLayer(this.map, threeLayer);
     this.labor.geoPolygonLabor = new GeoPolygonLayer(this.viewer);
+    this.labor.geoLineLabor = new GeoLineLayer(this.viewer, threeLayer);
     this.labor.geoPointLabor = new GeoPointLayer(this.viewer);
   }
 
