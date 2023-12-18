@@ -285,18 +285,20 @@ export const PolygonGeojsonRightOptions = {
     heightVal: 1,
     fill: {
       ftMarkerType: 0, // 0颜色/1贴图/2模型
-      fillByKey: '单一', // 根据字段大小贴图
-      opacity: 1,
-      UVType: '拉伸',
-      ColorAdd: null,
-      lightAdd: false,
+      fillByKey: '单一', // 根据字段大小贴图   所在类型：【0,1】
+      opacity: 1, // 透明度  所在类型：【0,1】
+      UVType: '拉伸', // 贴图样式 所在类型：【1】
+      ColorAdd: null, // 颜色叠加  所在类型：【1】
+      lightAdd: false, // 亮度叠加 所在类型：【1】
       fillArr: {
+        // 所在类型：【0】
         // 数值从0-1 一个数值代表一个节点
         0: {
           color: 0x00ffff
         }
       },
       uvArr: {
+        // 所在类型：【1】
         // 数值从0-1 一个数值代表一个节点
         0: {
           topUrl: '',
@@ -373,22 +375,24 @@ export const PolygonGeojsonRightOptions = {
     // 拔高(altitudeScale)
     heightKey: '无',
     heightVal: 1,
-    opacity: 1,
+    opacity: 1, // 透明度
     fill: {
       ftMarkerType: 0, // 0颜色/1贴图/2模型
-      fillByKey: '单一', // 根据字段大小贴图
-      UVType: '拉伸', // 贴图样式
-      UVHeight: 1,
-      UVOffset: [0, 0],
-      ColorAdd: null, // 颜色叠加
-      lightAdd: false, // 亮度叠加
+      fillByKey: '单一', // 根据字段大小贴图 所在类型：【0,1】
+      UVType: '拉伸', // 贴图样式 所在类型：【1】
+      UVHeight: 1, // 贴图高度 所在类型：【1】
+      UVOffset: [0, 0], // 贴图滚动 所在类型：【1】
+      ColorAdd: null, // 颜色叠加  所在类型：【1】
+      lightAdd: false, // 亮度叠加  所在类型：【1】
       fillArr: {
+        // 所在类型：【0】
         // 数值从0-1 一个数值代表一个节点
         0: {
           color: 0x00ffff
         }
       },
       uvArr: {
+        // 所在类型：【1】
         // 数值从0-1 一个数值代表一个节点
         0: {
           topUrl: '',
@@ -402,7 +406,7 @@ export const PolygonGeojsonRightOptions = {
     // 离地高度(defaultAltitude)
     altitudeAddkey: '无', // 加上字段 跟拔高设置一样
     altitude: 0,
-    opacity: 1,
+    opacity: 1, // 透明度
     waveNormal: '', // 法线纹理地址
     wavePerturbation: ' ', // 水波扰动纹理
     // 水体流向方向，取值范围，0-360，单位度
