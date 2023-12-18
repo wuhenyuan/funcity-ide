@@ -202,13 +202,19 @@ export const LineGeojsonRightOptions = {
       // 贴图
       fill: '',
       // 水平缩放 -10-10
-      repeatX: 1,
-      // 垂直缩放 -10-10
-      repeatY: 1,
-      // 水平偏移
-      offsetX: 0,
-      // 垂直偏移
-      offsetY: 0,
+      // repeatX: 1,
+      // // 垂直缩放 -10-10
+      // repeatY: 1,
+      // // 水平偏移
+      // offsetX: 0,
+      // // 垂直偏移
+      // offsetY: 0,
+      // 速度
+      speed: 0,
+      // 平铺数量
+      repeatX: 100,
+      // 运动方向 0 向上 1 向右 2 向右 3 向下
+      direction: 0,
       // 发光
       bloom: false
     }
