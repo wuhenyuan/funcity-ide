@@ -8,7 +8,7 @@
 import { onMounted, ref } from 'vue';
 import useMap from '@/hooks/useMap';
 import useGUI from '@/hooks/useGUI';
-import GeoPolygonLayer from '../../funcity/core/LayerHandler/GeoPolygonLayer';
+import GeoPolygonLayer from '../../funcity/core/vtLayer/GeoPolygonLayer';
 import { PolygonGeojsonRightOptions } from '../../funcity/config/default';
 
 const testdata = {
@@ -19,7 +19,7 @@ const testdata = {
   name: 'mian.geojson',
   id: 612,
   type: 'geojson',
-  url: 'version-test/a3449976-c848-4e9f-84e5-a1b2f34e8a02.geojson'
+  url: 'json/maonan.geojson'
 };
 const { gui } = useGUI();
 
@@ -27,14 +27,25 @@ const container = ref();
 onMounted(() => {
   const map = useMap(container.value);
   if (map.isLoaded()) {
-    const geopolygonManager = new GeoPolygonLayer(map);
+    const viewer = {
+      groupLayer: map.groupLayer,
+      map,
+      threeLayer: map.threeLayer,
+      layers: [],
+      document: container.value,
+      baseUrl: 'http://10.0.3.10/funcity/'
+    };
+    const geopolygonManager = new GeoPolygonLayer(viewer);
     window.geopolygonManager = geopolygonManager;
     console.log('geopolygonManager', geopolygonManager);
-    geopolygonManager.initLayerByConfig(testdata).then((layer) => {
-      layer.on('dataload', (e) => {
-        map.fitExtent(e.extent);
-      });
-    });
+    geopolygonManager.initLayerByConfig(testdata);
+    // const { layer } = geopolygonManager.initLayerByConfig(testdata);
+    // layer.then((l) => {
+    //   l.on('dataload', (e) => {
+    //     map.fitExtent(e.extent);
+    //   });
+    // });
+
     const f1 = gui.value.addFolder('基础设置');
     f1.open();
     f1.add({ layerType: '区域面' }, 'layerType', {
@@ -46,18 +57,17 @@ onMounted(() => {
     });
 
     f1.addColor({ color: 'rgb(233,233,233)' }, 'color').onChange((val) => {
-      geopolygonManager.entities.get(612).setFillColor('sidePolygon', val);
-      console.log('geopolygonManager', geopolygonManager.entities.get(612)._layer.getStyle());
+      geopolygonManager.entities.get(612).setFillColor(val);
+      // console.log('geopolygonManager', geopolygonManager.entities.get(612).layer.getStyle());
     });
 
     f1.add({ opacity: 1 }, 'opacity', 0, 1).onChange((val) => {
       geopolygonManager.setLayerOpacity(612, val);
-      console.log('geopolygonManager', geopolygonManager.entities.get(612)._layer.getStyle());
+      // console.log('geopolygonManager', geopolygonManager.entities.get(612)._layer.getStyle());
     });
 
     f1.add({ heightVal: 1 }, 'heightVal', 0, 10).onChange((val) => {
       geopolygonManager.entities.get(612).setHeight(val);
-      console.log('geopolygonManager', geopolygonManager.entities.get(612)._layer.getStyle());
     });
 
     f1.add({ altitude: 10 }, 'altitude', 0, 50).onChange((val) => {

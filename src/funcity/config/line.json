@@ -1,27 +1,44 @@
 {
-  "fileName": "9bb5b72c-de03-491d-b5dd-f657c0bbb93a.geojson",
-  "rightSideOptions": {
-    "maxZoom": 22,
-    "minZoom": 0,
-    "style": {
-      "altitude": 0,
-      "color": "#fff",
-      "repeatX": 1,
-      "bloom": false,
-      "repeatY": 1,
-      "opacity": 1,
-      "fill": null,
-      "lineWidth": 5,
-      "speed": 1
+  "filter": ["all", ["==", "$layer", "building"], ["==", "$type", "Polygon"]],
+  "renderPlugin": {
+    "type": "lit",
+    "dataConfig": {
+      "type": "3d-extrusion",
+      "altitudeProperty": "height",
+      "minHeightProperty": "min_height",
+      "altitudeScale": 1,
+      "defaultAltitude": 10,
+      "topThickness": 2,
+      "top": true,
+      "side": false
     },
-    "renderType": "普通线"
+    "sceneConfig": {
+      "animation": null,
+      "animationDuration": 800
+    }
   },
-  "enable": true,
-  "dataType": "line",
-  "name": "xian.geojson",
-  "dropList": "[无, ST_ID, R_LM_ID, CROSSFLAG, DIRECTION, MESH, WIDTH, L_ID, L_LM_ID, STATUS, L_NO, S_WIDTH, E_WIDTH, T_DRCT, TOLL, L_TYPE]",
-  "id": 1756,
-  "type": "geojson",
-  "url": "version-test/cityScene/1407967447/9bb5b72c-de03-491d-b5dd-f657c0bbb93a.geojson",
-  "fileType": "MultiLineString"
+  "symbol": {
+    "polygonOpacity": 0.6,
+    "material": {
+      "baseColorTexture": "/resources/msd/city/webp8.jpg",
+      "baseColorFactor": [0.3137254901960784, 0.30980392156862746, 0.3137254901960784, 1],
+      "hsv": [-0.022, -0.511, -0.362],
+      "baseColorIntensity": 0.84,
+      "contrast": 3.564,
+      "outputSRGB": 1,
+      "roughnessFactor": 0.11,
+      "metallicFactor": 0.67,
+      "uvScale": [0.05, 0.05],
+      "uvOffset": [0.2, 0.35],
+      "uvRotation": 0.8028514559173915,
+      "emissiveTexture": "/resources/msd/city/webp6.jpg",
+      "emissiveFactor": [0, 0, 0],
+      "emitColorFactor": 0.27,
+      "emitMultiplicative": 0,
+      "albedoPBRFactor": 1,
+      "outputLinear": 0,
+      "clearCoatF0": 0.04,
+      "emitColor": [0, 0, 0]
+    }
+  }
 }

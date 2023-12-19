@@ -4,44 +4,346 @@
 /*
  * @Author: 苏东鹏
  * @Date: 2023-10-27 15:33:44
- * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-12-11 16:56:28
+ * @LastEditors: cy
+ * @LastEditTime: 2023-12-19 21:24:40
  * @Description:  Geojson 数据
  */
+
+import { setMinioUrl } from '@/config';
+
 import renderPlugins from '../../../config/renderPlugins';
 import Tools from '../../../utils/Tools';
 import texWaveNormal from '../../../data/waterTexture/texWaveNormal.png';
 import texWavePerturbation from '../../../data/waterTexture/texWavePerturbation.png';
 
+const { maptalks } = window;
 export default class GeoPolygon {
-  constructor(geoLayer, renderType, styleMap) {
-    if (!styleMap) return console.error(new Error('未传入style的Map数据结构'));
-    try {
-      this.dataName = GeoPolygon.getName(geoLayer.options.data);
-    } catch (error) {
-      this.dataName = 'singleData';
-      console.log('error', error);
-    }
-    this.layerId = geoLayer.getId();
-    this.styleMap = styleMap;
-    this.outlineVisible = this.styleMap.get('outline').symbol.visible;
-    this.renderType = renderType;
-    Object.defineProperty(this, '_layer', {
-      value: geoLayer,
+  constructor(viewer, options) {
+    this.viewer = viewer;
+    this.initLayerByOpt(viewer, options);
+    Object.defineProperty(this, 'getRenderPlugin', {
+      value: {
+        topPolygon: () => {
+          return Tools.copy(renderPlugins.polygon.lit);
+        },
+        sidePolygon: () => {
+          return Tools.copy(renderPlugins.polygon.lit);
+        },
+        outline: () => {
+          return Tools.copy(renderPlugins.line.line);
+        },
+        water: () => {
+          return Tools.copy(renderPlugins.polygon.water);
+        }
+      },
       enumerable: false,
       writable: false,
       configurable: false
     });
-    return new Proxy(this, {
-      get: (target, property) => target[property],
-      set: (target, property, value) => {
-        target[property] = value;
-        if (property === 'renderType') {
-          this.switchRenderType(value);
+
+    Object.defineProperty(this, 'getStyleByType', {
+      value: {
+        topPolygon: () => {
+          return Tools.copy(renderPlugins.polygonStyle.topPolygon);
+        },
+        sidePolygon: () => {
+          return Tools.copy(renderPlugins.polygonStyle.sidePolygon);
+        },
+        water: () => {
+          return Tools.copy(renderPlugins.polygonStyle.water);
         }
-        return true;
-      }
+      },
+      enumerable: false,
+      writable: false,
+      configurable: false
     });
+    this.optionsField = {
+      区域面: 'planStyle',
+      建筑效果: 'buildingStyle',
+      水体效果: 'waterStyle'
+    };
+  }
+
+  initLayerByOpt(viewer, config) {
+    const { url, name, rightSideOptions, id } = config;
+    this.curOptions = rightSideOptions;
+    // 获取数据
+    fetch(this.setResUrl(url)).then((json) => {
+      // eslint-disable-next-line consistent-return
+      json.json().then((res) => {
+        if (!res) return undefined;
+        const layer = new maptalks.GeoJSONVectorTileLayer(name, {
+          data: res,
+          minZoom: rightSideOptions.minZoom,
+          maxZoom: rightSideOptions.maxZoom,
+          features: true
+        });
+        layer.id = id;
+        const styleMap = this.handleOptionStyle(rightSideOptions);
+        this.styleMap = styleMap;
+        console.log(styleMap);
+        // const style = [...styleMap.values()];
+        if (styleMap) layer.setStyle({ style: Tools.copy(styleMap) });
+        try {
+          layer.addTo(viewer.groupLayer);
+        } catch (error) {
+          console.warn('根结点没有创建或使用别名', error);
+        }
+        layer.on('dataload', (e) => {
+          viewer.map.fitExtent(e.extent);
+        });
+        this.layer = layer;
+      });
+    });
+  }
+
+  handleOptionStyle(rightSideOptions) {
+    const { renderType } = rightSideOptions;
+
+    if (renderType === '区域面') {
+      return this.setPlanStyleByOpts(rightSideOptions);
+    }
+    if (renderType === '建筑效果') {
+      return this.setBuildingStyleByOpts(rightSideOptions);
+    }
+    if (renderType === '水体效果') {
+      return this.setWaterStyleByOpts(rightSideOptions);
+    }
+    return [];
+  }
+
+  setWaterStyleByOpts(opt) {
+    const waterStyle = Tools.copy(this.getStyleByType.water());
+    const styleConfig = opt[this.optionsField[opt.renderType]];
+    waterStyle.symbol.texWaveNormal = this.setResUrl(styleConfig.waveNormal);
+    waterStyle.symbol.texWavePerturbation = this.setResUrl(styleConfig.wavePerturbation);
+    waterStyle.symbol.waterDirection = styleConfig.waterDirection;
+    waterStyle.symbol.waterBaseColor = GeoPolygon.normalizeColor(styleConfig.waterBaseColor);
+    return [waterStyle];
+  }
+
+  setPlanStyleByOpts(opt) {
+    const styleArr = [];
+    const styleConfig = opt[this.optionsField[opt.renderType]];
+
+    // 单一填充效果
+    if (styleConfig.fill[styleConfig.fill.ftMarkerType].fillByKey === null) {
+      // 判断是否拉伸
+      const isExt = styleConfig.heightKey !== null;
+      // 设置顶部样式
+      const topStyle = Tools.copy(this.getStyleByType.topPolygon());
+      topStyle.filter = true;
+      topStyle.renderPlugin.dataConfig.altitudeScale = isExt ? styleConfig.heightVal : 0;
+      topStyle.renderPlugin.dataConfig.altitudeProperty = isExt ? styleConfig.heightKey : null;
+      topStyle.renderPlugin.dataConfig.minHeightProperty = null;
+      topStyle.symbol.polygonOpacity = styleConfig.fill[styleConfig.fill.ftMarkerType].opacity;
+      if (styleConfig.fill.ftMarkerType === 0) {
+        topStyle.symbol.material.baseColorFactor = GeoPolygon.normalizeColor(
+          styleConfig.fill[styleConfig.fill.ftMarkerType].fillArr[0].color
+        );
+      } else {
+        topStyle.symbol.material.baseColorTexture = this.setResUrl(
+          styleConfig.fill[styleConfig.fill.ftMarkerType].uvArr[0].topUrl
+        );
+      }
+      styleArr.push(topStyle);
+      // 如果有拉伸，设置侧面样式
+      if (isExt) {
+        const sideStyle = Tools.copy(this.getStyleByType.sidePolygon());
+        sideStyle.filter = true;
+        sideStyle.renderPlugin.dataConfig.altitudeScale = isExt ? styleConfig.heightVal : 0;
+        sideStyle.renderPlugin.dataConfig.altitudeProperty = isExt ? styleConfig.heightKey : null;
+        sideStyle.renderPlugin.dataConfig.minHeightProperty = null;
+        sideStyle.symbol.polygonOpacity = styleConfig.fill[styleConfig.fill.ftMarkerType].opacity;
+        if (styleConfig.fill.ftMarkerType === 0) {
+          sideStyle.symbol.material.baseColorFactor = GeoPolygon.normalizeColor(
+            styleConfig.fill[styleConfig.fill.ftMarkerType].fillArr[0].color
+          );
+        } else {
+          sideStyle.symbol.material.baseColorTexture = this.setResUrl(
+            styleConfig.fill[styleConfig.fill.ftMarkerType].uvArr[0].sideUrl
+          );
+        }
+        styleArr.push(sideStyle);
+      }
+      // 根据条件渲染
+    } else {
+      const fillArrOpts = styleConfig.fill.ftMarkerType === 0 ? 'fillArr' : 'uvArr';
+      const fillArr = styleConfig.fill[styleConfig.fill.ftMarkerType][fillArrOpts];
+      const areas = Object.keys(fillArr);
+      areas.forEach((marker, index) => {
+        // 判断是否拉伸
+        const isExt = styleConfig.heightKey !== null;
+        // 设置顶部样式
+        const topStyle = Tools.copy(this.getStyleByType.topPolygon());
+        topStyle.filter = GeoPolygon.getFilter(
+          styleConfig.fill[styleConfig.fill.ftMarkerType].fillByKey,
+          marker,
+          areas[index + 1]
+        );
+        topStyle.renderPlugin.dataConfig.altitudeScale = isExt ? styleConfig.heightVal : 0;
+        topStyle.renderPlugin.dataConfig.altitudeProperty = isExt ? styleConfig.heightKey : null;
+        topStyle.renderPlugin.dataConfig.minHeightProperty = null;
+        topStyle.symbol.polygonOpacity = styleConfig.fill[styleConfig.fill.ftMarkerType].opacity;
+        if (styleConfig.fill.ftMarkerType === 0) {
+          topStyle.symbol.material.baseColorFactor = GeoPolygon.normalizeColor(
+            styleConfig.fill[styleConfig.fill.ftMarkerType].fillArr[marker].color
+          );
+        } else {
+          topStyle.symbol.material.baseColorTexture = this.setResUrl(
+            styleConfig.fill[styleConfig.fill.ftMarkerType].uvArr[marker].topUrl
+          );
+        }
+        styleArr.push(topStyle);
+        // 如果有拉伸，设置侧面样式
+        if (isExt) {
+          const sideStyle = Tools.copy(this.getStyleByType.sidePolygon());
+          sideStyle.filter = GeoPolygon.getFilter(
+            styleConfig.fill[styleConfig.fill.ftMarkerType].fillByKey,
+            marker,
+            areas[index + 1]
+          );
+          sideStyle.renderPlugin.dataConfig.altitudeScale = isExt ? styleConfig.heightVal : 0;
+          sideStyle.renderPlugin.dataConfig.altitudeProperty = isExt ? styleConfig.heightKey : null;
+          sideStyle.renderPlugin.dataConfig.minHeightProperty = null;
+          sideStyle.symbol.polygonOpacity = styleConfig.fill[styleConfig.fill.ftMarkerType].opacity;
+          if (styleConfig.fill.ftMarkerType === 0) {
+            sideStyle.symbol.material.baseColorFactor = GeoPolygon.normalizeColor(
+              styleConfig.fill[styleConfig.fill.ftMarkerType].fillArr[marker].color
+            );
+          } else {
+            sideStyle.symbol.material.baseColorTexture = this.setResUrl(
+              styleConfig.fill[styleConfig.fill.ftMarkerType].uvArr[marker].sideUrl
+            );
+          }
+          styleArr.push(sideStyle);
+        }
+      });
+    }
+    return styleArr;
+  }
+
+  setBuildingStyleByOpts(opt) {
+    const styleArr = [];
+    const styleConfig = opt[this.optionsField[opt.renderType]];
+
+    // 单一填充效果
+    if (styleConfig.fill[styleConfig.fill.ftMarkerType].fillByKey === null) {
+      // 判断是否拉伸
+      const isExt = styleConfig.heightKey !== null;
+      // 设置顶部样式
+      const topStyle = Tools.copy(this.getStyleByType.topPolygon());
+      topStyle.filter = true;
+      topStyle.renderPlugin.dataConfig.altitudeScale = isExt ? styleConfig.heightVal : 0;
+      topStyle.renderPlugin.dataConfig.altitudeProperty = isExt ? styleConfig.heightKey : null;
+      topStyle.renderPlugin.dataConfig.minHeightProperty = null;
+      topStyle.symbol.polygonOpacity = styleConfig.fill[styleConfig.fill.ftMarkerType].opacity;
+      if (styleConfig.fill.ftMarkerType === 0) {
+        topStyle.symbol.material.baseColorFactor = GeoPolygon.normalizeColor(
+          styleConfig.fill[styleConfig.fill.ftMarkerType].fillArr[0].color
+        );
+      } else {
+        topStyle.symbol.material.baseColorTexture = this.setResUrl(
+          styleConfig.fill[styleConfig.fill.ftMarkerType].uvArr[0].topUrl
+        );
+      }
+      styleArr.push(topStyle);
+      // 如果有拉伸，设置侧面样式
+      if (isExt) {
+        const sideStyle = Tools.copy(this.getStyleByType.sidePolygon());
+        sideStyle.filter = true;
+        sideStyle.renderPlugin.dataConfig.altitudeScale = isExt ? styleConfig.heightVal : 0;
+        sideStyle.renderPlugin.dataConfig.altitudeProperty = isExt ? styleConfig.heightKey : null;
+        sideStyle.renderPlugin.dataConfig.minHeightProperty = null;
+        sideStyle.symbol.polygonOpacity = styleConfig.fill[styleConfig.fill.ftMarkerType].opacity;
+        if (styleConfig.fill.ftMarkerType === 0) {
+          sideStyle.symbol.material.baseColorFactor = GeoPolygon.normalizeColor(
+            styleConfig.fill[styleConfig.fill.ftMarkerType].fillArr[0].color
+          );
+        } else {
+          sideStyle.symbol.material.baseColorTexture = this.setResUrl(
+            styleConfig.fill[styleConfig.fill.ftMarkerType].uvArr[0].sideUrl
+          );
+          sideStyle.symbol.material.uvOffset =
+            styleConfig.fill[styleConfig.fill.ftMarkerType].UVOffset;
+        }
+        styleArr.push(sideStyle);
+      }
+      // 根据条件渲染
+    } else {
+      const fillArrOpts = styleConfig.fill.ftMarkerType === 0 ? 'fillArr' : 'uvArr';
+      const fillArr = styleConfig.fill[styleConfig.fill.ftMarkerType][fillArrOpts];
+      const areas = Object.keys(fillArr);
+      // eslint-disable-next-line sonarjs/no-identical-functions
+      areas.forEach((marker, index) => {
+        // 判断是否拉伸
+        const isExt = styleConfig.heightKey !== null;
+        // 设置顶部样式
+        const topStyle = Tools.copy(this.getStyleByType.topPolygon());
+        topStyle.filter = GeoPolygon.getFilter(
+          styleConfig.fill[styleConfig.fill.ftMarkerType].fillByKey,
+          marker,
+          areas[index + 1]
+        );
+        topStyle.renderPlugin.dataConfig.altitudeScale = isExt ? styleConfig.heightVal : 0;
+        topStyle.renderPlugin.dataConfig.altitudeProperty = isExt ? styleConfig.heightKey : null;
+        topStyle.renderPlugin.dataConfig.minHeightProperty = null;
+        topStyle.symbol.polygonOpacity = styleConfig.fill[styleConfig.fill.ftMarkerType].opacity;
+        if (styleConfig.fill.ftMarkerType === 0) {
+          topStyle.symbol.material.baseColorFactor = GeoPolygon.normalizeColor(
+            styleConfig.fill[styleConfig.fill.ftMarkerType].fillArr[marker].color
+          );
+        } else {
+          topStyle.symbol.material.baseColorTexture = this.setResUrl(
+            styleConfig.fill[styleConfig.fill.ftMarkerType].uvArr[marker].topUrl
+          );
+        }
+        styleArr.push(topStyle);
+        // 如果有拉伸，设置侧面样式
+        if (isExt) {
+          const sideStyle = Tools.copy(this.getStyleByType.sidePolygon());
+          sideStyle.filter = GeoPolygon.getFilter(
+            styleConfig.fill[styleConfig.fill.ftMarkerType].fillByKey,
+            marker,
+            areas[index + 1]
+          );
+          sideStyle.renderPlugin.dataConfig.altitudeScale = isExt ? styleConfig.heightVal : 0;
+          sideStyle.renderPlugin.dataConfig.altitudeProperty = isExt ? styleConfig.heightKey : null;
+          sideStyle.renderPlugin.dataConfig.minHeightProperty = null;
+          sideStyle.symbol.polygonOpacity = styleConfig.fill[styleConfig.fill.ftMarkerType].opacity;
+          if (styleConfig.fill.ftMarkerType === 0) {
+            sideStyle.symbol.material.baseColorFactor = GeoPolygon.normalizeColor(
+              styleConfig.fill[styleConfig.fill.ftMarkerType].fillArr[marker].color
+            );
+          } else {
+            sideStyle.symbol.material.baseColorTexture = this.setResUrl(
+              styleConfig.fill[styleConfig.fill.ftMarkerType].uvArr[marker].sideUrl
+            );
+          }
+          styleArr.push(sideStyle);
+        }
+      });
+    }
+    return styleArr;
+  }
+
+  static getFilter(fillByKey, marker, nextMarker) {
+    const filter = ['all'];
+    if (nextMarker) {
+      filter.push(['>=', `${fillByKey}`, parseFloat(marker, 10)]);
+      filter.push(['<', `${fillByKey}`, parseFloat(nextMarker, 10)]);
+    } else {
+      filter.push(['>', `${fillByKey}`, parseFloat(marker, 10)]);
+    }
+
+    return filter;
+  }
+
+  setResUrl(url) {
+    if (url.indexOf('/src/assets/') !== -1) {
+      return url;
+    }
+    return this.viewer.baseUrl ? this.viewer.baseUrl + url : setMinioUrl(url);
   }
 
   static normalizeColor(_rgb, isAlpha = true) {
@@ -70,10 +372,6 @@ export default class GeoPolygon {
     return '单体数据';
   }
 
-  getLayer() {
-    return this._layer;
-  }
-
   getIndexByKey(key) {
     return [...this.styleMap.keys()].indexOf(key);
   }
@@ -82,31 +380,21 @@ export default class GeoPolygon {
   // 区域面 || 建筑效果 || 水体效果
   switchRenderType(renderType) {
     this.renderType = renderType;
-    const isShow = {
-      区域面: ['topPolygon'],
-      建筑效果: ['topPolygon', 'sidePolygon'],
-      水体效果: ['water']
-    };
-    const showList = isShow[renderType];
-    [...this.styleMap.keys()].forEach((key) => {
-      const targetStyle = this.styleMap.get(key);
-      // 处理可见性 outline 特殊处理
-      if (key !== 'outline') {
-        targetStyle.symbol.visible = showList.includes(key);
-      }
-    });
-    const cache = [...this.styleMap.values()];
-    this._layer.setStyle({ style: Tools.copy(cache) });
-    return this.styleMap;
+    this.curOptions.renderType = renderType;
+    const styleMap = this.handleOptionStyle(this.curOptions);
+    this.styleMap = styleMap;
+    // const style = [...styleMap.values()];
+    if (styleMap) this.layer.setStyle({ style: Tools.copy(styleMap) });
   }
 
   // 设置高度
   setHeight(val) {
-    ['topPolygon', 'sidePolygon'].forEach((key) => {
-      this.styleMap.get(key).renderPlugin.dataConfig.altitudeScale = val;
-      const index = this.getIndexByKey(key);
-      if (index !== undefined && index !== -1)
-        this._layer.updateDataConfig(index, { altitudeScale: val });
+    this.styleMap.forEach((style, index) => {
+      if (style.renderPlugin.type === 'lit') {
+        this.layer.updateDataConfig(index, {
+          altitudeScale: val
+        });
+      }
     });
   }
 
@@ -121,42 +409,29 @@ export default class GeoPolygon {
   }
 
   // 设置顶面透明度
-  setTopOpacity(val) {
-    const position = [...this.styleMap.keys()].indexOf('topPolygon');
-    this.styleMap.get('topPolygon').symbol.polygonOpacity = val;
-    this._layer.updateSymbol(position, { polygonOpacity: val });
+  setOpacity(val) {
+    this.styleMap.forEach((style, index) => {
+      if (style.renderPlugin.type === 'lit') {
+        this.layer.updateSymbol(index, {
+          polygonOpacity: val
+        });
+      }
+    });
   }
 
   // 设置填充色
-  // styleType: topPolygon || outline || sidePolygon || water
   // unusable: ssr || aoEffect;
-  setFillColor(styleType, rgb) {
-    const handle = {
-      topPolygon: (target, index) => {
-        const result = GeoPolygon.normalizeColor(rgb);
-        target.symbol.material.baseColorFactor = result;
-        this._layer.updateSymbol(index, {
-          material: { baseColorFactor: result }
+  setFillColor(rgb) {
+    const normColor = GeoPolygon.normalizeColor(rgb);
+    this.styleMap.forEach((style, index) => {
+      if (style.renderPlugin.type === 'lit') {
+        this.layer.updateSymbol(index, {
+          material: { baseColorFactor: normColor }
         });
-      },
-      sidePolygon(target, index) {
-        this.topPolygon(target, index);
-      },
-      outline: (target, index) => {
-        target.symbol.lineColor = rgb;
-        this._layer.updateSymbol(index, { lineColor: target.symbol.lineColor });
-      },
-      water: (target, index) => {
-        target.symbol.waterBaseColor = GeoPolygon.normalizeColor(rgb);
-        this._layer.updateSymbol(index, {
-          waterBaseColor: target.symbol.waterBaseColor
+      } else if (style.renderPlugin.type === 'water') {
+        this.layer.updateSymbol(index, {
+          waterBaseColor: normColor
         });
-      }
-    };
-    [...this.styleMap.keys()].forEach((key, index) => {
-      const target = this.styleMap.get(key);
-      if (Object.keys(handle).includes(key) && key === styleType) {
-        handle[styleType](target, index);
       }
     });
   }

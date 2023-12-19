@@ -1,3 +1,10 @@
+import water from '../../assets/images/map/water.jpg';
+import watern from '../../assets/images/map/waternormals.jpg';
+import buildtop from '../../assets/images/map/top.jpg';
+import buildside from '../../assets/images/map/side.jpg';
+import buildside2 from '../../assets/images/map/side2.jpg';
+import buildside3 from '../../assets/images/map/side3.jpg';
+
 export const mapConfig = {
   center: [116.39105683, 39.9151731], // 默认位置 北京天安门
   zoom: 16,
@@ -287,29 +294,43 @@ export const PolygonGeojsonRightOptions = {
     altitudeAddkey: '无', // 加上字段 跟拔高设置一样
     altitude: 0,
     // 拔高(altitudeScale)
-    heightKey: '无',
+    heightKey: null,
     heightVal: 1,
     fill: {
       ftMarkerType: 0, // 0颜色/1贴图/2模型
-      fillByKey: '单一', // 根据字段大小贴图   所在类型：【0,1】
-      opacity: 1, // 透明度  所在类型：【0,1】
-      UVType: '拉伸', // 贴图样式 所在类型：【1】
-      ColorAdd: null, // 颜色叠加  所在类型：【1】
-      lightAdd: false, // 亮度叠加 所在类型：【1】
-      fillArr: {
-        // 所在类型：【0】
-        // 数值从0-1 一个数值代表一个节点
-        0: {
-          color: 0x00ffff
+      0: {
+        fillByKey: null, // 根据字段大小贴图   所在类型：【0,1】
+        opacity: 1, // 透明度  所在类型：【0,1】
+        fillArr: {
+          // 所在类型：【0】
+          // 数值从0-1 一个数值代表一个节点
+          0: {
+            color: 'rgb(233,133,233)'
+          }
         }
       },
-      uvArr: {
-        // 所在类型：【1】
-        // 数值从0-1 一个数值代表一个节点
-        0: {
-          topUrl: '',
-          sideUrl: ''
-        }
+      1: {
+        fillByKey: 'height', // 根据字段大小贴图   所在类型：【0,1】
+        opacity: 1, // 透明度  所在类型：【0,1】
+        uvArr: {
+          // 所在类型：【1】
+          // 数值从0-1 一个数值代表一个节点
+          0: {
+            topUrl: buildtop,
+            sideUrl: buildside
+          },
+          7: {
+            topUrl: buildtop,
+            sideUrl: buildside2
+          },
+          13: {
+            topUrl: buildtop,
+            sideUrl: buildside3
+          }
+        },
+        UVType: '拉伸', // 贴图样式 所在类型：【1】
+        ColorAdd: null, // 颜色叠加  所在类型：【1】
+        lightAdd: false // 亮度叠加 所在类型：【1】
       }
     }
   },
@@ -319,31 +340,46 @@ export const PolygonGeojsonRightOptions = {
     altitudeAddkey: '无', // 加上字段 跟拔高设置一样
     altitude: 0,
     // 拔高(altitudeScale)
-    heightKey: '无',
+    heightKey: 'height',
     heightVal: 1,
     opacity: 1, // 透明度
     fill: {
-      ftMarkerType: 0, // 0颜色/1贴图/2模型
-      fillByKey: '单一', // 根据字段大小贴图 所在类型：【0,1】
-      UVType: '拉伸', // 贴图样式 所在类型：【1】
-      UVHeight: 1, // 贴图高度 所在类型：【1】
-      UVOffset: [0, 0], // 贴图滚动 所在类型：【1】
-      ColorAdd: null, // 颜色叠加  所在类型：【1】
-      lightAdd: false, // 亮度叠加  所在类型：【1】
-      fillArr: {
-        // 所在类型：【0】
-        // 数值从0-1 一个数值代表一个节点
-        0: {
-          color: 0x00ffff
+      ftMarkerType: 1, // 0颜色/1贴图/2模型
+      0: {
+        fillByKey: 'height', // 根据字段大小贴图   所在类型：【0,1】
+        opacity: 1, // 透明度  所在类型：【0,1】
+        fillArr: {
+          // 所在类型：【0】
+          // 数值从0-1 一个数值代表一个节点
+          0: {
+            color: 0x00ffff
+          }
         }
       },
-      uvArr: {
-        // 所在类型：【1】
-        // 数值从0-1 一个数值代表一个节点
-        0: {
-          topUrl: '',
-          sideUrl: ''
-        }
+      1: {
+        fillByKey: 'height', // 根据字段大小贴图   所在类型：【0,1】
+        opacity: 1, // 透明度  所在类型：【0,1】
+        uvArr: {
+          // 所在类型：【1】
+          // 数值从0-1 一个数值代表一个节点
+          0: {
+            topUrl: buildtop,
+            sideUrl: buildside
+          },
+          7: {
+            topUrl: buildtop,
+            sideUrl: buildside2
+          },
+          13: {
+            topUrl: buildtop,
+            sideUrl: buildside3
+          }
+        },
+        UVType: '拉伸', // 贴图样式 所在类型：【1】
+        UVHeight: 1, // 贴图高度 所在类型：【1】
+        UVOffset: [0, 0], // 贴图滚动 所在类型：【1】
+        ColorAdd: null, // 颜色叠加  所在类型：【1】
+        lightAdd: false // 亮度叠加 所在类型：【1】
       }
     }
   },
@@ -353,13 +389,13 @@ export const PolygonGeojsonRightOptions = {
     altitudeAddkey: '无', // 加上字段 跟拔高设置一样
     altitude: 0,
     opacity: 1, // 透明度
-    waveNormal: '', // 法线纹理地址
-    wavePerturbation: ' ', // 水波扰动纹理
+    waveNormal: watern, // 法线纹理地址
+    wavePerturbation: water, // 水波扰动纹理
     // 水体流向方向，取值范围，0-360，单位度
     waterDirection: 0,
     // [可选] 默认为 [0.1451, 0.2588, 0.4863, 1]
     // 水体基础色，归一化的4位数组
-    waterBaseColor: 0x00ffff,
+    waterBaseColor: 'rgb(40,180,233)',
     // 是否开启动画
     animation: true
   }
