@@ -109,7 +109,8 @@ export default function useMap(dom) {
   const threeLayer = new maptalks.ThreeLayer('three');
   const groupLayer = new maptalks.GroupGLLayer('group', [threeLayer], { sceneConfig });
   groupLayer.addTo(map);
-
+  map.groupLayer = groupLayer;
+  map.threeLayer = threeLayer;
   window.map = map;
   return map;
 }

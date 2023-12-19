@@ -1,22 +1,13 @@
-/* eslint-disable class-methods-use-this */
-/*
- * @Author: 苏东鹏
- * @Date: 2023-11-30 17:42:13
- * @LastEditors: cy
- * @LastEditTime: 2023-12-14 15:34:48
- * @Description:GeoPolygon 集合
- */
-/* eslint-disable no-param-reassign */
-/* eslint-disable sonarjs/no-identical-functions */
-
 import { setMinioUrl } from '@/config';
+import useGUI from '@/hooks/useGUI';
 import renderPlugins from '../../config/renderPlugins';
 import Tools from '../../utils/Tools';
 import GeoPolygon from '../entity/polygon/GeoPolygon';
-import texWaveNormal from '../../data/waterTexture/texWaveNormal.png';
-import texWavePerturbation from '../../data/waterTexture/texWavePerturbation.png';
+// import texWaveNormal from '../../data/waterTexture/texWaveNormal.png';
+// import texWavePerturbation from '../../data/waterTexture/texWavePerturbation.png';
+import { PolygonGeojsonRightOptions } from '../../config/default';
 
-const { maptalks } = window;
+// const { maptalks } = window;
 
 class GeoPolygonLayer {
   constructor(viewer) {
@@ -50,135 +41,92 @@ class GeoPolygonLayer {
     });
   }
 
-  handleSSR(styleMap, style) {
-    const targetStyle = style;
-    if (targetStyle.enable) {
-      Object.assign(styleMap.get('topPolygon').symbol.material, targetStyle.config.material);
-      Object.assign(styleMap.get('sidePolygon').symbol.material, targetStyle.config.material);
-    } else {
-      const defaultData = {
-        metallicRoughnessTexture: '', // 金属贴图
-        roughnessFactor: 0.4, // 粗糙度 0-1
-        metallicFactor: 0, // 金属度 0-1
-        normalTexture: '', // 法线贴图（凹凸）
-        normalMapFactor: 1 // 法线强度因子 0-2
-      };
-      Object.assign(styleMap.get('topPolygon').symbol.material, defaultData);
-      Object.assign(styleMap.get('sidePolygon').symbol.material, targetStyle.config.material);
-    }
-  }
+  // handleSSR(styleMap, style) {
+  //   const targetStyle = style;
+  //   if (targetStyle.enable) {
+  //     Object.assign(styleMap.get('topPolygon').symbol.material, targetStyle.config.material);
+  //     Object.assign(styleMap.get('sidePolygon').symbol.material, targetStyle.config.material);
+  //   } else {
+  //     const defaultData = {
+  //       metallicRoughnessTexture: '', // 金属贴图
+  //       roughnessFactor: 0.4, // 粗糙度 0-1
+  //       metallicFactor: 0, // 金属度 0-1
+  //       normalTexture: '', // 法线贴图（凹凸）
+  //       normalMapFactor: 1 // 法线强度因子 0-2
+  //     };
+  //     Object.assign(styleMap.get('topPolygon').symbol.material, defaultData);
+  //     Object.assign(styleMap.get('sidePolygon').symbol.material, targetStyle.config.material);
+  //   }
+  // }
 
-  // eslint-disable-next-line no-unused-vars
-  handleAOEffect(styleMap, style) {
-    // handleAOEffect
-    console.log('handleAOEffect');
-  }
+  // // eslint-disable-next-line no-unused-vars
+  // handleAOEffect(styleMap, style) {
+  //   // handleAOEffect
+  //   console.log('handleAOEffect');
+  // }
 
-  handleOptionStyle(rightSideOptions) {
-    const result = new Map();
-
-    // 处理根样式
-    Object.keys(this.getRenderPlugin).forEach((key) => {
-      const _data = rightSideOptions.style[key];
-      const cache = {
-        filter: true,
-        renderPlugin: {
-          dataConfig: {
-            type: 'fill'
-          },
-          type: 'fill'
-        },
-        symbol: Object.assign(Tools.copy(_data.config), { visible: _data.enable })
-      };
-      cache.renderPlugin = this.getRenderPlugin[key]();
-      if (cache.renderPlugin.type === 'lit') {
-        cache.renderPlugin.dataConfig.top = key === 'topPolygon';
-        cache.renderPlugin.dataConfig.side = key === 'sidePolygon';
-        cache.renderPlugin.dataConfig.defaultAltitude = rightSideOptions.altitude;
-        cache.renderPlugin.dataConfig.altitudeScale = rightSideOptions.heightVal;
-        cache.renderPlugin.dataConfig.altitudeProperty =
-          rightSideOptions.heightKey !== '无' ? rightSideOptions.heightKey : null;
-        cache.symbol.material.baseColorFactor = GeoPolygon.normalizeColor(
-          _data.config.material.baseColorFactor
-        );
-        cache.symbol.material.baseColorTexture = _data.config.material.baseColorTexture
-          ? setMinioUrl(_data.config.material.baseColorTexture)
-          : null;
-
-        if (key === 'sidePolygon') {
-          cache.symbol.material.emissiveFactor = GeoPolygon.normalizeColor(
-            _data.config.material.emissiveFactor,
-            false
-          );
-        }
-      }
-      if (cache.renderPlugin.type === 'water') {
-        cache.symbol.waterBaseColor = GeoPolygon.normalizeColor(_data.config.waterBaseColor);
-        cache.symbol.texWaveNormal =
-          _data.config.texWaveNormal && _data.config.texWaveNormal !== ''
-            ? setMinioUrl(_data.config.texWaveNormal)
-            : texWaveNormal;
-        cache.symbol.texWavePerturbation = _data.config.texWavePerturbation
-          ? setMinioUrl(_data.config.texWavePerturbation)
-          : texWavePerturbation;
-      }
-
-      result.set(key, cache);
-    });
-
-    // 处理后处理效果
-    this.effectList.forEach((key) => {
-      const targetStyle = rightSideOptions.style[key];
-      if (key === 'ssr') this.handleSSR(result, targetStyle);
-      if (key === 'aoEffect') this.handleAOEffect(result, targetStyle);
-    });
-
-    return result;
-  }
-
-  async initLayerByConfig(config) {
+  initLayerByConfig(config) {
+    // 临时处理 跨过前端配置
+    const testdata = {
+      rightSideOptions: PolygonGeojsonRightOptions,
+      enable: true,
+      dataType: 'polygon',
+      // eslint-disable-next-line sonarjs/no-duplicate-string
+      name: 'mian.geojson',
+      id: 612,
+      type: 'geojson',
+      url: config.url
+    };
     this.configs = config;
-    const { url, name, rightSideOptions, id } = config;
-    // 获取数据
-    const geojson = await fetch(setMinioUrl(url)).then((json) => json.json());
-    if (!geojson) return undefined;
-    const layer = new maptalks.GeoJSONVectorTileLayer(name, {
-      data: geojson,
-      minZoom: rightSideOptions.minZoom,
-      maxZoom: rightSideOptions.maxZoom,
-      features: true
-    });
-    const styleMap = this.handleOptionStyle(rightSideOptions);
-    const style = [...styleMap.values()];
-    if (styleMap) layer.setStyle({ style: Tools.copy(style) });
-    try {
-      layer.addTo(this.map.getLayer('group'));
-    } catch (error) {
-      console.warn('根结点没有创建或使用别名', error);
+    const entity = new GeoPolygon(this.viewer, testdata);
+    this.entities.set(testdata.id, entity);
+    if (!this.gui) {
+      const { gui } = useGUI();
+      this.gui = gui;
+      const f1 = gui.value.addFolder('基础设置');
+      f1.open();
+      f1.add({ layerType: '区域面' }, 'layerType', {
+        区域面: '区域面',
+        建筑效果: '建筑效果',
+        水体效果: '水体效果'
+      }).onChange((val) => {
+        this.switchLayerType(612, val);
+      });
+
+      f1.addColor({ color: 'rgb(233,233,233)' }, 'color').onChange((val) => {
+        this.entities.get(612).setFillColor(val);
+        // console.log('geopolygonManager', geopolygonManager.entities.get(612).layer.getStyle());
+      });
+
+      f1.add({ opacity: 1 }, 'opacity', 0, 1).onChange((val) => {
+        this.setLayerOpacity(612, val);
+        // console.log('geopolygonManager', geopolygonManager.entities.get(612)._layer.getStyle());
+      });
+
+      f1.add({ heightVal: 1 }, 'heightVal', 0, 10).onChange((val) => {
+        this.entities.get(612).setHeight(val);
+      });
     }
-    const entity = new GeoPolygon(layer, rightSideOptions.renderType, styleMap);
-    entity.switchRenderType(rightSideOptions.renderType);
-    this.entities.set(id, entity);
-    return layer;
+
+    return entity;
   }
 
   switchLayerType(entityId, renderType) {
     const entity = this.entities.get(entityId);
-    if (renderType) entity.renderType = renderType;
+    if (renderType) entity.switchRenderType(renderType);
   }
 
   setLayerOpacity(id, val) {
     const entity = this.entities.get(id);
-    const layer = entity?.getLayer();
-    if (layer) {
-      layer.setOpacity(val);
+    if (entity) {
+      entity.setOpacity(val);
     }
   }
 
   fitExtent({ id }) {
     const entity = this.entities.get(id);
-    const target = entity?.getLayer();
-    if (target) this.map.fitExtent(target.getExtent());
+    // const target = entity?.getLayer();
+    if (entity) this.map.iftExtent(entity.layer.getExtent());
   }
 
   update(layerOptions, data) {

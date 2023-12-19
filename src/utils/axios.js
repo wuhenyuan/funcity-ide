@@ -1,8 +1,8 @@
 /*
  * @Author: your name
  * @Date: 2021-04-22 17:48:38
- * @LastEditTime: 2023-11-07 16:58:48
- * @LastEditors: su
+ * @LastEditTime: 2023-12-19 16:54:41
+ * @LastEditors: cy
  * @Description: In User Settings Edit
  * @FilePath: \funcity-ide\src\utils\axios.js
  */
@@ -63,6 +63,8 @@ axios.interceptors.request.use(
       // eslint-disable-next-line no-param-reassign
       config.headers['X-Access-Token'] = token;
     }
+    // eslint-disable-next-line no-param-reassign
+    config.headers['Access-Control-Allow-Credentials'] = true;
     return config;
   },
   (error) => {
