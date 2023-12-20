@@ -2,8 +2,8 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2021-04-22 16:25:54
- * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2023-12-08 14:56:54
+ * @LastEditors: su
+ * @LastEditTime: 2023-12-20 15:22:13
  */
 import { createRouter, createWebHashHistory } from 'vue-router';
 // eslint-disable-next-line import/no-unresolved
@@ -58,6 +58,7 @@ const router = createRouter({
   history: createWebHashHistory(),
   routes
 });
+// eslint-disable-next-line sonarjs/cognitive-complexity
 router.beforeEach((to, from, next) => {
   console.log('%c [ to ]-57', 'font-size:13px; background:#5509ea; color:#994dff;', to);
   const userName = localStorage.getItem('userInfo');
@@ -68,44 +69,22 @@ router.beforeEach((to, from, next) => {
     }
     next();
   } else {
-    const isCityBuild = to.path.indexOf('cityBuild') >= 0;
+    const isCityBuild = /cityBuild/.test(to.path);
+    const isCityView = /cityView/.test(to.path);
     const baseurl = process.env.VITE_APP_FUNCITY_BASE_URL;
+    // 获取大屏id
     const path = isCityBuild ? to.path.split('/cityBuild/')[1] : null;
 
     // // 从BI进入-未登录-回到登录页
     if (!userName) {
       window.open(`${baseurl}/login`, '_self');
-    } else if (to.name !== 'notfound' && !isCityBuild) {
+    } else if ((to.name !== 'notfound' && !isCityBuild) || !isCityView) {
       next('/404');
     } else if (path && !to.name) {
       localStorage.setItem('sceneId', path);
-      next({ path: `${process.env.VITE_APP_PUBLIC_PATH}cityBuild/${path}` });
+      const name = isCityBuild ? 'cityBuild' : 'cityView';
+      next({ path: `${process.env.VITE_APP_PUBLIC_PATH}${name}/${path}` });
     } else next();
   }
-});
-// 测试用-非BI环境下
-// router.beforeEach((to, form, next) => {
-//   const userName = localStorage.getItem('userInfo');
-//   const isCityBuild = to.path.indexOf('cityBuild') >= 0;
-//   const baseurl = process.env.VITE_APP_FUNCITY_BASE_URL;
-//   const path = isCityBuild ? to.path.split('/cityBuild/')[1] : null;
-
-//   // // 从BI进入-未登录-回到登录页
-//   if (!userName) {
-//     window.open(`${baseurl}/login`, '_self');
-//   } else if (to.name !== 'notfound' && !isCityBuild) {
-//     next('/404');
-//   } else if (path && !to.name) {
-//     localStorage.setItem('sceneId', path);
-//     next({ path: `/cityBuild/${path}` });
-//   } else next();
-// });
-// 测试用-非BI环境下
-router.beforeEach((to, form, next) => {
-  const userName = localStorage.getItem('userInfo');
-  if (to.name !== 'Login' && !userName) {
-    next('/login');
-  }
-  next();
 });
 export default router;
