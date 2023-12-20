@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-27 15:33:44
  * @LastEditors: cy
- * @LastEditTime: 2023-12-20 11:46:39
+ * @LastEditTime: 2023-12-20 17:21:42
  * @Description:  Geojson 数据
  */
 
@@ -340,7 +340,7 @@ export default class GeoPolygon {
   }
 
   setResUrl(url) {
-    if (url.indexOf('/src/assets/') !== -1) {
+    if (url.indexOf('/assets/') !== -1) {
       return url;
     }
     return this.viewer.baseUrl ? this.viewer.baseUrl + url : setMinioUrl(url);
