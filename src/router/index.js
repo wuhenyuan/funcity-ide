@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2021-04-22 16:25:54
  * @LastEditors: su
- * @LastEditTime: 2023-12-20 16:22:21
+ * @LastEditTime: 2023-12-20 16:24:31
  */
 import { createRouter, createWebHashHistory } from 'vue-router';
 // eslint-disable-next-line import/no-unresolved
@@ -84,7 +84,7 @@ router.beforeEach((to, from, next) => {
     //   const name = isCityBuild ? 'cityBuild' : 'cityView';
     //   next({ path: `${process.env.VITE_APP_PUBLIC_PATH}${name}/${path}` });
     // }
-    else if (to.name !== 'notfound' && (!isCityBuild || !isCityView)) {
+    else if (!isCityBuild || !isCityView) {
       next('/404');
     } else next();
   }
