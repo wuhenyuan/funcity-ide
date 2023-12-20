@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-27 15:33:44
  * @LastEditors: cy
- * @LastEditTime: 2023-12-19 21:24:40
+ * @LastEditTime: 2023-12-20 11:46:39
  * @Description:  Geojson 数据
  */
 
@@ -372,10 +372,6 @@ export default class GeoPolygon {
     return '单体数据';
   }
 
-  getIndexByKey(key) {
-    return [...this.styleMap.keys()].indexOf(key);
-  }
-
   // 效果设置
   // 区域面 || 建筑效果 || 水体效果
   switchRenderType(renderType) {
@@ -387,12 +383,36 @@ export default class GeoPolygon {
     if (styleMap) this.layer.setStyle({ style: Tools.copy(styleMap) });
   }
 
-  // 设置高度
+  // 设置高度倍数
   setHeight(val) {
     this.styleMap.forEach((style, index) => {
       if (style.renderPlugin.type === 'lit') {
         this.layer.updateDataConfig(index, {
           altitudeScale: val
+        });
+      }
+    });
+  }
+
+  // 贴图类型
+  setSideUVtype(val) {
+    this.styleMap.forEach((style, index) => {
+      if (style.renderPlugin.type === 'lit' && style.renderPlugin.dataConfig.side) {
+        this.layer.updateDataConfig(index, {
+          sideVerticalUVMode: val === '拉伸' ? 1 : 0
+        });
+      }
+    });
+  }
+
+  // 贴图倍数
+  setUVScale(val) {
+    this.styleMap.forEach((style, index) => {
+      if (style.renderPlugin.type === 'lit' && style.renderPlugin.dataConfig.side) {
+        this.layer.updateSymbol(index, {
+          material: {
+            uvScale: [val, val]
+          }
         });
       }
     });
@@ -638,15 +658,6 @@ export default class GeoPolygon {
     target.symbol.material.emitMultiplicative = Number(val);
     this._layer.updateSymbol(index, {
       material: { emitMultiplicative: target.symbol.material.emitMultiplicative }
-    });
-  }
-
-  setUVScale(val) {
-    const index = this.getIndexByKey('sidePolygon');
-    const target = this.styleMap.get('sidePolygon');
-    target.symbol.material.uvScale = [...val];
-    this._layer.updateSymbol(index, {
-      material: { uvScale: target.symbol.material.uvScale }
     });
   }
 

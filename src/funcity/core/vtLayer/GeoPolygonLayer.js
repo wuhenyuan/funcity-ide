@@ -106,6 +106,17 @@ class GeoPolygonLayer {
       f1.add({ heightVal: 1 }, 'heightVal', 0, 10).onChange((val) => {
         this.entities.get(612).setHeight(val);
       });
+
+      f1.add({ UVType: '平铺' }, 'UVType', {
+        平铺: '平铺',
+        拉伸: '拉伸'
+      }).onChange((val) => {
+        this.entities.get(612).setSideUVtype(val);
+      });
+
+      f1.add({ UVscale: 1 }, 'UVscale', 0, 10).onChange((val) => {
+        this.entities.get(612).setUVScale(val);
+      });
     }
 
     return entity;

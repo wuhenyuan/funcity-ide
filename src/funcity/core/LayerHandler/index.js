@@ -3,7 +3,7 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-11-28 14:36:33
  * @LastEditors: cy
- * @LastEditTime: 2023-12-19 21:23:05
+ * @LastEditTime: 2023-12-20 16:33:32
  * @FilePath: \funcity-ide\src\funcity\core\LayerHandler\index.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -17,7 +17,9 @@ export default class LayerHandler {
   constructor(viewer) {
     this.viewer = viewer;
     this.map = viewer.map;
-    this.labor = {};
+    this.labor = {
+      tilelayers: []
+    };
     this.initLabor();
   }
 
@@ -63,10 +65,11 @@ export default class LayerHandler {
   loadTiles(data) {
     switch (data.layerType) {
       case 'wmts':
-        new funcityTools.FTTileLayer(this.viewer, data);
+        this.labor.tilelayers.push(new funcityTools.FTTileLayer(this.viewer, data));
         break;
       case 'wms':
-        new funcityTools.FTWmsTileLayer(this.viewer, data);
+        this.labor.tilelayers.push(new funcityTools.FTWmsTileLayer(this.viewer, data));
+
         break;
       default:
         break;
@@ -96,6 +99,12 @@ export default class LayerHandler {
     return labor;
   }
 
+  getTileByOpt(layer) {
+    return this.labor.tilelayers.filter((lyr) => {
+      return lyr.options.id === layer.id;
+    })[0];
+  }
+
   // 跳转到图层范围
   fitExtentToLayer(layer) {
     if (!layer) return;
@@ -116,12 +125,14 @@ export default class LayerHandler {
 
   // 控制图层显示隐藏
   toggleLayer(layer, isBool) {
+    console.log(layer);
     if (!layer) return;
     switch (layer.type) {
       case 'geojson':
         this.getLaborByType(layer).toggle(layer.id, isBool);
         break;
-      case '瓦片图层':
+      case 'TileLayer':
+        this.getTileByOpt(layer).switchVisible(isBool);
         break;
       case '矢量切片':
         break;
@@ -134,11 +145,13 @@ export default class LayerHandler {
 
   // 删除图层
   remove(lyr) {
+    console.log(lyr);
     switch (lyr.type) {
       case 'geojson':
         this.getLaborByType(lyr).remove(lyr.id);
         break;
-      case 'wmts':
+      case 'TileLayer':
+        this.getTileByOpt(lyr).remove();
         break;
       default:
         break;

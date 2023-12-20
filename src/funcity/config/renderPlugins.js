@@ -225,7 +225,8 @@ const polygonStyle = {
         defaultAltitude: 10,
         topThickness: 2,
         top: false,
-        side: true
+        side: true,
+        sideVerticalUVMode: 1
       }
     },
     symbol: {
@@ -243,7 +244,7 @@ const polygonStyle = {
         roughnessFactor: 0.7,
         metallicFactor: 1,
         normalTexture: '',
-        uvScale: [1, 1],
+        uvScale: [5, 5],
         uvOffset: [0, 0],
         normalMapFactor: 0.69,
         normalMapFlipY: 0,
