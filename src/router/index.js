@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2021-04-22 16:25:54
  * @LastEditors: su
- * @LastEditTime: 2023-12-20 16:27:03
+ * @LastEditTime: 2023-12-20 16:30:02
  */
 import { createRouter, createWebHashHistory } from 'vue-router';
 // eslint-disable-next-line import/no-unresolved
@@ -70,7 +70,7 @@ router.beforeEach((to, from, next) => {
     next();
   } else {
     const isCityBuild = /cityBuild/.test(to.path);
-    const isCityView = /cityView/.test(to.path);
+    // const isCityView = /cityView/.test(to.path);
     const baseurl = process.env.VITE_APP_FUNCITY_BASE_URL;
     // 获取大屏id
     const path = isCityBuild ? to.path.split('/cityBuild/')[1] : null;
@@ -78,8 +78,6 @@ router.beforeEach((to, from, next) => {
     // // 从BI进入-未登录-回到登录页
     if (!userName) {
       window.open(`${baseurl}/login`, '_self');
-    } else if (!isCityBuild || !isCityView) {
-      next('/404');
     }
     next();
   }
