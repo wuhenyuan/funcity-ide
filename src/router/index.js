@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2021-04-22 16:25:54
  * @LastEditors: su
- * @LastEditTime: 2023-12-20 16:18:48
+ * @LastEditTime: 2023-12-20 16:22:21
  */
 import { createRouter, createWebHashHistory } from 'vue-router';
 // eslint-disable-next-line import/no-unresolved
@@ -74,14 +74,17 @@ router.beforeEach((to, from, next) => {
     const baseurl = process.env.VITE_APP_FUNCITY_BASE_URL;
     // 获取大屏id
     const path = isCityBuild ? to.path.split('/cityBuild/')[1] : null;
+    localStorage.setItem('sceneId', path);
     // // 从BI进入-未登录-回到登录页
     if (!userName) {
       window.open(`${baseurl}/login`, '_self');
-    } else if (path && !to.name) {
-      localStorage.setItem('sceneId', path);
-      const name = isCityBuild ? 'cityBuild' : 'cityView';
-      next({ path: `${process.env.VITE_APP_PUBLIC_PATH}${name}/${path}` });
-    } else if (to.name !== 'notfound' && (!isCityBuild || !isCityView)) {
+    }
+    //  else if (path && !to.name) {
+    //   localStorage.setItem('sceneId', path);
+    //   const name = isCityBuild ? 'cityBuild' : 'cityView';
+    //   next({ path: `${process.env.VITE_APP_PUBLIC_PATH}${name}/${path}` });
+    // }
+    else if (to.name !== 'notfound' && (!isCityBuild || !isCityView)) {
       next('/404');
     } else next();
   }
