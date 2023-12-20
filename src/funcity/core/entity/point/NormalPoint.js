@@ -6,7 +6,7 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-11-29 17:29:33
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2023-12-15 10:08:44
+ * @LastEditTime: 2023-12-20 17:16:51
  * @FilePath: \funcity-ide\src\funcity\core\entity\point\NormalPoint.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -30,7 +30,8 @@ export default class NormalPoint {
       data: this.setResUrl(config.url),
       collision: false,
       maxAvailableZoom: 20,
-      visible: config.enabled
+      visible: config.enabled,
+      zIndex: 200
     });
     const style = rightSideOptions.style[rightSideOptions.ftMarkerType];
     const symbol = this.setFtSymbol(style);
