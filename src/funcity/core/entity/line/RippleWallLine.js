@@ -212,7 +212,7 @@ export default class RippleWallLine {
 
   destroy() {
     this.lyr.removeMesh(this.meshes);
-    window.map.off('zoomend', this.zoomHandle);
+    this.lyr.map.off('zoomend', this.zoomHandle);
     this.meshes = null;
     this.material = null;
   }
