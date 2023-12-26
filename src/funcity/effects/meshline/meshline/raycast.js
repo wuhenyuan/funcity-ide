@@ -3,11 +3,12 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2023-06-19 14:10:27
- * @LastEditors: xjh
- * @LastEditTime: 2023-06-19 14:12:52
+ * @LastEditors: cy
+ * @LastEditTime: 2023-12-25 11:56:21
  */
 /* eslint-disable import/prefer-default-export */
-const { THREE } = window;
+import * as THREE from 'three';
+
 export function MeshLineRaycast(raycaster, intersects) {
   const inverseMatrix = new THREE.Matrix4();
   const ray = new THREE.Ray();

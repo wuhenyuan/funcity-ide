@@ -1,24 +1,11 @@
-/*
- * @Author: 苏东鹏
- * @Date: 2023-10-18 10:30:33
- * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-11-29 17:34:31
- * @Description: Funcity
+/**
+ * @description 基于three和MapTalks封装的针对funcity的npm 工具库
+ * @returns  funcityTools
+ * @version 1.0.0
  */
-import EnvManager from './core/EnvManager';
-import FileManager from './core/FileManager';
-import VtLayerManager from './core/vtLayer';
-import Tools from './utils/Tools';
-import { Funcity as _Funcity } from './core/App';
-import ViewControl from './core/ViewControl';
+import * as ftthree from './lib/ftthree.esm';
 
-const Funcity = {
-  App: _Funcity,
-  Tools,
-  EnvManager,
-  FileManager,
-  VtLayerManager,
-  ViewControl
-};
-
-export default Funcity;
+export * from './effects';
+export * from './core';
+export * from './utils';
+export { ftthree };

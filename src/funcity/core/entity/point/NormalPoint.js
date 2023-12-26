@@ -5,14 +5,14 @@
 /*
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-11-29 17:29:33
- * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2023-12-20 17:16:51
+ * @LastEditors: cy
+ * @LastEditTime: 2023-12-25 11:30:54
  * @FilePath: \funcity-ide\src\funcity\core\entity\point\NormalPoint.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
+import { GeoJSONVectorTileLayer, PointLayer } from '@maptalks/gl-layers';
+import * as maptalks from 'maptalks';
 import { setMinioUrl } from '@/config';
-
-const { maptalks } = window;
 
 export default class NormalPoint {
   constructor(viewer, geojson, options) {
@@ -24,7 +24,7 @@ export default class NormalPoint {
 
   create(config, options) {
     const { rightSideOptions } = config;
-    const layer = new maptalks.GeoJSONVectorTileLayer(config.id, {
+    const layer = new GeoJSONVectorTileLayer(config.id, {
       minZoom: rightSideOptions.minZoom,
       maxZoom: rightSideOptions.maxZoom,
       data: this.setResUrl(config.url),
@@ -76,7 +76,7 @@ export default class NormalPoint {
   // PointLayer实现
   _create(config, options) {
     const { rightSideOptions } = config;
-    const layer = new maptalks.PointLayer(config.id, {
+    const layer = new PointLayer(config.id, {
       minZoom: rightSideOptions.minZoom,
       maxZoom: rightSideOptions.maxZoom,
       visible: config.enabled

@@ -8,7 +8,9 @@
 /* eslint-disable no-unused-vars */
 /* eslint-disable class-methods-use-this */
 
-const { THREE, maptalks } = window;
+import * as maptalks from 'maptalks';
+
+const { THREE } = window;
 export default class LightsControl {
   constructor(lightGroup, threeLayer) {
     this.lights = lightGroup;

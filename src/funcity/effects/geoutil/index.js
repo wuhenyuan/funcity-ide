@@ -7,7 +7,9 @@
 /* eslint-disable class-methods-use-this */
 // import * as THREE from 'three';
 
-const { maptalks, THREE } = window;
+import * as THREE from 'three';
+import * as maptalks from 'maptalks';
+
 const PI = Math.PI / 180;
 const R = 6378137;
 const MINLENGTH = 1;

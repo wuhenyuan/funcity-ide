@@ -5,10 +5,10 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-27 15:33:44
  * @LastEditors: cy
- * @LastEditTime: 2023-12-20 17:21:42
+ * @LastEditTime: 2023-12-25 11:19:58
  * @Description:  Geojson 数据
  */
-
+import { GeoJSONVectorTileLayer } from '@maptalks/gl-layers';
 import { setMinioUrl } from '@/config';
 
 import renderPlugins from '../../../config/renderPlugins';
@@ -16,7 +16,6 @@ import Tools from '../../../utils/Tools';
 import texWaveNormal from '../../../data/waterTexture/texWaveNormal.png';
 import texWavePerturbation from '../../../data/waterTexture/texWavePerturbation.png';
 
-const { maptalks } = window;
 export default class GeoPolygon {
   constructor(viewer, options) {
     this.viewer = viewer;
@@ -72,7 +71,7 @@ export default class GeoPolygon {
       // eslint-disable-next-line consistent-return
       json.json().then((res) => {
         if (!res) return undefined;
-        const layer = new maptalks.GeoJSONVectorTileLayer(name, {
+        const layer = new GeoJSONVectorTileLayer(name, {
           data: res,
           minZoom: rightSideOptions.minZoom,
           maxZoom: rightSideOptions.maxZoom,

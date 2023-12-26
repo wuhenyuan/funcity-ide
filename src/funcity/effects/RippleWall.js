@@ -2,11 +2,13 @@
 /* eslint-disable no-plusplus */
 /* eslint-disable no-unused-expressions */
 // import * as THREE from 'three';
+
+import * as THREE from 'three';
+import * as maptalks from 'maptalks';
+import { BaseObject } from 'maptalks.three';
 import { setMinioUrl } from '@/config';
 
-const { maptalks, THREE } = window;
-
-export default class RippleWall extends maptalks.BaseObject {
+export default class RippleWall extends BaseObject {
   constructor(polygon, material, options, layer) {
     let newPolygon = polygon;
     if (Array.isArray(polygon)) {

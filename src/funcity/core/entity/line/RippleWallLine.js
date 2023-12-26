@@ -1,9 +1,10 @@
 /* eslint-disable no-unused-expressions */
 /* eslint-disable sonarjs/no-identical-functions */
+import * as maptalks from 'maptalks';
 import { setMinioUrl } from '@/config';
 import RippleWall from '../../../effects/RippleWall';
 
-const { THREE, maptalks } = window;
+const { THREE } = window;
 export default class RippleWallLine {
   constructor(lyr, options) {
     this.lyr = lyr;

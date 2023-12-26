@@ -1,6 +1,6 @@
 /* eslint-disable import/prefer-default-export */
 // import * as THREE from 'three';
-const { THREE } = window;
+import * as THREE from 'three';
 
 THREE.ShaderChunk.meshline_vert = [
   '',

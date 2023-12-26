@@ -4,14 +4,17 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2023-06-05 19:56:06
- * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2023-11-23 15:51:24
+ * @LastEditors: cy
+ * @LastEditTime: 2023-12-25 11:53:26
  */
-// import * as THREE from 'three';
+import * as THREE from 'three';
+import * as maptalks from 'maptalks';
+import { BaseObject } from 'maptalks.three';
+
+import * as ftthree from '../lib/ftthree.esm';
 import { GeoUtil } from './geoutil/index';
 import * as meshline from './meshline/main';
 
-const { maptalks, THREE, ftthree } = window;
 const simplepath = {
   positionsConvert(worldPoints, altitude = 0, layer) {
     const vectors = [];
@@ -92,7 +95,7 @@ const simplepath = {
     }
   }
 };
-export default class SpriteLine extends maptalks.BaseObject {
+export default class SpriteLine extends BaseObject {
   constructor(lineString, options, material, layer) {
     super();
     const OPTIONS = {
