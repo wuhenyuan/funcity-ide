@@ -2,10 +2,14 @@
  * @Author: 苏东鹏
  * @Date: 2023-11-29 15:54:21
  * @LastEditors: cy
- * @LastEditTime: 2023-12-14 14:08:19
+ * @LastEditTime: 2023-12-25 11:30:22
  * @Description:Funcity 根模块，用于挂载各个组件
  */
 /* eslint-disable class-methods-use-this */
+
+import * as maptalks from 'maptalks';
+import { GroupGLLayer } from '@maptalks/gl-layers';
+import { ThreeLayer } from 'maptalks.three';
 import { mapConfig, sceneConfig } from '../config/default';
 import EnvManager from './EnvManager';
 import Tools from '../utils/Tools';
@@ -14,7 +18,6 @@ import ViewControl from './ViewControl';
 import PostEffect from './PostEffect';
 import LayerHandler from './LayerHandler';
 
-const { maptalks } = window;
 export class Funcity {
   constructor(dom, config) {
     this.map = undefined;
@@ -54,7 +57,7 @@ export class Funcity {
 
     const threeLayer = this.initThreeLayer(map);
 
-    const groupLayer = new maptalks.GroupGLLayer('group', [threeLayer], {
+    const groupLayer = new GroupGLLayer('group', [threeLayer], {
       sceneConfig
     });
     groupLayer.addTo(map);
@@ -83,7 +86,7 @@ export class Funcity {
   }
 
   initThreeLayer() {
-    return new maptalks.ThreeLayer('threeLayer', {
+    return new ThreeLayer('threeLayer', {
       forceRenderOnMoving: true,
       forceRenderOnRotating: true,
       animation: true,
@@ -140,7 +143,7 @@ export class Funcity {
       bearing: mapConfig.bearing
     };
     // 生成默认threeLayer图层
-    const threeLayer = new maptalks.ThreeLayer('threeLayer', {
+    const threeLayer = new ThreeLayer('threeLayer', {
       interactive: true,
       forceRenderOnMoving: true,
       forceRenderOnRotating: true,
@@ -148,7 +151,7 @@ export class Funcity {
     });
 
     // 根图层-必须
-    const groupLayer = new maptalks.GroupGLLayer('group', [threeLayer], {
+    const groupLayer = new GroupGLLayer('group', [threeLayer], {
       sceneConfig
     });
     groupLayer.addTo(map);

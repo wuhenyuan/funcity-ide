@@ -4,13 +4,14 @@
 /*
  * @Author: 苏东鹏
  * @Date: 2023-11-09 14:24:12
- * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-11-30 10:52:25
+ * @LastEditors: cy
+ * @LastEditTime: 2023-12-25 11:36:12
  * @Description: 视角控制器
  */
+
+import * as maptalks from 'maptalks';
 import Viewpoint from './Viewpoint';
 
-const { maptalks } = window;
 export default class ViewControl {
   constructor(map) {
     this.rotatePlayer = null;

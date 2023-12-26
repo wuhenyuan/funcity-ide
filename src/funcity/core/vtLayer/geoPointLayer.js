@@ -2,14 +2,15 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-11-07 16:07:10
  * @LastEditors: cy
- * @LastEditTime: 2023-12-14 14:15:12
+ * @LastEditTime: 2023-12-25 11:30:42
  * @FilePath: \funcity-ide\src\funcity\core\vtLayer\geoPointLayer.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
+
+import * as maptalks from 'maptalks';
+import { PointLayer } from '@maptalks/gl-layers';
 import { setMinioUrl } from '@/config';
 import NormalPoint from '../entity/point/NormalPoint';
-
-const { maptalks } = window;
 
 class GeoPointLayer {
   constructor(viewer) {
@@ -77,7 +78,7 @@ class GeoPointLayer {
         properties: {}
       });
     }
-    const layer = new maptalks.PointLayer('point');
+    const layer = new PointLayer('point');
 
     layer.setStyle([
       {

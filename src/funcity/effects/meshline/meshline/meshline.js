@@ -1,9 +1,8 @@
 /* eslint-disable import/prefer-default-export */
 
+import * as THREE from 'three';
 import { MeshLineRaycast } from './raycast';
 import utils from './utils';
-
-const { THREE } = window;
 
 export class MeshLine extends THREE.BufferGeometry {
   constructor() {

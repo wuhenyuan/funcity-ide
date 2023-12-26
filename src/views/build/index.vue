@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-12-19 20:14:10
+ * @LastEditTime: 2023-12-25 11:42:48
  * @LastEditors: cy
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -86,7 +86,7 @@ import { getDateObj, uuid, base64ToFile } from '@/utils/util';
 import { getActive, setActive } from '@/utils/auth';
 import useFrontToMap from '@/hooks/useFrontToMap';
 import LoadingController from '@/utils/loading';
-import Funcity from '../../funcity';
+import * as funcityIde from '../../funcity';
 
 // 全局代理的数据
 const dom = ref();
@@ -311,7 +311,7 @@ const initMap = (cloudData) => {
       layers: state.layers,
       ...data
     };
-    const funcity = new Funcity.App(dom.value, config);
+    const funcity = new funcityIde.Funcity(dom.value, config);
     const { map, envManager } = funcity;
     // 传值
     state.envData = envManager;
