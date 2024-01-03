@@ -3,15 +3,15 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-11-28 14:36:33
  * @LastEditors: cy
- * @LastEditTime: 2023-12-20 16:33:32
+ * @LastEditTime: 2023-12-26 10:09:00
  * @FilePath: \funcity-ide\src\funcity\core\LayerHandler\index.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
 import GeoLineLayer from '../vtLayer/geoLineLayer';
 import GeoPolygonLayer from '../vtLayer/GeoPolygonLayer';
 import GeoPointLayer from '../vtLayer/geoPointLayer';
-
-const { funcityTools } = window;
+import FTTileLayer from '../tileLayer/tileLayer';
+import FTWmsTileLayer from '../tileLayer/wmsTileLayer';
 
 export default class LayerHandler {
   constructor(viewer) {
@@ -65,10 +65,10 @@ export default class LayerHandler {
   loadTiles(data) {
     switch (data.layerType) {
       case 'wmts':
-        this.labor.tilelayers.push(new funcityTools.FTTileLayer(this.viewer, data));
+        this.labor.tilelayers.push(new FTTileLayer(this.viewer, data));
         break;
       case 'wms':
-        this.labor.tilelayers.push(new funcityTools.FTWmsTileLayer(this.viewer, data));
+        this.labor.tilelayers.push(new FTWmsTileLayer(this.viewer, data));
 
         break;
       default:
