@@ -301,31 +301,37 @@ export const PolygonGeojsonRightOptions = {
       0: {
         fillByKey: null, // 根据字段大小贴图   所在类型：【0,1】
         opacity: 1, // 透明度  所在类型：【0,1】
-        fillArr: {
+        colorFilter: {
           // 所在类型：【0】
           // 数值从0-1 一个数值代表一个节点
-          0: {
-            color: 'rgb(233,133,233)'
+          fieldType: 'number',
+          filterArr: {
+            0: {
+              color: 'rgb(233,133,233)'
+            }
           }
         }
       },
       1: {
         fillByKey: 'height', // 根据字段大小贴图   所在类型：【0,1】
         opacity: 1, // 透明度  所在类型：【0,1】
-        uvArr: {
+        uvFilter: {
           // 所在类型：【1】
           // 数值从0-1 一个数值代表一个节点
-          0: {
-            topUrl: buildtop,
-            sideUrl: buildside
-          },
-          7: {
-            topUrl: buildtop,
-            sideUrl: buildside2
-          },
-          13: {
-            topUrl: buildtop,
-            sideUrl: buildside3
+          fieldType: 'number',
+          filterArr: {
+            0: {
+              topUrl: buildtop,
+              sideUrl: buildside
+            },
+            7: {
+              topUrl: buildtop,
+              sideUrl: buildside2
+            },
+            13: {
+              topUrl: buildtop,
+              sideUrl: buildside3
+            }
           }
         },
         UVType: '拉伸', // 贴图样式 所在类型：【1】
@@ -348,31 +354,37 @@ export const PolygonGeojsonRightOptions = {
       0: {
         fillByKey: 'height', // 根据字段大小贴图   所在类型：【0,1】
         opacity: 1, // 透明度  所在类型：【0,1】
-        fillArr: {
+        colorFilter: {
           // 所在类型：【0】
           // 数值从0-1 一个数值代表一个节点
-          0: {
-            color: 0x00ffff
+          fieldType: 'number',
+          filterArr: {
+            0: {
+              color: 'rgb(233,133,233)'
+            }
           }
         }
       },
       1: {
         fillByKey: 'height', // 根据字段大小贴图   所在类型：【0,1】
         opacity: 1, // 透明度  所在类型：【0,1】
-        uvArr: {
+        uvFilter: {
           // 所在类型：【1】
           // 数值从0-1 一个数值代表一个节点
-          0: {
-            topUrl: buildtop,
-            sideUrl: buildside
-          },
-          7: {
-            topUrl: buildtop,
-            sideUrl: buildside2
-          },
-          13: {
-            topUrl: buildtop,
-            sideUrl: buildside3
+          fieldType: 'number',
+          filterArr: {
+            0: {
+              topUrl: buildtop,
+              sideUrl: buildside
+            },
+            7: {
+              topUrl: buildtop,
+              sideUrl: buildside2
+            },
+            13: {
+              topUrl: buildtop,
+              sideUrl: buildside3
+            }
           }
         },
         UVType: '拉伸', // 贴图样式 所在类型：【1】
