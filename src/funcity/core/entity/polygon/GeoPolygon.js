@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-27 15:33:44
  * @LastEditors: cy
- * @LastEditTime: 2023-12-25 11:19:58
+ * @LastEditTime: 2024-01-04 11:14:55
  * @Description:  Geojson 数据
  */
 import { GeoJSONVectorTileLayer } from '@maptalks/gl-layers';
@@ -137,12 +137,22 @@ export default class GeoPolygon {
       topStyle.renderPlugin.dataConfig.minHeightProperty = null;
       topStyle.symbol.polygonOpacity = styleConfig.fill[styleConfig.fill.ftMarkerType].opacity;
       if (styleConfig.fill.ftMarkerType === 0) {
+        const defaultFilterKey =
+          styleConfig.fill[styleConfig.fill.ftMarkerType].colorFilter.fieldType === 'number'
+            ? 0
+            : 'other';
         topStyle.symbol.material.baseColorFactor = GeoPolygon.normalizeColor(
-          styleConfig.fill[styleConfig.fill.ftMarkerType].fillArr[0].color
+          styleConfig.fill[styleConfig.fill.ftMarkerType].colorFilter.filterArr[defaultFilterKey]
+            .color
         );
       } else {
+        const defaultFilterKey =
+          styleConfig.fill[styleConfig.fill.ftMarkerType].colorFilter.fieldType === 'number'
+            ? 0
+            : 'other';
         topStyle.symbol.material.baseColorTexture = this.setResUrl(
-          styleConfig.fill[styleConfig.fill.ftMarkerType].uvArr[0].topUrl
+          styleConfig.fill[styleConfig.fill.ftMarkerType].uvFilter.filterArr[defaultFilterKey]
+            .topUrl
         );
       }
       styleArr.push(topStyle);
@@ -155,20 +165,31 @@ export default class GeoPolygon {
         sideStyle.renderPlugin.dataConfig.minHeightProperty = null;
         sideStyle.symbol.polygonOpacity = styleConfig.fill[styleConfig.fill.ftMarkerType].opacity;
         if (styleConfig.fill.ftMarkerType === 0) {
+          const defaultFilterKey =
+            styleConfig.fill[styleConfig.fill.ftMarkerType].colorFilter.fieldType === 'number'
+              ? 0
+              : 'other';
           sideStyle.symbol.material.baseColorFactor = GeoPolygon.normalizeColor(
-            styleConfig.fill[styleConfig.fill.ftMarkerType].fillArr[0].color
+            styleConfig.fill[styleConfig.fill.ftMarkerType].colorFilter.filterArr[defaultFilterKey]
+              .color
           );
         } else {
+          const defaultFilterKey =
+            styleConfig.fill[styleConfig.fill.ftMarkerType].colorFilter.fieldType === 'number'
+              ? 0
+              : 'other';
           sideStyle.symbol.material.baseColorTexture = this.setResUrl(
-            styleConfig.fill[styleConfig.fill.ftMarkerType].uvArr[0].sideUrl
+            styleConfig.fill[styleConfig.fill.ftMarkerType].uvFilter.filterArr[defaultFilterKey]
+              .sideUrl
           );
         }
         styleArr.push(sideStyle);
       }
       // 根据条件渲染
     } else {
-      const fillArrOpts = styleConfig.fill.ftMarkerType === 0 ? 'fillArr' : 'uvArr';
-      const fillArr = styleConfig.fill[styleConfig.fill.ftMarkerType][fillArrOpts];
+      const fillArrOpts = styleConfig.fill.ftMarkerType === 0 ? 'colorFilter' : 'uvFilter';
+      const fillArrfilter = styleConfig.fill[styleConfig.fill.ftMarkerType][fillArrOpts];
+      const fillArr = fillArrfilter.filterArr;
       const areas = Object.keys(fillArr);
       areas.forEach((marker, index) => {
         // 判断是否拉伸
@@ -178,7 +199,8 @@ export default class GeoPolygon {
         topStyle.filter = GeoPolygon.getFilter(
           styleConfig.fill[styleConfig.fill.ftMarkerType].fillByKey,
           marker,
-          areas[index + 1]
+          areas[index + 1],
+          fillArrfilter.fieldType
         );
         topStyle.renderPlugin.dataConfig.altitudeScale = isExt ? styleConfig.heightVal : 0;
         topStyle.renderPlugin.dataConfig.altitudeProperty = isExt ? styleConfig.heightKey : null;
@@ -186,11 +208,11 @@ export default class GeoPolygon {
         topStyle.symbol.polygonOpacity = styleConfig.fill[styleConfig.fill.ftMarkerType].opacity;
         if (styleConfig.fill.ftMarkerType === 0) {
           topStyle.symbol.material.baseColorFactor = GeoPolygon.normalizeColor(
-            styleConfig.fill[styleConfig.fill.ftMarkerType].fillArr[marker].color
+            styleConfig.fill[styleConfig.fill.ftMarkerType].colorFilter.filterArr[marker].color
           );
         } else {
           topStyle.symbol.material.baseColorTexture = this.setResUrl(
-            styleConfig.fill[styleConfig.fill.ftMarkerType].uvArr[marker].topUrl
+            styleConfig.fill[styleConfig.fill.ftMarkerType].uvFilter.filterArr[marker].topUrl
           );
         }
         styleArr.push(topStyle);
@@ -200,7 +222,8 @@ export default class GeoPolygon {
           sideStyle.filter = GeoPolygon.getFilter(
             styleConfig.fill[styleConfig.fill.ftMarkerType].fillByKey,
             marker,
-            areas[index + 1]
+            areas[index + 1],
+            fillArrfilter.fieldType
           );
           sideStyle.renderPlugin.dataConfig.altitudeScale = isExt ? styleConfig.heightVal : 0;
           sideStyle.renderPlugin.dataConfig.altitudeProperty = isExt ? styleConfig.heightKey : null;
@@ -208,11 +231,11 @@ export default class GeoPolygon {
           sideStyle.symbol.polygonOpacity = styleConfig.fill[styleConfig.fill.ftMarkerType].opacity;
           if (styleConfig.fill.ftMarkerType === 0) {
             sideStyle.symbol.material.baseColorFactor = GeoPolygon.normalizeColor(
-              styleConfig.fill[styleConfig.fill.ftMarkerType].fillArr[marker].color
+              styleConfig.fill[styleConfig.fill.ftMarkerType].colorFilter.filterArr[marker].color
             );
           } else {
             sideStyle.symbol.material.baseColorTexture = this.setResUrl(
-              styleConfig.fill[styleConfig.fill.ftMarkerType].uvArr[marker].sideUrl
+              styleConfig.fill[styleConfig.fill.ftMarkerType].uvFilter.filterArr[marker].sideUrl
             );
           }
           styleArr.push(sideStyle);
@@ -237,13 +260,24 @@ export default class GeoPolygon {
       topStyle.renderPlugin.dataConfig.altitudeProperty = isExt ? styleConfig.heightKey : null;
       topStyle.renderPlugin.dataConfig.minHeightProperty = null;
       topStyle.symbol.polygonOpacity = styleConfig.fill[styleConfig.fill.ftMarkerType].opacity;
+
       if (styleConfig.fill.ftMarkerType === 0) {
+        const defaultFilterKey =
+          styleConfig.fill[styleConfig.fill.ftMarkerType].colorFilter.fieldType === 'number'
+            ? 0
+            : 'other';
         topStyle.symbol.material.baseColorFactor = GeoPolygon.normalizeColor(
-          styleConfig.fill[styleConfig.fill.ftMarkerType].fillArr[0].color
+          styleConfig.fill[styleConfig.fill.ftMarkerType].colorFilter.filterArr[defaultFilterKey]
+            .color
         );
       } else {
+        const defaultFilterKey =
+          styleConfig.fill[styleConfig.fill.ftMarkerType].uvFilter.fieldType === 'number'
+            ? 0
+            : 'other';
         topStyle.symbol.material.baseColorTexture = this.setResUrl(
-          styleConfig.fill[styleConfig.fill.ftMarkerType].uvArr[0].topUrl
+          styleConfig.fill[styleConfig.fill.ftMarkerType].uvFilter.filterArr[defaultFilterKey]
+            .topUrl
         );
       }
       styleArr.push(topStyle);
@@ -256,12 +290,22 @@ export default class GeoPolygon {
         sideStyle.renderPlugin.dataConfig.minHeightProperty = null;
         sideStyle.symbol.polygonOpacity = styleConfig.fill[styleConfig.fill.ftMarkerType].opacity;
         if (styleConfig.fill.ftMarkerType === 0) {
+          const defaultFilterKey =
+            styleConfig.fill[styleConfig.fill.ftMarkerType].colorFilter.fieldType === 'number'
+              ? 0
+              : 'other';
           sideStyle.symbol.material.baseColorFactor = GeoPolygon.normalizeColor(
-            styleConfig.fill[styleConfig.fill.ftMarkerType].fillArr[0].color
+            styleConfig.fill[styleConfig.fill.ftMarkerType].colorFilter.filterArr[defaultFilterKey]
+              .color
           );
         } else {
+          const defaultFilterKey =
+            styleConfig.fill[styleConfig.fill.ftMarkerType].colorFilter.fieldType === 'number'
+              ? 0
+              : 'other';
           sideStyle.symbol.material.baseColorTexture = this.setResUrl(
-            styleConfig.fill[styleConfig.fill.ftMarkerType].uvArr[0].sideUrl
+            styleConfig.fill[styleConfig.fill.ftMarkerType].uvFilter.filterArr[defaultFilterKey]
+              .sideUrl
           );
           sideStyle.symbol.material.uvOffset =
             styleConfig.fill[styleConfig.fill.ftMarkerType].UVOffset;
@@ -270,8 +314,9 @@ export default class GeoPolygon {
       }
       // 根据条件渲染
     } else {
-      const fillArrOpts = styleConfig.fill.ftMarkerType === 0 ? 'fillArr' : 'uvArr';
-      const fillArr = styleConfig.fill[styleConfig.fill.ftMarkerType][fillArrOpts];
+      const fillArrOpts = styleConfig.fill.ftMarkerType === 0 ? 'colorFilter' : 'uvFilter';
+      const fillArrfilter = styleConfig.fill[styleConfig.fill.ftMarkerType][fillArrOpts];
+      const fillArr = fillArrfilter.filterArr;
       const areas = Object.keys(fillArr);
       // eslint-disable-next-line sonarjs/no-identical-functions
       areas.forEach((marker, index) => {
@@ -282,7 +327,8 @@ export default class GeoPolygon {
         topStyle.filter = GeoPolygon.getFilter(
           styleConfig.fill[styleConfig.fill.ftMarkerType].fillByKey,
           marker,
-          areas[index + 1]
+          areas[index + 1],
+          fillArrfilter.fieldType
         );
         topStyle.renderPlugin.dataConfig.altitudeScale = isExt ? styleConfig.heightVal : 0;
         topStyle.renderPlugin.dataConfig.altitudeProperty = isExt ? styleConfig.heightKey : null;
@@ -290,11 +336,11 @@ export default class GeoPolygon {
         topStyle.symbol.polygonOpacity = styleConfig.fill[styleConfig.fill.ftMarkerType].opacity;
         if (styleConfig.fill.ftMarkerType === 0) {
           topStyle.symbol.material.baseColorFactor = GeoPolygon.normalizeColor(
-            styleConfig.fill[styleConfig.fill.ftMarkerType].fillArr[marker].color
+            styleConfig.fill[styleConfig.fill.ftMarkerType].colorFilter.filterArr[marker].color
           );
         } else {
           topStyle.symbol.material.baseColorTexture = this.setResUrl(
-            styleConfig.fill[styleConfig.fill.ftMarkerType].uvArr[marker].topUrl
+            styleConfig.fill[styleConfig.fill.ftMarkerType].uvFilter.filterArr[marker].topUrl
           );
         }
         styleArr.push(topStyle);
@@ -304,7 +350,8 @@ export default class GeoPolygon {
           sideStyle.filter = GeoPolygon.getFilter(
             styleConfig.fill[styleConfig.fill.ftMarkerType].fillByKey,
             marker,
-            areas[index + 1]
+            areas[index + 1],
+            fillArrfilter.fieldType
           );
           sideStyle.renderPlugin.dataConfig.altitudeScale = isExt ? styleConfig.heightVal : 0;
           sideStyle.renderPlugin.dataConfig.altitudeProperty = isExt ? styleConfig.heightKey : null;
@@ -312,11 +359,11 @@ export default class GeoPolygon {
           sideStyle.symbol.polygonOpacity = styleConfig.fill[styleConfig.fill.ftMarkerType].opacity;
           if (styleConfig.fill.ftMarkerType === 0) {
             sideStyle.symbol.material.baseColorFactor = GeoPolygon.normalizeColor(
-              styleConfig.fill[styleConfig.fill.ftMarkerType].fillArr[marker].color
+              styleConfig.fill[styleConfig.fill.ftMarkerType].colorFilter.filterArr[marker].color
             );
           } else {
             sideStyle.symbol.material.baseColorTexture = this.setResUrl(
-              styleConfig.fill[styleConfig.fill.ftMarkerType].uvArr[marker].sideUrl
+              styleConfig.fill[styleConfig.fill.ftMarkerType].uvFilter.filterArr[marker].sideUrl
             );
           }
           styleArr.push(sideStyle);
@@ -326,13 +373,18 @@ export default class GeoPolygon {
     return styleArr;
   }
 
-  static getFilter(fillByKey, marker, nextMarker) {
+  static getFilter(fillByKey, marker, nextMarker, fieldType) {
     const filter = ['all'];
-    if (nextMarker) {
-      filter.push(['>=', `${fillByKey}`, parseFloat(marker, 10)]);
-      filter.push(['<', `${fillByKey}`, parseFloat(nextMarker, 10)]);
-    } else {
-      filter.push(['>', `${fillByKey}`, parseFloat(marker, 10)]);
+
+    if (fieldType === 'number') {
+      if (nextMarker) {
+        filter.push(['>=', `${fillByKey}`, parseFloat(marker, 10)]);
+        filter.push(['<', `${fillByKey}`, parseFloat(nextMarker, 10)]);
+      } else {
+        filter.push(['>', `${fillByKey}`, parseFloat(marker, 10)]);
+      }
+    } else if (fieldType !== 'number' && marker !== 'other') {
+      filter.push(['==', `${fillByKey}`, marker]);
     }
 
     return filter;

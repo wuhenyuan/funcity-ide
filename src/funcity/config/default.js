@@ -322,7 +322,7 @@ export const PolygonGeojsonRightOptions = {
           filterArr: {
             0: {
               topUrl: buildtop,
-              sideUrl: buildside
+              sideUrl: buildtop
             },
             7: {
               topUrl: buildtop,
