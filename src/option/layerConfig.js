@@ -1,7 +1,7 @@
 /*
  * @Author: Su
  * @Date: 2023-10-17 16:38:02
- * @LastEditTime: 2023-12-12 16:46:11
+ * @LastEditTime: 2024-01-04 16:15:39
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\option\layerConfig.js
@@ -409,4 +409,10 @@ export const polygonRenderType = [
 export const emitMultiplicative = [
   { label: '相加', value: 0 },
   { label: '相乘', value: 1 }
+];
+export const direction = [
+  { label: '向上', value: 0 },
+  { label: '向右', value: 1 },
+  { label: '向右', value: 2 },
+  { label: '向下', value: 3 }
 ];
