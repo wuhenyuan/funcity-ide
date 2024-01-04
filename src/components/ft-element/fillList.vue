@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-12-29 15:37:18
- * @LastEditTime: 2024-01-04 15:03:16
+ * @LastEditTime: 2024-01-04 16:09:57
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\ft-element\fillList.vue
@@ -113,8 +113,8 @@ const convertData = (data) => {
   }
   const keys = Object.keys(cloneDeep(data));
   if (keys.length === 1 || keys.length === 2) {
-    const min = keys[0];
-    const max = keys.length === 1 ? keys[0] : keys[1];
+    const min = parseFloat(keys[0]);
+    const max = parseFloat(keys.length === 1 ? keys[0] : keys[1]);
     const minName = `min(${min})`;
     const maxName = `max(${max})`;
     const { color } = data[keys[0]];
@@ -124,12 +124,12 @@ const convertData = (data) => {
 
   return Object.entries(data)
     .map(([label, { color }], index) => {
-      const min = label;
-      const maxKey = Object.keys(data).find((key) => key > min);
+      const min = parseFloat(label);
+      const maxKey = Object.keys(data).find((key) => parseFloat(key) > min);
       if (!maxKey) {
         return null; // 如果找不到大于min的键，则返回null
       }
-      const max = maxKey;
+      const max = parseFloat(maxKey);
       const minName = index === 0 ? `min(${min})` : min;
       const maxName = keys.length - 2 === index ? `max(${max})` : `${max}`;
 
@@ -162,7 +162,7 @@ const removeList = (item, index) => {
     ElMessage.warning('最后一个不允许删除');
     return;
   }
-  ElMessageBox.confirm(' 是否确认删除', 'warning', {
+  ElMessageBox.confirm(' 是否确认删除', '警告', {
     confirmButtonText: '确认',
     cancelButtonText: '取消',
     type: 'warning'
@@ -192,6 +192,14 @@ watch(
     state.data = convertData(state.modelData);
   }
 );
+watch(
+  () => props.modelValue,
+  (n) => {
+    state.modelData = n;
+    state.data = convertData(n);
+  }
+);
+
 onMounted(() => {
   nextTick(() => {
     state.data = convertData(state.modelData);
