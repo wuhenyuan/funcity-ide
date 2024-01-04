@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2023-12-25 11:42:48
- * @LastEditors: cy
+ * @LastEditTime: 2024-01-04 15:20:11
+ * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
 -->
@@ -82,7 +82,7 @@ import {
   getAllCityLayersCopy,
   vectorUploadFile
 } from '@/api/build';
-import { getDateObj, uuid, base64ToFile } from '@/utils/util';
+import { getDateObj, uuid, base64ToFile, moveSort } from '@/utils/util';
 import { getActive, setActive } from '@/utils/auth';
 import useFrontToMap from '@/hooks/useFrontToMap';
 import LoadingController from '@/utils/loading';
@@ -377,9 +377,47 @@ const initLayers = (config) => {
       state.showLayerDialog = false;
     });
 };
+const setLayerPosition = (params) => {
+  // 方法1：直接修改layers数据
+  const activeNode = store.state.active.layerActive;
+  const index = state.layers.findIndex((item) => item.id === activeNode.id);
+  state.layers = moveSort(state.layers, index, params.title === '置顶' ? 0 : state.layers.length);
+  // 方法2：通过store传值 通知layerList文件修改并重新排序
+  // store.commit('updateActiveField', {
+  //   fields: ['layerPosition'],
+  //   values: [{ title: params.title, updatedTime: new Date().getTime() }]
+  // });
+};
+const removeLayer = (selected) => {
+  ElMessageBox.confirm(`确认删除【${selected.name}】图层？`, '提示', {
+    cancelButtonText: '返回',
+    confirmButtonText: '删除',
+    type: 'warning'
+  }).then(() => {
+    getLayersDelete({
+      id: selected.id,
+      historyName: '删除图层',
+      moduleId: state.id
+    }).then((res) => {
+      const { code } = res.data;
+      if (code !== 200) return;
+      // 重置清空当前选中图层
+      store.commit('updateActiveField', {
+        fields: ['layerActive'],
+        values: ['']
+      });
+      // 删除图层数据---图层列表更新数据使用
+      store.commit('updateActiveField', {
+        fields: ['layerRemove'],
+        values: [selected]
+      });
+      window.funcity.layerHandler.remove(selected);
+    });
+  });
+};
 const layerDrawerFun = (params) => {
   const selected = store.state.active.layerActive;
-  if (!selected && params.title === '删除图层') return;
+  // if (!selected && params.title === '删除图层') return;
   switch (params.title) {
     case '复制':
       if (!selected) {
@@ -398,32 +436,20 @@ const layerDrawerFun = (params) => {
     case '添加':
       state.showLayerDialog = true;
       break;
+    case '置顶':
+    case '置底':
+      if (!selected) {
+        ElMessage.warning('请选择需要操作的图层!');
+        return;
+      }
+      setLayerPosition(params);
+      break;
     case '删除图层':
-      ElMessageBox.confirm(`确认删除【${selected.name}】图层？`, '提示', {
-        cancelButtonText: '返回',
-        confirmButtonText: '删除',
-        type: 'warning'
-      }).then(() => {
-        getLayersDelete({
-          id: selected.id,
-          historyName: '删除图层',
-          moduleId: state.id
-        }).then((res) => {
-          const { code } = res.data;
-          if (code !== 200) return;
-          // 重置清空当前选中图层
-          store.commit('updateActiveField', {
-            fields: ['layerActive'],
-            values: ['']
-          });
-          // 删除图层数据---图层列表更新数据使用
-          store.commit('updateActiveField', {
-            fields: ['layerRemove'],
-            values: [selected]
-          });
-          window.funcity.layerHandler.remove(selected);
-        });
-      });
+      if (!selected) {
+        ElMessage.warning('请选中需要删除的图层!');
+        return;
+      }
+      removeLayer(selected);
 
       break;
     default:
