@@ -12,6 +12,7 @@ import ftCollapseItem from './collapse.vue';
 import ftSeriesTabs from './series-tabs.vue';
 import ftSelect from './select.vue';
 import ftUpload from './upload.vue';
+import ftFillList from './fillList.vue';
 import ftColorPicker from './single-color-picker.vue';
 
 const components = [
@@ -21,6 +22,7 @@ const components = [
   { title: 'ftSeriesTabs', componentName: ftSeriesTabs },
   { title: 'ftSelect', componentName: ftSelect },
   { title: 'ftUpload', componentName: ftUpload },
+  { title: 'ftFillList', componentName: ftFillList },
   { title: 'ftColorPicker', componentName: ftColorPicker }
 ];
 

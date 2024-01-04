@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-31 14:20:50
- * @LastEditTime: 2023-12-15 16:33:51
- * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2024-01-04 15:13:31
+ * @LastEditors: su
  * @Description: 场景设置
  * @FilePath: \funcity-ide\src\views\build\components\environment.vue
 -->
@@ -216,53 +216,6 @@
             @change="handleChange('roamGap', '漫游间隔', 'viewsConfig')"
           ></ft-input>
         </el-form-item>
-        <ft-collapse-item title="默认视角">
-          <el-form-item label="偏转角">
-            <ft-input
-              v-model="state.envConfig.options.bearing"
-              type="number"
-              :min="-180"
-              :max="180"
-              @change="handleChange('bearing', '视角-默认视角-偏转角', 'options')"
-            ></ft-input>
-          </el-form-item>
-          <el-form-item label="坐标">
-            <div class="flex flex-center-between">
-              <ft-input
-                type="number"
-                :controls="false"
-                v-model="state.envConfig.options.center.x"
-                bottomLabel="X"
-                @change="handleChange('center', '视角-默认视角-坐标X', 'options')"
-              ></ft-input>
-              <ft-input
-                type="number"
-                :controls="false"
-                v-model="state.envConfig.options.center.y"
-                bottomLabel="Y"
-                @change="handleChange('center', '视角-默认视角-坐标Y', 'options')"
-              ></ft-input>
-            </div>
-          </el-form-item>
-          <el-form-item label="俯仰角">
-            <ft-input
-              v-model="state.envConfig.options.pitch"
-              type="number"
-              :min="0"
-              :max="90"
-              @change="handleChange('pitch', '视角-默认视角-俯仰角', 'options')"
-            ></ft-input>
-          </el-form-item>
-          <el-form-item label="缩放层级">
-            <ft-input
-              v-model="state.envConfig.options.zoom"
-              type="number"
-              :min="0"
-              :max="22"
-              @change="handleChange('zoom', '视角-默认视角-缩放层级', 'options')"
-            ></ft-input>
-          </el-form-item>
-        </ft-collapse-item>
         <ft-collapse-item
           title="视角漫游"
           :isSeriesTabs="true"
@@ -271,20 +224,19 @@
           @handleSeries="handleRomas"
         >
           <ft-series-tabs
-            @tabClick="handleLightTabClick"
+            @tabClick="handleRoamsTabClick"
             @change="state.romasTabs = $event"
             :option="romesTabsName"
-            class=""
           ></ft-series-tabs>
           <div class="romes-list" v-for="(item, index) in romesTabsName" :key="index">
             <template v-if="state.romasTabs === item">
-              <el-form-item label="偏转角">
+              <el-form-item label="缩放层级">
                 <ft-input
-                  v-model="state.viewsConfig.roams[index].bearing"
+                  v-model="state.viewsConfig.roams[index].zoom"
                   type="number"
-                  :min="-180"
-                  :max="180"
-                  @change="handleChange('roams', '视角-视角漫游-偏转角', 'viewsConfig')"
+                  :min="0"
+                  :max="22"
+                  @change="handleChange('roams', '视角-视角漫游-缩放层级', 'viewsConfig')"
                 ></ft-input>
               </el-form-item>
               <el-form-item label="坐标">
@@ -314,13 +266,13 @@
                   @change="handleChange('roams', '视角-视角漫游-俯仰角', 'viewsConfig')"
                 ></ft-input>
               </el-form-item>
-              <el-form-item label="缩放层级">
+              <el-form-item label="偏转角">
                 <ft-input
-                  v-model="state.viewsConfig.roams[index].zoom"
+                  v-model="state.viewsConfig.roams[index].bearing"
                   type="number"
-                  :min="0"
-                  :max="22"
-                  @change="handleChange('roams', '视角-视角漫游-缩放层级', 'viewsConfig')"
+                  :min="-180"
+                  :max="180"
+                  @change="handleChange('roams', '视角-视角漫游-偏转角', 'viewsConfig')"
                 ></ft-input>
               </el-form-item>
             </template>
@@ -338,11 +290,13 @@ import { sceneForm, specialEffectsForm } from '@/views/build/config/formConfig';
 import { getAllCityLayersEdit } from '@/api/build';
 import { cloneDeep } from 'lodash';
 import { useStore } from 'vuex';
+import { ElMessage } from 'element-plus';
 
 const state = reactive({
   sceneActiveTabs: '场景',
   sceneActive: '有向光',
   romasTabs: '视角1',
+  romasTabsIndex: 0,
   effectsActive: '开启后处理',
   sceneTabs: [
     { id: 1, label: '场景' },
@@ -428,11 +382,7 @@ const handleChange = (item, subItem, name) => {
     }
   );
 };
-// const handleVisible = (item) => {
-//   state.sceneConfig[item.model].enable = !state.sceneConfig[item.model].enable;
-//   if (state.sceneActive && state.sceneActive === item.name) state.sceneActive = '';
-//   else if (state.sceneConfig[item.model].enable) state.sceneActive = item.name;
-// };
+
 // 获取相机当前视角
 const getCameraView = () => {
   const { funcity } = window;
@@ -463,6 +413,10 @@ const handleRomas = (params) => {
       getCameraView();
       break;
     case 'delete':
+      if (romesTabsName.value.length === 1) {
+        ElMessage.warning('不可删除!');
+        return;
+      }
       romesTabsName.value.pop();
       state.viewsConfig.roams.pop();
       if (window.funcity) window.funcity.viewControl.roams = cloneDeep(state.viewsConfig.roams);
@@ -471,6 +425,11 @@ const handleRomas = (params) => {
     default:
       break;
   }
+};
+// 漫游视角点击
+const handleRoamsTabClick = (params) => {
+  state.romasTabsIndex = Number(params.index);
+  console.log('%c [ params ]-426', 'font-size:13px; background:#5b7abd; color:#9fbeff;', params);
 };
 watch(
   () => props.data,

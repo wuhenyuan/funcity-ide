@@ -335,12 +335,11 @@ export const PolygonGeojsonRightOptions = {
           }
         },
         UVType: '拉伸', // 贴图样式 所在类型：【1】
-        ColorAdd: null, // 颜色叠加  所在类型：【1】
+        ColorAdd: false, // 颜色叠加  所在类型：【1】
         lightAdd: false // 亮度叠加 所在类型：【1】
       }
     }
   },
-
   buildingStyle: {
     // 离地高度(defaultAltitude)
     altitudeAddkey: '无', // 加上字段 跟拔高设置一样
@@ -395,7 +394,6 @@ export const PolygonGeojsonRightOptions = {
       }
     }
   },
-
   waterStyle: {
     // 离地高度(defaultAltitude)
     altitudeAddkey: '无', // 加上字段 跟拔高设置一样

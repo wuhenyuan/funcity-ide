@@ -1,25 +1,25 @@
 <!--
  * @Author: Su
  * @Date: 2023-11-14 21:48:28
- * @LastEditTime: 2023-11-29 16:42:56
+ * @LastEditTime: 2024-01-04 15:09:03
  * @LastEditors: su
  * @Description: 颜色选择器
  * @FilePath: \funcity-ide\src\components\ft-element\single-color-picker.vue
 -->
 <template>
   <div class="flex flex-100 flex-align-between">
-    <template v-if="type === 'pureColor'">
-      <ColorPicker
-        :pureColor="modelData"
-        :format="format"
-        shape="square"
-        lang="ZH-cn"
-        :roundHistory="true"
-        theme="black"
-        :disableAlpha="!alpha"
-        @update:pureColor="handleChange"
-      ></ColorPicker>
-    </template>
+    <ColorPicker
+      v-if="type === 'pureColor'"
+      :pureColor="modelData"
+      :format="format"
+      shape="square"
+      lang="ZH-cn"
+      :roundHistory="true"
+      theme="black"
+      :disableAlpha="!alpha"
+      @update:pureColor="handleChange"
+      :class="[{ showInput: showInput }]"
+    ></ColorPicker>
     <ColorPicker
       v-else
       :pureColor="modelData"
@@ -32,6 +32,7 @@
       theme="black"
       @update:pureColor="handleChange"
       @update:gradientColor="handleChange"
+      :class="[{ showInput: showInput }]"
     ></ColorPicker>
 
     <el-input v-model="modelData" disabled placeholder="" v-if="showInput"></el-input>
@@ -68,7 +69,6 @@ watch(
 );
 
 const handleChange = (params) => {
-  console.log('%c [ params ]-74', 'font-size:13px; background:#3cc2c0; color:#80ffff;', params);
   emits('change', emits('update:modelValue', params));
 };
 function rgbArrayToRgbString(arr) {
@@ -91,12 +91,12 @@ onMounted(() => {
   border: 1px solid #393e48 !important;
   background-color: #1b1e25;
   background-image: none !important;
-  margin-right: 10px;
   width: 40px;
-  height: 30px !important;
+  height: 32px;
   box-sizing: border-box;
   border-radius: 4px;
   padding: 3px !important;
+  margin: 0 !important;
   .el-color-picker__trigger {
     box-sizing: border-box;
   }
@@ -111,5 +111,6 @@ onMounted(() => {
   border: 1px solid #393e48;
   box-sizing: border-box;
   border-radius: 4px;
+  margin-left: 10px !important;
 }
 </style>

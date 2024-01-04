@@ -9,6 +9,7 @@
 import { createApp } from 'vue';
 import ElementPlus from 'element-plus';
 // import { post, get } from '@/utils/http';
+import commonComponents from '@/components/common';
 import components from '@/components/ft-element';
 import router from './router/index';
 import store from './store/index';
@@ -22,4 +23,10 @@ import './assets/scss/style.scss';
 // app.config.globalProperties.$axiosGet = get;
 // app.config.globalProperties.$axiosPost = post;
 
-createApp(App).use(components).use(router).use(store).use(ElementPlus).mount('#app');
+createApp(App)
+  .use(commonComponents)
+  .use(components)
+  .use(router)
+  .use(store)
+  .use(ElementPlus)
+  .mount('#app');

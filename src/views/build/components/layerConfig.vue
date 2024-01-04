@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-11-27 16:39:39
- * @LastEditTime: 2023-12-14 11:55:00
- * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2024-01-04 15:12:29
+ * @LastEditors: su
  * @Description: 图层设置
  * @FilePath: \funcity-ide\src\views\build\components\layerConfig.vue
 -->
@@ -22,7 +22,14 @@
         showInput
       />
     </el-form-item>
-    <el-collapse v-model="state.layerActive" class="layer-collapse">
+    <!-- 面配置 --- 单独处理 -->
+    <polygon-config
+      class="layer-collapse"
+      :data="state.data"
+      @change="handleChange"
+      v-if="state.data.dataType === 'polygon'"
+    />
+    <el-collapse v-else v-model="state.layerActive" class="layer-collapse">
       <el-collapse-item name="底图设置" title="底图设置" v-if="state.data.type === 'TileLayer'">
         <el-form-item label="类型选择">
           <ft-select
@@ -1218,6 +1225,7 @@ import {
   polygonRenderType,
   emitMultiplicative
 } from '@/option/layerConfig';
+import polygonConfig from '@/views/build/components/configuration/polygonConfig.vue';
 
 const store = useStore();
 const state = reactive({

@@ -1,0 +1,321 @@
+<!--
+ * @Author: Su
+ * @Date: 2023-12-29 15:37:18
+ * @LastEditTime: 2024-01-04 15:03:16
+ * @LastEditors: su
+ * @Description: 
+ * @FilePath: \funcity-ide\src\components\ft-element\fillList.vue
+-->
+<template>
+  <div class="fill-list-content" :style="{ width: `${width || 40}px` }">
+    <div class="fill-list flex" @click="handleClick">
+      <div
+        class="fill-list-item"
+        v-for="item in state.data"
+        :key="item"
+        :style="{ background: `${item.color}` }"
+      ></div>
+    </div>
+    <div class="collClassify" v-if="state.visible">
+      <div
+        class="dialog-fill-list flex flex-center"
+        v-for="(item, index) in state.data"
+        :key="item"
+      >
+        <template v-if="state.type === 'number'">
+          <ft-input
+            :controls="false"
+            v-model="item.minName"
+            :disabled="true"
+            @change="handleInput(item, index, 'min')"
+          />
+          <div class="line">-</div>
+          <ft-input
+            :controls="false"
+            v-model="item.maxName"
+            @change="handleInput(item, index, 'max')"
+          />
+        </template>
+        <template v-else>
+          <ft-input
+            :controls="false"
+            :disabled="!index"
+            v-model="item.label"
+            @change="handleInput(item, index)"
+            class="stringList"
+          />
+          &nbsp;
+        </template>
+        <ft-color-picker
+          class="fill-color-picker"
+          v-model="item.color"
+          format="rgb"
+          :showInput="false"
+        />
+        <!-- 删除当前条/第一条不可删除 -->
+        <div
+          class="iocnfont iconfont-closeToHomepage dialog-fill-list-close"
+          @click="removeList(item, index)"
+        ></div>
+      </div>
+      <div class="list-add flex flex-center" v-if="state.visibleAdd">
+        <ft-input class="list-add-input" type="number" :controls="false" v-model="state.addModel" />
+        <i class="iconfont iconfont-xuanzhong" @click="handleAdd"></i>
+        <i class="iocnfont iconfont-closeToHomepage dialog-fill-list-close" @click="cancelAdd"></i>
+      </div>
+      <span class="addFillContent" @click="state.visibleAdd = true" v-if="!state.visibleAdd">
+        <i class="iconfont iconfont-addIcon"></i>&nbsp;添加字段
+      </span>
+      <div class="dialog-footer flex flex-center">
+        <el-button class="purple" @click="handleAddControl('取消')">取消</el-button>
+        <el-button class="purple" @click="handleAddControl('确定')">确定</el-button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { ElMessage, ElMessageBox } from 'element-plus';
+import { cloneDeep } from 'lodash';
+import { defineProps, defineEmits, nextTick, onMounted, reactive, watch } from 'vue';
+
+const props = defineProps({
+  modelValue: { type: String },
+  width: { type: Number },
+  type: { type: String, default: 'number' }
+});
+const emits = defineEmits(['update:modelValue', 'change']);
+const defaultData = JSON.parse(JSON.stringify(props.modelValue));
+const state = reactive({
+  data: [],
+  type: props.type,
+  dialogVisible: false,
+  visible: false,
+  visibleAdd: false,
+  addModel: null,
+  modelData: cloneDeep(props.modelValue)
+});
+
+const convertDataString = (data) => {
+  return Object.entries(data).map(([label, { color }], index) => {
+    let labelString = label;
+    const otherKey = Object.keys(data).find((key) => key === 'other');
+    if (!otherKey && index === 0) {
+      labelString = 'other';
+    }
+
+    return { label: labelString, color };
+  });
+};
+const convertData = (data) => {
+  if (state.type === 'string') {
+    return convertDataString(data);
+  }
+  const keys = Object.keys(cloneDeep(data));
+  if (keys.length === 1 || keys.length === 2) {
+    const min = keys[0];
+    const max = keys.length === 1 ? keys[0] : keys[1];
+    const minName = `min(${min})`;
+    const maxName = `max(${max})`;
+    const { color } = data[keys[0]];
+
+    return [{ label: keys[0], min, minName, max, maxName, color }];
+  }
+
+  return Object.entries(data)
+    .map(([label, { color }], index) => {
+      const min = label;
+      const maxKey = Object.keys(data).find((key) => key > min);
+      if (!maxKey) {
+        return null; // 如果找不到大于min的键，则返回null
+      }
+      const max = maxKey;
+      const minName = index === 0 ? `min(${min})` : min;
+      const maxName = keys.length - 2 === index ? `max(${max})` : `${max}`;
+
+      return { label, min, minName, max, maxName, color };
+    })
+    .filter((item) => item !== null); // 过滤掉为null的数据
+};
+
+const handleClick = () => {
+  state.visible = !state.visible;
+};
+const handleAdd = () => {
+  if (state.addModel == null) {
+    ElMessage.warning('请输入范围内的值');
+  } else {
+    state.modelData[state.addModel] = { color: 'rgb(233,133,233)' };
+    state.data = convertData(state.modelData);
+    state.visibleAdd = false;
+    state.addModel = null;
+  }
+};
+// 取消新增
+const cancelAdd = () => {
+  state.visibleAdd = false;
+  state.addModel = null;
+};
+// 删除当前条
+const removeList = (item, index) => {
+  if (index === 0) {
+    ElMessage.warning('最后一个不允许删除');
+    return;
+  }
+  ElMessageBox.confirm(' 是否确认删除', 'warning', {
+    confirmButtonText: '确认',
+    cancelButtonText: '取消',
+    type: 'warning'
+  }).then(() => {
+    delete state.modelData[item.label];
+    state.data = convertData(state.modelData);
+  });
+};
+const handleAddControl = (params) => {
+  switch (params) {
+    case '确定':
+      emits('change', emits('update:modelValue', state.modelData));
+      state.visible = false;
+      break;
+    case '取消':
+      state.visible = false;
+      state.modelData = defaultData;
+      break;
+    default:
+      break;
+  }
+};
+watch(
+  () => props.type,
+  (n) => {
+    state.type = n;
+    state.data = convertData(state.modelData);
+  }
+);
+onMounted(() => {
+  nextTick(() => {
+    state.data = convertData(state.modelData);
+  });
+});
+</script>
+
+<style lang="scss" scoped>
+:deep(.el-button) {
+  border-radius: 6px !important;
+  padding: 2px 12px !important;
+}
+.fill-list-content {
+  min-width: 40px;
+  height: 100%;
+  background-color: #1b1e25;
+  border: 1px solid #393b4a !important;
+  border-radius: 4px !important;
+  padding: 3px;
+  box-sizing: border-box;
+  position: relative;
+  .fill-list {
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+  }
+  .fill-list-item {
+    min-width: 2px;
+    max-width: 40px;
+    height: 100%;
+    flex: 1 0 auto;
+  }
+  .addFillContent {
+    text-align: left;
+    cursor: pointer;
+    color: var(--system-color) !important;
+    display: inline-block;
+    .iconfont {
+      color: var(--system-color) !important;
+    }
+  }
+}
+.collClassify {
+  position: fixed;
+  left: 5%;
+  width: 90%;
+  min-height: 100px;
+  z-index: 12;
+  background: #28292c;
+  border-radius: 2px;
+  padding: 10px;
+  box-sizing: border-box;
+  box-shadow: 0 0 4px 0 rgba(0, 0, 0, 0.5);
+}
+.dialog-fill-list-close,
+.line,
+.iconfont-addIcon,
+.iconfont-xuanzhong {
+  text-align: center;
+  cursor: pointer;
+  color: #b4b7c1;
+  font-size: 12px;
+}
+.collClassify {
+  width: 90%;
+  .el-dialog__header {
+    display: none;
+  }
+  .el-dialog__body {
+    padding: 10px;
+  }
+  .ft-input,
+  .fill-color-picker,
+  .dialog-fill-list {
+    width: calc(100% - 2px) !important;
+    height: 26px;
+    line-height: 26px;
+  }
+  .dialog-fill-list {
+    margin-bottom: 10px;
+    .inputBox {
+      flex: 1 0 25%;
+    }
+    .stringList.inputBox {
+      flex: 1 0 70%;
+    }
+    :deep(.el-input) {
+      height: 100%;
+      .el-input__inner {
+        height: 100%;
+      }
+      .el-input__wrapper {
+        height: calc(100% - 2px);
+      }
+    }
+    :deep(.vc-color-wrap) {
+      height: 100% !important;
+    }
+  }
+  //   .fill-color-picker,
+  //   .vc-color-wrap {
+  //     margin-left: 20px;
+  //     height: 24px;
+  //   }
+  .fill-color-picker {
+    flex: 10%;
+  }
+  .line {
+    padding: 0 10px;
+  }
+  .inputBox {
+    margin: 0;
+  }
+  .dialog-footer {
+    margin-top: 10px;
+  }
+}
+.list-add {
+  margin-top: 10px;
+  .list-add-input {
+    flex: 1 0 50%;
+  }
+  .iconfont {
+    flex: 1 0 10%;
+  }
+}
+</style>
