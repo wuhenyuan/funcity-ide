@@ -108,9 +108,7 @@
                 :step="0.01"
                 showInput
                 v-model="polygonStyle.fill['0'].opacity"
-                @change="
-                  handleChange('linePatternAnimSpeed', polygonStyle.fill['0'].opacity, 'outline')
-                "
+                @change="handleChange('opacity', polygonStyle.fill['0'].opacity, 'outline')"
               />
             </el-form-item>
           </el-tab-pane>
