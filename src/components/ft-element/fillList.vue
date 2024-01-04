@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-12-29 15:37:18
- * @LastEditTime: 2024-01-04 16:09:57
+ * @LastEditTime: 2024-01-04 18:30:45
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\ft-element\fillList.vue
@@ -23,15 +23,12 @@
         :key="item"
       >
         <template v-if="state.type === 'number'">
-          <ft-input
-            :controls="false"
-            v-model="item.minName"
-            :disabled="true"
-            @change="handleInput(item, index, 'min')"
-          />
+          <ft-input :controls="false" v-model="item.minName" :disabled="true" />
           <div class="line">-</div>
           <ft-input
             :controls="false"
+            :type="index === state.data.length - 1 ? 'text' : 'number'"
+            :disabled="index === state.data.length - 1"
             v-model="item.maxName"
             @change="handleInput(item, index, 'max')"
           />
@@ -78,6 +75,7 @@
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { cloneDeep } from 'lodash';
 import { defineProps, defineEmits, nextTick, onMounted, reactive, watch } from 'vue';
+import { aseSort } from '@/utils/util';
 
 const props = defineProps({
   modelValue: { type: String },
@@ -111,21 +109,22 @@ const convertData = (data) => {
   if (state.type === 'string') {
     return convertDataString(data);
   }
+  const sortKeys = aseSort(Object.keys(data));
   const keys = Object.keys(cloneDeep(data));
   if (keys.length === 1 || keys.length === 2) {
-    const min = parseFloat(keys[0]);
-    const max = parseFloat(keys.length === 1 ? keys[0] : keys[1]);
+    const min = parseFloat(sortKeys[0]);
+    const max = parseFloat(keys.length === 1 ? sortKeys[0] : sortKeys[1]);
     const minName = `min(${min})`;
     const maxName = `max(${max})`;
-    const { color } = data[keys[0]];
+    const { color } = data[sortKeys[0]];
 
-    return [{ label: keys[0], min, minName, max, maxName, color }];
+    return [{ label: sortKeys[0], min, minName, max, maxName, color }];
   }
 
   return Object.entries(data)
-    .map(([label, { color }], index) => {
-      const min = parseFloat(label);
-      const maxKey = Object.keys(data).find((key) => parseFloat(key) > min);
+    .map((item, index) => {
+      const min = sortKeys[index];
+      const maxKey = sortKeys[index + 1];
       if (!maxKey) {
         return null; // 如果找不到大于min的键，则返回null
       }
@@ -133,7 +132,14 @@ const convertData = (data) => {
       const minName = index === 0 ? `min(${min})` : min;
       const maxName = keys.length - 2 === index ? `max(${max})` : `${max}`;
 
-      return { label, min, minName, max, maxName, color };
+      return {
+        label: sortKeys[index],
+        min,
+        minName,
+        max,
+        maxName,
+        color: data[sortKeys[index]].color
+      };
     })
     .filter((item) => item !== null); // 过滤掉为null的数据
 };
@@ -150,6 +156,15 @@ const handleAdd = () => {
     state.visibleAdd = false;
     state.addModel = null;
   }
+};
+const handleInput = (item) => {
+  //   state.data = convertData(state.modelData);
+  console.log(
+    '%c [ item,index ]-154',
+    'font-size:13px; background:#a644f9; color:#ea88ff;',
+    item,
+    state.modelData
+  );
 };
 // 取消新增
 const cancelAdd = () => {
@@ -197,6 +212,17 @@ watch(
   (n) => {
     state.modelData = n;
     state.data = convertData(n);
+  }
+);
+watch(
+  () => state.visible,
+  () => {
+    console.log(
+      '%c [ state.modelData ]-193',
+      'font-size:13px; background:#e8523f; color:#ff9683;',
+      state.modelData,
+      state.data
+    );
   }
 );
 
@@ -286,7 +312,8 @@ onMounted(() => {
     .stringList.inputBox {
       flex: 1 0 70%;
     }
-    :deep(.el-input) {
+    :deep(.el-input),
+    :deep(.el-input-number) {
       height: 100%;
       .el-input__inner {
         height: 100%;
