@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2021-05-13 16:35:26
- * @LastEditTime: 2023-12-13 14:20:29
+ * @LastEditTime: 2023-12-18 15:34:42
  * @LastEditors: su
  * @Description: In User Settings Edit
  * @FilePath: \funcity-ide\src\utils\util.js
@@ -168,6 +168,12 @@ export function descSort(data, val) {
   return data.sort((a, b) => {
     return val ? b[val] - a[val] : b - a;
   });
+}
+// 数组指定位排序
+export function moveSort(arr, fromIndex, toIndex) {
+  const element = arr.splice(fromIndex, 1)[0];
+  arr.splice(toIndex, 0, element);
+  return arr;
 }
 export function uuid(hasHyphen) {
   return (

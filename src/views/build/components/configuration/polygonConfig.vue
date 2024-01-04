@@ -1,0 +1,311 @@
+<template>
+  <el-collapse v-model="state.active">
+    <el-collapse-item name="基础设置" title="基础设置">
+      <el-form-item label="图层类型">
+        <ft-select
+          v-model="state.data.rightSideOptions.renderType"
+          :dic="layerPolygonsDic"
+          placeholder="placeholder"
+          @change="handleChange('renderType', state.data)"
+        >
+        </ft-select>
+      </el-form-item>
+      <el-form-item label="透明度" v-if="state.data.rightSideOptions.renderType !== '区域面'">
+        <ft-slider-input
+          :min="0"
+          :max="1"
+          :step="0.01"
+          showInput
+          v-model="polygonStyle.opacity"
+          @change="handleChange('opacity', polygonStyle.opacity)"
+        />
+      </el-form-item>
+      <el-form-item label="离地高度">
+        <div class="flex">
+          <ft-input
+            v-model="polygonStyle.altitudeAddkey"
+            @change="handleChange('altitudeAddkey', polygonStyle.altitudeAddkey)"
+          />
+          <!-- <ft-select
+            v-model="polygonStyle.altitudeAddkey"
+            :dic="state.heightKey"
+            @change="handleChange('altitudeAddkey', polygonStyle.altitudeAddkey)"
+          /> -->
+          <span class="item-label">+</span>
+          <ft-input
+            type="number"
+            :controls="false"
+            v-model="polygonStyle.altitude"
+            @change="handleChange('altitude', polygonStyle.altitude)"
+          ></ft-input>
+        </div>
+      </el-form-item>
+      <el-form-item label="拔高设置" v-if="state.data.rightSideOptions.renderType !== '水体效果'">
+        <div class="flex">
+          <ft-input
+            v-model="polygonStyle.heightKey"
+            @change="handleChange('heightKey', polygonStyle.heightKey)"
+          />
+          <span class="item-label">×</span>
+          <!-- <ft-select
+            v-model="polygonStyle.heightKey"
+            :dic="state.heightKey"
+            @change="handleChange('heightKey', polygonStyle.heightKey)"
+          /> -->
+          <ft-input
+            type="number"
+            v-model="polygonStyle.heightVal"
+            @change="handleChange('heightVal', polygonStyle.heightVal)"
+          ></ft-input>
+        </div>
+      </el-form-item>
+    </el-collapse-item>
+    <el-collapse-item name="填充效果" title="填充效果">
+      <template v-if="renderType === '区域面' || renderType === '建筑效果'">
+        <el-tabs
+          v-model="polygonStyle.fill.ftMarkerType"
+          @tab-change="handleChange('ftMarkerType', polygonStyle.fill.ftMarkerType)"
+        >
+          <el-tab-pane label="颜色" :name="0">
+            <el-form-item label="填充">
+              <div class="flex">
+                <ft-input
+                  @change="handleChange('fillByKey', polygonStyle.fill['0'].fillByKey)"
+                  style="margin-right: 10px"
+                  v-model="polygonStyle.fill['0'].fillByKey"
+                />
+                <ft-color-picker
+                  v-if="!polygonStyle.fill['0'].fillByKey"
+                  style="flex: auto !important"
+                  class="flex-30"
+                  v-model="polygonStyle.fill['0'].colorFilter.filterArr['0'].color"
+                  format="rgb"
+                  :showInput="false"
+                  @change="
+                    handleChange('color', polygonStyle.fill['0'].colorFilter.filterArr['0'].color)
+                  "
+                />
+                <div class="fill-content flex flex-center" v-else>
+                  <ft-select
+                    :dic="fillType"
+                    v-model="polygonStyle.fill['0'].colorFilter.fieldType"
+                    @change="handleChangeType"
+                  />&nbsp;&nbsp;
+                  <ftFillList
+                    v-model="polygonStyle.fill['0'].colorFilter.filterArr"
+                    :type="polygonStyle.fill['0'].colorFilter.fieldType"
+                    @change="
+                      handleChange('filterArr', polygonStyle.fill['0'].colorFilter.filterArr)
+                    "
+                  />
+                </div>
+              </div>
+            </el-form-item>
+            <el-form-item label="透明度">
+              <ft-slider-input
+                :min="0"
+                :max="1"
+                :step="0.01"
+                showInput
+                v-model="polygonStyle.fill['0'].opacity"
+                @change="
+                  handleChange('linePatternAnimSpeed', polygonStyle.fill['0'].opacity, 'outline')
+                "
+              />
+            </el-form-item>
+          </el-tab-pane>
+          <el-tab-pane label="贴图" :name="1">
+            <el-form-item label="填充类型">
+              <ft-input
+                style="margin-right: 10px"
+                v-model="polygonStyle.fill['1'].fillByKey"
+                @change="handleChange('fillByKey', polygonStyle.fill['1'].fillByKey)"
+              />
+            </el-form-item>
+            <el-form-item label="贴图样式">
+              <ft-select
+                :dic="UVType"
+                v-model="polygonStyle.fill['1'].UVType"
+                @change="handleChange('UVType', polygonStyle.fill['1'].UVType)"
+              ></ft-select>
+            </el-form-item>
+            <template v-if="renderType === '建筑效果'">
+              <el-form-item label="贴图高度">
+                <ft-input
+                  type="number"
+                  :min="1"
+                  v-model="polygonStyle.fill['1'].UVHeight"
+                  @change="handleChange('UVHeight', polygonStyle.fill['1'].UVHeight)"
+                ></ft-input>
+              </el-form-item>
+              <el-form-item label="贴图滚动">
+                <div class="flex">
+                  <ft-input
+                    type="number"
+                    bottomLabel="x"
+                    v-model="polygonStyle.fill['1'].UVOffset[0]"
+                    @change="handleChange('UVOffset', polygonStyle.fill['1'].UVOffset[0])"
+                  ></ft-input>
+                  <ft-input
+                    type="number"
+                    bottomLabel="y"
+                    v-model="polygonStyle.fill['1'].UVOffset[1]"
+                    @change="handleChange('UVOffset', polygonStyle.fill['1'].UVOffset[1])"
+                  ></ft-input>
+                </div>
+              </el-form-item>
+            </template>
+            <el-form-item label="透明度">
+              <ft-slider-input
+                :min="0"
+                :max="1"
+                :step="0.01"
+                showInput
+                v-model="polygonStyle.fill['1'].opacity"
+                @change="handleChange('opacity', polygonStyle.fill['1'].opacity)"
+              />
+            </el-form-item>
+            <el-form-item label="颜色叠加">
+              <el-switch
+                v-model="polygonStyle.fill['1'].ColorAdd"
+                @change="handleChange('ColorAdd', polygonStyle.fill['1'].ColorAdd)"
+              ></el-switch>
+            </el-form-item>
+            <el-form-item label="亮度叠加">
+              <el-switch
+                v-model="polygonStyle.fill['1'].lightAdd"
+                @change="handleChange('lightAdd', polygonStyle.fill['1'].lightAdd)"
+              ></el-switch>
+            </el-form-item>
+          </el-tab-pane>
+        </el-tabs>
+      </template>
+      <template v-if="renderType === '水体效果'">
+        <el-form-item label="法线纹理贴图">
+          <div class="upload-box">
+            <ft-upload
+              v-model="polygonStyle.waveNormal"
+              :multiple="false"
+              :showFileList="false"
+              :accept="['.jpg', '.jpeg', '.png']"
+              resourceType="1"
+              @change="handleChange('waveNormal', polygonStyle.waveNormal)"
+            >
+            </ft-upload>
+          </div>
+        </el-form-item>
+        <el-form-item label="水波扰动纹理">
+          <div class="upload-box">
+            <ft-upload
+              v-model="polygonStyle.wavePerturbation"
+              :multiple="false"
+              :showFileList="false"
+              :accept="['.jpg', '.jpeg', '.png']"
+              resourceType="1"
+              @change="handleChange('wavePerturbation', polygonStyle.wavePerturbation)"
+            >
+            </ft-upload>
+          </div>
+        </el-form-item>
+        <el-form-item label="水体流向方向">
+          <ft-slider-input
+            :min="0"
+            :max="360"
+            :step="0.1"
+            showInput
+            v-model="polygonStyle.waterDirection"
+            @change="handleChange('waterDirection', polygonStyle.waterDirection)"
+          />
+        </el-form-item>
+        <el-form-item label="水体基础色">
+          <ft-color-picker
+            v-model="polygonStyle.waterBaseColor"
+            format="rgb"
+            :showInput="true"
+            @change="handleChange('waterBaseColor', polygonStyle.waterBaseColor)"
+          />
+        </el-form-item>
+        <el-form-item label="开启动画">
+          <el-switch
+            v-model="polygonStyle.animation"
+            @change="handleChange('animation', polygonStyle.animation)"
+          ></el-switch>
+        </el-form-item>
+      </template>
+    </el-collapse-item>
+  </el-collapse>
+</template>
+
+<script setup>
+import { computed, nextTick, onMounted, reactive, watch, defineProps, defineEmits } from 'vue';
+import { layerPolygonsDic, UVType } from '@/option/layerConfig';
+
+const emits = defineEmits(['change']);
+const props = defineProps({
+  data: { type: [Object, Array] }
+});
+const state = reactive({
+  active: ['基础设置', '填充效果'],
+  data: props.data,
+  heightKey: [],
+  heightSetUp: [
+    { id: 1, label: '按字段值拔高', value: '按字段值拔高' },
+    { id: 2, label: '按固定值拔高', value: '按固定值拔高' }
+  ]
+});
+const fillType = [
+  { id: 1, label: 'Number', value: 'number' },
+  { id: 2, label: 'String', value: 'string' }
+];
+const renderType = computed(() => {
+  return state.data.rightSideOptions.renderType;
+});
+const polygonStyle = computed(() => {
+  const style = {
+    区域面: 'planStyle',
+    建筑效果: 'buildingStyle',
+    水体效果: 'waterStyle'
+  };
+  return state.data.rightSideOptions[style[state.data.rightSideOptions.renderType]];
+});
+
+const handleChange = (name, params) => {
+  emits('change', name, params);
+};
+const handleChangeType = () => {
+  polygonStyle.value.fill['0'].colorFilter.filterArr = {
+    [polygonStyle.value.fill['0'].colorFilter.fieldType === 'number' ? 0 : 'other']: {
+      color: 'rgb(233,133,233)'
+    }
+  };
+  handleChange('fieldType', polygonStyle.value.fill['0'].colorFilter.fieldType);
+};
+const getDropList = (n) => {
+  if (n.dropList) {
+    const dropList = n?.dropList.slice(1, -1).split(', ');
+    state.heightKey =
+      dropList?.map((item) => {
+        return { label: item, value: item };
+      }) || [];
+  }
+};
+watch(
+  () => props.data,
+  (n) => {
+    state.data = n;
+  },
+  { deep: true }
+);
+onMounted(() => {
+  nextTick(() => {
+    getDropList(state.data);
+  });
+});
+</script>
+<style lang="scss" scoped>
+.item-label {
+  font-size: 18px;
+  color: rgba(240, 248, 255, 0.573);
+  padding-left: 13px;
+}
+</style>

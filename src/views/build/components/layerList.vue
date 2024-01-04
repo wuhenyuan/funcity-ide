@@ -17,7 +17,7 @@
 </template>
 
 <script setup>
-import { defineProps, ref, reactive, watch } from 'vue';
+import { defineProps, ref, reactive, watch, onMounted, nextTick } from 'vue';
 import { useStore } from 'vuex';
 import { getAllCityLayersEdit, getLayersSort } from '@/api/build';
 import { ElMessage } from 'element-plus';
@@ -40,6 +40,7 @@ const state = reactive({
     label: 'name'
   },
   isActive: null,
+  activeNode: null,
   isMouseId: null,
   list: [],
   allNodes: []
@@ -47,11 +48,12 @@ const state = reactive({
 // 监听点击
 const handleClick = (e) => {
   state.isActive = e.id !== state.isActive ? e.id : null;
+  state.activeNode = state.isActive ? e : '';
   treeRef.value.setCurrentKey(state.isActive);
 
   store.commit('updateActiveField', {
     fields: ['layerActive'],
-    values: [state.isActive ? e : '']
+    values: [state.activeNode]
   });
 };
 // 点击定位
@@ -71,10 +73,6 @@ const handleVisible = (e) => {
   const { event } = window;
   event.stopPropagation();
   e.data.enable = !e.data.enable;
-  // store.commit('updateActiveField', {
-  //   fields: ['layerActiveObj'],
-  //   values: [{ name: 'enable', value: e.data.enable }]
-  // });
   // 更新后台数据
   getAllCityLayersEdit({
     id: e.data.id,
@@ -134,12 +132,7 @@ const handleDrop = (nodes, dropNode, type) => {
   // 不同级进行处理
   return false;
 };
-// 拖拽结束
-const handleNodeDrop = () => {
-  store.commit('updateActiveField', {
-    fields: ['layerActive'],
-    values: ['']
-  });
+const layersSort = () => {
   const listIdSort = state.list.map((item, index) => {
     return { id: item.id, sortNo: index };
   });
@@ -147,10 +140,19 @@ const handleNodeDrop = () => {
     if (res.data.code !== 200) ElMessage.error('排序失败');
   });
 };
+// 拖拽结束
+const handleNodeDrop = () => {
+  store.commit('updateActiveField', {
+    fields: ['layerActive'],
+    values: ['']
+  });
+  layersSort();
+};
 
 watch(
   () => props.list,
   (n) => {
+    console.log('%c [ n ]-156', 'font-size:13px; background:#47e983; color:#8bffc7;', n);
     if (n.length === 0 || !n) return;
     state.list = n;
     const isBase = n.filter(
@@ -173,6 +175,11 @@ watch(
     if (n && n.id) treeRef.value.remove(n);
   }
 );
+onMounted(() => {
+  nextTick(() => {
+    console.log('%c [  ]-193', 'font-size:13px; background:#74aac8; color:#b8eeff;', treeRef.value);
+  });
+});
 </script>
 
 <style lang="scss" scoped>

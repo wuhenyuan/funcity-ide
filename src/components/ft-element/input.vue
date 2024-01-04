@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-11-13 15:20:53
- * @LastEditTime: 2023-12-13 15:42:46
+ * @LastEditTime: 2024-01-03 10:23:34
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\ft-element\input.vue
@@ -16,15 +16,16 @@
       :clearable="isClearable"
       :placeholder="placeholder"
       @change="handleChange"
+      :disabled="disabled"
     >
       <!-- 输入框头部内容 -->
-      <template #prefix v-if="prefix"></template>
+      <template #prefix v-if="prefix">{{ prefix }}</template>
       <!-- 输入框尾部内容 -->
-      <template #suffix v-if="suffix"></template>
+      <template #suffix v-if="suffix"> {{ suffix }} </template>
       <!-- 输入框前置内容 -->
-      <template #prepend v-if="prepend"></template>
+      <template #prepend v-if="prepend">{{ prepend }}</template>
       <!-- 输入框后置内容 -->
-      <template #append v-if="append"></template>
+      <template #append v-if="append">{{ append }}</template>
     </el-input>
     <el-input
       v-if="type === 'textarea'"
@@ -34,6 +35,7 @@
       :clearable="isClearable"
       :placeholder="placeholder"
       @change="handleChange"
+      :disabled="disabled"
     >
     </el-input>
     <template v-else-if="type == 'number'">
@@ -111,7 +113,11 @@ const props = defineProps({
   bottomLabel: {
     type: String,
     default: ''
-  }
+  },
+  prefix: { type: [Number, String] },
+  suffix: { type: [Number, String] },
+  prepend: { type: [Number, String] },
+  append: { type: [Number, String] }
 });
 const isClearable = computed(() => props.clearable);
 

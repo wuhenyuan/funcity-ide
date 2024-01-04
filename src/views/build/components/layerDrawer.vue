@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-16 11:22:40
- * @LastEditTime: 2023-11-28 12:00:28
+ * @LastEditTime: 2023-12-18 14:26:12
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\components\layerDrawer.vue
@@ -61,8 +61,8 @@ const state = reactive({
   active: '图层',
   footer: [
     { id: 1, title: '添加', icon: 'tianjia', disabled: false },
-    { id: 2, title: '上移', icon: 'zhiding', disabled: false },
-    { id: 3, title: '下移', icon: 'zhidi', disabled: false },
+    { id: 2, title: '置顶', icon: 'zhiding', disabled: false },
+    { id: 3, title: '置底', icon: 'zhidi', disabled: false },
     { id: 4, title: '复制', icon: 'copy', disabled: false },
     { id: 5, title: '删除图层', icon: 'shanchu1', disabled: false }
   ],

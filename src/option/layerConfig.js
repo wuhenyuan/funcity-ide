@@ -73,6 +73,10 @@ export const dataSourceToGeoJson = [
   { id: 1, label: '本地文件', value: '本地文件', disabled: false },
   { id: 2, label: 'URL地址', value: 'URL地址', disabled: true }
 ];
+export const UVType = [
+  { id: 1, label: '平铺', value: '平铺', disabled: false },
+  { id: 2, label: '拉伸', value: '拉伸', disabled: false }
+];
 // 质量
 export const quality = [
   { id: 1, label: '高', value: 'high', disabled: false },
