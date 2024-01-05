@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-12-29 15:37:18
- * @LastEditTime: 2024-01-05 10:15:32
+ * @LastEditTime: 2024-01-05 15:41:51
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\ft-element\fillList.vue
@@ -87,6 +87,8 @@ const props = defineProps({
   modelValue: { type: String },
   width: { type: Number },
   type: { type: String, default: 'number' }
+  // 列表类型/color/img
+  //   markerType: { type: String, default: 'color' }
 });
 const emits = defineEmits(['update:modelValue', 'change']);
 const defaultData = JSON.parse(JSON.stringify(props.modelValue));
@@ -99,7 +101,9 @@ const state = reactive({
   addModel: null,
   modelData: cloneDeep(props.modelValue)
 });
-
+// const markerType = computed(() => {
+//   return props.markerType;
+// });
 const convertDataString = (data) => {
   return Object.entries(data).map(([label, { color }], index) => {
     let labelString = label;

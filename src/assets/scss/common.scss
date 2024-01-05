@@ -456,6 +456,8 @@ textarea,
   background: #1a1e27;
   border-radius: 4px;
   border: 1px solid #333543;
+  box-sizing: border-box;
+  position: relative;
   &:hover {
     border-color: #642cff;
   }
