@@ -106,7 +106,7 @@ export default class NormalLine {
           this.added = true;
           this.lyr.addMesh(this.meshes);
         }
-      } else if (this.added) {
+      } else if ((zoom > maxZoom || zoom < minZoom) && this.added && this.added) {
         this.added = false;
         this.lyr.removeMesh(this.meshes);
       }
@@ -161,6 +161,7 @@ export default class NormalLine {
     } else if (key === 'speed') {
       this.setOptions({ key: 'speed', value: val / 1000 });
     } else if (key === 'enable') {
+      this.added = val;
       console.log(1);
     } else {
       curMaterial.uniforms[key].value = val;

@@ -221,7 +221,7 @@ export const LineGeojsonRightOptions = {
       // 平铺数量
       repeatX: 100,
       // 运动方向 0 向上 1 向右 2 向右 3 向下
-      direction: 0,
+      direction: 1,
       // 发光
       bloom: false
     }

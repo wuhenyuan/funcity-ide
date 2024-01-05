@@ -45,19 +45,32 @@ export default class RippleWallLine {
         mesh._animation = function () {
           const wall = this.getObject3d();
           // eslint-disable-next-line no-shadow
-          const { type } = this.getOptions();
-          if (type === 'ripple') {
-            wall.material.uniforms.time.value =
-              meshes[0].getObject3d().material.uniforms.time.value;
-          }
+          wall.material.uniforms.time.value = meshes[0].getObject3d().material.uniforms.time.value;
         };
       }
     });
-    this.lyr.addMesh(meshes);
     this.meshes = meshes;
-    window.meshes = meshes;
+    if (type === 'img' && options.repeatX === 0) {
+      this.updateRepeatX(options.fill, options.height, options);
+    }
+    this.lyr.addMesh(meshes);
     this.setAltitude(config.altitude);
     this.added = true;
+  }
+
+  updateRepeatX(fill, height, val) {
+    const image = new Image();
+    image.src = setMinioUrl(fill);
+    image.onload = () => {
+      const mesh = this.meshes[0].getObject3d();
+      const oheight = this.lyr.distanceToVector3(height, height).x;
+      this.material.uniforms.repeatX.value =
+        mesh.geometry.trailLength / ((oheight / image.height) * image.width);
+      // 保存repeatX
+      // eslint-disable-next-line no-param-reassign
+      val.repeatX = this.material.uniforms.repeatX.value;
+      window.funcity.saveConfig('repeatX', this.material.uniforms.repeatX.value);
+    };
   }
 
   static createMaterialObj(config, type) {
@@ -89,7 +102,7 @@ export default class RippleWallLine {
           this.added = true;
           this.lyr.addMesh(this.meshes);
         }
-      } else if (this.added) {
+      } else if ((zoom > maxZoom || zoom < minZoom) && this.added) {
         this.added = false;
         this.lyr.removeMesh(this.meshes);
       }
@@ -162,22 +175,17 @@ export default class RippleWallLine {
     } else if (key === 'height') {
       this.setHeight(val);
     } else if (key === 'fill') {
-      if (!val) {
+      const { fill } = val;
+      if (!fill) {
+        curMaterial.uniforms.map.value = null;
         return;
       }
-      const texture = new THREE.TextureLoader().load(setMinioUrl(val));
+      const texture = new THREE.TextureLoader().load(setMinioUrl(fill));
       texture.anisotropy = 16;
       texture.wrapS = THREE.RepeatWrapping;
       texture.wrapT = THREE.RepeatWrapping;
-      curMaterial.map = texture;
-    } else if (key === 'repeatX') {
-      curMaterial.map && (curMaterial.map.repeat.x = val);
-    } else if (key === 'repeatY') {
-      curMaterial.map && (curMaterial.map.repeat.y = val);
-    } else if (key === 'offsetX') {
-      curMaterial.map && (curMaterial.map.offset.x = val);
-    } else if (key === 'offsetY') {
-      curMaterial.map && (curMaterial.map.offset.y = val);
+      curMaterial.uniforms.map.value = texture;
+      this.updateRepeatX(fill, this.meshes[0].getHeight(), val);
     } else if (key === 'bloom') {
       this.setOptions({ key: 'bloom', value: val });
     } else if (key === 'speed') {

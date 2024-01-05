@@ -31,7 +31,7 @@ export default class RippleWall extends BaseObject {
     // Initialize internal object3d
     // https://github.com/maptalks/maptalks.three/blob/1e45f5238f500225ada1deb09b8bab18c1b52cf2/src/BaseObject.js#L140
     const geometry = RippleWall.createGeometry(newPolygon, layer, height);
-
+    this.trailLength = geometry.trailLength;
     let wallMaterial = material;
     if (!material) {
       wallMaterial =
@@ -67,29 +67,89 @@ export default class RippleWall extends BaseObject {
           height: 1000,
           color: '#fff',
           fill: '',
-          repeatX: 1,
-          repeatY: 1,
-          offsetX: 0,
-          offsetY: 0,
+          speed: 0,
+          repeatX: 100,
+          direction: 1,
           bloom: false
         };
   }
 
+  // static _createImgMaterial(opts) {
+  //   let texture = null;
+  //   if (opts.fill) {
+  //     texture = new THREE.TextureLoader().load(setMinioUrl(opts.fill));
+  //     texture.anisotropy = 16;
+  //     texture.wrapS = THREE.RepeatWrapping;
+  //     texture.wrapT = THREE.RepeatWrapping;
+  //     texture.repeat.setX(opts.repeatX || 0.1);
+  //     texture.repeat.setY(opts.repeatY || 0.5);
+  //   }
+  //   return new THREE.MeshBasicMaterial({
+  //     color: new THREE.Color(opts.color),
+  //     transparent: true,
+  //     map: texture,
+  //     opacity: opts.opacity,
+  //     side: THREE.DoubleSide
+  //   });
+  // }
+
   static createImgMaterial(opts) {
+    const { color, opacity, fill, repeatX, direction } = opts;
     let texture = null;
-    if (opts.fill) {
-      texture = new THREE.TextureLoader().load(setMinioUrl(opts.fill));
+    if (fill) {
+      texture = new THREE.TextureLoader().load(setMinioUrl(fill));
       texture.anisotropy = 16;
       texture.wrapS = THREE.RepeatWrapping;
       texture.wrapT = THREE.RepeatWrapping;
-      texture.repeat.setX(opts.repeatX || 0.1);
-      texture.repeat.setY(opts.repeatY || 0.5);
     }
-    return new THREE.MeshBasicMaterial({
-      color: new THREE.Color(opts.color),
-      transparent: true,
-      map: texture,
-      opacity: opts.opacity,
+    const uniforms = {
+      time: { type: 'f', value: 0 },
+      color: {
+        type: 'c',
+        value: new THREE.Color(color)
+      },
+      opacity: { type: 'f', value: opacity },
+      map: { type: 't', value: texture },
+      repeatX: { type: 'f', value: repeatX },
+      direction: { type: 'f', value: direction }
+    };
+    const vertexShader = `precision lowp float;
+      precision lowp int;
+      #include <fog_pars_vertex>
+      varying vec2 vUv;
+      void main() {
+        vec4 mvPosition = modelViewMatrix * vec4( position, 1.0 );
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        #include <fog_vertex>
+      }`;
+    const fragmentShader = `precision lowp float;
+      precision lowp int;
+      uniform float time;
+      uniform sampler2D map;
+      uniform float opacity;
+      uniform float repeatX;
+      uniform float direction;
+      uniform vec3 color;
+      varying vec2 vUv;
+      void main() {
+          vec2 uv = vUv;
+          uv.x *= repeatX;
+          if(direction == 0.){gl_FragColor=texture2D(map, vec2(uv.x, (uv.y - time)));}
+          else if(direction==1.){gl_FragColor = texture2D(map, vec2((uv.x + time), uv.y));}
+          else if(direction==2.){gl_FragColor = texture2D(map, vec2((uv.x - time), uv.y));}
+          else if(direction==3.){gl_FragColor = texture2D(map, vec2(uv.x, (uv.y + time)));}
+          gl_FragColor.rgb *= color;
+          gl_FragColor.a *= opacity;
+        }`;
+    return new THREE.ShaderMaterial({
+      uniforms,
+      vertexShader,
+      fragmentShader,
+      blending: THREE.AdditiveBlending,
+      transparent: !0,
+      depthWrite: !1,
+      depthTest: !0,
       side: THREE.DoubleSide
     });
   }
@@ -163,6 +223,21 @@ export default class RippleWall extends BaseObject {
             Math.sqrt(
               (a[o + 2] - a[o]) * (a[o + 2] - a[o]) + (a[o + 3] - a[o + 1]) * (a[o + 3] - a[o + 1])
             ));
+    // 计算长度
+    const distances = [];
+    for (let n = joinLonLat, d = 0, c = 0; d < n.length - 2; d += 2, c++) {
+      if (d === 0) {
+        distances[0] = Math.sqrt((n[2] - n[0]) * (n[2] - n[0]) + (n[3] - n[1]) * (n[3] - n[1]));
+      } else {
+        distances[c] =
+          distances[c - 1] +
+          Math.sqrt(
+            (n[d + 2] - n[d]) * (n[d + 2] - n[d]) + (n[d + 3] - n[d + 1]) * (n[d + 3] - n[d + 1])
+          );
+      }
+    }
+    const trailLength = distances[distances.length - 1];
+
     const pos = [];
     const uvs = [];
     const polylenth = polySub[polySub.length - 1];
@@ -204,14 +279,13 @@ export default class RippleWall extends BaseObject {
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3));
     geometry.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(uvs), 2));
+    geometry.trailLength = trailLength;
     return geometry;
   }
 
   _animation() {
     const wall = this.getObject3d();
-    const { type, speed } = this.getOptions();
-    if (type === 'ripple') {
-      wall.material.uniforms.time.value += speed / 1000;
-    }
+    const { speed } = this.getOptions();
+    wall.material.uniforms.time.value += speed / 1000;
   }
 }
