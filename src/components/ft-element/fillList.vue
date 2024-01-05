@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-12-29 15:37:18
- * @LastEditTime: 2024-01-04 18:30:45
+ * @LastEditTime: 2024-01-05 10:15:32
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\ft-element\fillList.vue
@@ -30,15 +30,15 @@
             :type="index === state.data.length - 1 ? 'text' : 'number'"
             :disabled="index === state.data.length - 1"
             v-model="item.maxName"
-            @change="handleInput(item, index, 'max')"
+            @change="handleInput(item)"
           />
         </template>
         <template v-else>
           <ft-input
-            :controls="false"
+            type="text"
             :disabled="!index"
             v-model="item.label"
-            @change="handleInput(item, index)"
+            @change="handleInput(item)"
             class="stringList"
           />
           &nbsp;
@@ -48,6 +48,7 @@
           v-model="item.color"
           format="rgb"
           :showInput="false"
+          @change="handleChangeColor(item)"
         />
         <!-- 删除当前条/第一条不可删除 -->
         <div
@@ -56,7 +57,12 @@
         ></div>
       </div>
       <div class="list-add flex flex-center" v-if="state.visibleAdd">
-        <ft-input class="list-add-input" type="number" :controls="false" v-model="state.addModel" />
+        <ft-input
+          class="list-add-input"
+          :type="state.type === 'number' ? 'number' : 'text'"
+          :controls="false"
+          v-model="state.addModel"
+        />
         <i class="iconfont iconfont-xuanzhong" @click="handleAdd"></i>
         <i class="iocnfont iconfont-closeToHomepage dialog-fill-list-close" @click="cancelAdd"></i>
       </div>
@@ -102,7 +108,7 @@ const convertDataString = (data) => {
       labelString = 'other';
     }
 
-    return { label: labelString, color };
+    return { label: labelString, historyName: labelString, color };
   });
 };
 const convertData = (data) => {
@@ -158,13 +164,22 @@ const handleAdd = () => {
   }
 };
 const handleInput = (item) => {
-  //   state.data = convertData(state.modelData);
-  console.log(
-    '%c [ item,index ]-154',
-    'font-size:13px; background:#a644f9; color:#ea88ff;',
-    item,
-    state.modelData
-  );
+  const key1 = state.type === 'number' ? item.max : item.historyName;
+  const newKey = state.type === 'number' ? item.maxName : item.label;
+
+  // 创建一个新的对象并复制原始对象的所有属性到该对象上
+  // const key1 = item.max;
+  // const newKey = item.maxName;
+  const newObj = { ...state.modelData };
+  // 删除原始对象中的 key1
+  delete state.modelData[key1];
+  // 添加新的键名 newKey 及其相应的值到原始对象中
+  state.modelData[newKey] = newObj[key1];
+  state.data = convertData(state.modelData);
+};
+const handleChangeColor = (params) => {
+  const name = state.type === 'number' ? params.max : params.label;
+  state.modelData[name].color = params.color;
 };
 // 取消新增
 const cancelAdd = () => {
