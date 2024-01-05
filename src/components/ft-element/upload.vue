@@ -1,7 +1,7 @@
 <!--
  * @Author: your name
  * @Date: 2023-04-23 14:08:27
- * @LastEditTime: 2023-12-13 15:07:19
+ * @LastEditTime: 2024-01-05 15:39:55
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\ft-element\upload.vue
@@ -23,19 +23,29 @@
       :accept="acceptList"
     >
       <!-- <template v-if="!modelData || state.showTip"> -->
-      <div class="upload-tips" v-if="!modelData || state.showTip">
-        <el-button class="purple">点击上传</el-button>
-        <i
-          v-if="modelData && state.showTip"
-          @click.stop="handleRemove"
-          class="remove iconfont iconfont-shanchu1"
-        ></i>
-      </div>
+      <template v-if="uploadSize === 'large'">
+        <div class="upload-tips" v-if="!modelData || state.showTip">
+          <el-button class="purple">点击上传</el-button>
+          <i
+            v-if="modelData && state.showTip"
+            @click.stop="handleRemove"
+            class="remove iconfont iconfont-shanchu1"
+          ></i>
+        </div>
+      </template>
+      <template v-if="uploadSize === 'small'">
+        <div class="upload-tips">
+          <i class="remove iconfont iconfont-shangjiantou"></i>
+        </div>
+      </template>
       <template v-if="modelData">
         <img v-if="!isHDR" class="upload-img" :src="setMinioUrl(modelData)" alt="" />
         <i v-else class="iconfont-hdr fs-30"></i>
       </template>
     </el-upload>
+    <div class="bottomLabel" v-if="bottomLabel">
+      {{ bottomLabel }}
+    </div>
   </div>
 </template>
 <script setup>
@@ -51,7 +61,9 @@ const props = defineProps({
   // 显示文件列表
   showFileList: { type: Boolean, default: false },
   multiple: { type: Boolean, default: false },
-  resourceType: { type: String }
+  resourceType: { type: String },
+  size: { type: String, default: 'large' },
+  bottomLabel: { type: String, default: '' }
 });
 
 const emits = defineEmits(['change', `update:modelValue`]);
@@ -68,6 +80,9 @@ const acceptList = computed(() => {
 });
 const isHDR = computed(() => {
   return acceptList.value.indexOf('.hdr') >= 0;
+});
+const uploadSize = computed(() => {
+  return props.size;
 });
 const uploadFile = (options) => {
   const { file } = options;
@@ -149,7 +164,7 @@ img {
 }
 :deep(.el-upload) {
   width: 100%;
-  height: 100px;
+  height: 100%;
   background: #1b1e25;
   border: none;
   border-radius: 4px;
@@ -162,5 +177,17 @@ img {
       border: none !important;
     }
   }
+}
+.bottomLabel {
+  position: absolute;
+  top: 80%;
+  width: 100%;
+  text-align: center;
+  font-family: Source Han Sans CN-Normal, Source Han Sans CN;
+  font-size: 12px;
+  font-weight: 400;
+  color: #b4b7c1;
+  background-clip: text;
+  -webkit-background-clip: text;
 }
 </style>

@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-11-27 16:39:39
- * @LastEditTime: 2024-01-04 16:17:19
+ * @LastEditTime: 2024-01-05 11:00:19
  * @LastEditors: su
  * @Description: 图层设置
  * @FilePath: \funcity-ide\src\views\build\components\layerConfig.vue
@@ -336,7 +336,7 @@
                     @change="handleChange('repeatX', lineStyle.img.repeatX)"
                   />
                 </el-form-item>
-                <el-form-item label="平铺数量">
+                <el-form-item label="运动方向">
                   <ft-select
                     v-model="lineStyle.img.direction"
                     :dic="direction"

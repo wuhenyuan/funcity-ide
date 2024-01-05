@@ -114,11 +114,63 @@
           </el-tab-pane>
           <el-tab-pane label="贴图" :name="1">
             <el-form-item label="填充类型">
-              <ft-input
-                style="margin-right: 10px"
-                v-model="polygonStyle.fill['1'].fillByKey"
-                @change="handleChange('fillByKey', polygonStyle.fill['1'].fillByKey)"
-              />
+              <div class="flex flex-100">
+                <ft-input
+                  :style="{ marginRight: polygonStyle.fill['1'].fillByKey ? '10px' : '0' }"
+                  v-model="polygonStyle.fill['1'].fillByKey"
+                  @change="handleChange('fillByKey', polygonStyle.fill['1'].fillByKey)"
+                />
+                <ft-select
+                  v-if="polygonStyle.fill['1'].fillByKey"
+                  :dic="fillType"
+                  v-model="polygonStyle.fill['1'].uvFilter.fieldType"
+                  @change="handleChangeType('1', 'uvFilter')"
+                />
+              </div>
+            </el-form-item>
+            <el-form-item label="贴图">
+              <!-- 填充类型-单个 -->
+              <template v-if="!polygonStyle.fill['1'].fillByKey">
+                <div class="flex flex-100 uvFilter-content">
+                  <div class="upload-box flex-50">
+                    <ft-upload
+                      v-model="polygonStyle.fill['1'].uvFilter.filterArr['0'].topUrl"
+                      :multiple="false"
+                      :showFileList="false"
+                      size="small"
+                      accept="['.jpg', '.jpeg', '.png']"
+                      bottomLabel="顶面"
+                      resourceType="1"
+                      @change="
+                        handleChange(
+                          'filterArr',
+                          polygonStyle.fill['1'].uvFilter.filterArr['0'].topUrl
+                        )
+                      "
+                    />
+                  </div>
+                  &nbsp;
+                  <div class="upload-box flex-50">
+                    <ft-upload
+                      v-model="polygonStyle.fill['1'].uvFilter.filterArr['0'].sideUrl"
+                      :multiple="false"
+                      :showFileList="false"
+                      size="small"
+                      :accept="['.jpg', '.jpeg', '.png']"
+                      bottomLabel="侧面"
+                      resourceType="1"
+                      @change="
+                        handleChange(
+                          'filterArr',
+                          polygonStyle.fill['1'].uvFilter.filterArr['0'].sideUrl
+                        )
+                      "
+                    />
+                  </div>
+                </div>
+              </template>
+              <!-- 填充类型-列表 -->
+              <template v-else></template>
             </el-form-item>
             <el-form-item label="贴图样式">
               <ft-select
@@ -266,18 +318,28 @@ const polygonStyle = computed(() => {
   };
   return state.data.rightSideOptions[style[state.data.rightSideOptions.renderType]];
 });
+// const uvFilter = computed(()=>{
+//   const fieldType = polygonStyle.fill['1'].uvFilter.fieldType;
+//   let params = null
+//   if(fieldType === 'number')
+// })
+const handleChangeType = (index = '0', label = 'colorFilter') => {
+  const value =
+    label === 'colorFilter' ? { color: 'rgb(233,133,233)' } : { topUrl: null, sideUrl: null };
 
+  polygonStyle.value.fill[index][label].filterArr = {
+    [polygonStyle.value.fill[index][label].fieldType === 'number' ? 0 : 'other']: value
+  };
+  emits('change', 'fieldType', polygonStyle.value.fill[index][label].fieldType);
+};
 const handleChange = (name, params) => {
+  if (name === 'fillByKey' && !params) {
+    polygonStyle.value.fill['1'].uvFilter.fieldType = 'number';
+    handleChangeType('1', 'uvFilter');
+  }
   emits('change', name, params);
 };
-const handleChangeType = () => {
-  polygonStyle.value.fill['0'].colorFilter.filterArr = {
-    [polygonStyle.value.fill['0'].colorFilter.fieldType === 'number' ? 0 : 'other']: {
-      color: 'rgb(233,133,233)'
-    }
-  };
-  handleChange('fieldType', polygonStyle.value.fill['0'].colorFilter.fieldType);
-};
+
 const getDropList = (n) => {
   if (n.dropList) {
     const dropList = n?.dropList.slice(1, -1).split(', ');
@@ -305,5 +367,10 @@ onMounted(() => {
   font-size: 18px;
   color: rgba(240, 248, 255, 0.573);
   padding-left: 13px;
+}
+.uvFilter-content,
+.upload-box {
+  height: 30px !important;
+  line-height: 30px !important;
 }
 </style>
