@@ -3,6 +3,8 @@
 import * as maptalks from 'maptalks';
 import { setMinioUrl } from '@/config';
 import RippleWall from '../../../effects/RippleWall';
+import SpriteLine from '../../../effects/SpriteLine';
+import * as meshline from '../../../effects/meshline/main';
 
 const { THREE } = window;
 export default class RippleWallLine {
@@ -56,6 +58,39 @@ export default class RippleWallLine {
     this.lyr.addMesh(meshes);
     this.setAltitude(config.altitude);
     this.added = true;
+    this.fixVisible(LineStrings[0]);
+  }
+
+  // 解决隐藏问题
+  fixVisible(multiLineString) {
+    let lines = null;
+    if (multiLineString instanceof maptalks.MultiLineString) {
+      // eslint-disable-next-line prefer-destructuring
+      lines = multiLineString._geometries[0];
+      // lines = new maptalks.LineString(multiLineString._geometries[0].getCoordinates().slice(0, 2));
+    } else {
+      lines = multiLineString;
+      // lines = new maptalks.LineString(multiLineString.getCoordinates().slice(0, 2));
+    }
+    const line = new SpriteLine(
+      lines,
+      {
+        speed: 0,
+        bloom: false
+      },
+      new meshline.MeshLineMaterial({
+        color: '#fff',
+        map: undefined,
+        useMap: false,
+        lineWidth: 5,
+        sizeAttenuation: false,
+        transparent: true,
+        opacity: 0
+      }),
+      this.lyr
+    );
+    this.meshes.push(line);
+    this.lyr.addMesh(line);
   }
 
   updateRepeatX(fill, height, val) {
