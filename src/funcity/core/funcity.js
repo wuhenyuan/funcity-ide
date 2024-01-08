@@ -2,7 +2,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-11-29 15:54:21
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-01-05 09:35:21
+ * @LastEditTime: 2024-01-08 15:32:10
  * @Description:Funcity 根模块，用于挂载各个组件
  */
 /* eslint-disable class-methods-use-this */
@@ -14,7 +14,6 @@ import { mapConfig, sceneConfig } from '../config/default';
 import EnvManager from './EnvManager';
 import Tools from '../utils/Tools';
 import FileManager from './FileManager';
-import ViewControl from './ViewControl';
 import ViewHandler from './ViewControl/ViewControl';
 import PostEffect from './PostEffect';
 import LayerHandler from './LayerHandler';
@@ -24,7 +23,6 @@ export class Funcity {
     this.map = null;
     this.envManager = null;
     this.defaultView = null;
-    this.viewControl = null;
     this.viewHandler = null;
     this.postEffect = null;
     // if (options && options.defaultView) {
@@ -113,12 +111,13 @@ export class Funcity {
         });
       });
       // 视角模块
-      this.viewControl = new ViewControl(map);
       this.viewHandler = new ViewHandler(viewer);
-      window.viewHandler = this.viewHandler;
 
       // 后处理
       this.postEffect = new PostEffect(map);
+
+      // 初始化视角
+      this.viewHandler.flyViews(config.viewpoint.roams);
     }
     this.map = map;
     this.viewer = viewer;
