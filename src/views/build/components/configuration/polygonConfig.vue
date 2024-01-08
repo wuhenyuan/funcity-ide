@@ -70,7 +70,7 @@
             <el-form-item label="填充">
               <div class="flex">
                 <ft-input
-                  @change="handleChange('fillByKey', polygonStyle.fill['0'].fillByKey)"
+                  @change="handleChange('rightSideOptions', state.data.rightSideOptions)"
                   style="margin-right: 10px"
                   v-model="polygonStyle.fill['0'].fillByKey"
                 />
@@ -95,9 +95,7 @@
                     v-model="polygonStyle.fill['0'].colorFilter.filterArr"
                     :filterList="['color']"
                     :type="polygonStyle.fill['0'].colorFilter.fieldType"
-                    @change="
-                      handleChange('filterArr', polygonStyle.fill['0'].colorFilter.filterArr)
-                    "
+                    @change="handleChange('rightSideOptions', state.data.rightSideOptions)"
                   />
                 </div>
               </div>

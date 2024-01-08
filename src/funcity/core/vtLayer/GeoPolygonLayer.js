@@ -1,11 +1,11 @@
 import { setMinioUrl } from '@/config';
-import useGUI from '@/hooks/useGUI';
+// import useGUI from '@/hooks/useGUI';
 import renderPlugins from '../../config/renderPlugins';
 import Tools from '../../utils/Tools';
 import GeoPolygon from '../entity/polygon/GeoPolygon';
 // import texWaveNormal from '../../data/waterTexture/texWaveNormal.png';
 // import texWavePerturbation from '../../data/waterTexture/texWavePerturbation.png';
-import { PolygonGeojsonRightOptions } from '../../config/default';
+// import { PolygonGeojsonRightOptions } from '../../config/default';
 
 // const { maptalks } = window;
 
@@ -66,65 +66,66 @@ class GeoPolygonLayer {
   // }
 
   initLayerByConfig(config) {
-    // 临时处理 跨过前端配置
-    const testdata = {
-      rightSideOptions: PolygonGeojsonRightOptions,
-      enable: true,
-      dataType: 'polygon',
-      // eslint-disable-next-line sonarjs/no-duplicate-string
-      name: 'mian.geojson',
-      id: 612,
-      type: 'geojson',
-      url: config.url
-    };
+    // // 临时处理 跨过前端配置
+    // const testdata = {
+    //   rightSideOptions: PolygonGeojsonRightOptions,
+    //   enable: true,
+    //   dataType: 'polygon',
+    //   // eslint-disable-next-line sonarjs/no-duplicate-string
+    //   name: 'mian.geojson',
+    //   id: 612,
+    //   type: 'geojson',
+    //   url: config.url
+    // };
+    console.log(config);
     this.configs = config;
-    const entity = new GeoPolygon(this.viewer, testdata);
-    this.entities.set(testdata.id, entity);
-    if (!this.gui) {
-      const { gui } = useGUI();
-      this.gui = gui;
-      const f1 = gui.value.addFolder('基础设置');
-      f1.open();
-      f1.add({ layerType: '区域面' }, 'layerType', {
-        区域面: '区域面',
-        建筑效果: '建筑效果',
-        水体效果: '水体效果'
-      }).onChange((val) => {
-        this.switchLayerType(612, val);
-      });
+    const entity = new GeoPolygon(this.viewer, config);
+    this.entities.set(config.id, entity);
+    // if (!this.gui) {
+    //   const { gui } = useGUI();
+    //   this.gui = gui;
+    //   const f1 = gui.value.addFolder('基础设置');
+    //   f1.open();
+    //   f1.add({ layerType: '区域面' }, 'layerType', {
+    //     区域面: '区域面',
+    //     建筑效果: '建筑效果',
+    //     水体效果: '水体效果'
+    //   }).onChange((val) => {
+    //     this.switchLayerType(612, val);
+    //   });
 
-      f1.addColor({ color: 'rgb(233,233,233)' }, 'color').onChange((val) => {
-        this.entities.get(612).setFillColor(val);
-        // console.log('geopolygonManager', geopolygonManager.entities.get(612).layer.getStyle());
-      });
+    //   f1.addColor({ color: 'rgb(233,233,233)' }, 'color').onChange((val) => {
+    //     this.entities.get(612).setFillColor(val);
+    //     // console.log('geopolygonManager', geopolygonManager.entities.get(612).layer.getStyle());
+    //   });
 
-      f1.add({ opacity: 1 }, 'opacity', 0, 1).onChange((val) => {
-        this.setLayerOpacity(612, val);
-        // console.log('geopolygonManager', geopolygonManager.entities.get(612)._layer.getStyle());
-      });
+    //   f1.add({ opacity: 1 }, 'opacity', 0, 1).onChange((val) => {
+    //     this.setLayerOpacity(612, val);
+    //     // console.log('geopolygonManager', geopolygonManager.entities.get(612)._layer.getStyle());
+    //   });
 
-      f1.add({ heightVal: 1 }, 'heightVal', 0, 10).onChange((val) => {
-        this.entities.get(612).setHeight(val);
-      });
+    //   f1.add({ heightVal: 1 }, 'heightVal', 0, 10).onChange((val) => {
+    //     this.entities.get(612).setHeight(val);
+    //   });
 
-      f1.add({ UVType: '平铺' }, 'UVType', {
-        平铺: '平铺',
-        拉伸: '拉伸'
-      }).onChange((val) => {
-        this.entities.get(612).setSideUVtype(val);
-      });
+    //   f1.add({ UVType: '平铺' }, 'UVType', {
+    //     平铺: '平铺',
+    //     拉伸: '拉伸'
+    //   }).onChange((val) => {
+    //     this.entities.get(612).setSideUVtype(val);
+    //   });
 
-      f1.add({ UVscale: 1 }, 'UVscale', 0, 10).onChange((val) => {
-        this.entities.get(612).setUVScale(val);
-      });
-    }
+    //   f1.add({ UVscale: 1 }, 'UVscale', 0, 10).onChange((val) => {
+    //     this.entities.get(612).setUVScale(val);
+    //   });
+    // }
 
     return entity;
   }
 
-  switchLayerType(entityId, renderType) {
+  switchLayerType(entityId, value) {
     const entity = this.entities.get(entityId);
-    if (renderType) entity.switchRenderType(renderType);
+    if (value) entity.switchRenderType(value);
   }
 
   setLayerOpacity(id, val) {
@@ -140,35 +141,54 @@ class GeoPolygonLayer {
     if (entity) this.map.iftExtent(entity.layer.getExtent());
   }
 
-  update(layerOptions, data) {
-    const { id } = layerOptions;
-    const { name, value, configName: styleType } = data;
+  update(id, name, value) {
     const handle = {
       renderType: () => {
         this.switchLayerType(id, value);
       },
-      baseColorFactor: () => {
-        const entity = this.entities.get(id);
-        entity.setFillColor(styleType, value);
-      },
-      waterBaseColor() {
-        this.baseColorFactor();
-      },
       opacity: () => {
         this.setLayerOpacity(id, value);
       },
+      color: () => {
+        this.entities.get(id).setFillColor(value);
+      },
+
       altitude: () => {
         this.entities.get(id).setDefaultHeight(value);
       },
       heightVal: () => {
         this.entities.get(id).setHeight(value);
       },
-      bloom: () => {
-        this.entities.get(id).setBloom(styleType, value);
+      heightKey: () => {
+        this.entities.get(id).setHeightProperty(value);
       },
-      polygonOpacity: () => {
-        this.entities.get(id).setTopOpacity(value);
+
+      rightSideOptions: () => {
+        this.entities.get(id).setRightSideOptions(value);
       },
+
+      UVType: () => {
+        this.entities.get(id).setSideUVtype(value);
+      },
+
+      // 水体参数
+
+      waterBaseColor: () => {
+        this.entities.get(id).setWaterBaseColor(value);
+      },
+
+      waterDirection: () => {
+        this.entities.get(id).setWaterDirection(value);
+      },
+
+      waveNormal: () => {
+        this.entities.get(id).setWaveNormal(value);
+      },
+
+      wavePerturbation: () => {
+        this.entities.get(id).setWavePerturbation(value);
+      },
+
       lineWidth: () => {
         this.entities.get(id).setOutlineWidth(value);
       },
@@ -178,27 +198,25 @@ class GeoPolygonLayer {
       lineColor: () => {
         this.entities.get(id).setOutlineColor(value);
       },
-      ssr: () => {
-        this.entities.get(id).setSSR(styleType, value);
-      },
-      enable: () => {
-        switch (styleType) {
-          case 'outline':
-            this.entities.get(id).setOutlineVisible(value);
-            break;
-          // 反射细节
-          case 'ssr':
-            this.entities.get(id).useSRDetail(value);
-            break;
-          case 'aoEffect':
-            break;
-          default:
-            break;
-        }
-      },
-      setSRDetailByID: () => {
-        this.entities.get(id).setSRDetail(name, value);
-      },
+
+      // enable: () => {
+      //   switch (styleType) {
+      //     case 'outline':
+      //       this.entities.get(id).setOutlineVisible(value);
+      //       break;
+      //     // 反射细节
+      //     case 'ssr':
+      //       this.entities.get(id).useSRDetail(value);
+      //       break;
+      //     case 'aoEffect':
+      //       break;
+      //     default:
+      //       break;
+      //   }
+      // },
+      // setSRDetailByID: () => {
+      //   this.entities.get(id).setSRDetail(name, value);
+      // },
       roughnessFactor() {
         this.setSRDetailByID();
       },
@@ -214,18 +232,18 @@ class GeoPolygonLayer {
       normalMapFactor() {
         this.setSRDetailByID();
       },
-      hsv: () => {
-        this.entities.get(id).setHSV(styleType, value);
-      },
-      baseColorTexture: () => {
-        this.entities.get(id).setTexture(styleType, name, setMinioUrl(value));
-      },
-      texWaveNormal: () => {
-        this.entities.get(id).setTexture(styleType, name, setMinioUrl(value));
-      },
-      texWavePerturbation: () => {
-        this.entities.get(id).setTexture(styleType, name, setMinioUrl(value));
-      },
+      // hsv: () => {
+      //   this.entities.get(id).setHSV(styleType, value);
+      // },
+      // baseColorTexture: () => {
+      //   this.entities.get(id).setTexture(styleType, name, setMinioUrl(value));
+      // },
+      // texWaveNormal: () => {
+      //   this.entities.get(id).setTexture(styleType, name, setMinioUrl(value));
+      // },
+      // texWavePerturbation: () => {
+      //   this.entities.get(id).setTexture(styleType, name, setMinioUrl(value));
+      // },
       emissiveFactor: () => {
         this.entities.get(id).setEmissiveColor(value);
       },

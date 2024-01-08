@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-27 15:33:44
  * @LastEditors: cy
- * @LastEditTime: 2024-01-04 11:14:55
+ * @LastEditTime: 2024-01-08 14:38:08
  * @Description:  Geojson 数据
  */
 import { GeoJSONVectorTileLayer } from '@maptalks/gl-layers';
@@ -126,7 +126,7 @@ export default class GeoPolygon {
     const styleConfig = opt[this.optionsField[opt.renderType]];
 
     // 单一填充效果
-    if (styleConfig.fill[styleConfig.fill.ftMarkerType].fillByKey === null) {
+    if (!styleConfig.fill[styleConfig.fill.ftMarkerType].fillByKey) {
       // 判断是否拉伸
       const isExt = styleConfig.heightKey !== null;
       // 设置顶部样式
@@ -250,7 +250,7 @@ export default class GeoPolygon {
     const styleConfig = opt[this.optionsField[opt.renderType]];
 
     // 单一填充效果
-    if (styleConfig.fill[styleConfig.fill.ftMarkerType].fillByKey === null) {
+    if (!styleConfig.fill[styleConfig.fill.ftMarkerType].fillByKey) {
       // 判断是否拉伸
       const isExt = styleConfig.heightKey !== null;
       // 设置顶部样式
@@ -424,11 +424,10 @@ export default class GeoPolygon {
   }
 
   // 效果设置
-  // 区域面 || 建筑效果 || 水体效果
-  switchRenderType(renderType) {
-    this.renderType = renderType;
-    this.curOptions.renderType = renderType;
-    const styleMap = this.handleOptionStyle(this.curOptions);
+  switchRenderType(value) {
+    this.renderType = value.rightSideOptions.renderType;
+    this.curOptions = value.rightSideOptions;
+    const styleMap = this.handleOptionStyle(value.rightSideOptions);
     this.styleMap = styleMap;
     // const style = [...styleMap.values()];
     if (styleMap) this.layer.setStyle({ style: Tools.copy(styleMap) });
@@ -443,6 +442,25 @@ export default class GeoPolygon {
         });
       }
     });
+  }
+
+  // 设置高度字段
+  setHeightProperty(val) {
+    this.styleMap.forEach((style, index) => {
+      if (style.renderPlugin.type === 'lit') {
+        this.layer.updateDataConfig(index, {
+          altitudeProperty: val
+        });
+      }
+    });
+  }
+
+  setRightSideOptions(val) {
+    this.curOptions = val;
+    const styleMap = this.handleOptionStyle(val);
+    this.styleMap = styleMap;
+    // const style = [...styleMap.values()];
+    if (styleMap) this.layer.setStyle({ style: Tools.copy(styleMap) });
   }
 
   // 贴图类型
@@ -515,6 +533,49 @@ export default class GeoPolygon {
       const index = this.getIndexByKey(styleType);
       this._layer.updateSymbol(index, { bloom: isBloom });
     }
+  }
+
+  // 设置水流颜色
+  setWaterBaseColor(val) {
+    const normColor = GeoPolygon.normalizeColor(val);
+    this.styleMap.forEach((style, index) => {
+      if (style.renderPlugin.type === 'water') {
+        this.layer.updateSymbol(index, {
+          waterBaseColor: normColor
+        });
+      }
+    });
+  }
+
+  // 设置水流方向
+  setWaterDirection(val) {
+    this.styleMap.forEach((style, index) => {
+      if (style.renderPlugin.type === 'water') {
+        this.layer.updateSymbol(index, {
+          waterDirection: val
+        });
+      }
+    });
+  }
+
+  wavePerturbation(val) {
+    this.styleMap.forEach((style, index) => {
+      if (style.renderPlugin.type === 'water') {
+        this.layer.updateSymbol(index, {
+          texWavePerturbation: this.setResUrl(val)
+        });
+      }
+    });
+  }
+
+  setWaveNormal(val) {
+    this.styleMap.forEach((style, index) => {
+      if (style.renderPlugin.type === 'water') {
+        this.layer.updateSymbol(index, {
+          texWaveNormal: this.setResUrl(val)
+        });
+      }
+    });
   }
 
   setOutlineVisible(val) {
