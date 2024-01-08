@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-31 14:20:50
- * @LastEditTime: 2024-01-08 15:20:06
+ * @LastEditTime: 2024-01-08 17:10:31
  * @LastEditors: chris.c Chris.C@frontop.cn
  * @Description: 场景设置
  * @FilePath: \funcity-ide\src\views\build\components\environment.vue
@@ -425,7 +425,7 @@ const getCameraView = (type) => {
 const handleRomas = (params) => {
   switch (params) {
     case 'play':
-      window.funcity.viewHandler.flyViews(state.viewsConfig.roams);
+      window.funcity.viewControl.flyViews(state.viewsConfig.roams);
       break;
     case 'add':
       getCameraView('add');
