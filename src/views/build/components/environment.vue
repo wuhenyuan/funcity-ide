@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-31 14:20:50
- * @LastEditTime: 2024-01-08 17:10:31
- * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2024-01-08 17:22:49
+ * @LastEditors: su
  * @Description: 场景设置
  * @FilePath: \funcity-ide\src\views\build\components\environment.vue
 -->
@@ -410,6 +410,7 @@ const getCameraView = (type) => {
       cache.duration = 1.5;
       // 视角漫游数新增
       state.viewsConfig.roams.push(cache);
+      state.romasTabsIndex = state.viewsConfig.roams.length - 1;
     } else if (type === 'reset') {
       state.viewsConfig.roams[state.romasTabsIndex] = {
         ...state.viewsConfig.roams[state.romasTabsIndex],
