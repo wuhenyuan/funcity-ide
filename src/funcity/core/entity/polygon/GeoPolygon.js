@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-27 15:33:44
  * @LastEditors: cy
- * @LastEditTime: 2024-01-08 14:38:08
+ * @LastEditTime: 2024-01-08 17:22:23
  * @Description:  Geojson 数据
  */
 import { GeoJSONVectorTileLayer } from '@maptalks/gl-layers';
@@ -147,7 +147,7 @@ export default class GeoPolygon {
         );
       } else {
         const defaultFilterKey =
-          styleConfig.fill[styleConfig.fill.ftMarkerType].colorFilter.fieldType === 'number'
+          styleConfig.fill[styleConfig.fill.ftMarkerType].uvFilter.fieldType === 'number'
             ? 0
             : 'other';
         topStyle.symbol.material.baseColorTexture = this.setResUrl(
@@ -175,7 +175,7 @@ export default class GeoPolygon {
           );
         } else {
           const defaultFilterKey =
-            styleConfig.fill[styleConfig.fill.ftMarkerType].colorFilter.fieldType === 'number'
+            styleConfig.fill[styleConfig.fill.ftMarkerType].uvFilter.fieldType === 'number'
               ? 0
               : 'other';
           sideStyle.symbol.material.baseColorTexture = this.setResUrl(
@@ -197,6 +197,7 @@ export default class GeoPolygon {
         // 设置顶部样式
         const topStyle = Tools.copy(this.getStyleByType.topPolygon());
         topStyle.filter = GeoPolygon.getFilter(
+          areas,
           styleConfig.fill[styleConfig.fill.ftMarkerType].fillByKey,
           marker,
           areas[index + 1],
@@ -220,6 +221,7 @@ export default class GeoPolygon {
         if (isExt) {
           const sideStyle = Tools.copy(this.getStyleByType.sidePolygon());
           sideStyle.filter = GeoPolygon.getFilter(
+            areas,
             styleConfig.fill[styleConfig.fill.ftMarkerType].fillByKey,
             marker,
             areas[index + 1],
@@ -300,7 +302,7 @@ export default class GeoPolygon {
           );
         } else {
           const defaultFilterKey =
-            styleConfig.fill[styleConfig.fill.ftMarkerType].colorFilter.fieldType === 'number'
+            styleConfig.fill[styleConfig.fill.ftMarkerType].uvFilter.fieldType === 'number'
               ? 0
               : 'other';
           sideStyle.symbol.material.baseColorTexture = this.setResUrl(
@@ -325,6 +327,7 @@ export default class GeoPolygon {
         // 设置顶部样式
         const topStyle = Tools.copy(this.getStyleByType.topPolygon());
         topStyle.filter = GeoPolygon.getFilter(
+          areas,
           styleConfig.fill[styleConfig.fill.ftMarkerType].fillByKey,
           marker,
           areas[index + 1],
@@ -348,6 +351,7 @@ export default class GeoPolygon {
         if (isExt) {
           const sideStyle = Tools.copy(this.getStyleByType.sidePolygon());
           sideStyle.filter = GeoPolygon.getFilter(
+            areas,
             styleConfig.fill[styleConfig.fill.ftMarkerType].fillByKey,
             marker,
             areas[index + 1],
@@ -373,7 +377,7 @@ export default class GeoPolygon {
     return styleArr;
   }
 
-  static getFilter(fillByKey, marker, nextMarker, fieldType) {
+  static getFilter(areas, fillByKey, marker, nextMarker, fieldType) {
     const filter = ['all'];
 
     if (fieldType === 'number') {
@@ -384,7 +388,13 @@ export default class GeoPolygon {
         filter.push(['>', `${fillByKey}`, parseFloat(marker, 10)]);
       }
     } else if (fieldType !== 'number' && marker !== 'other') {
-      filter.push(['==', `${fillByKey}`, marker]);
+      filter.push(['==', `${fillByKey}`, parseInt(marker, 10)]);
+    } else {
+      const configedFieldArr = areas.filter((item) => {
+        return item !== 'other';
+      });
+
+      filter.push(['!in', `${fillByKey}`, ...configedFieldArr]);
     }
 
     return filter;
@@ -428,6 +438,7 @@ export default class GeoPolygon {
     this.renderType = value.rightSideOptions.renderType;
     this.curOptions = value.rightSideOptions;
     const styleMap = this.handleOptionStyle(value.rightSideOptions);
+    console.log(styleMap);
     this.styleMap = styleMap;
     // const style = [...styleMap.values()];
     if (styleMap) this.layer.setStyle({ style: Tools.copy(styleMap) });
@@ -459,6 +470,7 @@ export default class GeoPolygon {
     this.curOptions = val;
     const styleMap = this.handleOptionStyle(val);
     this.styleMap = styleMap;
+    console.log(styleMap);
     // const style = [...styleMap.values()];
     if (styleMap) this.layer.setStyle({ style: Tools.copy(styleMap) });
   }
@@ -475,12 +487,25 @@ export default class GeoPolygon {
   }
 
   // 贴图倍数
-  setUVScale(val) {
+  setUVHeight(val) {
     this.styleMap.forEach((style, index) => {
       if (style.renderPlugin.type === 'lit' && style.renderPlugin.dataConfig.side) {
         this.layer.updateSymbol(index, {
           material: {
             uvScale: [val, val]
+          }
+        });
+      }
+    });
+  }
+
+  // 贴图偏移
+  setUVOffset(val) {
+    this.styleMap.forEach((style, index) => {
+      if (style.renderPlugin.type === 'lit' && style.renderPlugin.dataConfig.side) {
+        this.layer.updateSymbol(index, {
+          material: {
+            uvOffset: val
           }
         });
       }
@@ -535,6 +560,32 @@ export default class GeoPolygon {
     }
   }
 
+  // 设置单一建筑顶面贴图
+  setTopUrl(val) {
+    this.styleMap.forEach((style, index) => {
+      if (style.renderPlugin.type === 'lit' && style.renderPlugin.dataConfig.top) {
+        this.layer.updateSymbol(index, {
+          material: {
+            baseColorTexture: this.setResUrl(val)
+          }
+        });
+      }
+    });
+  }
+
+  // 设置单一建筑侧面贴图
+  setSideUrl(val) {
+    this.styleMap.forEach((style, index) => {
+      if (style.renderPlugin.type === 'lit' && style.renderPlugin.dataConfig.side) {
+        this.layer.updateSymbol(index, {
+          material: {
+            baseColorTexture: this.setResUrl(val)
+          }
+        });
+      }
+    });
+  }
+
   // 设置水流颜色
   setWaterBaseColor(val) {
     const normColor = GeoPolygon.normalizeColor(val);
@@ -558,6 +609,7 @@ export default class GeoPolygon {
     });
   }
 
+  // 设置水流反射贴图
   wavePerturbation(val) {
     this.styleMap.forEach((style, index) => {
       if (style.renderPlugin.type === 'water') {
@@ -568,6 +620,7 @@ export default class GeoPolygon {
     });
   }
 
+  // 设置水流波浪贴图
   setWaveNormal(val) {
     this.styleMap.forEach((style, index) => {
       if (style.renderPlugin.type === 'water') {
@@ -773,15 +826,6 @@ export default class GeoPolygon {
     });
   }
 
-  setUVOffset(val) {
-    const index = this.getIndexByKey('sidePolygon');
-    const target = this.styleMap.get('sidePolygon');
-    target.symbol.material.uvOffset = [...val];
-    this._layer.updateSymbol(index, {
-      material: { uvOffset: target.symbol.material.uvOffset }
-    });
-  }
-
   // 根据高度设置贴图
   setTextureByHeight(
     height,
@@ -833,7 +877,11 @@ export default class GeoPolygon {
     return this.style;
   }
 
+  toggle(isBool) {
+    this.layer[isBool ? 'show' : 'hide']();
+  }
+
   destroy() {
-    this._layer.remove();
+    this.layer.remove();
   }
 }
