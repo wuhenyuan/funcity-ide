@@ -138,7 +138,7 @@ class GeoPolygonLayer {
   fitExtent({ id }) {
     const entity = this.entities.get(id);
     // const target = entity?.getLayer();
-    if (entity) this.map.iftExtent(entity.layer.getExtent());
+    if (entity) this.map.fitExtent(entity.layer.getExtent());
   }
 
   update(id, name, value) {
@@ -146,6 +146,7 @@ class GeoPolygonLayer {
       renderType: () => {
         this.switchLayerType(id, value);
       },
+
       opacity: () => {
         this.setLayerOpacity(id, value);
       },
@@ -169,6 +170,22 @@ class GeoPolygonLayer {
 
       UVType: () => {
         this.entities.get(id).setSideUVtype(value);
+      },
+
+      UVHeight: () => {
+        this.entities.get(id).setUVHeight(value);
+      },
+
+      UVOffset: () => {
+        this.entities.get(id).setUVOffset(value);
+      },
+
+      topUrl: () => {
+        this.entities.get(id).setTopUrl(value);
+      },
+
+      sideUrl: () => {
+        this.entities.get(id).setSideUrl(value);
       },
 
       // 水体参数
@@ -273,6 +290,10 @@ class GeoPolygonLayer {
   remove(id) {
     this.entities.get(id).destroy();
     this.entities.delete(id);
+  }
+
+  toggle(id, isBool) {
+    this.entities.get(id).toggle(isBool);
   }
 }
 

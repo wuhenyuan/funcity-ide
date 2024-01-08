@@ -54,7 +54,7 @@
       <template v-if="renderType === '区域面' || renderType === '建筑效果'">
         <el-tabs
           v-model="polygonStyle.fill.ftMarkerType"
-          @tab-change="handleChange('ftMarkerType', polygonStyle.fill.ftMarkerType)"
+          @tab-change="handleChange('rightSideOptions', state.data.rightSideOptions)"
         >
           <el-tab-pane label="颜色" :name="0">
             <template v-if="polygonStyle.fill.ftMarkerType === 0">
@@ -110,7 +110,7 @@
                   <ft-input
                     :style="{ marginRight: polygonStyle.fill['1'].fillByKey ? '10px' : '0' }"
                     v-model="polygonStyle.fill['1'].fillByKey"
-                    @change="handleChange('fillByKey', polygonStyle.fill['1'].fillByKey)"
+                    @change="handleChange('rightSideOptions', state.data.rightSideOptions)"
                   />
                   <ft-select
                     v-if="polygonStyle.fill['1'].fillByKey"
@@ -135,7 +135,7 @@
                         resourceType="1"
                         @change="
                           handleChange(
-                            'filterArr',
+                            'topUrl',
                             polygonStyle.fill['1'].uvFilter.filterArr['0'].topUrl
                           )
                         "
@@ -153,7 +153,7 @@
                         resourceType="1"
                         @change="
                           handleChange(
-                            'filterArr',
+                            'sideUrl',
                             polygonStyle.fill['1'].uvFilter.filterArr['0'].sideUrl
                           )
                         "
@@ -169,7 +169,7 @@
                     :width="214"
                     :type="polygonStyle.fill['1'].uvFilter.fieldType"
                     :filterList="['topUrl', 'sideUrl']"
-                    @change="handleChange('filterArr', polygonStyle.fill['1'].uvFilter.filterArr)"
+                    @change="handleChange('rightSideOptions', state.data.rightSideOptions)"
                   />
                 </template>
               </el-form-item>
@@ -195,13 +195,23 @@
                       type="number"
                       bottomLabel="x"
                       v-model="polygonStyle.fill['1'].UVOffset[0]"
-                      @change="handleChange('UVOffset', polygonStyle.fill['1'].UVOffset[0])"
+                      @change="
+                        handleChange('UVOffset', [
+                          polygonStyle.fill['1'].UVOffset[0],
+                          polygonStyle.fill['1'].UVOffset[1]
+                        ])
+                      "
                     ></ft-input>
                     <ft-input
                       type="number"
                       bottomLabel="y"
                       v-model="polygonStyle.fill['1'].UVOffset[1]"
-                      @change="handleChange('UVOffset', polygonStyle.fill['1'].UVOffset[1])"
+                      @change="
+                        handleChange('UVOffset', [
+                          polygonStyle.fill['1'].UVOffset[0],
+                          polygonStyle.fill['1'].UVOffset[1]
+                        ])
+                      "
                     ></ft-input>
                   </div>
                 </el-form-item>
