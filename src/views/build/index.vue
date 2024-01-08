@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2024-01-04 15:20:11
- * @LastEditors: su
+ * @LastEditTime: 2024-01-05 17:13:17
+ * @LastEditors: chris.c Chris.C@frontop.cn
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
 -->
@@ -260,7 +260,7 @@ const handleMenu = (params) => {
 
 const handleLayerData = (layerInfo) => {
   const { map, layerHandler } = window.funcity;
-  const type = layerInfo?.data?.type || layerInfo?.type;
+  const type = layerInfo?.data?.type || layerInfo?.type || layerInfo?.name;
   if (!map) return '地图未初始化';
   const handle = {
     TileLayer: () => {
@@ -272,6 +272,9 @@ const handleLayerData = (layerInfo) => {
     geojson: () => {
       console.log(layerInfo);
       layerHandler.loadGeojson(JSON.parse(JSON.stringify(layerInfo)), { isinit: false });
+    },
+    地形服务: () => {
+      layerHandler.loadTerrain(layerInfo);
     }
   };
   handle[type]();

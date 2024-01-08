@@ -3,7 +3,7 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-11-28 14:36:33
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-01-05 09:30:38
+ * @LastEditTime: 2024-01-05 17:21:38
  * @FilePath: \funcity-ide\src\funcity\core\LayerHandler\index.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -12,7 +12,7 @@ import GeoPolygonLayer from '../vtLayer/GeoPolygonLayer';
 import GeoPointLayer from '../vtLayer/geoPointLayer';
 import FTTileLayer from '../tileLayer/tileLayer';
 import FTWmsTileLayer from '../tileLayer/wmsTileLayer';
-// import TerrainLayer from './TerrainLayer';
+import TerrainLayer from './TerrainLayer';
 
 export default class LayerHandler {
   constructor(viewer) {
@@ -22,7 +22,7 @@ export default class LayerHandler {
       tilelayers: []
     };
     this.initLabor();
-    // this.terrainLayer = new TerrainLayer(this.map.getLayer('group'));
+    this.terrainLayer = new TerrainLayer(this.map.getLayer('group'));
   }
 
   // 初始化图层
@@ -76,6 +76,11 @@ export default class LayerHandler {
       default:
         break;
     }
+  }
+
+  // 加载地形服务
+  loadTerrain(data) {
+    this.terrainLayer.initTerrain(data);
   }
 
   // labor是不同图层的主管集合，有需要可以加
@@ -139,6 +144,7 @@ export default class LayerHandler {
       case '矢量切片':
         break;
       case '地形服务':
+        this.terrainLayer.toggle(isBool);
         break;
       default:
         break;
