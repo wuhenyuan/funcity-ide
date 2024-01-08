@@ -1,5 +1,6 @@
 <template>
   <el-tree
+    v-if="state.treeVisible"
     ref="treeRef"
     node-key="id"
     :highlight-current="true"
@@ -35,6 +36,7 @@ const props = defineProps({
 });
 const treeRef = ref(null);
 const state = reactive({
+  treeVisible: false,
   defaultProps: {
     children: 'child',
     label: 'name'
@@ -152,9 +154,10 @@ const handleNodeDrop = () => {
 watch(
   () => props.list,
   (n) => {
-    console.log('%c [ n ]-156', 'font-size:13px; background:#47e983; color:#8bffc7;', n);
     if (n.length === 0 || !n) return;
-    state.list = n;
+    // 保存当前树的id顺序
+    const ids = state.list.map((item) => item.id);
+    // 对底图进行单独判断是否唯一底图
     const isBase = n.filter(
       (item) => item.type === 'TileLayer' && item.rightSideOptions.isBaseLayer
     );
@@ -162,6 +165,19 @@ watch(
       fields: ['isBaseLayer'],
       values: [isBase[0] || null]
     });
+    // 如果两次数据位置一致 不进行重新赋值
+    if (String(ids) !== localStorage.getItem('treeListIds')) {
+      state.treeVisible = false;
+      setTimeout(() => {
+        state.list = n;
+        state.treeVisible = true;
+        localStorage.setItem(
+          'treeListIds',
+          state.list.map((item) => item.id)
+        );
+        layersSort();
+      }, 10);
+    }
   },
   {
     immediate: true,
