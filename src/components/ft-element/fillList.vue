@@ -1,20 +1,29 @@
 <!--
  * @Author: Su
  * @Date: 2023-12-29 15:37:18
- * @LastEditTime: 2024-01-05 15:41:51
+ * @LastEditTime: 2024-01-08 10:59:31
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\ft-element\fillList.vue
 -->
 <template>
   <div class="fill-list-content" :style="{ width: `${width || 40}px` }">
-    <div class="fill-list flex" @click="handleClick">
+    <div
+      :class="['fill-list flex', { 'fill-list-img': markerType === 'img' }]"
+      @click="handleClick"
+    >
       <div
-        class="fill-list-item"
+        :class="['fill-list-item', { 'fill-list-item-img': markerType === 'img' }]"
         v-for="item in state.data"
         :key="item"
-        :style="{ background: `${item.color}` }"
+        :style="{
+          background:
+            markerType === 'color'
+              ? `${item[filterList[0]]}`
+              : `url(${setMinioUrl(item[filterList[0]])})`
+        }"
       ></div>
+      <i class="fs-12 iconfont iconfont-shangjiantou shangjiantou"></i>
     </div>
     <div class="collClassify" v-if="state.visible">
       <div
@@ -43,13 +52,30 @@
           />
           &nbsp;
         </template>
+        &nbsp;
         <ft-color-picker
+          v-if="markerType === 'color'"
           class="fill-color-picker"
           v-model="item.color"
           format="rgb"
           :showInput="false"
           @change="handleChangeColor(item)"
         />
+        <!-- 图片 -->
+        <template v-else>
+          <div class="upload-box" v-for="(subItem, subIndex) in filterList" :key="subIndex">
+            <ft-upload
+              v-model="item[subItem]"
+              :multiple="false"
+              :showFileList="false"
+              size="small"
+              :accept="['.jpg', '.jpeg', '.png']"
+              resourceType="1"
+              @change="handleChangeimg(item, subItem)"
+            >
+            </ft-upload>
+          </div>
+        </template>
         <!-- 删除当前条/第一条不可删除 -->
         <div
           class="iocnfont iconfont-closeToHomepage dialog-fill-list-close"
@@ -80,15 +106,17 @@
 <script setup>
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { cloneDeep } from 'lodash';
-import { defineProps, defineEmits, nextTick, onMounted, reactive, watch } from 'vue';
+import { defineProps, defineEmits, nextTick, onMounted, reactive, watch, computed } from 'vue';
 import { aseSort } from '@/utils/util';
+import { setMinioUrl } from '@/config';
 
 const props = defineProps({
   modelValue: { type: String },
   width: { type: Number },
-  type: { type: String, default: 'number' }
+  type: { type: String, default: 'number' },
+  filterList: { type: Array, default: () => ['color'] },
   // 列表类型/color/img
-  //   markerType: { type: String, default: 'color' }
+  markerType: { type: String, default: 'color' }
 });
 const emits = defineEmits(['update:modelValue', 'change']);
 const defaultData = JSON.parse(JSON.stringify(props.modelValue));
@@ -101,20 +129,28 @@ const state = reactive({
   addModel: null,
   modelData: cloneDeep(props.modelValue)
 });
-// const markerType = computed(() => {
-//   return props.markerType;
-// });
+const filterList = computed(() => {
+  return props.filterList;
+});
+const markerType = computed(() => {
+  return props.markerType;
+});
 const convertDataString = (data) => {
-  return Object.entries(data).map(([label, { color }], index) => {
-    let labelString = label;
-    const otherKey = Object.keys(data).find((key) => key === 'other');
-    if (!otherKey && index === 0) {
-      labelString = 'other';
-    }
-
-    return { label: labelString, historyName: labelString, color };
+  const otherKey = Object.keys(data).find((key) => key === 'other');
+  const newData = Object.entries(data).map(([label, params]) => {
+    const labelString = label === 'other' ? 'other' : label;
+    return { label: labelString, historyName: labelString, ...params };
   });
+  if (otherKey) {
+    const otherIndex = newData.findIndex((item) => item.label === 'other');
+    if (otherIndex !== -1) {
+      const otherItem = newData.splice(otherIndex, 1)[0];
+      newData.unshift(otherItem);
+    }
+  }
+  return newData;
 };
+// 初始化数据解析 解析成数组对象格式
 const convertData = (data) => {
   if (state.type === 'string') {
     return convertDataString(data);
@@ -126,9 +162,8 @@ const convertData = (data) => {
     const max = parseFloat(keys.length === 1 ? sortKeys[0] : sortKeys[1]);
     const minName = `min(${min})`;
     const maxName = `max(${max})`;
-    const { color } = data[sortKeys[0]];
 
-    return [{ label: sortKeys[0], min, minName, max, maxName, color }];
+    return [{ label: sortKeys[0], min, minName, max, maxName, ...data[sortKeys[0]] }];
   }
 
   return Object.entries(data)
@@ -148,7 +183,7 @@ const convertData = (data) => {
         minName,
         max,
         maxName,
-        color: data[sortKeys[index]].color
+        ...data[sortKeys[index + 1]]
       };
     })
     .filter((item) => item !== null); // 过滤掉为null的数据
@@ -157,23 +192,30 @@ const convertData = (data) => {
 const handleClick = () => {
   state.visible = !state.visible;
 };
+// 新增数据
 const handleAdd = () => {
   if (state.addModel == null) {
     ElMessage.warning('请输入范围内的值');
   } else {
-    state.modelData[state.addModel] = { color: 'rgb(233,133,233)' };
+    const keyName = String(state.addModel);
+
+    const values = {};
+    filterList.value.forEach((item) => {
+      values[item] = markerType.value === 'color' ? 'rgb(233,133,233)' : '';
+    });
+
+    state.modelData[keyName] = values;
     state.data = convertData(state.modelData);
     state.visibleAdd = false;
     state.addModel = null;
   }
 };
+// 输入框修改已有数据
 const handleInput = (item) => {
   const key1 = state.type === 'number' ? item.max : item.historyName;
   const newKey = state.type === 'number' ? item.maxName : item.label;
 
   // 创建一个新的对象并复制原始对象的所有属性到该对象上
-  // const key1 = item.max;
-  // const newKey = item.maxName;
   const newObj = { ...state.modelData };
   // 删除原始对象中的 key1
   delete state.modelData[key1];
@@ -181,9 +223,15 @@ const handleInput = (item) => {
   state.modelData[newKey] = newObj[key1];
   state.data = convertData(state.modelData);
 };
+// 颜色修改
 const handleChangeColor = (params) => {
   const name = state.type === 'number' ? params.max : params.label;
   state.modelData[name].color = params.color;
+};
+// 图片修改
+const handleChangeimg = (item, subItem) => {
+  const name = state.type === 'number' ? item.max : item.label;
+  state.modelData[name][subItem] = item[subItem];
 };
 // 取消新增
 const cancelAdd = () => {
@@ -276,6 +324,19 @@ onMounted(() => {
     max-width: 40px;
     height: 100%;
     flex: 1 0 auto;
+    background-size: contain !important;
+  }
+  .fill-list-img {
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    .fill-list-item-img {
+      width: 20px;
+      max-width: 20px;
+      height: 20px;
+      margin: 1px;
+    }
   }
   .addFillContent {
     text-align: left;
@@ -329,7 +390,7 @@ onMounted(() => {
       flex: 1 0 25%;
     }
     .stringList.inputBox {
-      flex: 1 0 70%;
+      flex: 1 0 59%;
     }
     :deep(.el-input),
     :deep(.el-input-number) {
@@ -345,11 +406,6 @@ onMounted(() => {
       height: 100% !important;
     }
   }
-  //   .fill-color-picker,
-  //   .vc-color-wrap {
-  //     margin-left: 20px;
-  //     height: 24px;
-  //   }
   .fill-color-picker {
     flex: 10%;
   }
@@ -371,5 +427,25 @@ onMounted(() => {
   .iconfont {
     flex: 1 0 10%;
   }
+}
+.upload-box {
+  height: 30px !important;
+  line-height: 30px !important;
+  margin-left: 5px;
+  :deep(.el-upload) {
+    .iconfont {
+      font-size: 12px;
+      right: 3px !important;
+    }
+    .upload-img {
+      padding: 6px 16px 6px 6px;
+      box-sizing: border-box;
+    }
+  }
+}
+.shangjiantou {
+  position: absolute;
+  right: 3px;
+  color: #ffffff;
 }
 </style>
