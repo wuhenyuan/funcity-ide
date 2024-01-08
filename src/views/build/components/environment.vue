@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-31 14:20:50
- * @LastEditTime: 2024-01-04 15:13:31
+ * @LastEditTime: 2024-01-08 11:21:05
  * @LastEditors: su
  * @Description: 场景设置
  * @FilePath: \funcity-ide\src\views\build\components\environment.vue
@@ -207,7 +207,7 @@
             ></ft-input>
           </div>
         </el-form-item>
-        <el-form-item label="漫游间隔">
+        <!-- <el-form-item label="漫游间隔">
           <ft-input
             type="number"
             :controls="false"
@@ -215,7 +215,7 @@
             unit="s"
             @change="handleChange('roamGap', '漫游间隔', 'viewsConfig')"
           ></ft-input>
-        </el-form-item>
+        </el-form-item> -->
         <ft-collapse-item
           title="视角漫游"
           :isSeriesTabs="true"
@@ -273,6 +273,22 @@
                   :min="-180"
                   :max="180"
                   @change="handleChange('roams', '视角-视角漫游-偏转角', 'viewsConfig')"
+                ></ft-input>
+              </el-form-item>
+              <el-form-item label="间隔时间">
+                <ft-input
+                  v-model="state.viewsConfig.roams[index].gap"
+                  type="number"
+                  :min="0"
+                  @change="handleChange('gap', '视角-视角漫游-间隔时间', 'viewsConfig')"
+                ></ft-input>
+              </el-form-item>
+              <el-form-item label="持续时间">
+                <ft-input
+                  v-model="state.viewsConfig.roams[index].duration"
+                  type="number"
+                  :min="0"
+                  @change="handleChange('duration', '视角-视角漫游-持续时间', 'viewsConfig')"
                 ></ft-input>
               </el-form-item>
             </template>
