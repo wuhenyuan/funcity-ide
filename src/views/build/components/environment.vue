@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-31 14:20:50
- * @LastEditTime: 2024-01-08 11:21:05
+ * @LastEditTime: 2024-01-08 11:49:02
  * @LastEditors: su
  * @Description: 场景设置
  * @FilePath: \funcity-ide\src\views\build\components\environment.vue
@@ -130,7 +130,9 @@
         </div>
       </template>
       <template v-if="state.sceneActiveTabs === '视角'">
-        <el-button class="cameraView purple" @click="getCameraView"> 获取相机当前视角 </el-button>
+        <el-button class="cameraView purple" @click="getCameraView('reset')">
+          获取相机当前视角
+        </el-button>
         <el-form-item label="自动旋转">
           <el-checkbox
             v-model="state.viewsConfig.isAutoRotate"
@@ -400,14 +402,22 @@ const handleChange = (item, subItem, name) => {
 };
 
 // 获取相机当前视角
-const getCameraView = () => {
+const getCameraView = (type) => {
   const { funcity } = window;
   if (funcity) {
     const cache = funcity.map.getView();
-    cache.gap = 0;
-    cache.duration = 1.5;
-    // 视角漫游数新增
-    state.viewsConfig.roams.push(cache);
+    if (type === 'add') {
+      cache.gap = 0;
+      cache.duration = 1.5;
+      // 视角漫游数新增
+      state.viewsConfig.roams.push(cache);
+    } else if (type === 'reset') {
+      state.viewsConfig.roams[state.romasTabsIndex] = {
+        ...state.viewsConfig.roams[state.romasTabsIndex],
+        ...cache
+      };
+    }
+
     funcity.viewControl.roams = cloneDeep(state.viewsConfig.roams);
     handleUpdate();
     console.log('roams >>> ', state.viewsConfig.roams);
@@ -426,7 +436,7 @@ const handleRomas = (params) => {
       }
       break;
     case 'add':
-      getCameraView();
+      getCameraView('add');
       break;
     case 'delete':
       if (romesTabsName.value.length === 1) {
