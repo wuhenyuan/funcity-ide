@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2024-01-05 17:13:17
+ * @LastEditTime: 2024-01-08 15:14:32
  * @LastEditors: chris.c Chris.C@frontop.cn
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -284,7 +284,7 @@ const handleLayerData = (layerInfo) => {
 const resolveMapJson = (cloudData) =>
   new Promise((resolve, reject) => {
     if (cloudData && cloudData.options) {
-      const { bearing, center, pitch, zoom, ambient, dirctionLight, shadow, skybox } =
+      const { bearing, center, pitch, zoom, ambient, dirctionLight, shadow, skybox, viewpoint } =
         cloudData.options;
 
       const data = {
@@ -298,7 +298,8 @@ const resolveMapJson = (cloudData) =>
         ambient,
         dirctionLight,
         shadow,
-        skybox
+        skybox,
+        viewpoint
       };
       resolve(data);
     }

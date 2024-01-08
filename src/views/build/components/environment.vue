@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-31 14:20:50
- * @LastEditTime: 2024-01-08 11:49:02
- * @LastEditors: su
+ * @LastEditTime: 2024-01-08 15:20:06
+ * @LastEditors: chris.c Chris.C@frontop.cn
  * @Description: 场景设置
  * @FilePath: \funcity-ide\src\views\build\components\environment.vue
 -->
@@ -306,7 +306,6 @@ import { reactive, defineProps, watch, computed, ref } from 'vue';
 import EnvManager from '@/funcity/core/EnvManager';
 import { sceneForm, specialEffectsForm } from '@/views/build/config/formConfig';
 import { getAllCityLayersEdit } from '@/api/build';
-import { cloneDeep } from 'lodash';
 import { useStore } from 'vuex';
 import { ElMessage } from 'element-plus';
 
@@ -418,7 +417,6 @@ const getCameraView = (type) => {
       };
     }
 
-    funcity.viewControl.roams = cloneDeep(state.viewsConfig.roams);
     handleUpdate();
     console.log('roams >>> ', state.viewsConfig.roams);
   }
@@ -427,13 +425,7 @@ const getCameraView = (type) => {
 const handleRomas = (params) => {
   switch (params) {
     case 'play':
-      {
-        const { funcity } = window;
-        if (funcity)
-          funcity.viewControl.roamPlay(() => {
-            console.log('播放完成');
-          });
-      }
+      window.funcity.viewHandler.flyViews(state.viewsConfig.roams);
       break;
     case 'add':
       getCameraView('add');
@@ -445,7 +437,6 @@ const handleRomas = (params) => {
       }
       romesTabsName.value.pop();
       state.viewsConfig.roams.pop();
-      if (window.funcity) window.funcity.viewControl.roams = cloneDeep(state.viewsConfig.roams);
       handleUpdate();
       break;
     default:

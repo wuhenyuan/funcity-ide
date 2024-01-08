@@ -89,7 +89,7 @@ export default class RippleWallLine {
       }),
       this.lyr
     );
-    this.meshes.push(line);
+    // this.meshes.push(line);
     this.lyr.addMesh(line);
   }
 
