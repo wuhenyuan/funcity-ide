@@ -93,6 +93,7 @@
                   />&nbsp;&nbsp;
                   <ftFillList
                     v-model="polygonStyle.fill['0'].colorFilter.filterArr"
+                    :filterList="['color']"
                     :type="polygonStyle.fill['0'].colorFilter.fieldType"
                     @change="
                       handleChange('filterArr', polygonStyle.fill['0'].colorFilter.filterArr)
@@ -170,7 +171,16 @@
                 </div>
               </template>
               <!-- 填充类型-列表 -->
-              <template v-else></template>
+              <template v-else>
+                <ftFillList
+                  v-model="polygonStyle.fill['1'].uvFilter.filterArr"
+                  markerType="img"
+                  :width="214"
+                  :type="polygonStyle.fill['1'].uvFilter.fieldType"
+                  :filterList="['topUrl', 'sideUrl']"
+                  @change="handleChange('filterArr', polygonStyle.fill['1'].uvFilter.filterArr)"
+                />
+              </template>
             </el-form-item>
             <el-form-item label="贴图样式">
               <ft-select
@@ -318,11 +328,6 @@ const polygonStyle = computed(() => {
   };
   return state.data.rightSideOptions[style[state.data.rightSideOptions.renderType]];
 });
-// const uvFilter = computed(()=>{
-//   const fieldType = polygonStyle.fill['1'].uvFilter.fieldType;
-//   let params = null
-//   if(fieldType === 'number')
-// })
 const handleChangeType = (index = '0', label = 'colorFilter') => {
   const value =
     label === 'colorFilter' ? { color: 'rgb(233,133,233)' } : { topUrl: null, sideUrl: null };
