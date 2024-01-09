@@ -272,10 +272,20 @@ input {
   line-height: 40px;
   color: #b4b7c1;
 }
-
+.el-collapse-item.is-active::before {
+  content: '';
+  width: 4px;
+  height: calc(100% - 50px);
+  border: 1px solid #373a47;
+  border-right: none;
+  position: absolute;
+  left: 21px;
+  top: 41px;
+  z-index: 1;
+}
 .el-form-item {
-  margin-top: 10px;
-  padding-left: 6px;
+  margin-top: 0px;
+  padding-left: 14px;
 }
 .el-pagination {
   text-align: center;

@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-11-27 16:39:39
- * @LastEditTime: 2024-01-05 15:48:24
- * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2024-01-09 11:18:35
+ * @LastEditors: su
  * @Description: 图层设置
  * @FilePath: \funcity-ide\src\views\build\components\layerConfig.vue
 -->
@@ -1321,6 +1321,7 @@ onMounted(() => {});
   .el-tabs__header {
     width: fit-content !important;
     margin: 0 auto;
+    margin-bottom: 15px;
   }
   .el-tabs__item {
     height: 30px !important;

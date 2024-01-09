@@ -62,7 +62,7 @@
                 <div class="flex">
                   <ft-input
                     @change="handleChange('rightSideOptions', state.data.rightSideOptions)"
-                    style="margin-right: 10px"
+                    style="margin-right: 6px"
                     v-model="polygonStyle.fill['0'].fillByKey"
                   />
                   <ft-color-picker
@@ -76,7 +76,7 @@
                       handleChange('color', polygonStyle.fill['0'].colorFilter.filterArr['0'].color)
                     "
                   />
-                  <div class="fill-content flex flex-center" v-else>
+                  <div class="fill-content flex-70 flex flex-center" v-else>
                     <ft-select
                       :dic="fillType"
                       v-model="polygonStyle.fill['0'].colorFilter.fieldType"
@@ -379,5 +379,14 @@ onMounted(() => {
 .upload-box-small {
   height: 30px !important;
   line-height: 30px !important;
+}
+.fill-content {
+  flex: 1 0 62%;
+  :deep(.el-select) {
+    font-size: 14px;
+    .el-input__wrapper {
+      padding: 0 4px;
+    }
+  }
 }
 </style>
