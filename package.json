@@ -10,12 +10,14 @@
     "lint": "eslint --ext .js,.vue src",
     "commit": "git add . && npx cz && npm run genlog && git push",
     "commitsingle": "npx cz && yarn run genlog && git push",
+    "rollup": "rollup -c",
     "genlog": "conventional-changelog -p angular -i CHANGELOG.md -s"
   },
   "lint-staged": {
     "*.{vue,js,ts}": "eslint --fix"
   },
   "dependencies": {
+    "@babel/core": "^7.23.7",
     "@maptalks/gl-layers": "^0.30.1",
     "@vitejs/plugin-vue": "^4.3.4",
     "axios": "^0.21.1",

@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-27 15:33:44
  * @LastEditors: cy
- * @LastEditTime: 2024-01-08 17:22:23
+ * @LastEditTime: 2024-01-09 10:13:01
  * @Description:  Geojson 数据
  */
 import { GeoJSONVectorTileLayer } from '@maptalks/gl-layers';
@@ -64,7 +64,7 @@ export default class GeoPolygon {
   }
 
   initLayerByOpt(viewer, config) {
-    const { url, name, rightSideOptions, id } = config;
+    const { url, name, rightSideOptions, id, enable } = config;
     this.curOptions = rightSideOptions;
     // 获取数据
     fetch(this.setResUrl(url)).then((json) => {
@@ -91,7 +91,9 @@ export default class GeoPolygon {
         layer.on('dataload', (e) => {
           viewer.map.fitExtent(e.extent);
         });
+
         this.layer = layer;
+        this.toggle(enable);
       });
     });
   }
