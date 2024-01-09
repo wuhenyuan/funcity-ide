@@ -124,7 +124,7 @@
                 <!-- 填充类型-单个 -->
                 <template v-if="!polygonStyle.fill['1'].fillByKey">
                   <div class="flex flex-100 uvFilter-content">
-                    <div class="upload-box flex-50">
+                    <div class="upload-box upload-box-small flex-50">
                       <ft-upload
                         v-model="polygonStyle.fill['1'].uvFilter.filterArr['0'].topUrl"
                         :multiple="false"
@@ -142,7 +142,7 @@
                       />
                     </div>
                     &nbsp;
-                    <div class="upload-box flex-50">
+                    <div class="upload-box upload-box-small flex-50">
                       <ft-upload
                         v-model="polygonStyle.fill['1'].uvFilter.filterArr['0'].sideUrl"
                         :multiple="false"
@@ -376,7 +376,7 @@ onMounted(() => {
   padding-left: 13px;
 }
 .uvFilter-content,
-.upload-box {
+.upload-box-small {
   height: 30px !important;
   line-height: 30px !important;
 }
