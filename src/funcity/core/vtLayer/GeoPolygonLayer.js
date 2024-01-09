@@ -1,4 +1,4 @@
-import { setMinioUrl } from '@/config';
+import { setMinioUrl } from '../../config';
 // import useGUI from '@/hooks/useGUI';
 import renderPlugins from '../../config/renderPlugins';
 import Tools from '../../utils/Tools';
@@ -271,7 +271,7 @@ class GeoPolygonLayer {
         this.entities.get(id).setEmitMultiplicative(value);
       },
       linePatternFile: () => {
-        this.entities.get(id).setOutlinePattern(setMinioUrl(value));
+        this.entities.get(id).setOutlinePattern(setMinioUrl(value, this.viewer.baseUrl));
       },
       linePatternAnimSpeed: () => {
         this.entities.get(id).setLineAnimation(value);

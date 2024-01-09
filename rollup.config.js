@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2021-09-08 17:47:56
  * @LastEditors: cy
- * @LastEditTime: 2023-12-25 11:02:46
+ * @LastEditTime: 2024-01-09 15:28:47
  */
 import babel from 'rollup-plugin-babel';
 import { uglify } from 'rollup-plugin-uglify';
@@ -39,6 +39,6 @@ export default {
   output: {
     format: 'umd',
     name: 'funcityTools',
-    file: 'public/ventor/funcityTools.js'
+    file: 'public/vendor/funcityTools.js'
   }
 };
