@@ -95,7 +95,7 @@ export default class RippleWallLine {
 
   updateRepeatX(fill, height, val) {
     const image = new Image();
-    image.src = setMinioUrl(fill, window.funcity.viewer.baseUrl);
+    image.src = setMinioUrl(fill, window.viewer.baseUrl);
     image.onload = () => {
       const mesh = this.meshes[0].getObject3d();
       const oheight = this.lyr.distanceToVector3(height, height).x;
@@ -215,9 +215,7 @@ export default class RippleWallLine {
         curMaterial.uniforms.map.value = null;
         return;
       }
-      const texture = new THREE.TextureLoader().load(
-        setMinioUrl(fill, window.funcity.viewer.baseUrl)
-      );
+      const texture = new THREE.TextureLoader().load(setMinioUrl(fill, window.viewer.baseUrl));
       texture.anisotropy = 16;
       texture.wrapS = THREE.RepeatWrapping;
       texture.wrapT = THREE.RepeatWrapping;
