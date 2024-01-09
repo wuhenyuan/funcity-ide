@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2024-01-08 18:08:28
- * @LastEditors: su
+ * @LastEditTime: 2024-01-09 15:27:00
+ * @LastEditors: cy
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
 -->
@@ -286,54 +286,43 @@ const handleLayerData = (layerInfo) => {
   return type;
 };
 
-const resolveMapJson = (cloudData) =>
-  new Promise((resolve, reject) => {
-    if (cloudData && cloudData.options) {
-      const { bearing, center, pitch, zoom, ambient, dirctionLight, shadow, skybox, viewpoint } =
-        cloudData.options;
+// const resolveMapJson = (cloudData) =>
+//   new Promise((resolve, reject) => {
+//     if (cloudData && cloudData.options) {
+//       const { bearing, center, pitch, zoom, ambient, dirctionLight, shadow, skybox, viewpoint } =
+//         cloudData.options;
 
-      const data = {
-        defaultView: {
-          bearing,
-          center,
-          pitch,
-          zoom
-        },
-        extent: cloudData.extent || { xmin: 0, ymin: 0, xmax: 180, ymax: 90 },
-        ambient,
-        dirctionLight,
-        shadow,
-        skybox,
-        viewpoint
-      };
-      resolve(data);
-    }
-    resolve(undefined);
-    reject();
-  });
-// 初始化地图
-const initMap = (cloudData) => {
-  resolveMapJson(cloudData).then((data) => {
-    // 默认地图
-    window.state = state;
-    const config = {
-      layers: state.layers,
-      ...data
-    };
-    const funcity = new funcityIde.Funcity(dom.value, config);
-    const { map, envManager } = funcity;
-    // 传值
-    state.envData = envManager;
-    state.targetMap = map;
+//       const data = {
+//         defaultView: {
+//           bearing,
+//           center,
+//           pitch,
+//           zoom
+//         },
+//         extent: cloudData.extent || { xmin: 0, ymin: 0, xmax: 180, ymax: 90 },
+//         ambient,
+//         dirctionLight,
+//         shadow,
+//         skybox,
+//         viewpoint
+//       };
+//       resolve(data);
+//     }
+//     resolve(undefined);
+//     reject();
+//   });
+// // 初始化地图
+// const initMap = (cloudData) => {
+//   resolveMapJson(cloudData).then((data) => {
+//     // 默认地图
+//     window.state = state;
+//     const config = {
+//       layers: state.layers,
+//       ...data
+//     };
 
-    window.funcity = funcity;
-    // 开发环境挂载
-    if (import.meta.env.DEV) {
-      window.map = funcity.map;
-    }
-    loadingController.hideLoading();
-  });
-};
+//   });
+// };
 // 获取获取所有树列表
 const initScene = (moduleId) => {
   if (!moduleId) return;
@@ -346,13 +335,34 @@ const initScene = (moduleId) => {
         Object.keys(params[item]).forEach((subItem) => {
           params[item][subItem] = JSON.parse(params[item][subItem]);
         });
-        state[item] = params[item];
       } catch (err) {
         params[item] = [];
       }
     });
-    // 初始化地图
-    initMap(state.maptalksMap);
+    const funcity = new funcityIde.Funcity(dom.value, params, process.env.VITE_APP_MINIO_BASE_URL);
+    const { map, envManager } = funcity;
+    // 传值
+    state.envData = envManager;
+    state.targetMap = map;
+
+    window.funcity = funcity;
+    // 开发环境挂载
+    if (import.meta.env.DEV) {
+      window.map = funcity.map;
+    }
+    loadingController.hideLoading();
+    // Object.keys(params).forEach((item) => {
+    //   try {
+    //     Object.keys(params[item]).forEach((subItem) => {
+    //       params[item][subItem] = JSON.parse(params[item][subItem]);
+    //     });
+    //     state[item] = params[item];
+    //   } catch (err) {
+    //     params[item] = [];
+    //   }
+    // });
+    // // 初始化地图
+    // initMap(state.maptalksMap);
   });
 };
 const initLayers = (config) => {

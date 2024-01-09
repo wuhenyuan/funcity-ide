@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-12-06 15:03:11
- * @LastEditTime: 2023-12-11 14:26:11
+ * @LastEditTime: 2024-01-09 15:31:49
  * @LastEditors: cy
  * @Description:
  * @FilePath: \funcity-ide\src\views\view\index.vue
@@ -18,7 +18,7 @@ import { useRouter, useRoute } from 'vue-router';
 import { getAllCityLayers } from '@/api/build';
 
 const { funcityTools } = window;
-const { VITE_APP_MINIO_BASE_URL } = process.env;
+// const { VITE_APP_MINIO_BASE_URL } = process.env;
 
 const router = useRouter();
 const route = useRoute();
@@ -59,25 +59,33 @@ const setInitCity = (configData) => {
   const maptalksCanvas = maptalkcanvas.value;
   maptalksCanvas.width = maptalksCanvas.offsetWidth;
   maptalksCanvas.height = maptalksCanvas.offsetHeight;
-  const map = new funcityTools.MapInit(maptalksCanvas, configData[0], VITE_APP_MINIO_BASE_URL);
+  console.log(configData);
+  // const map = new funcityTools.MapInit(maptalksCanvas, configData[0], VITE_APP_MINIO_BASE_URL);
+  const map = new funcityTools.Funcity(
+    maptalksCanvas,
+    configData[0],
+    process.env.VITE_APP_MINIO_BASE_URL
+  );
   window.maptalksmap = map;
   maptalksCanvas.addEventListener('resize', () => {
     this.funcityMap.resizeMap();
   });
 };
-const initByEditorId = async (id) => {
+const initByEditorId = (id) => {
   // 获取场景配置
   // const isOpen = !this.main.isBuild && this.main.visual.status;
   // const isLoadScene = !this.main.isBuild || this.option.isInitLoading;
   // const largeScreenId = this.main.visual.id; // 用于多人协作其他子用户拥有权限访问
   // 获取城市配置信息
-  const result = await getAllCityLayers(id.value).then((res) => res.data.result);
-  const resultArr = getDataForParse(result);
+  getAllCityLayers(id.value).then((res) => {
+    const { result } = res.data;
+    const resultArr = getDataForParse(result);
+    setInitCity(resultArr);
+  });
   // if (resultArr && resultArr.length) this.main.cityList = cloneDeep(resultArr);
   // if (this.funcityMap) {
   //   FunCity.reLoad(this.funcityMap, resultArr);
   // } else {
-  setInitCity(resultArr);
   // }
 };
 onMounted(() => {

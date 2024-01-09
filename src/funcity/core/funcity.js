@@ -1,8 +1,8 @@
 /*
  * @Author: 苏东鹏
  * @Date: 2023-11-29 15:54:21
- * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-01-08 17:10:41
+ * @LastEditors: cy
+ * @LastEditTime: 2024-01-09 15:09:45
  * @Description:Funcity 根模块，用于挂载各个组件
  */
 /* eslint-disable class-methods-use-this */
@@ -19,7 +19,7 @@ import PostEffect from './PostEffect';
 import LayerHandler from './LayerHandler';
 
 export class Funcity {
-  constructor(dom, config) {
+  constructor(dom, config, baseUrl) {
     this.map = null;
     this.envManager = null;
     this.defaultView = null;
@@ -28,10 +28,40 @@ export class Funcity {
     // if (options && options.defaultView) {
     //   this.defaultView = Tools.copy(options.defaultView);
     // }
-    return this.init(dom, config);
+    const result = this.formatConfig(config);
+    console.log(result);
+    return this.init(dom, result, baseUrl);
   }
 
-  initByConfig(dom, config) {
+  formatConfig(config) {
+    // const state = {};
+    const params = config;
+    console.log(config);
+
+    const { bearing, center, pitch, zoom, ambient, dirctionLight, shadow, skybox, viewpoint } =
+      params.maptalksMap.options;
+
+    const data = {
+      defaultView: {
+        bearing,
+        center,
+        pitch,
+        zoom
+      },
+      extent: params.maptalksMap.extent || { xmin: 0, ymin: 0, xmax: 180, ymax: 90 },
+      ambient,
+      dirctionLight,
+      shadow,
+      skybox,
+      viewpoint
+    };
+    return {
+      layers: params.layers,
+      ...data
+    };
+  }
+
+  initByConfig(dom, config, baseUrl) {
     const viewer = {};
     Object.defineProperty(viewer, 'document', {
       value: dom,
@@ -77,7 +107,7 @@ export class Funcity {
     });
 
     Object.defineProperty(viewer, 'baseUrl', {
-      value: process.env.VITE_APP_API_BASE_URL,
+      value: baseUrl || process.env.VITE_APP_API_BASE_URL,
       enumerable: false,
       writable: false,
       configurable: false
@@ -94,9 +124,9 @@ export class Funcity {
     });
   }
 
-  init(dom, config) {
+  init(dom, config, baseUrl) {
     if (!(dom instanceof HTMLElement)) return undefined;
-    const viewer = config ? this.initByConfig(dom, config) : this.create(dom);
+    const viewer = config ? this.initByConfig(dom, config, baseUrl) : this.create(dom, baseUrl);
     const { map } = viewer;
     if (map.isLoaded()) {
       map.options.centerCross = true;
@@ -124,7 +154,7 @@ export class Funcity {
     return this;
   }
 
-  create(dom) {
+  create(dom, baseUrl) {
     const viewer = {};
     Object.defineProperty(viewer, 'document', {
       value: dom,
@@ -174,7 +204,7 @@ export class Funcity {
     });
 
     Object.defineProperty(viewer, 'baseUrl', {
-      value: process.env.VITE_APP_API_BASE_URL,
+      value: baseUrl || process.env.VITE_APP_API_BASE_URL,
       enumerable: false,
       writable: false,
       configurable: false

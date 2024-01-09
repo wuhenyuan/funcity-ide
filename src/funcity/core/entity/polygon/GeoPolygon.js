@@ -5,11 +5,11 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-27 15:33:44
  * @LastEditors: cy
- * @LastEditTime: 2024-01-09 10:13:01
+ * @LastEditTime: 2024-01-09 15:12:03
  * @Description:  Geojson 数据
  */
 import { GeoJSONVectorTileLayer } from '@maptalks/gl-layers';
-import { setMinioUrl } from '@/config';
+import { setMinioUrl } from '../../../config';
 
 import renderPlugins from '../../../config/renderPlugins';
 import Tools from '../../../utils/Tools';
@@ -406,7 +406,7 @@ export default class GeoPolygon {
     if (url.indexOf('/assets/') !== -1) {
       return url;
     }
-    return this.viewer.baseUrl ? this.viewer.baseUrl + url : setMinioUrl(url);
+    return this.viewer.baseUrl ? this.viewer.baseUrl + url : setMinioUrl(url, this.viewer.baseUrl);
   }
 
   static normalizeColor(_rgb, isAlpha = true) {
