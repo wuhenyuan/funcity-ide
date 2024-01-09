@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import * as maptalks from 'maptalks';
 import { BaseObject } from 'maptalks.three';
-import { setMinioUrl } from '@/config';
+import { setMinioUrl } from '../config';
 
 export default class RippleWall extends BaseObject {
   constructor(polygon, material, options, layer) {
@@ -97,7 +97,8 @@ export default class RippleWall extends BaseObject {
     const { color, opacity, fill, repeatX, direction } = opts;
     let texture = null;
     if (fill) {
-      texture = new THREE.TextureLoader().load(setMinioUrl(fill));
+      const fillUrl = setMinioUrl(fill, window.funcity.viewer.baseUrl);
+      texture = new THREE.TextureLoader().load(fillUrl);
       texture.anisotropy = 16;
       texture.wrapS = THREE.RepeatWrapping;
       texture.wrapT = THREE.RepeatWrapping;
