@@ -86,7 +86,29 @@ const handleVisible = (e) => {
   });
   window.funcity.layerHandler.toggleLayer(e.data, e.data.enable);
 };
+const getNodeIcon = (type, dataType) => {
+  let params = null;
+  if (type === 'TileLayer') {
+    params = 'iconfont-exportPic';
+  } else if (type === 'geojson') {
+    switch (dataType) {
+      case 'polygon':
+        params = 'iconfont-huajuxing_0';
+        break;
+      case 'line':
+        params = 'iconfont-subtract';
+        break;
+      case 'point':
+        params = 'iconfont-dingwei';
+        break;
+      default:
+        break;
+    }
+  }
+  return params;
+};
 const renderContent = (h, { node, data }) => {
+  const nodeIcon = getNodeIcon(data.type, data.dataType);
   return h(
     'div',
     {
@@ -102,6 +124,9 @@ const renderContent = (h, { node, data }) => {
         style: 'padding-right:10px',
         class: `iconfont ${node.data.enable ? 'iconfont-yanjing' : 'iconfont-biyanjing'}`,
         onClick: () => handleVisible(node)
+      }),
+      h('span', {
+        class: `node-icon iconfont ${nodeIcon}`
       }),
       h('span', null, node.label)
     ),
@@ -242,5 +267,9 @@ onMounted(() => {
 }
 :deep(.icon-item) {
   padding-right: 10px;
+}
+:deep(.node-icon) {
+  font-size: 10px;
+  margin-right: 6px;
 }
 </style>

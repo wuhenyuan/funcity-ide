@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-31 14:20:50
- * @LastEditTime: 2024-01-08 17:22:49
+ * @LastEditTime: 2024-01-09 14:41:14
  * @LastEditors: su
  * @Description: 场景设置
  * @FilePath: \funcity-ide\src\views\build\components\environment.vue
@@ -488,7 +488,9 @@ watch(
 }
 .el-tabs {
   .el-tabs__content .el-tab-pane {
-    height: calc(100% - 40px) !important;
+    height: calc(100% - 50px) !important;
+    box-sizing: border-box;
+    padding-bottom: 5px;
     overflow: auto;
   }
 }

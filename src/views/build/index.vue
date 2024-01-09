@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2024-01-09 15:27:00
- * @LastEditors: cy
+ * @LastEditTime: 2024-01-09 15:34:46
+ * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
 -->
@@ -48,7 +48,10 @@
               ></EnvironmentThree>
             </template>
             <template v-if="state.activeName === 'Rendering'">
-              <div class="layer-name fs-14">图层-{{ state.layerActive }}</div>
+              <div class="layer-name fs-14">
+                {{ state.layerActive }}<br />
+                <div class="sub-label">v1.0.0 | {{ state.layerActive }}</div>
+              </div>
               <!-- <rendering :name="state.layerActive" /> -->
               <layerConfig :name="state.layerActive"></layerConfig>
             </template>
@@ -530,6 +533,19 @@ onBeforeUnmount(() => {
   background-color: #181a24;
   width: 100%;
   height: 100%;
+  .layer-name {
+    margin-bottom: 14px;
+    text-align: left;
+    padding-left: 16px;
+    font-size: 12px;
+    color: #fff;
+    .sub-label {
+      color: #666666;
+      margin-top: 8px;
+      white-space: nowrap;
+      font-size: 12px;
+    }
+  }
 }
 
 .build-container {

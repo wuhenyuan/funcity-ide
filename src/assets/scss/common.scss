@@ -160,12 +160,15 @@ a {
   // }
   .el-form-item__label {
     width: fit-content !important;
+    height: 32px !important;
+    line-height: 32px !important;
     // color:#fff !important;
     // color: #bfbfbf !important;
     font-size: 12px;
     font-family: Source Han Sans CN-Normal, Source Han Sans CN;
     font-weight: 400;
     color: #b4b7c1 !important;
+    justify-content: flex-start;
     // line-height: 14px;
   }
 }
@@ -195,7 +198,8 @@ a {
   border-radius: 8px;
   .el-button {
     width: 60px;
-    height: 32px;
+    height: 28px;
+    line-height: 28px;
     background-color: #3d404c;
     font-size: 14px;
     color: #fff;
@@ -261,10 +265,6 @@ input {
   left: 10px;
   line-height: 40px;
   color: #aaadb7;
-}
-
-.el-form-item {
-  margin-top: 10px;
 }
 .el-pagination__total {
   color: #fff;

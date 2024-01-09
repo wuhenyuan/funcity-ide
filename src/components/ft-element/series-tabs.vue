@@ -140,7 +140,7 @@ export default {
     line-height: 30px !important;
     // margin-top: 3px;
     .el-tabs__header {
-      margin: 0;
+      // margin: 0;
       height: 100% !important;
     }
     .el-tabs__active-bar {

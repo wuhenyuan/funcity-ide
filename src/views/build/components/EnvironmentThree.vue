@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-31 14:20:50
- * @LastEditTime: 2023-12-14 15:07:51
+ * @LastEditTime: 2024-01-09 15:21:29
  * @LastEditors: su
  * @Description: 场景设置
  * @FilePath: \funcity-ide\src\views\build\components\EnvironmentThree.vue
@@ -190,7 +190,7 @@
                   <div class="second_collapse">
                     <ft-collapse-item
                       title="阴影"
-                      :disabled="state.lights[index].isCastShadow"
+                      v-model:disabled="state.lights[index].isCastShadow"
                       switchShow
                       @change="handleChange('lights', `灯光-阴影`)"
                     >
@@ -302,7 +302,8 @@
           </ft-collapse-item>
           <ft-collapse-item
             title="屏幕空间反射"
-            :disabled="state.postProcessing.ssrEnabled"
+            :isDisabled="true"
+            v-model:disabled="state.postProcessing.ssrEnabled"
             switchShow
           >
             <el-form-item label="最大值距离">
@@ -326,7 +327,8 @@
           </ft-collapse-item>
           <ft-collapse-item
             title="全局投影"
-            :disabled="state.postProcessing.ssaoEnabled"
+            :isDisabled="true"
+            v-model:disabled="state.postProcessing.ssaoEnabled"
             switchShow
           >
             <el-form-item label="半径">
@@ -357,7 +359,12 @@
               </div>
             </el-form-item>
           </ft-collapse-item>
-          <ft-collapse-item title="景深" :disabled="state.postProcessing.dofEnabled" switchShow>
+          <ft-collapse-item
+            title="景深"
+            :isDisabled="true"
+            v-model:disabled="state.postProcessing.dofEnabled"
+            switchShow
+          >
             <el-form-item label="焦距">
               <ft-slider-input
                 v-model="state.postProcessing.dofFocus"
@@ -385,7 +392,8 @@
           </ft-collapse-item>
           <ft-collapse-item
             title="辉光"
-            :disabled="state.postProcessing.unrealBloomEnabled"
+            :isDisabled="true"
+            v-model:disabled="state.postProcessing.unrealBloomEnabled"
             switchShow
           >
             <el-form-item label="亮度">
@@ -416,7 +424,12 @@
               />
             </el-form-item>
           </ft-collapse-item>
-          <ft-collapse-item title="LUT" :disabled="state.postProcessing.lutEnabled" switchShow>
+          <ft-collapse-item
+            title="LUT"
+            :isDisabled="true"
+            v-model:disabled="state.postProcessing.lutEnabled"
+            switchShow
+          >
             <el-form-item label="强度">
               <ft-slider-input
                 v-model="state.postProcessing.lutIntensity"
@@ -437,7 +450,8 @@
           <ft-collapse-item
             title="云"
             v-if="state.skyCloud"
-            :disabled="state.skyCloud.isOpen"
+            :isDisabled="true"
+            v-model:disabled="state.skyCloud.isOpen"
             switchShow
           >
             <el-form-item label="云层类型">
@@ -527,7 +541,12 @@
               />
             </el-form-item>
           </ft-collapse-item>
-          <ft-collapse-item title="雾" :disabled="state.fog.isOpen" switchShow>
+          <ft-collapse-item
+            title="雾"
+            :isDisabled="true"
+            v-model:disabled="state.fog.isOpen"
+            switchShow
+          >
             <el-form-item label="颜色">
               <ft-color-picker
                 v-model="state.fog.color"
