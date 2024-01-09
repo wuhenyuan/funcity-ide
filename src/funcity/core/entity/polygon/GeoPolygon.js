@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-27 15:33:44
  * @LastEditors: cy
- * @LastEditTime: 2024-01-09 15:12:03
+ * @LastEditTime: 2024-01-09 16:25:44
  * @Description:  Geojson 数据
  */
 import { GeoJSONVectorTileLayer } from '@maptalks/gl-layers';
@@ -75,7 +75,8 @@ export default class GeoPolygon {
           data: res,
           minZoom: rightSideOptions.minZoom,
           maxZoom: rightSideOptions.maxZoom,
-          features: true
+          features: true,
+          zIndex: 100
         });
         layer.id = id;
         const styleMap = this.handleOptionStyle(rightSideOptions);

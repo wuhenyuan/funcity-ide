@@ -3,7 +3,7 @@
  * @Autor: cy
  * @Date: 2023-12-01 15:40:35
  * @LastEditors: cy
- * @LastEditTime: 2023-12-25 11:33:30
+ * @LastEditTime: 2024-01-09 16:27:39
  */
 /* eslint-disable sonarjs/no-identical-functions */
 import * as maptalks from 'maptalks';
@@ -22,7 +22,7 @@ export default class FTTileLayer {
     const opts = {
       urlTemplate: this.options.rightSideOptions.url,
       ...this.options.rightSideOptions,
-      zIndex: 199
+      zIndex: 2
     };
     this.tileLayer = new maptalks.TileLayer(
       this.options.id ? this.options.id : generateRandom(),
