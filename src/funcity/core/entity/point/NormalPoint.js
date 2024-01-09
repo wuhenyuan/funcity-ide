@@ -6,13 +6,13 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-11-29 17:29:33
  * @LastEditors: cy
- * @LastEditTime: 2023-12-25 11:30:54
+ * @LastEditTime: 2024-01-09 17:01:55
  * @FilePath: \funcity-ide\src\funcity\core\entity\point\NormalPoint.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
 import { GeoJSONVectorTileLayer, PointLayer } from '@maptalks/gl-layers';
 import * as maptalks from 'maptalks';
-import { setMinioUrl } from '@/config';
+import { setMinioUrl } from '../../../config';
 
 export default class NormalPoint {
   constructor(viewer, geojson, options) {
@@ -236,6 +236,6 @@ export default class NormalPoint {
   }
 
   setResUrl(url) {
-    return this.viewer.baseUrl ? this.viewer.baseUrl + url : setMinioUrl(url);
+    return this.viewer.baseUrl ? this.viewer.baseUrl + url : setMinioUrl(url, this.viewer.baseUrl);
   }
 }
