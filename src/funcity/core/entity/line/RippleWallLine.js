@@ -1,7 +1,7 @@
 /* eslint-disable no-unused-expressions */
 /* eslint-disable sonarjs/no-identical-functions */
 import * as maptalks from 'maptalks';
-import { setMinioUrl } from '@/config';
+import { setMinioUrl } from '../../../config';
 import RippleWall from '../../../effects/RippleWall';
 import SpriteLine from '../../../effects/SpriteLine';
 import * as meshline from '../../../effects/meshline/main';
@@ -95,7 +95,7 @@ export default class RippleWallLine {
 
   updateRepeatX(fill, height, val) {
     const image = new Image();
-    image.src = setMinioUrl(fill);
+    image.src = setMinioUrl(fill, window.funcity.viewer.baseUrl);
     image.onload = () => {
       const mesh = this.meshes[0].getObject3d();
       const oheight = this.lyr.distanceToVector3(height, height).x;
@@ -215,7 +215,9 @@ export default class RippleWallLine {
         curMaterial.uniforms.map.value = null;
         return;
       }
-      const texture = new THREE.TextureLoader().load(setMinioUrl(fill));
+      const texture = new THREE.TextureLoader().load(
+        setMinioUrl(fill, window.funcity.viewer.baseUrl)
+      );
       texture.anisotropy = 16;
       texture.wrapS = THREE.RepeatWrapping;
       texture.wrapT = THREE.RepeatWrapping;

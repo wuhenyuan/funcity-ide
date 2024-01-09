@@ -1,7 +1,7 @@
 /* eslint-disable sonarjs/no-identical-functions */
 
 import * as maptalks from 'maptalks';
-import { setMinioUrl } from '@/config';
+import { setMinioUrl } from '../../../config';
 import * as meshline from '../../../effects/meshline/main';
 import SpriteLine from '../../../effects/SpriteLine';
 
@@ -79,7 +79,9 @@ export default class NormalLine {
     // 创建纹理
     let texture = null;
     if (config.fill) {
-      texture = new THREE.TextureLoader().load(setMinioUrl(config.fill));
+      texture = new THREE.TextureLoader().load(
+        setMinioUrl(config.fill, window.funcity.viewer.baseUrl)
+      );
       texture.anisotropy = 16;
       texture.wrapS = THREE.RepeatWrapping;
       texture.wrapT = THREE.RepeatWrapping;
@@ -146,7 +148,9 @@ export default class NormalLine {
         curMaterial.uniforms.useMap.value = false;
         return;
       }
-      const texture = new THREE.TextureLoader().load(setMinioUrl(val));
+      const texture = new THREE.TextureLoader().load(
+        setMinioUrl(val, window.funcity.viewer.baseUrl)
+      );
       texture.anisotropy = 16;
       texture.wrapS = THREE.RepeatWrapping;
       texture.wrapT = THREE.RepeatWrapping;
