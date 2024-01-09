@@ -341,6 +341,7 @@ const initScene = (moduleId) => {
       } catch (err) {
         params[item] = [];
       }
+      state[item] = params[item];
     });
     const funcity = new funcityIde.Funcity(dom.value, params, process.env.VITE_APP_MINIO_BASE_URL);
     const { map, envManager } = funcity;
