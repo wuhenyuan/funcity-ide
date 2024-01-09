@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2024-01-08 15:14:32
- * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2024-01-08 18:08:28
+ * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
 -->
@@ -221,7 +221,12 @@ const handleMenu = (params) => {
             imgUrl: result.url,
             thumbnailUrl: result.url
           }).then((save) => {
-            if (save.code === 200) {
+            console.log(
+              '%c [ save ]-224',
+              'font-size:13px; background:#fc815e; color:#ffc5a2;',
+              save
+            );
+            if (save.data.code === 200) {
               ElMessage.success('封面保存成功');
             } else {
               ElMessage.error('封面保存失败');

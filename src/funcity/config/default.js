@@ -313,7 +313,7 @@ export const PolygonGeojsonRightOptions = {
         }
       },
       1: {
-        fillByKey: 'height', // 根据字段大小贴图   所在类型：【0,1】
+        fillByKey: '', // 根据字段大小贴图   所在类型：【0,1】
         opacity: 1, // 透明度  所在类型：【0,1】
         uvFilter: {
           // 所在类型：【1】
@@ -351,7 +351,7 @@ export const PolygonGeojsonRightOptions = {
     fill: {
       ftMarkerType: 1, // 0颜色/1贴图/2模型
       0: {
-        fillByKey: 'height', // 根据字段大小贴图   所在类型：【0,1】
+        fillByKey: '', // 根据字段大小贴图   所在类型：【0,1】
         opacity: 1, // 透明度  所在类型：【0,1】
         colorFilter: {
           // 所在类型：【0】
@@ -365,7 +365,7 @@ export const PolygonGeojsonRightOptions = {
         }
       },
       1: {
-        fillByKey: 'height', // 根据字段大小贴图   所在类型：【0,1】
+        fillByKey: '', // 根据字段大小贴图   所在类型：【0,1】
         opacity: 1, // 透明度  所在类型：【0,1】
         uvFilter: {
           // 所在类型：【1】
