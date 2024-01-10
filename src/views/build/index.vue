@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2024-01-09 15:34:46
+ * @LastEditTime: 2024-01-10 09:47:26
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -224,11 +224,6 @@ const handleMenu = (params) => {
             imgUrl: result.url,
             thumbnailUrl: result.url
           }).then((save) => {
-            console.log(
-              '%c [ save ]-224',
-              'font-size:13px; background:#fc815e; color:#ffc5a2;',
-              save
-            );
             if (save.data.code === 200) {
               ElMessage.success('封面保存成功');
             } else {
