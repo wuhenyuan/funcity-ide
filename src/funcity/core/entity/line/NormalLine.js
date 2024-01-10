@@ -79,7 +79,12 @@ export default class NormalLine {
     // 创建纹理
     let texture = null;
     if (config.fill) {
-      texture = new THREE.TextureLoader().load(setMinioUrl(config.fill, window.viewer.baseUrl));
+      texture = new THREE.TextureLoader().load(
+        setMinioUrl(
+          config.fill,
+          window.viewer ? window.viewer.baseUrl : window.funcity.viewer.baseUrl
+        )
+      );
       texture.anisotropy = 16;
       texture.wrapS = THREE.RepeatWrapping;
       texture.wrapT = THREE.RepeatWrapping;
@@ -146,7 +151,9 @@ export default class NormalLine {
         curMaterial.uniforms.useMap.value = false;
         return;
       }
-      const texture = new THREE.TextureLoader().load(setMinioUrl(val, window.viewer.baseUrl));
+      const texture = new THREE.TextureLoader().load(
+        setMinioUrl(val, window.viewer ? window.viewer.baseUrl : window.funcity.viewer.baseUrl)
+      );
       texture.anisotropy = 16;
       texture.wrapS = THREE.RepeatWrapping;
       texture.wrapT = THREE.RepeatWrapping;
