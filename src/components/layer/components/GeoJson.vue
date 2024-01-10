@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-12 16:53:13
- * @LastEditTime: 2023-12-13 15:35:08
+ * @LastEditTime: 2024-01-10 10:10:15
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\components\layer\components\GeoJson.vue
@@ -82,7 +82,9 @@
     </div>
   </div> -->
   <div class="form-footer">
-    <el-button type="primary" @click="handleSubmit">确认</el-button>
+    <el-button :data-control="state.submitControl" type="primary" @click="handleSubmit">
+      确认
+    </el-button>
   </div>
 </template>
 
@@ -115,7 +117,8 @@ const state = reactive({
   `,
   localFileName: '',
   viewActiveName: '数据预览',
-  formData: null
+  formData: null,
+  submitControl: false
 });
 // GeoJson
 const GeoJson = reactive({
@@ -148,6 +151,7 @@ const uploadFile = (options) => {
     // 读取完文件之后会回来这里
     const fileString = evt.target.result; // 读取文件内容
     GeoJson.localFile = fileString;
+    state.submitControl = true;
   };
 };
 // 上一步
@@ -155,6 +159,7 @@ const uploadFile = (options) => {
 //   GeoJson.localFile = null;
 // };
 const handleSubmit = () => {
+  if (!state.submitControl) return;
   GeoJsonForm.value.validate((flag) => {
     if (!flag) return;
     if (!GeoJson.localFile) {
@@ -190,5 +195,9 @@ const handleSubmit = () => {
 .viewData {
   padding: 10px 30px;
   box-sizing: border-box;
+}
+:deep(.el-button[data-control='false']) {
+  cursor: no-drop;
+  background: #4e4e4e;
 }
 </style>

@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-12-06 15:03:11
- * @LastEditTime: 2024-01-09 15:31:49
- * @LastEditors: cy
+ * @LastEditTime: 2024-01-10 09:51:16
+ * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\view\index.vue
 -->
@@ -16,6 +16,7 @@
 import { computed, onMounted, ref } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { getAllCityLayers } from '@/api/build';
+import LoadingController from '@/utils/loading';
 
 const { funcityTools } = window;
 // const { VITE_APP_MINIO_BASE_URL } = process.env;
@@ -24,6 +25,7 @@ const router = useRouter();
 const route = useRoute();
 const cityView = ref(null);
 const maptalkcanvas = ref(null);
+const loadingController = new LoadingController();
 const viewId = computed(() => {
   return Number(route.params.id) || window.localStorage.getItem('sceneId');
 });
@@ -67,6 +69,7 @@ const setInitCity = (configData) => {
     process.env.VITE_APP_MINIO_BASE_URL
   );
   window.maptalksmap = map;
+  loadingController.hideLoading();
   maptalksCanvas.addEventListener('resize', () => {
     this.funcityMap.resizeMap();
   });
@@ -94,6 +97,7 @@ onMounted(() => {
   } else {
     initByEditorId(viewId);
   }
+  loadingController.showLoading();
 });
 </script>
 
