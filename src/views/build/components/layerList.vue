@@ -93,10 +93,10 @@ const getNodeIcon = (type, dataType) => {
   } else if (type === 'geojson') {
     switch (dataType) {
       case 'polygon':
-        params = 'iconfont-huajuxing_0';
+        params = 'iconfont-24gl-square';
         break;
       case 'line':
-        params = 'iconfont-subtract';
+        params = 'iconfont-straight';
         break;
       case 'point':
         params = 'iconfont-dingwei';

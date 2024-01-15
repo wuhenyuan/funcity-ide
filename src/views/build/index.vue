@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2024-01-10 09:47:26
+ * @LastEditTime: 2024-01-15 09:55:19
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -17,6 +17,7 @@
         @handleBtn="layerDrawerFun"
       />
       <div id="map-container" class="map-container" ref="dom"></div>
+      <rangeSelect />
       <mapControl :targetMap="state.targetMap" />
       <div
         :class="`menu params manage-property vivify ${
@@ -52,7 +53,6 @@
                 {{ state.layerActive }}<br />
                 <div class="sub-label">v1.0.0 | {{ state.layerActive }}</div>
               </div>
-              <!-- <rendering :name="state.layerActive" /> -->
               <layerConfig :name="state.layerActive"></layerConfig>
             </template>
           </el-tab-pane>
@@ -74,6 +74,7 @@ import layerDialog from '@/components/layer/layerDialog.vue';
 import environmentCom from '@/views/build/components/environment.vue';
 import EnvironmentThree from '@/views/build/components/EnvironmentThree.vue';
 import mapTop from '@/views/build/components/mapTop.vue';
+import rangeSelect from '@/views/build/components/rangeSelect.vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import layerConfig from '@/views/build/components/layerConfig.vue';
 import mapControl from '@/views/build/components/mapControl.vue';
@@ -147,36 +148,6 @@ const saveScenePic = () => {
     return canvas.toDataURL('image/jpg'); // 转base64
   });
 };
-// 保存
-const handleSave = (type) => {
-  saveScenePic().then((res) => {
-    // 地图场景保存
-    const { funcity } = window;
-    if (!funcity) return '保存失败';
-    const { y, m, d, h, mm, s } = getDateObj();
-    cityScenesSave(
-      Object.assign(state.cloudData, {
-        updatedTime: `${y}-${m}-${d} ${h}:${mm}:${s}`,
-        config: JSON.stringify({
-          mapjson: funcity.save(),
-          defaultView: funcity.defaultView
-        }),
-        backgroundUrl: res
-      })
-    ).then((params) => {
-      const { code } = params.data;
-      if (code === 200) {
-        ElMessage.success('保存成功!');
-        if (type === 'out') {
-          router.push({ path: '/display' });
-        }
-      } else ElMessage.warning('保存失败!');
-    });
-    return true;
-  });
-
-  return true;
-};
 const downloadBase64Image = (base64, fileName) => {
   const a = document.createElement('a');
   a.href = base64;
@@ -237,9 +208,6 @@ const handleMenu = (params) => {
       break;
     case '返回场景':
       break;
-    case '保存':
-      handleSave();
-      break;
     case '退出场景':
       // 如果通过BI页面进入 限制仅能访问编辑页
       // window.localStorage.setItem('cityBuildId', params.id);
@@ -253,8 +221,6 @@ const handleMenu = (params) => {
     case '预览':
       // router.push({ path: `/cityView/${state.id}` });
       window.open(`#/cityView/${state.id}`, '_blank');
-      // 保存后跳转
-      // handleSave();
       break;
     default:
       break;

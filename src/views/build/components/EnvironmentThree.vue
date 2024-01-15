@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-31 14:20:50
- * @LastEditTime: 2024-01-09 15:21:29
+ * @LastEditTime: 2024-01-11 11:05:29
  * @LastEditors: su
  * @Description: 场景设置
  * @FilePath: \funcity-ide\src\views\build\components\EnvironmentThree.vue
@@ -260,20 +260,24 @@
         <template v-if="state.effectTabs === '画面特效'">
           <ft-collapse-item title="渲染器">
             <el-form-item label="环境贴图">
-              <ft-select v-model="state.renderer.envType" :dic="environmentType"></ft-select>
+              <ft-select
+                v-model="state.renderer.envType"
+                :dic="environmentType"
+                @change="handleChange('renderer', `渲染器-环境贴图类型`)"
+              ></ft-select>
               <template v-if="state.renderer.envType === 'hdr'">
                 <div class="upload-box">
-                  <el-upload
+                  <ft-upload
                     class="avatar-uploader"
-                    :show-file-list="false"
+                    v-model="state.renderer.envHdr"
                     :multiple="false"
-                    accept=".hdr"
-                    :drag="true"
-                    :before-upload="beforeAvatarUpload"
+                    :showFileList="false"
+                    :accept="['.hdr']"
+                    resourceType="3"
                     @change="handleChange('renderer', `渲染器-环境贴图`)"
                   >
                     <i class="iconfont-hdr fs-30"></i>
-                  </el-upload>
+                  </ft-upload>
                 </div>
               </template>
             </el-form-item>

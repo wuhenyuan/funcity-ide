@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-11-13 15:20:53
- * @LastEditTime: 2024-01-03 10:23:34
+ * @LastEditTime: 2024-01-11 10:28:59
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\ft-element\input.vue
@@ -17,9 +17,13 @@
       :placeholder="placeholder"
       @change="handleChange"
       :disabled="disabled"
+      :prefixIcon="prefixIcon"
+      :suffixIcon="suffixIcon"
     >
       <!-- 输入框头部内容 -->
-      <template #prefix v-if="prefix">{{ prefix }}</template>
+      <template #prefix v-if="prefix">
+        <div v-html="prefix"></div>
+      </template>
       <!-- 输入框尾部内容 -->
       <template #suffix v-if="suffix"> {{ suffix }} </template>
       <!-- 输入框前置内容 -->
@@ -117,7 +121,9 @@ const props = defineProps({
   prefix: { type: [Number, String] },
   suffix: { type: [Number, String] },
   prepend: { type: [Number, String] },
-  append: { type: [Number, String] }
+  append: { type: [Number, String] },
+  prefixIcon: { type: [String] },
+  suffixIcon: { type: [String] }
 });
 const isClearable = computed(() => props.clearable);
 

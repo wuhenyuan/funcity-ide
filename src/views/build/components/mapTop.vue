@@ -74,27 +74,33 @@ const state = reactive({
   cloudData: null,
   headData: {
     list: [
-      { id: 1, label: '模型', enLabel: 'model', icon: 'iconfont-model', disabled: true },
-      { id: 2, label: '图标', enLabel: 'icon', icon: 'iconfont-dingwei', disabled: true },
+      { id: 1, label: '模型', enLabel: 'Model', icon: 'iconfont-model', disabled: true },
+      { id: 2, label: '图标', enLabel: 'Icon', icon: 'iconfont-dingwei', disabled: true },
       {
         id: 3,
         label: '灯光相机',
-        enLabel: 'light&camera',
+        enLabel: 'Light&camera',
         icon: 'iconfont-iconfont22tishi',
         disabled: true
       },
       {
         id: 4,
         label: '场景状态',
-        enLabel: 'scene status',
+        enLabel: 'Scene status',
         icon: 'iconfont-3zhuangtailan',
         disabled: true
       },
-      // { id: 5, label: '坐标', enLabel: 'coordinate', icon: 'iconfont-overseas', disabled: true },
+      {
+        id: 5,
+        label: '效果模板',
+        enLabel: 'Effect template',
+        icon: 'iconfont-overseas',
+        disabled: true
+      },
       {
         id: 6,
         label: '接口调试器',
-        enLabel: 'interface debug',
+        enLabel: 'Interface debug',
         icon: 'iconfont-jiekousheji',
         disabled: true
       }
