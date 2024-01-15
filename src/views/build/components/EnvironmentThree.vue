@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-31 14:20:50
- * @LastEditTime: 2024-01-11 11:05:29
+ * @LastEditTime: 2024-01-15 10:10:05
  * @LastEditors: su
  * @Description: 场景设置
  * @FilePath: \funcity-ide\src\views\build\components\EnvironmentThree.vue
@@ -190,6 +190,7 @@
                   <div class="second_collapse">
                     <ft-collapse-item
                       title="阴影"
+                      :isDisabled="true"
                       v-model:disabled="state.lights[index].isCastShadow"
                       switchShow
                       @change="handleChange('lights', `灯光-阴影`)"
