@@ -85,6 +85,7 @@
           :isDisabled="true"
           switchShow
           v-model:disabled="state.data.rightSideOptions.maskOptions.enable"
+          @handleVisible="handleChange('enable', state.data.rightSideOptions.maskOptions.enable)"
         >
           <el-form-item label="亮度">
             <ft-slider-input
