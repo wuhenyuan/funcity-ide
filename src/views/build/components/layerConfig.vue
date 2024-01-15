@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-11-27 16:39:39
- * @LastEditTime: 2024-01-15 10:58:38
- * @LastEditors: su
+ * @LastEditTime: 2024-01-15 16:43:28
+ * @LastEditors: chris.c Chris.C@frontop.cn
  * @Description: 图层设置
  * @FilePath: \funcity-ide\src\views\build\components\layerConfig.vue
 -->
@@ -37,7 +37,7 @@
               v-model="state.data.layerType"
               :dic="tileType"
               placeholder="请选择"
-              @change="handleChange('layerType', state.data.layerType)"
+              @change="handleChange('layerType', state.data)"
             />
           </el-form-item>
           <el-form-item label="数据源地址">
@@ -45,7 +45,7 @@
               type="textarea"
               v-model="state.data.rightSideOptions.url"
               placeholder="请输入数据源地址"
-              @change="handleChange('url', state.data.rightSideOptions.url)"
+              @change="handleChange('url', state.data)"
             />
           </el-form-item>
           <el-form-item label="数据格式">
@@ -71,13 +71,13 @@
               @change="handleChange('token', state.data.rightSideOptions.token)"
             />
           </el-form-item>
-          <el-form-item label="设为底图">
+          <!-- <el-form-item label="设为底图">
             <el-checkbox
               :disabled="!isBaseLayer"
               v-model="state.data.rightSideOptions.isBaseLayer"
               @change="handleChange('isBaseLayer', state.data.rightSideOptions.isBaseLayer)"
             />
-          </el-form-item>
+          </el-form-item> -->
         </el-collapse-item>
         <ft-collapse-item
           name="颜色校正"
@@ -95,9 +95,7 @@
               type="input"
               showInput
               v-model="state.data.rightSideOptions.maskOptions.brightness"
-              @change="
-                handleChange('brightness', state.data.rightSideOptions.maskOptions.brightness)
-              "
+              @change="handleChange('brightness', state.data.rightSideOptions.maskOptions)"
             />
           </el-form-item>
           <el-form-item label="对比度">
@@ -108,7 +106,7 @@
               type="input"
               showInput
               v-model="state.data.rightSideOptions.maskOptions.contrast"
-              @change="handleChange('contrast', state.data.rightSideOptions.maskOptions.contrast)"
+              @change="handleChange('contrast', state.data.rightSideOptions.maskOptions)"
             />
           </el-form-item>
           <el-form-item label="色调">
@@ -119,9 +117,7 @@
               type="input"
               showInput
               v-model="state.data.rightSideOptions.maskOptions['hue-rotate']"
-              @change="
-                handleChange('hue-rotate', state.data.rightSideOptions.maskOptions['hue-rotate'])
-              "
+              @change="handleChange('hue-rotate', state.data.rightSideOptions.maskOptions)"
             />
           </el-form-item>
           <el-form-item label="反转">
@@ -132,7 +128,7 @@
               type="input"
               showInput
               v-model="state.data.rightSideOptions.maskOptions.invert"
-              @change="handleChange('invert', state.data.rightSideOptions.maskOptions.invert)"
+              @change="handleChange('invert', state.data.rightSideOptions.maskOptions)"
             />
           </el-form-item>
           <el-form-item label="饱和度">
@@ -143,7 +139,7 @@
               type="input"
               showInput
               v-model="state.data.rightSideOptions.maskOptions.saturate"
-              @change="handleChange('saturate', state.data.rightSideOptions.maskOptions.saturate)"
+              @change="handleChange('saturate', state.data.rightSideOptions.maskOptions)"
             />
           </el-form-item>
           <el-form-item label="深褐色">
@@ -154,7 +150,7 @@
               type="input"
               showInput
               v-model="state.data.rightSideOptions.maskOptions.sepia"
-              @change="handleChange('sepia', state.data.rightSideOptions.maskOptions.sepia)"
+              @change="handleChange('sepia', state.data.rightSideOptions.maskOptions)"
             />
           </el-form-item>
         </ft-collapse-item>
@@ -1309,19 +1305,19 @@ const lineStyle = computed(() => {
   return style[state.data.rightSideOptions.renderType];
 });
 const heightKey = ref(null);
-const isBaseLayer = computed(() => {
-  /**
-   * 是否可设置底图
-   * 1.未设置默认底图时 可勾选
-   * 2.已设置默认底图 且当前选中图层为已勾选图层时 可操作
-   */
-  let res = true;
-  //  已有默认底图
-  if (store.state.active.isBaseLayer && store.state.active.isBaseLayer.id !== state.data.id) {
-    res = false;
-  }
-  return res;
-});
+// const isBaseLayer = computed(() => {
+//   /**
+//    * 是否可设置底图
+//    * 1.未设置默认底图时 可勾选
+//    * 2.已设置默认底图 且当前选中图层为已勾选图层时 可操作
+//    */
+//   let res = true;
+//   //  已有默认底图
+//   if (store.state.active.isBaseLayer && store.state.active.isBaseLayer.id !== state.data.id) {
+//     res = false;
+//   }
+//   return res;
+// });
 const handleChange = (name, value, configName) => {
   getAllCityLayersEdit({
     id: state.data.id,
