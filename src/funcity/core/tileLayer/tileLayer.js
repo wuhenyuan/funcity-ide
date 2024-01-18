@@ -3,7 +3,7 @@
  * @Autor: cy
  * @Date: 2023-12-01 15:40:35
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-01-15 17:27:00
+ * @LastEditTime: 2024-01-18 17:28:35
  */
 /* eslint-disable sonarjs/no-identical-functions */
 import * as maptalks from 'maptalks';
@@ -25,8 +25,27 @@ const getBase64Image = (img, filterString) => {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.filter = filterString || '';
   ctx.drawImage(img, 0, 0);
+  // const imageD = ctx.getImageData(0, 0, img.width, img.height);
+  // const pdata = imageD.data;
+  // console.log(pdata);
+  // for (let j = 0; j < pdata.length; j += 4) {
+  //   if (pdata[j] === 245 && pdata[j + 1] === 244 && pdata[j + 2] === 238) {
+  //     pdata[j] = 6;
+  //     pdata[j + 1] = 8;
+  //     pdata[j + 2] = 63;
+  //     // eslint-disable-next-line no-continue
+  //     continue;
+  //   }
+  //   if (pdata[j] === 175 && pdata[j + 1] === 201 && pdata[j + 2] === 238) {
+  //     pdata[j] = 128;
+  //     pdata[j + 1] = 148;
+  //     pdata[j + 2] = 176;
+  //   }
+  // }
+  // ctx.putImageData(imageD, 0, 0);
   return canvas.toDataURL('image/jpg', 0.7);
 };
+
 const wParams = {
   blur: 'px',
   brightness: '%',
@@ -45,6 +64,7 @@ export default class FTTileLayer {
     this.options = options;
     this.tileLayer = null;
     this.initlayer();
+    // this.initGui();
   }
 
   initGui() {
@@ -112,10 +132,7 @@ export default class FTTileLayer {
   }
 
   resetLoad(params) {
-    this.cssFilter = Object.keys(params).reduce((prev, cur) => {
-      if (cur === 'enable') return prev;
-      return `${prev} ${cur}(${params[cur]}${wParams[cur]})`;
-    }, '');
+    this.generateCssFilter(params);
     this.tileLayer.getRenderer().loadTileImage = this.loadImage(this.cssFilter);
     this.tileLayer.forceReload();
   }
@@ -156,6 +173,7 @@ export default class FTTileLayer {
       case 'hue-rotate':
       case 'invert':
       case 'saturate':
+      case 'sepia':
         this.resetLoad(value);
         break;
       case 'enable':
@@ -197,7 +215,7 @@ export default class FTTileLayer {
       opts
     );
 
-    this.cssFilter = `url(#ft-filter)`;
+    this.generateCssFilter(this.options.rightSideOptions.maskOptions);
     this.loadImage = (csf) => {
       return (img, url) => {
         const remoteImage = new Image();
@@ -218,13 +236,22 @@ export default class FTTileLayer {
     };
     this.tileLayer.on('renderercreate', (e) => {
       this.originLoadTileImage = e.renderer.loadTileImage;
+      this.svgCsf = 'url(#ft-filter)';
       if (this.options.rightSideOptions.maskOptions.enable) {
-        e.renderer.loadTileImage = this.loadImage(this.cssFilter);
+        e.renderer.loadTileImage = this.loadImage(this.cssFilter, this.svgCsf);
       }
     });
 
     this.tileLayer.addTo(this.viewer.groupLayer);
     // this.map.setBaseLayer(this.tileLayer);
+  }
+
+  generateCssFilter(params) {
+    this.cssFilter = Object.keys(params).reduce((prev, cur) => {
+      if (cur === 'enable') return prev;
+      return `${prev} ${cur}(${params[cur]}${wParams[cur]})`;
+    }, '');
+    // this.cssFilter = `sepia(0%) invert(0%) hue-rotate(164deg) saturate(173%) brightness(100%)  contrast(100%)`;
   }
 
   switchVisible(isShow) {
