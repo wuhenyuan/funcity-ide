@@ -1,21 +1,30 @@
 /*
  * @Author: 苏东鹏
  * @Date: 2023-11-28 11:45:14
- * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-12-01 15:44:22
+ * @LastEditors: cy
+ * @LastEditTime: 2024-01-18 15:56:07
  * @Description:灯光管理器
  */
 /* eslint-disable no-unused-vars */
 /* eslint-disable class-methods-use-this */
 
 import * as maptalks from 'maptalks';
+import * as THREE from 'three';
 
-const { THREE } = window;
 export default class LightsControl {
-  constructor(lightGroup, threeLayer) {
-    this.lights = lightGroup;
-    this.threeLayer = threeLayer;
-    this.followList = [];
+  constructor(viewer) {
+    this.viewer = viewer;
+    this.threeLayer = viewer.threeLayer;
+    this.lightGroup = new THREE.Group();
+    const scene = this.threeLayer.getScene();
+    scene.add(this.lightGroup);
+
+    this.initDefaultLight();
+  }
+
+  initDefaultLight() {
+    const light = new THREE.AmbientLight(0xffffff, 3); // soft white light
+    this.lightGroup.add(light);
   }
 
   syncCameraPosition(map) {

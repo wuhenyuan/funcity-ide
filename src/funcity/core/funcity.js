@@ -2,7 +2,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-11-29 15:54:21
  * @LastEditors: cy
- * @LastEditTime: 2024-01-09 15:09:45
+ * @LastEditTime: 2024-01-19 15:31:11
  * @Description:Funcity 根模块，用于挂载各个组件
  */
 /* eslint-disable class-methods-use-this */
@@ -11,12 +11,19 @@ import * as maptalks from 'maptalks';
 import { GroupGLLayer } from '@maptalks/gl-layers';
 import { ThreeLayer } from 'maptalks.three';
 import { mapConfig, sceneConfig } from '../config/default';
+import {
+  darkenNonBloomed,
+  restoreMaterial,
+  createLayer
+} from './ThreeManager/composer/unrealBloom';
+import LightsControl from './ThreeManager/LightsControl';
 import EnvManager from './EnvManager';
 import Tools from '../utils/Tools';
 import FileManager from './FileManager';
 import ViewControl from './ViewControl';
 import PostEffect from './PostEffect';
 import LayerHandler from './LayerHandler';
+import Composer from './ThreeManager/composer/composer';
 
 export class Funcity {
   constructor(dom, config, baseUrl) {
@@ -25,6 +32,8 @@ export class Funcity {
     this.defaultView = null;
     this.viewControl = null;
     this.postEffect = null;
+    this.bloomLayer = createLayer(2);
+    this.bloomStoreMateriels = {};
     // if (options && options.defaultView) {
     //   this.defaultView = Tools.copy(options.defaultView);
     // }
@@ -86,7 +95,10 @@ export class Funcity {
     map.setMaxExtent(extent);
 
     const threeLayer = this.initThreeLayer(map);
-
+    threeLayer.prepareToDraw = () => {
+      this.lightsControl = new LightsControl(viewer);
+      this.animatiionThree(threeLayer);
+    };
     const groupLayer = new GroupGLLayer('group', [threeLayer], {
       sceneConfig
     });
@@ -124,9 +136,84 @@ export class Funcity {
     });
   }
 
+  animatiionThree(threeLayer) {
+    const renderer = threeLayer.getThreeRenderer();
+    const scene = threeLayer.getScene();
+    const camera = threeLayer.getCamera();
+    const sceneObj = {
+      renderer,
+      scene,
+      camera,
+      canvas: threeLayer._canvas
+    };
+    const defaultParams = {
+      enabled: true, // 是否开启后处理
+      outlineEnabled: false, // 是否开启外轮廓高亮
+      bloomRadius: 0.001, // 泛光半径
+      bloomStrength: 0.001, // 泛光强度
+      dofEnabled: false, // 景深
+      unrealBloomEnabled: true, // 是否开启泛光
+      saoEnabled: false,
+      ssaoEnabled: false, // 环境光遮蔽
+      ssrDistance: 10,
+      ssrThickness: 0.5,
+      ssrEnabled: false, // 是否开启环境反射
+      gammaEnabled: true,
+      smaaEnabled: false
+    };
+    const composer = new Composer(sceneObj, defaultParams);
+    Object.defineProperty(this.viewer, 'composer', {
+      value: composer,
+      enumerable: false,
+      writable: false,
+      configurable: false
+    });
+    Object.defineProperty(this.viewer, 'threeRender', {
+      value: renderer,
+      enumerable: false,
+      writable: false,
+      configurable: false
+    });
+    Object.defineProperty(this.viewer, 'threeCamera', {
+      value: camera,
+      enumerable: false,
+      writable: false,
+      configurable: false
+    });
+    Object.defineProperty(this.viewer, 'threeScene', {
+      value: scene,
+      enumerable: false,
+      writable: false,
+      configurable: false
+    });
+    const animation = () => {
+      // layer animation support Skipping frames
+      if (!composer.composerEnabled) {
+        renderer.render(this.viewer.threeScene, this.viewer.threeCamera);
+      } else {
+        if (this.viewer.composer.unrealBloomPass && this.viewer.composer.unrealBloomPass.enabled) {
+          this.viewer.threeScene.traverse(
+            darkenNonBloomed(this.bloomLayer, this.bloomStoreMateriels)
+          );
+          // if (this.fogExp.isOpen) {
+          //   this.scene.fog.color.set(0x000000);
+          // }
+          this.viewer.composer.bloomComposer.render();
+          this.viewer.threeScene.traverse(restoreMaterial(this.bloomStoreMateriels));
+        }
+        this.viewer.composer.composer.render();
+      }
+      this.viewer.threeRender.render(this.viewer.threeScene, this.viewer.threeCamera);
+      // threeLayer.redraw();
+      requestAnimationFrame(animation);
+    };
+    animation();
+  }
+
   init(dom, config, baseUrl) {
     if (!(dom instanceof HTMLElement)) return undefined;
     const viewer = config ? this.initByConfig(dom, config, baseUrl) : this.create(dom, baseUrl);
+    window.viewer = viewer;
     const { map } = viewer;
     if (map.isLoaded()) {
       map.options.centerCross = true;
@@ -142,7 +229,6 @@ export class Funcity {
       });
       // 视角模块
       this.viewControl = new ViewControl(map);
-
       // 后处理
       this.postEffect = new PostEffect(map);
 
@@ -182,6 +268,10 @@ export class Funcity {
       forceRenderOnRotating: true,
       animation: true
     });
+    threeLayer.prepareToDraw = () => {
+      this.lightsControl = new LightsControl(viewer);
+      this.animatiionThree(threeLayer);
+    };
 
     // 根图层-必须
     const groupLayer = new GroupGLLayer('group', [threeLayer], {
