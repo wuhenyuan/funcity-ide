@@ -2,13 +2,61 @@
  * @Description:
  * @Autor: cy
  * @Date: 2023-12-01 15:40:35
- * @LastEditors: cy
- * @LastEditTime: 2024-01-09 16:27:39
+ * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2024-01-18 17:28:35
  */
 /* eslint-disable sonarjs/no-identical-functions */
 import * as maptalks from 'maptalks';
+import { GUI } from 'dat.gui';
 import { generateRandom } from '../../utils/common';
+import Tools from '../../utils/Tools';
 
+// 滤镜-canvas
+const tempCanvas = document.createElement('canvas');
+const getCanvas = () => {
+  return tempCanvas;
+};
+const getBase64Image = (img, filterString) => {
+  const canvas = getCanvas();
+  canvas.width = img.width;
+  canvas.height = img.height;
+
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.filter = filterString || '';
+  ctx.drawImage(img, 0, 0);
+  // const imageD = ctx.getImageData(0, 0, img.width, img.height);
+  // const pdata = imageD.data;
+  // console.log(pdata);
+  // for (let j = 0; j < pdata.length; j += 4) {
+  //   if (pdata[j] === 245 && pdata[j + 1] === 244 && pdata[j + 2] === 238) {
+  //     pdata[j] = 6;
+  //     pdata[j + 1] = 8;
+  //     pdata[j + 2] = 63;
+  //     // eslint-disable-next-line no-continue
+  //     continue;
+  //   }
+  //   if (pdata[j] === 175 && pdata[j + 1] === 201 && pdata[j + 2] === 238) {
+  //     pdata[j] = 128;
+  //     pdata[j + 1] = 148;
+  //     pdata[j + 2] = 176;
+  //   }
+  // }
+  // ctx.putImageData(imageD, 0, 0);
+  return canvas.toDataURL('image/jpg', 0.7);
+};
+
+const wParams = {
+  blur: 'px',
+  brightness: '%',
+  contrast: '%',
+  grayscale: '%',
+  'hue-rotate': 'deg',
+  invert: '%',
+  opacity: '%',
+  saturate: '%',
+  sepia: '%'
+};
 export default class FTTileLayer {
   constructor(viewer, options) {
     this.viewer = viewer;
@@ -16,24 +64,194 @@ export default class FTTileLayer {
     this.options = options;
     this.tileLayer = null;
     this.initlayer();
+    // this.initGui();
+  }
+
+  initGui() {
+    const gui = new GUI({
+      name: '地图颜色',
+      width: 400
+    });
+    gui.domElement.style.zIndex = 999999;
+    gui.domElement.style.pointerEvents = 'all';
+    const params = {
+      blur: 0,
+      brightness: 100,
+      contrast: 100,
+      grayscale: 0,
+      'hue-rotate': 0,
+      invert: 0,
+      opacity: 100,
+      saturate: 100,
+      sepia: 0
+    };
+    const cParams = {
+      color: '#ffffff'
+    };
+    const resetLoad = () => {
+      this.cssFilter = Object.keys(params).reduce((prev, cur) => {
+        return `${prev} ${cur}(${params[cur]}${wParams[cur]})`;
+      }, '');
+      this.tileLayer.getRenderer().loadTileImage = this.loadImage(this.cssFilter);
+      this.tileLayer.forceReload();
+    };
+    gui.add(params, 'blur', 0, 360).onFinishChange(function () {
+      resetLoad();
+    });
+    gui.add(params, 'brightness', 0, 500).onFinishChange(function () {
+      resetLoad();
+    });
+    gui.add(params, 'contrast', 0, 500).onFinishChange(function () {
+      resetLoad();
+    });
+    gui.add(params, 'grayscale', 0, 500).onFinishChange(function () {
+      resetLoad();
+    });
+    gui.add(params, 'hue-rotate', 0, 500).onFinishChange(function () {
+      resetLoad();
+    });
+    gui.add(params, 'invert', 0, 500).onFinishChange(function () {
+      resetLoad();
+    });
+    gui.add(params, 'opacity', 0, 100).onFinishChange(function () {
+      resetLoad();
+    });
+    gui.add(params, 'saturate', 0, 500).onFinishChange(function () {
+      resetLoad();
+    });
+    gui.add(params, 'sepia', 0, 500).onFinishChange(function () {
+      resetLoad();
+    });
+    gui.addColor(cParams, 'color').onFinishChange((val) => {
+      FTTileLayer.createSvgElm(val);
+      this.cssFilter = `url(#ft-filter)`;
+      this.tileLayer.getRenderer().loadTileImage = this.loadImage(this.cssFilter);
+      this.tileLayer.forceReload();
+    });
+    return this;
+  }
+
+  resetLoad(params) {
+    this.generateCssFilter(params);
+    this.tileLayer.getRenderer().loadTileImage = this.loadImage(this.cssFilter);
+    this.tileLayer.forceReload();
+  }
+
+  // svg滤镜
+  static createSvgElm(color) {
+    const ctn = document.getElementById('ft-filter-ctn');
+    if (ctn) {
+      document.body.removeChild(ctn);
+    }
+    const colorArray = Tools.hexToRgb(color);
+
+    const svgEl = document.createElement('div');
+    svgEl.id = 'ft-filter-ctn';
+    svgEl.style.position = 'absolute';
+    const str = `
+      <svg>
+        <filter id="ft-filter">
+          <feColorMatrix type="matrix" values="${colorArray[0]} 0 0 0 0, 0 ${colorArray[1]} 0 0 0, 0 0 ${colorArray[2]} 0 0, 0 0 0 1 0"/>
+        </filter>
+      </svg>
+    `;
+    svgEl.innerHTML = str;
+    document.body.appendChild(svgEl);
+  }
+
+  update(key, value) {
+    switch (key) {
+      case 'crs':
+      case 'layerType':
+      case 'url':
+        this.reload(value);
+        break;
+      case 'token':
+        break;
+      case 'brightness':
+      case 'contrast':
+      case 'hue-rotate':
+      case 'invert':
+      case 'saturate':
+      case 'sepia':
+        this.resetLoad(value);
+        break;
+      case 'enable':
+        if (value) {
+          this.tileLayer.getRenderer().loadTileImage = this.loadImage(this.cssFilter);
+        } else {
+          this.tileLayer.getRenderer().loadTileImage = this.originLoadTileImage;
+          this.tileLayer.forceReload();
+        }
+        break;
+      default:
+        break;
+    }
+  }
+
+  reload(data) {
+    // eslint-disable-next-line no-case-declarations
+    const laborIndex = window.funcity.layerHandler.labor.tilelayers.findIndex(
+      (v) => v.options.id === this.options.id
+    );
+    window.funcity.layerHandler.labor.tilelayers.splice(laborIndex, 1);
+    this.remove();
+    window.funcity.layerHandler.loadTiles(data);
   }
 
   initlayer() {
     const opts = {
       urlTemplate: this.options.rightSideOptions.url,
       ...this.options.rightSideOptions,
-      zIndex: 2
+      repeatWorld: false,
+      cascadeTiles: false,
+      spatialReference: {
+        projection: this.options.rightSideOptions.crs
+      },
+      zIndex: 0
     };
     this.tileLayer = new maptalks.TileLayer(
       this.options.id ? this.options.id : generateRandom(),
       opts
     );
 
-    // if (this.options.rightSideOptions.isBaseLayer) {
-    //   this.tileLayer.addTo(this.viewer.groupLayer);
-    // } else {
+    this.generateCssFilter(this.options.rightSideOptions.maskOptions);
+    this.loadImage = (csf) => {
+      return (img, url) => {
+        const remoteImage = new Image();
+        remoteImage.crossOrigin = 'anonymous';
+        remoteImage.src = url;
+        remoteImage
+          .decode()
+          .then(() => {
+            const base64 = getBase64Image(remoteImage, csf);
+            // eslint-disable-next-line no-param-reassign
+            img.src = base64;
+          })
+          .catch(() => {
+            // eslint-disable-next-line no-param-reassign
+            img.src = url;
+          });
+      };
+    };
+    this.tileLayer.on('renderercreate', (e) => {
+      this.originLoadTileImage = e.renderer.loadTileImage;
+      this.svgCsf = 'url(#ft-filter)';
+      if (this.options.rightSideOptions.maskOptions.enable) {
+        e.renderer.loadTileImage = this.loadImage(this.cssFilter, this.svgCsf);
+      }
+    });
+
     this.tileLayer.addTo(this.viewer.groupLayer);
-    // }
+    // this.map.setBaseLayer(this.tileLayer);
+  }
+
+  generateCssFilter(params) {
+    this.cssFilter = Object.keys(params).reduce((prev, cur) => {
+      if (cur === 'enable') return prev;
+      return `${prev} ${cur}(${params[cur]}${wParams[cur]})`;
+    }, '');
+    // this.cssFilter = `sepia(0%) invert(0%) hue-rotate(164deg) saturate(173%) brightness(100%)  contrast(100%)`;
   }
 
   switchVisible(isShow) {

@@ -2,15 +2,17 @@
  * @Description:
  * @Autor: cy
  * @Date: 2023-12-01 15:40:35
- * @LastEditors: cy
- * @LastEditTime: 2023-12-26 09:48:35
+ * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2024-01-15 16:52:40
  */
 /* eslint-disable sonarjs/no-identical-functions */
 import * as maptalks from 'maptalks';
 import { generateRandom } from '../../utils/common';
+import FTTileLayer from './tileLayer';
 
-export default class FTWmsTileLayer {
+export default class FTWmsTileLayer extends FTTileLayer {
   constructor(viewer, options) {
+    super(viewer, options);
     this.viewer = viewer;
     this.map = viewer.map;
     this.options = options;
