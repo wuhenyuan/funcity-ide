@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-27 15:33:44
  * @LastEditors: cy
- * @LastEditTime: 2024-01-19 15:33:51
+ * @LastEditTime: 2024-01-23 11:42:03
  * @Description:  Geojson 数据
  */
 // import { GeoJSONVectorTileLayer } from '@maptalks/gl-layers';
@@ -15,6 +15,7 @@ import { setMinioUrl } from '../../../config';
 
 import Building from '../../../effects/building';
 import Tools from '../../../utils/Tools';
+import windowpng from '../../../../assets/images/map/windopng.jpg';
 // import texWaveNormal from '../../../data/waterTexture/texWaveNormal.png';
 // import texWavePerturbation from '../../../data/waterTexture/texWavePerturbation.png';
 
@@ -195,6 +196,17 @@ export default class GeoPolygon {
       transparent: true,
       opacity: opt.opacity
     });
+
+    // 临时汇报使用
+
+    const windowtexture = new THREE.TextureLoader().load(windowpng);
+    windowtexture.repeat.set(1, 2);
+    windowtexture.wrapS = THREE.RepeatWrapping;
+    windowtexture.wrapT = THREE.RepeatWrapping;
+    sideMaterial.emissiveMap = windowtexture;
+    sideMaterial.emissiveIntensity = 3.8;
+    sideMaterial.emissive = new THREE.Color(0xeddfa5);
+    sideMaterial.needsUpdate = true;
     return [topMaterial, sideMaterial];
   }
 
@@ -270,13 +282,20 @@ export default class GeoPolygon {
 
   // 效果设置
   switchRenderType(value) {
-    this.renderType = value.rightSideOptions.renderType;
-    this.curOptions = value.rightSideOptions;
-    const styleMap = this.handleOptionStyle(value.rightSideOptions);
-    console.log(styleMap);
-    this.styleMap = styleMap;
-    // const style = [...styleMap.values()];
-    if (styleMap) this.layer.setStyle({ style: Tools.copy(styleMap) });
+    const rightOption = value.rightSideOptions;
+    const curstyle = rightOption[this.optionsFiel[rightOption.renderType]];
+    this.materials = this.createMaterialByopt(rightOption);
+    this.curOptions = rightOption;
+    this.layer.meshs.forEach((mesh) => {
+      mesh.setBuildingHeight({
+        heightVal: curstyle.heightVal,
+        heightKey: curstyle.heightKey,
+        altitudeAddkey: curstyle.altitudeAddkey,
+        altitude: curstyle.altitude
+      });
+      const mat = this.getMaterialByOpts(value.rightSideOptions, mesh.options.props);
+      mesh.setMaterial(mat);
+    });
   }
 
   // 设置高度倍数
@@ -314,7 +333,8 @@ export default class GeoPolygon {
 
   // 泛光
   setBloom(value) {
-    this.layer.meshs.forEach((mesh) => {
+    this.layer.meshs.forEach((mesh, index) => {
+      if (index > 3000) return;
       const object3d = mesh.getObject3d();
       object3d.layers.set(value ? 1 : 0);
     });
