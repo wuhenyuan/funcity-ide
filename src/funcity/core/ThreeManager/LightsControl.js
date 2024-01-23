@@ -2,7 +2,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-11-28 11:45:14
  * @LastEditors: cy
- * @LastEditTime: 2024-01-18 15:56:07
+ * @LastEditTime: 2024-01-19 16:50:32
  * @Description:灯光管理器
  */
 /* eslint-disable no-unused-vars */
@@ -23,7 +23,7 @@ export default class LightsControl {
   }
 
   initDefaultLight() {
-    const light = new THREE.AmbientLight(0xffffff, 3); // soft white light
+    const light = new THREE.AmbientLight(0xffffff, 2); // soft white light
     this.lightGroup.add(light);
   }
 
