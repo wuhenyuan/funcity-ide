@@ -291,10 +291,10 @@ export const PolygonGeojsonRightOptions = {
   renderType: '区域面', // 区域面 || 建筑效果 || 水体效果
   planStyle: {
     // 离地高度(defaultAltitude)
-    altitudeAddkey: '无', // 加上字段 跟拔高设置一样
+    altitudeAddkey: 'height', // 加上字段 跟拔高设置一样
     altitude: 0,
     // 拔高(altitudeScale)
-    heightKey: null,
+    heightKey: 'height',
     heightVal: 1,
     fill: {
       ftMarkerType: 0, // 0颜色/1贴图/2模型
@@ -338,6 +338,27 @@ export const PolygonGeojsonRightOptions = {
         ColorAdd: false, // 颜色叠加  所在类型：【1】
         lightAdd: false // 亮度叠加 所在类型：【1】
       }
+    },
+    windowFill: {
+      fillByKey: '', // 根据字段大小贴图   所在类型：【0,1】
+      opacity: 1, // 透明度  所在类型：【0,1】
+      uvFilter: {
+        // 所在类型：【1】
+        // 数值从0-1 一个数值代表一个节点
+        fieldType: 'number',
+        filterArr: {
+          0: {
+            sideUrl: buildtop
+          },
+          7: {
+            sideUrl: buildside2
+          },
+          13: {
+            sideUrl: buildside3
+          }
+        }
+      },
+      UVType: '拉伸'
     }
   },
   buildingStyle: {
@@ -392,6 +413,28 @@ export const PolygonGeojsonRightOptions = {
         ColorAdd: null, // 颜色叠加  所在类型：【1】
         lightAdd: false // 亮度叠加 所在类型：【1】
       }
+    },
+    windowFill: {
+      fillByKey: '', // 根据字段大小贴图   所在类型：【0,1】
+      opacity: 1, // 透明度  所在类型：【0,1】
+      lightIntensity: 10,
+      uvFilter: {
+        // 所在类型：【1】
+        // 数值从0-1 一个数值代表一个节点
+        fieldType: 'number',
+        filterArr: {
+          0: {
+            sideUrl: buildtop
+          },
+          7: {
+            sideUrl: buildside2
+          },
+          13: {
+            sideUrl: buildside3
+          }
+        }
+      },
+      UVType: '拉伸'
     }
   },
   waterStyle: {

@@ -5,23 +5,28 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-27 15:33:44
  * @LastEditors: cy
- * @LastEditTime: 2024-01-23 11:42:03
+ * @LastEditTime: 2024-01-29 18:52:39
  * @Description:  Geojson 数据
  */
 // import { GeoJSONVectorTileLayer } from '@maptalks/gl-layers';
 
 import * as THREE from 'three';
+import * as turf from '@turf/turf';
+import * as maptalks from 'maptalks';
+import BuildingBuffer from '../../../effects/geoutil/buildingbuffer';
+import Building from '../../../effects/building';
 import { setMinioUrl } from '../../../config';
 
-import Building from '../../../effects/building';
 import Tools from '../../../utils/Tools';
 import windowpng from '../../../../assets/images/map/windopng.jpg';
+import request from '../../../../utils/axios';
 // import texWaveNormal from '../../../data/waterTexture/texWaveNormal.png';
 // import texWavePerturbation from '../../../data/waterTexture/texWavePerturbation.png';
 
 export default class GeoPolygon {
   constructor(viewer, options) {
     this.viewer = viewer;
+    window.polygon = this;
     this.initLayerByOpt(viewer, options);
     this.optionsField = {
       区域面: 'planStyle',
@@ -35,26 +40,130 @@ export default class GeoPolygon {
     this.curOptions = rightSideOptions;
     this.materials = this.createMaterialByopt(rightSideOptions);
     // 获取数据
-    fetch(this.setResUrl(url)).then((json) => {
-      // eslint-disable-next-line consistent-return
-      json.json().then((res) => {
-        if (!res) return undefined;
-        const { features } = res;
-        const buildings = features.map((fea) => {
-          const mat = this.getMaterialByOpts(rightSideOptions, fea.properties);
-          // console.log(mat);console.log(this);
-          const buildingOpts = rightSideOptions[this.optionsField[rightSideOptions.renderType]];
-          return new Building(fea.geometry.coordinates, fea.properties, mat, buildingOpts, viewer);
-        });
-        viewer.threeLayer.addMesh(buildings);
-        this.layer = {
-          meshs: buildings,
-          id,
-          name
-        };
-        this.toggle(enable);
+    // get('/funcity/json/building_gz_half.geojson')
+    request({
+      url: setMinioUrl(url, this.viewer.baseUrl),
+      method: 'get',
+      config: { showLoading: false }
+    }).then((res) => {
+      if (!res) return undefined;
+      const { features } = res.data;
+      this.jsondata = res.data;
+      const bbox = turf.bbox(res.data);
+      this.getFeasByOpts(rightSideOptions, features);
+      const center = turf.center(res.data);
+      this.centerPt = viewer.threeLayer.coordinateToVector3(
+        new maptalks.Coordinate(center.geometry.coordinates),
+        0
+      );
+      this.createGeometryByopt(rightSideOptions);
+      const meshs = this.createBuilding();
+
+      viewer.threeLayer.addMesh(meshs);
+      this.layer = {
+        meshs,
+        id,
+        name,
+        getExtent: () => {
+          return new maptalks.Extent(...bbox);
+        }
+      };
+      this.toggle(enable);
+      return null;
+    });
+  }
+
+  createBuilding() {
+    const meshs = [];
+    const buildingkeys = Object.keys(this.materials);
+    buildingkeys.forEach((bkey) => {
+      this.geometrys[bkey].forEach((geo, index) => {
+        if (index === 0) {
+          meshs.push(
+            new Building(
+              geo,
+              this.centerPt,
+              this.materials[bkey][index] ? this.materials[bkey][index] : this.materials[bkey],
+              { buildingkey: bkey, meshType: 'top' },
+              this.viewer
+            )
+          );
+        } else {
+          meshs.push(
+            new Building(
+              geo,
+              this.centerPt,
+              this.materials[bkey][index] ? this.materials[bkey][index] : this.materials[bkey],
+              { buildingkey: bkey, meshType: 'side' },
+              this.viewer
+            )
+          );
+        }
       });
     });
+    return meshs;
+  }
+
+  createGeometryByopt(rightSideOptions) {
+    const feakeys = Object.keys(this.feaByOpts);
+    const layer = this.viewer.threeLayer;
+    const curstyle = rightSideOptions[this.optionsField[rightSideOptions.renderType]];
+
+    const geometrys = {};
+    feakeys.forEach((feakey) => {
+      const topgeometies = [];
+      const sidegeometies = [];
+      this.feaByOpts[feakey].forEach((singleFea) => {
+        let polygon;
+        if (singleFea.geometry.type === 'Polygon') {
+          polygon = new maptalks.Polygon(singleFea.geometry.coordinates);
+        } else if (singleFea.geometry.type === 'MultiPolygon') {
+          polygon = new maptalks.MultiPolygon(singleFea.geometry.coordinates);
+        }
+        // const z = layer.distanceToVector3(options.altitude, options.altitude).x;
+        const buildingHeight = curstyle.heightKey
+          ? singleFea.properties[curstyle.heightKey] * curstyle.heightVal
+          : 0;
+        const buildingAlt = curstyle.altitudeAddkey
+          ? singleFea.properties[curstyle.altitudeAddkey] + curstyle.altitude
+          : curstyle.altitude;
+        const bufferGeo = BuildingBuffer.getExtrudeGeometryParams(
+          polygon,
+          layer.distanceToVector3(buildingHeight, buildingHeight).x,
+          layer.distanceToVector3(buildingAlt, buildingAlt).x,
+          this.viewer.threeLayer,
+          this.centerPt
+        );
+        topgeometies.push({
+          position: bufferGeo.position,
+          indices: bufferGeo.indices,
+          uv: bufferGeo.uv,
+          normal: bufferGeo.normal
+        });
+        sidegeometies.push({
+          position: bufferGeo.position,
+          indices: bufferGeo.sideindices,
+          uv: bufferGeo.uv,
+          normal: bufferGeo.normal
+        });
+      });
+      const topbuffers = BuildingBuffer.mergeBufferGeometriesAttribute(topgeometies);
+      const sidebuffers = BuildingBuffer.mergeBufferGeometriesAttribute(sidegeometies);
+      const topBufferGeometry = BuildingBuffer.getBufferGeomitry(
+        topbuffers.position,
+        topbuffers.normal,
+        topbuffers.uv,
+        topbuffers.indices
+      );
+      const sideBufferGeometry = BuildingBuffer.getBufferGeomitry(
+        topbuffers.position,
+        sidebuffers.normal,
+        sidebuffers.uv,
+        sidebuffers.indices
+      );
+      geometrys[feakey] = [topBufferGeometry, sideBufferGeometry];
+    });
+    this.geometrys = geometrys;
   }
 
   createMaterialByopt(rightSideOptions) {
@@ -72,21 +181,42 @@ export default class GeoPolygon {
     return null;
   }
 
+  getFeasByOpts(rightSideOptions, feas) {
+    this.feaByOpts = {};
+    const keys = Object.keys(this.materials);
+    const curstyle = rightSideOptions[this.optionsField[rightSideOptions.renderType]];
+    keys.forEach((key) => {
+      this.feaByOpts[key] = [];
+    });
+
+    feas.forEach((fea) => {
+      const props = fea.properties;
+      const curfill = curstyle.fill[curstyle.fill.ftMarkerType];
+      const filter = curfill.colorFilter ? curfill.colorFilter : curfill.uvFilter;
+      if (!curfill.fillByKey) {
+        this.feaByOpts[keys[0]].push(fea);
+        return;
+      }
+      if (filter.fieldType !== 'number') {
+        if (this.materials[props[curfill.fillByKey]]) {
+          this.feaByOpts[props[curfill.fillByKey]].push(fea);
+          return;
+        }
+        this.feaByOpts.other.push(fea);
+      }
+      const curpropsValue = props[curfill.fillByKey];
+      keys.forEach((key, index) => {
+        const formernum = index === 0 ? -Infinity : parseFloat(keys[index - 1], 10);
+        const curnum = index === keys.length - 1 ? Infinity : parseFloat(key, 10);
+        if (curpropsValue > formernum && curpropsValue <= curnum) {
+          this.feaByOpts[key].push(fea);
+        }
+      });
+    });
+  }
+
   getMaterialByOpts(rightSideOptions, props) {
-    let curstyle = null;
-    switch (rightSideOptions.renderType) {
-      case '区域面':
-        curstyle = rightSideOptions.planStyle;
-        break;
-      case '建筑效果':
-        curstyle = rightSideOptions.buildingStyle;
-        break;
-      case '水体效果':
-        curstyle = rightSideOptions.waterStyle;
-        break;
-      default:
-        break;
-    }
+    const curstyle = rightSideOptions[this.optionsField[rightSideOptions.renderType]];
     const keys = Object.keys(this.materials);
     const curfill = curstyle.fill[curstyle.fill.ftMarkerType];
     const filter = curfill.colorFilter ? curfill.colorFilter : curfill.uvFilter;
@@ -141,14 +271,16 @@ export default class GeoPolygon {
         materials[filterArrKeys[0]] = new THREE.MeshLambertMaterial({
           color: curfill.colorFilter.filterArr[filterArrKeys[0]].color,
           transparent: true,
-          opacity: curfill.opacity
+          opacity: 0.5,
+          side: THREE.DoubleSide
         });
       } else {
         filterArrKeys.forEach((key) => {
           materials[key] = new THREE.MeshLambertMaterial({
             color: curfill.colorFilter.filterArr[key].color,
             transparent: true,
-            opacity: curfill.opacity
+            opacity: 0.5,
+            side: THREE.DoubleSide
           });
         });
       }
@@ -189,12 +321,14 @@ export default class GeoPolygon {
     const topMaterial = new THREE.MeshLambertMaterial({
       map: toptexture,
       transparent: true,
-      opacity: opt.opacity
+      opacity: opt.opacity,
+      side: THREE.DoubleSide
     });
     const sideMaterial = new THREE.MeshLambertMaterial({
       map: sidetexture,
       transparent: true,
-      opacity: opt.opacity
+      opacity: opt.opacity,
+      side: THREE.DoubleSide
     });
 
     // 临时汇报使用
@@ -221,7 +355,8 @@ export default class GeoPolygon {
         materials[filterArrKeys[0]] = new THREE.MeshLambertMaterial({
           color: curfill.colorFilter.filterArr[filterArrKeys[0]].color,
           transparent: true,
-          opacity: curfill.opacity
+          opacity: curfill.opacity,
+          side: THREE.DoubleSide
         });
       } else {
         // eslint-disable-next-line sonarjs/no-identical-functions
@@ -229,7 +364,8 @@ export default class GeoPolygon {
           materials[key] = new THREE.MeshLambertMaterial({
             color: curfill.colorFilter.filterArr[key].color,
             transparent: true,
-            opacity: curfill.opacity
+            opacity: curfill.opacity,
+            side: THREE.DoubleSide
           });
         });
       }
@@ -283,27 +419,27 @@ export default class GeoPolygon {
   // 效果设置
   switchRenderType(value) {
     const rightOption = value.rightSideOptions;
-    const curstyle = rightOption[this.optionsFiel[rightOption.renderType]];
     this.materials = this.createMaterialByopt(rightOption);
     this.curOptions = rightOption;
-    this.layer.meshs.forEach((mesh) => {
-      mesh.setBuildingHeight({
-        heightVal: curstyle.heightVal,
-        heightKey: curstyle.heightKey,
-        altitudeAddkey: curstyle.altitudeAddkey,
-        altitude: curstyle.altitude
-      });
-      const mat = this.getMaterialByOpts(value.rightSideOptions, mesh.options.props);
-      mesh.setMaterial(mat);
-    });
+
+    const { features } = this.jsondata;
+    this.getFeasByOpts(rightOption, features);
+    this.createGeometryByopt(rightOption);
+    this.viewer.threeLayer.removeMesh(this.layer.meshs);
+    const meshs = this.createBuilding();
+    this.viewer.threeLayer.addMesh(meshs);
+    this.layer.meshs = meshs;
   }
 
   // 设置高度倍数
-  setHeight(val) {
+  setGeometryByOpt(rightSideOptions) {
+    this.curOptions = rightSideOptions;
+    this.getFeasByOpts(rightSideOptions, this.jsondata.features);
+    this.createGeometryByopt(rightSideOptions);
     this.layer.meshs.forEach((mesh) => {
-      mesh.setBuildingHeight({
-        heightVal: val
-      });
+      const bkey = mesh.options.options.buildingkey;
+      const { meshType } = mesh.options.options;
+      mesh.getObject3d().geometry = this.geometrys[bkey][meshType === 'top' ? 0 : 1];
     });
   }
 
@@ -323,20 +459,26 @@ export default class GeoPolygon {
     });
   }
 
-  setRightSideOptions(val) {
+  setMaterialsByOpt(val) {
     this.materials = this.createMaterialByopt(val);
     this.layer.meshs.forEach((mesh) => {
-      const mat = this.getMaterialByOpts(val, mesh.options.props);
-      mesh.setMaterial(mat);
+      const bkey = mesh.options.options.buildingkey;
+      const { meshType } = mesh.options.options;
+      mesh.getObject3d().material = this.materials[bkey][0]
+        ? [meshType === 'top' ? 0 : 1]
+        : this.materials[bkey];
+      mesh.getObject3d().material.needsUpdate = true;
     });
   }
 
   // 泛光
   setBloom(value) {
-    this.layer.meshs.forEach((mesh, index) => {
-      if (index > 3000) return;
-      const object3d = mesh.getObject3d();
-      object3d.layers.set(value ? 1 : 0);
+    this.layer.meshs.forEach((mesh) => {
+      mesh.options.bloom = value;
+      // if (index > 3000) return;
+      // const object3d = mesh.getObject3d();
+      // object3d.bloom = value;
+      // object3d.layers.set(value ? 1 : 0);
     });
   }
 
@@ -365,27 +507,19 @@ export default class GeoPolygon {
 
   // 贴图偏移
   setUVOffset(val) {
-    this.styleMap.forEach((style, index) => {
-      if (style.renderPlugin.type === 'lit' && style.renderPlugin.dataConfig.side) {
-        this.layer.updateSymbol(index, {
-          material: {
-            uvOffset: val
-          }
-        });
-      }
+    const matkeys = Object.keys(this.materials);
+    matkeys.forEach((key) => {
+      const sidemat = this.materials[key][1];
+      sidemat.map.offset = new THREE.Vector2(...val);
+      sidemat.map.needsUpdate = true;
+      sidemat.needsUpdate = true;
     });
   }
 
   // 设置顶面透明度
   setOpacity(val) {
     this.layer.meshs.forEach((mesh) => {
-      if (mesh.buildingMaterial.length > 0) {
-        mesh.buildingMaterial.forEach((mat) => {
-          mat.opacity = val;
-        });
-      } else {
-        mesh.buildingMaterial.opacity = val;
-      }
+      mesh.getObject3d().material.opacity = val;
     });
   }
 
@@ -413,6 +547,6 @@ export default class GeoPolygon {
   }
 
   destroy() {
-    this.layer.remove();
+    this.viewer.threeLayer.removeMesh(this.layer.meshs);
   }
 }
