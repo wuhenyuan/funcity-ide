@@ -1,8 +1,8 @@
 /*
  * @Author: 苏东鹏
  * @Date: 2023-11-29 15:54:21
- * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-01-26 17:08:09
+ * @LastEditors: cy
+ * @LastEditTime: 2024-01-29 18:54:32
  * @Description:Funcity 根模块，用于挂载各个组件
  */
 /* eslint-disable class-methods-use-this */
@@ -11,11 +11,11 @@ import * as maptalks from 'maptalks';
 import { GroupGLLayer } from '@maptalks/gl-layers';
 import { ThreeLayer } from 'maptalks.three';
 import { mapConfig, sceneConfig } from '../config/default';
-import {
-  darkenNonBloomed,
-  restoreMaterial,
-  createLayer
-} from './ThreeManager/composer/unrealBloom';
+// import {
+//   darkenNonBloomed,
+//   restoreMaterial,
+//   createLayer
+// } from './ThreeManager/composer/unrealBloom';
 import LightsControl from './ThreeManager/LightsControl';
 import EnvManager from './EnvManager';
 import Tools from '../utils/Tools';
@@ -33,7 +33,7 @@ export class Funcity {
     this.defaultView = null;
     this.viewControl = null;
     this.postEffect = null;
-    this.bloomLayer = createLayer(2);
+    // this.bloomLayer = createLayer(2);
     this.bloomStoreMateriels = {};
     // if (options && options.defaultView) {
     //   this.defaultView = Tools.copy(options.defaultView);
@@ -200,28 +200,28 @@ export class Funcity {
       writable: false,
       configurable: false
     });
-    const animation = () => {
-      // layer animation support Skipping frames
-      if (!composer.composerEnabled) {
-        renderer.render(this.viewer.threeScene, this.viewer.threeCamera);
-      } else {
-        if (this.viewer.composer.unrealBloomPass && this.viewer.composer.unrealBloomPass.enabled) {
-          this.viewer.threeScene.traverse(
-            darkenNonBloomed(this.bloomLayer, this.bloomStoreMateriels)
-          );
-          // if (this.fogExp.isOpen) {
-          //   this.scene.fog.color.set(0x000000);
-          // }
-          this.viewer.composer.bloomComposer.render();
-          this.viewer.threeScene.traverse(restoreMaterial(this.bloomStoreMateriels));
-        }
-        this.viewer.composer.composer.render();
-      }
-      this.viewer.threeRender.render(this.viewer.threeScene, this.viewer.threeCamera);
-      // threeLayer.redraw();
-      requestAnimationFrame(animation);
-    };
-    animation();
+    // const animation = () => {
+    //   // layer animation support Skipping frames
+    //   if (!composer.composerEnabled) {
+    //     renderer.render(this.viewer.threeScene, this.viewer.threeCamera);
+    //   } else {
+    //     if (this.viewer.composer.unrealBloomPass && this.viewer.composer.unrealBloomPass.enabled) {
+    //       this.viewer.threeScene.traverse(
+    //         darkenNonBloomed(this.bloomLayer, this.bloomStoreMateriels)
+    //       );
+    //       // if (this.fogExp.isOpen) {
+    //       //   this.scene.fog.color.set(0x000000);
+    //       // }
+    //       this.viewer.composer.bloomComposer.render();
+    //       this.viewer.threeScene.traverse(restoreMaterial(this.bloomStoreMateriels));
+    //     }
+    //     this.viewer.composer.composer.render();
+    //   }
+    //   this.viewer.threeRender.render(this.viewer.threeScene, this.viewer.threeCamera);
+    //   // threeLayer.redraw();
+    //   requestAnimationFrame(animation);
+    // };
+    // animation();
   }
 
   init(dom, config, baseUrl) {

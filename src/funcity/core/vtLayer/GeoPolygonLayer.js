@@ -171,9 +171,12 @@ class GeoPolygonLayer {
       heightKey: () => {
         this.entities.get(id).setHeightProperty(value);
       },
+      GeometryByOpt: () => {
+        this.entities.get(id).setGeometryByOpt(value);
+      },
 
       rightSideOptions: () => {
-        this.entities.get(id).setRightSideOptions(value);
+        this.entities.get(id).switchRenderType({ rightSideOptions: value });
       },
 
       UVType: () => {

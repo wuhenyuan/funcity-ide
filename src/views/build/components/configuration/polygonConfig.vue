@@ -24,14 +24,14 @@
         <div class="flex">
           <ft-input
             v-model="polygonStyle.altitudeAddkey"
-            @change="handleChange('altitudeAddkey', polygonStyle.altitudeAddkey)"
+            @change="handleChange('GeometryByOpt', state.data.rightSideOptions)"
           />
           <span class="item-label">+</span>
           <ft-input
             type="number"
             :controls="false"
             v-model="polygonStyle.altitude"
-            @change="handleChange('altitude', polygonStyle.altitude)"
+            @change="handleChange('GeometryByOpt', state.data.rightSideOptions)"
           ></ft-input>
         </div>
       </el-form-item>
@@ -39,13 +39,13 @@
         <div class="flex">
           <ft-input
             v-model="polygonStyle.heightKey"
-            @change="handleChange('heightKey', polygonStyle.heightKey)"
+            @change="handleChange('GeometryByOpt', state.data.rightSideOptions)"
           />
           <span class="item-label">×</span>
           <ft-input
             type="number"
             v-model="polygonStyle.heightVal"
-            @change="handleChange('heightVal', polygonStyle.heightVal)"
+            @change="handleChange('GeometryByOpt', state.data.rightSideOptions)"
           ></ft-input>
         </div>
       </el-form-item>

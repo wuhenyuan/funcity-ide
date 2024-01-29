@@ -5,13 +5,13 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-27 15:33:44
  * @LastEditors: cy
- * @LastEditTime: 2024-01-19 15:51:55
+ * @LastEditTime: 2024-01-25 14:50:32
  * @Description:  Geojson 数据
  */
-// import { GeoJSONVectorTileLayer } from '@maptalks/gl-layers';
+import { GeoJSONVectorTileLayer } from '@maptalks/gl-layers';
 import { setMinioUrl } from '../../../config';
 
-import Building from '../../../effects/building';
+// import Building from '../../../effects/building';
 import renderPlugins from '../../../config/renderPlugins';
 import Tools from '../../../utils/Tools';
 import texWaveNormal from '../../../data/waterTexture/texWaveNormal.png';
@@ -65,46 +65,46 @@ export default class GeoPolygon {
   }
 
   initLayerByOpt(viewer, config) {
-    const { url, name, rightSideOptions, id, enable } = config;
+    const { url, name, rightSideOptions, id } = config;
     this.curOptions = rightSideOptions;
     // 获取数据
     fetch(this.setResUrl(url)).then((json) => {
       // eslint-disable-next-line consistent-return
       json.json().then((res) => {
         if (!res) return undefined;
-        const { features } = res;
-        const buildings = features.map((fea) => {
-          return new Building(fea.geometry.coordinates, fea.properties, rightSideOptions, viewer);
+        // const { features } = res;
+        // const buildings = features.map((fea) => {
+        //   return new Building(fea.geometry.coordinates, fea.properties, rightSideOptions, viewer);
+        // });
+        const layer = new GeoJSONVectorTileLayer(name, {
+          data: res,
+          minZoom: rightSideOptions.minZoom,
+          maxZoom: rightSideOptions.maxZoom,
+          features: true,
+          zIndex: 100
         });
-        // const layer = new GeoJSONVectorTileLayer(name, {
-        //   data: res,
-        //   minZoom: rightSideOptions.minZoom,
-        //   maxZoom: rightSideOptions.maxZoom,
-        //   features: true,
-        //   zIndex: 100
-        // });
-        // layer.id = id;
-        // const styleMap = this.handleOptionStyle(rightSideOptions);
-        // this.styleMap = styleMap;
-        // console.log(styleMap);
-        // // const style = [...styleMap.values()];
-        // if (styleMap) layer.setStyle({ style: Tools.copy(styleMap) });
-        // try {
-        //   layer.addTo(viewer.groupLayer);
-        // } catch (error) {
-        //   console.warn('根结点没有创建或使用别名', error);
-        // }
-        // layer.on('dataload', (e) => {
-        //   viewer.map.fitExtent(e.extent);
-        // });
-        console.log(buildings);
-        viewer.threeLayer.addMesh(buildings);
-        this.layer = {
-          meshs: buildings,
-          id,
-          name
-        };
-        this.toggle(enable);
+        layer.id = id;
+        const styleMap = this.handleOptionStyle(rightSideOptions);
+        this.styleMap = styleMap;
+        console.log(styleMap);
+        // const style = [...styleMap.values()];
+        if (styleMap) layer.setStyle({ style: Tools.copy(styleMap) });
+        try {
+          layer.addTo(viewer.groupLayer);
+        } catch (error) {
+          console.warn('根结点没有创建或使用别名', error);
+        }
+        layer.on('dataload', (e) => {
+          viewer.map.fitExtent(e.extent);
+        });
+        // console.log(buildings);
+        // viewer.threeLayer.addMesh(buildings);
+        // this.layer = {
+        //   meshs: buildings,
+        //   id,
+        //   name
+        // };
+        // this.toggle(enable);
       });
     });
   }
