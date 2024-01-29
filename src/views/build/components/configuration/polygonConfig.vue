@@ -133,12 +133,7 @@
                         accept="['.jpg', '.jpeg', '.png']"
                         bottomLabel="顶面"
                         resourceType="1"
-                        @change="
-                          handleChange(
-                            'topUrl',
-                            polygonStyle.fill['1'].uvFilter.filterArr['0'].topUrl
-                          )
-                        "
+                        @change="handleChange('rightSideOptions', state.data.rightSideOptions)"
                       />
                     </div>
                     &nbsp;
@@ -151,12 +146,7 @@
                         :accept="['.jpg', '.jpeg', '.png']"
                         bottomLabel="侧面"
                         resourceType="1"
-                        @change="
-                          handleChange(
-                            'sideUrl',
-                            polygonStyle.fill['1'].uvFilter.filterArr['0'].sideUrl
-                          )
-                        "
+                        @change="handleChange('rightSideOptions', state.data.rightSideOptions)"
                       />
                     </div>
                   </div>
