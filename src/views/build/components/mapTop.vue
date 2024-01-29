@@ -18,10 +18,13 @@
       <div class="menu flex flex-justify-between">
         <div class="control-list flex">
           <div
-            class="control-list-item flex flex-center"
+            :class="[
+              `control-list-item flex flex-center`,
+              { active: item.label === state.activeHead }
+            ]"
             v-for="item in state.headData.list"
             :key="item.id"
-            @click="handleMenu(item)"
+            @click="handleMenu(item, 'headData')"
           >
             <i :class="`iconfont fs-24 ${item.icon}`"></i>
             <div class="control-item-description">
@@ -72,6 +75,7 @@ const props = defineProps({
 });
 const state = reactive({
   cloudData: null,
+  activeHead: '',
   headData: {
     list: [
       { id: 1, label: '模型', enLabel: 'Model', icon: 'iconfont-model', disabled: true },
@@ -118,8 +122,10 @@ const state = reactive({
   activeLabel: null
 });
 
-const handleMenu = (e) => {
-  if (e.disabled) e.active = !e?.active;
+const handleMenu = (e, type) => {
+  if (type === 'headData') {
+    state.activeHead = state.activeHead === e.label ? '' : e.label;
+  } else if (e.disabled) e.active = !e?.active;
   emits('click', e);
 };
 onMounted(() => {
@@ -238,6 +244,10 @@ onMounted(() => {
       margin-top: 5px;
       .control-item-description {
         margin-left: 8px;
+      }
+      &.active {
+        background-image: url('@img/top_bt_select.png') !important;
+        color: #fff !important;
       }
     }
   }

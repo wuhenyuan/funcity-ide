@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-12-29 15:37:18
- * @LastEditTime: 2024-01-09 14:33:14
+ * @LastEditTime: 2024-01-19 10:20:55
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\ft-element\fillList.vue
@@ -254,7 +254,7 @@ const removeList = (item, index) => {
     ElMessage.warning('最后一个不允许删除');
     return;
   }
-  ElMessageBox.confirm(' 是否确认删除', '警告', {
+  ElMessageBox.confirm('是否确认删除', '警告', {
     confirmButtonText: '确认',
     cancelButtonText: '取消',
     type: 'warning'

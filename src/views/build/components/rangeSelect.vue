@@ -1,5 +1,5 @@
 <template>
-  <div class="range-select-container">
+  <div class="range-select-container" @click.stop="handleRangeClick($event)">
     <div class="range-header flex flex-center">
       <span class="range-header-title" @click="handleDrop">fun城市</span>
       <span
@@ -9,17 +9,24 @@
     <!-- 下拉 -->
     <div class="range-drop-down vivify pullDown" v-if="state.dropVisible">
       <ft-input :prefix="state.prefixIcon" placeholde="搜索区域" />
-      <!-- 热门城市 -->
+      <!-- 热门城市  存在已选中城市 其他城市置灰-->
       <div class="hotCities flex flex-wrap">
-        <div class="cityItem" v-for="item in hotCity" :key="item">
+        <div
+          :class="[`cityItem`, { active: state.selectCityCode === item.code }]"
+          v-for="item in state.hotCity"
+          :key="item"
+        >
           <span class="cityItem-label" @click.stop="handleHotCity(item, $event)">
             {{ item.name }}
           </span>
-          <div class="city-counties flex flex-wrap" v-if="state.activeHotCity === item.name">
+          <div
+            class="city-counties flex flex-wrap range-dialog"
+            v-if="state.activeHotCity === item.name"
+          >
             <div class="angle"></div>
             <div
-              class="counties-item"
-              @click="handleHotCounties(subItem)"
+              :class="[`counties-item`, { active: isActiveCounties(subItem) }]"
+              @click.stop="handleHotCounties(subItem)"
               v-for="subItem in item.properties"
               :key="subItem"
             >
@@ -27,9 +34,9 @@
             </div>
           </div>
         </div>
-        <div class="cityItem free">
+        <!-- <div class="cityItem free">
           <span class="cityItem-label">样例</span>
-        </div>
+        </div> -->
       </div>
       <!-- tabs -->
       <div class="custom-tabs flex">
@@ -37,7 +44,7 @@
           :class="[`tabs-item`, { active: state.activeTab === index }]"
           v-for="(item, index) in state.tabsData"
           :key="item"
-          @click="state.activeTab = index"
+          @click.stop="state.activeTab = index"
         >
           {{ item.label }}
         </div>
@@ -46,24 +53,53 @@
         <div class="city-index flex flex-wrap">
           <div
             class="item item-index"
-            v-for="item in state.tabsData[state.activeTab].city"
+            v-for="item in initCityData"
             :key="item"
-            @click="handleLetter(item)"
+            @click.stop="handleLetter(item.name)"
           >
-            {{ item }}
+            {{ item.name }}
           </div>
         </div>
         <div id="groupedCitiesWrapper" class="city-wrapper thing-scroll">
-          <div
-            class="row flex"
-            :id="`row${item}`"
-            v-for="item in state.tabsData[state.activeTab].city"
-            :key="item"
-          >
-            <div class="name letter fs-24">{{ item }}</div>
-            <div class="content flex flex-wrap">
-              <div class="city city-item" v-for="subItem in state.cityWrapper" :key="subItem">
-                {{ subItem }}
+          <div class="row flex" :id="`row${item.name}`" v-for="item in initCityData" :key="item">
+            <div class="name letter fs-24">{{ item.name }}</div>
+            <div class="content">
+              <div
+                class="province province-item flex flex-wrap"
+                v-for="subItem in item.children"
+                :key="subItem"
+              >
+                <div class="province-name">{{ subItem.name }}:</div>
+                <div
+                  class="city city-item flex flex-wrap"
+                  v-for="city in subItem.children"
+                  :key="city"
+                >
+                  <div class="city-name" @click.stop="handleClickCity(city, $event)">
+                    {{ city.name }}
+                  </div>
+                  <div
+                    :class="[
+                      `city-contents flex flex-wrap  range-dialog`,
+                      { cityContentActive: state.activeCity === city.name }
+                    ]"
+                    v-if="
+                      state.activeCity === city.name &&
+                      (state.selectCityCode
+                        ? Number(state.selectCityCode) === Number(city.adcode)
+                        : true)
+                    "
+                  >
+                    <div
+                      :class="[`item`, { active: isActiveCounties(subCity) }]"
+                      v-for="subCity in state.cityWrapper"
+                      :key="subCity"
+                      @click.stop="handleHotCounties(subCity)"
+                    >
+                      {{ subCity.name }}
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -71,24 +107,48 @@
       </div>
       <div class="ranges-container">
         <div class="ranges-total-content">
-          <i class="ranges-total-close iconfont iconfont-guanbi"></i>
-          <div class="ranges-total flex flex-wrap"></div>
-          <div class="ranges-current">
+          <template v-if="state.activeHotProperties.length > 0">
+            <i
+              class="ranges-total-close iconfont iconfont-guanbi"
+              @click.stop="handleRemove('all')"
+            ></i>
+            <div class="ranges-total flex flex-wrap">
+              <div class="ranges-list-container flex flex-wrap">
+                <div
+                  class="ranges-item"
+                  v-for="(item, index) in state.activeHotProperties"
+                  :key="item"
+                >
+                  {{ item.name }}
+                  <i
+                    class="ranges-item-close iconfont iconfont-guanbi fs-12"
+                    @click.stop="handleRemove('single', item, index)"
+                  ></i>
+                </div>
+              </div>
+            </div>
+          </template>
+
+          <div class="ranges-current" v-else>
             <p class="total-num-empty">
               <span>请在上方选择所需区域</span>
             </p>
-            <p class="total-num" style="display: none">
+            <!-- <p class="total-num" style="display: none">
               <span class="text-big"> 0</span>个范围，共 <span class="text-big">0</span>km²，含<span
                 class="text-big"
               >
                 0</span
               >栋建筑<span>; 预估价格: </span> <span class="text-big text-price">0</span
               ><span>元</span>
-            </p>
+            </p> -->
           </div>
         </div>
         <div class="title-content">
-          <el-button class="purple">
+          <el-button
+            class="purple"
+            :data-type="Boolean(state.activeHotProperties.length)"
+            @click="handleAdd"
+          >
             <i class="iconfont iconfont-jiahao"></i> 添加到我的图层
           </el-button>
         </div>
@@ -98,51 +158,114 @@
 </template>
 
 <script setup>
-import { reactive } from 'vue';
-import { hotCity } from '@/option/cityConfig';
+import { computed, nextTick, onMounted, reactive, defineEmits } from 'vue';
+import { allCityData } from '@/option/cityConfig';
+import { ElMessageBox } from 'element-plus';
+import { classifiedArray, descSortToLetter } from '@/utils/util';
+import { getHotCity, getCityDistrict } from '@/api/build';
 
 const city = ['ABCFGHJLNQSTXYZ', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
+const emits = defineEmits(['click']);
 const state = reactive({
   prefixIcon: `<i class="iconfont iconfont-sousuo"></i>`,
   dropVisible: false,
   activeHotCity: '',
   activeHotProperties: [],
   activeTab: 0,
-  city: ['ABCFGHJLNQSTXYZ', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'],
   activeLetter: 'A',
+  activeCity: '',
   tabsData: [
     { index: 1, label: '按省份', city: city[0] }
     // { index: 2, label: '按城市', city: city[1] }
   ],
+  // 已选中城市编码
+  selectCityCode: null,
   countiesStyleLeft: 0,
+  cityStyleLeft: 0,
+  cityStyleTop: 0,
+  hotCity: [],
   shape: [
     { content: '多边形', label: '多边形', icon: 'iconfont-24gl-square' },
     { content: '矩形', label: '矩形', icon: 'iconfont-huajuxing_0' },
     { content: '圆形', label: '圆形', icon: 'iconfont-tuozhanxiaoshouqudao' },
     { content: '上传区域文件', label: '上传区域文件', icon: 'iconfont-dingduanduiqi' }
   ],
-  cityWrapper: ['阿拉善', '鞍山', '安庆市', '安阳市', '阿里地区', '安康市']
+  cityWrapper: []
 });
+const initCityData = computed(() => {
+  const { data } = classifiedArray(allCityData, 'initial');
+  const params = Object.keys(data).map((item) => {
+    return { name: item, children: data[item] };
+  });
+
+  return descSortToLetter(params, 'name');
+});
+// 查询区域数据
+// function getCityDistrictFun(code) {
+//   getCityDistrict(code).then((params) => {
+//     console.log('%c [ params ]-180', 'font-size:13px; background:#d7730e; color:#ffb752;', params);
+//   });
+// }
+// 判断后四位是否都为0
+function isLastFourDigitsZero(num) {
+  const regex = /^(\d+)0{4}$/;
+  return regex.test(num);
+}
+
+// 获取热门城市数据
+function getHotCityFun() {
+  getHotCity()
+    .then((res) => {
+      const { result } = res.data;
+      state.hotCity = result;
+    })
+    .then(() => {
+      state.hotCity.forEach((item, index) => {
+        const code = isLastFourDigitsZero(item.code) ? item.code + 100 : item.code;
+        getCityDistrict(code).then((params) => {
+          state.hotCity[index].properties = params.data.result;
+        });
+      });
+    });
+}
 
 const handleDrop = () => {
   state.dropVisible = !state.dropVisible;
 };
+// 点击热门城市
 const handleHotCity = (params, event) => {
+  if (state.selectCityCode && params.code !== state.selectCityCode) return;
+  console.log('%c [ params ]-215', 'font-size:13px; background:#446ce9; color:#88b0ff;', params);
   const { offsetLeft, offsetWidth } = event.target;
   state.countiesStyleLeft = `${offsetLeft + offsetWidth / 2 - 5}px`;
+  state.activeCity = null;
   state.activeHotCity = params.name === state.activeHotCity ? '' : params.name;
+};
+const isActiveCounties = (params) => {
+  const { code } = params;
+  const activeCodeArr = state.activeHotProperties.map((item) => item.code);
+  console.log(
+    '%c [ activeCodeArr ]-247',
+    'font-size:13px; background:#d3083e; color:#ff4c82;',
+    activeCodeArr,
+    code
+  );
+  const isActive = activeCodeArr.filter((item) => Number(item) === Number(code));
+  return isActive.length > 0;
 };
 /**
  * 区域选中
- * 已存在选中则取消
+ * 已存在选中则取消bianji
  */
 const handleHotCounties = (params) => {
-  state.activeHotProperties.push(params);
-  console.log(
-    '%c [ state.activeHotProperties ]-76',
-    'font-size:13px; background:#a67284; color:#eab6c8;',
-    JSON.stringify(state.activeHotProperties)
-  );
+  if (state.selectCityCode === null) state.selectCityCode = params.parentNode;
+  console.log('%c [ params ]-226', 'font-size:13px; background:#6bbf1f; color:#afff63;', params);
+  if (!isActiveCounties(params)) {
+    state.activeHotProperties.push(params);
+  } else {
+    const index = state.activeHotProperties.findIndex((item) => item.name === params.name);
+    state.activeHotProperties.splice(index, 1);
+  }
 };
 // 省份单词选中
 const handleLetter = (params) => {
@@ -151,6 +274,60 @@ const handleLetter = (params) => {
   // 滚动到指定位置
   document.getElementById('groupedCitiesWrapper').scrollTo({ top: offsetTop, behavior: 'smooth' }); // 平滑滚动到目标位置
 };
+const handleClickCity = (params, event) => {
+  const { offsetLeft, offsetTop, offsetWidth } = event.target;
+  state.cityStyleTop = `${offsetTop + 24}px`;
+  state.cityStyleLeft = `${offsetLeft - offsetWidth / 2 - 16}px`;
+  state.activeCity = params.name === state.activeCity ? '' : params.name;
+  state.activeHotCity = null;
+  if (state.activeCity) {
+    getCityDistrict(params.adcode).then((cityData) => {
+      const { code, result } = cityData.data;
+      if (code !== 200) return;
+      state.cityWrapper = result;
+      console.log(
+        '%c [ params ]-180',
+        'font-size:13px; background:#d7730e; color:#ffb752;',
+        result
+      );
+    });
+  }
+};
+// 删除已选数据
+const handleRemove = (type, params, index) => {
+  const label = type === 'all' ? '是否确认清除全部已选数据' : `是否确认清除【${params.name}】`;
+  ElMessageBox.confirm(label, '警告', {
+    confirmButtonText: '确认',
+    cancelButtonText: '取消',
+    type: 'warning'
+  }).then(() => {
+    if (type === 'all') {
+      state.activeHotProperties = [];
+    } else state.activeHotProperties.splice(index, 1);
+    // 已选数据为空 重置已选城市编码
+    if (state.activeHotProperties.length === 0) state.selectCityCode = null;
+  });
+};
+// 点击空白区域 关闭区域选择
+const handleRangeClick = (e) => {
+  if (e.target.className.indexOf('range-dialog') >= 0) return;
+  state.activeHotCity = null;
+  state.activeCity = null;
+};
+// 添加到我的图层
+const handleAdd = () => {
+  const params = {
+    areaCodeArr: state.activeHotProperties.map((item) => item.code),
+    cityAreaCode: state.activeHotProperties[0].parentNode
+  };
+
+  emits('click', params);
+};
+onMounted(() => {
+  nextTick(() => {
+    getHotCityFun();
+  });
+});
 </script>
 
 <style lang="scss" scoped>
@@ -230,9 +407,8 @@ const handleLetter = (params) => {
         color: rgba(255, 255, 255, 0.7);
         font-family: PingFangSC-Regular, PingFang SC, sans-serif;
         cursor: pointer;
-        // position: relative;
-        .cityItem-label {
-          position: relative;
+        &.active {
+          color: var(--system-color);
         }
         &.free {
           color: var(--system-color);
@@ -258,7 +434,7 @@ const handleLetter = (params) => {
           }
           .counties-item {
             margin: 5px;
-            margin-top: 20px;
+            // margin-top: 20px;
             font-size: 12px;
             font-weight: 300;
             color: rgba(255, 255, 255, 0.8);
@@ -267,6 +443,9 @@ const handleLetter = (params) => {
             border-bottom: 1px solid transparent;
             &:hover {
               color: var(--white-color);
+            }
+            &.active {
+              color: var(--system-color);
             }
           }
         }
@@ -316,6 +495,7 @@ const handleLetter = (params) => {
     position: relative;
   }
   .row {
+    margin-bottom: 10px;
     .name {
       padding: 0 15px 6px 3px;
       font-weight: 500;
@@ -323,6 +503,16 @@ const handleLetter = (params) => {
     }
     .content {
       margin-top: 4px;
+      .province {
+        text-align: left;
+        margin-bottom: 10px;
+        justify-content: flex-start;
+        align-items: baseline;
+        &-name {
+          font-size: 14px;
+          padding-right: 10px;
+        }
+      }
       .city {
         font-size: 12px;
         font-weight: 300;
@@ -331,7 +521,50 @@ const handleLetter = (params) => {
         display: flex;
         flex-direction: column;
         padding-right: 16px;
-        margin-top: 5px;
+        margin-top: 8px;
+        &-name {
+          cursor: pointer;
+        }
+        .city-contents {
+          width: calc(100% - 68px);
+          position: absolute;
+          left: 44px;
+          top: 30px;
+          background-color: var(--item-bg-color);
+          border-radius: 4px;
+          padding: 2px 6px 5px;
+          min-height: 17px;
+          align-items: center;
+          z-index: 3;
+          &.cityContentActive {
+            top: v-bind('state.cityStyleTop');
+            &::before {
+              content: '';
+              width: 0;
+              height: 0;
+              border-top: 6px solid transparent;
+              border-left: 6px solid transparent;
+              border-bottom: 6px solid var(--item-bg-color);
+              border-right: 6px solid transparent;
+              position: absolute;
+              top: -12px;
+              left: v-bind('state.cityStyleLeft');
+            }
+          }
+          .item {
+            margin: 5px 5px 0;
+            height: 17px;
+            font-size: 12px;
+            font-weight: 300;
+            color: hsla(0, 0%, 100%, 0.8);
+            line-height: 17px;
+            cursor: pointer;
+            border-bottom: 1px solid transparent;
+            &.active {
+              color: var(--system-color);
+            }
+          }
+        }
       }
     }
   }
@@ -342,13 +575,46 @@ const handleLetter = (params) => {
     background: rgba(255, 255, 255, 0.04);
     border-radius: 4px;
     margin-bottom: 14px;
-    padding: 10px;
+    padding: 10px 0 10px 10px;
     position: relative;
     .ranges-total-close {
       position: absolute;
-      right: 5px;
+      right: 10px;
+      top: 2px;
       font-size: 12px;
       cursor: pointer;
+    }
+    .ranges-total {
+      justify-content: space-between;
+      position: relative;
+      .ranges-list-container {
+        // margin: 0 30px 0 0;
+        width: 100%;
+        max-height: 60px;
+        overflow: hidden;
+        overflow-y: auto;
+        .ranges-item {
+          position: relative;
+          padding: 0px 15px 0px 5px;
+          margin-right: 5px;
+          margin-bottom: 5px;
+          cursor: pointer;
+          font-size: 12px;
+          background: rgba(255, 255, 255, 0.08);
+          border: 1px solid rgba(0, 0, 0, 0.1);
+          border-radius: 4px;
+          line-height: 26px;
+          height: 26px;
+          letter-spacing: 1.2px;
+          .ranges-item-close {
+            position: absolute;
+            right: 3px;
+          }
+          &:hover {
+            background: rgba(255, 255, 255, 0.3);
+          }
+        }
+      }
     }
     .ranges-current {
       position: static;

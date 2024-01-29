@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-11-14 15:20:40
- * @LastEditTime: 2023-12-12 10:08:53
+ * @LastEditTime: 2024-01-18 17:42:47
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\ft-element\collapse.vue
@@ -72,7 +72,7 @@
 </template>
 
 <script setup>
-import { defineProps, reactive, defineEmits, onMounted } from 'vue';
+import { defineProps, reactive, defineEmits, onMounted, watch } from 'vue';
 
 const props = defineProps({
   optionName: {
@@ -150,7 +150,13 @@ const handleClick = () => {
 const onDisabled = () => {
   emits('handleVisible', emits('update:disabled', !state.curDisabled));
 };
-
+watch(
+  () => props.disabled,
+  () => {
+    state.curDisabled = !props.disabled;
+    state.activeNames = !props.disabled ? [] : ['', 'dataSeries'];
+  }
+);
 onMounted(() => {
   state.curDisabled = !props.disabled;
   state.activeNames = !props.disabled ? [] : ['', 'dataSeries'];
