@@ -1,8 +1,8 @@
 /*
  * @Author: your name
  * @Date: 2021-04-22 16:14:10
- * @LastEditTime: 2023-12-12 16:32:00
- * @LastEditors: su
+ * @LastEditTime: 2024-01-26 16:42:53
+ * @LastEditors: chris.c Chris.C@frontop.cn
  * @Description: In User Settings Edit
  * @FilePath: \funcity-ide\vite.config.js
  */
@@ -30,6 +30,8 @@ export default ({ mode }) => {
         VITE_APP_DOCUMENT: loadEnv(mode, process.cwd()).VITE_APP_DOCUMENT,
         VITE_APP_RESOURCE_BASE_URL: loadEnv(mode, process.cwd()).VITE_APP_RESOURCE_BASE_URL,
         VITE_APP_FUNCITY_BASE_URL: loadEnv(mode, process.cwd()).VITE_APP_FUNCITY_BASE_URL,
+        VITE_APP_FUNCITY_SKYBOX_BASE_URL: loadEnv(mode, process.cwd())
+          .VITE_APP_FUNCITY_SKYBOX_BASE_URL,
         VITE_APP_PUBLIC_PATH: loadEnv(mode, process.cwd()).VITE_APP_PUBLIC_PATH
       }
     },
@@ -45,6 +47,12 @@ export default ({ mode }) => {
           changeOrigin: true,
           secure: false
           // rewrite: (path) => path.replace('/api/', '/')
+        },
+        '/test': {
+          target: 'http://10.0.3.10/', // 代理地址 http://xxx.xxx.xxx.xxx:8000
+          changeOrigin: true,
+          secure: false,
+          rewrite: (path) => path.replace(`/test`, '')
         }
       }
     }

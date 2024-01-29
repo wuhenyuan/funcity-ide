@@ -184,17 +184,6 @@ export const cityData = [
           color: 'rgb(0,0,0)',
           blurOffset: 1
         },
-        // 默认视角
-        // 偏转角
-        bearing: 47.920734132529674,
-        center: {
-          x: 114.38238985,
-          y: 22.72285395
-        },
-        // 缩放层级
-        zoom: 18.249521605302057,
-        // 俯仰角
-        pitch: 79.70000000000002,
         ambient: {
           HDR: '',
           hue: 0,
@@ -210,6 +199,14 @@ export const cityData = [
           level: 0,
           brightness: 0
         },
+        skyBox: [
+          `/day1/right.jpg`,
+          `/day1/left.jpg`,
+          `/day1/bottom.jpg`,
+          `/day1/top.jpg`,
+          `/day1/front.jpg`,
+          `/day1/back.jpg`
+        ],
         overviewControl: false,
         centerCross: true,
         attribution: false,
@@ -273,31 +270,30 @@ export const cityData = [
         },
         viewpoint: {
           isAutoRotate: false,
-          zoom: [0, 18],
+          zoom: [4.7, 22],
           isRotate: true,
-          maxPitch: 90,
-          minExtent: [0, -90],
-          maxExtend: [180, 90],
+          maxPitch: 88.5,
+          minExtent: [78.73, 10.11],
+          maxExtend: [130.86, 60.04],
           roamGap: 5,
           flyTime: 1,
-          roams: []
-        },
-        defaultView: [
-          {
-            // 偏转角
-            bearing: 47.92,
-            // 坐标
-            center: [114.382389, 22.722853],
-            // 缩放层级
-            zoom: 18.24,
-            // 俯仰角
-            pitch: 79.7,
-            // 间隔时间
-            gap: 0,
-            // 持续时间
-            duration: 1.5
-          }
-        ]
+          roams: [
+            {
+              // 偏转角
+              bearing: -10.429,
+              // 坐标
+              center: [106.81367324, 36.68373051],
+              // 缩放层级
+              zoom: 4.82,
+              // 俯仰角
+              pitch: 0,
+              // 间隔时间
+              gap: 0,
+              // 持续时间
+              duration: 1.5
+            }
+          ]
+        }
       }
     },
     layers: []
