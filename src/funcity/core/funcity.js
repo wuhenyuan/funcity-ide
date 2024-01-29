@@ -1,8 +1,8 @@
 /*
  * @Author: 苏东鹏
  * @Date: 2023-11-29 15:54:21
- * @LastEditors: cy
- * @LastEditTime: 2024-01-19 15:31:11
+ * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2024-01-26 17:08:09
  * @Description:Funcity 根模块，用于挂载各个组件
  */
 /* eslint-disable class-methods-use-this */
@@ -24,6 +24,7 @@ import ViewControl from './ViewControl';
 import PostEffect from './PostEffect';
 import LayerHandler from './LayerHandler';
 import Composer from './ThreeManager/composer/composer';
+import SkyBox from './skybox';
 
 export class Funcity {
   constructor(dom, config, baseUrl) {
@@ -47,21 +48,22 @@ export class Funcity {
     const params = config;
     console.log(config);
 
-    const { bearing, center, pitch, zoom, ambient, dirctionLight, shadow, skybox, viewpoint } =
+    const { ambient, dirctionLight, shadow, skybox, viewpoint, skyBox } =
       params.maptalksMap.options;
 
     const data = {
       defaultView: {
-        bearing,
-        center,
-        pitch,
-        zoom
+        bearing: viewpoint.roams.length > 0 ? viewpoint.roams[0].bearing : 47.92,
+        center: viewpoint.roams.length > 0 ? viewpoint.roams[0].center : [114.382389, 22.722853],
+        pitch: viewpoint.roams.length > 0 ? viewpoint.roams[0].pitch : 79.7,
+        zoom: viewpoint.roams.length > 0 ? viewpoint.roams[0].zoom : 18.24
       },
       extent: params.maptalksMap.extent || { xmin: 0, ymin: 0, xmax: 180, ymax: 90 },
       ambient,
       dirctionLight,
       shadow,
       skybox,
+      skyBox,
       viewpoint
     };
     return {
@@ -78,11 +80,25 @@ export class Funcity {
       writable: false,
       configurable: false
     });
+    const { viewpoint } = config;
     const map = new maptalks.Map(dom, {
       ...config.defaultView,
       lights: {
         ...mapConfig.lights
-      }
+      },
+      maxExtent: new maptalks.Extent(
+        viewpoint.minExtent[0],
+        viewpoint.minExtent[1],
+        viewpoint.maxExtend[0],
+        viewpoint.maxExtend[1]
+      ),
+      minZoom: viewpoint.zoom[0],
+      maxZoom: viewpoint.zoom[1],
+      maxPitch: viewpoint.maxPitch,
+      dragRotate: viewpoint.isRotate,
+      touchRotate: viewpoint.isRotate,
+      seamlessZoom: true,
+      panAnimation: false
     });
     Object.defineProperty(viewer, 'map', {
       value: map,
@@ -91,8 +107,6 @@ export class Funcity {
       configurable: false
     });
     this.defaultView = config.defaultView;
-    const extent = new maptalks.Extent(config.extent);
-    map.setMaxExtent(extent);
 
     const threeLayer = this.initThreeLayer(map);
     threeLayer.prepareToDraw = () => {
@@ -216,10 +230,13 @@ export class Funcity {
     window.viewer = viewer;
     const { map } = viewer;
     if (map.isLoaded()) {
-      map.options.centerCross = true;
+      // map.options.centerCross = true;
 
+      // 初始化图层
       this.layerHandler = new LayerHandler(viewer);
       this.layerHandler.initLayers(config.layers);
+      // 天空盒图层
+      SkyBox.addSkyBoxLayer(map, config.skyBox);
       // 环境模块
       this.envManager = new EnvManager(map);
       Object.keys(this.envManager).forEach((key) => {
@@ -234,6 +251,9 @@ export class Funcity {
 
       // 初始化视角
       this.viewControl.flyViews(config.viewpoint.roams);
+      if (config.viewpoint.isAutoRotate) {
+        this.viewControl.autoRotate(config.viewpoint.isAutoRotate);
+      }
     }
     this.map = map;
     this.viewer = viewer;

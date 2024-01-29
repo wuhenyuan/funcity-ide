@@ -22,8 +22,8 @@ export const mapConfig = {
     },
     ambient: {
       resource: {
-        // url: ``,
-        url: `${window.location.origin}/hdr/syferfontein_6d_clear_1k.hdr`,
+        url: ``,
+        // url: `${window.location.origin}/hdr/syferfontein_6d_clear_1k.hdr`,
         prefilterCubeSize: 512
       },
       exposure: 1,
@@ -36,7 +36,7 @@ export const mapConfig = {
 
 export const sceneConfig = {
   environment: {
-    enable: true, // 是否开启环境天空盒绘制
+    enable: false, // 是否开启环境天空盒绘制
     mode: 0, // 天空盒模式： 0: 氛围模式， 1: 实景模式
     level: 0, // 实景模式下的模糊级别，0-3
     brightness: 0 // 天空盒的明亮度，-1 - 1， 默认为0
@@ -445,3 +445,47 @@ export const Tiledefault = {
     }
   }
 };
+
+// 默认天空盒
+const skyboxPrefix = process.env.VITE_APP_FUNCITY_SKYBOX_BASE_URL;
+export const defaultSkyboxs = [
+  {
+    name: '白天',
+    previewUrl: `${skyboxPrefix}/day1/preview.jpg`,
+    urls: [
+      `/day1/right.jpg`,
+      `/day1/left.jpg`,
+      `/day1/bottom.jpg`,
+      `/day1/top.jpg`,
+      `/day1/front.jpg`,
+      `/day1/back.jpg`
+    ]
+  },
+  {
+    name: 'night5',
+    previewUrl: `${skyboxPrefix}/night5/preview.jpg`,
+    urls: [
+      `/night5/right.jpg`,
+      `/night5/left.jpg`,
+      `/night5/bottom.jpg`,
+      `/night5/top.jpg`,
+      `/night5/front.jpg`,
+      `/night5/back.jpg`
+    ]
+  }
+];
+const skyboxNameList = ['day3', 'day4fog', 'night', 'night1', 'night2', 'night3', 'night4'];
+skyboxNameList.forEach((name) => {
+  defaultSkyboxs.push({
+    name,
+    previewUrl: `${skyboxPrefix}/${name}/preview.jpg`,
+    urls: [
+      `/${name}/up.right.jpg`,
+      `/${name}/up.left.jpg`,
+      `/${name}/up.bottom.jpg`,
+      `/${name}/up.top.jpg`,
+      `/${name}/up.front.jpg`,
+      `/${name}/up.back.jpg`
+    ]
+  });
+});
