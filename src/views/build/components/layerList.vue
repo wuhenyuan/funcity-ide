@@ -18,7 +18,7 @@
 </template>
 
 <script setup>
-import { defineProps, ref, reactive, watch, onMounted, nextTick } from 'vue';
+import { defineProps, ref, reactive, watch } from 'vue';
 import { useStore } from 'vuex';
 import { getAllCityLayersEdit, getLayersSort } from '@/api/build';
 import { ElMessage } from 'element-plus';
@@ -38,7 +38,7 @@ const treeRef = ref(null);
 const state = reactive({
   treeVisible: false,
   defaultProps: {
-    children: 'child',
+    children: 'layers',
     label: 'name'
   },
   isActive: null,
@@ -49,8 +49,13 @@ const state = reactive({
 });
 // 监听点击
 const handleClick = (e) => {
-  state.isActive = e.id !== state.isActive ? e.id : null;
+  state.isActive = e.id !== state.isActive && e?.id ? e.id : null;
   state.activeNode = state.isActive ? e : '';
+  console.log(
+    '%c [ state.activeNode ]-54',
+    'font-size:13px; background:#9cee25; color:#e0ff69;',
+    e
+  );
   treeRef.value.setCurrentKey(state.isActive);
 
   store.commit('updateActiveField', {
@@ -63,7 +68,31 @@ const handlePosition = (params) => {
   // eslint-disable-next-line no-unused-expressions
   params && window.funcity.layerHandler.fitExtentToLayer(params);
 };
-
+// 后台数据对接，控制图层显隐
+const setLayersEdit = (params, isModule = false) => {
+  let result = {};
+  // 如果是根节点
+  if (isModule) {
+    result = {
+      moduleId: localStorage.getItem('sceneId'),
+      enable: params.enable,
+      dataType: params.dataType
+    };
+  } else {
+    result = {
+      id: params.id,
+      historyName: `${params.enable ? '显示' : '隐藏'}${params.name}图层`,
+      type: 'layers',
+      moduleId: localStorage.getItem('sceneId'),
+      config: JSON.stringify(params),
+      activeStatus: true
+    };
+  }
+  console.log('%c [ params ]-73', 'font-size:13px; background:#ae26fb; color:#f26aff;', params);
+  // 更新后台数据
+  getAllCityLayersEdit(result);
+  window.funcity.layerHandler.toggleLayer(params, params.enable);
+};
 const handleMove = (params, status) => {
   const e = window.event;
   e.stopPropagation();
@@ -75,16 +104,18 @@ const handleVisible = (e) => {
   const { event } = window;
   event.stopPropagation();
   e.data.enable = !e.data.enable;
-  // 更新后台数据
-  getAllCityLayersEdit({
-    id: e.data.id,
-    historyName: `${e.data.enable ? '显示' : '隐藏'}${e.data.name}图层`,
-    type: 'layers',
-    moduleId: localStorage.getItem('sceneId'),
-    config: JSON.stringify(e.data),
-    activeStatus: true
-  });
-  window.funcity.layerHandler.toggleLayer(e.data, e.data.enable);
+  if (e.level === 1) {
+    setLayersEdit(e.data, true);
+    const { code } = e.data;
+    e.data.layers.forEach((item, index) => {
+      state.list[code].layers[index].enable = e.data.enable;
+      // 更新后台数据
+      setLayersEdit(item);
+    });
+  } else {
+    // 更新后台数据
+    setLayersEdit(e.data);
+  }
 };
 const getNodeIcon = (type, dataType) => {
   let params = null;
@@ -109,57 +140,85 @@ const getNodeIcon = (type, dataType) => {
 };
 const renderContent = (h, { node, data }) => {
   const nodeIcon = getNodeIcon(data.type, data.dataType);
-  return h(
-    'div',
-    {
-      style: 'width:100%',
-      class: 'custom-tree-node flex flex-justify-between',
-      onmouseover: () => handleMove(data, 'over'),
-      onmouseout: () => handleMove(data, 'out')
-    },
-    h(
+  let nodeTree = null;
+  // 区分父子节点
+  if (!data.id) {
+    const visible = data.layers.length;
+    nodeTree = h(
       'div',
-      { class: 'node-info' },
-      h('span', {
-        style: 'padding-right:10px',
-        class: `iconfont ${node.data.enable ? 'iconfont-yanjing' : 'iconfont-biyanjing'}`,
-        onClick: () => handleVisible(node)
-      }),
-      h('span', {
-        class: `node-icon iconfont ${nodeIcon}`
-      }),
-      h('span', null, node.label)
-    ),
+      {
+        style: `width:100%;display:${visible ? 'flex' : 'none !important'}`,
+        class: 'custom-tree-node flex flex-justify-between'
+      },
+      h(
+        'div',
+        { class: 'node-info' },
+        h('span', {
+          style: 'padding-right:10px',
+          class: `iconfont ${node.data.enable ? 'iconfont-yanjing' : 'iconfont-biyanjing'}`,
+          onClick: () => handleVisible(node)
+        }),
+        h('span', {
+          class: `node-icon node-wenjianjia iconfont iconfont-wenjianjia`
+        }),
+        h('span', null, node.label)
+      )
+    );
+  } else {
+    nodeTree = h(
+      'div',
+      {
+        style: 'width:100%',
+        class: 'custom-tree-node flex flex-justify-between',
+        onmouseover: () => handleMove(data, 'over'),
+        onmouseout: () => handleMove(data, 'out')
+      },
+      h(
+        'div',
+        { class: 'node-info' },
+        h('span', {
+          style: 'padding-right:10px',
+          class: `iconfont ${node.data.enable ? 'iconfont-yanjing' : 'iconfont-biyanjing'}`,
+          onClick: () => handleVisible(node)
+        }),
+        h('span', {
+          class: `node-icon iconfont ${nodeIcon}`
+        }),
+        h('span', null, node.label)
+      ),
 
-    h(
-      'span',
-      null,
-      h('i', {
-        style: `display:${state.isMouseId === data.id && node.isLeaf ? 'inline-block' : 'none'}`,
-        class: 'icon-item iconfont iconfont-position fs-14',
-        onClick: () => handlePosition(data)
-      })
-      // h('i', {
-      //   style: `display:${state.isMouseId === data.id ? 'inline-block' : 'none'}`,
-      //   class: 'icon-item iconfont iconfont-gengduo fs-14',
-      //   onClick: () => handleShowMenu(data)
-      // })
-    )
-  );
+      h(
+        'span',
+        null,
+        h('i', {
+          style: `display:${state.isMouseId === data.id && node.isLeaf ? 'inline-block' : 'none'}`,
+          class: 'icon-item iconfont iconfont-position fs-14',
+          onClick: () => handlePosition(data)
+        })
+        // h('i', {
+        //   style: `display:${state.isMouseId === data.id ? 'inline-block' : 'none'}`,
+        //   class: 'icon-item iconfont iconfont-gengduo fs-14',
+        //   onClick: () => handleShowMenu(data)
+        // })
+      )
+    );
+  }
+  return nodeTree;
 };
 
 const handleDrag = (nodes) => {
-  return nodes.data.label !== '地面';
+  return nodes.data.label !== '地面' && nodes.data.level !== 1;
 };
 // 同级可拖动
 const handleDrop = (nodes, dropNode, type) => {
-  if (nodes.level === dropNode.level) {
+  if (nodes.level === dropNode.level && nodes.data?.level !== 1) {
     return type === 'prev' || type === 'next';
   }
   // 不同级进行处理
   return false;
 };
-const layersSort = () => {
+const layersSort = (params) => {
+  console.log('%c [ params ]-206', 'font-size:13px; background:#8823ec; color:#cc67ff;', params);
   const listIdSort = state.list.map((item, index) => {
     return { id: item.id, sortNo: index };
   });
@@ -168,39 +227,51 @@ const layersSort = () => {
   });
 };
 // 拖拽结束
-const handleNodeDrop = () => {
+const handleNodeDrop = (params) => {
+  if (params.data.level === 1) return;
   store.commit('updateActiveField', {
     fields: ['layerActive'],
     values: ['']
   });
-  layersSort();
+  layersSort(params);
 };
-
+const getListIds = (params) => {
+  return params.map((item) => {
+    return item.layers
+      ? item.layers.map((subItem) => {
+          const layer =
+            typeof subItem === 'string' ? JSON.parse(subItem) : subItem.layers || subItem;
+          return layer?.id;
+        })
+      : [];
+  });
+};
 watch(
   () => props.list,
   (n) => {
     if (n.length === 0 || !n) return;
     // 保存当前树的id顺序
-    const ids = state.list.map((item) => item.id);
-    // 对底图进行单独判断是否唯一底图
-    const isBase = n.filter(
-      (item) => item.type === 'TileLayer' && item.rightSideOptions.isBaseLayer
-    );
-    store.commit('updateActiveField', {
-      fields: ['isBaseLayer'],
-      values: [isBase[0] || null]
-    });
+    const ids = getListIds(state.list);
     // 如果两次数据位置一致 不进行重新赋值
-    if (String(ids) !== localStorage.getItem('treeListIds')) {
+    if (
+      !localStorage.getItem('treeListIds') ||
+      String(ids) !== localStorage.getItem('treeListIds')
+    ) {
       state.treeVisible = false;
       setTimeout(() => {
-        state.list = n;
+        state.list = n.map((item) => {
+          return {
+            ...item,
+            layers: item.layers
+              ? item.layers.map((subItem) => {
+                  return typeof subItem === 'string' ? JSON.parse(subItem) : subItem;
+                })
+              : []
+          };
+        });
         state.treeVisible = true;
-        localStorage.setItem(
-          'treeListIds',
-          state.list.map((item) => item.id)
-        );
-        layersSort();
+        localStorage.setItem('treeListIds', getListIds(state.list));
+        // layersSort();
       }, 10);
     }
   },
@@ -216,11 +287,6 @@ watch(
     if (n && n.id) treeRef.value.remove(n);
   }
 );
-onMounted(() => {
-  nextTick(() => {
-    console.log('%c [  ]-193', 'font-size:13px; background:#74aac8; color:#b8eeff;', treeRef.value);
-  });
-});
 </script>
 
 <style lang="scss" scoped>
@@ -271,5 +337,8 @@ onMounted(() => {
 :deep(.node-icon) {
   font-size: 10px;
   margin-right: 6px;
+}
+:deep(.node-wenjianjia) {
+  font-size: 14px;
 }
 </style>
