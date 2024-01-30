@@ -155,7 +155,15 @@ class GeoPolygonLayer {
       },
 
       altitude: () => {
-        this.entities.get(id).setDefaultHeight(value);
+        this.entities.get(id).setPoisitionZ({
+          altitude: value
+        });
+      },
+
+      altitudeAddkey: () => {
+        this.entities.get(id).setPoisitionZ({
+          altitudeAddkey: value
+        });
       },
       heightVal: () => {
         this.entities.get(id).setHeight(value);
@@ -163,9 +171,12 @@ class GeoPolygonLayer {
       heightKey: () => {
         this.entities.get(id).setHeightProperty(value);
       },
+      GeometryByOpt: () => {
+        this.entities.get(id).setGeometryByOpt(value);
+      },
 
       rightSideOptions: () => {
-        this.entities.get(id).setRightSideOptions(value);
+        this.entities.get(id).switchRenderType({ rightSideOptions: value });
       },
 
       UVType: () => {
@@ -186,6 +197,11 @@ class GeoPolygonLayer {
 
       sideUrl: () => {
         this.entities.get(id).setSideUrl(value);
+      },
+
+      ColorAdd: () => {
+        // 先用來控制泛光
+        this.entities.get(id).setBloom(value);
       },
 
       // 水体参数

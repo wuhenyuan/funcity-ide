@@ -24,14 +24,14 @@
         <div class="flex">
           <ft-input
             v-model="polygonStyle.altitudeAddkey"
-            @change="handleChange('altitudeAddkey', polygonStyle.altitudeAddkey)"
+            @change="handleChange('GeometryByOpt', state.data.rightSideOptions)"
           />
           <span class="item-label">+</span>
           <ft-input
             type="number"
             :controls="false"
             v-model="polygonStyle.altitude"
-            @change="handleChange('altitude', polygonStyle.altitude)"
+            @change="handleChange('GeometryByOpt', state.data.rightSideOptions)"
           ></ft-input>
         </div>
       </el-form-item>
@@ -39,13 +39,13 @@
         <div class="flex">
           <ft-input
             v-model="polygonStyle.heightKey"
-            @change="handleChange('heightKey', polygonStyle.heightKey)"
+            @change="handleChange('GeometryByOpt', state.data.rightSideOptions)"
           />
           <span class="item-label">×</span>
           <ft-input
             type="number"
             v-model="polygonStyle.heightVal"
-            @change="handleChange('heightVal', polygonStyle.heightVal)"
+            @change="handleChange('GeometryByOpt', state.data.rightSideOptions)"
           ></ft-input>
         </div>
       </el-form-item>
@@ -133,12 +133,7 @@
                         accept="['.jpg', '.jpeg', '.png']"
                         bottomLabel="顶面"
                         resourceType="1"
-                        @change="
-                          handleChange(
-                            'topUrl',
-                            polygonStyle.fill['1'].uvFilter.filterArr['0'].topUrl
-                          )
-                        "
+                        @change="handleChange('rightSideOptions', state.data.rightSideOptions)"
                       />
                     </div>
                     &nbsp;
@@ -151,12 +146,7 @@
                         :accept="['.jpg', '.jpeg', '.png']"
                         bottomLabel="侧面"
                         resourceType="1"
-                        @change="
-                          handleChange(
-                            'sideUrl',
-                            polygonStyle.fill['1'].uvFilter.filterArr['0'].sideUrl
-                          )
-                        "
+                        @change="handleChange('rightSideOptions', state.data.rightSideOptions)"
                       />
                     </div>
                   </div>

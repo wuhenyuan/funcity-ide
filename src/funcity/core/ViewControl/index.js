@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-11-09 14:24:12
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-01-08 17:13:01
+ * @LastEditTime: 2024-01-23 16:01:35
  * @Description: 视角控制器
  */
 
@@ -63,6 +63,7 @@ export default class ViewControl {
   }
 
   async flyViews(views) {
+    if (views.length === 0) return;
     if (views.length === 1) {
       this._map.setView(views[0]);
       return;
@@ -176,7 +177,7 @@ export default class ViewControl {
    */
   setMinLonlat(xmin, ymin) {
     if (!maptalks) return new Error('maptalks 未安装挂载');
-    const currentExtent = this._map.getExtent();
+    const currentExtent = this._map.getMaxExtent();
     const newExtent = new maptalks.Extent(xmin, ymin, currentExtent.xmax, currentExtent.ymax);
     this._map.setMaxExtent(newExtent);
     this.minExtent = [xmin, ymin];
@@ -191,7 +192,7 @@ export default class ViewControl {
   setMaxLonlat(xmax, ymax) {
     if (!maptalks) return new Error('maptalks 未安装挂载');
     this.maxExtend = [xmax, ymax];
-    const currentExtent = this._map.getExtent();
+    const currentExtent = this._map.getMaxExtent();
     const newExtent = new maptalks.Extent(currentExtent.xmin, currentExtent.ymin, xmax, ymax);
     this._map.setMaxExtent(newExtent);
     return newExtent;
