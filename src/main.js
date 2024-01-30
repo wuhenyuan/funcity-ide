@@ -8,6 +8,7 @@
  */
 import { createApp } from 'vue';
 import ElementPlus from 'element-plus';
+import zhCn from 'element-plus/dist/locale/zh-cn.mjs';
 // import { post, get } from '@/utils/http';
 import components from '@/components/ft-element';
 import router from './router/index';
@@ -22,4 +23,9 @@ import './assets/scss/style.scss';
 // app.config.globalProperties.$axiosGet = get;
 // app.config.globalProperties.$axiosPost = post;
 
-createApp(App).use(components).use(router).use(store).use(ElementPlus).mount('#app');
+createApp(App)
+  .use(components)
+  .use(router)
+  .use(store)
+  .use(ElementPlus, { locale: zhCn })
+  .mount('#app');

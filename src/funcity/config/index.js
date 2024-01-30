@@ -259,6 +259,7 @@ export const DefaultWaterConfig = {
 };
 
 const pattern = /(data:image)|(http[s]?:\/\/)/;
+
 // minio资源域名公共拼接方法
 export const setMinioUrl = (url, baseUrl) => {
   if (!url) return url; // 若为空(null/undefined)直接返回不做判断操作

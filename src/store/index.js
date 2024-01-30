@@ -8,6 +8,7 @@
  */
 import { createStore } from 'vuex';
 import active from './modules/active';
+import mutual from './modules/mutual';
 
 const defaultState = {
   initLoading: false, // 初始化地图加载
@@ -37,6 +38,7 @@ export default createStore({
     }
   },
   modules: {
-    active
+    active,
+    mutual
   }
 });

@@ -64,7 +64,7 @@ export default class FTTileLayer {
     this.options = options;
     this.tileLayer = null;
     this.initlayer();
-    // this.initGui();
+    this.initGui();
   }
 
   initGui() {

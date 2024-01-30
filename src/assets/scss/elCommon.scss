@@ -293,6 +293,7 @@ input {
   padding: 2px 5px;
   color: #303133;
   font-weight: 700;
+  justify-content: center;
   li.is-active {
     border: 1px solid #642cff;
   }
@@ -317,7 +318,8 @@ input {
 .el-pagination .el-pager li {
   background: none !important;
   color: #b4b7c1;
-  &.active {
+  border: none;
+  &.is-active {
     color: #642cff;
   }
 }

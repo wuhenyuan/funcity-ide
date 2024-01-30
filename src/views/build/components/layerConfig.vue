@@ -511,7 +511,11 @@
                     :accept="['.jpg', '.jpeg', '.png']"
                     resourceType="1"
                     @change="handleChange('markerFile', state.styleConfig['1'].markerFile)"
-                  ></ft-upload>
+                  >
+                    <template #newbtn>
+                      <el-button class="purple" @click.stop="hanldeIcon">选择图标</el-button>
+                    </template>
+                  </ft-upload>
                 </div>
               </el-form-item>
               <el-form-item label="尺寸">
@@ -1336,8 +1340,16 @@ const handleChange = (name, value, configName) => {
     });
   });
 };
+const status = ref(false);
+const hanldeIcon = () => {
+  //赋值
+  status.value = !store.state.mutual.iconStatus;
+  store.commit('updateIconStatus', status.value);
+};
+
 onMounted(() => {
   window.funcity.saveConfig = handleChange;
+  console.log(store.state);
 });
 watch(
   () => store.state.active.layerActive,
@@ -1374,6 +1386,13 @@ watch(
       state.data.rightSideOptions.maxZoom = Number(n[1]);
       handleChange('maxZoom', Number(n[1]));
     }
+  }
+);
+watch(
+  () => store.state.mutual.file,
+  (n) => {
+    state.styleConfig['1'].markerFile = n;
+    handleChange('markerFile', n);
   }
 );
 onMounted(() => {});
