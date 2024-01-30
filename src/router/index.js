@@ -60,7 +60,6 @@ const router = createRouter({
 });
 // eslint-disable-next-line sonarjs/cognitive-complexity
 router.beforeEach((to, from, next) => {
-  console.log('%c [ to ]-57', 'font-size:13px; background:#5509ea; color:#994dff;', to, from);
   const userName = localStorage.getItem('userInfo');
   // 测试用-非BI环境下
   if (process.env.VITE_APP_PUBLIC_PATH === '/') {

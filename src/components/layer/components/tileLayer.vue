@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-12 16:53:13
- * @LastEditTime: 2023-12-07 17:05:53
+ * @LastEditTime: 2024-01-19 14:49:18
  * @LastEditors: su
  * @Description: 瓦片图层
  * @FilePath: \funcity-ide\src\components\layer\components\tileLayer.vue
@@ -67,8 +67,8 @@ const tileLayer = reactive({
   url: 'http://t0.tianditu.gov.cn/img_w/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=img&STYLE=default&TILEMATRIXSET=w&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&tk=0e018e8c8af00c9073d72c6e4def7729', // 数据源地址
   layer: 'mars:hfgh', // 图层名称
   format: 'png', // 数据格式
-  tileMatrixSetID: 'EPSG:4326', // 瓦片矩阵ID
-  crs: 'EPSG:4326', // 坐标系 (输入框)
+  tileMatrixSetID: 'EPSG:3857', // 瓦片矩阵ID
+  crs: 'EPSG:3857', // 坐标系 (输入框)
   token: ''
 });
 const handleSubmit = () => {

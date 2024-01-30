@@ -1,7 +1,7 @@
 /*
  * @Author: Su
  * @Date: 2023-10-26 16:30:12
- * @LastEditTime: 2023-12-14 16:40:51
+ * @LastEditTime: 2024-01-26 18:15:52
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\api\build.js
@@ -67,16 +67,7 @@ export const getAllCityLayers = (moduleId = '65c33cd916eb443488832d0368813aac') 
     config: { showLoading: false }
   });
 };
-// 城市编辑器图层-新增
-export const getAllCityLayersAdd = (params) => {
-  return request({
-    url: `/bi-system/cityLayers/add`,
-    method: 'post',
-    data: params,
-    config: { showLoading: true }
-  });
-};
-// 城市编辑器图层-编辑
+// 城市编辑器图层-编辑---我的数据
 export const getAllCityLayersEdit = (params) => {
   return request({
     url: `/bi-system/cityLayers/edit`,
@@ -126,6 +117,22 @@ export const getLayersSort = (params) => {
     url: `/bi-system/cityLayers/sort`,
     method: 'post',
     data: params,
+    config: { showLoading: false }
+  });
+};
+// 查询区域数据
+export const getCityDistrict = (params) => {
+  return request({
+    url: `/bi-system/cityCode/getCityDistrict?areaCode=${params}`,
+    method: 'post',
+    config: { showLoading: false }
+  });
+};
+// 查询热门城市数据
+export const getHotCity = () => {
+  return request({
+    url: `/bi-system/cityCode/hotCity`,
+    method: 'post',
     config: { showLoading: false }
   });
 };
