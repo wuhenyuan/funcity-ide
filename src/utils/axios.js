@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2021-04-22 17:48:38
- * @LastEditTime: 2023-12-19 16:54:41
+ * @LastEditTime: 2024-01-26 17:07:23
  * @LastEditors: cy
  * @Description: In User Settings Edit
  * @FilePath: \funcity-ide\src\utils\axios.js
@@ -65,6 +65,9 @@ axios.interceptors.request.use(
     }
     // eslint-disable-next-line no-param-reassign
     config.headers['Access-Control-Allow-Credentials'] = true;
+    // eslint-disable-next-line no-param-reassign
+    config.headers['Access-Control-Allow-Origin'] = true;
+
     return config;
   },
   (error) => {
@@ -84,6 +87,7 @@ axios.interceptors.response.use(
         path: `/linkLoseEfficacy`
       });
     }
+    response.headers['Access-Control-Allow-Origin'] = true;
     // 响应头'X-Access-Token'更新本地
     const xAccessToken =
       response.headers['x-access-token'] || response.headers['X-Access-Token'] || '';

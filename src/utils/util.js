@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2021-05-13 16:35:26
- * @LastEditTime: 2023-12-18 15:34:42
+ * @LastEditTime: 2024-01-19 16:23:10
  * @LastEditors: su
  * @Description: In User Settings Edit
  * @FilePath: \funcity-ide\src\utils\util.js
@@ -185,6 +185,15 @@ export function uuid(hasHyphen) {
     const v = c === 'x' ? r : (r & 0x3) | 0x8;
     return v.toString(16);
   });
+}
+// a-z排序
+export function descSortToLetter(data, val) {
+  return data.sort((item1, item2) => {
+    return item1[val].localeCompare(item2[val]);
+  });
+  // return data.sort((a, b) => {
+  //   return a[val].toLowerCase().localeCompare(b[val].toLowerCase());
+  // });
 }
 // 中文排序
 export function sortChinese(arr) {
