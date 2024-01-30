@@ -16,6 +16,16 @@
         :moduleId="state.id"
         @handleBtn="layerDrawerFun"
       />
+      <submenu
+        :class="`submenu ${subStatus ? 'input' : 'out'}`"
+        :baseList="topMenu[baseIndex]"
+        :baseListDetail="baseListDetail"
+        :page="page"
+        :openArray="openArray"
+        @handleSub="handleSub"
+        @getSizeChange="handleSizeChange"
+        @getCurrentChange="hanldeCurrentChange"
+      ></submenu>
       <div id="map-container" class="map-container" ref="dom"></div>
       <mapControl :targetMap="state.targetMap" />
       <div
@@ -77,6 +87,7 @@ import mapTop from '@/views/build/components/mapTop.vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import layerConfig from '@/views/build/components/layerConfig.vue';
 import mapControl from '@/views/build/components/mapControl.vue';
+import submenu from '@/views/build/components/submenu.vue';
 import {
   cityScenesSave,
   getAllCityLayers,
@@ -85,10 +96,13 @@ import {
   getAllCityLayersCopy,
   vectorUploadFile
 } from '@/api/build';
+import { getAssetsGroup } from '@/api/asset';
+import { getPublicResourceDetailList } from '@/api/visual';
 import { getDateObj, uuid, base64ToFile, moveSort } from '@/utils/util';
 import { getActive, setActive } from '@/utils/auth';
 import useFrontToMap from '@/hooks/useFrontToMap';
 import LoadingController from '@/utils/loading';
+import { menuTag } from '@/option/config.js';
 import * as funcityIde from '../../funcity';
 
 // 全局代理的数据
@@ -104,6 +118,39 @@ const menu = {
   geojson: 'geojson',
   地形服务: '地形服务'
 };
+
+//顶部图标和模型
+const categoryValue = ref('全部');
+const baseIndex = ref(0);
+const subStatus = ref(false);
+const baseListDetail = ref([]);
+const categoryList = ref([]);
+const baseList = ref([]);
+const activeMenu = ref(0);
+const activeAside = ref(0);
+const openArray = ref([]);
+const submenuRef = ref(null);
+const page = ref({
+  pageSize: 9,
+  current: 1,
+  total: 0
+});
+const topMenu = ref([
+  [
+    { label: '模型', children: [], minioType: '2' },
+    { label: '我的', children: [], minioType: '1' }
+  ],
+  [
+    {
+      label: '图标',
+      id: 0,
+      minioType: '2',
+      children: []
+    },
+    { label: '我的', id: 1, minioType: '1', children: [] }
+  ]
+]);
+
 const state = reactive({
   // 当前场景id
   id: null,
@@ -256,9 +303,115 @@ const handleMenu = (params) => {
       // 保存后跳转
       // handleSave();
       break;
+    case '图标':
+      subStatus.value = !subStatus.value;
+      baseIndex.value = 1;
+      if (subStatus.value) getIconData();
+      break;
     default:
       break;
   }
+};
+
+//组件事件
+const handleSub = (type, params) => {
+  switch (type) {
+    case 'subIndex':
+      activeMenu.value = index;
+      break;
+    case 'aside':
+      activeAside.value = index;
+      page.value.pageSize = 9;
+      page.value.current = 1;
+      page.value.total = 0;
+      categoryValue.value = '全部';
+      if (baseIndex.value > 1) return; // z
+      if (activeMenu.value === 0) setTimeout(() => getSystemBaseListDetail(), 50);
+      else getChildDataList();
+      break;
+    case 'opne':
+      if (page.value.total === 0) handleMenu({ label: '图标' });
+      break;
+  }
+};
+
+//获取图标资源
+const getIconData = () => {
+  getAssetsGroup().then((res) => {
+    const { success, result } = res.data;
+    if (!success) return;
+    // 系统资产
+    const systemDataList = result?.systemModelGroups?.list || [];
+    // 我的资产
+    const personalDataList = result?.modelGroups?.list || [];
+    const count = result?.modelGroups?.count || 0;
+    // 系统资产分组列表赋值
+    topMenu.value[baseIndex.value][0].children = systemDataList[baseIndex.value]?.list;
+    // 二级分类恢复默认值
+    categoryValue.value = '全部';
+    // activeMenu: 模型/图标为0,我的为1
+    if (activeMenu.value === 0 && baseIndex.value < 2) {
+      setTimeout(() => getSystemBaseListDetail(categoryValue.value), 50);
+    }
+    // 我的资产分组列表赋值
+    // baseIndex: 0为模型，1为图标 分别对应isSub的component-model和component-icon
+    topMenu.value[baseIndex.value][1].allCount = count;
+    const updataChildren = [
+      ...personalDataList.map((item) => {
+        return {
+          ...item,
+          label: item.name
+        };
+      }),
+      {
+        ...menuTag.assets[1].children[0],
+        count: res.data?.result?.modelGroups?.unCount
+      }
+    ];
+    topMenu.value[baseIndex.value][1].children = updataChildren;
+    if (activeMenu.value === 1) getChildDataList();
+  });
+};
+
+// const getCategoryList = (list) => {
+//   categoryList.value = [{ label: '全部', id: (list || []).map((item) => item.id) }, ...list];
+//   return ['全部', ...(list || []).map((item) => item.label)];
+// };
+
+// 获取系统资产的具体内容
+const getSystemBaseListDetail = async (category = '全部') => {
+  if (!(activeMenu.value === 0 || categoryList.value.length || baseIndex.value === 1)) return;
+  let id;
+  // 模型
+  if (baseIndex.value === 0) id = categoryList.value.find((item) => item.label === category)?.id;
+  // 图标
+  else id = topMenu.value[baseIndex.value][0].children[activeAside.value]?.id;
+  if (!id) return;
+  const groupIds = Array.isArray(id) ? id : [id];
+  if (!groupIds.length) {
+    baseListDetail.value = [];
+    return;
+  }
+  const detail = await getPublicResourceDetailList({
+    size: page.value.pageSize, // 每页放多少个
+    current: page.value.current, // 当前页码
+    groupIds
+  }).then((res) => res.data);
+  const { success, result } = detail;
+  if (!success) return;
+  baseListDetail.value = result.records;
+  page.value.total = result.total;
+  if (baseListDetail.value.length === 0 && page.value.current !== 1) page.value.current = 1;
+};
+
+const handleSizeChange = (val) => {
+  page.value.pageSize = val;
+  getSystemBaseListDetail(categoryValue.value);
+};
+
+const hanldeCurrentChange = (val) => {
+  page.value.current = val;
+  getSystemBaseListDetail(categoryValue.value);
 };
 
 const handleLayerData = (layerInfo) => {
@@ -541,6 +694,26 @@ onBeforeUnmount(() => {
       white-space: nowrap;
       font-size: 12px;
     }
+  }
+}
+@keyframes fadeInout {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+.submenu {
+  &.out {
+    display: none;
+    opacity: 0;
+  }
+  &.input {
+    animation: fadeInOut 2s ease-in-out infinite;
   }
 }
 

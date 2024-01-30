@@ -1,0 +1,180 @@
+// 各个页面左侧菜单
+export const menuTag = {
+  // 数据管理
+  source: [
+    {
+      id: -2,
+      label: '全部数据',
+      name: 'all',
+      icon: 'folder-close',
+      children: [],
+      outsider: true,
+      add: false
+    },
+    {
+      id: -1,
+      label: '数据分组',
+      name: 'grouped',
+      icon: 'folder-close',
+      children: [],
+      outsider: true,
+      add: true
+    },
+    {
+      id: 0,
+      label: '未分组',
+      name: 'ungrouped',
+      icon: 'folder-close',
+      children: [],
+      outsider: true,
+      add: false
+    }
+  ],
+  // 大屏应用 - 0是未分组 -1是除去未分组的 -2是所有的
+  display: [
+    {
+      id: -2,
+      label: '全部应用',
+      name: 'all',
+      icon: 'folder-close',
+      children: [],
+      outsider: true,
+      add: false
+    },
+    {
+      id: -1,
+      label: '应用分组',
+      name: 'grouped',
+      icon: 'folder-close',
+      children: [],
+      outsider: true,
+      add: true
+    },
+    {
+      id: 0,
+      label: '未分组',
+      name: 'ungrouped',
+      icon: 'folder-close',
+      children: [],
+      outsider: true,
+      add: false
+    }
+  ],
+  // 三维场景 - 0是未分组 -1是除去未分组的 -2是所有的
+  map: [
+    {
+      id: -2,
+      label: '全部场景',
+      name: 'all',
+      icon: 'folder-close',
+      children: [],
+      outsider: true,
+      add: false
+    },
+    {
+      id: -1,
+      label: '场景分组',
+      name: 'grouped',
+      icon: 'folder-close',
+      children: [],
+      outsider: true,
+      add: true
+    },
+    {
+      id: 0,
+      label: '未分组',
+      name: 'ungrouped',
+      icon: 'folder-close',
+      children: [],
+      outsider: true,
+      add: false
+    }
+  ],
+  // 资产
+  assets: [
+    {
+      id: 1,
+      label: '页面资产',
+      name: 'pageGroups',
+      icon: 'folder-close',
+      children: [
+        {
+          id: '0',
+          pid: 1, // 对应页面资产的groupId
+          label: '未分组',
+          outsider: true
+        }
+      ],
+      outsider: true,
+      add: true,
+      groupId: -2
+    },
+    {
+      id: 2,
+      label: '场景资产',
+      name: 'modelGroups',
+      icon: 'folder-close',
+      children: [
+        {
+          id: '0',
+          pid: 2, // 对应场景资产的groupId
+          label: '未分组',
+          outsider: true
+        }
+      ],
+      outsider: true,
+      add: true,
+      groupId: -2
+    },
+    {
+      id: 3,
+      label: '系统页面资产',
+      name: 'systemPageGroups',
+      icon: 'folder-close',
+      children: [],
+      outsider: true,
+      add: false,
+      groupId: -2
+    },
+    {
+      id: 4,
+      label: '系统场景资产',
+      name: 'systemModelGroups',
+      icon: 'folder-close',
+      children: [],
+      outsider: true,
+      add: false,
+      groupId: -2
+    }
+  ],
+  // 城市编辑器场景 - 0是未分组 -1是除去未分组的 -2是所有的
+  cityMap: [
+    {
+      id: -2,
+      label: '全部场景',
+      name: 'all',
+      icon: 'folder-close',
+      children: [],
+      outsider: true,
+      add: false
+    },
+    {
+      id: -1,
+      label: '场景分组',
+      name: 'grouped',
+      icon: 'folder-close',
+      children: [],
+      outsider: true,
+      add: true
+    },
+    {
+      id: 0,
+      label: '未分组',
+      name: 'ungrouped',
+      icon: 'folder-close',
+      children: [],
+      outsider: true,
+      add: false
+    }
+  ]
+};

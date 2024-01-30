@@ -1,0 +1,175 @@
+/*
+ * @Author: your name
+ * @Date: 2022-01-11 18:00:03
+ * @LastEditTime: 2023-10-11 09:43:28
+ * @LastEditors: yuhan
+ * @Description: 大屏应用相关接口
+ * @FilePath: \cloud-bi\src\api\assets.js
+ */
+import request from '@/utils/axios';
+
+// 分组列表数据
+export const getAssetsGroup = (base = '/minioGroup') =>
+  request({
+    url: `/bi-system${base}/list`,
+    method: 'get'
+  });
+
+// 新增分组
+export const addAssetsGroup = (data, base = '/minioGroup') =>
+  request({
+    url: `/bi-system${base}/add`,
+    method: 'post',
+    data: {
+      ...data
+    }
+  });
+// 更新分组
+export const editAssetsGroup = (data, base = '/minioGroup') =>
+  request({
+    url: `/bi-system${base}/edit`,
+    method: 'post',
+    data: {
+      ...data
+    }
+  });
+// 删除分组
+export const deleteAssetsGroup = (data, base = '/minioGroup') =>
+  request({
+    url: `/bi-system${base}/delete/${data.id || ''}`,
+    method: 'delete'
+  });
+// 批量删除分组
+export const deleteBatchGroup = (data, base = '/minioGroup') =>
+  request({
+    url: `/bi-system${base}/deleteBatch`,
+    method: 'delete',
+    data: {
+      ...data
+    }
+  });
+// 素材列表数据
+export const getVisualAssetDetailList = (data, base = '/minio') =>
+  request({
+    url: `/bi-system${base}/page`,
+    method: 'post',
+    data: {
+      ...data
+    },
+    config: { showLoading: true }
+  });
+// 获取某个素材详情
+export const getVisualAssetsDetail = (data, base = '/minio') =>
+  request({
+    url: `/bi-system${base}/info/${data.id || ''}`,
+    method: 'get'
+  });
+// 上传素材
+export const addVisualAssetsDetail = (data, base = '/minio') =>
+  request({
+    url: `/bi-system${base}/uploadFile`,
+    method: 'post',
+    timeout: 0,
+    data,
+    config: { showLoading: true }
+  });
+// 更新素材
+export const updateVisualAssetsDetail = (data, base = '/minio') =>
+  request({
+    url: `/bi-system${base}/updateFile`,
+    method: 'post',
+    timeout: 0,
+    data,
+    config: { showLoading: true }
+  });
+// 删除素材
+export const deleteVisualAssetDetail = (data, base = '/minio') =>
+  request({
+    url: `/bi-system${base}/deleteFile/${data.id || ''}`,
+    method: 'delete',
+    config: { showLoading: true }
+  });
+// 批量删除素材
+export const deleteBatchVisualAssetDetail = (data, base = '/minio') =>
+  request({
+    url: `/bi-system${base}/deleteBatch`,
+    method: 'delete',
+    data,
+    config: { showLoading: true }
+  });
+// 复制资产
+export const copyVisualAssetDetail = (data, base = '/minio') =>
+  request({
+    url: `/bi-system${base}/copy/${data.id || ''}`,
+    method: 'post',
+    config: { showLoading: true }
+  });
+// 复制文件到某个应用下
+export const copyFile = (data, base = '/avue/largeScreen') =>
+  request({
+    url: `/bi-system${base}/copyFile`,
+    method: 'post',
+    data: {
+      ...data
+      //   size: 100,
+      //   current: 1
+    }
+  });
+
+// 大屏系统资产-系统资产分组列表
+export const getMinioLargeSystemGroupList = (data, base = '/minioLargeSystem') =>
+  request({
+    url: `/bi-system${base}/groupList`,
+    method: 'post'
+  });
+// 大屏系统资产-系统资产分页
+export const getMinioLargeSystemPage = (data, base = '/minioLargeSystem') =>
+  request({
+    url: `/bi-system${base}/page`,
+    method: 'post',
+    data: {
+      ...data
+    },
+    config: { showLoading: true }
+  });
+
+// minio三维场景中间表-增加
+export const addMinioScene = (data, base = '/minioScene') =>
+  request({
+    url: `/bi-system${base}/add`,
+    method: 'post',
+    data: {
+      ...data
+    }
+  });
+// minio三维场景中间表-复制
+export const copyMinioScene = (data, base = '/minioScene') =>
+  request({
+    url: `/bi-system${base}/copy/${data?.id || ''}`,
+    method: 'post'
+  });
+// minio三维场景中间表-删除
+export const deleteMinioScene = (data, base = '/minioScene') =>
+  request({
+    url: `/bi-system${base}/delete/${data?.id || ''}`,
+    method: 'post'
+  });
+// minio获取文件大屏使用情况-删除
+export const minioGetLargeUse = (data, base = '/minio') =>
+  request({
+    url: `/bi-system${base}/getLargeUse/${data?.id || ''}`,
+    method: 'get',
+    data: {
+      ...data
+    }
+  });
+
+// 三维系统资产-查询列表-分页
+export const getPublicResourcePage = (data, base = '/scene') =>
+  request({
+    url: `/bi-system${base}/publicResource/page`,
+    method: 'post',
+    data: {
+      ...data
+    }
+  });

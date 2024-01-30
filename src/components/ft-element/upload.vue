@@ -25,6 +25,7 @@
       <!-- <template v-if="!modelData || state.showTip"> -->
       <template v-if="uploadSize === 'large'">
         <div class="upload-tips" v-if="!modelData || state.showTip">
+          <slot name="newbtn"></slot>
           <el-button class="purple">点击上传</el-button>
           <i
             v-if="modelData && state.showTip"
@@ -109,6 +110,7 @@ const handleRemove = () => {
 watch(
   () => props.modelValue,
   (n) => {
+    console.log(n, 'n');
     modelData.value = n;
   }
 );
