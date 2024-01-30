@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-11-27 16:39:39
- * @LastEditTime: 2024-01-19 14:58:31
- * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2024-01-29 16:56:50
+ * @LastEditors: su
  * @Description: 图层设置
  * @FilePath: \funcity-ide\src\views\build\components\layerConfig.vue
 -->
@@ -1385,7 +1385,8 @@ onMounted(() => {});
   overflow: hidden;
 }
 .layer-collapse {
-  height: calc(100% - 110px) !important;
+  height: calc(100% - 130px) !important;
+  padding-bottom: 16px;
 }
 :deep(.el-tabs) {
   .el-tabs__header {

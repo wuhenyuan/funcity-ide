@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2024-01-10 09:47:26
+ * @LastEditTime: 2024-01-29 14:45:49
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -17,13 +17,22 @@
         @handleBtn="layerDrawerFun"
       />
       <div id="map-container" class="map-container" ref="dom"></div>
+      <rangeSelect @click="handleRangeClick" />
       <mapControl :targetMap="state.targetMap" />
       <div
         :class="`menu params manage-property vivify ${
           state.propertyDrawer ? 'fadeInRight' : 'fadeOutRight'
         }`"
       >
-        <el-tabs type="card" v-model="state.activeName" class="demo-tabs">
+        <!-- 效果模板 -->
+        <effectTemplate v-if="state.activeMenu === 'effect'" />
+        <!-- 全局场景设置 -->
+        <el-tabs
+          v-else-if="state.activeMenu === 'scene'"
+          type="card"
+          v-model="state.activeName"
+          class="demo-tabs"
+        >
           <el-tab-pane :name="item.name" v-for="item in state.tabsData" :key="item.id">
             <template #label>
               <div class="tabs-label">
@@ -52,7 +61,6 @@
                 {{ state.layerActive }}<br />
                 <div class="sub-label">v1.0.0 | {{ state.layerActive }}</div>
               </div>
-              <!-- <rendering :name="state.layerActive" /> -->
               <layerConfig :name="state.layerActive"></layerConfig>
             </template>
           </el-tab-pane>
@@ -74,9 +82,11 @@ import layerDialog from '@/components/layer/layerDialog.vue';
 import environmentCom from '@/views/build/components/environment.vue';
 import EnvironmentThree from '@/views/build/components/EnvironmentThree.vue';
 import mapTop from '@/views/build/components/mapTop.vue';
+import rangeSelect from '@/views/build/components/rangeSelect.vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import layerConfig from '@/views/build/components/layerConfig.vue';
 import mapControl from '@/views/build/components/mapControl.vue';
+import effectTemplate from '@/views/build/components/effectTemplate.vue';
 import {
   cityScenesSave,
   getAllCityLayers,
@@ -112,6 +122,7 @@ const state = reactive({
   layerDrawer: true,
   propertyDrawer: true,
   data: [],
+  activeMenu: 'scene',
   activeName: 'Environment',
   globalTabs: [
     { id: 1, label: '全局设置', name: 'Environment', icon: 'iconfont-yemianshezhi' },
@@ -130,6 +141,18 @@ const state = reactive({
   maptalksMap: {},
   environment: {},
   layers: []
+  // layers: [
+  //   { name: '我的数据', code: 0, level: 1, dataType: 'custom', enable: true, layers: [] },
+  //   {
+  //     name: 'fun城市',
+  //     code: 1,
+  //     level: 1,
+  //     dataType: 'system',
+  //     enable: true,
+  //     code_id: null,
+  //     layers: []
+  //   }
+  // ]
 });
 useFrontToMap();
 
@@ -147,36 +170,6 @@ const saveScenePic = () => {
     return canvas.toDataURL('image/jpg'); // 转base64
   });
 };
-// 保存
-const handleSave = (type) => {
-  saveScenePic().then((res) => {
-    // 地图场景保存
-    const { funcity } = window;
-    if (!funcity) return '保存失败';
-    const { y, m, d, h, mm, s } = getDateObj();
-    cityScenesSave(
-      Object.assign(state.cloudData, {
-        updatedTime: `${y}-${m}-${d} ${h}:${mm}:${s}`,
-        config: JSON.stringify({
-          mapjson: funcity.save(),
-          defaultView: funcity.defaultView
-        }),
-        backgroundUrl: res
-      })
-    ).then((params) => {
-      const { code } = params.data;
-      if (code === 200) {
-        ElMessage.success('保存成功!');
-        if (type === 'out') {
-          router.push({ path: '/display' });
-        }
-      } else ElMessage.warning('保存失败!');
-    });
-    return true;
-  });
-
-  return true;
-};
 const downloadBase64Image = (base64, fileName) => {
   const a = document.createElement('a');
   a.href = base64;
@@ -185,6 +178,40 @@ const downloadBase64Image = (base64, fileName) => {
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
+};
+const saveSceneImage = () => {
+  saveScenePic().then((dataURL) => {
+    const file = base64ToFile(dataURL);
+    const formdata = new FormData();
+    const fileParams = {
+      file,
+      id: state.id,
+      resourceType: '1'
+    };
+    Object.keys(fileParams).forEach((item) => {
+      formdata.append(item, fileParams[item]);
+    });
+    vectorUploadFile(formdata).then((res) => {
+      const { code, result } = res.data;
+      if (code !== 200) return;
+      // 封面地址缓存
+      setActive('thumbnail_url', result.url);
+      const { y, m, d, h, mm, s } = getDateObj();
+      cityScenesSave({
+        id: state.id,
+        updatedTime: `${y}-${m}-${d} ${h}:${mm}:${s}`,
+        config: '{}',
+        imgUrl: result.url,
+        thumbnailUrl: result.url
+      }).then((save) => {
+        if (save.data.code === 200) {
+          ElMessage.success('封面保存成功');
+        } else {
+          ElMessage.error('封面保存失败');
+        }
+      });
+    });
+  });
 };
 const handleMenu = (params) => {
   switch (params.label) {
@@ -200,61 +227,29 @@ const handleMenu = (params) => {
       });
       break;
     case '保存封面':
-      saveScenePic().then((dataURL) => {
-        const file = base64ToFile(dataURL);
-        const formdata = new FormData();
-        const fileParams = {
-          file,
-          id: state.id,
-          resourceType: '1'
-        };
-        Object.keys(fileParams).forEach((item) => {
-          formdata.append(item, fileParams[item]);
-        });
-        vectorUploadFile(formdata).then((res) => {
-          const { code, result } = res.data;
-          if (code !== 200) return;
-          // 封面地址缓存
-          setActive('thumbnail_url', result.url);
-          const { y, m, d, h, mm, s } = getDateObj();
-          cityScenesSave({
-            id: state.id,
-            updatedTime: `${y}-${m}-${d} ${h}:${mm}:${s}`,
-            config: '{}',
-            imgUrl: result.url,
-            thumbnailUrl: result.url
-          }).then((save) => {
-            if (save.data.code === 200) {
-              ElMessage.success('封面保存成功');
-            } else {
-              ElMessage.error('封面保存失败');
-            }
-          });
-        });
-      });
+      saveSceneImage();
       break;
     case '导入场景':
       break;
     case '返回场景':
       break;
-    case '保存':
-      handleSave();
-      break;
     case '退出场景':
       // 如果通过BI页面进入 限制仅能访问编辑页
-      // window.localStorage.setItem('cityBuildId', params.id);
+      store.commit('updateActiveField', {
+        fields: ['layerActive'],
+        values: ['']
+      });
       if (process.env.VITE_APP_PUBLIC_PATH === '/') {
         router.push({ path: '/display' });
       } else {
         window.open(`${process.env.VITE_APP_FUNCITY_BASE_URL}/cityMap`, '_self');
       }
-      // logout();
       break;
     case '预览':
-      // router.push({ path: `/cityView/${state.id}` });
       window.open(`#/cityView/${state.id}`, '_blank');
-      // 保存后跳转
-      // handleSave();
+      break;
+    case '效果模板':
+      state.activeMenu = state.activeMenu === 'effect' ? 'scene' : 'effect';
       break;
     default:
       break;
@@ -273,7 +268,6 @@ const handleLayerData = (layerInfo) => {
       layerHandler.loadVectorTileLayer(layerInfo);
     },
     geojson: () => {
-      console.log(layerInfo);
       layerHandler.loadGeojson(JSON.parse(JSON.stringify(layerInfo)), { isinit: false });
     },
     地形服务: () => {
@@ -284,51 +278,15 @@ const handleLayerData = (layerInfo) => {
   return type;
 };
 
-// const resolveMapJson = (cloudData) =>
-//   new Promise((resolve, reject) => {
-//     if (cloudData && cloudData.options) {
-//       const { bearing, center, pitch, zoom, ambient, dirctionLight, shadow, skybox, viewpoint } =
-//         cloudData.options;
-
-//       const data = {
-//         defaultView: {
-//           bearing,
-//           center,
-//           pitch,
-//           zoom
-//         },
-//         extent: cloudData.extent || { xmin: 0, ymin: 0, xmax: 180, ymax: 90 },
-//         ambient,
-//         dirctionLight,
-//         shadow,
-//         skybox,
-//         viewpoint
-//       };
-//       resolve(data);
-//     }
-//     resolve(undefined);
-//     reject();
-//   });
-// // 初始化地图
-// const initMap = (cloudData) => {
-//   resolveMapJson(cloudData).then((data) => {
-//     // 默认地图
-//     window.state = state;
-//     const config = {
-//       layers: state.layers,
-//       ...data
-//     };
-
-//   });
-// };
 // 获取获取所有树列表
 const initScene = (moduleId) => {
   if (!moduleId) return;
   getAllCityLayers(moduleId).then((res) => {
     const { code, result } = res.data;
     if (code !== 200) return;
-    const params = result[0];
+    const params = result;
     Object.keys(params).forEach((item) => {
+      state[item] = params[item];
       try {
         Object.keys(params[item]).forEach((subItem) => {
           params[item][subItem] = JSON.parse(params[item][subItem]);
@@ -336,13 +294,16 @@ const initScene = (moduleId) => {
       } catch (err) {
         params[item] = [];
       }
-      state[item] = params[item];
     });
     const funcity = new funcityIde.Funcity(dom.value, params, process.env.VITE_APP_MINIO_BASE_URL);
     const { map, envManager } = funcity;
     // 传值
     state.envData = envManager;
     state.targetMap = map;
+    state.layers = state.layers.map((item, index) => {
+      return { ...item, code: index };
+    });
+    console.log('%c [ state ]-307', 'font-size:13px; background:#744344; color:#b88788;', state);
 
     window.funcity = funcity;
     // 开发环境挂载
@@ -350,39 +311,38 @@ const initScene = (moduleId) => {
       window.map = funcity.map;
     }
     loadingController.hideLoading();
-    // Object.keys(params).forEach((item) => {
-    //   try {
-    //     Object.keys(params[item]).forEach((subItem) => {
-    //       params[item][subItem] = JSON.parse(params[item][subItem]);
-    //     });
-    //     state[item] = params[item];
-    //   } catch (err) {
-    //     params[item] = [];
-    //   }
-    // });
-    // // 初始化地图
-    // initMap(state.maptalksMap);
   });
 };
-const initLayers = (config) => {
+const initLayers = (config, type = 'custom') => {
   const userInfo = getActive('userInfo');
-  const params = {
-    name: menu[config.name],
-    historyName: '新增图层',
-    type: 'layers',
-    userId: userInfo.id,
-    moduleId: state.id,
-    config: JSON.stringify({ ...config.data, id: uuid() }),
-    versionCode: 1,
-    activeStatus: true
-  };
+  const params =
+    type === 'custom'
+      ? {
+          name: menu[config.name],
+          historyName: '新增图层',
+          type: 'layers',
+          userId: userInfo.id,
+          moduleId: state.id,
+          config: JSON.stringify({ ...config.data, id: uuid() }),
+          versionCode: 1,
+          activeStatus: true,
+          dataType: 'custom'
+        }
+      : config;
+  // const layerIndex = type === 'custom' ? 0 : 1;
+
+  console.log('%c [ 新增图层 ]-334', 'font-size:13px; background:#45f309; color:#89ff4d;', params);
   getLayersAdd(params)
     .then((res) => {
       const { code, result } = res.data;
       if (code !== 200) return;
       state.layerInfo = JSON.parse(result.config);
-      state.layers = Array.isArray(state.layers) ? state.layers : [];
-      if (Array.isArray(state.layers)) state.layers.push(state.layerInfo);
+      initScene(state.id);
+      // state.layers[layerIndex].layers = Array.isArray(state.layers[layerIndex].layers)
+      //   ? state.layers[layerIndex].layers
+      //   : [];
+      // if (Array.isArray(state.layers[layerIndex].layers))
+      //   state.layers[layerIndex].layers.push(state.layerInfo);
       // 通知更新历史记录
       store.commit('updateActiveField', {
         fields: ['change'],
@@ -390,21 +350,20 @@ const initLayers = (config) => {
       });
     })
     .then(() => {
-      console.log(state.layerInfo);
       handleLayerData(state.layerInfo);
       state.showLayerDialog = false;
     });
 };
 const setLayerPosition = (params) => {
-  // 方法1：直接修改layers数据
+  // 获取当前是我的数据或fun城市数据 默认我的数据 后期改成动态获取
+  const layerIndex = 0;
   const activeNode = store.state.active.layerActive;
-  const index = state.layers.findIndex((item) => item.id === activeNode.id);
-  state.layers = moveSort(state.layers, index, params.title === '置顶' ? 0 : state.layers.length);
-  // 方法2：通过store传值 通知layerList文件修改并重新排序
-  // store.commit('updateActiveField', {
-  //   fields: ['layerPosition'],
-  //   values: [{ title: params.title, updatedTime: new Date().getTime() }]
-  // });
+  const index = state.layers[layerIndex].layers.findIndex((item) => item.id === activeNode.id);
+  state.layers[layerIndex].layers = moveSort(
+    state.layers[layerIndex].layers,
+    index,
+    params.title === '置顶' ? 0 : state.layers[layerIndex].layers.length
+  );
 };
 const removeLayer = (selected) => {
   ElMessageBox.confirm(`确认删除【${selected.name}】图层？`, '提示', {
@@ -474,6 +433,23 @@ const layerDrawerFun = (params) => {
       break;
   }
 };
+// fun城市弹窗点击事件--添加图层
+const handleRangeClick = (params) => {
+  const userInfo = getActive('userInfo');
+  const result = {
+    name: 'fun城市',
+    historyName: '新增区域数据',
+    userId: userInfo.id,
+    moduleId: state.id,
+    versionCode: 1,
+    activeStatus: true,
+    dataType: 'system',
+    // 风格类型 后续使用动态参数
+    styleCode: '001',
+    ...params
+  };
+  initLayers(result, 'system');
+};
 const simulateProgress = () => {
   // 使用示例
   loadingController.showLoading();
@@ -484,6 +460,7 @@ const simulateProgress = () => {
 watch(
   () => store.state.active.layerInfo,
   (n) => {
+    console.log('%c [ n ]-453', 'font-size:13px; background:#8f0d7c; color:#d351c0;', n);
     state.layerInfo = n;
     initLayers(n);
   },
