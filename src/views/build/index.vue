@@ -312,10 +312,10 @@ const handleMenu = (params) => {
 const handleSub = (type, params) => {
   switch (type) {
     case 'subIndex':
-      activeMenu.value = index;
+      activeMenu.value = params;
       break;
     case 'aside':
-      activeAside.value = index;
+      activeAside.value = params;
       page.value.pageSize = 9;
       page.value.current = 1;
       page.value.total = 0;
@@ -324,7 +324,8 @@ const handleSub = (type, params) => {
       if (activeMenu.value === 0) setTimeout(() => getSystemBaseListDetail(), 50);
       else getChildDataList();
       break;
-    case 'opne':
+    case 'open':
+      subStatus.value = true;
       if (page.value.total === 0) handleMenu({ label: '图标' });
       break;
   }
