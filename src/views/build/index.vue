@@ -286,11 +286,12 @@ const getEffectData = () => {
 };
 //点击效果模板逻辑处理
 const handleEffect = (val) => {
+  console.log(state.cityTemplate.template[0].list[0].id, 'id');
   state.cityTemplate.template[0].list[0] = val;
-  cityStyleChat(val.id).then((res) => {
-    const { code, result } = res.data;
-    if (code !== 200) return;
-  });
+  // cityStyleChat(val.id).then((res) => {
+  //   const { code, result } = res.data;
+  //   if (code !== 200) return;
+  // });
 };
 
 const handleLayerData = (layerInfo) => {
@@ -341,7 +342,12 @@ const initLeftTree = (moduleId, callback = () => {}) => {
 
 // 获取获取所有树列表
 const initScene = (params) => {
-  const funcity = new funcityIde.Funcity(dom.value, params, process.env.VITE_APP_MINIO_BASE_URL);
+  const funcity = new funcityIde.Funcity(
+    dom.value,
+    params,
+    process.env.VITE_APP_MINIO_BASE_URL,
+    state.cityTemplate.template[0].list[0].id
+  );
   const { map, envManager } = funcity;
   // 传值
   state.envData = envManager;
