@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-27 15:33:44
  * @LastEditors: cy
- * @LastEditTime: 2024-01-29 18:52:39
+ * @LastEditTime: 2024-01-31 14:22:30
  * @Description:  Geojson 数据
  */
 // import { GeoJSONVectorTileLayer } from '@maptalks/gl-layers';
@@ -157,8 +157,8 @@ export default class GeoPolygon {
       );
       const sideBufferGeometry = BuildingBuffer.getBufferGeomitry(
         topbuffers.position,
-        sidebuffers.normal,
-        sidebuffers.uv,
+        topbuffers.normal,
+        topbuffers.uv,
         sidebuffers.indices
       );
       geometrys[feakey] = [topBufferGeometry, sideBufferGeometry];
@@ -526,17 +526,8 @@ export default class GeoPolygon {
   // 设置填充色
   // unusable: ssr || aoEffect;
   setFillColor(rgb) {
-    const normColor = GeoPolygon.normalizeColor(rgb);
-    this.styleMap.forEach((style, index) => {
-      if (style.renderPlugin.type === 'lit') {
-        this.layer.updateSymbol(index, {
-          material: { baseColorFactor: normColor }
-        });
-      } else if (style.renderPlugin.type === 'water') {
-        this.layer.updateSymbol(index, {
-          waterBaseColor: normColor
-        });
-      }
+    this.layer.meshs.forEach((mesh) => {
+      mesh.getObject3d().material.color = new THREE.Color(rgb);
     });
   }
 
