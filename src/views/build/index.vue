@@ -25,7 +25,11 @@
         }`"
       >
         <!-- 效果模板 -->
-        <effectTemplate v-if="state.activeMenu === 'effect'" />
+        <effectTemplate
+          v-if="state.activeMenu === 'effect'"
+          :state="state.cityTemplate"
+          @handleEffect="handleEffect"
+        />
         <!-- 全局场景设置 -->
         <el-tabs
           v-else-if="state.activeMenu === 'scene'"
@@ -95,6 +99,7 @@ import {
   getAllCityLayersCopy,
   vectorUploadFile
 } from '@/api/build';
+import { cityStyleList, cityStyleChat } from '@/api/style';
 import { getDateObj, uuid, base64ToFile, moveSort } from '@/utils/util';
 import { getActive, setActive } from '@/utils/auth';
 import useFrontToMap from '@/hooks/useFrontToMap';
@@ -140,7 +145,17 @@ const state = reactive({
   envData: undefined,
   maptalksMap: {},
   environment: {},
-  layers: []
+  layers: [],
+  cityTemplate: {
+    template: [
+      { name: '当前选中', type: 'current', list: [] },
+      {
+        name: '模板库',
+        type: 'system',
+        list: []
+      }
+    ]
+  }
   // layers: [
   //   { name: '我的数据', code: 0, level: 1, dataType: 'custom', enable: true, layers: [] },
   //   {
@@ -254,6 +269,28 @@ const handleMenu = (params) => {
     default:
       break;
   }
+};
+
+//获取效果模板
+const getEffectData = () => {
+  const params = {
+    size: 100,
+    current: 1
+  };
+  cityStyleList(params).then((res) => {
+    const { code, result } = res.data;
+    if (code !== 200) return;
+    state.cityTemplate.template[0].list[0] = result.records[0];
+    state.cityTemplate.template[1].list = result.records;
+  });
+};
+//点击效果模板逻辑处理
+const handleEffect = (val) => {
+  state.cityTemplate.template[0].list[0] = val;
+  cityStyleChat(val.id).then((res) => {
+    const { code, result } = res.data;
+    if (code !== 200) return;
+  });
 };
 
 const handleLayerData = (layerInfo) => {
@@ -487,6 +524,7 @@ onMounted(() => {
     localStorage.setItem('sceneId', state.id);
     initScene(state.id);
     simulateProgress();
+    getEffectData();
   });
 });
 
