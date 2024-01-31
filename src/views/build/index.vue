@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2024-01-29 14:45:49
- * @LastEditors: su
+ * @LastEditTime: 2024-01-31 11:09:33
+ * @LastEditors: oyzy
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
 -->
@@ -278,8 +278,7 @@ const handleLayerData = (layerInfo) => {
   return type;
 };
 
-// 获取获取所有树列表
-const initScene = (moduleId) => {
+const initLeftTree = (moduleId, callback = () => {}) => {
   if (!moduleId) return;
   getAllCityLayers(moduleId).then((res) => {
     const { code, result } = res.data;
@@ -295,23 +294,30 @@ const initScene = (moduleId) => {
         params[item] = [];
       }
     });
-    const funcity = new funcityIde.Funcity(dom.value, params, process.env.VITE_APP_MINIO_BASE_URL);
-    const { map, envManager } = funcity;
-    // 传值
-    state.envData = envManager;
-    state.targetMap = map;
     state.layers = state.layers.map((item, index) => {
       return { ...item, code: index };
     });
-    console.log('%c [ state ]-307', 'font-size:13px; background:#744344; color:#b88788;', state);
 
-    window.funcity = funcity;
-    // 开发环境挂载
-    if (import.meta.env.DEV) {
-      window.map = funcity.map;
-    }
-    loadingController.hideLoading();
+    callback(params);
   });
+};
+
+// 获取获取所有树列表
+const initScene = (params) => {
+  const funcity = new funcityIde.Funcity(dom.value, params, process.env.VITE_APP_MINIO_BASE_URL);
+  const { map, envManager } = funcity;
+  // 传值
+  state.envData = envManager;
+  state.targetMap = map;
+
+  console.log('%c [ state ]-307', 'font-size:13px; background:#744344; color:#b88788;', state);
+
+  window.funcity = funcity;
+  // 开发环境挂载
+  if (import.meta.env.DEV) {
+    window.map = funcity.map;
+  }
+  loadingController.hideLoading();
 };
 const initLayers = (config, type = 'custom') => {
   const userInfo = getActive('userInfo');
@@ -337,7 +343,8 @@ const initLayers = (config, type = 'custom') => {
       const { code, result } = res.data;
       if (code !== 200) return;
       state.layerInfo = JSON.parse(result.config);
-      initScene(state.id);
+      // initScene(state.id);
+      initLeftTree(state.id);
       // state.layers[layerIndex].layers = Array.isArray(state.layers[layerIndex].layers)
       //   ? state.layers[layerIndex].layers
       //   : [];
@@ -350,6 +357,7 @@ const initLayers = (config, type = 'custom') => {
       });
     })
     .then(() => {
+      if (!state.layerInfo) return;
       handleLayerData(state.layerInfo);
       state.showLayerDialog = false;
     });
@@ -485,7 +493,7 @@ onMounted(() => {
     // 保存当前场景id
     state.id = Number(route.params.id);
     localStorage.setItem('sceneId', state.id);
-    initScene(state.id);
+    initLeftTree(state.id, initScene);
     simulateProgress();
   });
 });
