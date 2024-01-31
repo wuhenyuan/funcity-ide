@@ -7,7 +7,7 @@
     text-color="#B4B7C1"
     menu-trigger="click"
     close-on-click-outside="true"
-    ref="menu"
+    ref="suMenu"
   >
     <el-sub-menu
       class="nav-container"
@@ -227,7 +227,7 @@ const props = defineProps({
 const activeIndex = ref(0);
 const activeMenu = ref(0);
 const activeAside = ref(0);
-const menu = ref(null);
+const suMenu = ref(null);
 
 // 判断是否存在二级分类
 const isExistSecondLevelMenu = (data) => {
@@ -281,10 +281,10 @@ watch(
     if (n) {
       emits('hanldeSub', 'opne', '');
       nextTick(() => {
-        menu.value.open('0');
+        suMenu.value.open('0');
       });
     } else {
-      menu.value.close('0');
+      suMenu.value.close('0');
     }
   }
 );
