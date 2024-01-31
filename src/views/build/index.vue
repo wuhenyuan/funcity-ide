@@ -105,6 +105,7 @@ import { getActive, setActive } from '@/utils/auth';
 import useFrontToMap from '@/hooks/useFrontToMap';
 import LoadingController from '@/utils/loading';
 import * as funcityIde from '../../funcity';
+import { result } from 'lodash';
 
 // 全局代理的数据
 const dom = ref();
@@ -155,7 +156,9 @@ const state = reactive({
         list: []
       }
     ]
-  }
+  },
+  cityResult: undefined,
+  cityStart: true
   // layers: [
   //   { name: '我的数据', code: 0, level: 1, dataType: 'custom', enable: true, layers: [] },
   //   {
@@ -277,21 +280,24 @@ const getEffectData = () => {
     size: 100,
     current: 1
   };
-  cityStyleList(params).then((res) => {
+  return cityStyleList(params).then((res) => {
     const { code, result } = res.data;
     if (code !== 200) return;
     state.cityTemplate.template[0].list[0] = result.records[0];
     state.cityTemplate.template[1].list = result.records;
+    if (state.cityStart) handleEffect(result.records[0]);
+    return result;
   });
 };
 //点击效果模板逻辑处理
 const handleEffect = (val) => {
-  console.log(state.cityTemplate.template[0].list[0].id, 'id');
   state.cityTemplate.template[0].list[0] = val;
-  // cityStyleChat(val.id).then((res) => {
-  //   const { code, result } = res.data;
-  //   if (code !== 200) return;
-  // });
+  cityStyleChat(val.id).then((res) => {
+    const { code, result } = res.data;
+    if (code !== 200) return;
+    state.cityResult = JSON.parse(result.mapJson);
+    state.cityStart = false;
+  });
 };
 
 const handleLayerData = (layerInfo) => {
@@ -342,11 +348,12 @@ const initLeftTree = (moduleId, callback = () => {}) => {
 
 // 获取获取所有树列表
 const initScene = (params) => {
+  console.log(state.cityResult, 'state.cityResult');
   const funcity = new funcityIde.Funcity(
     dom.value,
     params,
     process.env.VITE_APP_MINIO_BASE_URL,
-    state.cityTemplate.template[0].list[0].id
+    state.cityResult
   );
   const { map, envManager } = funcity;
   // 传值
@@ -532,13 +539,14 @@ watch(
 );
 
 onMounted(() => {
-  nextTick(() => {
-    // 保存当前场景id
-    state.id = Number(route.params.id);
-    localStorage.setItem('sceneId', state.id);
-    initLeftTree(state.id, initScene);
-    simulateProgress();
-    getEffectData();
+  getEffectData().then((result) => {
+    nextTick(() => {
+      // 保存当前场景id
+      state.id = Number(route.params.id);
+      localStorage.setItem('sceneId', state.id);
+      initLeftTree(state.id, initScene);
+      simulateProgress();
+    });
   });
 });
 
