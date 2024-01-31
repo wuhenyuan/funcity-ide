@@ -1,8 +1,8 @@
 /*
  * @Author: 苏东鹏
  * @Date: 2023-11-29 15:54:21
- * @LastEditors: cy
- * @LastEditTime: 2024-01-29 18:54:32
+ * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2024-01-31 16:38:58
  * @Description:Funcity 根模块，用于挂载各个组件
  */
 /* eslint-disable class-methods-use-this */
@@ -48,7 +48,7 @@ export class Funcity {
     const params = config;
     console.log(config);
 
-    const { ambient, dirctionLight, shadow, skybox, viewpoint, skyBox } =
+    const { ambient, dirctionLight, shadow, skybox, viewpoint, skyBox, specialEffects } =
       params.maptalksMap.options;
 
     const data = {
@@ -64,7 +64,8 @@ export class Funcity {
       shadow,
       skybox,
       skyBox,
-      viewpoint
+      viewpoint,
+      specialEffects
     };
     return {
       layers: params.layers,
@@ -113,8 +114,12 @@ export class Funcity {
       this.lightsControl = new LightsControl(viewer);
       this.animatiionThree(threeLayer);
     };
+
+    const sceneConfigClone = JSON.parse(JSON.stringify(sceneConfig));
+    sceneConfigClone.postProcess = config.specialEffects;
+    sceneConfigClone.environment = config.skybox;
     const groupLayer = new GroupGLLayer('group', [threeLayer], {
-      sceneConfig
+      sceneConfig: sceneConfigClone
     });
     groupLayer.addTo(map);
 

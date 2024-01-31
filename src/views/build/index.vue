@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2024-01-31 11:09:33
- * @LastEditors: oyzy
+ * @LastEditTime: 2024-01-31 14:53:42
+ * @LastEditors: chris.c Chris.C@frontop.cn
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
 -->
@@ -334,7 +334,7 @@ const initLeftTree = (moduleId, callback = () => {}) => {
     state.layers = state.layers.map((item, index) => {
       return { ...item, code: index };
     });
-
+    params.layers = state.layers;
     callback(params);
   });
 };
