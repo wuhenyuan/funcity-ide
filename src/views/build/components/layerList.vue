@@ -22,6 +22,7 @@ import { defineProps, ref, reactive, watch } from 'vue';
 import { useStore } from 'vuex';
 import { getAllCityLayersEdit, getLayersSort } from '@/api/build';
 import { ElMessage } from 'element-plus';
+import { cloneDeep } from 'lodash';
 
 const store = useStore();
 const props = defineProps({
@@ -60,7 +61,7 @@ const handleClick = (e) => {
 
   store.commit('updateActiveField', {
     fields: ['layerActive'],
-    values: [state.activeNode]
+    values: [cloneDeep(state.activeNode)]
   });
 };
 // 点击定位
@@ -249,31 +250,24 @@ const getListIds = (params) => {
 watch(
   () => props.list,
   (n) => {
+    console.log('%c [ n ]-253', 'font-size:13px; background:#612e9f; color:#a572e3;', n);
     if (n.length === 0 || !n) return;
-    // 保存当前树的id顺序
-    const ids = getListIds(state.list);
-    // 如果两次数据位置一致 不进行重新赋值
-    if (
-      !localStorage.getItem('treeListIds') ||
-      String(ids) !== localStorage.getItem('treeListIds')
-    ) {
-      state.treeVisible = false;
-      setTimeout(() => {
-        state.list = n.map((item) => {
-          return {
-            ...item,
-            layers: item.layers
-              ? item.layers.map((subItem) => {
-                  return typeof subItem === 'string' ? JSON.parse(subItem) : subItem;
-                })
-              : []
-          };
-        });
-        state.treeVisible = true;
-        localStorage.setItem('treeListIds', getListIds(state.list));
-        // layersSort();
-      }, 10);
-    }
+    state.treeVisible = false;
+    setTimeout(() => {
+      state.list = n.map((item) => {
+        return {
+          ...item,
+          layers: item.layers
+            ? item.layers.map((subItem) => {
+                return typeof subItem === 'string' ? JSON.parse(subItem) : subItem;
+              })
+            : []
+        };
+      });
+      state.treeVisible = true;
+      localStorage.setItem('treeListIds', getListIds(state.list));
+      // layersSort();
+    }, 10);
   },
   {
     immediate: true,
@@ -285,6 +279,16 @@ watch(
   () => store.state.active.layerRemove,
   (n) => {
     if (n && n.id) treeRef.value.remove(n);
+  }
+);
+// 更新树
+watch(
+  () => store.state.active.treeUpdate,
+  (n) => {
+    console.log('%c [ n 更新树 ]-287', 'font-size:13px; background:#0f7143; color:#53b587;', n);
+  },
+  {
+    deep: true
   }
 );
 </script>
