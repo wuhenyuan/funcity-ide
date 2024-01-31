@@ -3,10 +3,11 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-11-28 14:36:33
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-01-05 17:21:38
+ * @LastEditTime: 2024-01-30 15:14:40
  * @FilePath: \funcity-ide\src\funcity\core\LayerHandler\index.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
+import DataGenerator from '@/funcity/utils/DataGenerator';
 import GeoLineLayer from '../vtLayer/geoLineLayer';
 import GeoPolygonLayer from '../vtLayer/GeoPolygonLayer';
 import GeoPointLayer from '../vtLayer/geoPointLayer';
@@ -28,9 +29,72 @@ export default class LayerHandler {
   // 初始化图层
   initLayers(layers = []) {
     if (!Array.isArray(layers)) return;
-    layers.forEach((layer) => {
+    const lyrs = this.formatLayerData(layers);
+    console.log(lyrs);
+    lyrs.forEach((layer) => {
       this.loadLayerByType(layer);
     });
+  }
+
+  formatLayerData(layers) {
+    let data = [];
+    layers.forEach((lyr) => {
+      if (lyr.dataType === 'custom') {
+        data = [...data, ...lyr.layers.map((v) => JSON.parse(v))];
+      } else if (lyr.dataType === 'system') {
+        lyr.layers.forEach((city) => {
+          city.layers.forEach((v, i) => {
+            if (v.minioUrl === null) return;
+            if (!(i === 11 || i === 8 || i === 9 || i === 0 || i === 1 || i === 4)) return;
+            const styleParams = LayerHandler.getDefaultParams(v);
+            const param = {
+              ...styleParams,
+              fileName: v.name,
+              name: v.name,
+              url:
+                styleParams.dataType === 'polygon'
+                  ? `version-test/${v.minioUrl}`
+                  : `${this.viewer.baseUrl}version-test/${v.minioUrl}`,
+              fileType: 'geojson',
+              id: v.id
+            };
+            data.push(param);
+          });
+        });
+      }
+    });
+    console.log(data);
+    return data;
+  }
+
+  static getDefaultParams(lyr) {
+    const polygonTypes = ['建筑', '绿地', '水系', '区划'];
+    const lineTypes = [
+      '地铁',
+      '铁路',
+      '一级道路',
+      '人行道',
+      '高速公路',
+      '国道',
+      '其他道路',
+      '省道',
+      '县道'
+    ];
+    let dataType = '';
+    if (polygonTypes.includes(lyr.name)) {
+      dataType = 'polygon';
+    } else if (lineTypes.includes(lyr.name)) {
+      dataType = 'line';
+    }
+    if (!dataType) return null;
+    const formSet = {
+      type: 'geojson',
+      name: '线数据',
+      enable: true,
+      dataType
+    };
+    formSet.rightSideOptions = DataGenerator.genGeojsonOptionsByDataType(dataType);
+    return formSet;
   }
 
   // 根据不同图层初始化
