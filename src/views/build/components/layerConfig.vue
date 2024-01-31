@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-11-27 16:39:39
- * @LastEditTime: 2024-01-29 16:56:50
+ * @LastEditTime: 2024-01-31 15:09:11
  * @LastEditors: su
  * @Description: 图层设置
  * @FilePath: \funcity-ide\src\views\build\components\layerConfig.vue
@@ -1327,9 +1327,15 @@ const handleChange = (name, value, configName) => {
     config: JSON.stringify(state.data),
     activeStatus: true
   }).then((res) => {
-    console.log(state.data);
     const { code } = res.data;
     if (code !== 200) return;
+    // 修改图层名称 通知左侧树更新
+    if (name === 'name') {
+      store.commit('updateActiveField', {
+        fields: ['treeUpdate'],
+        values: [state.data]
+      });
+    }
     store.commit('updateActiveField', {
       fields: ['layerActiveObj'],
       values: [{ name, value, configName }]
