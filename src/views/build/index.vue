@@ -109,6 +109,7 @@ import {
   getAllCityLayersCopy,
   vectorUploadFile
 } from '@/api/build';
+import { cityStyleList, cityStyleChat } from '@/api/style';
 import { getAssetsGroup } from '@/api/asset';
 import { getPublicResourceDetailList } from '@/api/visual';
 import { getDateObj, uuid, base64ToFile, moveSort } from '@/utils/util';
@@ -324,6 +325,39 @@ const handleMenu = (params) => {
   }
 };
 
+//获取效果模板
+const getEffectData = () => {
+  const params = {
+    size: 100,
+    current: 1
+  };
+  return cityStyleList(params).then((res) => {
+    const { code, result } = res.data;
+    if (code !== 200) return;
+    state.cityTemplate.template[1].list = result.records.map((v) => {
+      return Object.assign(v, { isDefault: false, needRole: 'free' });
+    });
+    state.cityTemplate.template[0].list[0] = Object.assign(
+      result.records[result.records.length - 1],
+      { isDefault: true }
+    );
+
+    if (state.cityStart) handleEffect(result.records[result.records.length - 1]);
+    return result;
+  });
+};
+//点击效果模板逻辑处理
+const handleEffect = (val) => {
+  val.isDefault = true;
+  state.cityTemplate.template[0].list[0] = val;
+  cityStyleChat(val.id).then((res) => {
+    const { code, result } = res.data;
+    if (code !== 200) return;
+    state.cityResult = JSON.parse(result.mapJson);
+    state.cityStart = false;
+  });
+};
+
 //组件事件
 const handleSub = (type, params) => {
   console.log(type, params, 'sss');
@@ -474,7 +508,6 @@ const initLeftTree = (moduleId, callback = () => {}) => {
 
 // 获取获取所有树列表
 const initScene = (params) => {
-  console.log(state.cityResult, state.cityTemplate.template[0], 'state.cityResult');
   const funcity = new funcityIde.Funcity(
     dom.value,
     params,
