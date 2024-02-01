@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2024-01-29 14:45:49
- * @LastEditors: su
+ * @LastEditTime: 2024-01-31 14:53:42
+ * @LastEditors: chris.c Chris.C@frontop.cn
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
 -->
@@ -34,7 +34,11 @@
         }`"
       >
         <!-- 效果模板 -->
-        <effectTemplate v-if="state.activeMenu === 'effect'" />
+        <effectTemplate
+          v-if="state.activeMenu === 'effect'"
+          :state="state.cityTemplate"
+          @handleEffect="handleEffect"
+        />
         <!-- 全局场景设置 -->
         <el-tabs
           v-else-if="state.activeMenu === 'scene'"
@@ -113,6 +117,7 @@ import useFrontToMap from '@/hooks/useFrontToMap';
 import LoadingController from '@/utils/loading';
 import { menuTag } from '@/option/config.js';
 import * as funcityIde from '../../funcity';
+import { result } from 'lodash';
 
 // 全局代理的数据
 const dom = ref();
@@ -186,7 +191,19 @@ const state = reactive({
   envData: undefined,
   maptalksMap: {},
   environment: {},
-  layers: []
+  layers: [],
+  cityTemplate: {
+    template: [
+      { name: '当前选中', type: 'current', list: [] },
+      {
+        name: '模板库',
+        type: 'system',
+        list: []
+      }
+    ]
+  },
+  cityResult: undefined,
+  cityStart: true
   // layers: [
   //   { name: '我的数据', code: 0, level: 1, dataType: 'custom', enable: true, layers: [] },
   //   {
@@ -325,7 +342,6 @@ const handleSub = (type, params) => {
       else getChildDataList();
       break;
     case 'open':
-      console.log(11111);
       if (page.value.total === 0) handleMenu({ label: '图标' });
       break;
   }
@@ -432,8 +448,7 @@ const handleLayerData = (layerInfo) => {
   return type;
 };
 
-// 获取获取所有树列表
-const initScene = (moduleId) => {
+const initLeftTree = (moduleId, callback = () => {}) => {
   if (!moduleId) return;
   getAllCityLayers(moduleId).then((res) => {
     const { code, result } = res.data;
@@ -449,23 +464,36 @@ const initScene = (moduleId) => {
         params[item] = [];
       }
     });
-    const funcity = new funcityIde.Funcity(dom.value, params, process.env.VITE_APP_MINIO_BASE_URL);
-    const { map, envManager } = funcity;
-    // 传值
-    state.envData = envManager;
-    state.targetMap = map;
     state.layers = state.layers.map((item, index) => {
       return { ...item, code: index };
     });
-    console.log('%c [ state ]-307', 'font-size:13px; background:#744344; color:#b88788;', state);
-
-    window.funcity = funcity;
-    // 开发环境挂载
-    if (import.meta.env.DEV) {
-      window.map = funcity.map;
-    }
-    loadingController.hideLoading();
+    params.layers = state.layers;
+    callback(params);
   });
+};
+
+// 获取获取所有树列表
+const initScene = (params) => {
+  console.log(state.cityResult, state.cityTemplate.template[0], 'state.cityResult');
+  const funcity = new funcityIde.Funcity(
+    dom.value,
+    params,
+    process.env.VITE_APP_MINIO_BASE_URL,
+    state.cityResult
+  );
+  const { map, envManager } = funcity;
+  // 传值
+  state.envData = envManager;
+  state.targetMap = map;
+
+  console.log('%c [ state ]-307', 'font-size:13px; background:#744344; color:#b88788;', state);
+
+  window.funcity = funcity;
+  // 开发环境挂载
+  if (import.meta.env.DEV) {
+    window.map = funcity.map;
+  }
+  loadingController.hideLoading();
 };
 const initLayers = (config, type = 'custom') => {
   const userInfo = getActive('userInfo');
@@ -491,7 +519,8 @@ const initLayers = (config, type = 'custom') => {
       const { code, result } = res.data;
       if (code !== 200) return;
       state.layerInfo = JSON.parse(result.config);
-      initScene(state.id);
+      // initScene(state.id);
+      initLeftTree(state.id);
       // state.layers[layerIndex].layers = Array.isArray(state.layers[layerIndex].layers)
       //   ? state.layers[layerIndex].layers
       //   : [];
@@ -504,6 +533,7 @@ const initLayers = (config, type = 'custom') => {
       });
     })
     .then(() => {
+      if (!state.layerInfo) return;
       handleLayerData(state.layerInfo);
       state.showLayerDialog = false;
     });
@@ -635,12 +665,14 @@ watch(
 );
 
 onMounted(() => {
-  nextTick(() => {
-    // 保存当前场景id
-    state.id = Number(route.params.id);
-    localStorage.setItem('sceneId', state.id);
-    initScene(state.id);
-    simulateProgress();
+  getEffectData().then((result) => {
+    nextTick(() => {
+      // 保存当前场景id
+      state.id = Number(route.params.id);
+      localStorage.setItem('sceneId', state.id);
+      initLeftTree(state.id, initScene);
+      simulateProgress();
+    });
   });
 });
 
