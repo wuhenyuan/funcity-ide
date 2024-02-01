@@ -1,6 +1,6 @@
 <template>
   <el-menu
-    v-if="store.state.mutual.iconStatus"
+    v-if="store.state.mutual.iconStatus || status"
     :unique-opened="true"
     class="nav"
     mode="horizontal"
@@ -221,6 +221,10 @@ const props = defineProps({
   page: {
     type: Object,
     default: {}
+  },
+  status: {
+    type: Boolean,
+    default: false
   }
 });
 const activeIndex = ref(0);
