@@ -17,7 +17,6 @@
         @handleBtn="layerDrawerFun"
       />
       <submenu
-        :class="`submenu ${subStatus ? 'input' : 'out'}`"
         :baseList="topMenu[baseIndex]"
         :baseListDetail="baseListDetail"
         :page="page"
@@ -310,6 +309,7 @@ const handleMenu = (params) => {
 
 //组件事件
 const handleSub = (type, params) => {
+  console.log(type, params, 'sss');
   switch (type) {
     case 'subIndex':
       activeMenu.value = params;
@@ -325,7 +325,7 @@ const handleSub = (type, params) => {
       else getChildDataList();
       break;
     case 'open':
-      subStatus.value = true;
+      console.log(11111);
       if (page.value.total === 0) handleMenu({ label: '图标' });
       break;
   }
@@ -672,26 +672,6 @@ onBeforeUnmount(() => {
       white-space: nowrap;
       font-size: 12px;
     }
-  }
-}
-@keyframes fadeInout {
-  0% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0;
-  }
-  100% {
-    opacity: 1;
-  }
-}
-.submenu {
-  &.out {
-    display: none;
-    opacity: 0;
-  }
-  &.input {
-    animation: fadeInOut 2s ease-in-out infinite;
   }
 }
 

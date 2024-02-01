@@ -1,5 +1,6 @@
 <template>
   <el-menu
+    v-if="store.state.mutual.iconStatus"
     :unique-opened="true"
     class="nav"
     mode="horizontal"
@@ -206,9 +207,7 @@ import {
 import { useStore } from 'vuex';
 import addImage from '@/assets/images/icon/add.png';
 import { setMinioUrl } from '@/config';
-
 const store = useStore();
-
 const emits = defineEmits(['getSizeChange', 'getCurrentChange', 'handleSub']);
 const props = defineProps({
   baseList: {
@@ -279,8 +278,8 @@ watch(
   () => store.state.mutual.iconStatus,
   (n) => {
     if (n) {
-      emits('hanldeSub', 'opne', '');
       nextTick(() => {
+        emits('handleSub', 'open', null);
         suMenu.value.open('0');
       });
     } else {
