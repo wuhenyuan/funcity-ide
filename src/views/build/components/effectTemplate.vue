@@ -26,7 +26,7 @@
 </template>
 
 <script setup>
-import { reactive, defineProps, defineEmits } from 'vue';
+import { reactive, defineProps, defineEmits, onMounted } from 'vue';
 import { setMinioUrl } from '@/config';
 
 const props = defineProps({
@@ -125,10 +125,11 @@ const emits = defineEmits(['handleEffect']);
 //     }
 //   ]
 // });
-
 const handleClick = (val) => {
   emits('handleEffect', val);
 };
+
+onMounted(() => {});
 </script>
 
 <style lang="scss" scoped>
