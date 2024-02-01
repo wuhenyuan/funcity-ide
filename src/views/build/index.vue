@@ -21,6 +21,7 @@
         :baseListDetail="baseListDetail"
         :page="page"
         :openArray="openArray"
+        :status="subStatus"
         @handleSub="handleSub"
         @getSizeChange="handleSizeChange"
         @getCurrentChange="hanldeCurrentChange"
