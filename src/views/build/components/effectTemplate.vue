@@ -26,13 +26,13 @@
 </template>
 
 <script setup>
-import { reactive, defineProps, defineEmits, onMounted } from 'vue';
+import { defineProps, defineEmits, onMounted } from 'vue';
 import { setMinioUrl } from '@/config';
 
 const props = defineProps({
   state: {
     type: Object,
-    default: {}
+    default: () => {}
   }
 });
 

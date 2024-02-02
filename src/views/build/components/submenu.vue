@@ -194,47 +194,38 @@
   </el-menu>
 </template>
 <script setup>
-import {
-  onMounted,
-  reactive,
-  watch,
-  ref,
-  onBeforeUnmount,
-  nextTick,
-  defineProps,
-  defineEmits
-} from 'vue';
+import { watch, ref, nextTick, defineProps, defineEmits } from 'vue';
 import { useStore } from 'vuex';
 import addImage from '@/assets/images/icon/add.png';
 import { setMinioUrl } from '@/config';
+
 const store = useStore();
 const emits = defineEmits(['getSizeChange', 'getCurrentChange', 'handleSub']);
 const props = defineProps({
   baseList: {
     type: Array,
-    default: []
+    default: () => []
   },
   baseListDetail: {
     type: Array,
-    default: []
+    default: () => []
   },
   page: {
     type: Object,
-    default: {}
+    default: () => {}
   },
   status: {
     type: Boolean,
     default: false
   }
 });
-const activeIndex = ref(0);
 const activeMenu = ref(0);
 const activeAside = ref(0);
 const suMenu = ref(null);
 
 // 判断是否存在二级分类
 const isExistSecondLevelMenu = (data) => {
-  return data?.children ? true : false;
+  return !!data?.children;
 };
 
 const handleSubmenu = (index) => {
@@ -265,18 +256,18 @@ const handleAdd = (val) => {
   store.commit('updateIconStatus', false);
 };
 
-const initComponentOption = (option) => {
-  const { id, label, url, img } = option;
-  switch (this.componentType) {
-    case 'model':
-      this.componentOption = { ...this.customMod.option };
-      break;
-    case 'icon':
-      this.componentOption = { ...this.customIcon.option };
-      break;
-    default:
-      this.componentOption = { ...this.volumeLight.option };
-  }
+const initComponentOption = () => {
+  // const { id, label, url, img } = option;
+  // switch (this.componentType) {
+  //   case 'model':
+  //     this.componentOption = { ...this.customMod.option };
+  //     break;
+  //   case 'icon':
+  //     this.componentOption = { ...this.customIcon.option };
+  //     break;
+  //   default:
+  //     this.componentOption = { ...this.volumeLight.option };
+  // }
 };
 watch(
   () => store.state.mutual.iconStatus,
@@ -298,13 +289,13 @@ const markComponent = (option) => {
   initComponentOption(option);
 };
 
-const handleOperate = (type, params) => {
-  switch (type) {
-    case 'openAddGroupDialog':
-      break;
-    default:
-      break;
-  }
+const handleOperate = () => {
+  // switch (type) {
+  //   case 'openAddGroupDialog':
+  //     break;
+  //   default:
+  //     break;
+  // }
 };
 </script>
 <style lang="scss" scoped>
