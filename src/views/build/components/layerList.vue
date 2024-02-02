@@ -40,7 +40,8 @@ const state = reactive({
   treeVisible: false,
   defaultProps: {
     children: 'layers',
-    label: 'name'
+    label: 'name',
+    id: 'id'
   },
   isActive: null,
   activeNode: null,
@@ -101,6 +102,7 @@ const handleMove = (params, status) => {
 };
 // 控制显隐
 const handleVisible = (e) => {
+  console.log('%c [ e ]-105', 'font-size:13px; background:#64ad8c; color:#a8f1d0;', e);
   // 禁止事件穿透
   const { event } = window;
   event.stopPropagation();
@@ -108,8 +110,28 @@ const handleVisible = (e) => {
   if (e.level === 1) {
     setLayersEdit(e.data, true);
     const { code } = e.data;
+
+    state.list[code].enable = e.data.enable;
+    console.log(
+      '%c [ state.list[code] ]-115',
+      'font-size:13px; background:#adf73e; color:#f1ff82;',
+      state.list[code]
+    );
     e.data.layers.forEach((item, index) => {
       state.list[code].layers[index].enable = e.data.enable;
+      if (
+        state.list[code].layers[index]?.layers &&
+        state.list[code].layers[index]?.layers.length > 0
+      ) {
+        state.list[code].layers[index].layers = state.list[code].layers[index]?.layers.map(
+          (subItem) => {
+            return {
+              ...subItem,
+              enable: e.data.enable
+            };
+          }
+        );
+      }
       // 更新后台数据
       setLayersEdit(item);
     });
@@ -285,7 +307,14 @@ watch(
 watch(
   () => store.state.active.treeUpdate,
   (n) => {
-    console.log('%c [ n 更新树 ]-287', 'font-size:13px; background:#0f7143; color:#53b587;', n);
+    treeRef.value.updateKeyChildren(n.id, n);
+
+    console.log(
+      '%c [ n 更新树 ]-287',
+      'font-size:13px; background:#0f7143; color:#53b587;',
+      n,
+      treeRef.value.getNode(n.id)
+    );
   },
   {
     deep: true

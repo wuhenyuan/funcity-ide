@@ -468,6 +468,7 @@ export const Tiledefault = {
     token: '',
     subdomains: ['a', 'b', 'c', 'd'],
     attribution:
+      // eslint-disable-next-line sonarjs/no-duplicate-string
       '&copy; <a href="http://osm.org">OpenStreetMap</a> contributors, &copy; <a href="https://carto.com/">CARTO</a>',
     isBaseLayer: false,
     maskOptions: {

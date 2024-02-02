@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2024-01-31 14:53:42
- * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2024-02-02 09:44:45
+ * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
 -->
@@ -202,7 +202,7 @@ const state = reactive({
     ]
   },
   cityResult: undefined,
-  cityStart: true
+  cityStart: true,
   // layers: [
   //   { name: '我的数据', code: 0, level: 1, dataType: 'custom', enable: true, layers: [] },
   //   {
@@ -215,6 +215,7 @@ const state = reactive({
   //     layers: []
   //   }
   // ]
+  layersCity: ['建筑', '绿地', '水系', '区划', '高速公路', '国道', '省道']
 });
 useFrontToMap();
 
@@ -397,7 +398,6 @@ const handleMenu = (params) => {
       break;
   }
 };
-
 // 点击效果模板逻辑处理
 const handleEffect = (val) => {
   // eslint-disable-next-line no-param-reassign
@@ -501,7 +501,16 @@ const initLeftTree = (moduleId, callback = () => {}) => {
       }
     });
     state.layers = state.layers.map((item, index) => {
-      return { ...item, code: index };
+      const layerItem = item;
+      if (index === 1) {
+        layerItem.layers = item.layers.map((layer) => {
+          return {
+            ...layer,
+            layers: layer.layers.filter((data) => state.layersCity.includes(data.name))
+          };
+        });
+      }
+      return { ...layerItem, code: index };
     });
     params.layers = state.layers;
     callback(params);
@@ -671,7 +680,7 @@ const handleRangeClick = (params) => {
 };
 const simulateProgress = () => {
   // 使用示例
-  loadingController.showLoading();
+  loadingController.showLoading({ num: 90 });
 };
 /**
  * 监听获取新建图层数据

@@ -1,7 +1,7 @@
 /*
  * @Author: Su
  * @Date: 2023-12-14 15:58:39
- * @LastEditTime: 2023-12-14 17:09:03
+ * @LastEditTime: 2024-02-01 11:50:54
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\utils\loading.js
@@ -10,7 +10,7 @@ import LoadingBar from '@/assets/images/loading/LoadingBar.png';
 import loadBarBg from '@/assets/images/loading/progress1.png';
 
 export default class LoadingController {
-  constructor() {
+  constructor(data) {
     this.loadingElement = document.createElement('div');
     this.progressElement = document.createElement('div');
     this.progressBarBoxElement = document.createElement('div');
@@ -24,6 +24,12 @@ export default class LoadingController {
     this.loadingElement.appendChild(this.progressBarBoxElement);
     this.progressBarBoxElement.appendChild(this.progressBarElement);
     document.body.appendChild(this.loadingElement);
+    // loading进度
+    this.loadNum = data?.num || 100;
+    // loading 步数
+    this.loadStep = data?.step || 1;
+    this.progress = 0;
+    this.interval = null;
     this.loadStyle();
     this.loadTextStyle();
     this.loadBoxStyle();
@@ -83,8 +89,11 @@ export default class LoadingController {
   }
 
   hideLoading() {
+    this.loadNum = 100;
     this.stopProgress();
+    this.progress = 0;
     setTimeout(() => {
+      clearInterval(this.interval);
       this.loadingElement.style.display = 'none';
     }, 100);
   }
@@ -95,18 +104,22 @@ export default class LoadingController {
   }
 
   startProgress() {
-    let progress = 0;
-    const interval = setInterval(() => {
-      progress += 10;
-      if (progress > 100) {
-        clearInterval(interval);
-      } else {
-        this.updateProgress(progress);
+    this.progress = 0;
+    this.interval = setInterval(() => {
+      this.progress += this.loadStep;
+      if (this.progress <= this.loadNum) {
+        this.updateProgress(this.progress);
       }
+      // if (this.progress > 100) {
+      //   clearInterval(this.interval);
+      //   this.loadingElement.style.display = 'none';
+      // } else {
+      //   this.updateProgress(this.progress);
+      // }
     }, 10);
   }
 
   stopProgress() {
-    this.updateProgress(100);
+    this.updateProgress(this.loadNum);
   }
 }
