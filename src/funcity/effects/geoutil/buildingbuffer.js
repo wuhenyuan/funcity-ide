@@ -6,7 +6,7 @@
  * @Autor: cy
  * @Date: 2024-01-10 17:49:13
  * @LastEditors: cy
- * @LastEditTime: 2024-01-29 18:36:40
+ * @LastEditTime: 2024-02-01 14:36:04
  */
 /* eslint-disable no-sequences */
 /* eslint-disable no-plusplus */
@@ -623,6 +623,7 @@ export default class BuildingBuffer {
   }
 
   static getBufferGeomitry(position, normal, uv, indices) {
+    if (!position) return;
     const bufferGeomertry = new THREE.BufferGeometry();
     const color = new Float32Array(position.length);
     color.fill(1, 0, position.length);

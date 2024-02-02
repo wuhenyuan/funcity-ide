@@ -1,8 +1,8 @@
 /*
  * @Author: 苏东鹏
  * @Date: 2023-11-29 15:54:21
- * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-01-31 16:38:58
+ * @LastEditors: cy
+ * @LastEditTime: 2024-02-02 17:01:57
  * @Description:Funcity 根模块，用于挂载各个组件
  */
 /* eslint-disable class-methods-use-this */
@@ -27,12 +27,13 @@ import Composer from './ThreeManager/composer/composer';
 import SkyBox from './skybox';
 
 export class Funcity {
-  constructor(dom, config, baseUrl) {
+  constructor(dom, config, baseUrl, styleList) {
     this.map = null;
     this.envManager = null;
     this.defaultView = null;
     this.viewControl = null;
     this.postEffect = null;
+    this.styleList = styleList;
     // this.bloomLayer = createLayer(2);
     this.bloomStoreMateriels = {};
     // if (options && options.defaultView) {
@@ -112,7 +113,7 @@ export class Funcity {
     const threeLayer = this.initThreeLayer(map);
     threeLayer.prepareToDraw = () => {
       this.lightsControl = new LightsControl(viewer);
-      this.animatiionThree(threeLayer);
+      this.animatiionThree(viewer, threeLayer);
     };
 
     const sceneConfigClone = JSON.parse(JSON.stringify(sceneConfig));
@@ -155,7 +156,7 @@ export class Funcity {
     });
   }
 
-  animatiionThree(threeLayer) {
+  animatiionThree(viewer, threeLayer) {
     const renderer = threeLayer.getThreeRenderer();
     const scene = threeLayer.getScene();
     const camera = threeLayer.getCamera();
@@ -181,25 +182,25 @@ export class Funcity {
       smaaEnabled: false
     };
     const composer = new Composer(sceneObj, defaultParams);
-    Object.defineProperty(this.viewer, 'composer', {
+    Object.defineProperty(viewer, 'composer', {
       value: composer,
       enumerable: false,
       writable: false,
       configurable: false
     });
-    Object.defineProperty(this.viewer, 'threeRender', {
+    Object.defineProperty(viewer, 'threeRender', {
       value: renderer,
       enumerable: false,
       writable: false,
       configurable: false
     });
-    Object.defineProperty(this.viewer, 'threeCamera', {
+    Object.defineProperty(viewer, 'threeCamera', {
       value: camera,
       enumerable: false,
       writable: false,
       configurable: false
     });
-    Object.defineProperty(this.viewer, 'threeScene', {
+    Object.defineProperty(viewer, 'threeScene', {
       value: scene,
       enumerable: false,
       writable: false,
@@ -238,8 +239,9 @@ export class Funcity {
       // map.options.centerCross = true;
 
       // 初始化图层
-      this.layerHandler = new LayerHandler(viewer);
-      this.layerHandler.initLayers(config.layers);
+      this.layerHandler = new LayerHandler(viewer, this.styleList);
+      this.layersConfig = this.layerHandler.initLayers(config.layers);
+      console.log(this.layersConfig);
       // 天空盒图层
       SkyBox.addSkyBoxLayer(map, config.skyBox);
       // 环境模块
@@ -262,7 +264,29 @@ export class Funcity {
     }
     this.map = map;
     this.viewer = viewer;
+
     return this;
+  }
+
+  addCityLayers(citys) {
+    this.layerHandler.initLayers([citys]);
+  }
+
+  switchStyle(layers, styleList) {
+    this.styleList = styleList;
+    this.layerHandler.setStyleList(styleList);
+    const cityslayers = layers.filter((item) => {
+      return item.name === 'fun城市';
+    })[0];
+    const citys = cityslayers ? cityslayers.layers : [];
+    citys.forEach((city) => {
+      this.layerHandler.removeLayer(city);
+    });
+    this.addCityLayers(cityslayers);
+  }
+
+  removeLayer(lyr) {
+    this.layerHandler.removeLayer(lyr);
   }
 
   create(dom, baseUrl) {
@@ -295,7 +319,7 @@ export class Funcity {
     });
     threeLayer.prepareToDraw = () => {
       this.lightsControl = new LightsControl(viewer);
-      this.animatiionThree(threeLayer);
+      this.animatiionThree(viewer, threeLayer);
     };
 
     // 根图层-必须
