@@ -91,13 +91,13 @@ import { onMounted, reactive, watch, ref, onBeforeUnmount, nextTick } from 'vue'
 import { useRouter, useRoute } from 'vue-router';
 import { useStore } from 'vuex';
 import html2canvas from 'html2canvas';
+import { ElMessage, ElMessageBox } from 'element-plus';
 import layerDrawer from '@/views/build/components/layerDrawer.vue';
 import layerDialog from '@/components/layer/layerDialog.vue';
 import environmentCom from '@/views/build/components/environment.vue';
 import EnvironmentThree from '@/views/build/components/EnvironmentThree.vue';
 import mapTop from '@/views/build/components/mapTop.vue';
 import rangeSelect from '@/views/build/components/rangeSelect.vue';
-import { ElMessage, ElMessageBox } from 'element-plus';
 import layerConfig from '@/views/build/components/layerConfig.vue';
 import mapControl from '@/views/build/components/mapControl.vue';
 import submenu from '@/views/build/components/submenu.vue';
@@ -117,9 +117,8 @@ import { getDateObj, uuid, base64ToFile, moveSort } from '@/utils/util';
 import { getActive, setActive } from '@/utils/auth';
 import useFrontToMap from '@/hooks/useFrontToMap';
 import LoadingController from '@/utils/loading';
-import { menuTag } from '@/option/config.js';
+import { menuTag } from '@/option/config';
 import * as funcityIde from '../../funcity';
-import { result } from 'lodash';
 
 // 全局代理的数据
 const dom = ref();
@@ -135,17 +134,15 @@ const menu = {
   地形服务: '地形服务'
 };
 
-//顶部图标和模型
+// 顶部图标和模型
 const categoryValue = ref('全部');
 const baseIndex = ref(0);
 const subStatus = ref(false);
 const baseListDetail = ref([]);
 const categoryList = ref([]);
-const baseList = ref([]);
 const activeMenu = ref(0);
 const activeAside = ref(0);
 const openArray = ref([]);
-const submenuRef = ref(null);
 const page = ref({
   pageSize: 9,
   current: 1,
@@ -235,6 +232,81 @@ const saveScenePic = () => {
     return canvas.toDataURL('image/jpg'); // 转base64
   });
 };
+
+// 获取系统资产的具体内容
+const getSystemBaseListDetail = async (category = '全部') => {
+  if (!(activeMenu.value === 0 || categoryList.value.length || baseIndex.value === 1)) return;
+  let id;
+  // 模型
+  if (baseIndex.value === 0) id = categoryList.value.find((item) => item.label === category)?.id;
+  // 图标
+  else id = topMenu.value[baseIndex.value][0].children[activeAside.value]?.id;
+  if (!id) return;
+  const groupIds = Array.isArray(id) ? id : [id];
+  if (!groupIds.length) {
+    baseListDetail.value = [];
+    return;
+  }
+  const detail = await getPublicResourceDetailList({
+    size: page.value.pageSize, // 每页放多少个
+    current: page.value.current, // 当前页码
+    groupIds
+  }).then((res) => res.data);
+  const { success, result } = detail;
+  if (!success) return;
+  baseListDetail.value = result.records;
+  page.value.total = result.total;
+  if (baseListDetail.value.length === 0 && page.value.current !== 1) page.value.current = 1;
+};
+
+const handleSizeChange = (val) => {
+  page.value.pageSize = val;
+  getSystemBaseListDetail(categoryValue.value);
+};
+
+const hanldeCurrentChange = (val) => {
+  page.value.current = val;
+  getSystemBaseListDetail(categoryValue.value);
+};
+
+// 获取图标资源
+const getIconData = () => {
+  getAssetsGroup().then((res) => {
+    const { success, result } = res.data;
+    if (!success) return;
+    // 系统资产
+    const systemDataList = result?.systemModelGroups?.list || [];
+    // 我的资产
+    const personalDataList = result?.modelGroups?.list || [];
+    const count = result?.modelGroups?.count || 0;
+    // 系统资产分组列表赋值
+    topMenu.value[baseIndex.value][0].children = systemDataList[baseIndex.value]?.list;
+    // 二级分类恢复默认值
+    categoryValue.value = '全部';
+    // activeMenu: 模型/图标为0,我的为1
+    if (activeMenu.value === 0 && baseIndex.value < 2) {
+      setTimeout(() => getSystemBaseListDetail(categoryValue.value), 50);
+    }
+    // 我的资产分组列表赋值
+    // baseIndex: 0为模型，1为图标 分别对应isSub的component-model和component-icon
+    topMenu.value[baseIndex.value][1].allCount = count;
+    const updataChildren = [
+      ...personalDataList.map((item) => {
+        return {
+          ...item,
+          label: item.name
+        };
+      }),
+      {
+        ...menuTag.assets[1].children[0],
+        count: res.data?.result?.modelGroups?.unCount
+      }
+    ];
+    topMenu.value[baseIndex.value][1].children = updataChildren;
+    // if (activeMenu.value === 1) getChildDataList();
+  });
+};
+
 const downloadBase64Image = (base64, fileName) => {
   const a = document.createElement('a');
   a.href = base64;
@@ -326,7 +398,20 @@ const handleMenu = (params) => {
   }
 };
 
-//获取效果模板
+// 点击效果模板逻辑处理
+const handleEffect = (val) => {
+  // eslint-disable-next-line no-param-reassign
+  val.isDefault = true;
+  state.cityTemplate.template[0].list[0] = val;
+  cityStyleChat(val.id).then((res) => {
+    const { code, result } = res.data;
+    if (code !== 200) return;
+    state.cityResult = JSON.parse(result.mapJson);
+    state.cityStart = false;
+  });
+};
+
+// 获取效果模板
 const getEffectData = () => {
   const params = {
     size: 100,
@@ -342,26 +427,14 @@ const getEffectData = () => {
       result.records[result.records.length - 1],
       { isDefault: true }
     );
-
     if (state.cityStart) handleEffect(result.records[result.records.length - 1]);
+    // eslint-disable-next-line consistent-return
     return result;
   });
 };
-//点击效果模板逻辑处理
-const handleEffect = (val) => {
-  val.isDefault = true;
-  state.cityTemplate.template[0].list[0] = val;
-  cityStyleChat(val.id).then((res) => {
-    const { code, result } = res.data;
-    if (code !== 200) return;
-    state.cityResult = JSON.parse(result.mapJson);
-    state.cityStart = false;
-  });
-};
 
-//组件事件
+// 组件事件
 const handleSub = (type, params) => {
-  console.log(type, params, 'sss');
   switch (type) {
     case 'subIndex':
       activeMenu.value = params;
@@ -374,92 +447,20 @@ const handleSub = (type, params) => {
       categoryValue.value = '全部';
       if (baseIndex.value > 1) return; // z
       if (activeMenu.value === 0) setTimeout(() => getSystemBaseListDetail(), 50);
-      else getChildDataList();
+      // else getChildDataList();
       break;
     case 'open':
       if (page.value.total === 0) handleMenu({ label: '图标' });
       break;
+    default:
+      break;
   }
-};
-
-//获取图标资源
-const getIconData = () => {
-  getAssetsGroup().then((res) => {
-    const { success, result } = res.data;
-    if (!success) return;
-    // 系统资产
-    const systemDataList = result?.systemModelGroups?.list || [];
-    // 我的资产
-    const personalDataList = result?.modelGroups?.list || [];
-    const count = result?.modelGroups?.count || 0;
-    // 系统资产分组列表赋值
-    topMenu.value[baseIndex.value][0].children = systemDataList[baseIndex.value]?.list;
-    // 二级分类恢复默认值
-    categoryValue.value = '全部';
-    // activeMenu: 模型/图标为0,我的为1
-    if (activeMenu.value === 0 && baseIndex.value < 2) {
-      setTimeout(() => getSystemBaseListDetail(categoryValue.value), 50);
-    }
-    // 我的资产分组列表赋值
-    // baseIndex: 0为模型，1为图标 分别对应isSub的component-model和component-icon
-    topMenu.value[baseIndex.value][1].allCount = count;
-    const updataChildren = [
-      ...personalDataList.map((item) => {
-        return {
-          ...item,
-          label: item.name
-        };
-      }),
-      {
-        ...menuTag.assets[1].children[0],
-        count: res.data?.result?.modelGroups?.unCount
-      }
-    ];
-    topMenu.value[baseIndex.value][1].children = updataChildren;
-    if (activeMenu.value === 1) getChildDataList();
-  });
 };
 
 // const getCategoryList = (list) => {
 //   categoryList.value = [{ label: '全部', id: (list || []).map((item) => item.id) }, ...list];
 //   return ['全部', ...(list || []).map((item) => item.label)];
 // };
-
-// 获取系统资产的具体内容
-const getSystemBaseListDetail = async (category = '全部') => {
-  if (!(activeMenu.value === 0 || categoryList.value.length || baseIndex.value === 1)) return;
-  let id;
-  // 模型
-  if (baseIndex.value === 0) id = categoryList.value.find((item) => item.label === category)?.id;
-  // 图标
-  else id = topMenu.value[baseIndex.value][0].children[activeAside.value]?.id;
-  if (!id) return;
-  const groupIds = Array.isArray(id) ? id : [id];
-  if (!groupIds.length) {
-    baseListDetail.value = [];
-    return;
-  }
-  const detail = await getPublicResourceDetailList({
-    size: page.value.pageSize, // 每页放多少个
-    current: page.value.current, // 当前页码
-    groupIds
-  }).then((res) => res.data);
-  const { success, result } = detail;
-  if (!success) return;
-  baseListDetail.value = result.records;
-  page.value.total = result.total;
-  if (baseListDetail.value.length === 0 && page.value.current !== 1) page.value.current = 1;
-};
-
-const handleSizeChange = (val) => {
-  page.value.pageSize = val;
-  getSystemBaseListDetail(categoryValue.value);
-};
-
-const hanldeCurrentChange = (val) => {
-  page.value.current = val;
-  getSystemBaseListDetail(categoryValue.value);
-};
 
 const handleLayerData = (layerInfo) => {
   const { map, layerHandler } = window.funcity;
@@ -699,7 +700,7 @@ watch(
 );
 
 onMounted(() => {
-  getEffectData().then((result) => {
+  getEffectData().then(() => {
     nextTick(() => {
       // 保存当前场景id
       state.id = Number(route.params.id);
