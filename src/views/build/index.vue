@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2024-02-02 09:44:45
- * @LastEditors: su
+ * @LastEditTime: 2024-02-02 17:12:20
+ * @LastEditors: cy
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
 -->
@@ -398,15 +398,16 @@ const handleMenu = (params) => {
       break;
   }
 };
-// 点击效果模板逻辑处理
+
 const handleEffect = (val) => {
-  // eslint-disable-next-line no-param-reassign
-  val.isDefault = true;
   state.cityTemplate.template[0].list[0] = val;
   cityStyleChat(val.id).then((res) => {
     const { code, result } = res.data;
     if (code !== 200) return;
     state.cityResult = JSON.parse(result.mapJson);
+    if (window.funcity) {
+      window.funcity.switchStyle(state.layers, state.cityResult);
+    }
     state.cityStart = false;
   });
 };
@@ -485,6 +486,7 @@ const handleLayerData = (layerInfo) => {
 };
 
 const initLeftTree = (moduleId, callback = () => {}) => {
+  console.log('initLeftTree=============================');
   if (!moduleId) return;
   getAllCityLayers(moduleId).then((res) => {
     const { code, result } = res.data;
@@ -539,6 +541,15 @@ const initScene = (params) => {
   }
   loadingController.hideLoading();
 };
+
+const addCity = (params) => {
+  if (!window.funcity) return;
+  const curCityLayer = params.layers.filter((item) => {
+    return item.name === 'fun城市';
+  })[0];
+  window.funcity.addCityLayers(curCityLayer);
+};
+
 const initLayers = (config, type = 'custom') => {
   const userInfo = getActive('userInfo');
   const params =
@@ -564,7 +575,7 @@ const initLayers = (config, type = 'custom') => {
       if (code !== 200) return;
       state.layerInfo = JSON.parse(result.config);
       // initScene(state.id);
-      initLeftTree(state.id);
+      initLeftTree(state.id, addCity);
       // state.layers[layerIndex].layers = Array.isArray(state.layers[layerIndex].layers)
       //   ? state.layers[layerIndex].layers
       //   : [];
@@ -616,7 +627,7 @@ const removeLayer = (selected) => {
         fields: ['layerRemove'],
         values: [selected]
       });
-      window.funcity.layerHandler.remove(selected);
+      window.funcity.removeLayer(selected);
     });
   });
 };

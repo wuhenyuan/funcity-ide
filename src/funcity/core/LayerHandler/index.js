@@ -2,12 +2,12 @@
 /*
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-11-28 14:36:33
- * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-02-02 10:06:59
+ * @LastEditors: cy
+ * @LastEditTime: 2024-02-02 17:10:59
  * @FilePath: \funcity-ide\src\funcity\core\LayerHandler\index.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
-import DataGenerator from '@/funcity/utils/DataGenerator';
+// import DataGenerator from '@/funcity/utils/DataGenerator';
 import GeoLineLayer from '../vtLayer/geoLineLayer';
 import GeoPolygonLayer from '../vtLayer/GeoPolygonLayer';
 import GeoPointLayer from '../vtLayer/geoPointLayer';
@@ -16,58 +16,79 @@ import FTWmsTileLayer from '../tileLayer/wmsTileLayer';
 import TerrainLayer from './TerrainLayer';
 
 export default class LayerHandler {
-  constructor(viewer) {
+  constructor(viewer, styleList) {
+    this.styleList = styleList;
     this.viewer = viewer;
     this.map = viewer.map;
     this.labor = {
       tilelayers: []
     };
+    this.citys = [];
     this.initLabor();
     this.terrainLayer = new TerrainLayer(this.map.getLayer('group'));
   }
 
+  setStyleList(styleList) {
+    this.styleList = styleList;
+  }
+
   // 初始化图层
   initLayers(layers = []) {
-    if (!Array.isArray(layers)) return;
-    const lyrs = this.formatLayerData(layers);
-    console.log(lyrs);
-    lyrs.forEach((layer) => {
+    if (!Array.isArray(layers)) return null;
+    const lyrsdata = this.formatLayerData(layers);
+    lyrsdata[0].forEach((layer) => {
       this.loadLayerByType(layer);
     });
+    return lyrsdata[1];
   }
 
   formatLayerData(layers) {
+    console.log(this.citys);
     let data = [];
+    // eslint-disable-next-line sonarjs/cognitive-complexity
     layers.forEach((lyr) => {
       if (lyr.dataType === 'custom') {
         data = [...data, ...lyr.layers.map((v) => JSON.parse(v))];
       } else if (lyr.dataType === 'system') {
         lyr.layers.forEach((city) => {
-          city.layers.forEach((v, i) => {
+          const layerconfig = [];
+          city.layers.forEach((v) => {
             if (v.minioUrl === null) return;
-            if (!(i === 11 || i === 8 || i === 9 || i === 0 || i === 1 || i === 4)) return;
-            const styleParams = LayerHandler.getDefaultParams(v);
+            const curtype = v.type === 'geojson' ? v.fileType : v.type;
+            const curstyle = this.styleList.filter((st) => {
+              return st.type === curtype;
+            })[0];
+            if (!curstyle) return;
+            // const styleParams = LayerHandler.getDefaultParams(v);
             const param = {
-              ...styleParams,
+              ...v,
+              fileType: curtype,
+              rightSideOptions: curstyle.rightSideOptions,
               fileName: v.name,
-              name: v.name,
-              url:
-                styleParams.dataType === 'polygon'
-                  ? `version-test/${v.minioUrl}`
-                  : `${this.viewer.baseUrl}version-test/${v.minioUrl}`,
-              fileType: 'geojson',
-              id: v.id
+              url: `version-test/${v.minioUrl}`,
+              // styleParams.dataType === 'polygon'
+              //   ? `version-test/${v.minioUrl}`
+              //   : `${this.viewer.baseUrl}version-test/${v.minioUrl}`,
+              type: 'geojson',
+              id: v.id,
+              enable: true,
+              dataType: LayerHandler.getdataType(v)
             };
-            data.push(param);
+            if (!this.citys.includes(city.name)) {
+              data.push(param);
+            }
+            layerconfig.push(param);
           });
+          // eslint-disable-next-line no-param-reassign
+          city.layers = layerconfig;
+          this.citys.push(city.name);
         });
       }
     });
-    console.log(data);
-    return data;
+    return [data, layers];
   }
 
-  static getDefaultParams(lyr) {
+  static getdataType(lyr) {
     const polygonTypes = ['建筑', '绿地', '水系', '区划'];
     const lineTypes = [
       '地铁',
@@ -87,14 +108,7 @@ export default class LayerHandler {
       dataType = 'line';
     }
     if (!dataType) return null;
-    const formSet = {
-      type: 'geojson',
-      name: '线数据',
-      enable: true,
-      dataType
-    };
-    formSet.rightSideOptions = DataGenerator.genGeojsonOptionsByDataType(dataType);
-    return formSet;
+    return dataType;
   }
 
   // 根据不同图层初始化
@@ -212,6 +226,19 @@ export default class LayerHandler {
         break;
       default:
         break;
+    }
+  }
+
+  removeLayer(lyr) {
+    if (lyr.layers) {
+      lyr.layers.forEach((layer) => {
+        this.remove(layer);
+      });
+      this.citys = this.citys.filter((item) => {
+        return item !== lyr.name;
+      });
+    } else {
+      this.remove(lyr);
     }
   }
 
