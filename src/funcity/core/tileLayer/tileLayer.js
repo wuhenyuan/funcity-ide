@@ -3,7 +3,7 @@
  * @Autor: cy
  * @Date: 2023-12-01 15:40:35
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-01-18 17:28:35
+ * @LastEditTime: 2024-02-02 09:34:00
  */
 /* eslint-disable sonarjs/no-identical-functions */
 import * as maptalks from 'maptalks';
@@ -64,7 +64,7 @@ export default class FTTileLayer {
     this.options = options;
     this.tileLayer = null;
     this.initlayer();
-    this.initGui();
+    // this.initGui();
   }
 
   initGui() {
