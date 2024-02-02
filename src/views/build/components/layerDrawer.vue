@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-16 11:22:40
- * @LastEditTime: 2023-12-18 14:26:12
+ * @LastEditTime: 2024-02-01 14:54:02
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\components\layerDrawer.vue
@@ -50,6 +50,7 @@
 import { defineEmits, onMounted, reactive, watch, defineProps } from 'vue';
 import layerListCom from '@/views/build/components/layerList.vue';
 import { getQueryByTimeList } from '@/api/build';
+import { cloneDeep } from 'lodash';
 import store from '../../../store';
 
 const emits = defineEmits(['handleBtn']);
@@ -57,15 +58,16 @@ const props = defineProps({
   moduleId: { type: Number },
   data: { type: Array }
 });
+const topCofig = [
+  { id: 1, title: '添加', icon: 'tianjia', disabled: false },
+  { id: 2, title: '置顶', icon: 'zhiding', disabled: false },
+  { id: 3, title: '置底', icon: 'zhidi', disabled: false },
+  { id: 4, title: '复制', icon: 'copy', disabled: false },
+  { id: 5, title: '删除图层', icon: 'shanchu1', disabled: false }
+];
 const state = reactive({
   active: '图层',
-  footer: [
-    { id: 1, title: '添加', icon: 'tianjia', disabled: false },
-    { id: 2, title: '置顶', icon: 'zhiding', disabled: false },
-    { id: 3, title: '置底', icon: 'zhidi', disabled: false },
-    { id: 4, title: '复制', icon: 'copy', disabled: false },
-    { id: 5, title: '删除图层', icon: 'shanchu1', disabled: false }
-  ],
+  footer: cloneDeep(topCofig),
   defaultLayer: [
     {
       id: 'layer-0',
@@ -90,6 +92,7 @@ const state = reactive({
 });
 // 底部按钮点击
 const handleClickBtn = (params) => {
+  if (params.disabled) return;
   if (!params.disabled) emits('handleBtn', params);
 };
 const handleChange = (params) => {
@@ -106,39 +109,18 @@ const handleClick = (params) => {
   if (state.historyActive === params.id) return;
   state.historyActive = params.id;
 };
-// const initTreeData = (params) => {
-//   console.log('%c [ params ]-94', 'font-size:13px; background:#4fba76; color:#93feba;', params);
-// };
 // watch(
-//   () => store.state.active.layerList,
+//   () => store.state.active.layerActive,
 //   (n) => {
-//     state.layerList = [];
-//     if (n) {
-//       /**
-//        * 在深度监听关闭的情况下，只能通过赋值的形式进行传值
-//        * 这样子组件才能监听到数据。
-//        * 由于子组件也进行深度监听，双重深度监听会导致vue出现一个报错
-//        */
-//       // state.layerList = n;
-//       state.layerList = n;
-//       state.layerList.push(...state.defaultLayer);
-//     }
+//     state.footer[0].disabled = n?.label === '地面';
+//     state.footer[2].disabled = n?.label === '地面';
 //   },
 //   { immediate: true, deep: false }
 // );
 watch(
-  () => store.state.active.layerActive,
-  (n) => {
-    state.footer[0].disabled = n?.label === '地面';
-    state.footer[2].disabled = n?.label === '地面';
-  },
-  { immediate: true, deep: false }
-);
-watch(
   () => props.data,
   (n) => {
     state.layerList = n;
-    // initTreeData(n);
   },
   { deep: true }
 );
@@ -147,6 +129,21 @@ watch(
   () => {
     handleChange(state.active);
     state.historyActive = null;
+  }
+);
+watch(
+  () => store.state.active.layerActive,
+  (n) => {
+    if (n.areaCode) {
+      state.footer = state.footer.map((item) => {
+        return {
+          ...item,
+          disabled: item.title !== '添加'
+        };
+      });
+    } else {
+      state.footer = cloneDeep(topCofig);
+    }
   }
 );
 onMounted(() => {});
@@ -176,6 +173,8 @@ onMounted(() => {});
     }
     &[disabled='true'] {
       color: var(--default-color);
+      opacity: 0.2;
+      cursor: not-allowed;
       &:hover {
         color: var(--default-color);
       }

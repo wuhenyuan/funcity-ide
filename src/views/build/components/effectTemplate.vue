@@ -14,7 +14,9 @@
             <span>{{ subItem.name }}</span>
             <div :class="[`map-template-img`, { active: subItem.isDefault }]">
               <div class="thumbnail" @click="handleClick(subItem)">
-                <img :src="setMinioUrl(subItem.picPath)" alt="" />
+                <img v-if="subItem.picPath" :src="setMinioUrl(subItem.picPath)" alt="" />
+                <img class="main-list-img" v-else src="@img/bg/default_content_item.png" alt="" />
+
                 <div :class="`map-template-type map-template-type-${subItem.needRole}`"></div>
               </div>
             </div>
@@ -29,7 +31,7 @@
 import { defineProps, defineEmits, onMounted } from 'vue';
 import { setMinioUrl } from '@/config';
 
-const props = defineProps({
+defineProps({
   state: {
     type: Object,
     default: () => {}

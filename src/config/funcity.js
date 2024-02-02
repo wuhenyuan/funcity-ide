@@ -1,4 +1,58 @@
-export const testData = [];
+// 默认底图配置
+export const baseConfig = [
+  {
+    layerType: 'wmts',
+    rightSideOptions: {
+      layerFormat: 'png',
+      subdomains: ['a', 'b', 'c', 'd'],
+      isBaseLayer: false,
+      crs: 'EPSG:3857',
+      attribution:
+        '&copy; <a href="http://osm.org">OpenStreetMap</a> contributors, &copy; <a href="https://carto.com/">CARTO</a>',
+      layerName: 'mars:hfgh',
+      maskOptions: {
+        sepia: 0,
+        brightness: 100,
+        invert: 92,
+        saturate: 0,
+        enable: true,
+        'hue-rotate': 0,
+        contrast: 105
+      },
+      url: 'http://t0.tianditu.gov.cn/vec_w/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=vec&STYLE=default&TILEMATRIXSET=w&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&tk=0e018e8c8af00c9073d72c6e4def7729',
+      token: ''
+    },
+    enable: true,
+    name: '底图',
+    type: 'TileLayer'
+  },
+  {
+    layerType: 'wmts',
+    rightSideOptions: {
+      layerFormat: 'png',
+      subdomains: ['a', 'b', 'c', 'd'],
+      isBaseLayer: false,
+      crs: 'EPSG:3857',
+      attribution:
+        '&copy; <a href="http://osm.org">OpenStreetMap</a> contributors, &copy; <a href="https://carto.com/">CARTO</a>',
+      layerName: 'mars:hfgh',
+      maskOptions: {
+        sepia: 0,
+        brightness: 100,
+        invert: 61,
+        saturate: 100,
+        enable: true,
+        'hue-rotate': 0,
+        contrast: 98
+      },
+      url: 'http://t0.tianditu.gov.cn/cva_w/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=cva&STYLE=default&TILEMATRIXSET=w&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&tk=0e018e8c8af00c9073d72c6e4def7729',
+      token: ''
+    },
+    enable: true,
+    name: '底图标注',
+    type: 'TileLayer'
+  }
+];
 
 export const cityData = [
   {
@@ -296,6 +350,14 @@ export const cityData = [
         }
       }
     },
-    layers: []
+    layers: [
+      {
+        name: '底图',
+        dataType: 'base',
+        areaCode: null,
+        enable: true,
+        layers: baseConfig
+      }
+    ]
   }
 ];
