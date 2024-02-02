@@ -3,7 +3,7 @@
  * @Autor: cy
  * @Date: 2023-12-01 15:40:35
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-02-02 09:34:00
+ * @LastEditTime: 2024-02-02 11:00:16
  */
 /* eslint-disable sonarjs/no-identical-functions */
 import * as maptalks from 'maptalks';
@@ -63,6 +63,7 @@ export default class FTTileLayer {
     this.map = viewer.map;
     this.options = options;
     this.tileLayer = null;
+    this.added = false;
     this.initlayer();
     // this.initGui();
   }
@@ -134,7 +135,8 @@ export default class FTTileLayer {
   resetLoad(params) {
     this.generateCssFilter(params);
     this.tileLayer.getRenderer().loadTileImage = this.loadImage(this.cssFilter);
-    this.tileLayer.forceReload();
+    // this.tileLayer.forceReload();
+    this.tileLayer.clear();
   }
 
   // svg滤镜
@@ -181,8 +183,8 @@ export default class FTTileLayer {
           this.tileLayer.getRenderer().loadTileImage = this.loadImage(this.cssFilter);
         } else {
           this.tileLayer.getRenderer().loadTileImage = this.originLoadTileImage;
-          this.tileLayer.forceReload();
         }
+        this.tileLayer.clear();
         break;
       default:
         break;
@@ -236,10 +238,11 @@ export default class FTTileLayer {
     };
     this.tileLayer.on('renderercreate', (e) => {
       this.originLoadTileImage = e.renderer.loadTileImage;
-      this.svgCsf = 'url(#ft-filter)';
-      if (this.options.rightSideOptions.maskOptions.enable) {
+      // this.svgCsf = 'url(#ft-filter)';
+      if (this.options.rightSideOptions.maskOptions.enable && !this.added) {
         e.renderer.loadTileImage = this.loadImage(this.cssFilter, this.svgCsf);
       }
+      this.added = true;
     });
 
     this.tileLayer.addTo(this.viewer.groupLayer);
