@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2024-02-02 17:24:25
- * @LastEditors: su
+ * @LastEditTime: 2024-02-04 17:07:08
+ * @LastEditors: chris.c Chris.C@frontop.cn
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
 -->
@@ -403,7 +403,7 @@ const handleEffect = (val) => {
   state.cityTemplate.template[0].list[0] = val;
   cityStyleChat(val.id).then((res) => {
     const { code, result } = res.data;
-    if (code !== 200) return;
+    if (code !== 200 || !result) return;
     state.cityResult = JSON.parse(result.mapJson);
     if (window.funcity) {
       window.funcity.switchStyle(state.layers, state.cityResult);
@@ -425,10 +425,10 @@ const getEffectData = () => {
       return Object.assign(v, { isDefault: false, needRole: 'free' });
     });
     state.cityTemplate.template[0].list[0] = Object.assign(
-      result.records[result.records.length - 1],
+      result.records.length === 0 ? [] : result.records[0],
       { isDefault: true }
     );
-    if (state.cityStart) handleEffect(result.records[result.records.length - 1]);
+    if (state.cityStart) handleEffect(result.records.length === 0 ? [] : result.records[0]);
     // eslint-disable-next-line consistent-return
     return result;
   });
