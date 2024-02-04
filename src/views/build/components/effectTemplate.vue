@@ -11,12 +11,11 @@
         <div class="title">{{ item.name }}</div>
         <div class="list-content">
           <div class="item" v-for="subItem in item.list" :key="subItem.id">
-            <span>{{ subItem.name }}</span>
+            <span class="main-list-title">{{ subItem.name }}</span>
             <div :class="[`map-template-img`, { active: subItem.isDefault }]">
               <div class="thumbnail" @click="handleClick(subItem)">
                 <img v-if="subItem.picPath" :src="setMinioUrl(subItem.picPath)" alt="" />
                 <img class="main-list-img" v-else src="@img/bg/default_content_item.png" alt="" />
-
                 <div :class="`map-template-type map-template-type-${subItem.needRole}`"></div>
               </div>
             </div>
@@ -148,32 +147,44 @@ onMounted(() => {});
     opacity: 0.9;
     height: calc(100% - 40px);
     .title {
-      font-size: 14px;
-      font-family: PingFangSC-Regular, PingFang SC, sans-serif;
+      font-size: 16px !important;
       font-weight: 400;
-      color: #fff;
+      color: #fff !important;
       padding: 12px 16px;
+      text-align: left;
+      border: none;
     }
     .list-content {
       display: flex;
       flex-flow: column;
       width: 100%;
       align-items: center;
-      // max-height: calc(100% - 46px);
-      max-height: 620px;
+      max-height: 100%;
+      // max-height: 620px;
       overflow-x: hidden;
       overflow-y: auto;
-      padding: 0 19px 0 20px;
+
       .item {
         height: 135px;
-        margin-bottom: 20px;
         z-index: 1;
         cursor: pointer;
+        position: relative;
+        margin-bottom: 20px;
+        &:last-child {
+          margin-bottom: 5px;
+        }
+        .main-list-title {
+          position: absolute;
+          left: 10px;
+          bottom: 10px;
+          z-index: 10;
+        }
         .map-template-img {
           width: 240px;
           height: 135px;
           border-radius: 6px;
           border: 1px solid #262626;
+          box-sizing: border-box;
           background-color: #000;
           background-size: 100% 100%;
           background-position: 50%;
@@ -183,15 +194,14 @@ onMounted(() => {});
           justify-content: space-between;
           position: relative;
           z-index: 1;
-          &:hover {
-          }
+
           .thumbnail {
             height: 100%;
             width: 100%;
-            border-radius: 6px;
             img {
               width: 100%;
               height: 100%;
+              border-radius: 6px;
             }
           }
         }
@@ -199,6 +209,18 @@ onMounted(() => {});
     }
     .current-template-container .map-template-img.active {
       border: 2px solid var(--system-color);
+    }
+  }
+  .system-template-container {
+    height: calc(100% - 290px);
+    padding-bottom: 5px;
+    box-sizing: border-box;
+    .list-content {
+      .map-template-img {
+        &:hover {
+          border: 1px solid var(--system-color);
+        }
+      }
     }
   }
 }
