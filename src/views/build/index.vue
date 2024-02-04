@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2024-02-02 17:12:20
+ * @LastEditTime: 2024-02-04 10:21:52
  * @LastEditors: cy
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -506,10 +506,13 @@ const initLeftTree = (moduleId, callback = () => {}) => {
       const layerItem = item;
       if (index === 1) {
         layerItem.layers = item.layers.map((layer) => {
-          return {
-            ...layer,
-            layers: layer.layers.filter((data) => state.layersCity.includes(data.name))
-          };
+          if (layer.layers) {
+            return {
+              ...layer,
+              layers: layer.layers.filter((data) => state.layersCity.includes(data.name))
+            };
+          }
+          return layer;
         });
       }
       return { ...layerItem, code: index };
