@@ -3,7 +3,7 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-11-28 14:36:33
  * @LastEditors: cy
- * @LastEditTime: 2024-02-04 11:43:20
+ * @LastEditTime: 2024-02-04 15:59:21
  * @FilePath: \funcity-ide\src\funcity\core\LayerHandler\index.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -235,20 +235,27 @@ export default class LayerHandler {
   toggleLayer(layer, isBool) {
     console.log(layer);
     if (!layer) return;
-    switch (layer.type) {
-      case 'geojson':
-        this.getLaborByType(layer).toggle(layer.id, isBool);
-        break;
-      case 'TileLayer':
-        this.getTileByOpt(layer).switchVisible(isBool);
-        break;
-      case '矢量切片':
-        break;
-      case '地形服务':
-        this.terrainLayer.toggle(isBool);
-        break;
-      default:
-        break;
+
+    if (layer.layers) {
+      layer.layers.forEach((lyr) => {
+        this.toggleLayer(lyr, layer.enable);
+      });
+    } else {
+      switch (layer.type) {
+        case 'geojson':
+          this.getLaborByType(layer).toggle(layer.id, isBool);
+          break;
+        case 'TileLayer':
+          this.getTileByOpt(layer).switchVisible(isBool);
+          break;
+        case '矢量切片':
+          break;
+        case '地形服务':
+          this.terrainLayer.toggle(isBool);
+          break;
+        default:
+          break;
+      }
     }
   }
 
