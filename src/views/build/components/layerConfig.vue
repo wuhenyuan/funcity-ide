@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-11-27 16:39:39
- * @LastEditTime: 2024-01-31 15:09:11
+ * @LastEditTime: 2024-02-04 14:04:57
  * @LastEditors: su
  * @Description: 图层设置
  * @FilePath: \funcity-ide\src\views\build\components\layerConfig.vue
@@ -1329,7 +1329,9 @@ const handleChange = (name, value, configName) => {
     type: 'layers',
     moduleId: localStorage.getItem('sceneId'),
     config: JSON.stringify(state.data),
-    activeStatus: true
+    activeStatus: true,
+    dataType: store.state.active.dataType,
+    enable: state.data.enable
   }).then((res) => {
     const { code } = res.data;
     if (code !== 200) return;
@@ -1348,7 +1350,7 @@ const handleChange = (name, value, configName) => {
 };
 const status = ref(false);
 const hanldeIcon = () => {
-  //赋值
+  // 赋值
   status.value = !store.state.mutual.iconStatus;
   store.commit('updateIconStatus', status.value);
 };

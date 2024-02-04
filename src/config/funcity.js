@@ -1,30 +1,30 @@
 // 默认底图配置
 export const baseConfig = [
   {
+    type: 'TileLayer',
+    name: '底图',
+    enable: true,
     layerType: 'wmts',
     rightSideOptions: {
+      layerName: 'mars:hfgh',
       layerFormat: 'png',
       subdomains: ['a', 'b', 'c', 'd'],
       isBaseLayer: false,
       crs: 'EPSG:3857',
       attribution:
         '&copy; <a href="http://osm.org">OpenStreetMap</a> contributors, &copy; <a href="https://carto.com/">CARTO</a>',
-      layerName: 'mars:hfgh',
       maskOptions: {
         sepia: 0,
         brightness: 100,
         invert: 92,
         saturate: 0,
-        enable: true,
+        enable: false,
         'hue-rotate': 0,
         contrast: 105
       },
       url: 'http://t0.tianditu.gov.cn/cva_w/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=vec&STYLE=default&TILEMATRIXSET=w&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&tk=0e018e8c8af00c9073d72c6e4def7729',
       token: ''
-    },
-    enable: true,
-    name: '底图',
-    type: 'TileLayer'
+    }
   },
   {
     layerType: 'wmts',
@@ -41,7 +41,7 @@ export const baseConfig = [
         brightness: 100,
         invert: 61,
         saturate: 100,
-        enable: true,
+        enable: false,
         'hue-rotate': 0,
         contrast: 98
       },
@@ -361,3 +361,12 @@ export const cityData = [
     ]
   }
 ];
+
+// const testData = [
+//   // 用户自定义增加数据，自定义增删改
+//   { name: '我的数据', dataType: 'custom', enable: true, areaCode: null, layers: [] },
+//   // 用户从fun城市选择的城市数据，自定义增删改
+//   { name: 'fun城市', dataType: 'system', enable: true, areaCode: 110100, layers: [] },
+//   // 系统默认数据，默认生成，不可删除，可编辑
+//   { name: '底图', dataType: 'base', enable: true, areaCode: null, layers: [] }
+// ];

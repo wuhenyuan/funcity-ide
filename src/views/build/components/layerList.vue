@@ -18,13 +18,14 @@
 </template>
 
 <script setup>
-import { defineProps, ref, reactive, watch } from 'vue';
+import { defineProps, ref, reactive, watch, defineEmits } from 'vue';
 import { useStore } from 'vuex';
 import { getAllCityLayersEdit, getLayersSort } from '@/api/build';
 import { ElMessage } from 'element-plus';
 import { cloneDeep } from 'lodash';
 
 const store = useStore();
+const emits = defineEmits(['change']);
 const props = defineProps({
   list: {
     type: [Object, Array],
@@ -49,17 +50,28 @@ const state = reactive({
   list: [],
   allNodes: []
 });
+// 获取dataType
+const getDataType = (node) => {
+  let dataType = null;
+  if (node.level === 1) dataType = node.data.dataType;
+  else if (node.level === 2) {
+    dataType = node.parent.data.dataType;
+  } else if (node.level === 3) {
+    dataType = node.parent.parent.data.dataType;
+  }
+  store.commit('updateActiveField', {
+    fields: ['dataType'],
+    values: [dataType]
+  });
+};
 // 监听点击
-const handleClick = (e) => {
+const handleClick = (e, node) => {
   state.isActive = e.id !== state.isActive && e?.id ? e.id : null;
   state.activeNode = state.isActive ? e : '';
-  console.log(
-    '%c [ state.activeNode ]-54',
-    'font-size:13px; background:#9cee25; color:#e0ff69;',
-    e
-  );
-  treeRef.value.setCurrentKey(state.isActive);
-
+  if (state.activeNode.rightSideOptions && typeof state.activeNode.rightSideOptions === 'string') {
+    state.activeNode.rightSideOptions = JSON.parse(state.activeNode.rightSideOptions);
+  }
+  getDataType(node);
   store.commit('updateActiveField', {
     fields: ['layerActive'],
     values: [cloneDeep(state.activeNode)]
@@ -72,6 +84,7 @@ const handlePosition = (params) => {
 };
 // 后台数据对接，控制图层显隐
 const setLayersEdit = (params, isModule = false) => {
+  console.log('%c [ params ]-82', 'font-size:13px; background:#721873; color:#b65cb7;', params);
   let result = {};
   // 如果是根节点
   if (isModule) {
@@ -87,10 +100,11 @@ const setLayersEdit = (params, isModule = false) => {
       type: 'layers',
       moduleId: localStorage.getItem('sceneId'),
       config: JSON.stringify(params),
-      activeStatus: true
+      activeStatus: true,
+      dataType: store.state.active.dataType,
+      enable: params.enable
     };
   }
-  console.log('%c [ params ]-73', 'font-size:13px; background:#ae26fb; color:#f26aff;', params);
   // 更新后台数据
   getAllCityLayersEdit(result);
   window.funcity.layerHandler.toggleLayer(params, params.enable);
@@ -100,45 +114,44 @@ const handleMove = (params, status) => {
   e.stopPropagation();
   state.isMouseId = status === 'over' ? params.id : null;
 };
+
 // 控制显隐
 const handleVisible = (e) => {
-  console.log('%c [ e ]-105', 'font-size:13px; background:#64ad8c; color:#a8f1d0;', e);
   // 禁止事件穿透
   const { event } = window;
   event.stopPropagation();
-  e.data.enable = !e.data.enable;
-  if (e.level === 1) {
-    setLayersEdit(e.data, true);
-    const { code } = e.data;
+  getDataType(e);
+  const enable = !e.data.enable;
+  e.data.enable = enable;
 
-    state.list[code].enable = e.data.enable;
-    console.log(
-      '%c [ state.list[code] ]-115',
-      'font-size:13px; background:#adf73e; color:#f1ff82;',
-      state.list[code]
-    );
-    e.data.layers.forEach((item, index) => {
-      state.list[code].layers[index].enable = e.data.enable;
-      if (
-        state.list[code].layers[index]?.layers &&
-        state.list[code].layers[index]?.layers.length > 0
-      ) {
-        state.list[code].layers[index].layers = state.list[code].layers[index]?.layers.map(
-          (subItem) => {
-            return {
-              ...subItem,
-              enable: e.data.enable
-            };
-          }
-        );
+  if (e.data.layers) {
+    setLayersEdit(e.data, e.level === 1);
+    e.data.layers = e.data.layers.map((item) => {
+      let params = { ...item, enable: e.data.enable };
+      if (item.layers) {
+        params = {
+          ...item,
+          enable: e.data.enable,
+          layers: item.layers.map((subItem) => {
+            const subData = { ...subItem, enable: e.data.enable };
+            setLayersEdit(subData);
+            return subData;
+          })
+        };
       }
-      // 更新后台数据
-      setLayersEdit(item);
+      setLayersEdit(params);
+      return params;
     });
   } else {
-    // 更新后台数据
     setLayersEdit(e.data);
   }
+  emits('change', state.list);
+
+  console.log(
+    '%c [ state.list ]-148',
+    'font-size:13px; background:#886dcc; color:#ccb1ff;',
+    state.list
+  );
 };
 const getNodeIcon = (type, dataType) => {
   let params = null;
@@ -162,11 +175,20 @@ const getNodeIcon = (type, dataType) => {
   return params;
 };
 const renderContent = (h, { node, data }) => {
+  // let dataType = null;
+  // if (node.level === 1) dataType = node.data.dataType;
+  // else if (node.level === 2) {
+  //   dataType = node.parent.data.dataType;
+  // } else if (node.level === 3) {
+  //   dataType = node.parent.parent.data.dataType;
+  // }
+  // const params = { ...data, dataType };
   const nodeIcon = getNodeIcon(data.type, data.dataType);
   let nodeTree = null;
   // 区分父子节点
-  if (!data.id && data.layers) {
-    const visible = data.layers.length;
+  if (!data.id && data?.layers) {
+    // const visible = data.layers.length;
+    const visible = true;
     nodeTree = h(
       'div',
       {
@@ -272,11 +294,11 @@ const getListIds = (params) => {
 watch(
   () => props.list,
   (n) => {
-    console.log('%c [ n ]-253', 'font-size:13px; background:#612e9f; color:#a572e3;', n);
     if (n.length === 0 || !n) return;
     state.treeVisible = false;
+    const data = cloneDeep(n);
     setTimeout(() => {
-      state.list = n.map((item) => {
+      state.list = data.map((item) => {
         return {
           ...item,
           layers: item.layers

@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2024-02-04 10:21:52
- * @LastEditors: cy
+ * @LastEditTime: 2024-02-02 17:24:25
+ * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
 -->
@@ -502,9 +502,14 @@ const initLeftTree = (moduleId, callback = () => {}) => {
         params[item] = [];
       }
     });
-    state.layers = state.layers.map((item, index) => {
+    const list = {
+      我的数据: 0,
+      fun城市: 0,
+      底图: 0
+    };
+    state.layers = state.layers.map((item) => {
       const layerItem = item;
-      if (index === 1) {
+      if (item.name === 'fun城市') {
         layerItem.layers = item.layers.map((layer) => {
           if (layer.layers) {
             return {
@@ -515,7 +520,7 @@ const initLeftTree = (moduleId, callback = () => {}) => {
           return layer;
         });
       }
-      return { ...layerItem, code: index };
+      return { ...layerItem, code: list[item.name] };
     });
     params.layers = state.layers;
     callback(params);
