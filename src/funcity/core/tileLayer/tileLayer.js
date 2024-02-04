@@ -2,8 +2,8 @@
  * @Description:
  * @Autor: cy
  * @Date: 2023-12-01 15:40:35
- * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-02-02 11:00:16
+ * @LastEditors: cy
+ * @LastEditTime: 2024-02-04 11:27:04
  */
 /* eslint-disable sonarjs/no-identical-functions */
 import * as maptalks from 'maptalks';
@@ -62,6 +62,7 @@ export default class FTTileLayer {
     this.viewer = viewer;
     this.map = viewer.map;
     this.options = options;
+    console.log(options);
     this.tileLayer = null;
     this.added = false;
     this.initlayer();
@@ -250,10 +251,13 @@ export default class FTTileLayer {
   }
 
   generateCssFilter(params) {
-    this.cssFilter = Object.keys(params).reduce((prev, cur) => {
-      if (cur === 'enable') return prev;
-      return `${prev} ${cur}(${params[cur]}${wParams[cur]})`;
-    }, '');
+    if (params) {
+      this.cssFilter = Object.keys(params).reduce((prev, cur) => {
+        if (cur === 'enable') return prev;
+        return `${prev} ${cur}(${params[cur]}${wParams[cur]})`;
+      }, '');
+    }
+
     // this.cssFilter = `sepia(0%) invert(0%) hue-rotate(164deg) saturate(173%) brightness(100%)  contrast(100%)`;
   }
 

@@ -165,7 +165,7 @@ const renderContent = (h, { node, data }) => {
   const nodeIcon = getNodeIcon(data.type, data.dataType);
   let nodeTree = null;
   // 区分父子节点
-  if (!data.id) {
+  if (!data.id && data.layers) {
     const visible = data.layers.length;
     nodeTree = h(
       'div',

@@ -2,7 +2,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-11-29 15:54:21
  * @LastEditors: cy
- * @LastEditTime: 2024-02-02 17:01:57
+ * @LastEditTime: 2024-02-04 14:46:39
  * @Description:Funcity 根模块，用于挂载各个组件
  */
 /* eslint-disable class-methods-use-this */
@@ -278,11 +278,36 @@ export class Funcity {
     const cityslayers = layers.filter((item) => {
       return item.name === 'fun城市';
     })[0];
-    const citys = cityslayers ? cityslayers.layers : [];
-    citys.forEach((city) => {
-      this.layerHandler.removeLayer(city);
+    const citys = cityslayers ? cityslayers.layers : null;
+    if (citys) {
+      citys.forEach((city) => {
+        this.layerHandler.removeLayer(city);
+      });
+      this.addCityLayers(cityslayers);
+    }
+    this.switchBaseMapStyle(styleList);
+  }
+
+  switchBaseMapStyle(styleList) {
+    this.layerHandler.labor.tilelayers.forEach((tilelayer) => {
+      if (tilelayer.options.tileType === 'baseMap') {
+        let rightopt = null;
+        if (tilelayer.options.name === '底图') {
+          const filterstyle = styleList.filter((st) => {
+            return st.type === 'baseMap';
+          })[0];
+          if (filterstyle) rightopt = filterstyle.rightSideOptions;
+        } else if (tilelayer.options.name === '底图标注') {
+          const filterstyle = styleList.filter((st) => {
+            return st.type === 'baseMapFont';
+          })[0];
+          if (filterstyle) rightopt = filterstyle.rightSideOptions;
+        }
+        if (rightopt) {
+          tilelayer.update('brightness', rightopt.maskOptions);
+        }
+      }
     });
-    this.addCityLayers(cityslayers);
   }
 
   removeLayer(lyr) {
