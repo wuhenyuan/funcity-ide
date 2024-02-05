@@ -3,7 +3,7 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-11-28 14:36:33
  * @LastEditors: cy
- * @LastEditTime: 2024-02-05 14:34:11
+ * @LastEditTime: 2024-02-05 14:54:58
  * @FilePath: \funcity-ide\src\funcity\core\LayerHandler\index.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -97,16 +97,17 @@ export default class LayerHandler {
           }
         });
       } else if (lyr.dataType === 'base') {
+        console.log(this.styleList);
         data = [
           ...data,
           ...lyr.layers.map((basemap) => {
             let curtilestyle = JSON.parse(basemap.rightSideOptions);
-            if (basemap.name === '底图') {
+            if (basemap.name === '底图' && type === 'edit') {
               const filterstyle = this.styleList.filter((st) => {
                 return st.type === 'baseMap';
               })[0];
               if (filterstyle) curtilestyle = filterstyle.rightSideOptions;
-            } else if (basemap.name === '底图标注') {
+            } else if (basemap.name === '底图标注' && type === 'edit') {
               const filterstyle = this.styleList.filter((st) => {
                 return st.type === 'baseMapFont';
               })[0];
