@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2024-02-04 17:07:08
- * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2024-02-05 10:57:26
+ * @LastEditors: cy
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
 -->
@@ -558,6 +558,14 @@ const addCity = (params) => {
   window.funcity.addCityLayers(curCityLayer);
 };
 
+const resetLayerThree = (params) => {
+  if (!window.funcity) return;
+  const curCityLayer = params.layers.filter((item) => {
+    return item.name === 'fun城市';
+  })[0];
+  window.funcity.resetLayerThree(curCityLayer);
+};
+
 const initLayers = (config, type = 'custom') => {
   const userInfo = getActive('userInfo');
   const params =
@@ -636,6 +644,7 @@ const removeLayer = (selected) => {
         values: [selected]
       });
       window.funcity.removeLayer(selected);
+      initLeftTree(state.id, resetLayerThree);
     });
   });
 };

@@ -2,7 +2,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-11-29 15:54:21
  * @LastEditors: cy
- * @LastEditTime: 2024-02-04 14:46:39
+ * @LastEditTime: 2024-02-05 10:54:45
  * @Description:Funcity 根模块，用于挂载各个组件
  */
 /* eslint-disable class-methods-use-this */
@@ -240,7 +240,7 @@ export class Funcity {
 
       // 初始化图层
       this.layerHandler = new LayerHandler(viewer, this.styleList);
-      this.layersConfig = this.layerHandler.initLayers(config.layers);
+      this.layersConfig = this.layerHandler.initLayers(config.layers, 'init');
       console.log(this.layersConfig);
       // 天空盒图层
       SkyBox.addSkyBoxLayer(map, config.skyBox);
@@ -270,6 +270,10 @@ export class Funcity {
 
   addCityLayers(citys) {
     this.layerHandler.initLayers([citys]);
+  }
+
+  resetLayerThree(layers) {
+    this.layersConfig = this.layerHandler.initLayers([layers], 'reset');
   }
 
   switchStyle(layers, styleList) {
