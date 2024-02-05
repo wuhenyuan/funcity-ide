@@ -3,7 +3,7 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-11-28 14:36:33
  * @LastEditors: cy
- * @LastEditTime: 2024-02-04 15:59:21
+ * @LastEditTime: 2024-02-05 14:34:11
  * @FilePath: \funcity-ide\src\funcity\core\LayerHandler\index.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -33,16 +33,18 @@ export default class LayerHandler {
   }
 
   // 初始化图层
-  initLayers(layers = []) {
+  initLayers(layers = [], type = 'edit') {
     if (!Array.isArray(layers)) return null;
-    const lyrsdata = this.formatLayerData(layers);
-    lyrsdata[0].forEach((layer) => {
-      this.loadLayerByType(layer);
-    });
+    const lyrsdata = this.formatLayerData(layers, type);
+    if (type !== 'reset') {
+      lyrsdata[0].forEach((layer) => {
+        this.loadLayerByType(layer);
+      });
+    }
     return lyrsdata[1];
   }
 
-  formatLayerData(layers) {
+  formatLayerData(layers, type) {
     console.log(this.citys);
     let data = [];
     // eslint-disable-next-line sonarjs/cognitive-complexity
@@ -60,10 +62,19 @@ export default class LayerHandler {
             })[0];
             if (!curstyle) return;
             // const styleParams = LayerHandler.getDefaultParams(v);
+            // const vrightOpt = v.rightSideOptions ?
+            // const currightOpt = type === "init" ? v.rightSideOptions
+            let currightopt = curstyle.rightSideOptions;
+            if (v.rightSideOptions && type === 'init') {
+              currightopt =
+                typeof v.rightSideOptions === 'string'
+                  ? JSON.parse(v.rightSideOptions)
+                  : v.rightSideOptions;
+            }
             const param = {
               ...v,
               fileType: curtype,
-              rightSideOptions: curstyle.rightSideOptions,
+              rightSideOptions: currightopt,
               fileName: v.name,
               url: `version-test/${v.minioUrl}`,
               // styleParams.dataType === 'polygon'
@@ -81,7 +92,9 @@ export default class LayerHandler {
           });
           // eslint-disable-next-line no-param-reassign
           city.layers = layerconfig;
-          this.citys.push(city.name);
+          if (type !== 'reset') {
+            this.citys.push(city.name);
+          }
         });
       } else if (lyr.dataType === 'base') {
         data = [
