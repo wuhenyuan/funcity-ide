@@ -170,7 +170,7 @@ export default class NormalLine {
     } else if (key === 'enable') {
       this.added = val;
       console.log(1);
-    } else {
+    } else if (curMaterial.uniforms[key]) {
       curMaterial.uniforms[key].value = val;
     }
   }
