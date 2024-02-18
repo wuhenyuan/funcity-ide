@@ -4,8 +4,8 @@
 /*
  * @Author: 苏东鹏
  * @Date: 2023-10-27 15:33:44
- * @LastEditors: cy
- * @LastEditTime: 2024-01-31 14:22:30
+ * @LastEditors: su
+ * @LastEditTime: 2024-02-18 10:01:57
  * @Description:  Geojson 数据
  */
 // import { GeoJSONVectorTileLayer } from '@maptalks/gl-layers';
@@ -532,9 +532,11 @@ export default class GeoPolygon {
   }
 
   toggle(isBool) {
-    this.layer.meshs.forEach((mesh) => {
-      mesh.getObject3d().visible = isBool;
-    });
+    if (this.layer && this.layer.meshs.length > 0) {
+      this.layer.meshs.forEach((mesh) => {
+        mesh.getObject3d().visible = isBool;
+      });
+    }
   }
 
   destroy() {
