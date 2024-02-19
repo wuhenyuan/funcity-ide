@@ -3,13 +3,14 @@
 /*
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-11-07 16:07:10
- * @LastEditors: cy
- * @LastEditTime: 2024-01-09 15:18:55
+ * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2024-02-18 11:52:51
  * @FilePath: \funcity-ide\src\funcity\core\vtLayer\geoPointLayer.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
 
 import * as maptalks from 'maptalks';
+import * as turf from '@turf/turf';
 import { setMinioUrl } from '../../config';
 import NormalLine from '../entity/line/NormalLine';
 import RippleWallLine from '../entity/line/RippleWallLine';
@@ -37,6 +38,8 @@ class GeoLineLayer {
     // 生成Line
     const LineStrings = maptalks.GeoJSON.toGeometry(geojson);
     this.curExtent = GeoLineLayer.computeLineExtent(LineStrings);
+    const center = turf.center(geojson);
+    config.center = center.geometry.coordinates;
     if (!options.isinit) {
       map.fitExtent(this.curExtent);
     }

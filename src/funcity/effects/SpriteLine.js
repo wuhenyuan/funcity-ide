@@ -4,8 +4,8 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2023-06-05 19:56:06
- * @LastEditors: cy
- * @LastEditTime: 2023-12-25 11:53:26
+ * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2024-02-18 14:44:47
  */
 import * as THREE from 'three';
 import * as maptalks from 'maptalks';
@@ -120,6 +120,7 @@ export default class SpriteLine extends BaseObject {
     const pointsArray = [];
     for (let i = 0; i < positions.length; i += 3) {
       pointsArray.push(new THREE.Vector3(positions[i], positions[i + 1], 0.5));
+      // pointsArray.push(new THREE.Vector3(positions1[i], positions1[i + 1], 0.5));
     }
     geometry.setFromPoints(pointsArray);
     const meshLine = new meshline.MeshLine();
