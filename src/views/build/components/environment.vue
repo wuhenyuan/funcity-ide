@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-31 14:20:50
- * @LastEditTime: 2024-01-09 14:41:14
+ * @LastEditTime: 2024-02-18 15:26:08
  * @LastEditors: su
  * @Description: 场景设置
  * @FilePath: \funcity-ide\src\views\build\components\environment.vue
@@ -306,6 +306,7 @@ import { reactive, defineProps, watch, computed, ref } from 'vue';
 import EnvManager from '@/funcity/core/EnvManager';
 import { sceneForm, specialEffectsForm } from '@/views/build/config/formConfig';
 import { getAllCityLayersEdit } from '@/api/build';
+import { getDateObj } from '@/utils/util';
 import { useStore } from 'vuex';
 import { ElMessage } from 'element-plus';
 
@@ -347,11 +348,15 @@ const romesTabsName = computed(() => {
 });
 // 接口更新
 const handleUpdate = (name) => {
+  const { y, m, d, h, mm, s } = getDateObj();
   const params = {
     name: 'options',
     type: 'maptalksMap',
     moduleId: moduleId.value,
-    config: JSON.stringify(state.envConfig.options),
+    config: JSON.stringify({
+      ...state.envConfig.options,
+      updatedTime: `${y}-${m}-${d} ${h}:${mm}:${s}`
+    }),
     historyName: name
   };
   return getAllCityLayersEdit(params);

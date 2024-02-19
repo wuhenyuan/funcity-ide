@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-31 14:20:50
- * @LastEditTime: 2024-01-15 10:10:05
+ * @LastEditTime: 2024-02-18 15:28:39
  * @LastEditors: su
  * @Description: 场景设置
  * @FilePath: \funcity-ide\src\views\build\components\EnvironmentThree.vue
@@ -983,7 +983,7 @@
 import { computed, reactive, defineProps, onMounted, nextTick, ref } from 'vue';
 // import EnvManager from '@/funcity/core/EnvManager';
 import { getAllCityLayersEdit } from '@/api/build';
-import { uuid } from '@/utils/util';
+import { uuid, getDateObj } from '@/utils/util';
 import {
   lightType,
   mapSize,
@@ -1103,11 +1103,12 @@ const handleLightTabClick = (params) => {
 };
 // 接口更新
 const handleUpdate = (name, historyName) => {
+  const { y, m, d, h, mm, s } = getDateObj();
   const params = {
     name,
     type: 'environment',
     moduleId: moduleId.value,
-    config: JSON.stringify(state[name]),
+    config: JSON.stringify({ ...state[name], updatedTime: `${y}-${m}-${d} ${h}:${mm}:${s}` }),
     historyName
   };
   return getAllCityLayersEdit(params);

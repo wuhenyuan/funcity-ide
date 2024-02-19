@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2024-02-05 10:57:26
- * @LastEditors: cy
+ * @LastEditTime: 2024-02-19 15:31:51
+ * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
 -->
@@ -171,6 +171,7 @@ const state = reactive({
   layerActive: '地面',
   layerDrawer: true,
   propertyDrawer: true,
+  styleType: null,
   data: [],
   activeMenu: 'scene',
   activeName: 'Environment',
@@ -398,8 +399,8 @@ const handleMenu = (params) => {
       break;
   }
 };
-
-const handleEffect = (val) => {
+// 获取城市效果模板数据
+const getCityStyle = (val) => {
   state.cityTemplate.template[0].list[0] = val;
   cityStyleChat(val.id).then((res) => {
     const { code, result } = res.data;
@@ -411,8 +412,19 @@ const handleEffect = (val) => {
     state.cityStart = false;
   });
 };
+// 切换城市模板
+const handleEffect = (params) => {
+  ElMessageBox.confirm('当前城市场景中，部分图层效果、全局效果将被替换，是否继续？', '提示', {
+    confirmButtonText: '确认应用模板',
+    cancelButtonText: '取消',
+    type: 'warning'
+  }).then(() => {
+    getCityStyle(params);
+    localStorage.setItem('styleType', params.id);
+  });
+};
 
-// 获取效果模板
+// 获取效果模板列表
 const getEffectData = () => {
   const params = {
     size: 100,
@@ -428,7 +440,7 @@ const getEffectData = () => {
       result.records.length === 0 ? [] : result.records[0],
       { isDefault: true }
     );
-    if (state.cityStart) handleEffect(result.records.length === 0 ? [] : result.records[0]);
+    if (state.cityStart) getCityStyle(result.records.length === 0 ? [] : result.records[0]);
     // eslint-disable-next-line consistent-return
     return result;
   });
@@ -683,7 +695,6 @@ const layerDrawerFun = (params) => {
         return;
       }
       removeLayer(selected);
-
       break;
     default:
       break;
@@ -730,6 +741,9 @@ watch(
     state.tabsData = n ? state.layerTabs : state.globalTabs;
     state.activeName = state.tabsData[0].name;
     state.layerActive = n ? n.name : '';
+    if (n) {
+      state.activeMenu = 'scene';
+    }
     // eslint-disable-next-line no-unused-expressions
     // n && window.funcity.layerHandler.fitExtentToLayer(n);
   },
