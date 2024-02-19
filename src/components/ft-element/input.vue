@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-11-13 15:20:53
- * @LastEditTime: 2024-01-11 10:28:59
+ * @LastEditTime: 2024-02-19 14:43:37
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\ft-element\input.vue
@@ -16,6 +16,7 @@
       :clearable="isClearable"
       :placeholder="placeholder"
       @change="handleChange"
+      @blur="handleBlur"
       :disabled="disabled"
       :prefixIcon="prefixIcon"
       :suffixIcon="suffixIcon"
@@ -127,7 +128,7 @@ const props = defineProps({
 });
 const isClearable = computed(() => props.clearable);
 
-const emits = defineEmits(['change', 'update:modelValue']);
+const emits = defineEmits(['change', 'blur', 'update:modelValue']);
 const modelData = ref(props.modelValue);
 watch(
   () => props.modelValue,
@@ -137,7 +138,9 @@ watch(
 );
 const handleClick = () => {};
 const handleFocus = () => {};
-const handleBlur = () => {};
+const handleBlur = () => {
+  emits('blur', modelData.value);
+};
 const handleChange = (params) => {
   emits('change', emits('update:modelValue', params));
 };

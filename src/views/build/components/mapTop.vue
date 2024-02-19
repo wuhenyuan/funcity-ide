@@ -66,10 +66,12 @@
 </template>
 
 <script setup>
-import { reactive, defineProps, defineEmits, onMounted, nextTick } from 'vue';
+import { reactive, defineProps, defineEmits, onMounted, nextTick, watch } from 'vue';
 import { cityScenesQueryById } from '@/api/build';
+import { useStore } from 'vuex';
 
 const emits = defineEmits(['click']);
+const store = useStore();
 const props = defineProps({
   moduleId: { type: [Number, String] }
 });
@@ -128,6 +130,11 @@ const handleMenu = (e, type) => {
   } else if (e.disabled) e.active = !e?.active;
   emits('click', e);
 };
+watch(store.state.active.layerActive, (n) => {
+  if (n && state.activeHead === '效果模板') {
+    state.activeHead = null;
+  }
+});
 onMounted(() => {
   nextTick(() => {
     cityScenesQueryById(props.moduleId).then((res) => {
@@ -135,6 +142,7 @@ onMounted(() => {
       if (code !== 200) return;
       state.cloudData = result;
       window.localStorage.setItem('historyCreatTime', result.createdTime);
+      window.localStorage.setItem('styleType', result.styleType);
     });
   });
 });

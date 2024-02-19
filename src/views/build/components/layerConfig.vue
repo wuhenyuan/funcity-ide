@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-11-27 16:39:39
- * @LastEditTime: 2024-02-04 14:04:57
+ * @LastEditTime: 2024-02-19 15:00:09
  * @LastEditors: su
  * @Description: 图层设置
  * @FilePath: \funcity-ide\src\views\build\components\layerConfig.vue
@@ -9,7 +9,11 @@
 <template>
   <div class="layer-config">
     <el-form-item label="图层名称">
-      <ft-input v-model="state.data.name" @change="handleChange('name', state.data.name)" />
+      <ft-input
+        disabled="true"
+        v-model="state.data.name"
+        @change="handleChange('name', state.data.name)"
+      />
     </el-form-item>
     <el-form-item label="层级设置" v-if="state.showZoom">
       <ftSliderInput
@@ -1283,6 +1287,7 @@ import {
   emitMultiplicative,
   direction
 } from '@/option/layerConfig';
+import { getDateObj } from '@/utils/util';
 import polygonConfig from '@/views/build/components/configuration/polygonConfig.vue';
 
 const store = useStore();
@@ -1323,25 +1328,19 @@ const heightKey = ref(null);
 //   return res;
 // });
 const handleChange = (name, value, configName) => {
+  const { y, m, d, h, mm, s } = getDateObj();
   getAllCityLayersEdit({
     id: state.data.id,
     historyName: '图层编辑',
     type: 'layers',
     moduleId: localStorage.getItem('sceneId'),
-    config: JSON.stringify(state.data),
+    config: JSON.stringify({ ...state.data, updatedTime: `${y}-${m}-${d} ${h}:${mm}:${s}` }),
     activeStatus: true,
     dataType: store.state.active.dataType,
     enable: state.data.enable
   }).then((res) => {
     const { code } = res.data;
     if (code !== 200) return;
-    // 修改图层名称 通知左侧树更新
-    if (name === 'name') {
-      store.commit('updateActiveField', {
-        fields: ['treeUpdate'],
-        values: [state.data]
-      });
-    }
     store.commit('updateActiveField', {
       fields: ['layerActiveObj'],
       values: [{ name, value, configName }]
@@ -1357,7 +1356,6 @@ const hanldeIcon = () => {
 
 onMounted(() => {
   window.funcity.saveConfig = handleChange;
-  console.log(store.state);
 });
 watch(
   () => store.state.active.layerActive,

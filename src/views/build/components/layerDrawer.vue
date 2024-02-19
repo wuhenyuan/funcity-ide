@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-16 11:22:40
- * @LastEditTime: 2024-02-04 15:04:18
+ * @LastEditTime: 2024-02-19 15:11:06
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\components\layerDrawer.vue
@@ -25,7 +25,7 @@
             :disabled="item.disabled"
           ></i>
         </div>
-        <layerListCom :list="state.layerList" @change="handleChangeLayers"></layerListCom>
+        <layerListCom :list="state.layerList"></layerListCom>
       </el-tab-pane>
       <el-tab-pane name="历史记录" label="历史记录">
         <div class="history-content">
@@ -105,9 +105,7 @@ const handleChange = (params) => {
     });
   }
 };
-const handleChangeLayers = (params) => {
-  state.layerList = params;
-};
+
 const handleClick = (params) => {
   if (state.historyActive === params.id) return;
   state.historyActive = params.id;
