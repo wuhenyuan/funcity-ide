@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-11-27 16:39:39
- * @LastEditTime: 2024-02-19 15:00:09
+ * @LastEditTime: 2024-02-19 16:02:06
  * @LastEditors: su
  * @Description: 图层设置
  * @FilePath: \funcity-ide\src\views\build\components\layerConfig.vue
@@ -1332,7 +1332,6 @@ const handleChange = (name, value, configName) => {
   getAllCityLayersEdit({
     id: state.data.id,
     historyName: '图层编辑',
-    type: 'layers',
     moduleId: localStorage.getItem('sceneId'),
     config: JSON.stringify({ ...state.data, updatedTime: `${y}-${m}-${d} ${h}:${mm}:${s}` }),
     activeStatus: true,
