@@ -4,8 +4,8 @@
 /*
  * @Author: 苏东鹏
  * @Date: 2023-10-27 15:33:44
- * @LastEditors: su
- * @LastEditTime: 2024-02-18 10:01:57
+ * @LastEditors: cy
+ * @LastEditTime: 2024-02-19 11:11:15
  * @Description:  Geojson 数据
  */
 // import { GeoJSONVectorTileLayer } from '@maptalks/gl-layers';
@@ -320,13 +320,13 @@ export default class GeoPolygon {
     sidetexture.wrapT = opt.UVType === '拉伸' ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping;
     const topMaterial = new THREE.MeshLambertMaterial({
       map: toptexture,
-      transparent: true,
+      transparent: opt.opacity !== 1,
       opacity: opt.opacity,
       side: THREE.DoubleSide
     });
     const sideMaterial = new THREE.MeshLambertMaterial({
       map: sidetexture,
-      transparent: true,
+      transparent: opt.opacity !== 1,
       opacity: opt.opacity,
       side: THREE.DoubleSide
     });
@@ -354,7 +354,7 @@ export default class GeoPolygon {
       if (!curfill.fillByKey) {
         materials[filterArrKeys[0]] = new THREE.MeshLambertMaterial({
           color: curfill.colorFilter.filterArr[filterArrKeys[0]].color,
-          transparent: true,
+          transparent: curfill.opacity !== 1,
           opacity: curfill.opacity,
           side: THREE.DoubleSide
         });
@@ -363,7 +363,7 @@ export default class GeoPolygon {
         filterArrKeys.forEach((key) => {
           materials[key] = new THREE.MeshLambertMaterial({
             color: curfill.colorFilter.filterArr[key].color,
-            transparent: true,
+            transparent: curfill.opacity !== 1,
             opacity: curfill.opacity,
             side: THREE.DoubleSide
           });
@@ -520,6 +520,7 @@ export default class GeoPolygon {
   setOpacity(val) {
     this.layer.meshs.forEach((mesh) => {
       mesh.getObject3d().material.opacity = val;
+      mesh.getObject3d().material.transparent = val !== 1;
     });
   }
 
