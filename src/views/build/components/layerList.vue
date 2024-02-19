@@ -144,7 +144,6 @@ const setLayersEdit = (params, isModule = false, historyName) => {
     result = {
       id: params.id,
       historyName: historyName || `${params.enable ? '显示' : '隐藏'}${params.name}图层`,
-      type: 'layers',
       moduleId: localStorage.getItem('sceneId'),
       config: JSON.stringify({ ...params, updatedTime: `${y}-${m}-${d} ${h}:${mm}:${s}` }),
       activeStatus: true,
