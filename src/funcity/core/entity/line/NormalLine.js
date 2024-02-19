@@ -1,9 +1,10 @@
 /* eslint-disable sonarjs/no-identical-functions */
 
-import * as maptalks from 'maptalks';
+// import * as maptalks from 'maptalks';
 import { setMinioUrl } from '../../../config';
 import * as meshline from '../../../effects/meshline/main';
 import SpriteLine from '../../../effects/SpriteLine';
+import GeoSpriteLine from '../../../effects/GeoSpriteLine';
 
 const { THREE } = window;
 
@@ -30,23 +31,84 @@ export default class NormalLine {
       transparent: true
     });
     this.getNormalMaterial(config);
-    let meshes = [];
-    // eslint-disable-next-line no-restricted-syntax
-    for (const multiLineString of LineStrings) {
-      let lines = null;
-      if (multiLineString instanceof maptalks.MultiLineString) {
-        lines = multiLineString._geometries.map((lineString) => {
-          return this.createLine(lineString, config);
-        });
-      } else {
-        lines = this.createLine(multiLineString, config);
-      }
-      this.lyr.addMesh(lines);
-      meshes = meshes.concat(lines);
-    }
-    this.meshes = meshes;
+
+    this.meshes = [];
+    const geoLine = new GeoSpriteLine(
+      LineStrings,
+      {
+        speed: config.speed / 5 || 0.002,
+        bloom: config.bloom || false,
+        center: configs.center
+      },
+      this.material,
+      this.lyr
+    );
+    this.meshes.push(geoLine);
+    this.lyr.addMesh(this.meshes);
     this.setAltitude(config.altitude);
     this.added = true;
+  }
+
+  _mergeLine(lines) {
+    const counters = lines.reduce((prev, cur) => {
+      const { geometry } = cur.getObject3d().children[0];
+      return [...prev, ...geometry.getAttribute('counters').array];
+    }, []);
+    const next = lines.reduce((prev, cur) => {
+      const { geometry } = cur.getObject3d().children[0];
+      return [...prev, ...geometry.getAttribute('next').array];
+    }, []);
+    const position = lines.reduce((prev, cur) => {
+      const { geometry } = cur.getObject3d().children[0];
+      return [...prev, ...geometry.getAttribute('position').array];
+    }, []);
+    const previous = lines.reduce((prev, cur) => {
+      const { geometry } = cur.getObject3d().children[0];
+      return [...prev, ...geometry.getAttribute('previous').array];
+    }, []);
+    const side = lines.reduce((prev, cur) => {
+      const { geometry } = cur.getObject3d().children[0];
+      return [...prev, ...geometry.getAttribute('side').array];
+    }, []);
+    const uv = lines.reduce((prev, cur) => {
+      const { geometry } = cur.getObject3d().children[0];
+      return [...prev, ...geometry.getAttribute('uv').array];
+    }, []);
+    const width = lines.reduce((prev, cur) => {
+      const { geometry } = cur.getObject3d().children[0];
+      return [...prev, ...geometry.getAttribute('width').array];
+    }, []);
+    let count = 0;
+    const index = lines.reduce((prev, cur) => {
+      const { geometry } = cur.getObject3d().children[0];
+      const arr = geometry.index.array.map((v) => v + count);
+      count += Math.max(...geometry.index.array);
+      return [...prev, ...arr];
+    }, []);
+    const bufferGeometry = new THREE.BufferGeometry();
+    bufferGeometry.setAttribute(
+      'counters',
+      new THREE.BufferAttribute(new Float32Array(counters), 1)
+    );
+    bufferGeometry.setAttribute('next', new THREE.BufferAttribute(new Float32Array(next), 3));
+    bufferGeometry.setAttribute(
+      'position',
+      new THREE.BufferAttribute(new Float32Array(position), 3)
+    );
+    bufferGeometry.setAttribute(
+      'previous',
+      new THREE.BufferAttribute(new Float32Array(previous), 3)
+    );
+    bufferGeometry.setAttribute('side', new THREE.BufferAttribute(new Float32Array(side), 1));
+    bufferGeometry.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(uv), 2));
+    bufferGeometry.setAttribute('width', new THREE.BufferAttribute(new Float32Array(width), 2));
+    bufferGeometry.setIndex(new THREE.BufferAttribute(new Float32Array(index), 1));
+    bufferGeometry.computeBoundingBox();
+    bufferGeometry.computeVertexNormals();
+    const line = new THREE.Mesh(bufferGeometry, this.material);
+    line.name = 'testline';
+
+    this.lyr.getScene().add(line);
   }
 
   createLine(lineString, config) {
@@ -166,7 +228,7 @@ export default class NormalLine {
     } else if (key === 'bloom') {
       this.setOptions({ key: 'bloom', value: val });
     } else if (key === 'speed') {
-      this.setOptions({ key: 'speed', value: val / 1000 });
+      this.setOptions({ key: 'speed', value: val / 5 });
     } else if (key === 'enable') {
       this.added = val;
       console.log(1);
