@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2024-02-20 17:23:55
+ * @LastEditTime: 2024-02-20 17:55:42
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -389,7 +389,8 @@ const handleMenu = (params) => {
       }
       break;
     case '预览':
-      window.open(`#/cityView/${state.id}`, '_blank');
+      ElMessage.warning('正在开发中...');
+      // window.open(`#/cityView/${state.id}`, '_blank');
       break;
     case '效果模板':
       state.activeMenu = state.activeMenu === 'effect' ? 'scene' : 'effect';
