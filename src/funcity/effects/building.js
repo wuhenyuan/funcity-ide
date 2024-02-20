@@ -6,7 +6,7 @@
  * @Autor: cy
  * @Date: 2024-01-10 17:49:13
  * @LastEditors: cy
- * @LastEditTime: 2024-01-29 16:41:09
+ * @LastEditTime: 2024-02-20 16:47:59
  */
 /* eslint-disable no-sequences */
 /* eslint-disable no-plusplus */
@@ -25,7 +25,8 @@ export default class Building extends BaseObject {
       {
         layer: viewer.threeLayer,
         viewer,
-        options
+        options,
+        interactive: false
       }
     );
     super();
