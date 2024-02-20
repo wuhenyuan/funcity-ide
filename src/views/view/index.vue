@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-12-06 15:03:11
- * @LastEditTime: 2024-02-01 11:51:56
+ * @LastEditTime: 2024-02-20 10:53:46
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\view\index.vue
@@ -25,7 +25,7 @@ const router = useRouter();
 const route = useRoute();
 const cityView = ref(null);
 const maptalkcanvas = ref(null);
-const loadingController = new LoadingController();
+const loadingController = new LoadingController({ num: 90 });
 const viewId = computed(() => {
   return Number(route.params.id) || window.localStorage.getItem('sceneId');
 });
@@ -97,7 +97,7 @@ onMounted(() => {
   } else {
     initByEditorId(viewId);
   }
-  loadingController.showLoading({ num: 90 });
+  loadingController.showLoading();
 });
 </script>
 

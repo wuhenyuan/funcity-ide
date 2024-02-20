@@ -161,6 +161,24 @@ const handleMove = (params, status) => {
   state.isMouseId = status === 'over' ? params.id : null;
 };
 
+const mapLayers = (e) => {
+  return e.data.layers.map((item) => {
+    let params = { ...item, enable: e.data.enable };
+    if (item.layers) {
+      params = {
+        ...item,
+        enable: e.data.enable,
+        layers: item.layers.map((subItem) => {
+          const subData = { ...subItem, enable: e.data.enable };
+          if (e.data.enable !== subItem.enable) setLayersEdit(subData);
+          return subData;
+        })
+      };
+    }
+    if (e.data.enable !== item.enable) setLayersEdit(params);
+    return params;
+  });
+};
 // 控制显隐
 const handleVisible = (e) => {
   console.log('%c [ e ]-136', 'font-size:13px; background:#80dd62; color:#c4ffa6;', e);
@@ -172,24 +190,9 @@ const handleVisible = (e) => {
   e.data.enable = enable;
 
   if (e.data.layers) {
-    e.data.layers = e.data.layers.map((item) => {
-      let params = { ...item, enable: e.data.enable };
-      if (item.layers) {
-        params = {
-          ...item,
-          enable: e.data.enable,
-          layers: item.layers.map((subItem) => {
-            const subData = { ...subItem, enable: e.data.enable };
-            setLayersEdit(subData);
-            return subData;
-          })
-        };
-      }
-      setLayersEdit(params);
-      return params;
-    });
+    e.data.layers = mapLayers(e);
     setLayersEdit(e.data, e.level === 1);
-  } else if (enable && e.parent) {
+  } else if (enable && e.parent && !e.parent.data.enable) {
     // 如果有上级节点
     e.parent.data.enable = true;
     setLayersEdit(e.parent.data, e.parent.level === 1);
@@ -197,14 +200,7 @@ const handleVisible = (e) => {
       e.parent.parent.data.enable = true;
       setLayersEdit(e.parent.parent.data, e.parent.parent.level === 1);
     }
-  } else {
-    setLayersEdit(e.data);
-  }
-  console.log(
-    '%c [ state.list ]-148',
-    'font-size:13px; background:#886dcc; color:#ccb1ff;',
-    state.list
-  );
+  } else setLayersEdit(e.data);
 };
 const getNodeIcon = (type, dataType) => {
   let params = null;

@@ -1,7 +1,7 @@
 /*
  * @Author: Su
  * @Date: 2024-01-11 11:48:18
- * @LastEditTime: 2024-01-25 14:47:17
+ * @LastEditTime: 2024-02-20 17:27:55
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\option\cityConfig.js
@@ -865,7 +865,7 @@ export const allCityData = [
     children: [
       {
         name: '重庆市',
-        adcode: '500001',
+        adcode: '500100',
         children: [
           { name: '渝中区', adcode: '500103' },
           { name: '大渡口区', adcode: '500104' },

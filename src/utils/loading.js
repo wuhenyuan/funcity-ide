@@ -1,7 +1,7 @@
 /*
  * @Author: Su
  * @Date: 2023-12-14 15:58:39
- * @LastEditTime: 2024-02-01 11:50:54
+ * @LastEditTime: 2024-02-20 16:03:03
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\utils\loading.js
@@ -81,7 +81,8 @@ export default class LoadingController {
     this.progressBarElement.style.transition = 'transform 0.8s linear';
   }
 
-  showLoading(showProgress = true) {
+  showLoading(showProgress = true, progress) {
+    this.loadNum = progress || this.loadNum;
     this.loadingElement.style.display = 'block';
     if (showProgress) {
       this.startProgress();
