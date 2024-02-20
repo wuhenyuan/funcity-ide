@@ -4,7 +4,8 @@
   "scripts": {
     "dev": "vite --mode development",
     "build:intranet": "vite build --mode intranet",
-    "build:production": "vite build --mode production",
+    "build:preproduction": "vite build --mode preproduction",
+    "build:tencent": "vite build --mode tencent",
     "serve": "vite preview",
     "prepare": "husky install",
     "lint": "eslint --ext .js,.vue src",
