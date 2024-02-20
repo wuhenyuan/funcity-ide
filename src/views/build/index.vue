@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2024-02-19 15:31:51
+ * @LastEditTime: 2024-02-20 17:23:55
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -125,8 +125,12 @@ const dom = ref();
 const router = useRouter();
 const route = useRoute();
 const store = useStore();
-const loadingController = new LoadingController();
-
+const loadingController = new LoadingController({ num: 90 });
+const list = {
+  我的数据: 0,
+  fun城市: 0,
+  底图: 0
+};
 const menu = {
   瓦片图层: 'tilelayer',
   矢量切片: '矢量切片',
@@ -496,7 +500,37 @@ const handleLayerData = (layerInfo) => {
   handle[type]();
   return type;
 };
+const resetLayers = () => {
+  const nameArr = [];
+  state.layers = state.layers.map((item) => {
+    const layerItem = item;
+    nameArr.push(item.name);
+    if (item.name === 'fun城市') {
+      store.commit('updateActiveField', {
+        fields: ['selectCityCode'],
+        values: [item.layers.length > 0 ? item.areaCode || null : null]
+      });
+      layerItem.layers = item.layers.map((layer) => {
+        if (layer.layers) {
+          return {
+            ...layer,
+            layers: layer.layers.filter((data) => state.layersCity.includes(data.name))
+          };
+        }
+        return layer;
+      });
+    }
+    return { ...layerItem, code: list[item.name] };
+  });
 
+  if (String(nameArr).indexOf('fun城市') === -1) {
+    store.commit('updateActiveField', {
+      fields: ['selectCityCode'],
+      values: [null]
+    });
+  }
+  return state.layers;
+};
 const initLeftTree = (moduleId, callback = () => {}) => {
   console.log('initLeftTree=============================');
   if (!moduleId) return;
@@ -514,27 +548,7 @@ const initLeftTree = (moduleId, callback = () => {}) => {
         params[item] = [];
       }
     });
-    const list = {
-      我的数据: 0,
-      fun城市: 0,
-      底图: 0
-    };
-    state.layers = state.layers.map((item) => {
-      const layerItem = item;
-      if (item.name === 'fun城市') {
-        layerItem.layers = item.layers.map((layer) => {
-          if (layer.layers) {
-            return {
-              ...layer,
-              layers: layer.layers.filter((data) => state.layersCity.includes(data.name))
-            };
-          }
-          return layer;
-        });
-      }
-      return { ...layerItem, code: list[item.name] };
-    });
-    params.layers = state.layers;
+    params.layers = resetLayers();
     callback(params);
   });
 };
@@ -580,40 +594,31 @@ const resetLayerThree = (params) => {
 
 const initLayers = (config, type = 'custom') => {
   const userInfo = getActive('userInfo');
-  const params =
-    type === 'custom'
-      ? {
-          name: menu[config.name],
-          historyName: '新增图层',
-          type: 'layers',
-          userId: userInfo.id,
-          moduleId: state.id,
-          config: JSON.stringify({ ...config.data, id: uuid() }),
-          versionCode: 1,
-          activeStatus: true,
-          dataType: 'custom'
-        }
-      : config;
-  // const layerIndex = type === 'custom' ? 0 : 1;
+  const custom = {
+    name: menu[config.name],
+    historyName: '新增图层',
+    type: 'layers',
+    userId: userInfo.id,
+    moduleId: state.id,
+    config: JSON.stringify({ ...config.data, id: uuid() }),
+    versionCode: 1,
+    activeStatus: true,
+    dataType: 'custom'
+  };
+  const params = type === 'custom' ? custom : config;
 
-  console.log('%c [ 新增图层 ]-334', 'font-size:13px; background:#45f309; color:#89ff4d;', params);
   getLayersAdd(params)
     .then((res) => {
       const { code, result } = res.data;
       if (code !== 200) return;
       state.layerInfo = JSON.parse(result.config);
-      // initScene(state.id);
       initLeftTree(state.id, addCity);
-      // state.layers[layerIndex].layers = Array.isArray(state.layers[layerIndex].layers)
-      //   ? state.layers[layerIndex].layers
-      //   : [];
-      // if (Array.isArray(state.layers[layerIndex].layers))
-      //   state.layers[layerIndex].layers.push(state.layerInfo);
       // 通知更新历史记录
       store.commit('updateActiveField', {
         fields: ['change'],
         values: [new Date().getTime()]
       });
+      loadingController.hideLoading();
     })
     .then(() => {
       if (!state.layerInfo) return;
@@ -715,11 +720,12 @@ const handleRangeClick = (params) => {
     styleCode: '001',
     ...params
   };
+  loadingController.showLoading(true, 90);
   initLayers(result, 'system');
 };
 const simulateProgress = () => {
   // 使用示例
-  loadingController.showLoading({ num: 90 });
+  loadingController.showLoading();
 };
 /**
  * 监听获取新建图层数据
@@ -727,7 +733,6 @@ const simulateProgress = () => {
 watch(
   () => store.state.active.layerInfo,
   (n) => {
-    console.log('%c [ n ]-453', 'font-size:13px; background:#8f0d7c; color:#d351c0;', n);
     state.layerInfo = n;
     initLayers(n);
   },
@@ -770,6 +775,7 @@ onBeforeUnmount(() => {
     localStorage.removeItem('sceneId');
     localStorage.removeItem('thumbnail_url');
   }
+  loadingController.hideLoading();
 });
 </script>
 

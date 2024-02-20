@@ -158,13 +158,15 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onMounted, reactive, defineEmits } from 'vue';
+import { computed, nextTick, onMounted, reactive, defineEmits, watch } from 'vue';
 import { allCityData } from '@/option/cityConfig';
 import { ElMessageBox } from 'element-plus';
 import { classifiedArray, descSortToLetter } from '@/utils/util';
 import { getHotCity, getCityDistrict } from '@/api/build';
+import { useStore } from 'vuex';
 
 const city = ['ABCFGHJLNQSTXYZ', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
+const store = useStore();
 const emits = defineEmits(['click']);
 const state = reactive({
   prefixIcon: `<i class="iconfont iconfont-sousuo"></i>`,
@@ -235,7 +237,6 @@ const handleDrop = () => {
 // 点击热门城市
 const handleHotCity = (params, event) => {
   if (state.selectCityCode && params.code !== state.selectCityCode) return;
-  console.log('%c [ params ]-215', 'font-size:13px; background:#446ce9; color:#88b0ff;', params);
   const { offsetLeft, offsetWidth } = event.target;
   state.countiesStyleLeft = `${offsetLeft + offsetWidth / 2 - 5}px`;
   state.activeCity = null;
@@ -244,12 +245,6 @@ const handleHotCity = (params, event) => {
 const isActiveCounties = (params) => {
   const { code } = params;
   const activeCodeArr = state.activeHotProperties.map((item) => item.code);
-  console.log(
-    '%c [ activeCodeArr ]-247',
-    'font-size:13px; background:#d3083e; color:#ff4c82;',
-    activeCodeArr,
-    code
-  );
   const isActive = activeCodeArr.filter((item) => Number(item) === Number(code));
   return isActive.length > 0;
 };
@@ -275,6 +270,12 @@ const handleLetter = (params) => {
   document.getElementById('groupedCitiesWrapper').scrollTo({ top: offsetTop, behavior: 'smooth' }); // 平滑滚动到目标位置
 };
 const handleClickCity = (params, event) => {
+  console.log(
+    '%c [ params ]-273',
+    'font-size:13px; background:#bcecb3; color:#fffff7;',
+    state.selectCityCode,
+    params
+  );
   const { offsetLeft, offsetTop, offsetWidth } = event.target;
   state.cityStyleTop = `${offsetTop + 24}px`;
   state.cityStyleLeft = `${offsetLeft - offsetWidth / 2 - 16}px`;
@@ -322,7 +323,17 @@ const handleAdd = () => {
   };
 
   emits('click', params);
+  state.activeHotProperties = [];
+  state.dropVisible = false;
 };
+watch(
+  () => store.state.active.selectCityCode,
+  (n) => {
+    console.log('%c [ n ]-331', 'font-size:13px; background:#125bd3; color:#569fff;', n);
+    state.selectCityCode = Number(n);
+  },
+  { immediate: true }
+);
 onMounted(() => {
   nextTick(() => {
     getHotCityFun();
