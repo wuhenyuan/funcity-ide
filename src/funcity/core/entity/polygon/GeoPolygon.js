@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-27 15:33:44
  * @LastEditors: cy
- * @LastEditTime: 2024-02-19 11:11:15
+ * @LastEditTime: 2024-02-20 17:58:46
  * @Description:  Geojson 数据
  */
 // import { GeoJSONVectorTileLayer } from '@maptalks/gl-layers';
@@ -535,7 +535,7 @@ export default class GeoPolygon {
   toggle(isBool) {
     if (this.layer && this.layer.meshs.length > 0) {
       this.layer.meshs.forEach((mesh) => {
-        mesh.getObject3d().visible = isBool;
+        isBool ? mesh.show() : mesh.hide();
       });
     }
   }
