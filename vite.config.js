@@ -1,13 +1,8 @@
 /*
  * @Author: your name
  * @Date: 2021-04-22 16:14:10
-<<<<<<< Updated upstream
- * @LastEditTime: 2024-01-29 18:54:25
+ * @LastEditTime: 2024-02-21 14:50:58
  * @LastEditors: cy
-=======
- * @LastEditTime: 2024-01-26 17:18:20
- * @LastEditors: cy
->>>>>>> Stashed changes
  * @Description: In User Settings Edit
  * @FilePath: \funcity-ide\vite.config.js
  */
