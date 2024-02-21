@@ -5,10 +5,11 @@ export default {
   },
   mutations: {
     updateIconStatus(state, val) {
+      // eslint-disable-next-line no-param-reassign
       state.iconStatus = val;
     },
     updateFile(state, val) {
-      console.log(state, 'state');
+      // eslint-disable-next-line no-param-reassign
       state.file = val;
     }
   }

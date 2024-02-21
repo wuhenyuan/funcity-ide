@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2024-02-20 17:55:42
+ * @LastEditTime: 2024-02-21 10:47:44
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -401,6 +401,7 @@ const handleMenu = (params) => {
       if (subStatus.value) getIconData();
       break;
     default:
+      ElMessage.warning('正在开发中...');
       break;
   }
 };
@@ -755,7 +756,14 @@ watch(
   },
   { immediate: true, deep: true }
 );
-
+// 监听头部菜单
+watch(
+  () => store.state.active.menu,
+  (n) => {
+    // 关闭图标弹窗
+    if (n.label !== '图标' && subStatus.value) subStatus.value = false;
+  }
+);
 onMounted(() => {
   getEffectData().then(() => {
     nextTick(() => {
