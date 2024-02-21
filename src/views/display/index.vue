@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-09 16:39:19
- * @LastEditTime: 2023-12-13 15:08:55
+ * @LastEditTime: 2024-02-21 11:22:25
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\views\display\index.vue
@@ -247,20 +247,7 @@ const state = reactive({
   },
   activeMenu: 0,
   checkedArr: '',
-  list: [
-    {
-      id: 1,
-      name: '宝石之国',
-      size: '2.82MB',
-      createdBy: 'su',
-      status: 0, // 0 未发布 1 已发布
-      createdTime: '2023-10-10 12:00:00',
-      updatedTime: '2023-10-10 12:01:00',
-      lastTime: '2023-10-10 12:02:00',
-      useTime: '2023-10-10 12:02:00',
-      detail: ''
-    }
-  ]
+  list: []
 });
 // const userId = computed(() => {
 //   const userInfo = getActive('userInfo');

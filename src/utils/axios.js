@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2021-04-22 17:48:38
- * @LastEditTime: 2024-02-21 10:45:32
+ * @LastEditTime: 2024-02-21 16:32:36
  * @LastEditors: su
  * @Description: In User Settings Edit
  * @FilePath: \funcity-ide\src\utils\axios.js
@@ -15,7 +15,12 @@ import router from '@/router';
 let loadingInstance = '';
 let isExpire = false;
 const loadOption = { text: '', background: 'rgba(0,0,0,0.5)', spinner: '' };
-const BASEURL = process.env.VITE_APP_API_BASE_URL;
+// 生产配置问题 暂时写死
+const BASEURL =
+  process.NODE_ENV === 'development'
+    ? process.env.VITE_APP_API_BASE_URL
+    : 'https://www.frontop.cloud/54321/';
+console.log('%c [ process ]-19', 'font-size:13px; background:#c0a003; color:#ffe447;', process);
 const freeAPI = [
   '/bi-system/user/login',
   '/bi-system/user/register',
@@ -50,6 +55,7 @@ const setRefreshToken = throttle(async (error, code, msg) => {
 }, 200);
 
 const axios = Axios.create({
+  // baseURL: 'https://www.frontop.cloud/54321/',
   baseURL: BASEURL,
   timeout: 1000 * 60 // 请求超时 一分钟
 });

@@ -83,12 +83,7 @@
                       `city-contents flex flex-wrap  range-dialog`,
                       { cityContentActive: state.activeCity === city.name }
                     ]"
-                    v-if="
-                      state.activeCity === city.name &&
-                      (state.selectCityCode
-                        ? Number(state.selectCityCode) === Number(city.adcode)
-                        : true)
-                    "
+                    v-if="state.activeCity === city.name"
                   >
                     <div
                       :class="[`item`, { active: isActiveCounties(subCity) }]"
@@ -236,7 +231,7 @@ const handleDrop = () => {
 };
 // 点击热门城市
 const handleHotCity = (params, event) => {
-  if (state.selectCityCode && params.code !== state.selectCityCode) return;
+  // if (state.selectCityCode && params.code !== state.selectCityCode) return;
   const { offsetLeft, offsetWidth } = event.target;
   state.countiesStyleLeft = `${offsetLeft + offsetWidth / 2 - 5}px`;
   state.activeCity = null;
