@@ -2,7 +2,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-11-29 15:54:21
  * @LastEditors: cy
- * @LastEditTime: 2024-02-05 10:54:45
+ * @LastEditTime: 2024-02-21 11:35:34
  * @Description:Funcity 根模块，用于挂载各个组件
  */
 /* eslint-disable class-methods-use-this */
@@ -276,7 +276,7 @@ export class Funcity {
     this.layersConfig = this.layerHandler.initLayers([layers], 'reset');
   }
 
-  switchStyle(layers, styleList) {
+  switchStyle(layers, styleList, callback = null) {
     this.styleList = styleList;
     this.layerHandler.setStyleList(styleList);
     const cityslayers = layers.filter((item) => {
@@ -290,6 +290,7 @@ export class Funcity {
       this.addCityLayers(cityslayers);
     }
     this.switchBaseMapStyle(styleList);
+    if (callback) callback();
   }
 
   switchBaseMapStyle(styleList) {
