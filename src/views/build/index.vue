@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2024-02-21 10:47:44
- * @LastEditors: su
+ * @LastEditTime: 2024-02-21 11:43:20
+ * @LastEditors: cy
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
 -->
@@ -413,7 +413,9 @@ const getCityStyle = (val) => {
     if (code !== 200 || !result) return;
     state.cityResult = JSON.parse(result.mapJson);
     if (window.funcity) {
-      window.funcity.switchStyle(state.layers, state.cityResult);
+      window.funcity.switchStyle(state.layers, state.cityResult, () => {
+        // TODO 更新
+      });
     }
     state.cityStart = false;
   });
