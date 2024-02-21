@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2021-04-22 17:48:38
- * @LastEditTime: 2024-02-21 16:32:36
+ * @LastEditTime: 2024-02-21 16:38:15
  * @LastEditors: su
  * @Description: In User Settings Edit
  * @FilePath: \funcity-ide\src\utils\axios.js
@@ -17,7 +17,7 @@ let isExpire = false;
 const loadOption = { text: '', background: 'rgba(0,0,0,0.5)', spinner: '' };
 // 生产配置问题 暂时写死
 const BASEURL =
-  process.NODE_ENV === 'development'
+  process.env.NODE_ENV === 'development'
     ? process.env.VITE_APP_API_BASE_URL
     : 'https://www.frontop.cloud/54321/';
 console.log('%c [ process ]-19', 'font-size:13px; background:#c0a003; color:#ffe447;', process);
