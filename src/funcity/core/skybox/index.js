@@ -3,12 +3,18 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2024-01-22 16:41:20
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-01-26 17:07:45
+ * @LastEditTime: 2024-02-21 16:50:00
  * @FilePath: \funcity-ide\src\funcity\core\skybox\index.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
 import * as maptalks from 'maptalks';
 import { BaseObject, ThreeLayer } from 'maptalks.three';
+import rightPng from '@/assets/images/map/day1/right.jpg';
+import leftPng from '@/assets/images/map/day1/left.jpg';
+import bottomPng from '@/assets/images/map/day1/bottom.jpg';
+import topPng from '@/assets/images/map/day1/top.jpg';
+import frontPng from '@/assets/images/map/day1/front.jpg';
+import backPng from '@/assets/images/map/day1/back.jpg';
 import SkyUtils from './skyUtils';
 import RippleWall from '../../effects/RippleWall';
 
@@ -98,7 +104,36 @@ class SkyBox extends BaseObject {
     threeLayerSky.prepareToDraw = function (gl, scene) {
       scene.rotation.x = -Math.PI / 2;
       if (!url || url.length === 0) return;
-      const urls = url.map((v) => `${process.env.VITE_APP_FUNCITY_SKYBOX_BASE_URL}/${v}`);
+      const urls = url.map((v) => `/images/maps/${v}`);
+      // const urls = url.map((v) => `${process.env.VITE_APP_FUNCITY_SKYBOX_BASE_URL}/${v}`);
+      const textureCube = new THREE.CubeTextureLoader().load(urls);
+      scene.background = textureCube;
+    };
+    // eslint-disable-next-line func-names
+    threeLayerSky.setSkyBox = function (urls) {
+      const textureCube = new THREE.CubeTextureLoader().load(urls);
+      this.getScene().background = textureCube;
+    };
+    threeLayerSky.addTo(map);
+  }
+
+  static addDefaultSkyBoxLayer(map) {
+    const url = [rightPng, leftPng, bottomPng, topPng, frontPng, backPng];
+    const threeLayerSky = new ThreeLayer('skyBox', {
+      forceRenderOnMoving: false,
+      forceRenderOnRotating: false,
+      animation: true,
+      geometryEvents: false,
+      hitDetect: false,
+      fps: 1,
+      zIndex: -1000
+    });
+    // eslint-disable-next-line sonarjs/no-identical-functions
+    threeLayerSky.prepareToDraw = function (gl, scene) {
+      scene.rotation.x = -Math.PI / 2;
+      if (!url || url.length === 0) return;
+      const urls = url;
+      // const urls = url.map((v) => `${process.env.VITE_APP_FUNCITY_SKYBOX_BASE_URL}/${v}`);
       const textureCube = new THREE.CubeTextureLoader().load(urls);
       scene.background = textureCube;
     };
