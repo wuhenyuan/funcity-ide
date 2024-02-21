@@ -16,11 +16,10 @@
       :index="index + ''"
       v-for="(item, index) in baseList"
       :key="index"
+      :teleported="false"
     >
       <template #title>
-        <div class="subMenuTitle" @click="handleSubmenu(index)">
-          {{ item.label }}
-        </div>
+        <div class="subMenuTitle" @click="handleSubmenu(index)">{{ item.label }}</div>
       </template>
       <div
         class="menu-subInline flex"
@@ -201,7 +200,7 @@ import { setMinioUrl } from '@/config';
 
 const store = useStore();
 const emits = defineEmits(['getSizeChange', 'getCurrentChange', 'handleSub']);
-const props = defineProps({
+defineProps({
   baseList: {
     type: Array,
     default: () => []
@@ -302,12 +301,13 @@ const handleOperate = () => {
 @import './scss/navmenu.scss';
 
 .nav {
-  width: calc(100% - 648px);
+  width: calc(100% - 641px);
   height: 40px;
   position: absolute;
-  left: 304px;
+  left: 300px;
   z-index: 10;
   border-bottom: rgba(24, 27, 36, 0.8);
+  border-left: 1px solid #000;
   :deep(.el-icon) {
     display: none;
   }
@@ -481,6 +481,9 @@ const handleOperate = () => {
       background-color: rgb(55, 58, 71) !important;
       color: #b4b7c1 !important;
     }
+  }
+  .nav-container {
+    inset-block-start: auto !important;
   }
 }
 </style>

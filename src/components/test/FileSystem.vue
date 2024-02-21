@@ -20,7 +20,7 @@
 import { ref, onMounted } from 'vue';
 import useGUI from '@/hooks/useGUI';
 import FileManager from '@/funcity/core/FileManager';
-import { Funcity } from '@/funcity/core/App';
+import { Funcity } from '@/funcity/core/funcity';
 
 const { gui } = useGUI();
 const container = ref();

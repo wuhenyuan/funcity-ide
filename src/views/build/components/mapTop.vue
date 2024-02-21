@@ -129,12 +129,19 @@ const handleMenu = (e, type) => {
     state.activeHead = state.activeHead === e.label ? '' : e.label;
   } else if (e.disabled) e.active = !e?.active;
   emits('click', e);
+  store.commit('updateActiveField', {
+    fields: ['menu'],
+    values: [{ type, ...e }]
+  });
 };
-watch(store.state.active.layerActive, (n) => {
-  if (n && state.activeHead === '效果模板') {
-    state.activeHead = null;
+watch(
+  () => store.state.active.layerActive,
+  (n) => {
+    if (n && state.activeHead === '效果模板') {
+      state.activeHead = null;
+    }
   }
-});
+);
 onMounted(() => {
   nextTick(() => {
     cityScenesQueryById(props.moduleId).then((res) => {
