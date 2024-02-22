@@ -2,7 +2,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-11-29 15:54:21
  * @LastEditors: cy
- * @LastEditTime: 2024-02-22 15:55:50
+ * @LastEditTime: 2024-02-22 16:56:31
  * @Description:Funcity 根模块，用于挂载各个组件
  */
 /* eslint-disable class-methods-use-this */
@@ -317,7 +317,7 @@ export class Funcity {
         }
         if (rightopt) {
           tilelayer.update('brightness', rightopt.maskOptions);
-          curlayerconfig.rightSideOptions = rightopt; // 更新前端面板
+          curlayerconfig.rightSideOptions.maskOptions = rightopt.maskOptions; // 更新前端面板
         }
       }
     });
