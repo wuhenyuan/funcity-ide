@@ -1287,7 +1287,7 @@ import {
   emitMultiplicative,
   direction
 } from '@/option/layerConfig';
-import { getDateObj } from '@/utils/util';
+import { getDateTime } from '@/utils/util';
 import polygonConfig from '@/views/build/components/configuration/polygonConfig.vue';
 
 const store = useStore();
@@ -1328,12 +1328,11 @@ const heightKey = ref(null);
 //   return res;
 // });
 const handleChange = (name, value, configName) => {
-  const { y, m, d, h, mm, s } = getDateObj();
   getAllCityLayersEdit({
     id: state.data.id,
     historyName: '图层编辑',
     moduleId: localStorage.getItem('sceneId'),
-    config: JSON.stringify({ ...state.data, updatedTime: `${y}-${m}-${d} ${h}:${mm}:${s}` }),
+    config: JSON.stringify({ ...state.data, updatedTime: getDateTime() }),
     activeStatus: true,
     dataType: store.state.active.dataType,
     enable: state.data.enable

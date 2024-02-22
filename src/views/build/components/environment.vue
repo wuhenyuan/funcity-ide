@@ -306,7 +306,7 @@ import { reactive, defineProps, watch, computed, ref } from 'vue';
 import EnvManager from '@/funcity/core/EnvManager';
 import { sceneForm, specialEffectsForm } from '@/views/build/config/formConfig';
 import { getAllCityLayersEdit } from '@/api/build';
-import { getDateObj } from '@/utils/util';
+import { getDateTime } from '@/utils/util';
 import { useStore } from 'vuex';
 import { ElMessage } from 'element-plus';
 
@@ -348,14 +348,13 @@ const romesTabsName = computed(() => {
 });
 // 接口更新
 const handleUpdate = (name) => {
-  const { y, m, d, h, mm, s } = getDateObj();
   const params = {
     name: 'options',
     type: 'maptalksMap',
     moduleId: moduleId.value,
     config: JSON.stringify({
       ...state.envConfig.options,
-      updatedTime: `${y}-${m}-${d} ${h}:${mm}:${s}`
+      updatedTime: getDateTime()
     }),
     historyName: name
   };

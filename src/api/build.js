@@ -1,7 +1,7 @@
 /*
  * @Author: Su
  * @Date: 2023-10-26 16:30:12
- * @LastEditTime: 2024-01-26 18:15:52
+ * @LastEditTime: 2024-02-22 17:06:09
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\api\build.js
@@ -40,7 +40,8 @@ export const cityScenesSave = (
     updatedTime: '',
     imgUrl: '',
     thumbnailUrl: '',
-    backgroundUrl: ''
+    backgroundUrl: '',
+    styleType: 1
   }
 ) => {
   return request({

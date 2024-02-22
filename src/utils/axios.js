@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2021-04-22 17:48:38
- * @LastEditTime: 2024-02-21 16:38:15
+ * @LastEditTime: 2024-02-22 11:25:05
  * @LastEditors: su
  * @Description: In User Settings Edit
  * @FilePath: \funcity-ide\src\utils\axios.js
@@ -20,7 +20,6 @@ const BASEURL =
   process.env.NODE_ENV === 'development'
     ? process.env.VITE_APP_API_BASE_URL
     : 'https://www.frontop.cloud/54321/';
-console.log('%c [ process ]-19', 'font-size:13px; background:#c0a003; color:#ffe447;', process);
 const freeAPI = [
   '/bi-system/user/login',
   '/bi-system/user/register',

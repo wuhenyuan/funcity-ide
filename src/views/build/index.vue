@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2024-02-21 11:43:20
- * @LastEditors: cy
+ * @LastEditTime: 2024-02-22 17:54:20
+ * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
 -->
@@ -108,12 +108,13 @@ import {
   getLayersAdd,
   getLayersDelete,
   getAllCityLayersCopy,
-  vectorUploadFile
+  vectorUploadFile,
+  getAllCityLayersEdit
 } from '@/api/build';
 import { cityStyleList, cityStyleChat } from '@/api/style';
 import { getAssetsGroup } from '@/api/asset';
 import { getPublicResourceDetailList } from '@/api/visual';
-import { getDateObj, uuid, base64ToFile, moveSort } from '@/utils/util';
+import { getDateTime, uuid, base64ToFile, moveSort, downloadBase64Image } from '@/utils/util';
 import { getActive, setActive } from '@/utils/auth';
 import useFrontToMap from '@/hooks/useFrontToMap';
 import LoadingController from '@/utils/loading';
@@ -313,15 +314,6 @@ const getIconData = () => {
   });
 };
 
-const downloadBase64Image = (base64, fileName) => {
-  const a = document.createElement('a');
-  a.href = base64;
-  a.download = fileName;
-  a.style.display = 'none';
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-};
 const saveSceneImage = () => {
   saveScenePic().then((dataURL) => {
     const file = base64ToFile(dataURL);
@@ -339,10 +331,9 @@ const saveSceneImage = () => {
       if (code !== 200) return;
       // 封面地址缓存
       setActive('thumbnail_url', result.url);
-      const { y, m, d, h, mm, s } = getDateObj();
       cityScenesSave({
         id: state.id,
-        updatedTime: `${y}-${m}-${d} ${h}:${mm}:${s}`,
+        updatedTime: getDateTime(),
         config: '{}',
         imgUrl: result.url,
         thumbnailUrl: result.url
@@ -382,11 +373,13 @@ const handleMenu = (params) => {
         fields: ['layerActive'],
         values: ['']
       });
-      if (process.env.VITE_APP_PUBLIC_PATH === '/') {
-        router.push({ path: '/display' });
-      } else {
-        window.open(`${process.env.VITE_APP_FUNCITY_BASE_URL}/cityMap`, '_self');
-      }
+      // 2024/02/22 修改 默认跳转回city列表页
+      router.push({ path: '/display' });
+      // if (process.env.VITE_APP_PUBLIC_PATH === '/') {
+      //   router.push({ path: '/display' });
+      // } else {
+      //   window.open(`${process.env.VITE_APP_FUNCITY_BASE_URL}/cityMap`, '_self');
+      // }
       break;
     case '预览':
       ElMessage.warning('正在开发中...');
@@ -405,19 +398,52 @@ const handleMenu = (params) => {
       break;
   }
 };
+// 重置fun城市效果数据
+const initFuncityStyle = (data, dataType) => {
+  data.forEach((item) => {
+    (() => {
+      if (item.layers && item.layers.length) {
+        initFuncityStyle(item.layers);
+      } else if (item.rightSideOptions) {
+        const result = {
+          id: item.id,
+          historyName: '修改图层',
+          moduleId: localStorage.getItem('sceneId'),
+          config: JSON.stringify({ ...item, updatedTime: getDateTime() }),
+          activeStatus: true,
+          dataType,
+          enable: item.enable
+        };
+        // 更新后台数据
+        getAllCityLayersEdit(result);
+      }
+    })();
+  });
+};
 // 获取城市效果模板数据
 const getCityStyle = (val) => {
-  state.cityTemplate.template[0].list[0] = val;
   cityStyleChat(val.id).then((res) => {
     const { code, result } = res.data;
     if (code !== 200 || !result) return;
     state.cityResult = JSON.parse(result.mapJson);
     if (window.funcity) {
       window.funcity.switchStyle(state.layers, state.cityResult, () => {
+        state.layers.forEach((item) => {
+          if (item.name !== '我的数据' && item.layers.length > 0) {
+            initFuncityStyle(item.layers, item.name === '底图' ? 'base' : 'system');
+            cityScenesSave({
+              id: state.id,
+              updatedTime: getDateTime(),
+              config: '{}',
+              styleType: localStorage.getItem('styleType')
+            });
+          }
+        });
         // TODO 更新
       });
     }
     state.cityStart = false;
+    loadingController.hideLoading();
   });
 };
 // 切换城市模板
@@ -429,6 +455,7 @@ const handleEffect = (params) => {
   }).then(() => {
     getCityStyle(params);
     localStorage.setItem('styleType', params.id);
+    loadingController.showLoading(true, 90);
   });
 };
 
@@ -441,16 +468,18 @@ const getEffectData = () => {
   return cityStyleList(params).then((res) => {
     const { code, result } = res.data;
     if (code !== 200) return;
-    state.cityTemplate.template[1].list = result.records.map((v) => {
-      return Object.assign(v, { isDefault: false, needRole: 'free' });
+    const styleList = result.records.map((v) => {
+      return {
+        ...v,
+        isDefault: v.id === Number(localStorage.getItem('styleType')),
+        needRole: 'free'
+      };
     });
-    state.cityTemplate.template[0].list[0] = Object.assign(
-      result.records.length === 0 ? [] : result.records[0],
-      { isDefault: true }
-    );
-    if (state.cityStart) getCityStyle(result.records.length === 0 ? [] : result.records[0]);
-    // eslint-disable-next-line consistent-return
-    return result;
+    state.cityTemplate.template[0].list = styleList.filter((item) => item.isDefault);
+    state.cityTemplate.template[1].list = styleList;
+
+    if (state.cityStart) getCityStyle(state.cityTemplate.template[0].list[0]);
+    // return result;
   });
 };
 
