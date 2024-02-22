@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-16 18:44:19
- * @LastEditTime: 2023-12-13 15:07:11
+ * @LastEditTime: 2024-02-22 14:34:29
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\addScene.vue
@@ -36,7 +36,7 @@
 import { reactive, defineEmits } from 'vue';
 import { useRouter } from 'vue-router';
 // import { useStore } from 'vuex';
-import { getDateObj } from '@/utils/util';
+import { getDateTime } from '@/utils/util';
 import { cityScenesAdd, cityLayersinit } from '@/api/display';
 import { getActive } from '@/utils/auth';
 import { ElMessage } from 'element-plus';
@@ -59,7 +59,6 @@ const handleSubmit = () => {
     ElMessage.warning('请输入场景名称!');
     return;
   }
-  const { y, m, d, h, mm, s } = getDateObj();
   const userInfo = getActive('userInfo');
   cityScenesAdd({
     config: '',
@@ -69,9 +68,9 @@ const handleSubmit = () => {
     status: 0,
     name: sceneModel.sceneName,
     createdBy: '',
-    createdTime: `${y}-${m}-${d} ${h}:${mm}:${s}`,
+    createdTime: getDateTime(),
     updatedBy: userInfo.userName,
-    updatedTime: `${y}-${m}-${d} ${h}:${mm}:${s}`
+    updatedTime: getDateTime()
   })
     .then((res) => {
       if (res.data.code !== 200) return;

@@ -983,7 +983,7 @@
 import { computed, reactive, defineProps, onMounted, nextTick, ref } from 'vue';
 // import EnvManager from '@/funcity/core/EnvManager';
 import { getAllCityLayersEdit } from '@/api/build';
-import { uuid, getDateObj } from '@/utils/util';
+import { uuid, getDateTime } from '@/utils/util';
 import {
   lightType,
   mapSize,
@@ -1103,12 +1103,11 @@ const handleLightTabClick = (params) => {
 };
 // 接口更新
 const handleUpdate = (name, historyName) => {
-  const { y, m, d, h, mm, s } = getDateObj();
   const params = {
     name,
     type: 'environment',
     moduleId: moduleId.value,
-    config: JSON.stringify({ ...state[name], updatedTime: `${y}-${m}-${d} ${h}:${mm}:${s}` }),
+    config: JSON.stringify({ ...state[name], updatedTime: getDateTime() }),
     historyName
   };
   return getAllCityLayersEdit(params);

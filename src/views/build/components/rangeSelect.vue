@@ -34,11 +34,7 @@
             </div>
           </div>
         </div>
-        <!-- <div class="cityItem free">
-          <span class="cityItem-label">样例</span>
-        </div> -->
       </div>
-      <!-- tabs -->
       <div class="custom-tabs flex">
         <div
           :class="[`tabs-item`, { active: state.activeTab === index }]"
@@ -75,12 +71,15 @@
                   v-for="city in subItem.children"
                   :key="city"
                 >
-                  <div class="city-name" @click.stop="handleClickCity(city, $event)">
+                  <div
+                    :class="[`city-name`, { active: state.activeCity === city.name }]"
+                    @click.stop="handleClickCity(city, $event)"
+                  >
                     {{ city.name }}
                   </div>
                   <div
                     :class="[
-                      `city-contents flex flex-wrap  range-dialog`,
+                      `city-contents flex flex-wrap  range-dialog vivify pullRight`,
                       { cityContentActive: state.activeCity === city.name }
                     ]"
                     v-if="state.activeCity === city.name"
@@ -249,7 +248,6 @@ const isActiveCounties = (params) => {
  */
 const handleHotCounties = (params) => {
   if (state.selectCityCode === null) state.selectCityCode = params.parentNode;
-  console.log('%c [ params ]-226', 'font-size:13px; background:#6bbf1f; color:#afff63;', params);
   if (!isActiveCounties(params)) {
     state.activeHotProperties.push(params);
   } else {
@@ -265,27 +263,20 @@ const handleLetter = (params) => {
   document.getElementById('groupedCitiesWrapper').scrollTo({ top: offsetTop, behavior: 'smooth' }); // 平滑滚动到目标位置
 };
 const handleClickCity = (params, event) => {
-  console.log(
-    '%c [ params ]-273',
-    'font-size:13px; background:#bcecb3; color:#fffff7;',
-    state.selectCityCode,
-    params
-  );
   const { offsetLeft, offsetTop, offsetWidth } = event.target;
-  state.cityStyleTop = `${offsetTop + 24}px`;
+  state.cityStyleTop = `${offsetTop + 18}px`;
   state.cityStyleLeft = `${offsetLeft - offsetWidth / 2 - 16}px`;
+
   state.activeCity = params.name === state.activeCity ? '' : params.name;
+  if (state.activeCity) {
+    document.getElementById('groupedCitiesWrapper').scrollTop = offsetTop - 24;
+  }
   state.activeHotCity = null;
   if (state.activeCity) {
     getCityDistrict(params.adcode).then((cityData) => {
       const { code, result } = cityData.data;
       if (code !== 200) return;
       state.cityWrapper = result;
-      console.log(
-        '%c [ params ]-180',
-        'font-size:13px; background:#d7730e; color:#ffb752;',
-        result
-      );
     });
   }
 };
@@ -497,7 +488,7 @@ onMounted(() => {
     overflow-x: hidden;
     overflow-y: auto;
     max-height: calc(100vh - 310px);
-    height: 118px;
+    height: 150px;
     position: relative;
   }
   .row {
@@ -530,6 +521,10 @@ onMounted(() => {
         margin-top: 8px;
         &-name {
           cursor: pointer;
+          &.active {
+            color: var(--system-color);
+            font-weight: 200;
+          }
         }
         .city-contents {
           width: calc(100% - 68px);
@@ -544,18 +539,18 @@ onMounted(() => {
           z-index: 3;
           &.cityContentActive {
             top: v-bind('state.cityStyleTop');
-            &::before {
-              content: '';
-              width: 0;
-              height: 0;
-              border-top: 6px solid transparent;
-              border-left: 6px solid transparent;
-              border-bottom: 6px solid var(--item-bg-color);
-              border-right: 6px solid transparent;
-              position: absolute;
-              top: -12px;
-              left: v-bind('state.cityStyleLeft');
-            }
+            // &::before {
+            //   content: '';
+            //   width: 0;
+            //   height: 0;
+            //   border-top: 6px solid transparent;
+            //   border-left: 6px solid transparent;
+            //   border-bottom: 6px solid var(--item-bg-color);
+            //   border-right: 6px solid transparent;
+            //   position: absolute;
+            //   top: -12px;
+            //   left: v-bind('state.cityStyleLeft');
+            // }
           }
           .item {
             margin: 5px 5px 0;

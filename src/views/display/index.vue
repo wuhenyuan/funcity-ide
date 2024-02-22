@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-09 16:39:19
- * @LastEditTime: 2024-02-21 11:22:25
+ * @LastEditTime: 2024-02-22 10:59:58
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\views\display\index.vue
@@ -121,6 +121,12 @@
                         @click="handleExport(item, index)"
                       ></span>
                     </el-tooltip>
+                    <!-- <el-tooltip content="修改">
+                      <span
+                        class="iconfont iconfont-bianji fs-14"
+                        @click="handleEditDisplay(item, index)"
+                      ></span>
+                    </el-tooltip> -->
                     <!-- <el-tooltip content="删除" v-if="userId == item.userId && item.type !== 3"> -->
                     <el-tooltip content="删除">
                       <span
@@ -336,6 +342,10 @@ const handleDeleteBatch = () => {
 const handleExport = (params) => {
   exportFileJSON(params.config);
 };
+// 修改
+// const handleEditDisplay = (params) => {
+//   console.log('%c [ params ]-347', 'font-size:13px; background:#1fb897; color:#63fcdb;', params);
+// };
 const handleOrderClick = (params) => {
   const activeOrder = state.timeOrderList.filter((item) => item.label === params)[0];
   state.page = {

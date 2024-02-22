@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2021-05-13 16:35:26
- * @LastEditTime: 2024-01-19 16:23:10
+ * @LastEditTime: 2024-02-22 14:40:34
  * @LastEditors: su
  * @Description: In User Settings Edit
  * @FilePath: \funcity-ide\src\utils\util.js
@@ -38,6 +38,7 @@ export function getDateObj() {
   let timerDifference = 0;
   timerDifference = min === 0 ? 60 : 60 - min;
   timerDifference *= 60;
+
   return {
     y: year,
     m: month,
@@ -49,7 +50,28 @@ export function getDateObj() {
     timerDifference: Number(timerDifference)
   };
 }
+// 返回时间格式 自定义时间格式 可拓展
+export const getDateTime = (format = 'YYYY-MM-DD HH:mm:ss') => {
+  const date = getDateObj();
+  const replaceMap = {
+    YYYY: date.y,
+    yyyy: date.y,
+    MM: date.m,
+    M: Number(date.m),
+    DD: date.d,
+    D: Number(date.d),
+    HH: date.h,
+    h: Number(date.h),
+    mm: date.mm,
+    m: Number(date.mm),
+    ss: date.s,
+    s: Number(date.s)
+  };
 
+  return Object.entries(replaceMap).reduce((acc, [key, value]) => {
+    return acc.replaceAll(key, value);
+  }, format);
+};
 // 取数组平均值
 export function getAvgOfArray(arr) {
   let sum = 0;
@@ -280,4 +302,13 @@ export const exportFileJSON = (data = {}, filename = 'dataJSON.json') => {
   a.href = window.URL.createObjectURL(blob);
   a.dataset.downloadurl = ['text/json', a.download, a.href].join(':');
   a.dispatchEvent(clickEvent);
+};
+export const downloadBase64Image = (base64, fileName) => {
+  const a = document.createElement('a');
+  a.href = base64;
+  a.download = fileName;
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
 };

@@ -55,7 +55,7 @@
 import { defineProps, ref, reactive, watch } from 'vue';
 import { useStore } from 'vuex';
 import { getAllCityLayersEdit, getLayersSort } from '@/api/build';
-import { getDateObj } from '@/utils/util';
+import { getDateTime } from '@/utils/util';
 import { ElMessage } from 'element-plus';
 import { cloneDeep } from 'lodash';
 
@@ -132,7 +132,6 @@ const handlePosition = (params, node) => {
 // 后台数据对接，控制图层显隐
 const setLayersEdit = (params, isModule = false, historyName) => {
   let result = {};
-  const { y, m, d, h, mm, s } = getDateObj();
   // 如果是根节点
   if (isModule) {
     result = {
@@ -145,7 +144,7 @@ const setLayersEdit = (params, isModule = false, historyName) => {
       id: params.id,
       historyName: historyName || `${params.enable ? '显示' : '隐藏'}${params.name}图层`,
       moduleId: localStorage.getItem('sceneId'),
-      config: JSON.stringify({ ...params, updatedTime: `${y}-${m}-${d} ${h}:${mm}:${s}` }),
+      config: JSON.stringify({ ...params, updatedTime: getDateTime() }),
       activeStatus: true,
       dataType: store.state.active.dataType,
       enable: params.enable
@@ -181,7 +180,6 @@ const mapLayers = (e) => {
 };
 // 控制显隐
 const handleVisible = (e) => {
-  console.log('%c [ e ]-136', 'font-size:13px; background:#80dd62; color:#c4ffa6;', e);
   // 禁止事件穿透
   const { event } = window;
   event.stopPropagation();
