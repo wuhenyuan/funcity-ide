@@ -8,7 +8,13 @@
     </div>
     <!-- 下拉 -->
     <div class="range-drop-down vivify pullDown" v-if="state.dropVisible">
-      <ft-input :prefix="state.prefixIcon" placeholde="搜索区域" :clearable="true" />
+      <ft-input
+        v-model="state.searchContent"
+        @change="handleSearch"
+        :prefix="state.prefixIcon"
+        placeholde="搜索区域"
+        :clearable="true"
+      />
       <!-- 热门城市  存在已选中城市 其他城市置灰-->
       <div class="hotCities flex flex-wrap">
         <div
@@ -184,6 +190,7 @@ const state = reactive({
     { index: 1, label: '按省份', city: city[0] }
     // { index: 2, label: '按城市', city: city[1] }
   ],
+  searchContent: '',
   // 已选中城市编码
   selectCityCode: null,
   countiesStyleLeft: 0,
@@ -318,10 +325,13 @@ const handleAdd = () => {
     areaCodeArr: state.activeHotProperties.map((item) => item.code),
     cityAreaCode: state.activeHotProperties[0].parentNode
   };
-
   emits('click', params);
   state.activeHotProperties = [];
   state.dropVisible = false;
+};
+// 搜索
+const handleSearch = (params) => {
+  console.log('%c [ params ]-333', 'font-size:13px; background:#325017; color:#76945b;', params);
 };
 watch(
   () => store.state.active.selectCityCode,
