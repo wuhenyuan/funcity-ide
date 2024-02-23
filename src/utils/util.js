@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2021-05-13 16:35:26
- * @LastEditTime: 2024-02-22 14:40:34
+ * @LastEditTime: 2024-02-23 16:01:40
  * @LastEditors: su
  * @Description: In User Settings Edit
  * @FilePath: \funcity-ide\src\utils\util.js
@@ -311,4 +311,8 @@ export const downloadBase64Image = (base64, fileName) => {
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
+};
+// 去除字符串前后空格
+export const trim = (str) => {
+  return str.replace(/^\s+|\s+$/g, '');
 };
