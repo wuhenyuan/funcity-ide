@@ -435,7 +435,7 @@ const getCityStyle = (val) => {
               id: state.id,
               updatedTime: getDateTime(),
               config: '{}',
-              styleType: localStorage.getItem('styleType')
+              styleType: Number(localStorage.getItem('styleType'))
             });
           }
         });
