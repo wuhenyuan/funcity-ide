@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2024-02-22 17:54:20
+ * @LastEditTime: 2024-02-23 11:19:17
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -422,7 +422,7 @@ const initFuncityStyle = (data, dataType) => {
 };
 // 获取城市效果模板数据
 const getCityStyle = (val) => {
-  cityStyleChat(val.id).then((res) => {
+  cityStyleChat(val?.id || 1).then((res) => {
     const { code, result } = res.data;
     if (code !== 200 || !result) return;
     state.cityResult = JSON.parse(result.mapJson);
@@ -455,6 +455,7 @@ const handleEffect = (params) => {
   }).then(() => {
     getCityStyle(params);
     localStorage.setItem('styleType', params.id);
+    state.cityTemplate.template[0].list = [params];
     loadingController.showLoading(true, 90);
   });
 };

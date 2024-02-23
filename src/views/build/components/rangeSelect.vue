@@ -8,7 +8,7 @@
     </div>
     <!-- 下拉 -->
     <div class="range-drop-down vivify pullDown" v-if="state.dropVisible">
-      <ft-input :prefix="state.prefixIcon" placeholde="搜索区域" />
+      <ft-input :prefix="state.prefixIcon" placeholde="搜索区域" :clearable="true" />
       <!-- 热门城市  存在已选中城市 其他城市置灰-->
       <div class="hotCities flex flex-wrap">
         <div
@@ -138,13 +138,23 @@
           </div>
         </div>
         <div class="title-content">
-          <el-button
-            class="purple"
-            :data-type="Boolean(state.activeHotProperties.length)"
-            @click="handleAdd"
+          <el-popover
+            placement="right"
+            :width="200"
+            trigger="hover"
+            :teleported="false"
+            content="可将当前选择范围的fun城市加载到我的图层中"
           >
-            <i class="iconfont iconfont-jiahao"></i> 添加到我的图层
-          </el-button>
+            <template #reference>
+              <el-button
+                class="purple"
+                :data-type="Boolean(state.activeHotProperties.length)"
+                @click="handleAdd"
+              >
+                <i class="iconfont iconfont-jiahao"></i> 添加到我的图层
+              </el-button>
+            </template>
+          </el-popover>
         </div>
       </div>
     </div>
@@ -303,6 +313,7 @@ const handleRangeClick = (e) => {
 };
 // 添加到我的图层
 const handleAdd = () => {
+  if (state.activeHotProperties.length === 0) return;
   const params = {
     areaCodeArr: state.activeHotProperties.map((item) => item.code),
     cityAreaCode: state.activeHotProperties[0].parentNode
@@ -652,6 +663,10 @@ onMounted(() => {
     letter-spacing: 0.5px;
     i {
       margin-right: 6px;
+    }
+    &[data-type='false'] {
+      opacity: 0.3;
+      // pointer-events: none;
     }
   }
 }
