@@ -6,7 +6,7 @@
  * @Autor: xjh
  * @Date: 2023-06-05 19:56:06
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-02-18 16:57:40
+ * @LastEditTime: 2024-02-22 16:06:28
  */
 import * as THREE from 'three';
 import * as maptalks from 'maptalks';
@@ -113,8 +113,26 @@ export default class GeoSpriteLine extends BaseObject {
     });
     this._initOptions(options);
 
+    // init center
+    let { center } = options;
+    if (!options.center) {
+      let minX = Infinity;
+      let minY = Infinity;
+      let maxX = -Infinity;
+      let maxY = -Infinity;
+      const len = lineString.length;
+      for (let i = 0; i < len; i += 1) {
+        const { x, y } = lineString[i].getCenter();
+        minX = Math.min(minX, x);
+        minY = Math.min(minY, y);
+        maxX = Math.max(maxX, x);
+        maxY = Math.max(maxY, y);
+      }
+      center = new maptalks.Coordinate((minX + maxX) / 2, (minY + maxY) / 2);
+    }
+
     // merge meshes
-    const meshLineGeometry = GeoSpriteLine.mergeLine(lineString, layer);
+    const meshLineGeometry = GeoSpriteLine.mergeLine(lineString, layer, center);
 
     // init material
     const map = layer.getMap();
@@ -131,24 +149,28 @@ export default class GeoSpriteLine extends BaseObject {
     this.getObject3d().name = 'SpriteLine';
     this.getObject3d().add(line);
 
-    // console.log(options.center);
-    // const { altitude } = options;
-    // const z = layer.distanceToVector3(altitude, altitude).x;
-    // const { center } = options;
-    // const v = layer.coordinateToVector3(center, z);
-    // this.getObject3d().position.copy(v);
-    // this.getObject3d().position.copy(new THREE.Vector3(165099.250986326, 34663.615764520604, 0));
+    const { altitude } = options;
+    const z = layer.distanceToVector3(altitude, altitude).x;
+    const v = layer.coordinateToVector3(center, z);
+    this.getObject3d().position.copy(v);
   }
 
-  static mergeLine(lineString, layer) {
+  static mergeLine(lineString, layer, center) {
     let meshes = [];
     const geoutil = new GeoUtil();
+
     const createMeshline = (lines) => {
-      const { positions } = geoutil._getLinePosition(lines, layer);
+      const { positionsV } = geoutil._getLinePosition(lines, layer);
+      const positionsVTrans = positionsV.map((v) => {
+        const centerPt = layer.coordinateToVector3(center, v.z);
+        return v.sub(centerPt);
+      });
       const geometry = new THREE.BufferGeometry();
       const pointsArray = [];
-      for (let i = 0; i < positions.length; i += 3) {
-        pointsArray.push(new THREE.Vector3(positions[i], positions[i + 1], 0.5));
+      for (let i = 0; i < positionsVTrans.length; i += 1) {
+        pointsArray.push(
+          new THREE.Vector3(positionsVTrans[i].x, positionsVTrans[i].y, positionsVTrans[i].z)
+        );
       }
       geometry.setFromPoints(pointsArray);
       const meshLine = new meshline.MeshLine();

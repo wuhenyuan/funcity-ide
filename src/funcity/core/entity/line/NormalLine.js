@@ -20,6 +20,29 @@ export default class NormalLine {
     this.initZoomHandle();
   }
 
+  // 解决隐藏问题
+  fixVisible(lineStrings) {
+    if (lineStrings.length === 0) return;
+    const mt = new meshline.MeshLineMaterial({
+      useMap: false,
+      color: '#00ffff',
+      lineWidth: 1,
+      opacity: 0,
+      sizeAttenuation: false,
+      transparent: true
+    });
+    // eslint-disable-next-line consistent-return
+    return new GeoSpriteLine(
+      lineStrings.slice(0, 1),
+      {
+        speed: 0,
+        bloom: false
+      },
+      mt,
+      this.lyr
+    );
+  }
+
   // 创建普通线
   create(LineStrings, configs) {
     const config = configs.rightSideOptions.style;
@@ -43,72 +66,11 @@ export default class NormalLine {
       this.material,
       this.lyr
     );
-    this.meshes.push(geoLine);
+    const fixMesh = this.fixVisible(LineStrings);
+    this.meshes.push(geoLine, fixMesh);
     this.lyr.addMesh(this.meshes);
     this.setAltitude(config.altitude);
     this.added = true;
-  }
-
-  _mergeLine(lines) {
-    const counters = lines.reduce((prev, cur) => {
-      const { geometry } = cur.getObject3d().children[0];
-      return [...prev, ...geometry.getAttribute('counters').array];
-    }, []);
-    const next = lines.reduce((prev, cur) => {
-      const { geometry } = cur.getObject3d().children[0];
-      return [...prev, ...geometry.getAttribute('next').array];
-    }, []);
-    const position = lines.reduce((prev, cur) => {
-      const { geometry } = cur.getObject3d().children[0];
-      return [...prev, ...geometry.getAttribute('position').array];
-    }, []);
-    const previous = lines.reduce((prev, cur) => {
-      const { geometry } = cur.getObject3d().children[0];
-      return [...prev, ...geometry.getAttribute('previous').array];
-    }, []);
-    const side = lines.reduce((prev, cur) => {
-      const { geometry } = cur.getObject3d().children[0];
-      return [...prev, ...geometry.getAttribute('side').array];
-    }, []);
-    const uv = lines.reduce((prev, cur) => {
-      const { geometry } = cur.getObject3d().children[0];
-      return [...prev, ...geometry.getAttribute('uv').array];
-    }, []);
-    const width = lines.reduce((prev, cur) => {
-      const { geometry } = cur.getObject3d().children[0];
-      return [...prev, ...geometry.getAttribute('width').array];
-    }, []);
-    let count = 0;
-    const index = lines.reduce((prev, cur) => {
-      const { geometry } = cur.getObject3d().children[0];
-      const arr = geometry.index.array.map((v) => v + count);
-      count += Math.max(...geometry.index.array);
-      return [...prev, ...arr];
-    }, []);
-    const bufferGeometry = new THREE.BufferGeometry();
-    bufferGeometry.setAttribute(
-      'counters',
-      new THREE.BufferAttribute(new Float32Array(counters), 1)
-    );
-    bufferGeometry.setAttribute('next', new THREE.BufferAttribute(new Float32Array(next), 3));
-    bufferGeometry.setAttribute(
-      'position',
-      new THREE.BufferAttribute(new Float32Array(position), 3)
-    );
-    bufferGeometry.setAttribute(
-      'previous',
-      new THREE.BufferAttribute(new Float32Array(previous), 3)
-    );
-    bufferGeometry.setAttribute('side', new THREE.BufferAttribute(new Float32Array(side), 1));
-    bufferGeometry.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(uv), 2));
-    bufferGeometry.setAttribute('width', new THREE.BufferAttribute(new Float32Array(width), 2));
-    bufferGeometry.setIndex(new THREE.BufferAttribute(new Float32Array(index), 1));
-    bufferGeometry.computeBoundingBox();
-    bufferGeometry.computeVertexNormals();
-    const line = new THREE.Mesh(bufferGeometry, this.material);
-    line.name = 'testline';
-
-    this.lyr.getScene().add(line);
   }
 
   createLine(lineString, config) {
