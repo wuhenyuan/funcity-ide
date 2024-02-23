@@ -36,7 +36,7 @@
               v-for="subItem in item.properties"
               :key="subItem"
             >
-              {{ subItem.name }}
+              {{ trim(subItem.name) }}
             </div>
           </div>
         </div>
@@ -78,7 +78,13 @@
                   :key="city"
                 >
                   <div
-                    :class="[`city-name`, { active: state.activeCity === city.name }]"
+                    :class="[
+                      `city-name`,
+                      {
+                        active:
+                          state.activeCity === city.name || state.selectCityCode == city.adcode
+                      }
+                    ]"
                     @click.stop="handleClickCity(city, $event)"
                   >
                     {{ city.name }}
@@ -88,7 +94,12 @@
                       `city-contents flex flex-wrap  range-dialog vivify pullRight`,
                       { cityContentActive: state.activeCity === city.name }
                     ]"
-                    v-if="state.activeCity === city.name"
+                    v-if="
+                      state.activeCity === city.name &&
+                      (state.selectCityCode
+                        ? Number(state.selectCityCode) === Number(city.adcode)
+                        : true)
+                    "
                   >
                     <div
                       :class="[`item`, { active: isActiveCounties(subCity) }]"
@@ -96,7 +107,7 @@
                       :key="subCity"
                       @click.stop="handleHotCounties(subCity)"
                     >
-                      {{ subCity.name }}
+                      {{ trim(subCity.name) }}
                     </div>
                   </div>
                 </div>
@@ -171,7 +182,7 @@
 import { computed, nextTick, onMounted, reactive, defineEmits, watch } from 'vue';
 import { allCityData } from '@/option/cityConfig';
 import { ElMessageBox } from 'element-plus';
-import { classifiedArray, descSortToLetter } from '@/utils/util';
+import { classifiedArray, descSortToLetter, trim } from '@/utils/util';
 import { getHotCity, getCityDistrict } from '@/api/build';
 import { useStore } from 'vuex';
 
@@ -247,7 +258,7 @@ const handleDrop = () => {
 };
 // 点击热门城市
 const handleHotCity = (params, event) => {
-  // if (state.selectCityCode && params.code !== state.selectCityCode) return;
+  if (state.selectCityCode && params.code !== state.selectCityCode) return;
   const { offsetLeft, offsetWidth } = event.target;
   state.countiesStyleLeft = `${offsetLeft + offsetWidth / 2 - 5}px`;
   state.activeCity = null;
@@ -279,7 +290,9 @@ const handleLetter = (params) => {
   // 滚动到指定位置
   document.getElementById('groupedCitiesWrapper').scrollTo({ top: offsetTop, behavior: 'smooth' }); // 平滑滚动到目标位置
 };
+// 按省份---点击市展开
 const handleClickCity = (params, event) => {
+  if (params.adcode !== String(state.selectCityCode)) return;
   const { offsetLeft, offsetTop, offsetWidth } = event.target;
   state.cityStyleTop = `${offsetTop + 18}px`;
   state.cityStyleLeft = `${offsetLeft - offsetWidth / 2 - 16}px`;
