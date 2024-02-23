@@ -12,7 +12,12 @@
         <div class="list-content">
           <div class="item" v-for="subItem in item.list" :key="subItem.id">
             <span class="main-list-title">{{ subItem.name }}</span>
-            <div :class="[`map-template-img`, { active: subItem.isDefault }]">
+            <div
+              :class="[
+                `map-template-img`,
+                { active: subItem.isDefault || item.name === '当前选中' }
+              ]"
+            >
               <div class="thumbnail" @click="handleClick(subItem)">
                 <img v-if="subItem.picPath" :src="setMinioUrl(subItem.picPath)" alt="" />
                 <img class="main-list-img" v-else src="@img/bg/default_content_item.png" alt="" />
@@ -39,93 +44,6 @@ defineProps({
 
 const emits = defineEmits(['handleEffect']);
 
-// const state = reactive({
-//   template: [
-//     {
-//       name: '当前选中',
-//       type: 'current',
-//       list: [{ name: 'style1', picPath: 'style1/thumbnail.jpg' }]
-//     },
-//     {
-//       name: '模板库',
-//       type: 'system',
-//       list: [
-//         {
-//           code: 1,
-//           name: 'style1',
-//           picPath: 'style1/thumbnail.jpg',
-//           isPersonal: 0,
-//           isDefault: true,
-//           needRole: 'free'
-//         },
-//         {
-//           code: 2,
-//           name: 'style2',
-//           picPath: 'style2/thumbnail.jpg',
-//           isPersonal: 0,
-//           isDefault: false,
-//           needRole: 'free'
-//         },
-//         {
-//           code: 3,
-//           name: 'style3',
-//           picPath: 'style3/thumbnail.jpg',
-//           isPersonal: 0,
-//           isDefault: false,
-//           needRole: 'free'
-//         },
-//         {
-//           code: 4,
-//           name: 'style4',
-//           picPath: 'style4/thumbnail.jpg',
-//           isPersonal: 0,
-//           isDefault: false,
-//           needRole: 'free'
-//         },
-//         {
-//           code: 5,
-//           name: 'style5',
-//           picPath: 'style5/thumbnail.jpg',
-//           isPersonal: 0,
-//           isDefault: false,
-//           needRole: 'free'
-//         },
-//         {
-//           code: 6,
-//           name: 'style6',
-//           picPath: 'style6/thumbnail.jpg',
-//           isPersonal: 0,
-//           isDefault: false,
-//           needRole: 'free'
-//         },
-//         {
-//           code: 7,
-//           name: 'style7',
-//           picPath: 'style7/thumbnail.jpg',
-//           isPersonal: 0,
-//           isDefault: false,
-//           needRole: 'free'
-//         },
-//         {
-//           code: 8,
-//           name: 'style8',
-//           picPath: 'style8/thumbnail.jpg',
-//           isPersonal: 0,
-//           isDefault: false,
-//           needRole: 'free'
-//         },
-//         {
-//           code: 9,
-//           name: 'style9',
-//           picPath: 'style9/thumbnail.jpg',
-//           isPersonal: 0,
-//           isDefault: false,
-//           needRole: 'free'
-//         }
-//       ]
-//     }
-//   ]
-// });
 const handleClick = (val) => {
   emits('handleEffect', val);
 };

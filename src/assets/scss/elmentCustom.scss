@@ -39,6 +39,7 @@
   }
 }
 //************************el-select 样式修改*********************************
+
 .el-popper:not(.el-color-dropdown) {
   background: transparent !important;
   border: none !important;
@@ -60,4 +61,11 @@
 }
 .el-popper[data-popper-placement^='bottom'] > .el-popper__arrow {
   display: none !important;
+}
+.el-popper.el-popover {
+  background: #2d2f38 !important;
+  &.is-light .el-popper__arrow::before {
+    background-color: #2d2f38 !important;
+    border: none !important;
+  }
 }
