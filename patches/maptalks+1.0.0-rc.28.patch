@@ -1,0 +1,117 @@
+diff --git a/node_modules/maptalks/dist/maptalks.es-bundler.js b/node_modules/maptalks/dist/maptalks.es-bundler.js
+index 7bb5dcc..5597609 100644
+--- a/node_modules/maptalks/dist/maptalks.es-bundler.js
++++ b/node_modules/maptalks/dist/maptalks.es-bundler.js
+@@ -23874,10 +23874,10 @@ var Attribution = function (_Control) {
+   }
+   var _proto = Attribution.prototype;
+   _proto.buildOn = function buildOn() {
+-    this._attributionContainer = createEl('div');
+-    this._attributionContainer.className = 'maptalks-attribution';
++    // this._attributionContainer = createEl('div');
++    // this._attributionContainer.className = 'maptalks-attribution';
+     this._update();
+-    return this._attributionContainer;
++    // return this._attributionContainer;
+   };
+   _proto.onAdd = function onAdd() {
+     this.getMap().on(layerEvents, this._update, this);
+@@ -23890,13 +23890,13 @@ var Attribution = function (_Control) {
+     if (!map) {
+       return;
+     }
+-    var attributions = map._getLayers(function (layer) {
+-      return layer.options['attribution'];
+-    }).reverse().map(function (layer) {
+-      return layer.options['attribution'];
+-    });
+-    var content = this.options['content'] + (attributions.length > 0 ? ' - ' + attributions.join(', ') : '');
+-    this._attributionContainer.innerHTML = '<span style="padding:0px 4px">' + content + '</span>';
++    // var attributions = map._getLayers(function (layer) {
++    //   return layer.options['attribution'];
++    // }).reverse().map(function (layer) {
++    //   return layer.options['attribution'];
++    // });
++    // var content = this.options['content'] + (attributions.length > 0 ? ' - ' + attributions.join(', ') : '');
++    // this._attributionContainer.innerHTML = '<span style="padding:0px 4px">' + content + '</span>';
+   };
+   return Attribution;
+ }(Control);
+diff --git a/node_modules/maptalks/dist/maptalks.es.js b/node_modules/maptalks/dist/maptalks.es.js
+index 47269b2..5c37a55 100644
+--- a/node_modules/maptalks/dist/maptalks.es.js
++++ b/node_modules/maptalks/dist/maptalks.es.js
+@@ -24564,10 +24564,10 @@ var Attribution = function (_Control) {
+   }
+   var _proto = Attribution.prototype;
+   _proto.buildOn = function buildOn() {
+-    this._attributionContainer = createEl('div');
+-    this._attributionContainer.className = 'maptalks-attribution';
++    // this._attributionContainer = createEl('div');
++    // this._attributionContainer.className = 'maptalks-attribution';
+     this._update();
+-    return this._attributionContainer;
++    // return this._attributionContainer;
+   };
+   _proto.onAdd = function onAdd() {
+     this.getMap().on(layerEvents, this._update, this);
+@@ -24580,13 +24580,13 @@ var Attribution = function (_Control) {
+     if (!map) {
+       return;
+     }
+-    var attributions = map._getLayers(function (layer) {
+-      return layer.options['attribution'];
+-    }).reverse().map(function (layer) {
+-      return layer.options['attribution'];
+-    });
+-    var content = this.options['content'] + (attributions.length > 0 ? ' - ' + attributions.join(', ') : '');
+-    this._attributionContainer.innerHTML = '<span style="padding:0px 4px">' + content + '</span>';
++    // var attributions = map._getLayers(function (layer) {
++    //   return layer.options['attribution'];
++    // }).reverse().map(function (layer) {
++    //   return layer.options['attribution'];
++    // });
++    // var content = this.options['content'] + (attributions.length > 0 ? ' - ' + attributions.join(', ') : '');
++    // this._attributionContainer.innerHTML = '<span style="padding:0px 4px">' + content + '</span>';
+   };
+   return Attribution;
+ }(Control);
+diff --git a/node_modules/maptalks/dist/maptalks.js b/node_modules/maptalks/dist/maptalks.js
+index 8139013..1151bfb 100644
+--- a/node_modules/maptalks/dist/maptalks.js
++++ b/node_modules/maptalks/dist/maptalks.js
+@@ -24570,10 +24570,10 @@
+     }
+     var _proto = Attribution.prototype;
+     _proto.buildOn = function buildOn() {
+-      this._attributionContainer = createEl('div');
+-      this._attributionContainer.className = 'maptalks-attribution';
++      // this._attributionContainer = createEl('div');
++      // this._attributionContainer.className = 'maptalks-attribution';
+       this._update();
+-      return this._attributionContainer;
++      // return this._attributionContainer;
+     };
+     _proto.onAdd = function onAdd() {
+       this.getMap().on(layerEvents, this._update, this);
+@@ -24586,13 +24586,13 @@
+       if (!map) {
+         return;
+       }
+-      var attributions = map._getLayers(function (layer) {
+-        return layer.options['attribution'];
+-      }).reverse().map(function (layer) {
+-        return layer.options['attribution'];
+-      });
+-      var content = this.options['content'] + (attributions.length > 0 ? ' - ' + attributions.join(', ') : '');
+-      this._attributionContainer.innerHTML = '<span style="padding:0px 4px">' + content + '</span>';
++      // var attributions = map._getLayers(function (layer) {
++      //   return layer.options['attribution'];
++      // }).reverse().map(function (layer) {
++      //   return layer.options['attribution'];
++      // });
++      // var content = this.options['content'] + (attributions.length > 0 ? ' - ' + attributions.join(', ') : '');
++      // this._attributionContainer.innerHTML = '<span style="padding:0px 4px">' + content + '</span>';
+     };
+     return Attribution;
+   }(Control);

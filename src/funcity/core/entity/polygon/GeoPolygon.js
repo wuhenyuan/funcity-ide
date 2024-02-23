@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-27 15:33:44
  * @LastEditors: cy
- * @LastEditTime: 2024-02-20 17:58:46
+ * @LastEditTime: 2024-02-22 17:49:29
  * @Description:  Geojson 数据
  */
 // import { GeoJSONVectorTileLayer } from '@maptalks/gl-layers';
@@ -48,6 +48,7 @@ export default class GeoPolygon {
     }).then((res) => {
       if (!res) return undefined;
       const { features } = res.data;
+      console.log(features.length);
       this.jsondata = res.data;
       const bbox = turf.bbox(res.data);
       this.getFeasByOpts(rightSideOptions, features);
