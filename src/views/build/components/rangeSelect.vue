@@ -289,7 +289,7 @@ const handleLetter = (params) => {
 };
 // 按省份---点击市展开
 const handleClickCity = (params, event) => {
-  if (params.adcode !== String(state.selectCityCode)) return;
+  if (state.selectCityCode && params.adcode !== String(state.selectCityCode)) return;
   const { offsetLeft, offsetTop, offsetWidth } = event.target;
   state.cityStyleTop = `${offsetTop + 18}px`;
   state.cityStyleLeft = `${offsetLeft - offsetWidth / 2 - 16}px`;
