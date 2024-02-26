@@ -1,7 +1,7 @@
 <!--
  * @Author: your name
  * @Date: 2021-04-22 16:14:10
- * @LastEditTime: 2024-02-26 10:40:33
+ * @LastEditTime: 2024-02-26 17:21:33
  * @LastEditors: su
  * @Description: In User Settings Edit
  * @FilePath: \funcity-ide\src\App.vue
@@ -34,6 +34,13 @@ onMounted(() => {
 </script>
 
 <style lang="scss">
+/* 增加禁止双击选中 */
+* {
+  -webkit-user-select: none; /* Chrome, Safari, Opera */
+  -moz-user-select: none; /* Firefox */
+  -ms-user-select: none; /* Internet Explorer/Edge */
+  user-select: none; /* Standard syntax */
+}
 #app {
   font-family: Avenir, Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
