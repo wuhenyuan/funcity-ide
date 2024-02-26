@@ -185,11 +185,13 @@ import { ElMessageBox } from 'element-plus';
 import { classifiedArray, descSortToLetter, trim } from '@/utils/util';
 import { getHotCity, getCityDistrict } from '@/api/build';
 import { useStore } from 'vuex';
+import { cloneDeep } from 'lodash';
 
 const city = ['ABCFGHJLNQSTXYZ', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
 const store = useStore();
 const emits = defineEmits(['click']);
 const state = reactive({
+  allCityData: [],
   prefixIcon: `<i class="iconfont iconfont-sousuo"></i>`,
   dropVisible: false,
   activeHotCity: '',
@@ -216,20 +218,15 @@ const state = reactive({
   ],
   cityWrapper: []
 });
+// 监听allcityData   初始化数据
 const initCityData = computed(() => {
-  const { data } = classifiedArray(allCityData, 'initial');
+  const { data } = classifiedArray(state.allCityData, 'initial');
   const params = Object.keys(data).map((item) => {
     return { name: item, children: data[item] };
   });
 
   return descSortToLetter(params, 'name');
 });
-// 查询区域数据
-// function getCityDistrictFun(code) {
-//   getCityDistrict(code).then((params) => {
-//     console.log('%c [ params ]-180', 'font-size:13px; background:#d7730e; color:#ffb752;', params);
-//   });
-// }
 // 判断后四位是否都为0
 function isLastFourDigitsZero(num) {
   const regex = /^(\d+)0{4}$/;
@@ -342,19 +339,41 @@ const handleAdd = () => {
   state.activeHotProperties = [];
   state.dropVisible = false;
 };
+function fuzzySearch(data, keyword) {
+  const result = [];
+  data.forEach((item) => {
+    if (item.children) {
+      const hasChild = item.children.filter((key) => key.name.indexOf(keyword) >= 0);
+      if (hasChild.length > 0 || item.name.indexOf(keyword) >= 0) {
+        result.push({
+          ...item,
+          children: hasChild
+        });
+      }
+    }
+  });
+  return result;
+}
 // 搜索
-const handleSearch = (params) => {
-  console.log('%c [ params ]-333', 'font-size:13px; background:#325017; color:#76945b;', params);
+const handleSearch = () => {
+  const allCityDataClone = cloneDeep(allCityData);
+  // 有搜索内容时
+  if (state.searchContent) {
+    state.allCityData = fuzzySearch(allCityDataClone, state.searchContent);
+  } else {
+    // 重置
+    state.allCityData = allCityDataClone;
+  }
 };
 watch(
   () => store.state.active.selectCityCode,
   (n) => {
-    console.log('%c [ n ]-331', 'font-size:13px; background:#125bd3; color:#569fff;', n);
     state.selectCityCode = Number(n);
   },
   { immediate: true }
 );
 onMounted(() => {
+  state.allCityData = cloneDeep(allCityData);
   nextTick(() => {
     getHotCityFun();
   });
