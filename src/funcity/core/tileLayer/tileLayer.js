@@ -2,8 +2,8 @@
  * @Description:
  * @Autor: cy
  * @Date: 2023-12-01 15:40:35
- * @LastEditors: cy
- * @LastEditTime: 2024-02-04 11:27:04
+ * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2024-02-26 11:00:24
  */
 /* eslint-disable sonarjs/no-identical-functions */
 import * as maptalks from 'maptalks';
@@ -207,11 +207,14 @@ export default class FTTileLayer {
       urlTemplate: this.options.rightSideOptions.url,
       ...this.options.rightSideOptions,
       repeatWorld: false,
-      cascadeTiles: false,
+      cascadeTiles: true,
       spatialReference: {
         projection: this.options.rightSideOptions.crs
       },
-      zIndex: 0
+      // 解决透明图像隐藏threeLayer的bug
+      depthMask: false,
+      zIndex: 0,
+      visible: this.options.enable
     };
     this.tileLayer = new maptalks.TileLayer(
       this.options.id ? this.options.id : generateRandom(),
