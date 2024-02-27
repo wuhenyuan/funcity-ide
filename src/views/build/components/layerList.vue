@@ -132,7 +132,7 @@ const handlePosition = (params, node) => {
 // 后台数据对接，控制图层显隐
 const setLayersEdit = (params, isModule = false, historyName) => {
   let result = {};
-  // 如果是根节点
+  // 如果是根节点/// 底图、fun城市、我的数据为根节点
   if (isModule) {
     result = {
       moduleId: localStorage.getItem('sceneId'),
@@ -178,6 +178,25 @@ const mapLayers = (e) => {
     return params;
   });
 };
+const setParentLayersEdit = (e, enable) => {
+  if (!e || !e.data || !e.data.layers) return;
+  const child = e.data.layers;
+  const isChange = child.filter((item) => item.enable !== enable);
+  // 如果子节点全部改变 则改变父节点
+  if (isChange.length === 0) {
+    e.data.enable = enable;
+    setLayersEdit(e.data, e.level === 1);
+    if (e.parent) {
+      setParentLayersEdit(e.parent, enable);
+    }
+  }
+  // 如果父节点为false 子节点全为true 则改变父节点
+  if (!e.data.enable && enable) {
+    e.data.enable = true;
+    setLayersEdit(e.data, e.level === 1);
+  }
+};
+
 // 控制显隐
 const handleVisible = (e) => {
   // 禁止事件穿透
@@ -186,20 +205,19 @@ const handleVisible = (e) => {
   getDataType(e);
   const enable = !e.data.enable;
   e.data.enable = enable;
-
+  // 有子节点---重置所有子节点
   if (e.data.layers) {
     e.data.layers = mapLayers(e);
     setLayersEdit(e.data, e.level === 1);
-  } else if (enable && e.parent && !e.parent.data.enable) {
-    // 如果有上级节点
-    e.parent.data.enable = true;
-    setLayersEdit(e.parent.data, e.parent.level === 1);
-    if (e.parent.parent) {
-      e.parent.parent.data.enable = true;
-      setLayersEdit(e.parent.parent.data, e.parent.parent.level === 1);
-    }
-  } else setLayersEdit(e.data);
+  } else {
+    setLayersEdit(e.data);
+  }
+  // 有父节点--判断是否父节点下所有子节点都改变
+  if (e.parent) {
+    setParentLayersEdit(e.parent, enable);
+  }
 };
+
 const getNodeIcon = (type, dataType) => {
   let params = null;
   if (type === 'TileLayer') {
