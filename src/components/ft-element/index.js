@@ -1,7 +1,7 @@
 /*
  * @Author: Su
  * @Date: 2023-11-13 15:36:42
- * @LastEditTime: 2023-11-28 11:06:32
+ * @LastEditTime: 2024-02-27 16:40:39
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\components\ft-element\index.js
@@ -14,6 +14,7 @@ import ftSelect from './select.vue';
 import ftUpload from './upload.vue';
 import ftFillList from './fillList.vue';
 import ftColorPicker from './single-color-picker.vue';
+import ftDialog from './dialog.vue';
 
 const components = [
   { title: 'ftInput', componentName: ftInput },
@@ -23,7 +24,8 @@ const components = [
   { title: 'ftSelect', componentName: ftSelect },
   { title: 'ftUpload', componentName: ftUpload },
   { title: 'ftFillList', componentName: ftFillList },
-  { title: 'ftColorPicker', componentName: ftColorPicker }
+  { title: 'ftColorPicker', componentName: ftColorPicker },
+  { title: 'ftDialog', componentName: ftDialog }
 ];
 
 export default {

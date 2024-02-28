@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2024-02-23 11:19:17
+ * @LastEditTime: 2024-02-28 09:58:13
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -84,6 +84,7 @@
   </div>
 
   <layerDialog v-model="state.showLayerDialog" />
+  <!-- <resouceDialog /> -->
 </template>
 
 <script setup>
@@ -109,16 +110,18 @@ import {
   getLayersDelete,
   getAllCityLayersCopy,
   vectorUploadFile,
-  getAllCityLayersEdit
+  getAllCityLayersEdit,
+  getPublicResourceDetailList
 } from '@/api/build';
 import { cityStyleList, cityStyleChat } from '@/api/style';
 import { getAssetsGroup } from '@/api/asset';
-import { getPublicResourceDetailList } from '@/api/visual';
 import { getDateTime, uuid, base64ToFile, moveSort, downloadBase64Image } from '@/utils/util';
 import { getActive, setActive } from '@/utils/auth';
 import useFrontToMap from '@/hooks/useFrontToMap';
 import LoadingController from '@/utils/loading';
 import { menuTag } from '@/option/config';
+// 测试素材选择弹窗
+// import resouceDialog from '@/components/resouceDialog/index.vue';
 import * as funcityIde from '../../funcity';
 
 // 全局代理的数据
@@ -661,7 +664,6 @@ const initLayers = (config, type = 'custom') => {
     });
 };
 const setLayerPosition = (params) => {
-  // 获取当前是我的数据或fun城市数据 默认我的数据 后期改成动态获取
   const layerIndex = 0;
   const activeNode = store.state.active.layerActive;
   const index = state.layers[layerIndex].layers.findIndex((item) => item.id === activeNode.id);
