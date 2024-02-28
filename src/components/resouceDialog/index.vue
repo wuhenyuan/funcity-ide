@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2024-02-27 16:39:52
- * @LastEditTime: 2024-02-28 09:57:57
+ * @LastEditTime: 2024-02-28 11:42:46
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\resouceDialog\index.vue
@@ -27,18 +27,23 @@
 
 <script setup>
 import { onMounted, reactive, ref } from 'vue';
+import { getAssetsGroup } from '@/api/asset';
 import { getPublicResourceDetailList } from '@/api/build';
+import { menuTag } from '@/option/config';
 
 const state = reactive({
   activeHeader: '系统资产',
   headerData: ['系统资产', '我的']
 });
 // 顶部图标和模型
+const categoryValue = ref('全部');
 const baseIndex = ref(0);
+// const subStatus = ref(false);
 const baseListDetail = ref([]);
 const categoryList = ref([]);
 const activeMenu = ref(0);
 const activeAside = ref(0);
+// const openArray = ref([]);
 const page = ref({
   pageSize: 9,
   current: 1,
@@ -84,8 +89,51 @@ const getSystemBaseListDetail = async (category = '全部') => {
   page.value.total = result.total;
   if (baseListDetail.value.length === 0 && page.value.current !== 1) page.value.current = 1;
 };
+// 获取图标资源
+const getIconData = () => {
+  getAssetsGroup().then((res) => {
+    const { success, result } = res.data;
+    if (!success) return;
+    // 系统资产
+    const systemDataList = result?.systemModelGroups?.list || [];
+    // 我的资产
+    const personalDataList = result?.modelGroups?.list || [];
+    const count = result?.modelGroups?.count || 0;
+    // 系统资产分组列表赋值
+    topMenu.value[baseIndex.value][0].children = systemDataList[baseIndex.value]?.list;
+    // 二级分类恢复默认值
+    categoryValue.value = '全部';
+    // activeMenu: 模型/图标为0,我的为1
+    if (activeMenu.value === 0 && baseIndex.value < 2) {
+      setTimeout(() => getSystemBaseListDetail(categoryValue.value), 50);
+    }
+    // 我的资产分组列表赋值
+    // baseIndex: 0为模型，1为图标 分别对应isSub的component-model和component-icon
+    topMenu.value[baseIndex.value][1].allCount = count;
+    const updataChildren = [
+      ...personalDataList.map((item) => {
+        return {
+          ...item,
+          label: item.name
+        };
+      }),
+      {
+        ...menuTag.assets[1].children[0],
+        count: res.data?.result?.modelGroups?.unCount
+      }
+    ];
+    topMenu.value[baseIndex.value][1].children = updataChildren;
+    console.log(
+      '%c [ topMenu ]-126',
+      'font-size:13px; background:#c7becc; color:#ffffff;',
+      topMenu
+    );
+    // if (activeMenu.value === 1) getChildDataList();
+  });
+};
+
 onMounted(() => {
-  getSystemBaseListDetail();
+  getIconData();
 });
 </script>
 

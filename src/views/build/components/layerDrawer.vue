@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-16 11:22:40
- * @LastEditTime: 2024-02-19 15:11:06
+ * @LastEditTime: 2024-02-28 17:00:05
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\components\layerDrawer.vue
@@ -133,13 +133,20 @@ watch(
   }
 );
 watch(
-  () => store.state.active.layerActive,
-  (n) => {
+  () => [store.state.active.layerActive, store.state.active.isArea],
+  ([n, isArea]) => {
     if (n.areaCode) {
       state.footer = state.footer.map((item) => {
         return {
           ...item,
           disabled: item.title !== '添加'
+        };
+      });
+    } else if (isArea.area) {
+      state.footer = state.footer.map((item) => {
+        return {
+          ...item,
+          disabled: item.title === '复制'
         };
       });
     } else {

@@ -1,7 +1,7 @@
 /*
  * @Author: Su
  * @Date: 2023-10-26 16:30:12
- * @LastEditTime: 2024-02-27 15:01:04
+ * @LastEditTime: 2024-02-28 16:44:47
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\api\build.js
@@ -69,12 +69,12 @@ export const getAllCityLayers = (moduleId = '65c33cd916eb443488832d0368813aac') 
   });
 };
 // 城市编辑器图层-编辑---我的数据
-export const getAllCityLayersEdit = (params) => {
+export const getAllCityLayersEdit = (params, loading = false) => {
   return request({
     url: `/bi-system/cityLayers/edit`,
     method: 'post',
     data: params,
-    config: { showLoading: true }
+    config: { showLoading: loading }
   });
 };
 // 城市编辑器图层-复制

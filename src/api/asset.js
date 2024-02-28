@@ -1,22 +1,22 @@
 /*
  * @Author: your name
  * @Date: 2022-01-11 18:00:03
- * @LastEditTime: 2023-10-11 09:43:28
- * @LastEditors: yuhan
+ * @LastEditTime: 2024-02-28 11:28:32
+ * @LastEditors: su
  * @Description: 大屏应用相关接口
- * @FilePath: \cloud-bi\src\api\assets.js
+ * @FilePath: \funcity-ide\src\api\asset.js
  */
 import request from '@/utils/axios';
 
 // 分组列表数据
-export const getAssetsGroup = (base = '/minioGroup') =>
+export const getAssetsGroup = (base = `/minioGroup`) =>
   request({
     url: `/bi-system${base}/list`,
     method: 'get'
   });
 
 // 新增分组
-export const addAssetsGroup = (data, base = '/minioGroup') =>
+export const addAssetsGroup = (data, base = `/minioGroup`) =>
   request({
     url: `/bi-system${base}/add`,
     method: 'post',
@@ -25,7 +25,7 @@ export const addAssetsGroup = (data, base = '/minioGroup') =>
     }
   });
 // 更新分组
-export const editAssetsGroup = (data, base = '/minioGroup') =>
+export const editAssetsGroup = (data, base = `/minioGroup`) =>
   request({
     url: `/bi-system${base}/edit`,
     method: 'post',
@@ -34,13 +34,13 @@ export const editAssetsGroup = (data, base = '/minioGroup') =>
     }
   });
 // 删除分组
-export const deleteAssetsGroup = (data, base = '/minioGroup') =>
+export const deleteAssetsGroup = (data, base = `/minioGroup`) =>
   request({
     url: `/bi-system${base}/delete/${data.id || ''}`,
     method: 'delete'
   });
 // 批量删除分组
-export const deleteBatchGroup = (data, base = '/minioGroup') =>
+export const deleteBatchGroup = (data, base = `/minioGroup`) =>
   request({
     url: `/bi-system${base}/deleteBatch`,
     method: 'delete',
@@ -123,7 +123,7 @@ export const getMinioLargeSystemGroupList = (data, base = '/minioLargeSystem') =
     method: 'post'
   });
 // 大屏系统资产-系统资产分页
-export const getMinioLargeSystemPage = (data, base = '/minioLargeSystem') =>
+export const getMinioLargeSystemPage = (data, base = '/minioLargeSystem') => {
   request({
     url: `/bi-system${base}/page`,
     method: 'post',
@@ -132,9 +132,10 @@ export const getMinioLargeSystemPage = (data, base = '/minioLargeSystem') =>
     },
     config: { showLoading: true }
   });
+};
 
 // minio三维场景中间表-增加
-export const addMinioScene = (data, base = '/minioScene') =>
+export const addMinioScene = (data, base = `/minioScene`) => {
   request({
     url: `/bi-system${base}/add`,
     method: 'post',
@@ -142,14 +143,15 @@ export const addMinioScene = (data, base = '/minioScene') =>
       ...data
     }
   });
+};
 // minio三维场景中间表-复制
-export const copyMinioScene = (data, base = '/minioScene') =>
+export const copyMinioScene = (data, base = `/minioScene`) =>
   request({
     url: `/bi-system${base}/copy/${data?.id || ''}`,
     method: 'post'
   });
 // minio三维场景中间表-删除
-export const deleteMinioScene = (data, base = '/minioScene') =>
+export const deleteMinioScene = (data, base = `/minioScene`) =>
   request({
     url: `/bi-system${base}/delete/${data?.id || ''}`,
     method: 'post'

@@ -130,7 +130,7 @@
                   v-for="(item, index) in state.activeHotProperties"
                   :key="item"
                 >
-                  {{ item.name }}
+                  {{ trim(item.name) }}
                   <i
                     class="ranges-item-close iconfont iconfont-guanbi fs-12"
                     @click.stop="handleRemove('single', item, index)"
