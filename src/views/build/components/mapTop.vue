@@ -81,7 +81,7 @@ const state = reactive({
   headData: {
     list: [
       // { id: 1, label: '模型', enLabel: 'Model', icon: 'iconfont-model', disabled: true },
-      // { id: 2, label: '图标', enLabel: 'Icon', icon: 'iconfont-dingwei', disabled: true },
+      { id: 2, label: '图标', enLabel: 'Icon', icon: 'iconfont-dingwei', disabled: true },
       {
         id: 3,
         label: '灯光相机',

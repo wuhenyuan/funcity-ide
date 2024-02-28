@@ -7,6 +7,7 @@
     :current-node-key="state.isActive"
     :data="state.list"
     :default-expand-all="true"
+    :expand-on-click-node="false"
     :allow-drag="handleDrag"
     :allow-drop="handleDrop"
     :props="state.defaultProps"
@@ -27,13 +28,13 @@
             :class="`iconfont ${node.data.enable ? 'iconfont-yanjing' : 'iconfont-biyanjing'}`"
             @click.stop="handleVisible(node)"
           ></span>
-          <span :class="`node-icon iconfont ${getNodeIcon(data.type, data.dataType)}`"></span>
+          <span :class="`node-icon iconfont ${getNodeIcon(data)}`"></span>
           <!-- 名称修改 -->
           <ft-input
             v-if="state.editableNode && state.editableNode.id === data.id"
             class="node-label"
             v-model="state.editableNode.name"
-            @change="handleChangeLabel(state.editableNode.name)"
+            @change.stop="handleChangeLabel(state.editableNode.name)"
           ></ft-input>
           <span class="node-label" v-else @dblclick="handleEditable(data, node)">
             {{ node.label }}
@@ -105,10 +106,14 @@ const handleClick = (e, node) => {
   state.editableNode = null;
   state.isMouseId = e.data ? e.data.id : e.id;
   // 点击父节点右侧属性面板切换
-  if (e.layers) {
+  if (e.layers && e.code !== 0) {
     store.commit('updateActiveField', {
       fields: ['layerActive'],
-      values: [node.level === 2 ? e : '']
+      values: ['']
+    });
+    store.commit('updateActiveField', {
+      fields: ['isArea'],
+      values: [{ area: true, time: new Date().getTime() }]
     });
     return;
   }
@@ -151,7 +156,7 @@ const setLayersEdit = (params, isModule = false, historyName) => {
     };
   }
   // 更新后台数据
-  getAllCityLayersEdit(result);
+  getAllCityLayersEdit(result, false);
   window.funcity.layerHandler.toggleLayer(params, params.enable);
 };
 const handleMove = (params, status) => {
@@ -218,8 +223,10 @@ const handleVisible = (e) => {
   }
 };
 
-const getNodeIcon = (type, dataType) => {
+const getNodeIcon = (res) => {
+  const { type, dataType } = res;
   let params = null;
+  // 底图
   if (type === 'TileLayer') {
     params = 'iconfont-exportPic';
   } else if (type === 'geojson') {
@@ -236,6 +243,8 @@ const getNodeIcon = (type, dataType) => {
       default:
         break;
     }
+  } else if (res.layers) {
+    params = 'iconfont-folder-close';
   }
   return params;
 };
@@ -286,9 +295,25 @@ const handleEditable = (data, node) => {
   state.editableNode = data;
 };
 const handleChangeLabel = (params) => {
+  // 禁止事件穿透
+  const { event } = window;
+  event.stopPropagation();
   treeRef.value.updateKeyChildren(params.id, cloneDeep(params));
   setLayersEdit(state.editableNode, false, '修改图层名称');
   state.editableNode = null;
+};
+const initTreeData = (list, i) => {
+  return list.map((item, index) => {
+    let result = { ...item, index: i ? `${i}-${index}` : index };
+    if (item.layers) {
+      result = {
+        ...item,
+        index: i ? `${i}-${index}` : index,
+        layers: initTreeData(item.layers, index)
+      };
+    }
+    return result;
+  });
 };
 watch(
   () => props.list,
@@ -309,7 +334,7 @@ watch(
       });
       state.treeVisible = true;
       localStorage.setItem('treeListIds', getListIds(state.list));
-      // layersSort();
+      state.list = initTreeData(state.list);
     }, 10);
   },
   {
@@ -322,6 +347,33 @@ watch(
   () => store.state.active.layerRemove,
   (n) => {
     if (n && n.id) treeRef.value.remove(n);
+  }
+);
+// 更新排序后数据---等待后台对接
+const updateTreeNode = (status) => {
+  // 当前选中的数据 、、 判断当前数据属于***(底图、我的数据、fun城市)
+  const currentNode = cloneDeep(treeRef.value.getCurrentNode());
+  const indexArr = String(currentNode.index)
+    .split('-')
+    .map((item) => Number(item));
+  const layersLen = state.list[indexArr[0]].layers.length;
+  if (
+    (status === '置顶' && indexArr[1] === 0) ||
+    (status === '置底' && indexArr[1] === layersLen - 1)
+  )
+    return;
+  treeRef.value.remove(currentNode);
+  if (status === '置顶') {
+    state.list[indexArr[0]].layers.unshift(currentNode);
+  } else {
+    state.list[indexArr[0]].layers.push(currentNode);
+  }
+  state.list[indexArr[0]].layers = initTreeData(state.list[indexArr[0]].layers, indexArr[0]);
+};
+watch(
+  () => store.state.active.layerPosition,
+  (n) => {
+    updateTreeNode(n.title);
   }
 );
 </script>
@@ -368,6 +420,7 @@ watch(
     }
   }
 }
+
 .node-label {
   display: inline-block;
   width: 170px;
@@ -389,8 +442,10 @@ watch(
 :deep(.node-icon) {
   font-size: 10px;
   margin-right: 6px;
+  color: var(--system-color);
 }
-:deep(.node-wenjianjia) {
+:deep(.iconfont-folder-close) {
   font-size: 14px;
+  color: var(--default-color);
 }
 </style>

@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2024-02-28 09:58:13
+ * @LastEditTime: 2024-02-28 17:00:25
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -16,7 +16,7 @@
         :moduleId="state.id"
         @handleBtn="layerDrawerFun"
       />
-      <submenu
+      <!-- <submenu
         :baseList="topMenu[baseIndex]"
         :baseListDetail="baseListDetail"
         :page="page"
@@ -25,7 +25,7 @@
         @handleSub="handleSub"
         @getSizeChange="handleSizeChange"
         @getCurrentChange="hanldeCurrentChange"
-      ></submenu>
+      ></submenu> -->
       <div id="map-container" class="map-container" ref="dom"></div>
       <rangeSelect @click="handleRangeClick" />
       <mapControl :targetMap="state.targetMap" />
@@ -101,7 +101,7 @@ import mapTop from '@/views/build/components/mapTop.vue';
 import rangeSelect from '@/views/build/components/rangeSelect.vue';
 import layerConfig from '@/views/build/components/layerConfig.vue';
 import mapControl from '@/views/build/components/mapControl.vue';
-import submenu from '@/views/build/components/submenu.vue';
+// import submenu from '@/views/build/components/submenu.vue';
 import effectTemplate from '@/views/build/components/effectTemplate.vue';
 import {
   cityScenesSave,
@@ -110,16 +110,15 @@ import {
   getLayersDelete,
   getAllCityLayersCopy,
   vectorUploadFile,
-  getAllCityLayersEdit,
-  getPublicResourceDetailList
+  getAllCityLayersEdit
 } from '@/api/build';
 import { cityStyleList, cityStyleChat } from '@/api/style';
-import { getAssetsGroup } from '@/api/asset';
-import { getDateTime, uuid, base64ToFile, moveSort, downloadBase64Image } from '@/utils/util';
+// import { getAssetsGroup } from '@/api/asset';
+import { getDateTime, uuid, base64ToFile, downloadBase64Image } from '@/utils/util';
 import { getActive, setActive } from '@/utils/auth';
 import useFrontToMap from '@/hooks/useFrontToMap';
 import LoadingController from '@/utils/loading';
-import { menuTag } from '@/option/config';
+// import { menuTag } from '@/option/config';
 // 测试素材选择弹窗
 // import resouceDialog from '@/components/resouceDialog/index.vue';
 import * as funcityIde from '../../funcity';
@@ -141,36 +140,6 @@ const menu = {
   geojson: 'geojson',
   地形服务: '地形服务'
 };
-
-// 顶部图标和模型
-const categoryValue = ref('全部');
-const baseIndex = ref(0);
-const subStatus = ref(false);
-const baseListDetail = ref([]);
-const categoryList = ref([]);
-const activeMenu = ref(0);
-const activeAside = ref(0);
-const openArray = ref([]);
-const page = ref({
-  pageSize: 9,
-  current: 1,
-  total: 0
-});
-const topMenu = ref([
-  [
-    { label: '模型', children: [], minioType: '2' },
-    { label: '我的', children: [], minioType: '1' }
-  ],
-  [
-    {
-      label: '图标',
-      id: 0,
-      minioType: '2',
-      children: []
-    },
-    { label: '我的', id: 1, minioType: '1', children: [] }
-  ]
-]);
 
 const state = reactive({
   // 当前场景id
@@ -212,18 +181,6 @@ const state = reactive({
   },
   cityResult: undefined,
   cityStart: true,
-  // layers: [
-  //   { name: '我的数据', code: 0, level: 1, dataType: 'custom', enable: true, layers: [] },
-  //   {
-  //     name: 'fun城市',
-  //     code: 1,
-  //     level: 1,
-  //     dataType: 'system',
-  //     enable: true,
-  //     code_id: null,
-  //     layers: []
-  //   }
-  // ]
   layersCity: ['建筑', '绿地', '水系', '区划', '高速公路', '国道', '省道']
 });
 useFrontToMap();
@@ -240,80 +197,6 @@ const saveScenePic = () => {
   return html2canvas(el, options).then((canvas) => {
     // 保存当前地图图像 用于列表页渲染
     return canvas.toDataURL('image/jpg'); // 转base64
-  });
-};
-
-// 获取系统资产的具体内容
-const getSystemBaseListDetail = async (category = '全部') => {
-  if (!(activeMenu.value === 0 || categoryList.value.length || baseIndex.value === 1)) return;
-  let id;
-  // 模型
-  if (baseIndex.value === 0) id = categoryList.value.find((item) => item.label === category)?.id;
-  // 图标
-  else id = topMenu.value[baseIndex.value][0].children[activeAside.value]?.id;
-  if (!id) return;
-  const groupIds = Array.isArray(id) ? id : [id];
-  if (!groupIds.length) {
-    baseListDetail.value = [];
-    return;
-  }
-  const detail = await getPublicResourceDetailList({
-    size: page.value.pageSize, // 每页放多少个
-    current: page.value.current, // 当前页码
-    groupIds
-  }).then((res) => res.data);
-  const { success, result } = detail;
-  if (!success) return;
-  baseListDetail.value = result.records;
-  page.value.total = result.total;
-  if (baseListDetail.value.length === 0 && page.value.current !== 1) page.value.current = 1;
-};
-
-const handleSizeChange = (val) => {
-  page.value.pageSize = val;
-  getSystemBaseListDetail(categoryValue.value);
-};
-
-const hanldeCurrentChange = (val) => {
-  page.value.current = val;
-  getSystemBaseListDetail(categoryValue.value);
-};
-
-// 获取图标资源
-const getIconData = () => {
-  getAssetsGroup().then((res) => {
-    const { success, result } = res.data;
-    if (!success) return;
-    // 系统资产
-    const systemDataList = result?.systemModelGroups?.list || [];
-    // 我的资产
-    const personalDataList = result?.modelGroups?.list || [];
-    const count = result?.modelGroups?.count || 0;
-    // 系统资产分组列表赋值
-    topMenu.value[baseIndex.value][0].children = systemDataList[baseIndex.value]?.list;
-    // 二级分类恢复默认值
-    categoryValue.value = '全部';
-    // activeMenu: 模型/图标为0,我的为1
-    if (activeMenu.value === 0 && baseIndex.value < 2) {
-      setTimeout(() => getSystemBaseListDetail(categoryValue.value), 50);
-    }
-    // 我的资产分组列表赋值
-    // baseIndex: 0为模型，1为图标 分别对应isSub的component-model和component-icon
-    topMenu.value[baseIndex.value][1].allCount = count;
-    const updataChildren = [
-      ...personalDataList.map((item) => {
-        return {
-          ...item,
-          label: item.name
-        };
-      }),
-      {
-        ...menuTag.assets[1].children[0],
-        count: res.data?.result?.modelGroups?.unCount
-      }
-    ];
-    topMenu.value[baseIndex.value][1].children = updataChildren;
-    // if (activeMenu.value === 1) getChildDataList();
   });
 };
 
@@ -392,9 +275,9 @@ const handleMenu = (params) => {
       state.activeMenu = state.activeMenu === 'effect' ? 'scene' : 'effect';
       break;
     case '图标':
-      subStatus.value = !subStatus.value;
-      baseIndex.value = 1;
-      if (subStatus.value) getIconData();
+      // subStatus.value = !subStatus.value;
+      // baseIndex.value = 1;
+      // if (subStatus.value) getIconData();
       break;
     default:
       ElMessage.warning('正在开发中...');
@@ -487,35 +370,6 @@ const getEffectData = () => {
   });
 };
 
-// 组件事件
-const handleSub = (type, params) => {
-  switch (type) {
-    case 'subIndex':
-      activeMenu.value = params;
-      break;
-    case 'aside':
-      activeAside.value = params;
-      page.value.pageSize = 9;
-      page.value.current = 1;
-      page.value.total = 0;
-      categoryValue.value = '全部';
-      if (baseIndex.value > 1) return; // z
-      if (activeMenu.value === 0) setTimeout(() => getSystemBaseListDetail(), 50);
-      // else getChildDataList();
-      break;
-    case 'open':
-      if (page.value.total === 0) handleMenu({ label: '图标' });
-      break;
-    default:
-      break;
-  }
-};
-
-// const getCategoryList = (list) => {
-//   categoryList.value = [{ label: '全部', id: (list || []).map((item) => item.id) }, ...list];
-//   return ['全部', ...(list || []).map((item) => item.label)];
-// };
-
 const handleLayerData = (layerInfo) => {
   const { map, layerHandler } = window.funcity;
   const type = layerInfo?.data?.type || layerInfo?.type || layerInfo?.name;
@@ -603,8 +457,6 @@ const initScene = (params) => {
   state.envData = envManager;
   state.targetMap = map;
 
-  console.log('%c [ state ]-307', 'font-size:13px; background:#744344; color:#b88788;', state);
-
   window.funcity = funcity;
   // 开发环境挂载
   if (import.meta.env.DEV) {
@@ -663,16 +515,22 @@ const initLayers = (config, type = 'custom') => {
       state.showLayerDialog = false;
     });
 };
-const setLayerPosition = (params) => {
-  const layerIndex = 0;
-  const activeNode = store.state.active.layerActive;
-  const index = state.layers[layerIndex].layers.findIndex((item) => item.id === activeNode.id);
-  state.layers[layerIndex].layers = moveSort(
-    state.layers[layerIndex].layers,
-    index,
-    params.title === '置顶' ? 0 : state.layers[layerIndex].layers.length
-  );
-};
+// const setLayerPosition = (params) => {
+//   const layerIndex = 0;
+//   const activeNode = store.state.active.layerActive;
+//   console.log(
+//     '%c [ params ]-519',
+//     'font-size:13px; background:#2bf24a; color:#6fff8e;',
+//     params,
+//     activeNode
+//   );
+//   const index = state.layers[layerIndex].layers.findIndex((item) => item.id === activeNode.id);
+//   state.layers[layerIndex].layers = moveSort(
+//     state.layers[layerIndex].layers,
+//     index,
+//     params.title === '置顶' ? 0 : state.layers[layerIndex].layers.length
+//   );
+// };
 const removeLayer = (selected) => {
   ElMessageBox.confirm(`确认删除【${selected.name}】图层？`, '提示', {
     cancelButtonText: '返回',
@@ -728,7 +586,11 @@ const layerDrawerFun = (params) => {
         ElMessage.warning('请选择需要操作的图层!');
         return;
       }
-      setLayerPosition(params);
+      store.commit('updateActiveField', {
+        fields: ['layerPosition'],
+        values: [{ ...params, tiem: new Date().getTime() }]
+      });
+      // setLayerPosition(params);
       break;
     case '删除图层':
       if (!selected) {
@@ -785,19 +647,17 @@ watch(
     if (n) {
       state.activeMenu = 'scene';
     }
-    // eslint-disable-next-line no-unused-expressions
-    // n && window.funcity.layerHandler.fitExtentToLayer(n);
   },
   { immediate: true, deep: true }
 );
 // 监听头部菜单
-watch(
-  () => store.state.active.menu,
-  (n) => {
-    // 关闭图标弹窗
-    if (n.label !== '图标' && subStatus.value) subStatus.value = false;
-  }
-);
+// watch(
+//   () => store.state.active.menu,
+//   (n) => {
+//     // 关闭图标弹窗
+//     if (n.label !== '图标' && subStatus.value) subStatus.value = false;
+//   }
+// );
 onMounted(() => {
   getEffectData().then(() => {
     nextTick(() => {

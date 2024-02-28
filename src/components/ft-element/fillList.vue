@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-12-29 15:37:18
- * @LastEditTime: 2024-01-19 10:20:55
+ * @LastEditTime: 2024-02-28 10:34:55
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\ft-element\fillList.vue
@@ -243,13 +243,6 @@ const cancelAdd = () => {
 };
 // 删除当前条
 const removeList = (item, index) => {
-  console.log(
-    '%c [ item, index ]-246',
-    'font-size:13px; background:#affdb5; color:#f3fff9;',
-    item,
-    index,
-    state.modelData
-  );
   if (index === 0) {
     ElMessage.warning('最后一个不允许删除');
     return;
@@ -289,17 +282,6 @@ watch(
   (n) => {
     state.modelData = n;
     state.data = convertData(n);
-  }
-);
-watch(
-  () => state.visible,
-  () => {
-    console.log(
-      '%c [ state.modelData ]-193',
-      'font-size:13px; background:#e8523f; color:#ff9683;',
-      state.modelData,
-      state.data
-    );
   }
 );
 
