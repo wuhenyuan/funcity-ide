@@ -127,6 +127,10 @@ const handleClick = (e, node) => {
     fields: ['layerActive'],
     values: [cloneDeep(state.activeNode)]
   });
+  store.commit('updateActiveField', {
+    fields: ['isArea'],
+    values: [{ area: false, time: new Date().getTime() }]
+  });
 };
 // 点击定位
 const handlePosition = (params, node) => {
