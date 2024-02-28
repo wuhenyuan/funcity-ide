@@ -1,7 +1,7 @@
 /*
  * @Author: Su
  * @Date: 2023-10-26 16:30:12
- * @LastEditTime: 2024-02-22 17:06:09
+ * @LastEditTime: 2024-02-27 15:01:04
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\api\build.js
@@ -74,7 +74,7 @@ export const getAllCityLayersEdit = (params) => {
     url: `/bi-system/cityLayers/edit`,
     method: 'post',
     data: params,
-    config: { showLoading: false }
+    config: { showLoading: true }
   });
 };
 // 城市编辑器图层-复制
@@ -100,7 +100,7 @@ export const getLayersAdd = (params) => {
     url: `/bi-system/cityLayers/add`,
     method: 'post',
     data: params,
-    config: { showLoading: false }
+    config: { showLoading: true }
   });
 };
 // 城市编辑器图层-通过id删除
@@ -137,3 +137,11 @@ export const getHotCity = () => {
     config: { showLoading: false }
   });
 };
+/* 三维场景--场景系统资产 */
+export const getPublicResourceDetailList = (data, showLoading = false) =>
+  request({
+    url: `/bi-system/scene/publicResource/page`,
+    method: 'post',
+    data,
+    config: { showLoading }
+  });
