@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2024-02-28 17:00:25
+ * @LastEditTime: 2024-02-28 17:03:56
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -515,22 +515,6 @@ const initLayers = (config, type = 'custom') => {
       state.showLayerDialog = false;
     });
 };
-// const setLayerPosition = (params) => {
-//   const layerIndex = 0;
-//   const activeNode = store.state.active.layerActive;
-//   console.log(
-//     '%c [ params ]-519',
-//     'font-size:13px; background:#2bf24a; color:#6fff8e;',
-//     params,
-//     activeNode
-//   );
-//   const index = state.layers[layerIndex].layers.findIndex((item) => item.id === activeNode.id);
-//   state.layers[layerIndex].layers = moveSort(
-//     state.layers[layerIndex].layers,
-//     index,
-//     params.title === '置顶' ? 0 : state.layers[layerIndex].layers.length
-//   );
-// };
 const removeLayer = (selected) => {
   ElMessageBox.confirm(`确认删除【${selected.name}】图层？`, '提示', {
     cancelButtonText: '返回',
