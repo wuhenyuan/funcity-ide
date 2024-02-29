@@ -106,14 +106,14 @@ const handleClick = (e, node) => {
   state.editableNode = null;
   state.isMouseId = e.data ? e.data.id : e.id;
   // 点击父节点右侧属性面板切换
-  if (e.layers && e.code !== 0) {
+  if (e.layers && e.code === 0) {
     store.commit('updateActiveField', {
       fields: ['layerActive'],
       values: ['']
     });
     store.commit('updateActiveField', {
       fields: ['isArea'],
-      values: [{ area: true, time: new Date().getTime() }]
+      values: [{ area: true, data: cloneDeep(state.activeNode), time: new Date().getTime() }]
     });
     return;
   }
@@ -373,6 +373,13 @@ const updateTreeNode = (status) => {
     state.list[indexArr[0]].layers.push(currentNode);
   }
   state.list[indexArr[0]].layers = initTreeData(state.list[indexArr[0]].layers, indexArr[0]);
+  // 重置选中图层
+  if (store.state.active.layerActive) {
+    store.commit('updateActiveField', {
+      fields: ['layerActive'],
+      values: ['']
+    });
+  }
 };
 watch(
   () => store.state.active.layerPosition,

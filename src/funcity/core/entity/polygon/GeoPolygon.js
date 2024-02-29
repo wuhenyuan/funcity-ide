@@ -4,8 +4,8 @@
 /*
  * @Author: 苏东鹏
  * @Date: 2023-10-27 15:33:44
- * @LastEditors: cy
- * @LastEditTime: 2024-02-22 17:49:29
+ * @LastEditors: su
+ * @LastEditTime: 2024-02-29 17:22:16
  * @Description:  Geojson 数据
  */
 // import { GeoJSONVectorTileLayer } from '@maptalks/gl-layers';
@@ -542,6 +542,6 @@ export default class GeoPolygon {
   }
 
   destroy() {
-    this.viewer.threeLayer.removeMesh(this.layer.meshs);
+    if (this.layer) this.viewer.threeLayer.removeMesh(this.layer.meshs);
   }
 }
