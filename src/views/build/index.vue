@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2024-02-28 17:03:56
+ * @LastEditTime: 2024-02-29 17:07:33
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -544,20 +544,20 @@ const removeLayer = (selected) => {
   });
 };
 const layerDrawerFun = (params) => {
-  const selected = store.state.active.layerActive;
+  const { layerActive } = store.state.active;
+
   // if (!selected && params.title === '删除图层') return;
   switch (params.title) {
     case '复制':
-      if (!selected) {
+      if (!layerActive) {
         ElMessage.warning('请选中需要复制的图层!');
-      } else if (selected.type === 'TileLayer') {
+      } else if (layerActive.type === 'TileLayer') {
         ElMessage.warning('当前图层不可复制!');
       } else {
-        getAllCityLayersCopy(selected.id).then((res) => {
-          const { code, result } = res.data;
+        getAllCityLayersCopy(layerActive.id).then((res) => {
+          const { code } = res.data;
           if (code !== 200) return;
-          const index = state.layers.findIndex((item) => item.id === selected.id);
-          state.layers.splice(index, 0, JSON.parse(result.config));
+          initLeftTree(state.id, initScene);
         });
       }
       break;
@@ -566,7 +566,7 @@ const layerDrawerFun = (params) => {
       break;
     case '置顶':
     case '置底':
-      if (!selected) {
+      if (!layerActive) {
         ElMessage.warning('请选择需要操作的图层!');
         return;
       }
@@ -577,11 +577,11 @@ const layerDrawerFun = (params) => {
       // setLayerPosition(params);
       break;
     case '删除图层':
-      if (!selected) {
+      if (!layerActive) {
         ElMessage.warning('请选中需要删除的图层!');
         return;
       }
-      removeLayer(selected);
+      removeLayer(layerActive);
       break;
     default:
       break;

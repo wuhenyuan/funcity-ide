@@ -2,8 +2,8 @@
 /*
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-11-28 14:36:33
- * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-02-18 15:02:16
+ * @LastEditors: su
+ * @LastEditTime: 2024-02-29 17:17:41
  * @FilePath: \funcity-ide\src\funcity\core\LayerHandler\index.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -34,7 +34,7 @@ export default class LayerHandler {
 
   // 初始化图层
   initLayers(layers = [], type = 'edit') {
-    if (!Array.isArray(layers)) return null;
+    if (!Array.isArray(layers) || !layers[0]) return null;
     const lyrsdata = this.formatLayerData(layers, type);
     if (type !== 'reset') {
       lyrsdata[0].forEach((layer) => {
@@ -51,7 +51,7 @@ export default class LayerHandler {
     layers.forEach((lyr) => {
       if (lyr.dataType === 'custom') {
         data = [...data, ...lyr.layers.map((v) => JSON.parse(v))];
-      } else if (lyr.dataType === 'system') {
+      } else if (lyr?.dataType === 'system') {
         lyr.layers.forEach((city) => {
           const layerconfig = [];
           city.layers.forEach((v) => {
@@ -96,7 +96,7 @@ export default class LayerHandler {
             this.citys.push(city.name);
           }
         });
-      } else if (lyr.dataType === 'base') {
+      } else if (lyr?.dataType === 'base') {
         console.log(this.styleList);
         data = [
           ...data,

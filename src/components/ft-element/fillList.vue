@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-12-29 15:37:18
- * @LastEditTime: 2024-02-28 10:34:55
+ * @LastEditTime: 2024-02-29 17:46:12
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\ft-element\fillList.vue
@@ -166,7 +166,16 @@ const convertData = (data) => {
     const minName = `min(${min})`;
     const maxName = `max(${max})`;
 
-    return [{ label: sortKeys[0], min, minName, max, maxName, ...data[sortKeys[0]] }];
+    return [
+      {
+        label: sortKeys[0],
+        min,
+        minName,
+        max,
+        maxName,
+        ...data[sortKeys[keys.length - 1]]
+      }
+    ];
   }
 
   return Object.entries(data)
