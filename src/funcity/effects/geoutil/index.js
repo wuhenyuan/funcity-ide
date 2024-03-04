@@ -237,7 +237,11 @@ export class GeoUtil {
       }
     } else {
       if (Array.isArray(lineString)) lineString = new maptalks.LineString(lineString);
-      if (!lineString || !(lineString instanceof maptalks.LineString)) return;
+      if (
+        !lineString ||
+        !(lineString instanceof maptalks.LineString || lineString.type === 'LineString')
+      )
+        return;
       const z = 0;
       const coordinates = lineString.getCoordinates();
       for (let i = 0, len = coordinates.length; i < len; i += 1) {
