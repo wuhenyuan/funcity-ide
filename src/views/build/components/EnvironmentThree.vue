@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-31 14:20:50
- * @LastEditTime: 2024-02-18 15:28:39
+ * @LastEditTime: 2024-03-04 16:53:19
  * @LastEditors: su
  * @Description: 场景设置
  * @FilePath: \funcity-ide\src\views\build\components\EnvironmentThree.vue
@@ -34,14 +34,14 @@
                 <el-form-item label="启用">
                   <el-checkbox
                     v-model="state.lights[index].show"
-                    @change="handleChange('lights', `灯光-启用状态`)"
+                    @change="handleChange('lights', state.lights[index], `灯光-启用状态`)"
                   ></el-checkbox>
                 </el-form-item>
                 <el-form-item label="类型">
                   <ft-select
                     v-model="state.lights[index].type"
                     :dic="lightType"
-                    @change="handleChange('lights', `灯光-类型`)"
+                    @change="handleChange('lights', state.lights[index], `灯光-类型`)"
                   ></ft-select>
                 </el-form-item>
                 <el-form-item label="强度">
@@ -52,7 +52,7 @@
                     :step="0.1"
                     type="input"
                     showInput
-                    @change="handleChange('lights', `灯光-强度`)"
+                    @change="handleChange('lights', state.lights[index], `灯光-强度`)"
                   >
                   </ft-slider-input>
                 </el-form-item>
@@ -62,7 +62,7 @@
                       v-model="state.lights[index].skyColor"
                       format="rgb"
                       showInput
-                      @change="handleChange('lights', `灯光-天空颜色`)"
+                      @change="handleChange('lights', state.lights[index], `灯光-天空颜色`)"
                     />
                   </el-form-item>
                   <el-form-item label="地面颜色">
@@ -70,7 +70,7 @@
                       v-model="state.lights[index].groundColor"
                       format="rgb"
                       showInput
-                      @change="handleChange('lights', `灯光-地面颜色`)"
+                      @change="handleChange('lights', state.lights[index], `灯光-地面颜色`)"
                     />
                   </el-form-item>
                 </template>
@@ -79,7 +79,7 @@
                     v-model="state.lights[index].color"
                     format="rgb"
                     showInput
-                    @change="handleChange('lights', `灯光-颜色`)"
+                    @change="handleChange('lights', state.lights[index], `灯光-颜色`)"
                   />
                 </el-form-item>
                 <template v-if="!['ambientLight', 'hemiLight'].includes(state.lights[index].type)">
@@ -88,7 +88,7 @@
                       type="number"
                       v-model.number="state.lights[index].distance"
                       :controls="false"
-                      @change="handleChange('lights', `灯光-距离`)"
+                      @change="handleChange('lights', state.lights[index], `灯光-距离`)"
                     ></ft-input>
                   </el-form-item>
                   <template v-if="state.lights[index].type === 'directionalLight'">
@@ -98,7 +98,7 @@
                         :min="-180"
                         :max="180"
                         showInput
-                        @change="handleChange('lights', `灯光-旋转角`)"
+                        @change="handleChange('lights', state.lights[index], `灯光-旋转角`)"
                       >
                       </ft-slider-input>
                     </el-form-item>
@@ -108,7 +108,7 @@
                         :min="-90"
                         :max="90"
                         showInput
-                        @change="handleChange('lights', `灯光-俯仰角`)"
+                        @change="handleChange('lights', state.lights[index], `灯光-俯仰角`)"
                       >
                       </ft-slider-input>
                     </el-form-item>
@@ -120,7 +120,7 @@
                         :min="0"
                         :max="90"
                         showInput
-                        @change="handleChange('lights', `灯光-最大范围`)"
+                        @change="handleChange('lights', state.lights[index], `灯光-最大范围`)"
                       >
                       </ft-slider-input>
                     </el-form-item>
@@ -133,21 +133,21 @@
                           v-model="state.lights[index].position[0]"
                           unit="X"
                           :controls="false"
-                          @change="handleChange('lights', `灯光-起点位置X`)"
+                          @change="handleChange('lights', state.lights[index], `灯光-起点位置X`)"
                         ></ft-input>
                         <ft-input
                           type="number"
                           v-model="state.lights[index].position[1]"
                           unit="Y"
                           :controls="false"
-                          @change="handleChange('lights', `灯光-起点位置Y`)"
+                          @change="handleChange('lights', state.lights[index], `灯光-起点位置Y`)"
                         ></ft-input>
                         <ft-input
                           type="number"
                           v-model="state.lights[index].position[2]"
                           unit="Z"
                           :controls="false"
-                          @change="handleChange('lights', `灯光-起点位置Z`)"
+                          @change="handleChange('lights', state.lights[index], `灯光-起点位置Z`)"
                         ></ft-input>
                       </div>
                     </el-form-item>
@@ -160,21 +160,21 @@
                           v-model="state.lights[index].target[0]"
                           unit="X"
                           :controls="false"
-                          @change="handleChange('lights', `灯光-焦点位置X`)"
+                          @change="handleChange('lights', state.lights[index], `灯光-焦点位置X`)"
                         ></ft-input>
                         <ft-input
                           type="number"
                           v-model="state.lights[index].target[1]"
                           unit="Y"
                           :controls="false"
-                          @change="handleChange('lights', `灯光-焦点位置Y`)"
+                          @change="handleChange('lights', state.lights[index], `灯光-焦点位置Y`)"
                         ></ft-input>
                         <ft-input
                           type="number"
                           v-model="state.lights[index].target[2]"
                           unit="Z"
                           :controls="false"
-                          @change="handleChange('lights', `灯光-焦点位置Z`)"
+                          @change="handleChange('lights', state.lights[index], `灯光-焦点位置Z`)"
                         ></ft-input>
                       </div>
                     </el-form-item>
@@ -183,7 +183,7 @@
                     <el-form-item label="跟随相机">
                       <el-checkbox
                         v-model="state.lights[index].isFllowCamera"
-                        @change="handleChange('lights', `灯光-跟随相机`)"
+                        @change="handleChange('lights', state.lights[index], `灯光-跟随相机`)"
                       ></el-checkbox>
                     </el-form-item>
                   </template>
@@ -193,7 +193,7 @@
                       :isDisabled="true"
                       v-model:disabled="state.lights[index].isCastShadow"
                       switchShow
-                      @change="handleChange('lights', `灯光-阴影`)"
+                      @change="handleChange('lights', state.lights[index], `灯光-阴影`)"
                     >
                       <el-form-item
                         label="范围尺寸"
@@ -203,7 +203,7 @@
                           type="number"
                           v-model="state.lights[index].shadowArea"
                           :controls="false"
-                          @change="handleChange('lights', `灯光-范围尺寸`)"
+                          @change="handleChange('lights', state.lights[index], `灯光-范围尺寸`)"
                         ></ft-input>
                       </el-form-item>
                       <el-form-item label="偏移">
@@ -211,14 +211,14 @@
                           type="number"
                           v-model.number="state.lights[index].bias"
                           :controls="false"
-                          @change="handleChange('lights', `灯光-偏移`)"
+                          @change="handleChange('lights', state.lights[index], `灯光-偏移`)"
                         ></ft-input>
                       </el-form-item>
                       <el-form-item label="质量">
                         <ft-select
                           v-model="state.lights[index].mapSize"
                           :dic="mapSize"
-                          @change="handleChange('lights', `灯光-质量`)"
+                          @change="handleChange('lights', state.lights[index], `灯光-质量`)"
                         />
                       </el-form-item>
                       <template v-if="state.lights[index].type === 'spotLight'">
@@ -227,7 +227,7 @@
                             type="number"
                             v-model.number="state.lights[index].focus"
                             :controls="false"
-                            @change="handleChange('lights', `灯光-聚焦`)"
+                            @change="handleChange('lights', state.lights[index], `灯光-聚焦`)"
                           ></ft-input>
                         </el-form-item>
                       </template>
@@ -236,7 +236,7 @@
                           type="number"
                           v-model.number="state.lights[index].radius"
                           :controls="false"
-                          @change="handleChange('lights', `灯光-半径`)"
+                          @change="handleChange('lights', state.lights[index], `灯光-半径`)"
                         ></ft-input>
                       </el-form-item>
                     </ft-collapse-item>
@@ -1102,18 +1102,22 @@ const handleLightTabClick = (params) => {
   console.log('%c [ params ]-108', 'font-size:13px; background:#2345ad; color:#6789f1;', params);
 };
 // 接口更新
-const handleUpdate = (name, historyName) => {
+const handleChange = (name, config, historyName) => {
+  console.log('%c [ config ]-1106', 'font-size:13px; background:#1cc414; color:#60ff58;', config);
+  let result = state[name];
+  if (name === 'lights') {
+    result = Object.values(state[name]).map((item) => item);
+  }
   const params = {
     name,
     type: 'environment',
     moduleId: moduleId.value,
-    config: JSON.stringify({ ...state[name], updatedTime: getDateTime() }),
-    historyName
+    config: JSON.stringify(result),
+    updatedTime: getDateTime(),
+    historyName: `修改场景效果-${historyName}`
   };
-  return getAllCityLayersEdit(params);
-};
-const handleChange = (name, historyName) => {
-  handleUpdate(name, `修改场景效果-${historyName}`);
+
+  getAllCityLayersEdit(params);
 };
 const handleLights = (type) => {
   const lastLight = state.lights[state.lights.length - 1] || { tabsName: '灯光0' };
