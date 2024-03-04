@@ -6,7 +6,7 @@ import * as meshline from '../../../effects/meshline/main';
 import SpriteLine from '../../../effects/SpriteLine';
 import GeoSpriteLine from '../../../effects/GeoSpriteLine';
 
-const { THREE } = window;
+const { THREE, maptalks } = window;
 
 export default class NormalLine {
   constructor(lyr, options) {
@@ -23,6 +23,20 @@ export default class NormalLine {
   // 解决隐藏问题
   fixVisible(lineStrings) {
     if (lineStrings.length === 0) return;
+    let extent = null;
+    lineStrings.forEach((line) => {
+      if (!extent) {
+        extent = line.getExtent();
+      } else {
+        extent = extent.combine(line.getExtent());
+      }
+    });
+    const lineString = new maptalks.LineString([
+      [extent.xmin, extent.ymax],
+      [extent.xmax, extent.ymax],
+      [extent.xmin, extent.ymin],
+      [extent.xmax, extent.ymin]
+    ]);
     const mt = new meshline.MeshLineMaterial({
       useMap: false,
       color: '#00ffff',
@@ -33,7 +47,8 @@ export default class NormalLine {
     });
     // eslint-disable-next-line consistent-return
     return new GeoSpriteLine(
-      lineStrings.slice(0, 1),
+      [lineString],
+      // lineStrings.slice(0, 1),
       {
         speed: 0,
         bloom: false

@@ -1,8 +1,8 @@
 /*
  * @Author: 苏东鹏
  * @Date: 2023-11-29 15:54:21
- * @LastEditors: cy
- * @LastEditTime: 2024-02-22 16:56:31
+ * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2024-03-04 15:03:27
  * @Description:Funcity 根模块，用于挂载各个组件
  */
 /* eslint-disable class-methods-use-this */
@@ -316,8 +316,10 @@ export class Funcity {
           if (filterstyle) rightopt = filterstyle.rightSideOptions;
         }
         if (rightopt) {
-          tilelayer.update('brightness', rightopt.maskOptions);
-          curlayerconfig.rightSideOptions.maskOptions = rightopt.maskOptions; // 更新前端面板
+          setTimeout(() => {
+            tilelayer.update('brightness', rightopt.maskOptions);
+            curlayerconfig.rightSideOptions.maskOptions = rightopt.maskOptions; // 更新前端面板
+          }, 300);
         }
       }
     });
