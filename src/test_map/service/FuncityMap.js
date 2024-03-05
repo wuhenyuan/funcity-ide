@@ -1,15 +1,16 @@
 /*
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-10-07 15:03:45
- * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2023-10-17 16:07:25
+ * @LastEditors: cy
+ * @LastEditTime: 2024-03-04 17:43:52
  * @FilePath: \funcity-ide\src\map\service\initMap.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
-import defaultMapJson from '../data/map.json';
-import { generateInitStyle } from '../utils';
+import * as maptalks from 'maptalks';
 
-const { maptalks } = window;
+import defaultMapJson from '../data/map.json';
+
+import { generateInitStyle } from '../utils';
 
 // const defaultOptions = {
 //   data_type: 'vt'

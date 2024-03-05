@@ -2,12 +2,13 @@
 /*
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2024-01-22 16:41:20
- * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-02-21 16:50:00
+ * @LastEditors: cy
+ * @LastEditTime: 2024-02-29 16:46:47
  * @FilePath: \funcity-ide\src\funcity\core\skybox\index.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
 import * as maptalks from 'maptalks';
+import * as THREE from 'three';
 import { BaseObject, ThreeLayer } from 'maptalks.three';
 import rightPng from '@/assets/images/map/day1/right.jpg';
 import leftPng from '@/assets/images/map/day1/left.jpg';
@@ -18,7 +19,7 @@ import backPng from '@/assets/images/map/day1/back.jpg';
 import SkyUtils from './skyUtils';
 import RippleWall from '../../effects/RippleWall';
 
-const { THREE } = window;
+// const { THREE } = window;
 class SkyBox extends BaseObject {
   constructor(options, layer) {
     super();
@@ -130,6 +131,7 @@ class SkyBox extends BaseObject {
     });
     // eslint-disable-next-line sonarjs/no-identical-functions
     threeLayerSky.prepareToDraw = function (gl, scene) {
+      console.log(gl, '=======================================================');
       scene.rotation.x = -Math.PI / 2;
       if (!url || url.length === 0) return;
       const urls = url;

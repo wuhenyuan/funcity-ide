@@ -1,8 +1,17 @@
 diff --git a/node_modules/maptalks/dist/maptalks.es-bundler.js b/node_modules/maptalks/dist/maptalks.es-bundler.js
-index 7bb5dcc..5597609 100644
+index e11840f..ca1e125 100644
 --- a/node_modules/maptalks/dist/maptalks.es-bundler.js
 +++ b/node_modules/maptalks/dist/maptalks.es-bundler.js
-@@ -23874,10 +23874,10 @@ var Attribution = function (_Control) {
+@@ -4927,7 +4927,7 @@ var DragHandler = function (_Handler) {
+       return;
+     }
+     if (this.options['cancelOn'] && this.options['cancelOn'](event) === true) {
+-      return;
++      // return;
+     }
+     var dom = this.dom;
+     if (dom.setCapture) {
+@@ -24762,10 +24762,10 @@ var Attribution = function (_Control) {
    }
    var _proto = Attribution.prototype;
    _proto.buildOn = function buildOn() {
@@ -16,7 +25,7 @@ index 7bb5dcc..5597609 100644
    };
    _proto.onAdd = function onAdd() {
      this.getMap().on(layerEvents, this._update, this);
-@@ -23890,13 +23890,13 @@ var Attribution = function (_Control) {
+@@ -24778,13 +24778,13 @@ var Attribution = function (_Control) {
      if (!map) {
        return;
      }
@@ -38,10 +47,19 @@ index 7bb5dcc..5597609 100644
    return Attribution;
  }(Control);
 diff --git a/node_modules/maptalks/dist/maptalks.es.js b/node_modules/maptalks/dist/maptalks.es.js
-index 47269b2..5c37a55 100644
+index 669f998..6d2e17f 100644
 --- a/node_modules/maptalks/dist/maptalks.es.js
 +++ b/node_modules/maptalks/dist/maptalks.es.js
-@@ -24564,10 +24564,10 @@ var Attribution = function (_Control) {
+@@ -5540,7 +5540,7 @@ var DragHandler = function (_Handler) {
+       return;
+     }
+     if (this.options['cancelOn'] && this.options['cancelOn'](event) === true) {
+-      return;
++      // return;
+     }
+     var dom = this.dom;
+     if (dom.setCapture) {
+@@ -25452,10 +25452,10 @@ var Attribution = function (_Control) {
    }
    var _proto = Attribution.prototype;
    _proto.buildOn = function buildOn() {
@@ -55,7 +73,7 @@ index 47269b2..5c37a55 100644
    };
    _proto.onAdd = function onAdd() {
      this.getMap().on(layerEvents, this._update, this);
-@@ -24580,13 +24580,13 @@ var Attribution = function (_Control) {
+@@ -25468,13 +25468,13 @@ var Attribution = function (_Control) {
      if (!map) {
        return;
      }
@@ -77,10 +95,19 @@ index 47269b2..5c37a55 100644
    return Attribution;
  }(Control);
 diff --git a/node_modules/maptalks/dist/maptalks.js b/node_modules/maptalks/dist/maptalks.js
-index 8139013..1151bfb 100644
+index d0189ec..8b31744 100644
 --- a/node_modules/maptalks/dist/maptalks.js
 +++ b/node_modules/maptalks/dist/maptalks.js
-@@ -24570,10 +24570,10 @@
+@@ -5546,7 +5546,7 @@
+         return;
+       }
+       if (this.options['cancelOn'] && this.options['cancelOn'](event) === true) {
+-        return;
++        // return;
+       }
+       var dom = this.dom;
+       if (dom.setCapture) {
+@@ -25458,10 +25458,10 @@
      }
      var _proto = Attribution.prototype;
      _proto.buildOn = function buildOn() {
@@ -94,7 +121,7 @@ index 8139013..1151bfb 100644
      };
      _proto.onAdd = function onAdd() {
        this.getMap().on(layerEvents, this._update, this);
-@@ -24586,13 +24586,13 @@
+@@ -25474,13 +25474,13 @@
        if (!map) {
          return;
        }

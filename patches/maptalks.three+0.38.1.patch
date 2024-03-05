@@ -1,0 +1,12 @@
+diff --git a/node_modules/maptalks.three/dist/index.js b/node_modules/maptalks.three/dist/index.js
+index 51f6453..96ba385 100644
+--- a/node_modules/maptalks.three/dist/index.js
++++ b/node_modules/maptalks.three/dist/index.js
+@@ -1578,6 +1578,7 @@ function coordinateToPoint(map, coordinate, res, out) {
+     }
+     return map.coordinateToPoint(coordinate, res, out);
+ }
++
+ export { ThreeLayer, ThreeRenderer, BaseObject, MergedMixin, GeoJSONUtil, MergeGeometryUtil, GeoUtil, ExtrudeUtil, LineUtil, IdentifyUtil, geometryExtrude, LineMaterial, getFetchDataActor, BaseObjectTaskManager, BaseObjectTask, polyextrude };
+ if (maptalks.registerWorkerAdapter) {
+     maptalks.registerWorkerAdapter(getWorkerName(), getWorkerCode());
