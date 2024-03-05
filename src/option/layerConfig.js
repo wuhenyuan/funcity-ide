@@ -1,8 +1,8 @@
 /*
  * @Author: Su
  * @Date: 2023-10-17 16:38:02
- * @LastEditTime: 2024-01-05 10:12:27
- * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2024-03-04 14:49:54
+ * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\option\layerConfig.js
  */
@@ -415,4 +415,9 @@ export const direction = [
   { label: '向右', value: 1 },
   { label: '向左', value: 2 },
   { label: '向下', value: 3 }
+];
+export const backgroundType = [
+  { label: '颜色', value: '颜色' },
+  // { label: '背景图', value: '背景图' },
+  { label: '天空盒', value: '天空盒' }
 ];

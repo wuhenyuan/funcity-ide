@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-12-29 15:37:18
- * @LastEditTime: 2024-02-29 17:46:12
+ * @LastEditTime: 2024-03-01 11:07:49
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\ft-element\fillList.vue
@@ -20,7 +20,7 @@
           background:
             markerType === 'color'
               ? `${item[filterList[0]]}`
-              : `url(${setMinioUrl(item[filterList[0]])})`
+              : `url(${setMinioUrl(item[filterList[1]])})`
         }"
       ></div>
       <i class="fs-12 iconfont iconfont-shangjiantou shangjiantou"></i>
@@ -64,7 +64,12 @@
           />
           <!-- 图片 -->
           <template v-else>
-            <div class="upload-box" v-for="(subItem, subIndex) in filterList" :key="subIndex">
+            <div
+              class="upload-box"
+              :title="`${subIndex ? '侧面' : '顶面'}`"
+              v-for="(subItem, subIndex) in filterList"
+              :key="subIndex"
+            >
               <ft-upload
                 v-model="item[subItem]"
                 :multiple="false"

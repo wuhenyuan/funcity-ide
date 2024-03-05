@@ -1,4 +1,4 @@
-import { quality, qualityAll } from '@/option/layerConfig';
+import { quality, qualityAll, backgroundType } from '@/option/layerConfig';
 
 // 外部场景
 export const sceneForm = [
@@ -77,21 +77,33 @@ export const sceneForm = [
   {
     name: '天空盒',
     disabled: true,
-    model: 'skybox',
+    model: 'skyBox',
     subModel: 'enable',
     type: 'collapse',
     config: [
-      { type: 'switch', name: '实景模式', model: 'mode' },
       {
-        type: `slider-input`,
-        name: '模糊级别',
-        model: 'level',
-        concat: 'mode',
-        min: 0,
-        max: 3,
-        step: 1
+        type: 'select',
+        name: '背景类型',
+        model: 'backgroundType',
+        data: backgroundType
       },
-      { type: `slider-input`, name: '明度', model: 'brightness', min: -1, max: 1, step: 0.001 }
+      {
+        type: 'color',
+        name: '背景样式',
+        model: 'backgroundColor',
+        format: 'rgb',
+        concat: 'backgroundType',
+        concatResult: '颜色'
+      },
+      {
+        type: 'upload',
+        name: '背景样式',
+        model: 'backgroundUrl',
+        accept: ['.png', '.jpg'],
+        resourceType: 1,
+        concat: 'backgroundType',
+        concatResult: '天空盒'
+      }
     ]
   }
 ];
