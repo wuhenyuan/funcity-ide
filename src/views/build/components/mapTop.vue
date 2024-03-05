@@ -1,5 +1,5 @@
 <template>
-  <div class="build-header flex">
+  <div class="build-header flex" v-if="!state.isFullScreen">
     <div class="header-left flex">
       <div class="layer-title flex flex-center fs-16">
         <i class="iconfont"></i>
@@ -76,6 +76,7 @@ const props = defineProps({
   moduleId: { type: [Number, String] }
 });
 const state = reactive({
+  isFullScreen: false,
   cloudData: null,
   activeHead: '',
   headData: {
@@ -140,6 +141,19 @@ watch(
     if (n && state.activeHead === '效果模板') {
       state.activeHead = null;
     }
+  }
+);
+watch(
+  () => store.state.active.isFullScreen,
+  (n) => {
+    const { status } = n;
+    state.isFullScreen = status;
+    state.headData.common.forEach((item, index) => {
+      if (item.id <= 2) {
+        state.headData.common[index].active = status;
+        handleMenu(item);
+      }
+    });
   }
 );
 onMounted(() => {

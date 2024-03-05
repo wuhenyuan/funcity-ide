@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-31 14:20:50
- * @LastEditTime: 2024-02-18 15:26:08
+ * @LastEditTime: 2024-03-04 15:39:59
  * @LastEditors: su
  * @Description: 场景设置
  * @FilePath: \funcity-ide\src\views\build\components\environment.vue
@@ -25,14 +25,7 @@
             @handleVisible="handleChange(subItem, { model: subItem.subModel }, 'sceneConfig')"
           >
             <div class="form-item-list" v-for="config in subItem.config" :key="config.name">
-              <el-form-item
-                :label="config.name"
-                v-if="
-                  config.hasOwnProperty('concat')
-                    ? state.sceneConfig[subItem.model][config.concat]
-                    : true
-                "
-              >
+              <el-form-item :label="config.name" v-if="getConcatResult(config, subItem)">
                 <template v-if="config.type === `slider-input`">
                   <ftSliderInput
                     :min="config.min"
@@ -68,12 +61,12 @@
                   :model-value="Boolean(state.sceneConfig[subItem.model][config.model])"
                   @change="handleChange(subItem, config, 'sceneConfig')"
                 ></el-switch>
-                <template v-if="config.type === 'hdr'">
+                <template v-if="config.type === 'hdr' || config.type === 'upload'">
                   <div class="upload-box">
                     <ft-upload
                       v-model="state.sceneConfig[subItem.model][config.model]"
                       :multiple="false"
-                      :showFileList="false"
+                      :showFileList="config.type !== 'hdr'"
                       :accept="config.accept"
                       :resourceType="config.resourceType"
                       @change="handleChange(subItem, config, 'sceneConfig')"
@@ -346,6 +339,23 @@ const moduleId = computed(() => {
 const romesTabsName = computed(() => {
   return state.viewsConfig.roams.map((item, index) => `视角${index + 1}`);
 });
+// const getConcatResult = (config, subItem) => {
+//   return config.hasOwnProperty('concat') ? state.sceneConfig[subItem.model][config.concat] : true;
+// };
+const getConcatResult = (config, subItem) => {
+  const isConcat = 'concat' in config;
+  const isConcatResult = 'concatResult' in config;
+  let result = true;
+  if (isConcat) {
+    result = state.sceneConfig[subItem.model][config.concat];
+  }
+  if (isConcat && isConcatResult) {
+    // 如果设置了关联字段并且设置了关联字段结果
+    result = state.sceneConfig[subItem.model][config.concat] === config.concatResult;
+  }
+  return result;
+};
+
 // 接口更新
 const handleUpdate = (name) => {
   const params = {
@@ -423,7 +433,6 @@ const getCameraView = (type) => {
     }
 
     handleUpdate();
-    console.log('roams >>> ', state.viewsConfig.roams);
   }
 };
 // 视角漫游操作
@@ -451,7 +460,6 @@ const handleRomas = (params) => {
 // 漫游视角点击
 const handleRoamsTabClick = (params) => {
   state.romasTabsIndex = Number(params.index);
-  console.log('%c [ params ]-426', 'font-size:13px; background:#5b7abd; color:#9fbeff;', params);
 };
 watch(
   () => props.data,
@@ -459,9 +467,9 @@ watch(
     if (Object.keys(env).length > 0) {
       state.envConfig = env;
       // state.envConfig = cloneDeep(env);
-      const { dirctionLight, shadow, ambient, skybox, specialEffects, viewpoint } =
+      const { dirctionLight, shadow, ambient, skyBox, specialEffects, viewpoint } =
         state.envConfig.options;
-      state.sceneConfig = { dirctionLight, shadow, ambient, skybox };
+      state.sceneConfig = { dirctionLight, shadow, ambient, skyBox };
       state.specialEffectsConfig = specialEffects;
       state.viewsConfig = viewpoint;
     }

@@ -253,14 +253,18 @@ export const cityData = [
           level: 0,
           brightness: 0
         },
-        skyBox: [
-          `/day1/right.jpg`,
-          `/day1/left.jpg`,
-          `/day1/bottom.jpg`,
-          `/day1/top.jpg`,
-          `/day1/front.jpg`,
-          `/day1/back.jpg`
-        ],
+        // 重构天空盒 改为背景设置 类型(颜色、天空盒)
+        // 天空盒只能上传6张图zip
+        skyBox: {
+          enable: true,
+          backgroundType: '天空盒',
+          backgroundColor: '',
+          backgroundUrl: '',
+          skyboxData: {
+            name: 'blueSky',
+            img: [`right.jpg`, `left.jpg`, `bottom.jpg`, `top.jpg`, `front.jpg`, `back.jpg`]
+          }
+        },
         overviewControl: false,
         centerCross: true,
         attribution: false,

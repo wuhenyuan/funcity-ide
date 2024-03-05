@@ -16,9 +16,10 @@
 
 <script setup>
 import { reactive, defineProps, watch, ref, onMounted } from 'vue';
+import { useStore } from 'vuex';
 
 const isWatchZoom = ref(false);
-
+const store = useStore();
 const props = defineProps({
   targetMap: undefined
 });
@@ -98,11 +99,19 @@ const handleClick = (params, index) => {
     case '全屏':
       state.list[index].disabled = true;
       state.list[index + 1].disabled = false;
+      store.commit('updateActiveField', {
+        fields: ['isFullScreen'],
+        values: [{ status: true, time: new Date().getTime() }]
+      });
       enterFullScreen();
       break;
     case '退出全屏':
       state.list[index].disabled = true;
       state.list[index - 1].disabled = false;
+      store.commit('updateActiveField', {
+        fields: ['isFullScreen'],
+        values: [{ status: false, time: new Date().getTime() }]
+      });
       exitFullScreen();
       break;
     default:
