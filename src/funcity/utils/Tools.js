@@ -4,11 +4,12 @@
 /*
  * @Author: 苏东鹏
  * @Date: 2023-10-18 10:03:31
- * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-12-08 16:05:23
+ * @LastEditors: cy
+ * @LastEditTime: 2024-02-26 15:34:52
  * @Description:工具类
  */
 import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader';
+import * as THREE from 'three';
 import { PolygonConfig, LineStringConfig, default3dStyle, MaptalksMvtTypes } from '../config/index';
 
 export default class Tools {
@@ -214,7 +215,7 @@ export default class Tools {
 
   static loadHdr(url, callback) {
     // 引入Three.js
-    const { THREE } = window;
+    // const { THREE } = window;
     if (!THREE) return new Error('THREE is undefined');
 
     // 创建RGBELoader实例

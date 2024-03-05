@@ -4,8 +4,8 @@
 /*
  * @Author: 苏东鹏
  * @Date: 2023-10-27 15:33:44
- * @LastEditors: su
- * @LastEditTime: 2024-02-29 17:22:16
+ * @LastEditors: cy
+ * @LastEditTime: 2024-03-05 10:21:35
  * @Description:  Geojson 数据
  */
 // import { GeoJSONVectorTileLayer } from '@maptalks/gl-layers';
@@ -14,7 +14,9 @@ import * as THREE from 'three';
 import * as turf from '@turf/turf';
 import * as maptalks from 'maptalks';
 import BuildingBuffer from '../../../effects/geoutil/buildingbuffer';
+import PlanBuffer from '../../../effects/geoutil/planbuffer';
 import Building from '../../../effects/building';
+import Water from '../../../effects/water';
 import { setMinioUrl } from '../../../config';
 
 import Tools from '../../../utils/Tools';
@@ -57,8 +59,16 @@ export default class GeoPolygon {
         new maptalks.Coordinate(center.geometry.coordinates),
         0
       );
-      this.createGeometryByopt(rightSideOptions);
-      const meshs = this.createBuilding();
+
+      const { renderType } = rightSideOptions;
+      let meshs = null;
+      if (renderType === '水体效果') {
+        this.createWaterGeometryByopt(rightSideOptions);
+        meshs = this.createWater(rightSideOptions);
+      } else {
+        this.createGeometryByopt(rightSideOptions);
+        meshs = this.createBuilding();
+      }
 
       viewer.threeLayer.addMesh(meshs);
       this.layer = {
@@ -72,6 +82,65 @@ export default class GeoPolygon {
       this.toggle(enable);
       return null;
     });
+  }
+
+  createWaterGeometryByopt(rightSideOptions) {
+    const feakeys = Object.keys(this.feaByOpts);
+    const layer = this.viewer.threeLayer;
+    const curstyle = rightSideOptions[this.optionsField[rightSideOptions.renderType]];
+
+    let watergeometry = null;
+    feakeys.forEach((feakey) => {
+      const topgeometies = [];
+      this.feaByOpts[feakey].forEach((singleFea) => {
+        let polygon;
+        if (singleFea.geometry.type === 'Polygon') {
+          polygon = new maptalks.Polygon(singleFea.geometry.coordinates);
+        } else if (singleFea.geometry.type === 'MultiPolygon') {
+          polygon = new maptalks.MultiPolygon(singleFea.geometry.coordinates);
+        }
+        // const z = layer.distanceToVector3(options.altitude, options.altitude).x;
+        const buildingHeight = curstyle.heightKey
+          ? singleFea.properties[curstyle.heightKey] * curstyle.heightVal
+          : 0;
+        const buildingAlt = curstyle.altitudeAddkey
+          ? singleFea.properties[curstyle.altitudeAddkey] + curstyle.altitude
+          : curstyle.altitude;
+        const bufferGeo = PlanBuffer.getExtrudeGeometryParams(
+          polygon,
+          layer.distanceToVector3(buildingHeight, buildingHeight).x,
+          layer.distanceToVector3(buildingAlt, buildingAlt).x,
+          this.viewer.threeLayer,
+          this.centerPt
+        );
+        topgeometies.push({
+          position: bufferGeo.position,
+          indices: bufferGeo.indices,
+          uv: bufferGeo.uv,
+          normal: bufferGeo.normal
+        });
+      });
+      const topbuffers = PlanBuffer.mergeBufferGeometriesAttribute(topgeometies);
+      const topBufferGeometry = PlanBuffer.getBufferGeomitry(
+        topbuffers.position,
+        topbuffers.normal,
+        topbuffers.uv,
+        topbuffers.indices
+      );
+      watergeometry = topBufferGeometry;
+    });
+    this.watergeometry = watergeometry;
+  }
+
+  createWater(rightSideOptions) {
+    if (this.watergeometry) {
+      const meshs = [];
+      const curstyle = rightSideOptions[this.optionsField[rightSideOptions.renderType]];
+      console.log(curstyle);
+      meshs.push(new Water(this.watergeometry, this.centerPt, curstyle, this.viewer));
+      return meshs;
+    }
+    return null;
   }
 
   createBuilding() {
@@ -177,7 +246,7 @@ export default class GeoPolygon {
       return this.setBuildingStyleByOpts(rightSideOptions);
     }
     if (renderType === '水体效果') {
-      return this.setWaterStyleByOpts(rightSideOptions);
+      return { water: null };
     }
     return null;
   }
@@ -189,30 +258,34 @@ export default class GeoPolygon {
     keys.forEach((key) => {
       this.feaByOpts[key] = [];
     });
-
+    const { renderType } = rightSideOptions;
     feas.forEach((fea) => {
-      const props = fea.properties;
-      const curfill = curstyle.fill[curstyle.fill.ftMarkerType];
-      const filter = curfill.colorFilter ? curfill.colorFilter : curfill.uvFilter;
-      if (!curfill.fillByKey) {
+      if (renderType === '水体效果') {
         this.feaByOpts[keys[0]].push(fea);
-        return;
-      }
-      if (filter.fieldType !== 'number') {
-        if (this.materials[props[curfill.fillByKey]]) {
-          this.feaByOpts[props[curfill.fillByKey]].push(fea);
+      } else {
+        const props = fea.properties;
+        const curfill = curstyle.fill[curstyle.fill.ftMarkerType];
+        const filter = curfill.colorFilter ? curfill.colorFilter : curfill.uvFilter;
+        if (!curfill.fillByKey) {
+          this.feaByOpts[keys[0]].push(fea);
           return;
         }
-        this.feaByOpts.other.push(fea);
-      }
-      const curpropsValue = props[curfill.fillByKey];
-      keys.forEach((key, index) => {
-        const formernum = index === 0 ? -Infinity : parseFloat(keys[index - 1], 10);
-        const curnum = index === keys.length - 1 ? Infinity : parseFloat(key, 10);
-        if (curpropsValue > formernum && curpropsValue <= curnum) {
-          this.feaByOpts[key].push(fea);
+        if (filter.fieldType !== 'number') {
+          if (this.materials[props[curfill.fillByKey]]) {
+            this.feaByOpts[props[curfill.fillByKey]].push(fea);
+            return;
+          }
+          this.feaByOpts.other.push(fea);
         }
-      });
+        const curpropsValue = props[curfill.fillByKey];
+        keys.forEach((key, index) => {
+          const formernum = index === 0 ? -Infinity : parseFloat(keys[index - 1], 10);
+          const curnum = index === keys.length - 1 ? Infinity : parseFloat(key, 10);
+          if (curpropsValue > formernum && curpropsValue <= curnum) {
+            this.feaByOpts[key].push(fea);
+          }
+        });
+      }
     });
   }
 
@@ -269,7 +342,7 @@ export default class GeoPolygon {
       const curfill = curstyle.fill[0];
       const filterArrKeys = Object.keys(curfill.colorFilter.filterArr);
       if (!curfill.fillByKey) {
-        materials[filterArrKeys[0]] = new THREE.MeshLambertMaterial({
+        materials[filterArrKeys[0]] = new THREE.MeshStandardMaterial({
           color: curfill.colorFilter.filterArr[filterArrKeys[0]].color,
           transparent: true,
           opacity: 0.5,
@@ -277,7 +350,7 @@ export default class GeoPolygon {
         });
       } else {
         filterArrKeys.forEach((key) => {
-          materials[key] = new THREE.MeshLambertMaterial({
+          materials[key] = new THREE.MeshStandardMaterial({
             color: curfill.colorFilter.filterArr[key].color,
             transparent: true,
             opacity: 0.5,
@@ -319,13 +392,13 @@ export default class GeoPolygon {
     );
     sidetexture.wrapS = THREE.RepeatWrapping;
     sidetexture.wrapT = opt.UVType === '拉伸' ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping;
-    const topMaterial = new THREE.MeshLambertMaterial({
+    const topMaterial = new THREE.MeshStandardMaterial({
       map: toptexture,
       transparent: opt.opacity !== 1,
       opacity: opt.opacity,
       side: THREE.DoubleSide
     });
-    const sideMaterial = new THREE.MeshLambertMaterial({
+    const sideMaterial = new THREE.MeshStandardMaterial({
       map: sidetexture,
       transparent: opt.opacity !== 1,
       opacity: opt.opacity,
@@ -353,7 +426,7 @@ export default class GeoPolygon {
       const curfill = curstyle.fill[0];
       const filterArrKeys = Object.keys(curfill.colorFilter.filterArr);
       if (!curfill.fillByKey) {
-        materials[filterArrKeys[0]] = new THREE.MeshLambertMaterial({
+        materials[filterArrKeys[0]] = new THREE.MeshStandardMaterial({
           color: curfill.colorFilter.filterArr[filterArrKeys[0]].color,
           transparent: curfill.opacity !== 1,
           opacity: curfill.opacity,
@@ -362,7 +435,7 @@ export default class GeoPolygon {
       } else {
         // eslint-disable-next-line sonarjs/no-identical-functions
         filterArrKeys.forEach((key) => {
-          materials[key] = new THREE.MeshLambertMaterial({
+          materials[key] = new THREE.MeshStandardMaterial({
             color: curfill.colorFilter.filterArr[key].color,
             transparent: curfill.opacity !== 1,
             opacity: curfill.opacity,
@@ -425,9 +498,18 @@ export default class GeoPolygon {
 
     const { features } = this.jsondata;
     this.getFeasByOpts(rightOption, features);
-    this.createGeometryByopt(rightOption);
+    const { renderType } = rightOption;
+
     this.viewer.threeLayer.removeMesh(this.layer.meshs);
-    const meshs = this.createBuilding();
+    let meshs = null;
+    if (renderType === '水体效果') {
+      this.createWaterGeometryByopt(rightOption);
+      meshs = this.createWater(rightOption);
+    } else {
+      this.createGeometryByopt(rightOption);
+      meshs = this.createBuilding();
+    }
+
     this.viewer.threeLayer.addMesh(meshs);
     this.layer.meshs = meshs;
   }

@@ -4,3 +4,6 @@ index.html
 *.css
 ftthree.esm.js
 buildingbuffer.js
+planbuffer.js
+maptalks.es.js
+maptalks.three.es5.js

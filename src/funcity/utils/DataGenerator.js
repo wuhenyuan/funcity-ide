@@ -1,13 +1,14 @@
 /*
  * @Author: Su
  * @Date: 2023-11-24 14:23:35
- * @LastEditTime: 2023-11-30 16:18:54
- * @LastEditors: su
+ * @LastEditTime: 2024-03-04 17:53:11
+ * @LastEditors: cy
  * @Description:
  * @FilePath: \funcity-ide\src\funcity\utils\DataGenerator.js
  */
 
 import { cloneDeep } from 'lodash';
+import { GeoJSONUtil } from 'maptalks.three';
 import {
   LineGeojsonRightOptions,
   PointGeojsonRightOptions,
@@ -15,7 +16,6 @@ import {
   Tiledefault
 } from '../config/default';
 
-const { maptalks } = window;
 export default class DataGenerator {
   static generateGeojson(data) {
     const feature = JSON.parse(data).features[0];
@@ -38,9 +38,9 @@ export default class DataGenerator {
   }
 
   static getGeojsonType(feature) {
-    if (maptalks.GeoJSONUtil.isGeoJSONPoint(feature)) return 'point';
-    if (maptalks.GeoJSONUtil.isGeoJSONLine(feature)) return 'line';
-    if (maptalks.GeoJSONUtil.isGeoJSONPolygon(feature)) return 'polygon';
+    if (GeoJSONUtil.isGeoJSONPoint(feature)) return 'point';
+    if (GeoJSONUtil.isGeoJSONLine(feature)) return 'line';
+    if (GeoJSONUtil.isGeoJSONPolygon(feature)) return 'polygon';
     return '';
   }
 

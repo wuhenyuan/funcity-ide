@@ -6,6 +6,7 @@
 import { ref, onMounted } from 'vue';
 import useMap from '@/hooks/useMap';
 import useGUI from '@/hooks/useGUI';
+import * as maptalks from 'maptalks';
 import EnvManager from '@/funcity/core/EnvManager';
 
 const { gui } = useGUI();
@@ -15,7 +16,6 @@ const container = ref();
 onMounted(() => {
   if (container.value) {
     const map = useMap(container.value);
-    const { maptalks } = window;
     const gltfLayer = new maptalks.GLTFLayer('gltfLayer');
     gltfLayer.addTo(map.getLayer('group'));
     const gltfMarker = new maptalks.GLTFMarker([113.33565432, 23.14565], {

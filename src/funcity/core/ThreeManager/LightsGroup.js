@@ -1,13 +1,14 @@
 /*
  * @Author: 苏东鹏
  * @Date: 2023-11-28 10:57:06
- * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-12-01 15:44:34
+ * @LastEditors: cy
+ * @LastEditTime: 2024-02-26 15:34:55
  * @Description: 灯光组 初始化
  */
 /* eslint-disable class-methods-use-this */
 
-const { THREE } = window;
+import * as THREE from 'three';
+// const { THREE } = window;
 
 const {
   Group,

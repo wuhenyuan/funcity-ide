@@ -442,15 +442,15 @@ export const PolygonGeojsonRightOptions = {
     altitudeAddkey: '无', // 加上字段 跟拔高设置一样
     altitude: 0,
     opacity: 1, // 透明度
-    waveNormal: watern, // 法线纹理地址
-    wavePerturbation: water, // 水波扰动纹理
-    // 水体流向方向，取值范围，0-360，单位度
-    waterDirection: 0,
+    scale: 1, // 水体重复倍数，取值范围，0.1-100
+    waterspeed: 1, // 水体流向速度，取值范围，0-1
+    waterDirection: 0, // 水体流向方向，取值范围，0-360，单位度
     // [可选] 默认为 [0.1451, 0.2588, 0.4863, 1]
-    // 水体基础色，归一化的4位数组
-    waterBaseColor: 'rgb(40,180,233)',
-    // 是否开启动画
-    animation: true
+    waterBaseColor: 'rgb(40,180,233)', // 水体基础色，归一化的4位数组
+    waveNormal: watern, // 折射法线纹理地址
+    wavePerturbation: water, // 反射法线纹理地址
+    flowmap: water, // 折射纹理
+    refractionMap: watern // 反射纹理
   }
 };
 

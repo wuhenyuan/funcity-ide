@@ -6,7 +6,8 @@
  * @Description: 文件系统
  */
 /* eslint-disable consistent-return */
-const { maptalks } = window;
+import * as maptalks from 'maptalks';
+
 export default class FileManager {
   static opration(key, params) {
     const op = {

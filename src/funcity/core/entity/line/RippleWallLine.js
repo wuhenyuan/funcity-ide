@@ -1,12 +1,13 @@
 /* eslint-disable no-unused-expressions */
 /* eslint-disable sonarjs/no-identical-functions */
 import * as maptalks from 'maptalks';
+import * as THREE from 'three';
 import { setMinioUrl } from '../../../config';
 import RippleWall from '../../../effects/RippleWall';
 import SpriteLine from '../../../effects/SpriteLine';
 import * as meshline from '../../../effects/meshline/main';
 
-const { THREE } = window;
+// const { THREE } = window;
 export default class RippleWallLine {
   constructor(lyr, options) {
     this.lyr = lyr;

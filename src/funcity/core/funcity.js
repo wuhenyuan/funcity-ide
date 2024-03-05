@@ -1,8 +1,10 @@
 /*
  * @Author: 苏东鹏
  * @Date: 2023-11-29 15:54:21
- * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-03-04 15:03:27
+ * @LastEditors: cy
+ * @LastEditTime: 2024-03-05 10:22:15
+ * @LastEditors: cy
+ * @LastEditTime: 2024-02-29 16:51:10
  * @Description:Funcity 根模块，用于挂载各个组件
  */
 /* eslint-disable class-methods-use-this */
@@ -99,7 +101,7 @@ export class Funcity {
       maxPitch: viewpoint.maxPitch,
       dragRotate: viewpoint.isRotate,
       touchRotate: viewpoint.isRotate,
-      seamlessZoom: true,
+      seamlessZoom: false,
       panAnimation: false
     });
     Object.defineProperty(viewer, 'map', {
@@ -112,6 +114,7 @@ export class Funcity {
 
     const threeLayer = this.initThreeLayer(map);
     threeLayer.prepareToDraw = () => {
+      console.log(viewer);
       this.lightsControl = new LightsControl(viewer);
       this.animatiionThree(viewer, threeLayer);
     };
@@ -120,7 +123,8 @@ export class Funcity {
     sceneConfigClone.postProcess = config.specialEffects;
     sceneConfigClone.environment = config.skybox;
     const groupLayer = new GroupGLLayer('group', [threeLayer], {
-      sceneConfig: sceneConfigClone
+      sceneConfig: sceneConfigClone,
+      onlyWebGL1: false
     });
     groupLayer.addTo(map);
 
@@ -149,10 +153,13 @@ export class Funcity {
 
   initThreeLayer() {
     return new ThreeLayer('threeLayer', {
-      forceRenderOnMoving: true,
-      forceRenderOnRotating: true,
+      forceRenderOnMoving: false,
+      forceRenderOnRotating: false,
       animation: true,
-      zIndex: 999
+      geometryEvents: false,
+      hitDetect: false,
+      fps: 1,
+      zIndex: -1000
     });
   }
 
@@ -337,7 +344,7 @@ export class Funcity {
       writable: false,
       configurable: false
     });
-    const map = new maptalks.Map(dom, Tools.copy(mapConfig));
+    const map = new maptalks.Map(dom, { ...Tools.copy(mapConfig), seamlessZoom: false });
     Object.defineProperty(viewer, 'map', {
       value: map,
       enumerable: false,
@@ -357,14 +364,17 @@ export class Funcity {
       forceRenderOnRotating: true,
       animation: true
     });
+    // eslint-disable-next-line sonarjs/no-identical-functions
     threeLayer.prepareToDraw = () => {
+      console.log(viewer);
       this.lightsControl = new LightsControl(viewer);
       this.animatiionThree(viewer, threeLayer);
     };
 
     // 根图层-必须
     const groupLayer = new GroupGLLayer('group', [threeLayer], {
-      sceneConfig
+      sceneConfig,
+      onlyWebGL1: false
     });
     groupLayer.addTo(map);
     map.groupLayer = groupLayer;

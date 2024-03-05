@@ -1,12 +1,12 @@
 /* eslint-disable sonarjs/no-identical-functions */
 
 // import * as maptalks from 'maptalks';
+import * as THREE from 'three';
+import * as maptalks from 'maptalks';
 import { setMinioUrl } from '../../../config';
 import * as meshline from '../../../effects/meshline/main';
 import SpriteLine from '../../../effects/SpriteLine';
 import GeoSpriteLine from '../../../effects/GeoSpriteLine';
-
-const { THREE, maptalks } = window;
 
 export default class NormalLine {
   constructor(lyr, options) {

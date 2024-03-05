@@ -5,6 +5,7 @@
 <script setup>
 import { onMounted, ref } from 'vue';
 import useMap from '@/hooks/useMap';
+import * as maptalks from 'maptalks';
 import useGUI from '@/hooks/useGUI';
 
 const { gui } = useGUI();
@@ -27,7 +28,6 @@ const defaultStyle = {
 };
 const container = ref();
 onMounted(() => {
-  const { maptalks } = window;
   const map = useMap(container.value);
   if (map.isLoaded) {
     const geoJsonLayer = new maptalks.GeoJSONVectorTileLayer('geojson0', {

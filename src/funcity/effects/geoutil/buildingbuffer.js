@@ -6,7 +6,7 @@
  * @Autor: cy
  * @Date: 2024-01-10 17:49:13
  * @LastEditors: cy
- * @LastEditTime: 2024-02-01 14:36:04
+ * @LastEditTime: 2024-02-28 11:26:37
  */
 /* eslint-disable no-sequences */
 /* eslint-disable no-plusplus */
@@ -14,6 +14,7 @@
 // import * as THREE from 'three';
 
 import * as THREE from 'three';
+import earcut from 'earcut';
 import * as maptalks from 'maptalks';
 import * as maptalksthree from 'maptalks.three';
 
@@ -76,7 +77,7 @@ export default class BuildingBuffer {
 
       var result = BuildingBuffer.flatVertices(polygon, options);
       result.polygon = polygon;
-      var triangles = window.maptalks.polyextrude.earcut(result.flatVertices, result.holes, 2);
+      var triangles = earcut(result.flatVertices, result.holes, 2);
       BuildingBuffer.generateTopAndBottom(result, triangles);
       BuildingBuffer.generateSides(result, options);
       result.position = new Float32Array(result.points);
