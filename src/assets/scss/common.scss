@@ -207,7 +207,7 @@ a {
     border-radius: 2px;
   }
   .el-button--primary {
-    background: linear-gradient(180deg, #8b58e7 0%, #642cff 100%);
+    background: var(--system-linear-color);
   }
   .el-message-box__message,
   .el-message-box__title {
@@ -350,7 +350,7 @@ textarea,
     .el-checkbox__inner {
       color: #ffffff;
       border-color: #642cff !important;
-      background: linear-gradient(180deg, #8b58e7 0%, #642cff 100%);
+      background: var(--system-linear-color);
       &::after {
         border-width: 2px;
       }
@@ -464,7 +464,7 @@ textarea,
   .el-button {
     width: 70px;
     height: 25px;
-    background-image: linear-gradient(180deg, #8b58e7 0%, #642cff 100%);
+    background-image: var(--system-linear-color);
     border-color: transparent;
     border-radius: 4px;
     text-align: center;
@@ -542,7 +542,7 @@ textarea,
     text-align: center;
     color: #ffffff;
     font-size: 14px;
-    background-image: linear-gradient(180deg, #8b58e7 0%, #642cff 100%);
+    background-image: var(--system-linear-color);
     margin-left: 16px;
     margin-bottom: 16px;
     &.left {

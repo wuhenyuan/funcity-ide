@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2022-01-11 18:00:03
- * @LastEditTime: 2024-02-28 11:28:32
+ * @LastEditTime: 2024-03-05 17:04:21
  * @LastEditors: su
  * @Description: 大屏应用相关接口
  * @FilePath: \funcity-ide\src\api\asset.js
@@ -130,7 +130,7 @@ export const getMinioLargeSystemPage = (data, base = '/minioLargeSystem') => {
     data: {
       ...data
     },
-    config: { showLoading: true }
+    config: { showLoading: false }
   });
 };
 
