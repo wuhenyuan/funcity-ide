@@ -20,7 +20,7 @@
     width: calc(100% - 110px);
     margin-right: 20px;
     .el-slider__bar {
-      background: linear-gradient(180deg, #8b58e7 0%, #642cff 100%);
+      background: var(--system-linear-color);
       opacity: 0.8;
     }
     .el-slider__button {

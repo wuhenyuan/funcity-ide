@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-31 14:20:50
- * @LastEditTime: 2024-03-04 16:53:19
+ * @LastEditTime: 2024-03-06 14:26:35
  * @LastEditors: su
  * @Description: 场景设置
  * @FilePath: \funcity-ide\src\views\build\components\EnvironmentThree.vue
@@ -1099,11 +1099,9 @@ const spaceEffectTabsName = computed(() => {
 
 const handleLightTabClick = (params) => {
   state.lightActive = Number(params.index || 0);
-  console.log('%c [ params ]-108', 'font-size:13px; background:#2345ad; color:#6789f1;', params);
 };
 // 接口更新
 const handleChange = (name, config, historyName) => {
-  console.log('%c [ config ]-1106', 'font-size:13px; background:#1cc414; color:#60ff58;', config);
   let result = state[name];
   if (name === 'lights') {
     result = Object.values(state[name]).map((item) => item);
@@ -1121,9 +1119,9 @@ const handleChange = (name, config, historyName) => {
 };
 const handleLights = (type) => {
   const lastLight = state.lights[state.lights.length - 1] || { tabsName: '灯光0' };
-  const addLabel = lastLight.tabsName.split('灯光')
-    ? Number(lastLight.tabsName.split('灯光')[1]) + 1
-    : 1;
+  const addLabel =
+    lastLight.tabsName.indexOf('灯光') >= 0 ? Number(lastLight.tabsName.split('灯光')[1]) + 1 : 1;
+
   switch (type) {
     case 'add':
       state.lightsTabsName.push(`灯光${addLabel}`);
@@ -1249,7 +1247,7 @@ onMounted(() => {
   }
   .active {
     color: #fff;
-    background-image: linear-gradient(180deg, #8b58e7 0%, #642cff 100%);
+    background-image: var(--system-linear-color);
   }
 }
 </style>
