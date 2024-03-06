@@ -64,7 +64,8 @@ export const sceneForm = [
         name: 'HDR',
         model: 'HDR',
         accept: ['.hdr'],
-        resourceType: '3'
+        resourceType: '3',
+        showFileList: false
       },
       { type: `slider-input`, name: '色相', model: 'hue', min: -1, max: 1, step: 0.01 },
       { type: `slider-input`, name: '饱和度', model: 'saturability', min: -1, max: 1, step: 0.01 },
@@ -101,6 +102,7 @@ export const sceneForm = [
         model: 'backgroundUrl',
         accept: ['.png', '.jpg'],
         resourceType: 1,
+        showFileList: true,
         concat: 'backgroundType',
         concatResult: '天空盒'
       }

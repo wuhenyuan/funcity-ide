@@ -340,7 +340,7 @@ const handleOperate = () => {
       white-space: nowrap;
       // padding: 0 20px;
       &.mapActive {
-        background-image: linear-gradient(180deg, #8b58e7 0%, #642cff 100%);
+        background-image: var(--system-linear-color);
         color: #fff;
       }
       &.editIcon {
@@ -378,7 +378,7 @@ const handleOperate = () => {
         height: 24px;
         box-sizing: border-box;
         background-color: #232630;
-        // background-image: linear-gradient(180deg, #8b58e7 0%, #642cff 100%);
+        // background-image: var(--system-linear-color);
       }
       .subtract {
         font-size: 14px;

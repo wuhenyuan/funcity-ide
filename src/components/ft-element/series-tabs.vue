@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2022-01-18 10:39:48
- * @LastEditTime: 2023-11-30 11:59:31
+ * @LastEditTime: 2024-03-05 15:26:51
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\ft-element\series-tabs.vue
@@ -147,7 +147,7 @@ export default {
       top: 25px !important;
       width: 48px !important;
       height: 2px;
-      background: linear-gradient(180deg, #8b58e7 0%, #642cff 100%);
+      background: var(--system-linear-color);
       opacity: 0.8;
     }
     .el-tabs__nav-scroll {
