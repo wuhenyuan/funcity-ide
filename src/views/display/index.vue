@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-09 16:39:19
- * @LastEditTime: 2024-02-22 10:59:58
+ * @LastEditTime: 2024-03-05 15:32:04
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\views\display\index.vue
@@ -433,8 +433,8 @@ onMounted(() => {
           height: 30px;
           line-height: 30px;
           color: #fff;
-          background: -webkit-gradient(linear, left top, left bottom, from(#8b58e7), to(#642cff));
-          background: linear-gradient(180deg, #8b58e7 0%, #642cff 100%);
+          // background: -webkit-gradient(linear, left top, left bottom, from(#8b58e7), to(#642cff));
+          background: var(--system-linear-color);
           border-radius: 50px;
           border: none;
           padding: 0;

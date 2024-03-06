@@ -59,7 +59,7 @@ onMounted(() => {});
     height: 40px;
     line-height: 40px;
     color: var(--white-color);
-    background: linear-gradient(180deg, #8b58e7 0%, #642cff 100%);
+    background: var(--system-linear-color);
   }
   .template-list-container {
     opacity: 0.9;

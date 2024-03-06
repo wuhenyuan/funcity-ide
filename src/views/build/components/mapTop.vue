@@ -249,7 +249,7 @@ onMounted(() => {
           margin-right: 12px;
           border-radius: 4px;
           &.active {
-            background: linear-gradient(180deg, #8b58e7 0%, #642cff 100%);
+            background: var(--system-linear-color);
             color: #fff;
           }
         }
