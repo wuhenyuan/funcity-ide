@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-09 16:39:19
- * @LastEditTime: 2024-03-05 15:32:04
+ * @LastEditTime: 2024-03-07 16:35:45
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\views\display\index.vue
@@ -480,7 +480,7 @@ onMounted(() => {
             .main-list-img {
               width: 100%;
               height: 100%;
-              object-fit: contain;
+              object-fit: fill;
             }
           }
 
