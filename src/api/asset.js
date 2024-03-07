@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2022-01-11 18:00:03
- * @LastEditTime: 2024-03-05 17:04:21
+ * @LastEditTime: 2024-03-06 17:27:51
  * @LastEditors: su
  * @Description: 大屏应用相关接口
  * @FilePath: \funcity-ide\src\api\asset.js
@@ -127,9 +127,7 @@ export const getMinioLargeSystemPage = (data, base = '/minioLargeSystem') => {
   request({
     url: `/bi-system${base}/page`,
     method: 'post',
-    data: {
-      ...data
-    },
+    data,
     config: { showLoading: false }
   });
 };

@@ -1,7 +1,7 @@
 <!--
  * @Author: your name
  * @Date: 2023-04-23 14:08:27
- * @LastEditTime: 2024-01-05 15:39:55
+ * @LastEditTime: 2024-03-07 11:31:06
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\ft-element\upload.vue
@@ -21,12 +21,16 @@
       :on-remove="handleRemove"
       :http-request="uploadFile"
       :accept="acceptList"
+      :drag="drag"
     >
       <!-- <template v-if="!modelData || state.showTip"> -->
       <template v-if="uploadSize === 'large'">
         <div class="upload-tips" v-if="!modelData || state.showTip">
           <slot name="newbtn"></slot>
-          <el-button class="purple">点击上传</el-button>
+          <el-button v-if="showFileList" class="purple" @click.stop="resouceDialogVisible = true">
+            选择素材
+          </el-button>
+          <el-button class="purple" v-if="isHDR">点击上传</el-button>
           <i
             v-if="modelData && state.showTip"
             @click.stop="handleRemove"
@@ -40,21 +44,25 @@
         </div>
       </template>
       <template v-if="modelData">
-        <img v-if="!isHDR" class="upload-img" :src="setMinioUrl(modelData)" alt="" />
-        <i v-else class="iconfont-hdr fs-30"></i>
+        <img v-if="!isHDR" class="upload-img" :src="getFileUrl(modelData)" alt="" />
+        <template v-else-if="isHDR">
+          <img v-if="state.hdrImg" :src="state.hdrImg" />
+          <i v-else class="iconfont-hdr fs-30"></i>
+        </template>
       </template>
     </el-upload>
     <div class="bottomLabel" v-if="bottomLabel">
       {{ bottomLabel }}
     </div>
   </div>
+  <resouceDialog v-if="resouceDialogVisible" v-model="resouceDialogVisible" />
 </template>
 <script setup>
 import { defineProps, defineEmits, ref, watch, computed, reactive } from 'vue';
 import { vectorUploadFile } from '@/api/build';
 import { setMinioUrl } from '@/config';
-// import { getVideoBase64 } from '@/config/baseSetting';
-// import { ElMessage } from 'element-plus';
+import { getImageFromHdr } from '@/utils/hdrToImage';
+import resouceDialog from '@/components/resouceDialog/index.vue';
 
 const props = defineProps({
   modelValue: { type: [String, Number] },
@@ -64,13 +72,17 @@ const props = defineProps({
   multiple: { type: Boolean, default: false },
   resourceType: { type: String },
   size: { type: String, default: 'large' },
-  bottomLabel: { type: String, default: '' }
+  bottomLabel: { type: String, default: '' },
+  // 是否 允许拖拽上传
+  drag: { type: Boolean, default: false }
 });
 
 const emits = defineEmits(['change', `update:modelValue`]);
 const modelData = ref(props.modelValue);
+const resouceDialogVisible = ref(false);
 const state = reactive({
-  showTip: false
+  showTip: false,
+  hdrImg: null
 });
 const acceptList = computed(() => {
   let res = props.accept;
@@ -85,7 +97,18 @@ const isHDR = computed(() => {
 const uploadSize = computed(() => {
   return props.size;
 });
+const getFileUrl = (url) => {
+  if (typeof url !== 'string') return '';
+  return url?.match(/(^http:\/\/|^https:\/\/|^\/\/|data:image\/)/) ? url : setMinioUrl(url);
+};
+// hdr文件转img
+const hdrPreviewImg = (url) => {
+  getImageFromHdr(url).then((res) => {
+    state.hdrImg = res;
+  });
+};
 const uploadFile = (options) => {
+  if (props.resourceType < 0) return;
   const { file } = options;
   const formdata = new FormData();
   const params = {
@@ -101,7 +124,6 @@ const uploadFile = (options) => {
     const { code, result } = res.data;
     if (code !== 200) return;
     emits('change', emits(`update:modelValue`, result.url));
-    console.log('%c [ res ]-139', 'font-size:13px; background:#e9cdbc; color:#ffffff;', res);
   });
 };
 const handleRemove = () => {
@@ -110,9 +132,11 @@ const handleRemove = () => {
 watch(
   () => props.modelValue,
   (n) => {
-    console.log(n, 'n');
-    modelData.value = n;
-  }
+    if (isHDR.value && n) {
+      hdrPreviewImg(getFileUrl(n));
+    } else modelData.value = n;
+  },
+  { immediate: true, deep: true }
 );
 </script>
 <style lang="scss" scoped>

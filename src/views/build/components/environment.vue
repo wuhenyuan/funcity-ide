@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-31 14:20:50
- * @LastEditTime: 2024-03-04 15:39:59
+ * @LastEditTime: 2024-03-05 14:36:40
  * @LastEditors: su
  * @Description: 场景设置
  * @FilePath: \funcity-ide\src\views\build\components\environment.vue
@@ -66,7 +66,7 @@
                     <ft-upload
                       v-model="state.sceneConfig[subItem.model][config.model]"
                       :multiple="false"
-                      :showFileList="config.type !== 'hdr'"
+                      :showFileList="config.showFileList || false"
                       :accept="config.accept"
                       :resourceType="config.resourceType"
                       @change="handleChange(subItem, config, 'sceneConfig')"

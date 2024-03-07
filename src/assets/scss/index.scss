@@ -99,3 +99,36 @@ select:-webkit-autofill {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
+
+$size: 2;
+$startIndex: 1;
+$endIndex: 100;
+// 遍历输出字号在 12~50 中偶数字号类，如.fs-12,fs-14,....fs-50
+// fs_后面数字代表字号大小
+@for $i from $startIndex through $endIndex {
+  $size: $size + 2;
+  .mt-#{$size} {
+    margin-top: $size + px;
+  }
+  .mr-#{$size} {
+    margin-right: $size + px;
+  }
+  .mb-#{$size} {
+    margin-bottom: $size + px;
+  }
+  .ml-#{$size} {
+    margin-left: $size + px;
+  }
+  .pt-#{$size} {
+    padding-top: $size + px;
+  }
+  .pr-#{$size} {
+    padding-right: $size + px;
+  }
+  .pb-#{$size} {
+    padding-bottom: $size + px;
+  }
+  .pl-#{$size} {
+    padding-left: $size + px;
+  }
+}
