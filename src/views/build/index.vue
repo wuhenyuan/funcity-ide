@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2024-03-06 17:17:32
+ * @LastEditTime: 2024-03-07 16:33:31
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -190,7 +190,7 @@ const saveScenePic = () => {
   const el = document.getElementById('map-container');
   const options = {
     width: 1920,
-    height: 1080,
+    height: document.getElementById('map-container').clientHeight,
     useCORS: true, // 是否尝试使用 CORS 从服务器加载图像
     allowTaint: false, // 是否允许跨源图像污染画布
     scale: 0.2
