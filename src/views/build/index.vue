@@ -1,14 +1,14 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2024-03-07 16:33:31
+ * @LastEditTime: 2024-03-07 18:12:01
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
 -->
 <template>
   <div class="fun-container">
-    <mapTop :moduleId="state.id" @click="handleMenu" v-if="state.id" />
+    <mapTop :data="state.cloudData" @click="handleMenu" v-if="state.cloudData" />
     <div class="build-container flex">
       <layerDrawer
         :class="`layerDrawer vivify ${state.layerDrawer ? 'fadeInLeft' : 'fadeOutLeft'}`"
@@ -110,7 +110,8 @@ import {
   getLayersDelete,
   getAllCityLayersCopy,
   vectorUploadFile,
-  getAllCityLayersEdit
+  getAllCityLayersEdit,
+  cityScenesQueryById
 } from '@/api/build';
 import { cityStyleList, cityStyleChat } from '@/api/style';
 // import { getAssetsGroup } from '@/api/asset';
@@ -150,6 +151,7 @@ const state = reactive({
   propertyDrawer: true,
   styleType: null,
   data: [],
+  cloudData: null,
   activeMenu: 'scene',
   activeName: 'Environment',
   globalTabs: [
@@ -160,7 +162,6 @@ const state = reactive({
   tabsData: [],
   isPostProcessing: true,
   layerInfo: {},
-  cloudData: {},
   // 新建图层显隐
   showLayerDialog: false,
   // 地图相关
@@ -322,7 +323,7 @@ const getCityStyle = (val) => {
               id: state.id,
               updatedTime: getDateTime(),
               config: '{}',
-              styleType: Number(localStorage.getItem('styleType'))
+              styleType: Number(store.state.active.styleType)
             });
           }
         });
@@ -340,8 +341,12 @@ const handleEffect = (params) => {
     cancelButtonText: '取消',
     type: 'warning'
   }).then(() => {
+    // state.layers = [];
     getCityStyle(params);
-    localStorage.setItem('styleType', params.id);
+    store.commit('updateActiveField', {
+      fields: ['styleType'],
+      values: [params.id]
+    });
     state.cityTemplate.template[0].list = [params];
     loadingController.showLoading(true, 90);
   });
@@ -359,7 +364,7 @@ const getEffectData = () => {
     const styleList = result.records.map((v) => {
       return {
         ...v,
-        isDefault: v.id === Number(localStorage.getItem('styleType')),
+        isDefault: String(v.id) === store.state.active.styleType,
         needRole: 'free'
       };
     });
@@ -424,7 +429,6 @@ const resetLayers = () => {
   return state.layers;
 };
 const initLeftTree = (moduleId, callback = () => {}) => {
-  console.log('initLeftTree=============================');
   if (!moduleId) return;
   getAllCityLayers(moduleId).then((res) => {
     const { code, result } = res.data;
@@ -635,23 +639,29 @@ watch(
   },
   { immediate: true, deep: true }
 );
-// 监听头部菜单
-// watch(
-//   () => store.state.active.menu,
-//   (n) => {
-//     // 关闭图标弹窗
-//     if (n.label !== '图标' && subStatus.value) subStatus.value = false;
-//   }
-// );
+
 onMounted(() => {
-  getEffectData().then(() => {
-    nextTick(() => {
-      // 保存当前场景id
-      state.id = Number(route.params.id);
-      localStorage.setItem('sceneId', state.id);
-      initLeftTree(state.id, initScene);
-      simulateProgress();
-    });
+  nextTick(() => {
+    // 保存当前场景id
+    state.id = Number(route.params.id);
+    localStorage.setItem('sceneId', state.id);
+    cityScenesQueryById(state.id)
+      .then((res) => {
+        const { code, result } = res.data;
+        if (code !== 200) return;
+        state.cloudData = result;
+        window.localStorage.setItem('historyCreatTime', result.createdTime);
+        store.commit('updateActiveField', {
+          fields: ['styleType'],
+          values: [result.styleType]
+        });
+      })
+      .then(() => {
+        getEffectData().then(() => {
+          initLeftTree(state.id, initScene);
+          simulateProgress();
+        });
+      });
   });
 });
 
