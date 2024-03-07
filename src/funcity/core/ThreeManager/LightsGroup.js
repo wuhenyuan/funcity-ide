@@ -1,8 +1,9 @@
+/* eslint-disable no-param-reassign */
 /*
  * @Author: 苏东鹏
  * @Date: 2023-11-28 10:57:06
- * @LastEditors: cy
- * @LastEditTime: 2024-02-26 15:34:55
+ * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2024-03-07 10:23:04
  * @Description: 灯光组 初始化
  */
 /* eslint-disable class-methods-use-this */
@@ -16,7 +17,6 @@ const {
   AmbientLight,
   SpotLight,
   SpotLightHelper,
-  Object3D,
   PointLight,
   PointLightHelper,
   DirectionalLight,
@@ -38,10 +38,13 @@ export default class LightsGroup {
    * @param {ftthree.Scene} opts.scene - 场景
    * @param {Array} opts.data - 灯光数组
    */
-  constructor(data) {
+  constructor(threeLayer, data) {
+    this.threeLayer = threeLayer;
     this.lightGroup = new Group();
     this.lightGroup.name = 'lightGroup';
-    return data && data.length !== 0 ? this.initLights(data) : this.lightGroup;
+    if (Array.isArray(data)) {
+      this.initLights(data);
+    }
   }
 
   /**
@@ -50,14 +53,16 @@ export default class LightsGroup {
    * @param {string} groundColor - 地板颜色
    * @param {number} intensity - 强度
    */
-  addHemisphereLight({ skyColor, groundColor, intensity, tabsName }) {
+  addHemisphereLight({ skyColor, groundColor, intensity, tabsName, index }) {
     const hemiLight = new HemisphereLight(
       skyColor || 0xffffff,
       groundColor || 0x888888,
       intensity || 0.2
     );
     hemiLight.name = tabsName || 'hemiLight';
+    hemiLight.cid = index;
     this.lightGroup.add(hemiLight);
+    return hemiLight;
   }
 
   /**
@@ -68,13 +73,15 @@ export default class LightsGroup {
    * @param {number} options.color - 环境光颜色
    * @param {string} options.tabsName - BI环境光名称
    */
-  addAmientLight({ visible, intensity, color, tabsName }) {
+  addAmientLight({ visible, intensity, color, tabsName, index }) {
     const ambientLight = new AmbientLight(color); // soft white light
+    ambientLight.cid = index;
     ambientLight.name = 'ambientLight';
     ambientLight.intensity = intensity;
     if (visible !== undefined) ambientLight.visible = visible;
     if (tabsName) ambientLight.name = tabsName;
     this.lightGroup.add(ambientLight);
+    return ambientLight;
   }
 
   /**
@@ -111,15 +118,22 @@ export default class LightsGroup {
     target,
     mapSize,
     radius,
-    decay = 1
+    index
   }) {
     let spotLightHelper = null;
     const spotLight = new SpotLight(color, intensity);
     spotLight.name = name || tabsName;
-    spotLight.position.set(...position);
-    spotLight.angle = angle || 0.68; // 光锥末端的宽度，以弧度为单位
+    spotLight.cid = index;
+
+    const threePosition = this.threeLayer.coordinateToVector3(
+      [position[0], position[1]],
+      position[2]
+    );
+    spotLight.position.set(threePosition.x, threePosition.y, threePosition.z);
+
+    spotLight.angle = THREE.MathUtils.degToRad(angle) || 0.68; // 光锥末端的宽度，以弧度为单位
     spotLight.penumbra = 0.62; // 光锥形状边缘的锐度，1 最锐利
-    spotLight.decay = 1; // 光线在远处变暗的速度，通常设置为 1 让距离决定光线衰减
+    // spotLight.decay = 1; // 光线在远处变暗的速度，通常设置为 1 让距离决定光线衰减
     spotLight.distance = distance; // 光线从亮到暗的范围
     spotLight.castShadow = isCastShadow;
     if (isCastShadow) {
@@ -134,27 +148,38 @@ export default class LightsGroup {
       spotLight.shadow.bias = bias || 0; // 平面
       spotLight.shadow.normalBias = normalBias || 0; // 圆形表面，缩小受影响的网格，使其不会在自身上投射阴影
       spotLight.shadow.radius = radius || 1;
-      spotLight.shadow.decay = decay;
+      // spotLight.shadow.decay = decay;
     }
     if (isHelper) {
       spotLightHelper = new SpotLightHelper(spotLight);
       spotLightHelper.name = 'spotLightHelper';
+      spotLightHelper.cid = `${index}-helper`;
       this.lightGroup.add(spotLightHelper);
     }
     if (target) {
-      // const { x: x1, y: y1, z: z1 } = target;
-      const targetObject = new Object3D();
+      const targetObject = spotLight.target;
       targetObject.name = 'spotLightTarget';
-      targetObject.position.set(...target);
-      this.lightGroup.add(targetObject);
-      spotLight.target = targetObject;
+      const targetThreePosition = this.threeLayer.coordinateToVector3(
+        [target[0], target[1]],
+        target[2]
+      );
+      targetObject.position.set(
+        targetThreePosition.x,
+        targetThreePosition.y,
+        targetThreePosition.z
+      );
+      targetObject.updateMatrix();
+      // targetObject.cid = `${index}-target`;
+      // this.lightGroup.add(targetObject);
+      // spotLight.target = targetObject;
       if (spotLightHelper) {
         setTimeout(() => {
           spotLightHelper.update();
-        }, 1000);
+        }, 200);
       }
     }
     this.lightGroup.add(spotLight);
+    return spotLight;
   }
 
   /**
@@ -204,11 +229,20 @@ export default class LightsGroup {
     mapSize,
     bias,
     normalBias,
-    radius
+    radius,
+    index
   }) {
     const pointLight = new PointLight(color, intensity, distance);
     pointLight.name = name || tabsName;
-    pointLight.position.set(...position);
+    pointLight.cid = index;
+
+    const threePosition = this.threeLayer.coordinateToVector3(
+      [position[0], position[1]],
+      position[2]
+    );
+    pointLight.position.set(threePosition.x, threePosition.y, threePosition.z);
+
+    // pointLight.position.set(...position);
     pointLight.castShadow = isCastShadow;
 
     if (isCastShadow) {
@@ -226,9 +260,11 @@ export default class LightsGroup {
     if (isHelper) {
       const pointLightHelper = new PointLightHelper(pointLight, distance);
       pointLightHelper.name = 'pointLightHelper';
+      pointLightHelper.cid = `${index}-helper`;
       this.lightGroup.add(pointLightHelper);
     }
     this.lightGroup.add(pointLight);
+    return pointLight;
   }
 
   /**
@@ -242,44 +278,185 @@ export default class LightsGroup {
    * @param {number} opts.distance - 光线从亮到暗的范围
    * @param {boolean} opts.isHelper - 是否开启灯光辅助
    */
-  addDirectionalLight({ tabsName, intensity, color, position, isCastShadow, isHelper }) {
+  addDirectionalLight(config) {
+    const { tabsName, intensity, color, target, isCastShadow, isHelper, index } = config;
     const directionalLight = new DirectionalLight(color, intensity);
     directionalLight.name = tabsName || 'directionalLight';
-    directionalLight.position.set(...position);
+    directionalLight.cid = index;
+
+    const threePosition = this.threeLayer.coordinateToVector3([target[0], target[1]], target[2]);
+    directionalLight.target.position.set(threePosition.x, threePosition.y, threePosition.z);
+    const { pos } = this.getLightPositionAndDisitance(config);
+    directionalLight.position.copy(pos);
+
+    // 阴影
     directionalLight.castShadow = isCastShadow;
+    this.setLightShadow(directionalLight, config);
+
     if (isHelper) {
       const directionalLightHelper = new DirectionalLightHelper(directionalLight, 1000);
       directionalLightHelper.name = 'directionalLightHelper';
+      directionalLightHelper.cid = `${index}-helper`;
       this.lightGroup.add(directionalLightHelper);
     }
     this.lightGroup.add(directionalLight);
+    return directionalLight;
   }
 
   initLights(data) {
-    data.map((light) => {
-      switch (light.type) {
-        case 'ambientLight':
-          this.addAmientLight(light);
-          break;
-        case 'hemiLight':
-          this.addHemisphereLight(light);
-          break;
-        case 'spotLight':
-          this.addSpotLight(light);
-          break;
-        case 'pointLight':
-          this.addPointLight(light);
-          break;
-        case 'directionalLight':
-          this.addDirectionalLight(light);
-          break;
-        default:
-          break;
-      }
-      return light;
+    data.forEach((v) => {
+      this.addLightByType(v);
     });
-
     return this.lightGroup;
+  }
+
+  // 更新helper位置
+  updateHelper(lightConfig) {
+    if (!(lightConfig.show && lightConfig.isHelper)) return;
+    const lightHelper = this.lightGroup.children.find(
+      (v) => v.cid === `${lightConfig.index}-helper`
+    );
+    // eslint-disable-next-line no-unused-expressions
+    lightHelper && lightHelper.update();
+  }
+
+  // 设置灯光target位置
+  setTargetPosition(light, target) {
+    const threePosition = this.threeLayer.coordinateToVector3([target[0], target[1]], target[2]);
+    light.target.position.set(threePosition.x, threePosition.y, threePosition.z);
+    light.target.updateMatrix();
+  }
+
+  // 设置灯光位置
+  setLightPosition(light, position) {
+    const threePosition = this.threeLayer.coordinateToVector3(
+      [position[0], position[1]],
+      position[2]
+    );
+    light.position.set(threePosition.x, threePosition.y, threePosition.z);
+    light.updateMatrix();
+  }
+
+  setLightShadow(light, lightData) {
+    if (!lightData.isCastShadow) return;
+    const { distance, radius, bias, focus, shadowArea } = lightData;
+
+    light.shadow.radius = radius;
+    light.shadow.bias = bias;
+    light.shadow.focus = focus || 1;
+
+    this.setLightShadowMapSize(light, lightData);
+
+    // 大场景增大近平面
+    light.shadow.camera.far = distance * 2 || 8000;
+    light.shadow.camera.near = Math.max(1, light.shadow.camera.far / 100000);
+
+    const d = Number(shadowArea) || 1024; // 512
+    light.shadow.camera.left = -d;
+    light.shadow.camera.right = d;
+    light.shadow.camera.bottom = -d;
+    light.shadow.camera.top = d;
+
+    light.shadow.camera.updateProjectionMatrix();
+  }
+
+  // 设置灯光阴影贴图尺寸
+  setLightShadowMapSize(light, lightData) {
+    // eslint-disable-next-line sonarjs/no-collapsible-if
+    if (light.shadow) {
+      if (typeof lightData.mapSize === 'string') {
+        const mapSize = lightData.mapSize.split(',');
+        light.shadow.mapSize.set(Number(mapSize[0]), Number(mapSize[1]));
+
+        if (light.shadow.map) {
+          light.shadow.map.dispose();
+          light.shadow.map = null;
+        }
+      }
+    }
+  }
+
+  // 根据rotateY, rotateX, distance, target获取平行光灯光位置
+  getLightPositionAndDisitance(lightData, realTarget) {
+    const { rotateY, rotateX, distance, target } = lightData;
+    const rRad = THREE.MathUtils.degToRad(rotateY);
+    const aRad = THREE.MathUtils.degToRad(rotateX - 90);
+    const v = new THREE.Vector3(1, 0, 0);
+    const tempQua = new THREE.Quaternion();
+    const targetQua = new THREE.Quaternion();
+    tempQua.setFromAxisAngle(new THREE.Vector3(0, 0, 1), rRad);
+    targetQua.multiply(tempQua);
+    tempQua.setFromAxisAngle(new THREE.Vector3(0, 1, 0), aRad);
+    targetQua.multiply(tempQua);
+    v.applyQuaternion(targetQua);
+    v.normalize();
+    const tempTarget = realTarget || target;
+    const targetThreePosition = this.threeLayer.coordinateToVector3(
+      [tempTarget[0], tempTarget[1]],
+      tempTarget[2]
+    );
+    const t = new THREE.Vector3().set(
+      targetThreePosition.x,
+      targetThreePosition.y,
+      targetThreePosition.z
+    );
+    return {
+      pos: t.add(v.multiplyScalar(distance)),
+      distance
+    };
+  }
+
+  // 根据类型添加灯光
+  addLightByType(config) {
+    const light = config;
+    switch (light.type) {
+      case 'ambientLight':
+        this.addAmientLight(light);
+        break;
+      case 'hemiLight':
+        this.addHemisphereLight(light);
+        break;
+      case 'spotLight':
+        this.addSpotLight(light);
+        break;
+      case 'pointLight':
+        this.addPointLight(light);
+        break;
+      case 'directionalLight':
+        this.addDirectionalLight(light);
+        break;
+      default:
+        break;
+    }
+  }
+
+  // 根据index获取灯光
+  getLightByIndex(index) {
+    return this.lightGroup.children.find((v) => v.cid === index);
+  }
+
+  // 获取灯光相关对象
+  getLightRelative(cid) {
+    return this.lightGroup.children.filter(
+      (light) => cid === light.cid || light.cid === `${cid}-helper` || light.cid === `${cid}-target`
+    );
+  }
+
+  // 根据cid显示隐藏
+  toggleByCid(cid, visible) {
+    this.getLightRelative(cid).forEach((l) => {
+      l.visible = visible;
+    });
+  }
+
+  // 根据cid删除对象
+  remove(cid) {
+    for (let i = this.lightGroup.children.length - 1; i > -1; i -= 1) {
+      const light = this.lightGroup.children[i];
+      if (cid === light.cid || light.cid === `${cid}-helper` || light.cid === `${cid}-target`) {
+        this.lightGroup.remove(light);
+      }
+    }
   }
 
   reload(data) {

@@ -1,10 +1,8 @@
 /*
  * @Author: 苏东鹏
  * @Date: 2023-11-29 15:54:21
- * @LastEditors: cy
- * @LastEditTime: 2024-03-05 10:22:15
- * @LastEditors: cy
- * @LastEditTime: 2024-02-29 16:51:10
+ * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2024-03-07 10:22:47
  * @Description:Funcity 根模块，用于挂载各个组件
  */
 /* eslint-disable class-methods-use-this */
@@ -12,6 +10,7 @@
 import * as maptalks from 'maptalks';
 import { GroupGLLayer } from '@maptalks/gl-layers';
 import { ThreeLayer } from 'maptalks.three';
+import { ACESFilmicToneMapping, PCFSoftShadowMap } from 'three';
 import { mapConfig, sceneConfig } from '../config/default';
 // import {
 //   darkenNonBloomed,
@@ -27,6 +26,7 @@ import PostEffect from './PostEffect';
 import LayerHandler from './LayerHandler';
 import Composer from './ThreeManager/composer/composer';
 import SkyBox from './skybox';
+import LightHandler from './ThreeManager/LightHandler';
 
 export class Funcity {
   constructor(dom, config, baseUrl, styleList) {
@@ -42,8 +42,9 @@ export class Funcity {
     //   this.defaultView = Tools.copy(options.defaultView);
     // }
     const result = this.formatConfig(config);
+    const threeConfig = config.environment;
     console.log(result);
-    return this.init(dom, result, baseUrl);
+    this.init(dom, result, threeConfig, baseUrl);
   }
 
   formatConfig(config) {
@@ -76,7 +77,7 @@ export class Funcity {
     };
   }
 
-  initByConfig(dom, config, baseUrl) {
+  initByConfig(dom, config, threeConfig, baseUrl) {
     const viewer = {};
     Object.defineProperty(viewer, 'document', {
       value: dom,
@@ -114,8 +115,17 @@ export class Funcity {
 
     const threeLayer = this.initThreeLayer(map);
     threeLayer.prepareToDraw = () => {
-      console.log(viewer);
-      this.lightsControl = new LightsControl(viewer);
+      const renderer = threeLayer.getThreeRenderer();
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.autoUpdate = true;
+      renderer.shadowMap.needsUpdate = true;
+      // renderer.outputColorSpace = SRGBColorSpace;
+      renderer.shadowMap.type = PCFSoftShadowMap;
+      renderer.toneMapping = ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1;
+
+      // this.lightsControl = new LightsControl(viewer);
+      this.lightHandler = new LightHandler(viewer, threeConfig.lights);
       this.animatiionThree(viewer, threeLayer);
     };
 
@@ -237,9 +247,11 @@ export class Funcity {
     // animation();
   }
 
-  init(dom, config, baseUrl) {
+  init(dom, config, threeConfig, baseUrl) {
     if (!(dom instanceof HTMLElement)) return undefined;
-    const viewer = config ? this.initByConfig(dom, config, baseUrl) : this.create(dom, baseUrl);
+    const viewer = config
+      ? this.initByConfig(dom, config, threeConfig, baseUrl)
+      : this.create(dom, baseUrl);
     window.viewer = viewer;
     const { map } = viewer;
     if (map.isLoaded()) {
