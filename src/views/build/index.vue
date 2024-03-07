@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2024-02-29 17:07:33
+ * @LastEditTime: 2024-03-06 17:17:32
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -189,10 +189,11 @@ useFrontToMap();
 const saveScenePic = () => {
   const el = document.getElementById('map-container');
   const options = {
-    width: el.offsetWidth,
-    height: el.offsetHeight,
+    width: 1920,
+    height: 1080,
     useCORS: true, // 是否尝试使用 CORS 从服务器加载图像
-    allowTaint: false // 是否允许跨源图像污染画布
+    allowTaint: false, // 是否允许跨源图像污染画布
+    scale: 0.2
   };
   return html2canvas(el, options).then((canvas) => {
     // 保存当前地图图像 用于列表页渲染

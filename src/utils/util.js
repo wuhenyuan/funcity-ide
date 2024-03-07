@@ -1,7 +1,8 @@
+/* eslint-disable no-bitwise */
 /*
  * @Author: your name
  * @Date: 2021-05-13 16:35:26
- * @LastEditTime: 2024-02-23 16:01:40
+ * @LastEditTime: 2024-03-06 17:05:29
  * @LastEditors: su
  * @Description: In User Settings Edit
  * @FilePath: \funcity-ide\src\utils\util.js
@@ -234,12 +235,54 @@ export const decode = (base64) => {
   // 编码转字符串(对base64转编码)
   return decodeURI(atob(base64));
 };
+/**
+ *
+ * @param {*} str
+ * @param {*} characters
+ * @returns
+ */
+export const base64Encode = (str) => {
+  let base64 = '';
+  const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+  const len = str.length;
+  let i = 0;
+
+  while (i < len) {
+    const byte1 = str.charCodeAt((i += 1)) & 0xff;
+    if (i === len) {
+      base64 += characters.charAt(byte1 >> 2);
+      base64 += characters.charAt((byte1 & 0x3) << 4);
+      base64 += '==';
+      break;
+    }
+
+    const byte2 = str.charCodeAt((i += 1));
+    if (i === len) {
+      base64 += characters.charAt(byte1 >> 2);
+      base64 += characters.charAt(((byte1 & 0x3) << 4) | ((byte2 & 0xf0) >> 4));
+      base64 += characters.charAt((byte2 & 0xf) << 2);
+      base64 += '=';
+      break;
+    }
+
+    const byte3 = str.charCodeAt((i += 1));
+    base64 += characters.charAt(byte1 >> 2);
+    base64 += characters.charAt(((byte1 & 0x3) << 4) | ((byte2 & 0xf0) >> 4));
+    base64 += characters.charAt(((byte2 & 0xf) << 2) | ((byte3 & 0xc0) >> 6));
+    base64 += characters.charAt(byte3 & 0x3f);
+  }
+
+  return base64;
+};
+
 /** base64 转 File 对象
    /* @param data base64
    /* @param filename 自定义文件名
    /* @return File 对象
    */
 export const base64ToFile = (data, filename) => {
+  const yasuo = base64Encode(data);
+  console.log('%c [ yasuo ]-285', 'font-size:13px; background:#9b82f3; color:#dfc6ff;', yasuo);
   const arr = data.split(',');
   const mime = arr[0].match(/:(.*?);/)[1];
   const bstr = atob(arr[1]);

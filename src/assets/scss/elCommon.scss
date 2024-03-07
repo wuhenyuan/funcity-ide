@@ -564,7 +564,9 @@ textarea,
   }
 }
 .el-dialog {
-  height: 600px;
+  &.resouceDialog {
+    height: 600px;
+  }
   .el-dialog__header {
     text-align: left;
   }
