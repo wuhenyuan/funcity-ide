@@ -53,7 +53,7 @@
 </template>
 
 <script setup>
-import { defineProps, ref, reactive, watch } from 'vue';
+import { defineProps, ref, reactive, watch, nextTick } from 'vue';
 import { useStore } from 'vuex';
 import { getAllCityLayersEdit, getLayersSort } from '@/api/build';
 import { getDateTime } from '@/utils/util';
@@ -125,7 +125,8 @@ const handleClick = (e, node) => {
   getDataType(node);
   store.commit('updateActiveField', {
     fields: ['layerActive'],
-    values: [cloneDeep(state.activeNode)]
+    values: [state.activeNode]
+    // values: [cloneDeep(state.activeNode)]
   });
   store.commit('updateActiveField', {
     fields: ['isArea'],
@@ -308,16 +309,46 @@ const handleChangeLabel = (params) => {
 };
 const initTreeData = (list, i) => {
   return list.map((item, index) => {
-    let result = { ...item, index: i ? `${i}-${index}` : index };
+    const newIndex = i ? `${i}-${index}` : index;
+    let result = { ...item, index: newIndex, id: item.id || index };
     if (item.layers) {
       result = {
         ...item,
-        index: i ? `${i}-${index}` : index,
+        index: newIndex,
+        id: item.id || newIndex,
         layers: initTreeData(item.layers, index)
       };
     }
     return result;
   });
+};
+// 更新排序后数据---等待后台对接
+const updateTreeNode = (status) => {
+  // 当前选中的数据 、、 判断当前数据属于***(底图、我的数据、fun城市)
+  const currentNode = cloneDeep(treeRef.value.getCurrentNode());
+  const indexArr = String(currentNode.index)
+    .split('-')
+    .map((item) => Number(item));
+  const layersLen = state.list[indexArr[0]].layers.length;
+  if (
+    (status === '置顶' && indexArr[1] === 0) ||
+    (status === '置底' && indexArr[1] === layersLen - 1)
+  )
+    return;
+  treeRef.value.remove(currentNode);
+  if (status === '置顶') {
+    state.list[indexArr[0]].layers.unshift(currentNode);
+  } else {
+    state.list[indexArr[0]].layers.push(currentNode);
+  }
+  state.list[indexArr[0]].layers = initTreeData(state.list[indexArr[0]].layers, indexArr[0]);
+  // 重置选中图层
+  if (store.state.active.layerActive) {
+    store.commit('updateActiveField', {
+      fields: ['layerActive'],
+      values: ['']
+    });
+  }
 };
 watch(
   () => props.list,
@@ -353,38 +384,20 @@ watch(
     if (n && n.id) treeRef.value.remove(n);
   }
 );
-// 更新排序后数据---等待后台对接
-const updateTreeNode = (status) => {
-  // 当前选中的数据 、、 判断当前数据属于***(底图、我的数据、fun城市)
-  const currentNode = cloneDeep(treeRef.value.getCurrentNode());
-  const indexArr = String(currentNode.index)
-    .split('-')
-    .map((item) => Number(item));
-  const layersLen = state.list[indexArr[0]].layers.length;
-  if (
-    (status === '置顶' && indexArr[1] === 0) ||
-    (status === '置底' && indexArr[1] === layersLen - 1)
-  )
-    return;
-  treeRef.value.remove(currentNode);
-  if (status === '置顶') {
-    state.list[indexArr[0]].layers.unshift(currentNode);
-  } else {
-    state.list[indexArr[0]].layers.push(currentNode);
-  }
-  state.list[indexArr[0]].layers = initTreeData(state.list[indexArr[0]].layers, indexArr[0]);
-  // 重置选中图层
-  if (store.state.active.layerActive) {
-    store.commit('updateActiveField', {
-      fields: ['layerActive'],
-      values: ['']
-    });
-  }
-};
+
 watch(
   () => store.state.active.layerPosition,
   (n) => {
     updateTreeNode(n.title);
+  }
+);
+watch(
+  () => store.state.active.layerActiveObj,
+  (n) => {
+    const { config } = n;
+    nextTick(() => {
+      treeRef.value.updateKeyChildren(config.id, cloneDeep(config));
+    });
   }
 );
 </script>

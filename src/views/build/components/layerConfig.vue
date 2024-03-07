@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-11-27 16:39:39
- * @LastEditTime: 2024-02-19 16:02:06
+ * @LastEditTime: 2024-03-07 14:35:32
  * @LastEditors: su
  * @Description: 图层设置
  * @FilePath: \funcity-ide\src\views\build\components\layerConfig.vue
@@ -1314,25 +1314,13 @@ const lineStyle = computed(() => {
   return style[state.data.rightSideOptions.renderType];
 });
 const heightKey = ref(null);
-// const isBaseLayer = computed(() => {
-//   /**
-//    * 是否可设置底图
-//    * 1.未设置默认底图时 可勾选
-//    * 2.已设置默认底图 且当前选中图层为已勾选图层时 可操作
-//    */
-//   let res = true;
-//   //  已有默认底图
-//   if (store.state.active.isBaseLayer && store.state.active.isBaseLayer.id !== state.data.id) {
-//     res = false;
-//   }
-//   return res;
-// });
 const handleChange = (name, value, configName) => {
+  const config = { ...state.data, updatedTime: getDateTime() };
   getAllCityLayersEdit({
     id: state.data.id,
     historyName: '图层编辑',
     moduleId: localStorage.getItem('sceneId'),
-    config: JSON.stringify({ ...state.data, updatedTime: getDateTime() }),
+    config: JSON.stringify(config),
     activeStatus: true,
     dataType: store.state.active.dataType,
     enable: state.data.enable
@@ -1341,8 +1329,12 @@ const handleChange = (name, value, configName) => {
     if (code !== 200) return;
     store.commit('updateActiveField', {
       fields: ['layerActiveObj'],
-      values: [{ name, value, configName }]
+      values: [{ name, value, configName, config }]
     });
+    // store.commit('updateActiveField', {
+    //   fields: ['stateLayers'],
+    //   values: [{ name, value, configName }]
+    // });
   });
 };
 const status = ref(false);
