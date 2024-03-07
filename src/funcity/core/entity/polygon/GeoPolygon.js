@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-27 15:33:44
  * @LastEditors: cy
- * @LastEditTime: 2024-03-06 17:18:32
+ * @LastEditTime: 2024-03-07 14:13:43
  * @Description:  Geojson 数据
  */
 // import { GeoJSONVectorTileLayer } from '@maptalks/gl-layers';
@@ -20,7 +20,7 @@ import Water from '../../../effects/water';
 import { setMinioUrl } from '../../../config';
 
 import Tools from '../../../utils/Tools';
-import windowpng from '../../../../assets/images/map/windopng.jpg';
+// import windowpng from '../../../../assets/images/map/windopng.jpg';
 import request from '../../../../utils/axios';
 // import texWaveNormal from '../../../data/waterTexture/texWaveNormal.png';
 // import texWavePerturbation from '../../../data/waterTexture/texWavePerturbation.png';
@@ -407,14 +407,14 @@ export default class GeoPolygon {
 
     // 临时汇报使用
 
-    const windowtexture = new THREE.TextureLoader().load(windowpng);
-    windowtexture.repeat.set(1, 2);
-    windowtexture.wrapS = THREE.RepeatWrapping;
-    windowtexture.wrapT = THREE.RepeatWrapping;
-    sideMaterial.emissiveMap = windowtexture;
-    sideMaterial.emissiveIntensity = 3.8;
-    sideMaterial.emissive = new THREE.Color(0xeddfa5);
-    sideMaterial.needsUpdate = true;
+    // const windowtexture = new THREE.TextureLoader().load(windowpng);
+    // windowtexture.repeat.set(1, 2);
+    // windowtexture.wrapS = THREE.RepeatWrapping;
+    // windowtexture.wrapT = THREE.RepeatWrapping;
+    // sideMaterial.emissiveMap = windowtexture;
+    // sideMaterial.emissiveIntensity = 3.8;
+    // sideMaterial.emissive = new THREE.Color(0xeddfa5);
+    // sideMaterial.needsUpdate = true;
     return [topMaterial, sideMaterial];
   }
 
