@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-16 11:22:40
- * @LastEditTime: 2024-02-28 17:00:05
+ * @LastEditTime: 2024-03-07 14:22:29
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\components\layerDrawer.vue
@@ -17,7 +17,7 @@
       <el-tab-pane name="图层" label="图层">
         <div class="drawer-header flex flex-justify-evenly flex-align-center">
           <i
-            v-for="item in state.footer"
+            v-for="item in state.toolBag"
             :key="item.id"
             :class="`iconfont fs-14 iconfont-${item.icon}`"
             :title="item.title"
@@ -67,7 +67,7 @@ const topCofig = [
 ];
 const state = reactive({
   active: '图层',
-  footer: cloneDeep(topCofig),
+  toolBag: cloneDeep(topCofig),
   defaultLayer: [
     {
       id: 'layer-0',
@@ -110,14 +110,7 @@ const handleClick = (params) => {
   if (state.historyActive === params.id) return;
   state.historyActive = params.id;
 };
-// watch(
-//   () => store.state.active.layerActive,
-//   (n) => {
-//     state.footer[0].disabled = n?.label === '地面';
-//     state.footer[2].disabled = n?.label === '地面';
-//   },
-//   { immediate: true, deep: false }
-// );
+
 watch(
   () => props.data,
   (n) => {
@@ -136,21 +129,21 @@ watch(
   () => [store.state.active.layerActive, store.state.active.isArea],
   ([n, isArea]) => {
     if (n.areaCode) {
-      state.footer = state.footer.map((item) => {
+      state.toolBag = state.toolBag.map((item) => {
         return {
           ...item,
           disabled: item.title !== '添加'
         };
       });
     } else if (isArea.area) {
-      state.footer = state.footer.map((item) => {
+      state.toolBag = state.toolBag.map((item) => {
         return {
           ...item,
           disabled: item.title === '复制'
         };
       });
     } else {
-      state.footer = cloneDeep(topCofig);
+      state.toolBag = cloneDeep(topCofig);
     }
   }
 );
