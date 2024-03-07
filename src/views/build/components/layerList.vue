@@ -353,7 +353,7 @@ const updateTreeNode = (status) => {
 watch(
   () => props.list,
   (n) => {
-    if (n.length === 0 || !n) return;
+    if (!n) return;
     state.treeVisible = false;
     const data = cloneDeep(n);
     setTimeout(() => {
@@ -389,6 +389,18 @@ watch(
   () => store.state.active.layerPosition,
   (n) => {
     updateTreeNode(n.title);
+  }
+);
+watch(
+  () => store.state.active.styleType,
+  (n) => {
+    if (n) {
+      state.isActive = '';
+      store.commit('updateActiveField', {
+        fields: ['layerActive'],
+        values: ['']
+      });
+    }
   }
 );
 watch(

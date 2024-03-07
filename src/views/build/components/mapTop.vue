@@ -66,18 +66,17 @@
 </template>
 
 <script setup>
-import { reactive, defineProps, defineEmits, onMounted, nextTick, watch } from 'vue';
-import { cityScenesQueryById } from '@/api/build';
+import { reactive, defineProps, defineEmits, watch } from 'vue';
 import { useStore } from 'vuex';
 
 const emits = defineEmits(['click']);
 const store = useStore();
 const props = defineProps({
-  moduleId: { type: [Number, String] }
+  data: { type: [Array, Object] }
 });
 const state = reactive({
   isFullScreen: false,
-  cloudData: null,
+  cloudData: props.data,
   activeHead: '',
   headData: {
     list: [
@@ -156,17 +155,6 @@ watch(
     });
   }
 );
-onMounted(() => {
-  nextTick(() => {
-    cityScenesQueryById(props.moduleId).then((res) => {
-      const { code, result } = res.data;
-      if (code !== 200) return;
-      state.cloudData = result;
-      window.localStorage.setItem('historyCreatTime', result.createdTime);
-      window.localStorage.setItem('styleType', result.styleType);
-    });
-  });
-});
 </script>
 
 <style lang="scss" scoped>
