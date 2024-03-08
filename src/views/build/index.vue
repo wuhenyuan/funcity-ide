@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2024-03-07 18:12:01
- * @LastEditors: su
+ * @LastEditTime: 2024-03-08 11:10:13
+ * @LastEditors: cy
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
 -->
@@ -429,6 +429,7 @@ const resetLayers = () => {
   return state.layers;
 };
 const initLeftTree = (moduleId, callback = () => {}) => {
+  // console.log('initLeftTree=============================');
   if (!moduleId) return;
   getAllCityLayers(moduleId).then((res) => {
     const { code, result } = res.data;
@@ -444,7 +445,10 @@ const initLeftTree = (moduleId, callback = () => {}) => {
         params[item] = [];
       }
     });
+    // 是否导出配置
+
     params.layers = resetLayers();
+
     callback(params);
   });
 };

@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-27 15:33:44
  * @LastEditors: cy
- * @LastEditTime: 2024-03-07 14:13:43
+ * @LastEditTime: 2024-03-07 17:19:51
  * @Description:  Geojson 数据
  */
 // import { GeoJSONVectorTileLayer } from '@maptalks/gl-layers';
@@ -384,6 +384,7 @@ export default class GeoPolygon {
   }
 
   creatMatByOpt(opt) {
+    console.log(opt);
     const toptexture = new THREE.TextureLoader().load(setMinioUrl(opt.topUrl, this.viewer.baseUrl));
     toptexture.wrapS = THREE.RepeatWrapping;
     toptexture.wrapT = THREE.RepeatWrapping;
@@ -392,6 +393,9 @@ export default class GeoPolygon {
     );
     sidetexture.wrapS = THREE.RepeatWrapping;
     sidetexture.wrapT = opt.UVType === '拉伸' ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping;
+    sidetexture.repeat = new THREE.Vector2(1, 50 / (opt.UVHeight ? opt.UVHeight : 50));
+    const offsetArr = opt.UVOffset ? opt.UVOffset : [0, 0];
+    sidetexture.offset = new THREE.Vector2(...offsetArr);
     const topMaterial = new THREE.MeshStandardMaterial({
       map: toptexture,
       transparent: opt.opacity !== 1,

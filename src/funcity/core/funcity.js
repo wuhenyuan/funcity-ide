@@ -1,8 +1,8 @@
 /*
  * @Author: 苏东鹏
  * @Date: 2023-11-29 15:54:21
- * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-03-07 10:22:47
+ * @LastEditors: cy
+ * @LastEditTime: 2024-03-08 10:54:53
  * @Description:Funcity 根模块，用于挂载各个组件
  */
 /* eslint-disable class-methods-use-this */
@@ -27,6 +27,7 @@ import LayerHandler from './LayerHandler';
 import Composer from './ThreeManager/composer/composer';
 import SkyBox from './skybox';
 import LightHandler from './ThreeManager/LightHandler';
+import ExportUtil from '../utils/exportUtil';
 
 export class Funcity {
   constructor(dom, config, baseUrl, styleList) {
@@ -260,7 +261,14 @@ export class Funcity {
       // 初始化图层
       this.layerHandler = new LayerHandler(viewer, this.styleList);
       this.layersConfig = this.layerHandler.initLayers(config.layers, 'init');
-      console.log(this.layersConfig);
+      const exportConfig = {
+        layers: this.layersConfig,
+        environment: {
+          lights: threeConfig.lights
+        }
+      };
+      ExportUtil.exportConfig(exportConfig);
+
       // 天空盒图层
       SkyBox.addDefaultSkyBoxLayer(map);
       // SkyBox.addSkyBoxLayer(map, config.skyBox);
