@@ -223,8 +223,9 @@ export default class NormalLine {
   }
 
   setAltitude(alt) {
+    const altitude = alt < 1 ? 1 : alt;
     this.meshes.forEach((mesh) => {
-      mesh.setAltitude(alt);
+      mesh.setAltitude(altitude);
     });
   }
 
