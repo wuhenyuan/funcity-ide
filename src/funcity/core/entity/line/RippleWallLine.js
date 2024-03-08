@@ -59,7 +59,7 @@ export default class RippleWallLine {
     this.lyr.addMesh(meshes);
     this.setAltitude(config.altitude);
     this.added = true;
-    this.fixVisible(LineStrings[0]);
+    // this.fixVisible(LineStrings[0]);
   }
 
   // 解决隐藏问题

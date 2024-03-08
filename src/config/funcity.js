@@ -123,7 +123,7 @@ export const cityData = [
           tabsName: '环境光',
           show: true,
           type: 'ambientLight',
-          intensity: 0.8,
+          intensity: 1.5,
           color: `rgba(255,255,255,1)`,
           skyColor: `rgba(255,255,255,1)`,
           groundColor: `rgba(255,255,255,1)`,
