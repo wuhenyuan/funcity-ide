@@ -81,8 +81,8 @@ export default class NormalLine {
       this.material,
       this.lyr
     );
-    const fixMesh = this.fixVisible(LineStrings);
-    this.meshes.push(geoLine, fixMesh);
+    // const fixMesh = this.fixVisible(LineStrings);
+    this.meshes.push(geoLine);
     this.lyr.addMesh(this.meshes);
     this.setAltitude(config.altitude);
     this.added = true;
