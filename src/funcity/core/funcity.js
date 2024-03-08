@@ -2,8 +2,13 @@
  * @Author: 苏东鹏
  * @Date: 2023-11-29 15:54:21
 <<<<<<< Updated upstream
+<<<<<<< Updated upstream
  * @LastEditors: chris.c Chris.C@frontop.cn
  * @LastEditTime: 2024-03-08 17:44:13
+=======
+ * @LastEditors: cy
+ * @LastEditTime: 2024-03-08 17:36:42
+>>>>>>> Stashed changes
 =======
  * @LastEditors: cy
  * @LastEditTime: 2024-03-08 15:53:40
@@ -300,6 +305,27 @@ export class Funcity {
 
     return this;
   }
+
+  // addZoomControl(viewer) {
+  //   const { threeLayer } = viewer;
+  //   const zoomHandle = () => {
+  //     const zoom = threeLayer.map.getZoom();
+  //     const meshes = threeLayer.getMeshes();
+  //     meshes.forEach((mesh) => {
+  //       if (mesh || mesh.minZoom === 0) {
+  //         const { maxZoom, minZoom } = mesh;
+  //         if (zoom <= maxZoom && zoom > minZoom) {
+  //           mesh.show();
+  //         } else if ((zoom > maxZoom || zoom < minZoom) && this.added && this.added) {
+  //           mesh.hide();
+  //         }
+  //       }
+  //     });
+  //   };
+  //   this.zoomHandle = zoomHandle;
+  //   threeLayer.map.on('zoomend', this.zoomHandle);
+  //   this.zoomHandle();
+  // }
 
   addCityLayers(citys) {
     this.layerHandler.initLayers([citys]);

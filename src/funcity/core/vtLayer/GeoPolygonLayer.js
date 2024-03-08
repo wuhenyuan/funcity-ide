@@ -297,6 +297,12 @@ class GeoPolygonLayer {
       },
       uvOffset: () => {
         this.entities.get(id).setUVOffset(value);
+      },
+      maxZoom: () => {
+        this.entities.get(id).setZoom(value, name);
+      },
+      minZoom: () => {
+        this.entities.get(id).setZoom(value, name);
       }
     };
     if (handle[name]) handle[name]();
