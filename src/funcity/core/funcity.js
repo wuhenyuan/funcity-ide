@@ -1,8 +1,13 @@
 /*
  * @Author: 苏东鹏
  * @Date: 2023-11-29 15:54:21
+<<<<<<< Updated upstream
  * @LastEditors: chris.c Chris.C@frontop.cn
  * @LastEditTime: 2024-03-08 10:53:19
+=======
+ * @LastEditors: cy
+ * @LastEditTime: 2024-03-08 15:53:40
+>>>>>>> Stashed changes
  * @Description:Funcity 根模块，用于挂载各个组件
  */
 /* eslint-disable class-methods-use-this */
@@ -318,6 +323,10 @@ export class Funcity {
       this.addCityLayers(cityslayers);
     }
     this.switchBaseMapStyle(styleList, layers);
+    const lights = styleList.filter((item) => {
+      return item.type === 'lights';
+    })[0].config;
+    this.lightHandler.resetLights(lights);
     if (callback) callback();
   }
 
