@@ -171,7 +171,7 @@
                 ></ft-select>
               </el-form-item>
               <template v-if="renderType === '建筑效果'">
-                <el-form-item label="贴图高度">
+                <el-form-item label="贴图高度" v-if="polygonStyle.fill['1'].UVType === '平铺'">
                   <ft-input
                     type="number"
                     :min="1"
@@ -180,10 +180,13 @@
                   ></ft-input>
                 </el-form-item>
                 <el-form-item label="贴图滚动">
-                  <div class="flex">
+                  <div class="flex flex-100">
                     <ft-input
                       type="number"
                       bottomLabel="x"
+                      :min="-10"
+                      :max="10"
+                      :step="0.1"
                       v-model="polygonStyle.fill['1'].UVOffset[0]"
                       @change="
                         handleChange('UVOffset', [
@@ -195,6 +198,9 @@
                     <ft-input
                       type="number"
                       bottomLabel="y"
+                      :min="-10"
+                      :max="10"
+                      :step="0.1"
                       v-model="polygonStyle.fill['1'].UVOffset[1]"
                       @change="
                         handleChange('UVOffset', [

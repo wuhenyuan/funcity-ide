@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-12-29 15:37:18
- * @LastEditTime: 2024-03-01 11:07:49
+ * @LastEditTime: 2024-03-08 09:58:05
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\ft-element\fillList.vue
@@ -419,7 +419,7 @@ onMounted(() => {
     flex: 10%;
   }
   .line {
-    padding: 0 10px;
+    padding: 0 5px;
   }
   .inputBox {
     margin: 0;
@@ -457,5 +457,10 @@ onMounted(() => {
   position: absolute;
   right: 3px;
   color: #ffffff;
+}
+:deep(.el-input) {
+  .el-input__wrapper {
+    padding: 0 5px;
+  }
 }
 </style>
