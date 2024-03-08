@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-27 15:33:44
  * @LastEditors: cy
- * @LastEditTime: 2024-03-07 17:19:51
+ * @LastEditTime: 2024-03-08 18:05:08
  * @Description:  Geojson 数据
  */
 // import { GeoJSONVectorTileLayer } from '@maptalks/gl-layers';
@@ -154,7 +154,7 @@ export default class GeoPolygon {
               geo,
               this.centerPt,
               this.materials[bkey][index] ? this.materials[bkey][index] : this.materials[bkey],
-              { buildingkey: bkey, meshType: 'top' },
+              { buildingkey: bkey, meshType: 'top', ...this.curOptions },
               this.viewer
             )
           );
@@ -164,7 +164,7 @@ export default class GeoPolygon {
               geo,
               this.centerPt,
               this.materials[bkey][index] ? this.materials[bkey][index] : this.materials[bkey],
-              { buildingkey: bkey, meshType: 'side' },
+              { buildingkey: bkey, meshType: 'side', ...this.curOptions },
               this.viewer
             )
           );
@@ -316,6 +316,7 @@ export default class GeoPolygon {
   }
 
   handleOptionStyle(rightSideOptions) {
+    this.rightSideOptions = rightSideOptions;
     const { renderType } = rightSideOptions;
 
     if (renderType === '区域面') {
@@ -368,7 +369,7 @@ export default class GeoPolygon {
           UVType: curfill.UVType,
           ...curfill.uvFilter.filterArr[filterArrKeys[0]]
         };
-        materials[filterArrKeys[0]] = this.creatMatByOpt(curopt);
+        materials[filterArrKeys[0]] = this.creatMatByOpt(curopt, 'plan');
       } else {
         filterArrKeys.forEach((key) => {
           const curopt = {
@@ -376,24 +377,25 @@ export default class GeoPolygon {
             UVType: curfill.UVType,
             ...curfill.uvFilter.filterArr[key]
           };
-          materials[key] = this.creatMatByOpt(curopt);
+          materials[key] = this.creatMatByOpt(curopt, 'plan');
         });
       }
     }
     return materials;
   }
 
-  creatMatByOpt(opt) {
+  creatMatByOpt(opt, type) {
     console.log(opt);
+    const uvtype = opt.UVType === '拉伸' ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping;
     const toptexture = new THREE.TextureLoader().load(setMinioUrl(opt.topUrl, this.viewer.baseUrl));
-    toptexture.wrapS = THREE.RepeatWrapping;
-    toptexture.wrapT = THREE.RepeatWrapping;
+    toptexture.wrapS = type === 'plan' ? uvtype : THREE.RepeatWrapping;
+    toptexture.wrapT = type === 'plan' ? uvtype : THREE.RepeatWrapping;
     const sidetexture = new THREE.TextureLoader().load(
       setMinioUrl(opt.sideUrl, this.viewer.baseUrl)
     );
     sidetexture.wrapS = THREE.RepeatWrapping;
-    sidetexture.wrapT = opt.UVType === '拉伸' ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping;
-    sidetexture.repeat = new THREE.Vector2(1, 50 / (opt.UVHeight ? opt.UVHeight : 50));
+    sidetexture.wrapT = type === 'building' ? uvtype : THREE.RepeatWrapping;
+    sidetexture.repeat = new THREE.Vector2(1, 50 / (opt.UVHeight ? opt.UVHeight : 30));
     const offsetArr = opt.UVOffset ? opt.UVOffset : [0, 0];
     sidetexture.offset = new THREE.Vector2(...offsetArr);
     const topMaterial = new THREE.MeshStandardMaterial({
@@ -459,7 +461,7 @@ export default class GeoPolygon {
           UVOffset: curfill.UVOffset,
           ...curfill.uvFilter.filterArr[filterArrKeys[0]]
         };
-        materials[filterArrKeys[0]] = this.creatMatByOpt(curopt);
+        materials[filterArrKeys[0]] = this.creatMatByOpt(curopt, 'building');
       } else {
         filterArrKeys.forEach((key) => {
           const curopt = {
@@ -469,7 +471,7 @@ export default class GeoPolygon {
             UVOffset: curfill.UVOffset,
             ...curfill.uvFilter.filterArr[key]
           };
-          materials[key] = this.creatMatByOpt(curopt);
+          materials[key] = this.creatMatByOpt(curopt, 'building');
         });
       }
     }
@@ -617,6 +619,15 @@ export default class GeoPolygon {
     this.layer.meshs.forEach((mesh) => {
       mesh.getObject3d().material.color = new THREE.Color(rgb);
     });
+  }
+
+  setZoom(value, type) {
+    if (this.layer && this.layer.meshs.length > 0) {
+      this.layer.meshs.forEach((mesh) => {
+        mesh.options[type] = value;
+      });
+    }
+    this.viewer.threeLayer.map.fire('zoomend');
   }
 
   toggle(isBool) {

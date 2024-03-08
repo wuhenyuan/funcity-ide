@@ -6,7 +6,7 @@
  * @Autor: cy
  * @Date: 2024-01-10 17:49:13
  * @LastEditors: cy
- * @LastEditTime: 2024-02-20 16:47:59
+ * @LastEditTime: 2024-03-08 17:47:49
  */
 /* eslint-disable no-sequences */
 /* eslint-disable no-plusplus */
@@ -32,6 +32,9 @@ export default class Building extends BaseObject {
     super();
     this._initOptions(opts);
     this.centerPt = centerPT;
+    console.log(this);
+    this.options.minZoom = this.options.options.minZoom;
+    this.options.maxZoom = this.options.options.maxZoom;
     this.buildingMaterial = material;
     this.object3d = new THREE.Mesh(geometry, this.buildingMaterial);
     this.object3d.__parent = this;
