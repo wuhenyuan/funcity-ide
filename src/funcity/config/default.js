@@ -168,7 +168,7 @@ export const LineGeojsonRightOptions = {
     // 透明度
     opacity: 1,
     // 离地高度
-    altitude: 0,
+    altitude: 1,
     // 线宽
     lineWidth: 5,
     // 颜色
@@ -188,7 +188,7 @@ export const LineGeojsonRightOptions = {
     // 透明度
     opacity: 0.5,
     // 离地高度
-    altitude: 0,
+    altitude: 1,
     // 高度
     height: 1000,
     ripple: {
