@@ -3,7 +3,7 @@
  * @Date: 2023-11-29 15:54:21
 <<<<<<< Updated upstream
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-03-08 10:53:19
+ * @LastEditTime: 2024-03-08 17:44:13
 =======
  * @LastEditors: cy
  * @LastEditTime: 2024-03-08 15:53:40
@@ -175,7 +175,7 @@ export class Funcity {
       geometryEvents: false,
       hitDetect: false,
       fps: 1,
-      zIndex: -1000
+      zIndex: 1000
     });
   }
 
