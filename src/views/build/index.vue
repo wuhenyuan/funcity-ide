@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2024-03-08 11:10:13
- * @LastEditors: cy
+ * @LastEditTime: 2024-03-11 17:42:47
+ * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
 -->
@@ -262,12 +262,12 @@ const handleMenu = (params) => {
         values: ['']
       });
       // 2024/02/22 修改 默认跳转回city列表页
-      router.push({ path: '/display' });
-      // if (process.env.VITE_APP_PUBLIC_PATH === '/') {
-      //   router.push({ path: '/display' });
-      // } else {
-      //   window.open(`${process.env.VITE_APP_FUNCITY_BASE_URL}/cityMap`, '_self');
-      // }
+      // router.push({ path: '/display' });
+      if (process.env.VITE_APP_PUBLIC_PATH === '/') {
+        router.push({ path: '/display' });
+      } else {
+        window.open(`${process.env.VITE_APP_FUNCITY_BASE_URL}/cityMap`, '_self');
+      }
       break;
     case '预览':
       ElMessage.warning('正在开发中...');
