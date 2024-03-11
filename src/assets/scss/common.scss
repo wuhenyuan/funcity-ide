@@ -588,3 +588,11 @@ textarea,
     top: 0;
   }
 }
+// 颜色组件
+.vc-colorpicker {
+  &.gray {
+    background: var(--panel-bg-color) !important;
+    // border: 1px solid var(--border-color);
+    box-shadow: inset 0 0 10px 13px rgba(61, 64, 76, 0.4) !important;
+  }
+}

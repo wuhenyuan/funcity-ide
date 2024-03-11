@@ -1,14 +1,14 @@
 /*
  * @Author: Su
  * @Date: 2023-10-26 16:30:12
- * @LastEditTime: 2024-02-28 16:44:47
+ * @LastEditTime: 2024-03-11 16:02:45
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\api\build.js
  */
 import request from '@/utils/axios';
 
-// 大屏封面-上传资源
+// 大屏封面-上传资源 关联资产库
 export const minioUploadFile = (params) =>
   request({
     url: `/bi-system/minio/uploadFile`,

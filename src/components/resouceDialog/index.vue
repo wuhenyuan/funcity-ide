@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2024-02-27 16:39:52
- * @LastEditTime: 2024-03-07 10:11:33
+ * @LastEditTime: 2024-03-11 16:58:30
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\resouceDialog\index.vue
@@ -64,8 +64,8 @@ const state = reactive({
   activeHeader: 0,
   headerData: [
     // 使用大屏的资产
-    { id: 0, name: '系统资产', mode: 'systemPageGroups', list: [] },
-    { id: 1, name: '我的', mode: 'modelGroups', list: [] }
+    { id: 0, name: '系统资产', mode: 'systemCityGroups', list: [] },
+    { id: 1, name: '我的', mode: 'cityGroups', list: [] }
   ],
   resouceData: null,
   // 后续通过props

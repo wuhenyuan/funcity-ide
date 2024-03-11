@@ -1,10 +1,10 @@
 <!--
  * @Author: Su
  * @Date: 2023-11-14 21:48:28
- * @LastEditTime: 2024-01-04 15:09:03
+ * @LastEditTime: 2024-03-11 11:34:00
  * @LastEditors: su
  * @Description: 颜色选择器
- * @FilePath: \funcity-ide\src\components\ft-element\single-color-picker.vue
+ * @FilePath: \funcity-ide\src\components\ft-element\color-picker.vue
 -->
 <template>
   <div class="flex flex-100 flex-align-between">
@@ -14,8 +14,8 @@
       :format="format"
       shape="square"
       lang="ZH-cn"
+      theme="gray"
       :roundHistory="true"
-      theme="black"
       :disableAlpha="!alpha"
       @update:pureColor="handleChange"
       :class="[{ showInput: showInput }]"
@@ -29,7 +29,7 @@
       shape="square"
       lang="ZH-cn"
       :roundHistory="true"
-      theme="black"
+      theme="gray"
       @update:pureColor="handleChange"
       @update:gradientColor="handleChange"
       :class="[{ showInput: showInput }]"
