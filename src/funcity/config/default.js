@@ -307,6 +307,7 @@ export const PolygonGeojsonRightOptions = {
           fieldType: 'number',
           filterArr: {
             0: {
+              // eslint-disable-next-line sonarjs/no-duplicate-string
               color: 'rgb(233,133,233)'
             }
           }
@@ -340,25 +341,17 @@ export const PolygonGeojsonRightOptions = {
       }
     },
     windowFill: {
-      fillByKey: '', // 根据字段大小贴图   所在类型：【0,1】
-      opacity: 1, // 透明度  所在类型：【0,1】
-      uvFilter: {
-        // 所在类型：【1】
-        // 数值从0-1 一个数值代表一个节点
-        fieldType: 'number',
-        filterArr: {
-          0: {
-            sideUrl: buildtop
-          },
-          7: {
-            sideUrl: buildside2
-          },
-          13: {
-            sideUrl: buildside3
-          }
-        }
-      },
-      UVType: '拉伸'
+      enable: false, // 是否启用
+      windowUrl: '', // 贴图地址
+      windowColor: 'rgb(233,133,233)', // 窗体颜色
+      intensity: 1, // 窗体亮度
+      UVOffset: [0, 0], // 窗体偏移
+      UVscale: [1, 1] // 窗体重复
+    },
+    AOMap: {
+      enable: false, // 是否启用
+      AOMapUrl: '', // 贴图地址
+      intensity: 1 // A0强度
     }
   },
   buildingStyle: {
@@ -415,26 +408,33 @@ export const PolygonGeojsonRightOptions = {
       }
     },
     windowFill: {
-      fillByKey: '', // 根据字段大小贴图   所在类型：【0,1】
-      opacity: 1, // 透明度  所在类型：【0,1】
+      fillByKey: '', // 根据字段大小贴图
+      UVType: '环绕', // 贴图样式，分【环绕】和【随贴图】两种形式
+      UVSize: [10, 10], // 贴图大小  单位【米】
+      windowColor: 'rgb(233,133,233)', // 窗体颜色
       lightIntensity: 10,
       uvFilter: {
-        // 所在类型：【1】
-        // 数值从0-1 一个数值代表一个节点
         fieldType: 'number',
         filterArr: {
           0: {
-            sideUrl: buildtop
+            winodwUrl: buildtop
           },
           7: {
-            sideUrl: buildside2
+            winodwUrl: buildside2
           },
           13: {
-            sideUrl: buildside3
+            winodwUrl: buildside3
           }
         }
       },
-      UVType: '拉伸'
+      UVOffset: [0, 0], // 窗体偏移
+      UVscale: [1, 1], // 窗体重复
+      UVroll: [1, 1] // 窗体滚动
+    },
+    AOMap: {
+      enable: false, // 是否启用
+      AOMapUrl: '', // 贴图地址
+      intensity: 1 // A0强度
     }
   },
   waterStyle: {
