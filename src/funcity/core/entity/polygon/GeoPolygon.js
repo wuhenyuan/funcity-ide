@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-27 15:33:44
  * @LastEditors: cy
- * @LastEditTime: 2024-03-08 18:05:08
+ * @LastEditTime: 2024-03-11 15:35:13
  * @Description:  Geojson 数据
  */
 // import { GeoJSONVectorTileLayer } from '@maptalks/gl-layers';
@@ -396,8 +396,7 @@ export default class GeoPolygon {
     sidetexture.wrapS = THREE.RepeatWrapping;
     sidetexture.wrapT = type === 'building' ? uvtype : THREE.RepeatWrapping;
     sidetexture.repeat = new THREE.Vector2(1, 50 / (opt.UVHeight ? opt.UVHeight : 30));
-    const offsetArr = opt.UVOffset ? opt.UVOffset : [0, 0];
-    sidetexture.offset = new THREE.Vector2(...offsetArr);
+
     const topMaterial = new THREE.MeshStandardMaterial({
       map: toptexture,
       transparent: opt.opacity !== 1,
@@ -458,7 +457,6 @@ export default class GeoPolygon {
           opacity: curfill.opacity,
           UVHeight: curfill.UVHeight,
           UVType: curfill.UVType,
-          UVOffset: curfill.UVOffset,
           ...curfill.uvFilter.filterArr[filterArrKeys[0]]
         };
         materials[filterArrKeys[0]] = this.creatMatByOpt(curopt, 'building');
@@ -468,7 +466,6 @@ export default class GeoPolygon {
             opacity: curfill.opacity,
             UVHeight: curfill.UVHeight,
             UVType: curfill.UVType,
-            UVOffset: curfill.UVOffset,
             ...curfill.uvFilter.filterArr[key]
           };
           materials[key] = this.creatMatByOpt(curopt, 'building');
@@ -596,12 +593,8 @@ export default class GeoPolygon {
 
   // 贴图偏移
   setUVOffset(val) {
-    const matkeys = Object.keys(this.materials);
-    matkeys.forEach((key) => {
-      const sidemat = this.materials[key][1];
-      sidemat.map.offset = new THREE.Vector2(...val);
-      sidemat.map.needsUpdate = true;
-      sidemat.needsUpdate = true;
+    this.layer.meshs.forEach((mesh) => {
+      mesh.options.options = val;
     });
   }
 

@@ -6,7 +6,7 @@
  * @Autor: cy
  * @Date: 2024-01-10 17:49:13
  * @LastEditors: cy
- * @LastEditTime: 2024-03-08 17:47:49
+ * @LastEditTime: 2024-03-11 15:28:55
  */
 /* eslint-disable no-sequences */
 /* eslint-disable no-plusplus */
@@ -41,6 +41,16 @@ export default class Building extends BaseObject {
     // console.log(this);
     // this._createMesh(this.buildingGeometry, this.buildingMaterial);
     this.getObject3d().position.copy(this.centerPt);
+
+    this._animation = function () {
+      const { fill } = this.options.options.buildingStyle;
+      const uvoffset = fill[fill.ftMarkerType].UVOffset;
+      const building = this.getObject3d();
+      if (uvoffset && building.material.map) {
+        const curoffset = building.material.map.offset;
+        building.material.map.offset.set(curoffset.x + uvoffset[0], curoffset.y + uvoffset[1]);
+      }
+    };
     // this.getObject3d().name = options.name;
   }
 

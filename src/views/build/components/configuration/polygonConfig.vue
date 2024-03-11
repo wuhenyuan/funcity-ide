@@ -188,12 +188,7 @@
                       :max="10"
                       :step="0.1"
                       v-model="polygonStyle.fill['1'].UVOffset[0]"
-                      @change="
-                        handleChange('UVOffset', [
-                          polygonStyle.fill['1'].UVOffset[0],
-                          polygonStyle.fill['1'].UVOffset[1]
-                        ])
-                      "
+                      @change="handleChange('UVOffset', state.data.rightSideOptions)"
                     ></ft-input>
                     <ft-input
                       type="number"
@@ -202,12 +197,7 @@
                       :max="10"
                       :step="0.1"
                       v-model="polygonStyle.fill['1'].UVOffset[1]"
-                      @change="
-                        handleChange('UVOffset', [
-                          polygonStyle.fill['1'].UVOffset[0],
-                          polygonStyle.fill['1'].UVOffset[1]
-                        ])
-                      "
+                      @change="handleChange('UVOffset', state.data.rightSideOptions)"
                     ></ft-input>
                   </div>
                 </el-form-item>
