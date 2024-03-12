@@ -3,7 +3,7 @@
  * @Autor: cy
  * @Date: 2023-12-01 15:40:35
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-03-12 10:15:43
+ * @LastEditTime: 2024-03-12 10:21:59
  */
 /* eslint-disable sonarjs/no-identical-functions */
 import * as maptalks from 'maptalks';
@@ -221,8 +221,10 @@ export default class FTTileLayer {
               // eslint-disable-next-line no-param-reassign
               img.src = blobUrl;
               // eslint-disable-next-line no-param-reassign
+              setTimeout(() => {
+                URL.revokeObjectURL(blobUrl);
+              }, 2000);
               // img.onload = () => {
-              //   URL.revokeObjectURL(blobUrl);
               // };
             });
           })
