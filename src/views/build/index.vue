@@ -315,7 +315,7 @@ const getCityStyle = (val) => {
     if (code !== 200 || !result) return;
     state.cityResult = JSON.parse(result.mapJson);
     if (window.funcity) {
-      window.funcity.switchStyle(state.layers, state.cityResult, () => {
+      window.funcity.switchStyle(state, state.layers, state.cityResult, () => {
         state.layers.forEach((item) => {
           if (item.name !== '我的数据' && item.layers.length > 0) {
             initFuncityStyle(item.layers, item.name === '底图' ? 'base' : 'system');

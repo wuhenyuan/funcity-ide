@@ -2,8 +2,8 @@
  * @Description:
  * @Autor: cy
  * @Date: 2024-03-07 14:58:21
- * @LastEditors: cy
- * @LastEditTime: 2024-03-08 11:03:23
+ * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2024-03-11 16:31:47
  */
 class ExportUtil {
   static exportConfig(config) {
@@ -40,6 +40,7 @@ class ExportUtil {
       }
     });
     resultModule.push({ type: 'lights', config: config.environment.lights });
+    resultModule.push({ type: 'postProcess', config: config.config.specialEffects });
     console.log(resultModule);
   }
 }

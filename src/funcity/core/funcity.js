@@ -4,7 +4,7 @@
 <<<<<<< Updated upstream
 <<<<<<< Updated upstream
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-03-08 17:44:13
+ * @LastEditTime: 2024-03-11 16:30:56
 =======
  * @LastEditors: cy
  * @LastEditTime: 2024-03-08 17:36:42
@@ -275,7 +275,8 @@ export class Funcity {
         layers: this.layersConfig,
         environment: {
           lights: threeConfig.lights
-        }
+        },
+        config
       };
       ExportUtil.exportConfig(exportConfig);
 
@@ -335,7 +336,7 @@ export class Funcity {
     this.layersConfig = this.layerHandler.initLayers([layers], 'reset');
   }
 
-  switchStyle(layers, styleList, callback = null) {
+  switchStyle(state, layers, styleList, callback = null) {
     this.styleList = styleList;
     this.layerHandler.setStyleList(styleList);
     const cityslayers = layers.filter((item) => {
@@ -349,10 +350,20 @@ export class Funcity {
       this.addCityLayers(cityslayers);
     }
     this.switchBaseMapStyle(styleList, layers);
-    const lights = styleList.filter((item) => {
-      return item.type === 'lights';
-    })[0].config;
-    this.lightHandler.resetLights(lights);
+    // 灯光
+    const lights = styleList.find((item) => item.type === 'lights').config;
+    if (lights) {
+      // eslint-disable-next-line no-param-reassign
+      state.environment.lights = lights;
+      this.lightHandler.resetLights(lights);
+    }
+    // postProcess
+    const postProcess = styleList.find((item) => item.type === 'postProcess')?.config;
+    if (postProcess) {
+      // eslint-disable-next-line no-param-reassign
+      state.maptalksMap.options.specialEffects = postProcess;
+      this.postEffect.setSceneConfig(postProcess);
+    }
     if (callback) callback();
   }
 
