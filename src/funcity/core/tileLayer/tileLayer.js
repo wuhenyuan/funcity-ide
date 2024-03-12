@@ -3,7 +3,7 @@
  * @Autor: cy
  * @Date: 2023-12-01 15:40:35
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-02-26 11:00:24
+ * @LastEditTime: 2024-03-12 10:15:43
  */
 /* eslint-disable sonarjs/no-identical-functions */
 import * as maptalks from 'maptalks';
@@ -16,7 +16,7 @@ const tempCanvas = document.createElement('canvas');
 const getCanvas = () => {
   return tempCanvas;
 };
-const getBase64Image = (img, filterString) => {
+const getBase64Image = (img, filterString, callback) => {
   const canvas = getCanvas();
   canvas.width = img.width;
   canvas.height = img.height;
@@ -25,25 +25,12 @@ const getBase64Image = (img, filterString) => {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.filter = filterString || '';
   ctx.drawImage(img, 0, 0);
-  // const imageD = ctx.getImageData(0, 0, img.width, img.height);
-  // const pdata = imageD.data;
-  // console.log(pdata);
-  // for (let j = 0; j < pdata.length; j += 4) {
-  //   if (pdata[j] === 245 && pdata[j + 1] === 244 && pdata[j + 2] === 238) {
-  //     pdata[j] = 6;
-  //     pdata[j + 1] = 8;
-  //     pdata[j + 2] = 63;
-  //     // eslint-disable-next-line no-continue
-  //     continue;
-  //   }
-  //   if (pdata[j] === 175 && pdata[j + 1] === 201 && pdata[j + 2] === 238) {
-  //     pdata[j] = 128;
-  //     pdata[j + 1] = 148;
-  //     pdata[j + 2] = 176;
-  //   }
-  // }
-  // ctx.putImageData(imageD, 0, 0);
-  return canvas.toDataURL('image/jpg', 0.7);
+
+  canvas.toBlob((blob) => {
+    const url = URL.createObjectURL(blob);
+    callback(url);
+  }, 'image/png');
+  // return canvas.toDataURL('image/jpg', 0.7);
 };
 
 const wParams = {
@@ -230,9 +217,14 @@ export default class FTTileLayer {
         remoteImage
           .decode()
           .then(() => {
-            const base64 = getBase64Image(remoteImage, csf);
-            // eslint-disable-next-line no-param-reassign
-            img.src = base64;
+            getBase64Image(remoteImage, csf, (blobUrl) => {
+              // eslint-disable-next-line no-param-reassign
+              img.src = blobUrl;
+              // eslint-disable-next-line no-param-reassign
+              // img.onload = () => {
+              //   URL.revokeObjectURL(blobUrl);
+              // };
+            });
           })
           .catch(() => {
             // eslint-disable-next-line no-param-reassign
