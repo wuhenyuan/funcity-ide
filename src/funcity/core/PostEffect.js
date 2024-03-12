@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-11-24 15:30:56
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2023-12-12 16:46:33
+ * @LastEditTime: 2024-03-11 11:28:00
  * @Description: GroupGLLayer 特效管理
  */
 export default class PostEffect {
@@ -63,6 +63,12 @@ export default class PostEffect {
         return true;
       }
     });
+  }
+
+  setSceneConfig(config) {
+    const sceneConfig = this._layer.getSceneConfig();
+    sceneConfig.postProcess = config;
+    this._layer.setSceneConfig(sceneConfig);
   }
 
   static isEqualArr(arr1, arr2) {
