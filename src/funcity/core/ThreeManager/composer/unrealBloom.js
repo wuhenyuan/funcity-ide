@@ -1,15 +1,16 @@
+/* eslint-disable import/extensions */
 /*
  * @Description:
  * @Autor: xjh
  * @Date: 2021-06-10 11:50:24
  * @LastEditors: cy
- * @LastEditTime: 2024-01-19 14:28:12
+ * @LastEditTime: 2024-03-13 15:26:33
  */
 import { Vector2, MeshBasicMaterial, ShaderMaterial, Layers } from 'three';
-import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass';
-import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass';
+import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 // import { FXAAShader } from 'three/examples/jsm/shaders/FXAAShader';
-import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 
 /**
  * @description 创建辉光通道
