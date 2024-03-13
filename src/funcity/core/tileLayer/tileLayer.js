@@ -3,7 +3,7 @@
  * @Autor: cy
  * @Date: 2023-12-01 15:40:35
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-03-12 10:21:59
+ * @LastEditTime: 2024-03-13 17:35:48
  */
 /* eslint-disable sonarjs/no-identical-functions */
 import * as maptalks from 'maptalks';
@@ -122,9 +122,9 @@ export default class FTTileLayer {
 
   resetLoad(params) {
     this.generateCssFilter(params);
+    this.tileLayer.clear();
     this.tileLayer.getRenderer().loadTileImage = this.loadImage(this.cssFilter);
     // this.tileLayer.forceReload();
-    this.tileLayer.clear();
   }
 
   // svg滤镜
