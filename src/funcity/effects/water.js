@@ -6,7 +6,7 @@
  * @Autor: cy
  * @Date: 2024-01-10 17:49:13
  * @LastEditors: cy
- * @LastEditTime: 2024-03-06 17:46:49
+ * @LastEditTime: 2024-03-13 15:26:43
  */
 /* eslint-disable no-sequences */
 /* eslint-disable no-plusplus */
@@ -14,7 +14,8 @@
 // import * as THREE from 'three';
 
 import * as THREE from 'three';
-import { Water } from 'three/examples/jsm/objects/Water2';
+// eslint-disable-next-line import/extensions
+import { Water } from 'three/examples/jsm/objects/Water2.js';
 import * as maptalks from 'maptalks';
 import { BaseObject } from 'maptalks.three';
 import { setMinioUrl } from '../config';

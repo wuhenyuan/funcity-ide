@@ -1,26 +1,27 @@
+/* eslint-disable import/extensions */
 /*
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-07 15:08:52
  * @LastEditors: cy
- * @LastEditTime: 2024-01-19 15:52:05
+ * @LastEditTime: 2024-03-13 15:26:15
  * @FilePath: \ftthree\src\Postprocessing\composer.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
 
 import { PlaneGeometry, Vector2, WebGLRenderTarget } from 'three';
-import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass';
-import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer';
-import { GammaCorrectionShader } from 'three/examples/jsm/shaders/GammaCorrectionShader';
-import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { GammaCorrectionShader } from 'three/examples/jsm/shaders/GammaCorrectionShader.js';
+import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 // import { SMAAPass } from 'three/examples/jsm/postprocessing/SMAAPass';
 // import { SAOPass } from 'three/examples/jsm/postproessing/SAOPass';
 // import { OutlinePass } from 'three/examples/jsm/postprocessing/OutlinePass';
-import { SSRPass } from 'three/examples/jsm/postprocessing/SSRPass';
-import { ReflectorForSSRPass } from 'three/examples/jsm/objects/ReflectorForSSRPass';
+import { SSRPass } from 'three/examples/jsm/postprocessing/SSRPass.js';
+import { ReflectorForSSRPass } from 'three/examples/jsm/objects/ReflectorForSSRPass.js';
 // import { FXAAShader } from 'three/examples/jsm/shaders/FXAAShader';
-import { SSAOPass } from 'three/examples/jsm/postprocessing/SSAOPass';
+import { SSAOPass } from 'three/examples/jsm/postprocessing/SSAOPass.js';
 // import { FocusShader } from 'three/examples/jsm/shaders/FocusShader';
-import { SMAAPass } from 'three/examples/jsm/postprocessing/SMAAPass';
+import { SMAAPass } from 'three/examples/jsm/postprocessing/SMAAPass.js';
 import { createBloomPass } from './unrealBloom';
 
 /**
