@@ -7,8 +7,6 @@ import GeoPolygon from '../entity/polygon/GeoPolygon';
 // import texWavePerturbation from '../../data/waterTexture/texWavePerturbation.png';
 // import { PolygonGeojsonRightOptions } from '../../config/default';
 
-// const { maptalks } = window;
-
 class GeoPolygonLayer {
   constructor(viewer) {
     this.viewer = viewer;

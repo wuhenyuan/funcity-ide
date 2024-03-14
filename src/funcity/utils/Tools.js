@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-18 10:03:31
  * @LastEditors: cy
- * @LastEditTime: 2024-03-13 15:21:22
+ * @LastEditTime: 2024-03-14 09:46:10
  * @Description:工具类
  */
 // eslint-disable-next-line import/extensions
@@ -216,7 +216,6 @@ export default class Tools {
 
   static loadHdr(url, callback) {
     // 引入Three.js
-    // const { THREE } = window;
     if (!THREE) return new Error('THREE is undefined');
 
     // 创建RGBELoader实例
