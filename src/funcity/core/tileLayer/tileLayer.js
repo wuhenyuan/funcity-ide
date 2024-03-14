@@ -3,7 +3,7 @@
  * @Autor: cy
  * @Date: 2023-12-01 15:40:35
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-03-13 17:35:48
+ * @LastEditTime: 2024-03-14 11:57:19
  */
 /* eslint-disable sonarjs/no-identical-functions */
 import * as maptalks from 'maptalks';
@@ -48,7 +48,7 @@ export default class FTTileLayer {
   constructor(viewer, options) {
     this.viewer = viewer;
     this.map = viewer.map;
-    this.options = options;
+    this.options = JSON.parse(JSON.stringify(options));
     console.log(options);
     this.tileLayer = null;
     this.added = false;
@@ -122,9 +122,11 @@ export default class FTTileLayer {
 
   resetLoad(params) {
     this.generateCssFilter(params);
-    this.tileLayer.clear();
-    this.tileLayer.getRenderer().loadTileImage = this.loadImage(this.cssFilter);
-    // this.tileLayer.forceReload();
+    requestAnimationFrame(() => {
+      this.tileLayer.clear();
+      // this.tileLayer.forceReload();
+      this.tileLayer.getRenderer().loadTileImage = this.loadImage(this.cssFilter);
+    });
   }
 
   // svg滤镜
@@ -186,7 +188,14 @@ export default class FTTileLayer {
     );
     window.funcity.layerHandler.labor.tilelayers.splice(laborIndex, 1);
     this.remove();
-    window.funcity.layerHandler.loadTiles(data);
+    let tileData = data;
+    if (!data.id) {
+      this.options.rightSideOptions = JSON.parse(JSON.stringify(tileData));
+      tileData = this.options;
+    }
+    requestAnimationFrame(() => {
+      window.funcity.layerHandler.loadTiles(tileData);
+    });
   }
 
   initlayer() {
@@ -194,12 +203,12 @@ export default class FTTileLayer {
       urlTemplate: this.options.rightSideOptions.url,
       ...this.options.rightSideOptions,
       repeatWorld: false,
-      cascadeTiles: true,
+      cascadeTiles: false,
       spatialReference: {
         projection: this.options.rightSideOptions.crs
       },
-      // 解决透明图像隐藏threeLayer的bug
-      depthMask: false,
+      // // 解决透明图像隐藏threeLayer的bug
+      // depthMask: false,
       zIndex: 0,
       visible: this.options.enable
     };
@@ -223,9 +232,7 @@ export default class FTTileLayer {
               // eslint-disable-next-line no-param-reassign
               setTimeout(() => {
                 URL.revokeObjectURL(blobUrl);
-              }, 2000);
-              // img.onload = () => {
-              // };
+              }, 1000);
             });
           })
           .catch(() => {
@@ -265,6 +272,8 @@ export default class FTTileLayer {
   }
 
   remove() {
-    this.viewer.groupLayer.removeLayer(this.tileLayer);
+    // this.viewer.groupLayer.removeLayer(this.tileLayer);
+    this.tileLayer.remove();
+    this.added = false;
   }
 }
