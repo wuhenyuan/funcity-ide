@@ -3,7 +3,7 @@
  * @Autor: cy
  * @Date: 2023-12-01 15:40:35
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-03-14 11:57:19
+ * @LastEditTime: 2024-03-14 15:30:43
  */
 /* eslint-disable sonarjs/no-identical-functions */
 import * as maptalks from 'maptalks';
@@ -16,7 +16,7 @@ const tempCanvas = document.createElement('canvas');
 const getCanvas = () => {
   return tempCanvas;
 };
-const getBase64Image = (img, filterString, callback) => {
+const getBase64Image = (img, filterString) => {
   const canvas = getCanvas();
   canvas.width = img.width;
   canvas.height = img.height;
@@ -26,11 +26,11 @@ const getBase64Image = (img, filterString, callback) => {
   ctx.filter = filterString || '';
   ctx.drawImage(img, 0, 0);
 
-  canvas.toBlob((blob) => {
-    const url = URL.createObjectURL(blob);
-    callback(url);
-  }, 'image/png');
-  // return canvas.toDataURL('image/jpg', 0.7);
+  // canvas.toBlob((blob) => {
+  //   const url = URL.createObjectURL(blob);
+  //   callback(url);
+  // }, 'image/png');
+  return canvas.toDataURL('image/jpg', 0.7);
 };
 
 const wParams = {
@@ -49,7 +49,6 @@ export default class FTTileLayer {
     this.viewer = viewer;
     this.map = viewer.map;
     this.options = JSON.parse(JSON.stringify(options));
-    console.log(options);
     this.tileLayer = null;
     this.added = false;
     this.initlayer();
@@ -122,11 +121,9 @@ export default class FTTileLayer {
 
   resetLoad(params) {
     this.generateCssFilter(params);
-    requestAnimationFrame(() => {
-      this.tileLayer.clear();
-      // this.tileLayer.forceReload();
-      this.tileLayer.getRenderer().loadTileImage = this.loadImage(this.cssFilter);
-    });
+    this.tileLayer.clear();
+    // this.tileLayer.forceReload();
+    this.tileLayer.getRenderer().loadTileImage = this.loadImage(this.cssFilter);
   }
 
   // svg滤镜
@@ -187,23 +184,25 @@ export default class FTTileLayer {
       (v) => v.options.id === this.options.id
     );
     window.funcity.layerHandler.labor.tilelayers.splice(laborIndex, 1);
-    this.remove();
     let tileData = data;
     if (!data.id) {
       this.options.rightSideOptions = JSON.parse(JSON.stringify(tileData));
       tileData = this.options;
     }
-    requestAnimationFrame(() => {
+    this.tileLayer.on('remove', () => {
+      this.tileLayer = null;
       window.funcity.layerHandler.loadTiles(tileData);
     });
+    this.tileLayer.clear();
+    this.remove();
   }
 
   initlayer() {
     const opts = {
-      urlTemplate: this.options.rightSideOptions.url,
       ...this.options.rightSideOptions,
       repeatWorld: false,
-      cascadeTiles: false,
+      cascadeTiles: true,
+      urlTemplate: this.options.rightSideOptions.url,
       spatialReference: {
         projection: this.options.rightSideOptions.crs
       },
@@ -217,28 +216,31 @@ export default class FTTileLayer {
       opts
     );
 
+    this.tileLayer.getTileUrl = function (x, y, z) {
+      // replace with your own
+      // e.g. return a url pointing to your sqlite database
+      return maptalks.TileLayer.prototype.getTileUrl.call(this, x, y, z);
+    };
+
     this.generateCssFilter(this.options.rightSideOptions.maskOptions);
     this.loadImage = (csf) => {
       return (img, url) => {
         const remoteImage = new Image();
         remoteImage.crossOrigin = 'anonymous';
+        remoteImage.onload = function () {
+          const base64 = getBase64Image(remoteImage, csf);
+          // eslint-disable-next-line no-param-reassign
+          img.src = base64;
+          // getBase64Image(remoteImage, csf, (blobUrl) => {
+          //   // eslint-disable-next-line no-param-reassign
+          //   img.src = blobUrl;
+          //   // eslint-disable-next-line no-param-reassign
+          //   setTimeout(() => {
+          //     URL.revokeObjectURL(blobUrl);
+          //   }, 1000);
+          // });
+        };
         remoteImage.src = url;
-        remoteImage
-          .decode()
-          .then(() => {
-            getBase64Image(remoteImage, csf, (blobUrl) => {
-              // eslint-disable-next-line no-param-reassign
-              img.src = blobUrl;
-              // eslint-disable-next-line no-param-reassign
-              setTimeout(() => {
-                URL.revokeObjectURL(blobUrl);
-              }, 1000);
-            });
-          })
-          .catch(() => {
-            // eslint-disable-next-line no-param-reassign
-            img.src = url;
-          });
       };
     };
     this.tileLayer.on('renderercreate', (e) => {
@@ -251,7 +253,6 @@ export default class FTTileLayer {
     });
 
     this.tileLayer.addTo(this.viewer.groupLayer);
-    // this.map.setBaseLayer(this.tileLayer);
   }
 
   generateCssFilter(params) {
@@ -261,8 +262,6 @@ export default class FTTileLayer {
         return `${prev} ${cur}(${params[cur]}${wParams[cur]})`;
       }, '');
     }
-
-    // this.cssFilter = `sepia(0%) invert(0%) hue-rotate(164deg) saturate(173%) brightness(100%)  contrast(100%)`;
   }
 
   switchVisible(isShow) {
@@ -272,7 +271,6 @@ export default class FTTileLayer {
   }
 
   remove() {
-    // this.viewer.groupLayer.removeLayer(this.tileLayer);
     this.tileLayer.remove();
     this.added = false;
   }

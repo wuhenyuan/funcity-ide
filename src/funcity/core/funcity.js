@@ -4,7 +4,7 @@
 <<<<<<< Updated upstream
 <<<<<<< Updated upstream
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-03-11 16:30:56
+ * @LastEditTime: 2024-03-14 15:23:25
 =======
  * @LastEditors: cy
  * @LastEditTime: 2024-03-08 17:36:42
@@ -391,7 +391,8 @@ export class Funcity {
         }
         if (rightopt) {
           setTimeout(() => {
-            tilelayer.update('brightness', rightopt.maskOptions);
+            tilelayer.update('url', rightopt);
+            // tilelayer.update('brightness', rightopt.maskOptions);
             if (typeof curlayerconfig.rightSideOptions === 'object') {
               curlayerconfig.rightSideOptions.maskOptions = rightopt.maskOptions; // 更新前端面板
             } else {
