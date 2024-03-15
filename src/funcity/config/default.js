@@ -1,5 +1,3 @@
-import water from '../../assets/images/map/water.jpg';
-import watern from '../../assets/images/map/waternormals.jpg';
 import buildtop from '../../assets/images/map/top.jpg';
 import buildside from '../../assets/images/map/side.jpg';
 import buildside2 from '../../assets/images/map/side2.jpg';
@@ -442,15 +440,16 @@ export const PolygonGeojsonRightOptions = {
     altitudeAddkey: '无', // 加上字段 跟拔高设置一样
     altitude: 0,
     opacity: 1, // 透明度
-    scale: 1, // 水体重复倍数，取值范围，0.1-100
-    waterspeed: 1, // 水体流向速度，取值范围，0-1
-    waterDirection: 0, // 水体流向方向，取值范围，0-360，单位度
+    scale: 1, // 重复倍数，取值范围，0.1-100
+    speed: 1, // 水体速度，取值范围，0-10
+    direction: 0, // 水体方向，取值范围，0-360，单位度
     // [可选] 默认为 [0.1451, 0.2588, 0.4863, 1]
-    waterBaseColor: 'rgb(40,180,233)', // 水体基础色，归一化的4位数组
-    waveNormal: watern, // 折射法线纹理地址
-    wavePerturbation: water, // 反射法线纹理地址
-    flowmap: water, // 折射纹理
-    refractionMap: watern // 反射纹理
+    color: 'rgb(40,180,233)', // 水体基础色，归一化的4位数组
+    reflectionNormal: '', // 反射法线纹理地址
+    refractionNormal: '', // 折射法线纹理地址
+    reflectionMap: '', // 反射纹理
+    refractionMap: '' // 折射纹理
+    // flowMap: water // 流动贴图
   }
 };
 

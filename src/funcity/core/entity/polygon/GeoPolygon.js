@@ -4,8 +4,8 @@
 /*
  * @Author: 苏东鹏
  * @Date: 2023-10-27 15:33:44
- * @LastEditors: cy
- * @LastEditTime: 2024-03-13 16:30:56
+ * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2024-03-15 16:44:04
  * @Description:  Geojson 数据
  */
 // import { GeoJSONVectorTileLayer } from '@maptalks/gl-layers';
@@ -22,6 +22,7 @@ import { setMinioUrl } from '../../../config';
 import Tools from '../../../utils/Tools';
 // import windowpng from '../../../../assets/images/map/windopng.jpg';
 import request from '../../../../utils/axios';
+import Ocean from '../../../effects/Ocean';
 // import texWaveNormal from '../../../data/waterTexture/texWaveNormal.png';
 // import texWavePerturbation from '../../../data/waterTexture/texWavePerturbation.png';
 
@@ -63,8 +64,7 @@ export default class GeoPolygon {
       const { renderType } = rightSideOptions;
       let meshs = null;
       if (renderType === '水体效果') {
-        this.createWaterGeometryByopt(rightSideOptions);
-        meshs = this.createWater(rightSideOptions);
+        meshs = this.createWater(this.jsondata, rightSideOptions, center);
       } else {
         this.createGeometryByopt(rightSideOptions);
         meshs = this.createBuilding();
@@ -132,7 +132,17 @@ export default class GeoPolygon {
     this.watergeometry = watergeometry;
   }
 
-  createWater(rightSideOptions) {
+  createWater(data, rightSideOptions, center) {
+    const meshes = [];
+    const opts = {
+      options: rightSideOptions.waterStyle,
+      center
+    };
+    meshes.push(new Ocean(data, opts, this.viewer));
+    return meshes;
+  }
+
+  _createWater(rightSideOptions) {
     if (this.watergeometry) {
       const meshs = [];
       const curstyle = rightSideOptions[this.optionsField[rightSideOptions.renderType]];
@@ -614,6 +624,51 @@ export default class GeoPolygon {
   setFillColor(rgb) {
     this.layer.meshs.forEach((mesh) => {
       mesh.getObject3d().material.color = new THREE.Color(rgb);
+    });
+  }
+
+  // 设置水流颜色
+  setWaterBaseColor(val) {
+    const normColor = GeoPolygon.normalizeColor(val);
+    this.styleMap.forEach((style, index) => {
+      if (style.renderPlugin.type === 'water') {
+        this.layer.updateSymbol(index, {
+          waterBaseColor: normColor
+        });
+      }
+    });
+  }
+
+  // 设置水流方向
+  setWaterDirection(val) {
+    this.styleMap.forEach((style, index) => {
+      if (style.renderPlugin.type === 'water') {
+        this.layer.updateSymbol(index, {
+          waterDirection: val
+        });
+      }
+    });
+  }
+
+  // 设置水流反射贴图
+  wavePerturbation(val) {
+    this.styleMap.forEach((style, index) => {
+      if (style.renderPlugin.type === 'water') {
+        this.layer.updateSymbol(index, {
+          texWavePerturbation: this.setResUrl(val)
+        });
+      }
+    });
+  }
+
+  // 设置水流波浪贴图
+  setWaveNormal(val) {
+    this.styleMap.forEach((style, index) => {
+      if (style.renderPlugin.type === 'water') {
+        this.layer.updateSymbol(index, {
+          texWaveNormal: this.setResUrl(val)
+        });
+      }
     });
   }
 
