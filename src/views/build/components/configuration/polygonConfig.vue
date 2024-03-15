@@ -186,18 +186,18 @@
                     <ft-input
                       type="number"
                       bottomLabel="x"
-                      :min="-10"
-                      :max="10"
-                      :step="0.1"
+                      :min="-1"
+                      :max="1"
+                      :step="0.01"
                       v-model="polygonStyle.fill['1'].UVOffset[0]"
                       @change="handleChange('UVOffset', state.data.rightSideOptions)"
                     ></ft-input>
                     <ft-input
                       type="number"
                       bottomLabel="y"
-                      :min="-10"
-                      :max="10"
-                      :step="0.1"
+                      :min="-1"
+                      :max="1"
+                      :step="0.01"
                       v-model="polygonStyle.fill['1'].UVOffset[1]"
                       @change="handleChange('UVOffset', state.data.rightSideOptions)"
                     ></ft-input>
