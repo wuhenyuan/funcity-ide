@@ -133,3 +133,12 @@ $endIndex: 100;
     padding-left: $size + px;
   }
 }
+.picture-icon {
+  background: url('@/assets/images/assets-icon-picture.png');
+}
+.video-icon {
+  background: url('@/assets/images/assets-icon-video.png');
+}
+.model-icon {
+  background: url('@/assets/images/assets-icon-modal.png');
+}

@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-31 14:20:50
- * @LastEditTime: 2024-03-06 16:42:58
- * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2024-03-15 14:17:31
+ * @LastEditors: su
  * @Description: 场景设置
  * @FilePath: \funcity-ide\src\views\build\components\EnvironmentThree.vue
 -->
@@ -331,9 +331,10 @@
                     class="avatar-uploader"
                     v-model="state.renderer.envHdr"
                     :multiple="false"
-                    :showFileList="false"
                     :accept="['.hdr']"
                     resourceType="3"
+                    :showFileList="true"
+                    :resouceUpload="true"
                     @change="handleChange('renderer', `渲染器-环境贴图`)"
                   >
                     <i class="iconfont-hdr fs-30"></i>
@@ -739,9 +740,10 @@
                       <ft-upload
                         v-model="state.spaceEffect[index].imgurl"
                         :multiple="false"
-                        :showFileList="false"
                         accept="['.jpg','.jpeg','.png']"
                         resourceType="1"
+                        :showFileList="true"
+                        :resouceUpload="true"
                         @change="handleChange('spaceEffect', `空间特效-特效贴图`)"
                       >
                       </ft-upload>

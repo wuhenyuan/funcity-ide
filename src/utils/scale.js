@@ -1,21 +1,24 @@
 /*
  * @Author: Su
  * @Date: 2022-09-29 11:01:11
- * @LastEditTime: 2022-10-14 11:44:45
+ * @LastEditTime: 2024-03-10 02:45:30
  * @LastEditors: su
  * @Description: scale适应
- * @FilePath: \vue3_vite_template\src\utils\scale.js
+ * @FilePath: \guanqu3d\src\utils\scale.js
  */
 export default class scaleBox {
   constructor(data) {
     this.width = data.width;
     this.height = data.height;
     this.scale = '';
-    this.element = data.element;
+    this.element = data?.element || document.querySelector('body');
     // 默认根据比例缩放、或者根据宽度/高度进行缩放 default width height
     this.status = 'default';
     this.setScale();
     window.addEventListener('resize', () => {
+      this.setScale();
+    });
+    window.addEventListener('fullscreenchange', () => {
       this.setScale();
     });
   }

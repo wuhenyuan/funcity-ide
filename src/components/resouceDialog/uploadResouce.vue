@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2024-03-05 14:38:25
- * @LastEditTime: 2024-03-07 11:32:33
+ * @LastEditTime: 2024-03-13 15:34:12
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\resouceDialog\uploadResouce.vue
@@ -17,18 +17,42 @@
         :rules="rule"
       >
         <el-form-item label="类型:">
-          <ft-radio v-model="formData.type" :list="state.typeList"></ft-radio>
+          <ft-radio
+            @change="handleRadio"
+            v-model="formData.resourceType"
+            :list="state.typeList"
+          ></ft-radio>
         </el-form-item>
-        <template v-if="formData.type !== 'zip压缩包'">
+        <template v-if="formData.resourceType !== 5">
           <el-form-item label="上传文件:">
             <div class="upload-box">
-              <ft-upload
-                v-model="formData.zipFile"
+              <el-upload
+                v-model="formData.file"
                 :multiple="false"
-                :showFileList="false"
                 :accept="accept"
-                resourceType="-1"
+                :drag="true"
+                action="#"
+                :auto-upload="true"
+                :show-file-list="false"
+                :on-remove="handleRemove"
+                :http-request="uploadFile"
               />
+              <template v-if="formData.file">
+                <img
+                  class="upload-view"
+                  v-if="formData.resourceType === 1"
+                  :src="getFileUrl(formData.file)"
+                />
+                <video
+                  class="upload-view"
+                  v-if="formData.resourceType === 2"
+                  :src="getFileUrl(formData.file)"
+                ></video>
+              </template>
+              <div v-else class="el-upload__text flex flex-center flex-wrap">
+                <img src="@/assets/images/assets-upload.png" />
+                <span class="upload-tip flex-100">单击或拖放文件至此处进行上传</span>
+              </div>
             </div>
           </el-form-item>
           <el-form-item label="上传到:">
@@ -81,61 +105,120 @@
               </div>
             </div>
             <div class="upload-zip">
-              <ft-upload
-                v-model="formData.zipFile"
+              <el-upload
+                v-model="formData.file"
                 :multiple="false"
                 :showFileList="false"
                 :accept="accept"
                 resourceType="-1"
                 :drag="true"
+                action="#"
+                :auto-upload="true"
+                :show-file-list="false"
+                :on-remove="handleRemove"
+                :http-request="uploadFile"
               />
-              <span v-if="!formData.zipFile" class="upload-tip">单击或将【zip】文件拖动到此处</span>
+              <div v-if="!formData.file" class="el-upload__text flex flex-center flex-wrap">
+                <img src="@/assets/images/assets-upload.png" />
+                <span class="upload-tip flex-100 text-center">单击或将【zip】文件拖动到此处</span>
+              </div>
+              <div v-else class="el-upload__text flex flex-center flex-wrap">
+                <div class="iconfont iconfont-folder-close"></div>
+                {{ formData.fileName }}
+              </div>
             </div>
           </div>
         </template>
       </el-form>
     </div>
     <footer class="flex flex-justify-end">
-      <el-button class="purple">取消</el-button>
-      <el-button class="purple">确定</el-button>
+      <el-button class="purple" @click="handleClose">取消</el-button>
+      <el-button class="purple" @click="handleSubmit">确定</el-button>
     </footer>
   </ft-dialog>
 </template>
 
 <script setup>
 import { computed, defineEmits, defineProps, reactive } from 'vue';
+import { fileToBase64, getFileUrl } from '@/utils/file';
+import { minioUploadFile } from '@/api/build';
 
-const emits = defineEmits(['update:modelValue']);
+const emits = defineEmits(['update:modelValue', 'close']);
 defineProps({
   modelValue: { type: String },
   title: { type: String, default: '上传素材' }
 });
 const state = reactive({
   typeList: [
-    { id: 1, label: '图片', value: '图片' },
-    { id: 2, label: '视频', value: '视频' },
-    { id: 3, label: 'zip压缩包', value: 'zip压缩包' }
+    { id: 1, label: '图片', value: 1 },
+    { id: 2, label: '视频', value: 2 },
+    { id: 3, label: 'zip压缩包', value: 5 }
   ],
   acceptInfo: {
-    图片: '.png,.jpg,.gif',
-    视频: '.mp4,.webm',
-    zip压缩包: '.zip'
+    1: ['.png', '.jpg', '.gif'],
+    2: ['.mp4', '.webm'],
+    5: ['.zip']
   },
-  uploadList: []
+  uploadList: [],
+  uploadFile: ''
 });
 const formData = reactive({
-  type: 'zip压缩包',
-  zipFile: '',
+  resourceType: 1,
+  file: '',
   uploadSrc: '',
   fileName: ''
 });
 
 const accept = computed(() => {
-  return state.acceptInfo[formData.type];
+  return state.acceptInfo[formData.resourceType]?.toString();
 });
+// 切换类型选择
+const handleRadio = () => {
+  console.log('%c [ handleRadio ]-177', 'font-size:13px; background:#54e41c; color:#98ff60;');
+  formData.file = '';
+  formData.fileName = '';
+};
 // 关闭
 const handleClose = () => {
-  emits('update:modelValue', false);
+  emits('close', true);
+};
+const uploadFile = async (options) => {
+  if (formData.resourceType < 0) return;
+  const { file } = options;
+  if (formData.resourceType === 1) {
+    const base64file = await fileToBase64(file);
+    formData.file = base64file;
+  } else if (formData.resourceType === 5) {
+    formData.file = file;
+  }
+  formData.fileName = file.name;
+  state.uploadFile = file;
+  console.log(
+    '%c [ state.uploadFile ]-185',
+    'font-size:13px; background:#5178e4; color:#95bcff;',
+    formData,
+    file
+  );
+};
+const handleSubmit = () => {
+  const formdata = new FormData();
+  const params = {
+    name: formData.fileName,
+    file: state.uploadFile,
+    // id: localStorage.getItem('sceneId'),
+    // 资源类型 0.三维模型,1.图片,2.视频，3.材质贴图，4.GEOJSON
+    resourceType: String(formData.resourceType),
+    fileType: '4' // 4 城市编辑器
+  };
+  Object.keys(params).forEach((item) => {
+    formdata.append(item, params[item]);
+  });
+  minioUploadFile(formdata).then((res) => {
+    const { code, result } = res.data;
+    if (code !== 200) return;
+    emits('change', emits(`update:modelValue`, result.url));
+    emits('close');
+  });
 };
 </script>
 
@@ -189,25 +272,90 @@ const handleClose = () => {
     border: 1px dashed #979797;
     border-radius: 6px;
     position: relative;
-    :deep(.el-upload-dragger) {
-      width: 100%;
-      height: 100%;
-      border: none;
-    }
-    .upload-tip {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      display: flex;
-      align-items: center;
-      justify-items: center;
-      justify-content: center;
-      text-align: center;
-      color: var(--white-color);
-      opacity: 0.8;
-      pointer-events: none;
+  }
+}
+.upload-box {
+  width: 100%;
+  height: 202px;
+  font-size: 12px;
+  box-sizing: border-box;
+  position: relative;
+  &:hover {
+    border-color: #642cff;
+  }
+  .upload-view {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+    object-fit: contain;
+    padding: 20px;
+    box-sizing: border-box;
+  }
+  .upload-tips {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+  }
+  .remove {
+    height: 20px;
+    line-height: 20px;
+    color: #fff;
+    position: absolute;
+    font-size: 16px;
+    right: 5px;
+    top: 3px;
+    z-index: 2;
+  }
+  .upload-img {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 0;
+  }
+}
+.el-upload__text {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  font-size: 14px;
+  padding: 20px;
+  box-sizing: border-box;
+  pointer-events: none;
+  img {
+    width: 100px;
+    height: 100px;
+  }
+}
+.upload-box > div,
+.upload-zip > div {
+  height: 100%;
+}
+:deep(.el-upload) {
+  width: 100%;
+  height: 100%;
+  // height: 200px;
+  background: #1b1e25;
+  border: none;
+  border-radius: 4px;
+  position: relative;
+  box-sizing: border-box;
+
+  .el-upload-dragger {
+    width: 100%;
+    border: none;
+    height: 100%;
+    box-sizing: border-box;
+    background: transparent !important;
+    padding: 0 !important;
+    &:hover {
+      border: none !important;
     }
   }
 }

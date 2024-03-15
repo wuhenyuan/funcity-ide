@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2022-01-11 18:00:03
- * @LastEditTime: 2024-03-06 17:27:51
+ * @LastEditTime: 2024-03-13 15:03:46
  * @LastEditors: su
  * @Description: 大屏应用相关接口
  * @FilePath: \funcity-ide\src\api\asset.js
@@ -56,7 +56,7 @@ export const getVisualAssetDetailList = (data, base = '/minio') =>
     data: {
       ...data
     },
-    config: { showLoading: true }
+    config: { showLoading: false }
   });
 // 获取某个素材详情
 export const getVisualAssetsDetail = (data, base = '/minio') =>

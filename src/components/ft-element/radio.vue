@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2024-03-06 19:35:52
- * @LastEditTime: 2024-03-06 21:26:44
+ * @LastEditTime: 2024-03-13 15:30:20
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\ft-element\radio.vue
@@ -21,7 +21,7 @@
 <script setup>
 import { defineProps, defineEmits, ref, computed } from 'vue';
 
-const emits = defineEmits(['update:modelValue']);
+const emits = defineEmits(['update:modelValue', 'change']);
 const props = defineProps({
   modelValue: { type: [Number, String] },
   list: {
@@ -34,7 +34,7 @@ const option = computed(() => props.list);
 console.log('%c [ modelData ]-27', 'font-size:13px; background:#82a112; color:#c6e556;', modelData);
 
 const handleChange = (params) => {
-  emits('update:modelValue', params);
+  emits('change', emits('update:modelValue', params));
 };
 </script>
 <style lang="scss" scoped>

@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-09 16:39:19
- * @LastEditTime: 2024-03-07 18:20:11
+ * @LastEditTime: 2024-03-12 14:23:01
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\views\display\index.vue
@@ -221,7 +221,7 @@ import { useStore } from 'vuex';
 import addScene from '@/components/addScene.vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { cityScenesList, cityScenesDelete, cityScenesDeleteBatch } from '@/api/display';
-import { exportFileJSON } from '@/utils/util';
+import { exportFileJSON } from '@/utils/file';
 import { setMinioUrl } from '@/config';
 import UserInfoVue from './components/UserInfo.vue';
 

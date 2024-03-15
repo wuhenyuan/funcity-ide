@@ -275,7 +275,7 @@ input {
   background-color: transparent;
   color: #fff;
 }
-.el-pagination.is-background .el-pager li:not(.disabled).active {
+.el-pagination.is-background .el-pager li:not(.disabled).is-active {
   background-color: transparent;
   border: 1px solid #642cff;
 }

@@ -128,11 +128,12 @@
                       <ft-upload
                         v-model="polygonStyle.fill['1'].uvFilter.filterArr['0'].topUrl"
                         :multiple="false"
-                        :showFileList="false"
                         size="small"
                         accept="['.jpg', '.jpeg', '.png']"
                         bottomLabel="顶面"
                         resourceType="1"
+                        :showFileList="false"
+                        :resouceUpload="true"
                         @change="handleChange('rightSideOptions', state.data.rightSideOptions)"
                       />
                     </div>
@@ -142,6 +143,7 @@
                         v-model="polygonStyle.fill['1'].uvFilter.filterArr['0'].sideUrl"
                         :multiple="false"
                         :showFileList="false"
+                        :resouceUpload="true"
                         size="small"
                         :accept="['.jpg', '.jpeg', '.png']"
                         bottomLabel="侧面"
@@ -234,9 +236,10 @@
             <ft-upload
               v-model="polygonStyle.waveNormal"
               :multiple="false"
-              :showFileList="false"
               :accept="['.jpg', '.jpeg', '.png']"
               resourceType="1"
+              :showFileList="true"
+              :resouceUpload="true"
               @change="handleChange('waveNormal', polygonStyle.waveNormal)"
             >
             </ft-upload>
@@ -247,9 +250,10 @@
             <ft-upload
               v-model="polygonStyle.wavePerturbation"
               :multiple="false"
-              :showFileList="false"
               :accept="['.jpg', '.jpeg', '.png']"
               resourceType="1"
+              :showFileList="true"
+              :resouceUpload="true"
               @change="handleChange('wavePerturbation', polygonStyle.wavePerturbation)"
             >
             </ft-upload>
