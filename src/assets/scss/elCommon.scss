@@ -307,7 +307,7 @@ input {
   background-color: transparent;
   color: #fff;
 }
-.el-pagination.is-background .el-pager li:not(.disabled).active {
+.el-pagination.is-background .el-pager li:not(.disabled).is-active {
   background-color: transparent;
   border: 1px solid #642cff;
 }
@@ -320,7 +320,7 @@ input {
   color: #b4b7c1;
   border: none;
   &.is-active {
-    color: #642cff;
+    color: #642cff !important;
   }
 }
 .el-pagination button:not(:disabled):hover,
@@ -565,13 +565,22 @@ textarea,
 }
 .el-dialog {
   &.resouceDialog {
-    height: 600px;
+    height: 550px;
+    .el-dialog__header {
+      margin: 0 !important;
+      border-bottom: 1px solid #3e4049;
+    }
+    .el-dialog__body {
+      height: calc(100% - 52px);
+      padding: 4px 20px !important;
+      padding-bottom: 0 !important;
+    }
   }
   .el-dialog__header {
     text-align: left;
   }
   .el-dialog__body {
     height: calc(100% - 52px);
-    padding: 10px 20px !important;
+    // padding: 10px 20px !important;
   }
 }

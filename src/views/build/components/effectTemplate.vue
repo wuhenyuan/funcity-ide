@@ -35,7 +35,7 @@
 import { defineProps, defineEmits, onMounted } from 'vue';
 import { setMinioUrl } from '@/config';
 
-defineProps({
+const props = defineProps({
   state: {
     type: Object,
     default: () => {}
@@ -45,7 +45,8 @@ defineProps({
 const emits = defineEmits(['handleEffect']);
 
 const handleClick = (val) => {
-  emits('handleEffect', val);
+  const checkedItem = props.state.template[0].list[0];
+  if (checkedItem.id !== val.id) emits('handleEffect', val);
 };
 
 onMounted(() => {});

@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-12-29 15:37:18
- * @LastEditTime: 2024-03-08 09:58:05
+ * @LastEditTime: 2024-03-15 14:27:34
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\ft-element\fillList.vue
@@ -73,10 +73,11 @@
               <ft-upload
                 v-model="item[subItem]"
                 :multiple="false"
-                :showFileList="false"
                 size="small"
                 :accept="['.jpg', '.jpeg', '.png']"
                 resourceType="1"
+                :showFileList="false"
+                :resouceUpload="true"
                 @change="handleChangeimg(item, subItem)"
               >
               </ft-upload>
@@ -364,9 +365,14 @@ onMounted(() => {
   font-size: 12px;
 }
 .collClassify {
-  width: 90%;
-  position: fixed;
-  left: 5%;
+  // width: 90%;
+  // position: fixed;
+  // left: 5%;
+  width: 290px;
+  position: absolute;
+  // left: -52%;
+  right: 0;
+  top: 35px;
   min-height: 100px;
   max-height: 300px;
   overflow: hidden;

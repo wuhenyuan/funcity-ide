@@ -1,14 +1,24 @@
 /*
  * @Author: Su
  * @Date: 2023-10-26 16:30:12
- * @LastEditTime: 2024-03-11 16:02:45
+ * @LastEditTime: 2024-03-12 10:02:12
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\api\build.js
  */
 import request from '@/utils/axios';
 
-// 大屏封面-上传资源 关联资产库
+/**
+ *  大屏封面-上传资源 关联资产库
+ * fileType 文件类型 1.个人大屏文件,2.个人页面资产,3.个人场景资产,4.城市编辑器资产
+ * resourceType	资源类型 0.三维模型,1.图片,2.视频，3.材质贴图，4.GEOJSON,5.压缩包(zip)
+ * {
+ * fileType：4,
+ * file:'',
+ * name:'',
+ * resourceType:''
+ * }
+ * */
 export const minioUploadFile = (params) =>
   request({
     url: `/bi-system/minio/uploadFile`,

@@ -1,7 +1,7 @@
 <!--
  * @Author: your name
  * @Date: 2023-04-23 14:08:27
- * @LastEditTime: 2024-03-07 11:31:06
+ * @LastEditTime: 2024-03-15 14:32:00
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\ft-element\upload.vue
@@ -13,6 +13,7 @@
     @mouseleave.stop="state.showTip = false"
   >
     <el-upload
+      v-if="!resouceUpload"
       ref="uploadRef"
       v-model="modelData"
       action="#"
@@ -22,6 +23,7 @@
       :http-request="uploadFile"
       :accept="acceptList"
       :drag="drag"
+      @change="handleChange"
     >
       <!-- <template v-if="!modelData || state.showTip"> -->
       <template v-if="uploadSize === 'large'">
@@ -51,11 +53,34 @@
         </template>
       </template>
     </el-upload>
+    <div
+      v-else
+      class="resouceUpload"
+      @mouseover="state.showResBotton = true"
+      @mouseleave="state.showResBotton = false"
+      @click="handleResoceClick"
+    >
+      <template v-if="modelResData">
+        <template v-if="isHDR">
+          <img v-if="state.hdrImg" :src="state.hdrImg" />
+          <i v-else class="iconfont-hdr fs-30"></i>
+        </template>
+        <img v-else-if="isZIP(modelResData)" src="" alt="" />
+        <img v-else-if="!isHDR" class="upload-img" :src="getFileUrl(modelResData)" alt="" />
+      </template>
+      <div class="upload-tips" v-if="showFileList && (!modelResData || state.showResBotton)">
+        <el-button class="purple" @click.stop="resouceDialogVisible = true"> 选择素材 </el-button>
+      </div>
+    </div>
     <div class="bottomLabel" v-if="bottomLabel">
       {{ bottomLabel }}
     </div>
   </div>
-  <resouceDialog v-if="resouceDialogVisible" v-model="resouceDialogVisible" />
+  <resouceDialog
+    :visible="resouceDialogVisible"
+    v-model="modelResData"
+    @close="resouceDialogVisible = false"
+  />
 </template>
 <script setup>
 import { defineProps, defineEmits, ref, watch, computed, reactive } from 'vue';
@@ -63,6 +88,7 @@ import { vectorUploadFile } from '@/api/build';
 import { setMinioUrl } from '@/config';
 import { getImageFromHdr } from '@/utils/hdrToImage';
 import resouceDialog from '@/components/resouceDialog/index.vue';
+import { cloneDeep } from 'lodash';
 
 const props = defineProps({
   modelValue: { type: [String, Number] },
@@ -74,15 +100,20 @@ const props = defineProps({
   size: { type: String, default: 'large' },
   bottomLabel: { type: String, default: '' },
   // 是否 允许拖拽上传
-  drag: { type: Boolean, default: false }
+  drag: { type: Boolean, default: false },
+  // 是否打开资源选择 否则默认使用上传
+  resouceUpload: { type: Boolean, default: false }
 });
 
 const emits = defineEmits(['change', `update:modelValue`]);
 const modelData = ref(props.modelValue);
+const modelResData = ref(cloneDeep(props.modelValue));
 const resouceDialogVisible = ref(false);
 const state = reactive({
   showTip: false,
-  hdrImg: null
+  hdrImg: null,
+  // 选择素材按钮 没有资源时显示 有资源后隐藏 鼠标移入显示 鼠标移出隐藏
+  showResBotton: true
 });
 const acceptList = computed(() => {
   let res = props.accept;
@@ -94,6 +125,9 @@ const acceptList = computed(() => {
 const isHDR = computed(() => {
   return acceptList.value.indexOf('.hdr') >= 0;
 });
+const isZIP = (url) => {
+  return url.indexOf('.zip') >= 0;
+};
 const uploadSize = computed(() => {
   return props.size;
 });
@@ -123,11 +157,19 @@ const uploadFile = (options) => {
   vectorUploadFile(formdata).then((res) => {
     const { code, result } = res.data;
     if (code !== 200) return;
+    if (isHDR.value) {
+      hdrPreviewImg(result.url);
+    }
     emits('change', emits(`update:modelValue`, result.url));
   });
 };
 const handleRemove = () => {
   emits('change', emits(`update:modelValue`, ''));
+};
+const handleResoceClick = () => {
+  if (props.resouceUpload && !props.showFileList) {
+    resouceDialogVisible.value = true;
+  }
 };
 watch(
   () => props.modelValue,
@@ -137,6 +179,13 @@ watch(
     } else modelData.value = n;
   },
   { immediate: true, deep: true }
+);
+watch(
+  () => modelResData.value,
+  (n) => {
+    console.log('%c [ n ]-160', 'font-size:13px; background:#9e4318; color:#e2875c;', n);
+    emits('change', emits(`update:modelValue`, n));
+  }
 );
 </script>
 <style lang="scss" scoped>

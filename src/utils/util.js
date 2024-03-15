@@ -2,7 +2,7 @@
 /*
  * @Author: your name
  * @Date: 2021-05-13 16:35:26
- * @LastEditTime: 2024-03-06 17:05:29
+ * @LastEditTime: 2024-03-15 14:47:53
  * @LastEditors: su
  * @Description: In User Settings Edit
  * @FilePath: \funcity-ide\src\utils\util.js
@@ -235,72 +235,7 @@ export const decode = (base64) => {
   // 编码转字符串(对base64转编码)
   return decodeURI(atob(base64));
 };
-/**
- *
- * @param {*} str
- * @param {*} characters
- * @returns
- */
-export const base64Encode = (str) => {
-  let base64 = '';
-  const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
-  const len = str.length;
-  let i = 0;
 
-  while (i < len) {
-    const byte1 = str.charCodeAt((i += 1)) & 0xff;
-    if (i === len) {
-      base64 += characters.charAt(byte1 >> 2);
-      base64 += characters.charAt((byte1 & 0x3) << 4);
-      base64 += '==';
-      break;
-    }
-
-    const byte2 = str.charCodeAt((i += 1));
-    if (i === len) {
-      base64 += characters.charAt(byte1 >> 2);
-      base64 += characters.charAt(((byte1 & 0x3) << 4) | ((byte2 & 0xf0) >> 4));
-      base64 += characters.charAt((byte2 & 0xf) << 2);
-      base64 += '=';
-      break;
-    }
-
-    const byte3 = str.charCodeAt((i += 1));
-    base64 += characters.charAt(byte1 >> 2);
-    base64 += characters.charAt(((byte1 & 0x3) << 4) | ((byte2 & 0xf0) >> 4));
-    base64 += characters.charAt(((byte2 & 0xf) << 2) | ((byte3 & 0xc0) >> 6));
-    base64 += characters.charAt(byte3 & 0x3f);
-  }
-
-  return base64;
-};
-
-/** base64 转 File 对象
-   /* @param data base64
-   /* @param filename 自定义文件名
-   /* @return File 对象
-   */
-export const base64ToFile = (data, filename) => {
-  const yasuo = base64Encode(data);
-  console.log('%c [ yasuo ]-285', 'font-size:13px; background:#9b82f3; color:#dfc6ff;', yasuo);
-  const arr = data.split(',');
-  const mime = arr[0].match(/:(.*?);/)[1];
-  const bstr = atob(arr[1]);
-  let n = bstr.length;
-  const u8arr = new Uint8Array(n);
-  const suffixArr = mime.split('/');
-  let name = '';
-  if (suffixArr.length && !filename) {
-    const suffix = suffixArr[suffixArr.length - 1];
-    // eslint-disable-next-line prefer-template
-    name = new Date().getTime() + '-' + Math.floor(Math.random() * 10000) + '.' + suffix;
-  }
-  // eslint-disable-next-line no-plusplus
-  while (n--) {
-    u8arr[n] = bstr.charCodeAt(n);
-  }
-  return new File([u8arr], name, { type: mime });
-};
 // 中文提取
 export const getChinese = (res) => {
   return res.match(/[\u4e00-\u9fa5]/g).join('');
@@ -325,37 +260,13 @@ export const getRound = (res) => {
   return round(res, -2);
 };
 
-/**
- * 导出JSON文件的方法，导出并直接进行下载
- *
- * @param {Array|Object|JSONString} 传入导出json文件的数据, 格式为json数组或json对象或者json字符串
- * @param {String}  导出json文件的文件名称
- */
-export const exportFileJSON = (data = {}, filename = 'dataJSON.json') => {
-  if (typeof data === 'object' || (Array.isArray(data) && typeof data[0] === 'object'))
-    // eslint-disable-next-line no-param-reassign
-    data = JSON.stringify(data, null, 4);
-
-  // 导出数据
-  const blob = new Blob([data], { type: 'text/json' });
-  const clickEvent = new MouseEvent('click');
-  const a = document.createElement('a');
-
-  a.download = filename;
-  a.href = window.URL.createObjectURL(blob);
-  a.dataset.downloadurl = ['text/json', a.download, a.href].join(':');
-  a.dispatchEvent(clickEvent);
-};
-export const downloadBase64Image = (base64, fileName) => {
-  const a = document.createElement('a');
-  a.href = base64;
-  a.download = fileName;
-  a.style.display = 'none';
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-};
 // 去除字符串前后空格
 export const trim = (str) => {
   return str.replace(/^\s+|\s+$/g, '');
+};
+// 获取文件格式
+export const getFileType = (res) => {
+  const regex = /\.(\w+)$/;
+  const match = res.match(regex);
+  return match ? match[1] : null;
 };

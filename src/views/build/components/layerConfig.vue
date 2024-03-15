@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-11-27 16:39:39
- * @LastEditTime: 2024-03-07 14:35:32
+ * @LastEditTime: 2024-03-15 14:17:17
  * @LastEditors: su
  * @Description: 图层设置
  * @FilePath: \funcity-ide\src\views\build\components\layerConfig.vue
@@ -272,12 +272,12 @@
                 <ft-upload
                   v-model="state.styleConfig.fill"
                   :multiple="false"
-                  :showFileList="false"
                   :accept="['.jpg', '.jpeg', '.png']"
+                  :showFileList="true"
+                  :resouceUpload="true"
                   resourceType="1"
                   @change="handleChange('fill', state.styleConfig.fill)"
-                >
-                </ft-upload>
+                />
               </div>
             </el-form-item>
             <template v-if="state.styleConfig.fill">
@@ -387,9 +387,10 @@
                     <ft-upload
                       v-model="lineStyle.img.fill"
                       :multiple="false"
-                      :showFileList="false"
                       :accept="['.jpg', '.jpeg', '.png']"
                       resourceType="1"
+                      :showFileList="true"
+                      :resouceUpload="true"
                       @change="handleChange('fill', lineStyle.img)"
                     />
                   </div>
@@ -511,9 +512,10 @@
                   <ft-upload
                     v-model="state.styleConfig['1'].markerFile"
                     :multiple="false"
-                    :showFileList="false"
                     :accept="['.jpg', '.jpeg', '.png']"
                     resourceType="1"
+                    :showFileList="true"
+                    :resouceUpload="true"
                     @change="handleChange('markerFile', state.styleConfig['1'].markerFile)"
                   >
                     <template #newbtn>
@@ -653,9 +655,10 @@
                 <ft-upload
                   v-model="state.styleConfig.outline.config.linePatternFile"
                   :multiple="false"
-                  :showFileList="false"
                   :accept="['.jpg', '.jpeg', '.png']"
                   resourceType="1"
+                  :showFileList="true"
+                  :resouceUpload="true"
                   @change="
                     handleChange(
                       'linePatternFile',
@@ -743,9 +746,10 @@
                 <ft-upload
                   v-model="state.styleConfig.sidePolygon.config.material.baseColorTexture"
                   :multiple="false"
-                  :showFileList="false"
                   :accept="['.jpg', '.jpeg', '.png']"
                   resourceType="1"
+                  :showFileList="true"
+                  :resouceUpload="true"
                   @change="
                     handleChange(
                       'baseColorTexture',
@@ -960,9 +964,10 @@
                 <ft-upload
                   v-model="state.styleConfig.ssr.config.material.metallicRoughnessTexture"
                   :multiple="false"
-                  :showFileList="false"
                   :accept="['.jpg', '.jpeg', '.png']"
                   resourceType="1"
+                  :showFileList="true"
+                  :resouceUpload="true"
                   @change="
                     handleChange(
                       'metallicRoughnessTexture',
@@ -1010,9 +1015,10 @@
                 <ft-upload
                   v-model="state.styleConfig.ssr.config.material.normalTexture"
                   :multiple="false"
-                  :showFileList="false"
                   :accept="['.jpg', '.jpeg', '.png']"
                   resourceType="1"
+                  :showFileList="true"
+                  :resouceUpload="true"
                   @change="
                     handleChange(
                       'normalTexture',
@@ -1053,9 +1059,10 @@
                 <ft-upload
                   v-model="state.styleConfig.aoEffect.config.material.occlusionTexture"
                   :multiple="false"
-                  :showFileList="false"
                   :accept="['.jpg', '.jpeg', '.png']"
                   resourceType="1"
+                  :showFileList="true"
+                  :resouceUpload="true"
                   @change="
                     handleChange(
                       'occlusionTexture',
@@ -1148,9 +1155,10 @@
                   <ft-upload
                     v-model="state.styleConfig.water.config.texWaveNormal"
                     :multiple="false"
-                    :showFileList="false"
                     :accept="['.jpg', '.jpeg', '.png']"
                     resourceType="1"
+                    :showFileList="true"
+                    :resouceUpload="true"
                     @change="
                       handleChange(
                         'texWaveNormal',
@@ -1167,9 +1175,10 @@
                   <ft-upload
                     v-model="state.styleConfig.water.config.texWavePerturbation"
                     :multiple="false"
-                    :showFileList="false"
                     :accept="['.jpg', '.jpeg', '.png']"
                     resourceType="1"
+                    :showFileList="true"
+                    :resouceUpload="true"
                     @change="
                       handleChange(
                         'texWavePerturbation',

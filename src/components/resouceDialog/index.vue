@@ -1,19 +1,24 @@
 <!--
  * @Author: Su
  * @Date: 2024-02-27 16:39:52
- * @LastEditTime: 2024-03-11 16:58:30
+ * @LastEditTime: 2024-03-15 10:36:05
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\resouceDialog\index.vue
 -->
 <template>
-  <ft-dialog custom-class="resouceDialog" title="素材选择" :visible="true" @close="handleClose">
+  <ft-dialog
+    custom-class="resouceDialog"
+    :title="!type ? '资源选择' : '素材选择'"
+    :visible="dislogVisible"
+    @close="handleClose"
+  >
     <div class="header flex">
       <div
         :class="[`header-item`, { active: item.id === state.activeHeader }]"
         v-for="item in state.headerData"
         :key="item"
-        @click="state.activeHeader = item.id"
+        @click="handleChangeTab(item)"
       >
         {{ item.name }}
       </div>
@@ -26,40 +31,93 @@
           :class="[`menu-list`, { active: state.menuActive === item.id }]"
           v-for="item in state.headerData[state.activeHeader].list"
           :key="item.id"
-          :title="item.name"
+          :title="item.label"
         >
-          {{ item.name }}
+          {{ item.label }}
         </div>
       </div>
       <!-- 右侧列表 -->
-      <div class="content flex flex-wrap">
-        <div
-          class="upload-box"
-          @click="state.showUploadResouce = true"
-          v-if="state.activeHeader === 1"
-        >
-          <img :src="state.uploadImg" alt="" />
-          <span class="upload-text">上传本应用资产</span>
+      <div class="content">
+        <div class="img-list flex flex-wrap">
+          <div
+            class="upload-box"
+            @click="(state.showUploadResouce = true), (state.visible = true)"
+            v-if="state.activeHeader === 1"
+          >
+            <img :src="state.uploadImg" alt="" />
+            <span class="upload-text">上传本应用资产</span>
+          </div>
+          <div
+            :class="[`img-item`, { active: state.chooseImg.id === item.id }]"
+            v-for="item in state.menuData"
+            :key="item"
+            :title="item.name"
+            @click="handleChoose(item)"
+            @dblclick="handleSetModel"
+          >
+            <video
+              v-if="getFileType(item.url).indexOf(state.acceptInfo['2'].toString()) >= 0"
+              :src="getFileUrl(item.url)"
+            ></video>
+            <img v-if="getFileType(item.url) === 'geojson'" src="@/assets/images/json.png" alt="" />
+            <img v-else-if="getFileType(item.url) === 'zip'" :src="getFileUrl(item.cover)" alt="" />
+            <img v-else :src="getFileUrl(item.url)" alt="" />
+            <div :class="`tip-img ${getTipInfo(item)}`"></div>
+          </div>
         </div>
-        <div class="img-item"></div>
+        <div class="flex flex-center">
+          共{{ state.pageQuery.pageTotal }}条
+          <el-pagination
+            background
+            layout="prev, pager, next"
+            :page-size="state.pageQuery.pageSize"
+            @current-change="getAssetDetailList"
+            :total="state.pageQuery.pageTotal"
+          />
+        </div>
       </div>
     </div>
   </ft-dialog>
-  <uploadResouce v-if="state.showUploadResouce" v-model="state.showUploadResouce" />
+  <uploadResouce
+    @close="state.visible = false"
+    v-if="state.showUploadResouce && state.visible"
+    v-model="state.showUploadResouce"
+  />
 </template>
 
 <script setup>
-import { onMounted, reactive, defineEmits, defineProps } from 'vue';
-import { getAssetsGroup, getMinioLargeSystemPage } from '@/api/asset';
-// import { getPublicResourceDetailList } from '@/api/build';
-// import { menuTag } from '@/option/config';
+import { onMounted, reactive, defineEmits, defineProps, computed } from 'vue';
+import { getAssetsGroup, getVisualAssetDetailList } from '@/api/asset';
+import { getFileUrl } from '@/utils/file';
+import { getFileType } from '@/utils/util';
+// import { pageQuery } from 'ft-component-set';
 import uploadResouce from '@/components/resouceDialog/uploadResouce.vue';
 
-const emits = defineEmits(['update:modelValue']);
-defineProps({
-  modelValue: { type: String }
+const emits = defineEmits(['update:modelValue', 'clsoe']);
+const props = defineProps({
+  modelValue: { type: String },
+  // 0代表资源。1代表素材
+  type: { type: Number, default: 1 },
+  visible: { type: Boolean, default: false }
+});
+const dislogVisible = computed(() => {
+  return props.visible;
 });
 const state = reactive({
+  chooseImg: '',
+  pageQuery: {
+    pageSize: 11,
+    current: 1,
+    pageTotal: 1,
+    pages: 1
+  },
+  acceptInfo: {
+    1: ['.png', '.jpg', '.gif'],
+    2: ['.mp4', '.webm'],
+    4: ['.geojson', '.json'],
+    5: ['.zip']
+  },
+  visible: false,
   showUploadResouce: false,
   activeHeader: 0,
   headerData: [
@@ -73,132 +131,126 @@ const state = reactive({
   resourceType: 1,
   uploadImg:
     'data:image/png;base64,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',
-  menuList: [
-    {
-      name: '标题栏',
-      sortId: 22,
-      status: 1,
-      count: 37,
-      createdBy: 'lchesism',
-      createdTime: '2023-08-17 17:32:46',
-      updatedBy: 'ceshiV10',
-      updatedTime: '2023-12-26 17:05:15',
-      id: 22,
-      userId: 6
-    },
-    {
-      name: '面板框',
-      sortId: 25,
-      status: 1,
-      count: 44,
-      createdBy: 'lchesism',
-      createdTime: '2023-08-17 17:33:45',
-      updatedBy: 'ceshiV10',
-      updatedTime: '2023-12-26 17:05:10',
-      id: 23,
-      userId: 6
-    },
-    {
-      name: '数据面板',
-      sortId: 24,
-      status: 1,
-      count: 51,
-      createdBy: 'lchesism',
-      createdTime: '2023-08-17 17:34:07',
-      updatedBy: 'ceshiV10',
-      updatedTime: '2023-12-26 17:05:11',
-      id: 24,
-      userId: 6
-    },
-    {
-      name: '圆',
-      sortId: 27,
-      status: 1,
-      count: 41,
-      createdBy: 'lchesism',
-      createdTime: '2023-08-17 17:34:44',
-      updatedBy: 'ceshiV10',
-      updatedTime: '2023-12-26 17:05:07',
-      id: 25,
-      userId: 6
-    }
-  ],
+  menuList: [],
   menuActive: null,
   menuData: []
 });
 
 // 获取图标资源
-const getIconData = () => {
-  getAssetsGroup().then((res) => {
+const getIconData = async () => {
+  state.headerData = await getAssetsGroup().then((res) => {
     const { success, result } = res.data;
-    if (!success) return;
+    if (!success) return false;
+    let headerData = [];
     // 系统资产分组列表赋值
     Object.keys(result).forEach((item) => {
       state.headerData.forEach((subItem, subIndex) => {
         if (item === subItem.mode) {
-          const resultData = result[item];
-          state.headerData[subIndex].list =
-            resultData?.list.length === 0 ? [{ name: '全部' }] : resultData?.list;
-          state.headerData[subIndex].allCount = resultData?.allCount;
-          // state.headerData[subIndex] = { ...resultData, ...state.headerData[subIndex] };
+          let resultData = [{ list: [{ label: '全部', id: -2 }] }];
+          if (result[item].list.length > 0) {
+            resultData = result[item]?.list.filter((key) => key.type === props.type);
+          }
+          state.headerData[subIndex] = { ...state.headerData[subIndex], ...resultData[0] };
+          headerData = state.headerData;
         }
       });
     });
+    return headerData;
   });
 };
-async function handleClickMenu(item) {
+// 获取右侧资源列表
+const getAssetDetailList = (current = 1) => {
+  getVisualAssetDetailList({
+    size: state.pageQuery.pageSize,
+    current,
+    fileType: '4',
+    groupId: state.menuActive || -2,
+    time: 1,
+    resourceType: ''
+  })
+    .then((res) => {
+      const { success, result } = res.data;
+      if (!success) return;
+      state.menuData = result.records;
+      state.pageQuery.pageTotal = result.total;
+      state.pageQuery.pages = result.pages;
+    })
+    .catch((res) => {
+      console.log('%c [ res ]-163', 'font-size:13px; background:#8e1053; color:#d25497;', res);
+    });
+};
+const handleClickMenu = (item) => {
   if (state.menuActive === item.id) return;
   state.menuActive = item.id;
-  const pageData = await getMinioLargeSystemPage({ size: 12, current: 1, groupIds: [item.id] });
-  console.log(
-    '%c [ pageData ]-153',
-    'font-size:13px; background:#0eab17; color:#52ef5b;',
-    pageData
-  );
-  // .then((res) => {
-  //   const { success, result } = res;
-  //   if (!success) return;
-  //   state.menuData = result;
-  //   console.log(
-  //     '%c [ state.menuData ]-231',
-  //     'font-size:13px; background:#aabae0; color:#eefeff;',
-  //     state.menuData
-  //   );
-  // })
-  // .catch((res) => {
-  //   console.log('%c [ res ]-163', 'font-size:13px; background:#8e1053; color:#d25497;', res);
-  // });
-}
-
+  getAssetDetailList();
+};
+const handleChangeTab = (item) => {
+  state.activeHeader = item.id;
+  handleClickMenu(item.list[0]);
+};
+const getTipInfo = (res) => {
+  const type = getFileType(res.url);
+  let iconName = '';
+  switch (type) {
+    case 'png':
+    case 'jpg':
+    case 'gif':
+      iconName = 'picture-icon';
+      break;
+    case 'mp4':
+    case 'webm':
+      iconName = 'video-icon';
+      break;
+    case 'hdr':
+      iconName = 'iconfont iconfont-hdr';
+      break;
+    case 'geojson':
+    case 'json':
+      iconName = 'iconfont iconfont-json-full';
+      break;
+    case 'glb':
+      iconName = 'model-icon';
+      break;
+    case 'zip':
+      iconName = 'iconfont iconfont-zip';
+      break;
+    default:
+      break;
+  }
+  return iconName;
+};
 // 关闭
 const handleClose = () => {
-  emits('update:modelValue', false);
+  emits('close');
+  // emits('update:modelValue', false);
+};
+// 图片选择
+const handleChoose = (res) => {
+  state.chooseImg = res;
+  console.log(
+    '%c [ res ]-223',
+    'font-size:13px; background:#ae5a4f; color:#f29e93;',
+    res,
+    props.modelValue
+  );
+};
+// 双击确认
+const handleSetModel = () => {
+  emits('update:modelValue', state.chooseImg.url);
+  handleClose();
 };
 onMounted(() => {
-  getIconData();
+  getIconData().then(() => {
+    if (state.headerData[0].list.length > 0) handleChangeTab(state.headerData[0]);
+  });
 });
 </script>
 
 <style lang="scss" scoped>
-:deep(.resouceDialog) {
-  height: 600px;
-  .el-dialog__header {
-    text-align: left;
-  }
-  .el-dialog__body {
-    padding: 10px 20px !important;
-  }
-}
-.resouceDialog {
-  position: fixed;
-  //   left: calc(100% - 400px);
-  //   top: calc(100% - 300px);
-}
 .header {
   height: 40px;
   line-height: 40px;
   position: relative;
-  // border-bottom: 2px solid #e4e7ed;
   &::after {
     content: '';
     width: 100%;
@@ -233,14 +285,17 @@ onMounted(() => {
   }
 }
 .resouce-body {
-  height: calc(100% - 52px);
+  height: calc(100% - 50px);
   box-sizing: border-box;
-  padding: 10px 0;
+  padding-top: 4px;
+  // background: #181a24;
+  // padding: 10px 0;
   .menu {
     width: 115px;
     height: 100%;
     overflow: auto;
     text-align: center;
+    border-right: 1px solid rgba(255, 255, 255, 0.4);
     &-list {
       height: 40px;
       line-height: 40px;
@@ -263,6 +318,10 @@ onMounted(() => {
   }
   .content {
     width: calc(100% - 115px);
+    // background: #181a24;
+    .img-list {
+      height: calc(100% - 40px);
+    }
     .upload-box {
       margin: 7px 8px;
       width: 140px;
@@ -288,6 +347,39 @@ onMounted(() => {
         left: 0;
         font-size: 14px;
         z-index: 1;
+      }
+    }
+    .img-item {
+      width: 140px;
+      height: 98px;
+      margin: 7px 8px;
+      cursor: pointer;
+      box-sizing: border-box;
+      position: relative;
+      border-radius: 5px;
+      &.active {
+        border: 1px solid #642cff;
+      }
+      img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+      .tip-img {
+        position: absolute;
+        right: 5px;
+        top: 5px;
+        width: 20px;
+        height: 20px;
+        z-index: 5;
+        font-size: 20px;
+        background-size: contain;
+        &.iconfont {
+          background: var(--system-linear-color);
+          background-clip: text;
+          -webkit-background-clip: text !important;
+          -webkit-text-fill-color: transparent !important;
+        }
       }
     }
   }

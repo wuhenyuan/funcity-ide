@@ -15,7 +15,6 @@ import router from '@/router';
 let loadingInstance = '';
 let isExpire = false;
 const loadOption = { text: '', background: 'rgba(0,0,0,0.5)', spinner: '' };
-// 生产配置问题 暂时写死
 const BASEURL = process.env.VITE_APP_API_BASE_URL;
 // const BASEURL =
 //   process.env.NODE_ENV === 'development'

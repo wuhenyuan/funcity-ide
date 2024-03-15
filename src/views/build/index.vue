@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2024-03-11 17:42:47
+ * @LastEditTime: 2024-03-15 14:46:51
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -115,7 +115,8 @@ import {
 } from '@/api/build';
 import { cityStyleList, cityStyleChat } from '@/api/style';
 // import { getAssetsGroup } from '@/api/asset';
-import { getDateTime, uuid, base64ToFile, downloadBase64Image } from '@/utils/util';
+import { getDateTime, uuid } from '@/utils/util';
+import { downloadBase64Image, base64ToFile } from '@/utils/file';
 import { getActive, setActive } from '@/utils/auth';
 import useFrontToMap from '@/hooks/useFrontToMap';
 import LoadingController from '@/utils/loading';
@@ -340,16 +341,20 @@ const handleEffect = (params) => {
     confirmButtonText: '确认应用模板',
     cancelButtonText: '取消',
     type: 'warning'
-  }).then(() => {
-    // state.layers = [];
-    getCityStyle(params);
-    store.commit('updateActiveField', {
-      fields: ['styleType'],
-      values: [params.id]
+  })
+    .then(() => {
+      // state.layers = [];
+      getCityStyle(params);
+      store.commit('updateActiveField', {
+        fields: ['styleType'],
+        values: [params.id]
+      });
+      state.cityTemplate.template[0].list = [params];
+      loadingController.showLoading(true, 90);
+    })
+    .catch((e) => {
+      console.log('%c [ e ]-354', 'font-size:13px; background:#3113aa; color:#7557ee;', e);
     });
-    state.cityTemplate.template[0].list = [params];
-    loadingController.showLoading(true, 90);
-  });
 };
 
 // 获取效果模板列表
