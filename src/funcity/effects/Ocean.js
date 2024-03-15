@@ -1,0 +1,282 @@
+/* eslint-disable import/extensions */
+/* eslint-disable no-multi-assign */
+/* eslint-disable no-param-reassign */
+import * as THREE from 'three';
+import earcut from 'earcut';
+import { Water } from 'three/examples/jsm/objects/Water2.js';
+import * as BufferGeometryUtils from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import * as maptalks from 'maptalks';
+import { BaseObject } from 'maptalks.three';
+// import Water from './Water2';
+import { setMinioUrl } from '../config';
+
+if (import.meta.env.DEV) {
+  window.THREE = THREE;
+  window.maptalks = maptalks;
+  window.Water = Water;
+}
+
+const OPTIONS = {
+  textureWidth: 512,
+  textureHeight: 512,
+  sunColor: 0xffffff,
+  betaVersion: 0,
+  waterNormals: null,
+  side: THREE.DoubleSide,
+  depthTest: true,
+  alpha: 0.5,
+  waterColor: '#15e8a9',
+  noiseScale: 0.1,
+  interactive: false,
+  altitude: 0
+};
+
+function getSingleGeometry(polygon, layer, centerPt) {
+  // if lnglats
+  if (Array.isArray(polygon)) {
+    polygon = new maptalks.Polygon(polygon);
+  }
+
+  const shell = polygon.getShell();
+  const holes = polygon.getHoles();
+  const lnglats = shell;
+  const positions = [];
+  const holesIndices = [];
+  const positionsV = [];
+  lnglats.forEach((lnglat) => {
+    const v = layer.coordinateToVector3(lnglat).sub(centerPt);
+    positions.push(v.x, v.y, v.z);
+    positionsV.push(v);
+  });
+  if (holes && holes.length > 0) {
+    holes.forEach((hole) => {
+      holesIndices.push(positionsV.length);
+      // eslint-disable-next-line sonarjs/no-identical-functions
+      hole.forEach((lnglat) => {
+        const v = layer.coordinateToVector3(lnglat).sub(centerPt);
+        positions.push(v.x, v.y, v.z);
+        positionsV.push(v);
+      });
+    });
+  }
+  const hole = holesIndices.length > 0 ? holesIndices : undefined;
+  const faces = earcut(positions, hole, 3);
+
+  return {
+    positionsV,
+    faces
+  };
+}
+
+function _calculateUVCoordinates(geometry) {
+  const min = new THREE.Vector3();
+  const max = new THREE.Vector3();
+  geometry.computeBoundingBox();
+  min.copy(geometry.boundingBox.min);
+  max.copy(geometry.boundingBox.max);
+
+  const range = new THREE.Vector3();
+  range.subVectors(max, min);
+
+  const uv = [];
+  const positions = geometry.attributes.position.array;
+  for (let i = 0; i < positions.length; i += 3) {
+    const relativePos = new THREE.Vector3()
+      .fromArray([positions[i], positions[i + 1], positions[i + 2]])
+      .sub(min)
+      .divide(range);
+    const u = relativePos.x;
+    const v = relativePos.y;
+    uv.push(u, v);
+  }
+
+  geometry.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(uv), 2));
+}
+
+function getOceanGeometry(polygon, layer, centerPt) {
+  const geometry = new THREE.BufferGeometry();
+  let positions = [];
+  let fcs = [];
+  if (polygon instanceof maptalks.Polygon) {
+    const { positionsV, faces } = getSingleGeometry(polygon, layer, centerPt);
+    positions = positionsV;
+    fcs = faces;
+  } else {
+    const lnglats = polygon.getCoordinates();
+    for (let i = 0, len = lnglats.length; i < len; i += 1) {
+      const { positionsV, faces } = getSingleGeometry(lnglats[i], layer, centerPt);
+      if (i > 0) {
+        const LEN = positions.length;
+        for (let j = 0, len1 = faces.length; i < len1; j += 1) {
+          faces[i] += LEN;
+        }
+      }
+      positionsV.forEach((p) => {
+        positions.push(p);
+      });
+      faces.forEach((f) => {
+        fcs.push(f);
+      });
+    }
+  }
+
+  const ps = [];
+  positions.forEach((v) => {
+    ps.push(v.x, v.y, v.z);
+  });
+  geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(ps), 3));
+  geometry.setIndex(fcs);
+  geometry.computeVertexNormals();
+
+  // 计算 UV 坐标
+  _calculateUVCoordinates(geometry);
+
+  return geometry;
+}
+
+class Ocean extends BaseObject {
+  constructor(geojson, options, viewer) {
+    options = maptalks.Util.extend({}, OPTIONS, options, { viewer });
+    if (!geojson) {
+      throw new Error('no water data!');
+    }
+    super();
+    // Initialize internal configuration
+    // https://github.com/maptalks/maptalks.three/blob/1e45f5238f500225ada1deb09b8bab18c1b52cf2/src/BaseObject.js#L135
+    this._initOptions(options);
+
+    const layer = viewer.threeLayer;
+    const centerPt = layer.coordinateToVector3(this.options.center.geometry.coordinates);
+    const polygons = maptalks.GeoJSON.toGeometry(geojson);
+    const geometryMerged = Ocean.mergeGeometries(polygons, layer, centerPt);
+    const water = this.createWater(geometryMerged, options);
+
+    this._createGroup();
+    this.water = water;
+    this.getObject3d().name = 'ocean';
+    this.getObject3d().add(water);
+
+    water.position.z = 1.5;
+    // water.renderOrder = 10;
+
+    // const textureLoader = new THREE.TextureLoader();
+    // const map = textureLoader.load('/textures/water/hardwood2_diffuse.jpg');
+    const child = new THREE.Mesh(
+      water.geometry,
+      new THREE.MeshBasicMaterial({ color: new THREE.Color(0xdedede) })
+    );
+    child.position.z = 1;
+    // child.renderOrder = 0;
+    this.getObject3d().add(child);
+
+    // set object3d position
+    const { altitude } = options;
+    const z = layer.altitudeToVector3(altitude, altitude).x;
+    this.getObject3d().position.set(centerPt.x, centerPt.y, z || 0);
+  }
+
+  static mergeGeometries(polygons, layer, centerPt) {
+    const plyGeometries = polygons.map((polygon) => {
+      return getOceanGeometry(polygon, layer, centerPt);
+    });
+    return BufferGeometryUtils.mergeGeometries(plyGeometries);
+  }
+
+  createWater(geometry, opts) {
+    const {
+      speed,
+      color,
+      scale,
+      direction,
+      // opacity,
+      reflectionNormal,
+      refractionNormal,
+      reflectionMap,
+      refractionMap,
+      flowMap,
+      textureSize
+    } = opts.options;
+    const textureLoader = new THREE.TextureLoader();
+
+    // reflectionMap = '/textures/water/refraction.jpg';
+    // refractionMap = '/textures/water/icon_20211122171947591_953861.png';
+
+    const waterColor = new THREE.Color(color || '#ffffff');
+    let nMap0 = null;
+    let nMap1 = null;
+    let tReflectionMap = null;
+    let tRefractionMap = null;
+    let tflowMap = null;
+
+    const waterconfig = {
+      color: waterColor,
+      scale: scale || 1,
+      flowDirection: new THREE.Vector2(1, 0),
+      textureWidth: textureSize || 1024,
+      textureHeight: textureSize || 1024,
+      flowSpeed: speed * 0.1 || 0.1
+    };
+
+    // 反射法线纹理地址
+    if (reflectionNormal) {
+      nMap0 = textureLoader.load(reflectionNormal);
+      // nMap0 = textureLoader.load(setMinioUrl(reflectionNormal, this.options.viewer.baseUrl));
+      nMap0.wrapS = nMap0.wrapT = THREE.RepeatWrapping;
+      waterconfig.normalMap0 = nMap0;
+    }
+    // 折射法线纹理地址
+    if (refractionNormal) {
+      // nMap1 = textureLoader.load(setMinioUrl(refractionNormal, this.options.viewer.baseUrl));
+      nMap1 = textureLoader.load(refractionNormal);
+      nMap1.wrapS = nMap0.wrapT = THREE.RepeatWrapping;
+      waterconfig.normalMap1 = nMap1;
+    }
+    // 流动方向纹理
+    if (flowMap) {
+      tflowMap = textureLoader.load(setMinioUrl(flowMap, this.options.viewer.baseUrl));
+      waterconfig.flowMap = tflowMap;
+    }
+
+    const water = new Water(geometry, waterconfig);
+    // 反射纹理
+    if (reflectionMap) {
+      tReflectionMap = textureLoader.load(setMinioUrl(reflectionMap, this.options.viewer.baseUrl));
+      // tReflectionMap = textureLoader.load(reflectionMap);
+      tReflectionMap.wrapS = tReflectionMap.wrapT = THREE.RepeatWrapping;
+      water.material.uniforms.tReflectionMap.value = tReflectionMap;
+    }
+    // 折射纹理
+    if (refractionMap) {
+      tRefractionMap = textureLoader.load(setMinioUrl(refractionMap, this.options.viewer.baseUrl));
+      // tRefractionMap = textureLoader.load(refractionMap);
+      tRefractionMap.wrapS = tRefractionMap.wrapT = THREE.RepeatWrapping;
+      water.material.uniforms.tRefractionMap.value = tRefractionMap;
+    }
+
+    Ocean.setDirection(water, direction);
+    this.material = water.material;
+    // 反射率
+    // this.material.uniforms.reflectivity.value = opacity || 0.9;
+
+    return water;
+  }
+
+  static setDirection(water, value) {
+    const radian = THREE.MathUtils.degToRad(value);
+    const x = Math.cos(radian);
+    const y = Math.sin(radian);
+    water.material.uniforms.flowDirection.value.set(x, y);
+    // water.material.uniforms.flowDirection.value.normalize();
+  }
+
+  getSymbol() {
+    return this.water.material;
+  }
+
+  setSymbol(material) {
+    this.water.material = material;
+    return this;
+  }
+}
+
+export default Ocean;

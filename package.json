@@ -33,6 +33,7 @@
     "conventional-changelog-cli": "^2.1.1",
     "crypto-js": "^4.1.1",
     "dat.gui": "^0.7.9",
+    "earcut": "^2.2.4",
     "echarts": "5.1.2",
     "element-plus": "2.3.14",
     "html2canvas": "^1.4.1",
