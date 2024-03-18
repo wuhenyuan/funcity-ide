@@ -4,11 +4,11 @@ const testRoute = [
     name: 'EnvManager',
     component: () => import('@/components/test/EnvManager.vue')
   },
-  {
-    path: 'FileSystem',
-    name: 'FileSystem',
-    component: () => import('@/components/test/FileSystem.vue')
-  },
+  // {
+  //   path: 'FileSystem',
+  //   name: 'FileSystem',
+  //   component: () => import('@/components/test/FileSystem.vue')
+  // },
   {
     path: 'ViewControl',
     name: 'ViewControl',

@@ -2,8 +2,8 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2021-04-22 16:25:54
- * @LastEditors: su
- * @LastEditTime: 2024-02-26 16:48:37
+ * @LastEditors: cy
+ * @LastEditTime: 2024-03-14 15:37:41
  */
 import { createRouter, createWebHashHistory } from 'vue-router';
 // eslint-disable-next-line import/no-unresolved
@@ -42,11 +42,11 @@ const routes = [
     component: () => import('@/views/Test.vue'),
     children: testRoute
   },
-  {
-    path: '/init',
-    name: 'init',
-    component: () => import('@/components/test/initMap.vue')
-  },
+  // {
+  //   path: '/init',
+  //   name: 'init',
+  //   component: () => import('@/components/test/initMap.vue')
+  // },
   {
     path: '/404',
     name: 'notfound',
