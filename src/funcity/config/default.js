@@ -444,11 +444,11 @@ export const PolygonGeojsonRightOptions = {
     speed: 1, // 水体速度，取值范围，0-10
     direction: 0, // 水体方向，取值范围，0-360，单位度
     // [可选] 默认为 [0.1451, 0.2588, 0.4863, 1]
-    color: 'rgb(40,180,233)', // 水体基础色，归一化的4位数组
-    reflectionNormal: '', // 反射法线纹理地址
-    refractionNormal: '', // 折射法线纹理地址
-    reflectionMap: '', // 反射纹理
-    refractionMap: '' // 折射纹理
+    color: 'rgb(40,180,233)', // 水体基础色，归一化的4位数组 颜色叠加
+    reflectionNormal: '', // 反射法线纹理地址 法相图
+    refractionNormal: '', // 折射法线纹理地址 法相图
+    reflectionMap: '', // 反射纹理 环境贴图
+    refractionMap: '' // 折射纹理  环境贴图
     // flowMap: water // 流动贴图
   }
 };
