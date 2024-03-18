@@ -129,7 +129,7 @@
                         v-model="polygonStyle.fill['1'].uvFilter.filterArr['0'].topUrl"
                         :multiple="false"
                         size="small"
-                        accept="['.jpg', '.jpeg', '.png']"
+                        :accept="['.jpg', '.jpeg', '.png']"
                         bottomLabel="顶面"
                         resourceType="1"
                         :showFileList="false"
@@ -284,11 +284,108 @@
           ></el-switch>
         </el-form-item> -->
         <!-- 2024/03/05  新增水体配置-->
-        <el-form-item label="环境贴图"></el-form-item>
-        <el-form-item label="法向图"></el-form-item>
-        <el-form-item label="重复倍数"></el-form-item>
-        <el-form-item label="颜色叠加"> </el-form-item>
-        <el-form-item label="水流速度"> </el-form-item>
+        <el-form-item label="环境贴图">
+          <div class="flex flex-100 uvFilter-content">
+            <div class="upload-box upload-box-small flex-50">
+              <ft-upload
+                v-model="polygonStyle.reflectionMap"
+                :multiple="false"
+                size="small"
+                :accept="['.jpg', '.jpeg', '.png']"
+                bottomLabel="反射"
+                resourceType="1"
+                :showFileList="false"
+                :resouceUpload="true"
+                @change="handleChange('rightSideOptions', polygonStyle.reflectionMap)"
+              />
+            </div>
+            &nbsp;
+            <div class="upload-box upload-box-small flex-50">
+              <ft-upload
+                v-model="polygonStyle.refractionMap"
+                :multiple="false"
+                :showFileList="false"
+                :resouceUpload="true"
+                size="small"
+                :accept="['.jpg', '.jpeg', '.png']"
+                bottomLabel="折射"
+                resourceType="1"
+                @change="handleChange('refractionMap', polygonStyle.refractionMap)"
+              />
+            </div>
+          </div>
+        </el-form-item>
+        <el-form-item label="法向图">
+          <div class="flex flex-100 uvFilter-content">
+            <div class="upload-box upload-box-small flex-50">
+              <ft-upload
+                v-model="polygonStyle.reflectionNormal"
+                :multiple="false"
+                size="small"
+                :accept="['.jpg', '.jpeg', '.png']"
+                bottomLabel="反射"
+                resourceType="1"
+                :showFileList="false"
+                :resouceUpload="true"
+                @change="handleChange('reflectionNormal', polygonStyle.reflectionNormal)"
+              />
+            </div>
+            &nbsp;
+            <div class="upload-box upload-box-small flex-50">
+              <ft-upload
+                v-model="polygonStyle.refractionNormal"
+                :multiple="false"
+                :showFileList="false"
+                :resouceUpload="true"
+                size="small"
+                :accept="['.jpg', '.jpeg', '.png']"
+                bottomLabel="折射"
+                resourceType="1"
+                @change="handleChange('refractionNormal', polygonStyle.refractionNormal)"
+              />
+            </div>
+          </div>
+        </el-form-item>
+        <el-form-item label="重复倍数">
+          <ft-slider-input
+            :min="0.1"
+            :max="100"
+            :step="0.1"
+            showInput
+            v-model="polygonStyle.scale"
+            @change="handleChange('scale', polygonStyle.scale)"
+          />
+        </el-form-item>
+        <el-form-item label="颜色叠加">
+          <ft-color-picker
+            style="flex: auto !important"
+            class="flex-30"
+            v-model="polygonStyle.color"
+            format="rgb"
+            :showInput="true"
+            @change="handleChange('color', polygonStyle.color)"
+          />
+        </el-form-item>
+        <el-form-item label="水流速度">
+          <ft-slider-input
+            :min="0"
+            :max="10"
+            :step="0.1"
+            showInput
+            v-model="polygonStyle.speed"
+            @change="handleChange('speed', polygonStyle.speed)"
+          />
+        </el-form-item>
+        <el-form-item label="水流方向">
+          <ft-slider-input
+            :min="0"
+            :max="360"
+            :step="1"
+            showInput
+            v-model="polygonStyle.direction"
+            @change="handleChange('direction', polygonStyle.direction)"
+          />
+        </el-form-item>
       </template>
     </el-collapse-item>
   </el-collapse>

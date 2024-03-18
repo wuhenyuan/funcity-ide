@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2024-02-27 16:39:52
- * @LastEditTime: 2024-03-18 15:22:53
+ * @LastEditTime: 2024-03-18 18:14:56
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\resouceDialog\index.vue
@@ -237,7 +237,7 @@ const handleChoose = (res) => {
 };
 // 双击确认
 const handleSetModel = () => {
-  if (state.chooseImg.url.indexOf(props.accept) >= 0) {
+  if (props.accept.indexOf(getFileType(state.chooseImg.url)) >= 0) {
     emits('update:modelValue', state.chooseImg.url);
     // 返回所选全部结果
     if (state.chooseImg) {
