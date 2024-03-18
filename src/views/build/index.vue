@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2024-03-15 14:46:51
+ * @LastEditTime: 2024-03-18 10:31:13
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -121,8 +121,6 @@ import { getActive, setActive } from '@/utils/auth';
 import useFrontToMap from '@/hooks/useFrontToMap';
 import LoadingController from '@/utils/loading';
 // import { menuTag } from '@/option/config';
-// 测试素材选择弹窗
-// import resouceDialog from '@/components/resouceDialog/index.vue';
 import * as funcityIde from '../../funcity';
 
 // 全局代理的数据
@@ -319,7 +317,9 @@ const getCityStyle = (val) => {
       window.funcity.switchStyle(state, state.layers, state.cityResult, () => {
         state.layers.forEach((item) => {
           if (item.name !== '我的数据' && item.layers.length > 0) {
+            // 更新layers数据
             initFuncityStyle(item.layers, item.name === '底图' ? 'base' : 'system');
+            // 更新后台模板选中id
             cityScenesSave({
               id: state.id,
               updatedTime: getDateTime(),
@@ -328,7 +328,27 @@ const getCityStyle = (val) => {
             });
           }
         });
-        // TODO 更新
+        // TODO 更新 全局设置
+        getAllCityLayersEdit({
+          name: 'options',
+          type: 'maptalksMap',
+          moduleId: localStorage.getItem('sceneId'),
+          config: JSON.stringify({
+            ...state.maptalksMap.options,
+            updatedTime: getDateTime()
+          }),
+          historyName: '更新maptalksMap'
+        });
+        Object.keys(state.environment).forEach((item) => {
+          getAllCityLayersEdit({
+            name: item,
+            type: 'environment',
+            moduleId: localStorage.getItem('sceneId'),
+            config: JSON.stringify(state.environment[item]),
+            updatedTime: getDateTime(),
+            historyName: '更新environment'
+          });
+        });
       });
     }
     state.cityStart = false;

@@ -1,14 +1,14 @@
 <!--
  * @Author: Su
  * @Date: 2024-02-27 16:39:52
- * @LastEditTime: 2024-03-15 10:36:05
+ * @LastEditTime: 2024-03-15 15:06:02
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\resouceDialog\index.vue
 -->
 <template>
   <ft-dialog
-    custom-class="resouceDialog"
+    class="resouceDialog"
     :title="!type ? '资源选择' : '素材选择'"
     :visible="dislogVisible"
     @close="handleClose"
