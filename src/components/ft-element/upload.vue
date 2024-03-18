@@ -1,7 +1,7 @@
 <!--
  * @Author: your name
  * @Date: 2023-04-23 14:08:27
- * @LastEditTime: 2024-03-15 15:07:36
+ * @LastEditTime: 2024-03-18 15:23:51
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\ft-element\upload.vue
@@ -65,10 +65,15 @@
           <img v-if="state.hdrImg" :src="state.hdrImg" />
           <i v-else class="iconfont-hdr fs-30"></i>
         </template>
-        <img v-else-if="isZIP(modelResData)" src="" alt="" />
+        <img v-else-if="isZIP(modelResData)" :src="setMinioUrl(state.zipCover)" alt="" />
         <img v-else-if="!isHDR" class="upload-img" :src="getFileUrl(modelResData)" alt="" />
       </template>
       <div class="upload-tips" v-if="showFileList && (!modelResData || state.showResBotton)">
+        <i
+          v-if="modelData && state.showTip"
+          @click.stop="handleRemove"
+          class="remove iconfont iconfont-shanchu1"
+        ></i>
         <el-button class="purple" @click.stop="resouceDialogVisible = true"> 选择素材 </el-button>
       </div>
     </div>
@@ -79,6 +84,8 @@
   <resouceDialog
     :visible="resouceDialogVisible"
     v-model="modelResData"
+    :accept="acceptList"
+    @change="handleChangeResouce"
     @close="resouceDialogVisible = false"
   />
 </template>
@@ -113,7 +120,8 @@ const state = reactive({
   showTip: false,
   hdrImg: null,
   // 选择素材按钮 没有资源时显示 有资源后隐藏 鼠标移入显示 鼠标移出隐藏
-  showResBotton: true
+  showResBotton: true,
+  zipCover: ''
 });
 const acceptList = computed(() => {
   let res = props.accept;
@@ -169,6 +177,11 @@ const handleRemove = () => {
 const handleResoceClick = () => {
   if (props.resouceUpload && !props.showFileList) {
     resouceDialogVisible.value = true;
+  }
+};
+const handleChangeResouce = (res) => {
+  if (res.url.indexOf(acceptList.value) >= 0) {
+    state.zipCover = res.cover;
   }
 };
 watch(

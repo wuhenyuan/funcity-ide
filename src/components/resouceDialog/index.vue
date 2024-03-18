@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2024-02-27 16:39:52
- * @LastEditTime: 2024-03-15 15:06:02
+ * @LastEditTime: 2024-03-18 15:22:53
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\resouceDialog\index.vue
@@ -61,6 +61,12 @@
             ></video>
             <img v-if="getFileType(item.url) === 'geojson'" src="@/assets/images/json.png" alt="" />
             <img v-else-if="getFileType(item.url) === 'zip'" :src="getFileUrl(item.cover)" alt="" />
+            <!-- <img
+              v-else-if="getFileType(item.url) === 'hdr'"
+              class="upload-img"
+              :src="getFileUrl()"
+              alt=""
+            /> -->
             <img v-else :src="getFileUrl(item.url)" alt="" />
             <div :class="`tip-img ${getTipInfo(item)}`"></div>
           </div>
@@ -90,15 +96,16 @@ import { onMounted, reactive, defineEmits, defineProps, computed } from 'vue';
 import { getAssetsGroup, getVisualAssetDetailList } from '@/api/asset';
 import { getFileUrl } from '@/utils/file';
 import { getFileType } from '@/utils/util';
-// import { pageQuery } from 'ft-component-set';
 import uploadResouce from '@/components/resouceDialog/uploadResouce.vue';
+import { ElMessage } from 'element-plus';
 
-const emits = defineEmits(['update:modelValue', 'clsoe']);
+const emits = defineEmits(['update:modelValue', 'clsoe', 'change']);
 const props = defineProps({
   modelValue: { type: String },
   // 0代表资源。1代表素材
   type: { type: Number, default: 1 },
-  visible: { type: Boolean, default: false }
+  visible: { type: Boolean, default: false },
+  accept: { type: [String, Array], default: () => [] }
 });
 const dislogVisible = computed(() => {
   return props.visible;
@@ -227,17 +234,19 @@ const handleClose = () => {
 // 图片选择
 const handleChoose = (res) => {
   state.chooseImg = res;
-  console.log(
-    '%c [ res ]-223',
-    'font-size:13px; background:#ae5a4f; color:#f29e93;',
-    res,
-    props.modelValue
-  );
 };
 // 双击确认
 const handleSetModel = () => {
-  emits('update:modelValue', state.chooseImg.url);
-  handleClose();
+  if (state.chooseImg.url.indexOf(props.accept) >= 0) {
+    emits('update:modelValue', state.chooseImg.url);
+    // 返回所选全部结果
+    if (state.chooseImg) {
+      emits('change', state.chooseImg);
+    }
+    handleClose();
+  } else {
+    ElMessage.error('文件格式错误');
+  }
 };
 onMounted(() => {
   getIconData().then(() => {
