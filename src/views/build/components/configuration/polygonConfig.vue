@@ -231,7 +231,7 @@
         </el-tabs>
       </template>
       <template v-if="renderType === '水体效果'">
-        <el-form-item label="法线纹理贴图">
+        <!-- <el-form-item label="法线纹理贴图">
           <div class="upload-box">
             <ft-upload
               v-model="polygonStyle.waveNormal"
@@ -282,31 +282,13 @@
             v-model="polygonStyle.animation"
             @change="handleChange('animation', polygonStyle.animation)"
           ></el-switch>
-        </el-form-item>
+        </el-form-item> -->
         <!-- 2024/03/05  新增水体配置-->
         <el-form-item label="环境贴图"></el-form-item>
         <el-form-item label="法向图"></el-form-item>
         <el-form-item label="重复倍数"></el-form-item>
-        <el-form-item label="颜色叠加">
-          <!-- <ft-color-picker
-            style="flex: auto !important"
-            class="flex-30"
-            v-model="polygonStyle.fill['0'].colorFilter.filterArr['0'].color"
-            format="rgb"
-            :showInput="false"
-            @change="handleChange('color', polygonStyle.fill['0'].colorFilter.filterArr['0'].color)"
-          /> -->
-        </el-form-item>
-        <el-form-item label="水流速度">
-          <!-- <ft-slider-input
-            :min="0"
-            :max="10"
-            :step="0.1"
-            showInput
-            v-model="polygonStyle.waterDirection"
-            @change="handleChange('waterDirection', polygonStyle.waterDirection)"
-          /> -->
-        </el-form-item>
+        <el-form-item label="颜色叠加"> </el-form-item>
+        <el-form-item label="水流速度"> </el-form-item>
       </template>
     </el-collapse-item>
   </el-collapse>
