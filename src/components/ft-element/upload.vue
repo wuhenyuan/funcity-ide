@@ -1,7 +1,7 @@
 <!--
  * @Author: your name
  * @Date: 2023-04-23 14:08:27
- * @LastEditTime: 2024-03-15 14:32:00
+ * @LastEditTime: 2024-03-15 15:07:36
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\ft-element\upload.vue
@@ -96,7 +96,7 @@ const props = defineProps({
   // 显示文件列表
   showFileList: { type: Boolean, default: false },
   multiple: { type: Boolean, default: false },
-  resourceType: { type: String },
+  resourceType: { type: [String, Number] },
   size: { type: String, default: 'large' },
   bottomLabel: { type: String, default: '' },
   // 是否 允许拖拽上传

@@ -10,7 +10,7 @@
   <div class="layer-config">
     <el-form-item label="图层名称">
       <ft-input
-        disabled="true"
+        :disabled="true"
         v-model="state.data.name"
         @change="handleChange('name', state.data.name)"
       />
