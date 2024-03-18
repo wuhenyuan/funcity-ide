@@ -4,8 +4,8 @@
 /*
  * @Author: 苏东鹏
  * @Date: 2023-10-27 15:33:44
- * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-03-15 16:44:04
+ * @LastEditors: cy
+ * @LastEditTime: 2024-03-18 15:18:42
  * @Description:  Geojson 数据
  */
 // import { GeoJSONVectorTileLayer } from '@maptalks/gl-layers';
@@ -21,8 +21,8 @@ import { setMinioUrl } from '../../../config';
 
 import Tools from '../../../utils/Tools';
 // import windowpng from '../../../../assets/images/map/windopng.jpg';
-import request from '../../../../utils/axios';
 import Ocean from '../../../effects/Ocean';
+import request from '../../../utils/axios';
 // import texWaveNormal from '../../../data/waterTexture/texWaveNormal.png';
 // import texWavePerturbation from '../../../data/waterTexture/texWavePerturbation.png';
 
@@ -224,7 +224,7 @@ export default class GeoPolygon {
           position: bufferGeo.position,
           indices: bufferGeo.sideindices,
           uv: bufferGeo.uv,
-          normal: bufferGeo.normal
+          normal: bufferGeo.sidenormal
         });
       });
       const topbuffers = BuildingBuffer.mergeBufferGeometriesAttribute(topgeometies);
@@ -237,7 +237,7 @@ export default class GeoPolygon {
       );
       const sideBufferGeometry = BuildingBuffer.getBufferGeomitry(
         topbuffers.position,
-        topbuffers.normal,
+        sidebuffers.normal,
         topbuffers.uv,
         sidebuffers.indices
       );

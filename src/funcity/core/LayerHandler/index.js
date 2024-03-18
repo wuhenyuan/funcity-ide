@@ -3,7 +3,7 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-11-28 14:36:33
  * @LastEditors: cy
- * @LastEditTime: 2024-03-13 18:35:37
+ * @LastEditTime: 2024-03-15 11:55:55
  * @FilePath: \funcity-ide\src\funcity\core\LayerHandler\index.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -59,35 +59,58 @@ export default class LayerHandler {
             const curstyle = this.styleList.filter((st) => {
               return st.type === curtype;
             })[0];
-            if (!curstyle) return;
-            // const styleParams = LayerHandler.getDefaultParams(v);
-            // const vrightOpt = v.rightSideOptions ?
-            // const currightOpt = type === "init" ? v.rightSideOptions
-            let currightopt = curstyle.rightSideOptions;
-            if (v.rightSideOptions && type === 'init') {
-              currightopt =
+            let param = null;
+            if (!curstyle && v.rightSideOptions) {
+              const copyvrightSideOptions =
                 typeof v.rightSideOptions === 'string'
                   ? JSON.parse(v.rightSideOptions)
                   : v.rightSideOptions;
+              param = {
+                ...v,
+                fileType: curtype,
+                rightSideOptions: copyvrightSideOptions,
+                fileName: v.name,
+                url: `version-test/${v.minioUrl}`,
+                // styleParams.dataType === 'polygon'
+                //   ? `version-test/${v.minioUrl}`
+                //   : `${this.viewer.baseUrl}version-test/${v.minioUrl}`,
+                type: 'geojson',
+                id: v.id,
+                enable: v.enable,
+                dataType: LayerHandler.getdataType(v)
+              };
+            } else if (curstyle) {
+              // const styleParams = LayerHandler.getDefaultParams(v);
+              // const vrightOpt = v.rightSideOptions ?
+              // const currightOpt = type === "init" ? v.rightSideOptions
+              let currightopt = curstyle.rightSideOptions;
+              if (v.rightSideOptions && type === 'init') {
+                currightopt =
+                  typeof v.rightSideOptions === 'string'
+                    ? JSON.parse(v.rightSideOptions)
+                    : v.rightSideOptions;
+              }
+              param = {
+                ...v,
+                fileType: curtype,
+                rightSideOptions: currightopt,
+                fileName: v.name,
+                url: `version-test/${v.minioUrl}`,
+                // styleParams.dataType === 'polygon'
+                //   ? `version-test/${v.minioUrl}`
+                //   : `${this.viewer.baseUrl}version-test/${v.minioUrl}`,
+                type: 'geojson',
+                id: v.id,
+                enable: v.enable,
+                dataType: LayerHandler.getdataType(v)
+              };
             }
-            const param = {
-              ...v,
-              fileType: curtype,
-              rightSideOptions: currightopt,
-              fileName: v.name,
-              url: `version-test/${v.minioUrl}`,
-              // styleParams.dataType === 'polygon'
-              //   ? `version-test/${v.minioUrl}`
-              //   : `${this.viewer.baseUrl}version-test/${v.minioUrl}`,
-              type: 'geojson',
-              id: v.id,
-              enable: v.enable,
-              dataType: LayerHandler.getdataType(v)
-            };
-            if (!this.citys.includes(city.name)) {
-              data.push(param);
+            if (param) {
+              if (!this.citys.includes(city.name)) {
+                data.push(param);
+              }
+              layerconfig.push(param);
             }
-            layerconfig.push(param);
           });
           // eslint-disable-next-line no-param-reassign
           city.layers = layerconfig;

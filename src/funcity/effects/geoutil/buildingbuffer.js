@@ -6,7 +6,7 @@
  * @Autor: cy
  * @Date: 2024-01-10 17:49:13
  * @LastEditors: cy
- * @LastEditTime: 2024-02-28 11:26:37
+ * @LastEditTime: 2024-03-18 15:23:00
  */
 /* eslint-disable no-sequences */
 /* eslint-disable no-plusplus */
@@ -32,19 +32,18 @@ export default class BuildingBuffer {
     if (!shapes) return null;
     //Reduce height and repeat calculation
 
-    const { position, normal, uv, indices, sideindices } = BuildingBuffer.extrudePolygonsBuffer(
-      shapes,
-      {
+    const { position, normal, uv, indices, sideindices, sidenormal } =
+      BuildingBuffer.extrudePolygonsBuffer(shapes, {
         depth: height,
         altitude: alt
-      }
-    );
+      });
     return {
       position,
       normal,
       uv,
       indices,
-      sideindices
+      sideindices,
+      sidenormal
     };
   }
 
@@ -85,6 +84,7 @@ export default class BuildingBuffer {
       result.sideindices = new Uint32Array(result.sideindex);
       result.uv = new Float32Array(result.uvs);
       result.normal = BuildingBuffer.generateNormal(result.indices, result.position);
+      result.sidenormal = BuildingBuffer.generateNormal(result.sideindices, result.position);
       return result;
     });
     var result = BuildingBuffer.merge(results);
@@ -477,6 +477,7 @@ export default class BuildingBuffer {
       var _result = {
         position: results[0].position,
         normal: results[0].normal,
+        sidenormal: results[0].sidenormal,
         uv: results[0].uv,
         indices: results[0].indices,
         sideindices: results[0].sideindices,
@@ -486,6 +487,7 @@ export default class BuildingBuffer {
     }
 
     var plen = 0,
+      sideplen = 0,
       ilen = 0,
       sideilen = 0;
 
@@ -495,6 +497,7 @@ export default class BuildingBuffer {
         indices = _results$i.indices,
         sideindices = _results$i.sideindices;
       plen += position.length;
+      sideplen += position.length;
       ilen += indices.length;
       sideilen += sideindices.length;
     }
@@ -502,6 +505,7 @@ export default class BuildingBuffer {
     var result = {
       position: new Float32Array(plen),
       normal: new Float32Array(plen),
+      sidenormal: new Float32Array(sideplen),
       uv: new Float32Array((plen / 3) * 2),
       sideindices: new Uint32Array(sideilen),
       indices: new Uint32Array(ilen),
@@ -519,9 +523,11 @@ export default class BuildingBuffer {
         _indices = _results$_i.indices,
         _sideindices = _results$_i.sideindices,
         normal = _results$_i.normal,
+        sidenormal = _results$_i.sidenormal,
         uv = _results$_i.uv;
       result.position.set(_position, pOffset);
       result.normal.set(normal, pOffset);
+      result.sidenormal.set(sidenormal, pOffset);
       result.uv.set(uv, uvOffset);
       var j = 0;
       var len1 = _indices.length;

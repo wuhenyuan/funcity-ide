@@ -3,8 +3,13 @@
  * @Date: 2023-11-29 15:54:21
 <<<<<<< Updated upstream
 <<<<<<< Updated upstream
- * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-03-14 15:23:25
+<<<<<<< Updated upstream
+ * @LastEditors: cy
+ * @LastEditTime: 2024-03-18 16:12:29
+=======
+ * @LastEditors: cy
+ * @LastEditTime: 2024-03-18 15:52:21
+>>>>>>> Stashed changes
 =======
  * @LastEditors: cy
  * @LastEditTime: 2024-03-08 17:36:42
@@ -349,7 +354,7 @@ export class Funcity {
       });
       this.addCityLayers(cityslayers);
     }
-    this.switchBaseMapStyle(styleList, layers);
+
     // 灯光
     const lights = styleList.find((item) => item.type === 'lights').config;
     if (lights) {
@@ -364,46 +369,51 @@ export class Funcity {
       state.maptalksMap.options.specialEffects = postProcess;
       this.postEffect.setSceneConfig(postProcess);
     }
-    if (callback) callback();
+    this.switchBaseMapStyle(styleList, layers).then(() => {
+      if (callback) callback();
+    });
   }
 
   switchBaseMapStyle(styleList, layers) {
-    const basemaps = layers.filter((l) => {
-      return l.name === '底图';
-    })[0];
-    // eslint-disable-next-line sonarjs/cognitive-complexity
-    this.layerHandler.labor.tilelayers.forEach((tilelayer) => {
-      const curlayerconfig = basemaps.layers.filter((lc) => {
-        return lc.name === tilelayer.options.name;
+    // eslint-disable-next-line sonarjs/cognitive-complexity, no-unused-vars
+    return new Promise((resolve, reject) => {
+      const basemaps = layers.filter((l) => {
+        return l.name === '底图';
       })[0];
-      if (tilelayer.options.tileType === 'baseMap') {
-        let rightopt = null;
-        if (tilelayer.options.name === '底图') {
-          const filterstyle = styleList.filter((st) => {
-            return st.type === 'baseMap';
-          })[0];
-          if (filterstyle) rightopt = filterstyle.rightSideOptions;
-        } else if (tilelayer.options.name === '底图标注') {
-          const filterstyle = styleList.filter((st) => {
-            return st.type === 'baseMapFont';
-          })[0];
-          if (filterstyle) rightopt = filterstyle.rightSideOptions;
+      // eslint-disable-next-line sonarjs/cognitive-complexity
+      this.layerHandler.labor.tilelayers.forEach((tilelayer) => {
+        const curlayerconfig = basemaps.layers.filter((lc) => {
+          return lc.name === tilelayer.options.name;
+        })[0];
+        if (tilelayer.options.tileType === 'baseMap') {
+          let rightopt = null;
+          if (tilelayer.options.name === '底图') {
+            const filterstyle = styleList.filter((st) => {
+              return st.type === 'baseMap';
+            })[0];
+            if (filterstyle) rightopt = filterstyle.rightSideOptions;
+          } else if (tilelayer.options.name === '底图标注') {
+            const filterstyle = styleList.filter((st) => {
+              return st.type === 'baseMapFont';
+            })[0];
+            if (filterstyle) rightopt = filterstyle.rightSideOptions;
+          }
+          if (rightopt) {
+            setTimeout(() => {
+              tilelayer.update('brightness', rightopt.maskOptions);
+              if (typeof curlayerconfig.rightSideOptions === 'object') {
+                curlayerconfig.rightSideOptions.maskOptions = rightopt.maskOptions; // 更新前端面板
+              } else {
+                let options = JSON.parse(curlayerconfig.rightSideOptions);
+                options.maskOptions = rightopt.maskOptions;
+                options = JSON.stringify(options);
+                curlayerconfig.rightSideOptions = options;
+              }
+              resolve();
+            }, 300);
+          }
         }
-        if (rightopt) {
-          setTimeout(() => {
-            tilelayer.update('url', rightopt);
-            // tilelayer.update('brightness', rightopt.maskOptions);
-            if (typeof curlayerconfig.rightSideOptions === 'object') {
-              curlayerconfig.rightSideOptions.maskOptions = rightopt.maskOptions; // 更新前端面板
-            } else {
-              let options = JSON.parse(curlayerconfig.rightSideOptions);
-              options.maskOptions = rightopt.maskOptions;
-              options = JSON.stringify(options);
-              curlayerconfig.rightSideOptions = options;
-            }
-          }, 300);
-        }
-      }
+      });
     });
   }
 
