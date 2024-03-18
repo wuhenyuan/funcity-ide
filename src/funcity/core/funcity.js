@@ -1,3 +1,5 @@
+/* eslint-disable no-unused-vars */
+/* eslint-disable no-shadow */
 /*
  * @Author: 苏东鹏
  * @Date: 2023-11-29 15:54:21
@@ -360,44 +362,49 @@ export class Funcity {
   }
 
   switchBaseMapStyle(styleList, layers) {
-    // eslint-disable-next-line sonarjs/cognitive-complexity, no-unused-vars
-    return new Promise((resolve, reject) => {
+    // eslint-disable-next-line sonarjs/cognitive-complexity
+    return new Promise((resolveall, reject) => {
       const basemaps = layers.filter((l) => {
         return l.name === '底图';
       })[0];
       // eslint-disable-next-line sonarjs/cognitive-complexity
-      this.layerHandler.labor.tilelayers.forEach((tilelayer) => {
-        const curlayerconfig = basemaps.layers.filter((lc) => {
-          return lc.name === tilelayer.options.name;
-        })[0];
-        if (tilelayer.options.tileType === 'baseMap') {
-          let rightopt = null;
-          if (tilelayer.options.name === '底图') {
-            const filterstyle = styleList.filter((st) => {
-              return st.type === 'baseMap';
-            })[0];
-            if (filterstyle) rightopt = filterstyle.rightSideOptions;
-          } else if (tilelayer.options.name === '底图标注') {
-            const filterstyle = styleList.filter((st) => {
-              return st.type === 'baseMapFont';
-            })[0];
-            if (filterstyle) rightopt = filterstyle.rightSideOptions;
+      const promiselist = this.layerHandler.labor.tilelayers.map((tilelayer) => {
+        return new Promise((resolve, reject) => {
+          const curlayerconfig = basemaps.layers.filter((lc) => {
+            return lc.name === tilelayer.options.name;
+          })[0];
+          if (tilelayer.options.tileType === 'baseMap') {
+            let rightopt = null;
+            if (tilelayer.options.name === '底图') {
+              const filterstyle = styleList.filter((st) => {
+                return st.type === 'baseMap';
+              })[0];
+              if (filterstyle) rightopt = filterstyle.rightSideOptions;
+            } else if (tilelayer.options.name === '底图标注') {
+              const filterstyle = styleList.filter((st) => {
+                return st.type === 'baseMapFont';
+              })[0];
+              if (filterstyle) rightopt = filterstyle.rightSideOptions;
+            }
+            if (rightopt) {
+              setTimeout(() => {
+                tilelayer.update('brightness', rightopt.maskOptions);
+                if (typeof curlayerconfig.rightSideOptions === 'object') {
+                  curlayerconfig.rightSideOptions.maskOptions = rightopt.maskOptions; // 更新前端面板
+                } else {
+                  let options = JSON.parse(curlayerconfig.rightSideOptions);
+                  options.maskOptions = rightopt.maskOptions;
+                  options = JSON.stringify(options);
+                  curlayerconfig.rightSideOptions = options;
+                }
+                resolve();
+              }, 300);
+            }
           }
-          if (rightopt) {
-            setTimeout(() => {
-              tilelayer.update('brightness', rightopt.maskOptions);
-              if (typeof curlayerconfig.rightSideOptions === 'object') {
-                curlayerconfig.rightSideOptions.maskOptions = rightopt.maskOptions; // 更新前端面板
-              } else {
-                let options = JSON.parse(curlayerconfig.rightSideOptions);
-                options.maskOptions = rightopt.maskOptions;
-                options = JSON.stringify(options);
-                curlayerconfig.rightSideOptions = options;
-              }
-              resolve();
-            }, 300);
-          }
-        }
+        });
+      });
+      Promise.all(promiselist).then(() => {
+        resolveall();
       });
     });
   }
