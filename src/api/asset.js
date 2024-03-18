@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2022-01-11 18:00:03
- * @LastEditTime: 2024-03-13 15:03:46
+ * @LastEditTime: 2024-03-18 17:14:57
  * @LastEditors: su
  * @Description: 大屏应用相关接口
  * @FilePath: \funcity-ide\src\api\asset.js
@@ -114,6 +114,12 @@ export const copyFile = (data, base = '/avue/largeScreen') =>
       //   size: 100,
       //   current: 1
     }
+  });
+// zip文件解压
+export const copyFileToVector = (data, base = '/vector-data') =>
+  request({
+    url: `/bi-system${base}/copyFile?${data}`,
+    method: 'post'
   });
 
 // 大屏系统资产-系统资产分组列表

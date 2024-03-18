@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-31 14:20:50
- * @LastEditTime: 2024-03-12 10:33:06
+ * @LastEditTime: 2024-03-18 17:39:34
  * @LastEditors: su
  * @Description: 场景设置
  * @FilePath: \funcity-ide\src\views\build\components\environment.vue
@@ -300,6 +300,7 @@ import { reactive, defineProps, watch, computed, ref } from 'vue';
 import EnvManager from '@/funcity/core/EnvManager';
 import { sceneForm, specialEffectsForm } from '@/views/build/config/formConfig';
 import { getAllCityLayersEdit } from '@/api/build';
+import { copyFileToVector } from '@/api/asset';
 import { getDateTime } from '@/utils/util';
 import { useStore } from 'vuex';
 import { ElMessage } from 'element-plus';
@@ -399,13 +400,31 @@ const handleChange = (item, subItem, name) => {
         const model = subItem ? state[name][item.model][subItem.model] : state[name][item.model];
         if (state.sceneActiveTabs === '场景') {
           envData.value[itemName][subItemName] = model;
+          // 针对天空盒图片单独处理解压
+          if (itemName === 'skyBox' && subItemName === 'backgroundUrl') {
+            copyFileToVector(`moduleId=${moduleId.value}&url=${model}&resourceType=5`).then(
+              (fileData) => {
+                const { code, result, message } = fileData.data;
+                if (code !== 200) {
+                  ElMessage.error(message);
+                  return;
+                }
+                envData.value[itemName].skyboxData.name = result.name;
+                envData.value[itemName].skyboxData.img = result.dropList;
+                // 通知更新历史记录---接口请求较慢 暂时处理方式
+                store.commit('updateActiveField', {
+                  fields: ['change'],
+                  values: [new Date().getTime()]
+                });
+              }
+            );
+          }
         }
         if (state.sceneActiveTabs === '特效') {
           const { postEffect } = window.funcity;
           postEffect[item.model] = JSON.parse(JSON.stringify(state[name][item.model]));
         }
       }
-
       // 通知更新历史记录
       store.commit('updateActiveField', {
         fields: ['change'],
@@ -465,6 +484,7 @@ const handleRoamsTabClick = (params) => {
 watch(
   () => props.data,
   (env) => {
+    console.log('%c [ env ]-486', 'font-size:13px; background:#70542e; color:#b49872;', env);
     if (Object.keys(env).length > 0) {
       state.envConfig = env;
       // state.envConfig = cloneDeep(env);
