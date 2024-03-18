@@ -1,23 +1,8 @@
 /*
  * @Author: 苏东鹏
  * @Date: 2023-11-29 15:54:21
-<<<<<<< Updated upstream
-<<<<<<< Updated upstream
-<<<<<<< Updated upstream
- * @LastEditors: cy
- * @LastEditTime: 2024-03-18 16:12:29
-=======
- * @LastEditors: cy
- * @LastEditTime: 2024-03-18 15:52:21
->>>>>>> Stashed changes
-=======
- * @LastEditors: cy
- * @LastEditTime: 2024-03-08 17:36:42
->>>>>>> Stashed changes
-=======
- * @LastEditors: cy
- * @LastEditTime: 2024-03-08 15:53:40
->>>>>>> Stashed changes
+ * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2024-03-18 17:10:42
  * @Description:Funcity 根模块，用于挂载各个组件
  */
 /* eslint-disable class-methods-use-this */
@@ -286,8 +271,7 @@ export class Funcity {
       ExportUtil.exportConfig(exportConfig);
 
       // 天空盒图层
-      SkyBox.addDefaultSkyBoxLayer(map);
-      // SkyBox.addSkyBoxLayer(map, config.skyBox);
+      this.skyboxLayer = new SkyBox(viewer, config.skyBox);
       // 环境模块
       this.envManager = new EnvManager(map);
       Object.keys(this.envManager).forEach((key) => {
@@ -295,6 +279,7 @@ export class Funcity {
           this.envManager[key][subKey] = config[key][subKey];
         });
       });
+      this.envManager.skyBox = config.skyBox;
       // 视角模块
       this.viewControl = new ViewControl(map);
       // 后处理
