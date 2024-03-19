@@ -3,7 +3,7 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2024-01-22 16:41:20
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-03-18 17:12:52
+ * @LastEditTime: 2024-03-19 10:17:36
  * @FilePath: \funcity-ide\src\funcity\core\skybox\index.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -15,16 +15,16 @@ import bottomPng from '../../data/map/day1/bottom.jpg';
 import topPng from '../../data/map/day1/top.jpg';
 import frontPng from '../../data/map/day1/front.jpg';
 import backPng from '../../data/map/day1/back.jpg';
+import { setMinioUrl } from '../../config';
 
 class SkyBox {
   constructor(viewer, options) {
     this.viewer = viewer;
     this.options = options;
-    this.skyboxLayer = SkyBox.addDefaultSkyBoxLayer(viewer.map, options);
+    this.skyboxLayer = this.addDefaultSkyBoxLayer(viewer.map, options);
   }
 
-  static addDefaultSkyBoxLayer(map) {
-    const url = [rightPng, leftPng, bottomPng, topPng, frontPng, backPng];
+  addDefaultSkyBoxLayer(map, options) {
     const threeLayerSky = new ThreeLayer('skyBox', {
       forceRenderOnMoving: false,
       forceRenderOnRotating: false,
@@ -37,25 +37,31 @@ class SkyBox {
     // eslint-disable-next-line sonarjs/no-identical-functions
     threeLayerSky.prepareToDraw = function (gl, scene) {
       scene.rotation.x = -Math.PI / 2;
-      if (!url || url.length === 0) return;
-      const urls = url;
-      const textureCube = new THREE.CubeTextureLoader().load(urls);
-      scene.background = textureCube;
+      this.setSkyBox(options);
     };
+    const { baseUrl } = this.viewer;
     // eslint-disable-next-line func-names
     threeLayerSky.setSkyBox = function (skyBoxConfig) {
-      const { enable, backgroundColor, skyboxData } = skyBoxConfig;
+      const { enable, backgroundColor, skyboxData, backgroundUrl, backgroundType } = skyBoxConfig;
       const scene = this.getScene();
-      if (!enable) scene.background = null;
+      if (!scene) return;
+      if (!enable) {
+        scene.background = null;
+        return;
+      }
       // 颜色
-      if (backgroundColor) {
+      if (backgroundType === '颜色') {
         scene.background = new THREE.Color(backgroundColor);
         return;
       }
       // 贴图
       let urls = [rightPng, leftPng, bottomPng, topPng, frontPng, backPng];
-      if (skyboxData.img) {
-        urls = skyboxData.img;
+      if (backgroundUrl && skyboxData.img) {
+        urls = skyboxData.img
+          .slice(1)
+          .slice(0, -1)
+          .split(',')
+          .map((v) => setMinioUrl(v.trim(), baseUrl));
       }
       const textureCube = new THREE.CubeTextureLoader().load(urls);
       this.getScene().background = textureCube;

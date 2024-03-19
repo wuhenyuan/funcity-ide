@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-31 14:20:50
- * @LastEditTime: 2024-03-18 17:39:34
- * @LastEditors: su
+ * @LastEditTime: 2024-03-19 10:37:25
+ * @LastEditors: chris.c Chris.C@frontop.cn
  * @Description: 场景设置
  * @FilePath: \funcity-ide\src\views\build\components\environment.vue
 -->
@@ -409,8 +409,12 @@ const handleChange = (item, subItem, name) => {
                   ElMessage.error(message);
                   return;
                 }
-                envData.value[itemName].skyboxData.name = result.name;
-                envData.value[itemName].skyboxData.img = result.dropList;
+                envData.value[itemName].skyboxData = {
+                  img: result.dropList,
+                  name: result.name
+                };
+                // envData.value[itemName].skyboxData.name = result.name;
+                // envData.value[itemName].skyboxData.img = result.dropList;
                 // 通知更新历史记录---接口请求较慢 暂时处理方式
                 store.commit('updateActiveField', {
                   fields: ['change'],

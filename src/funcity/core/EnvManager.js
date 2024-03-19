@@ -1,8 +1,8 @@
 /*
  * @Author: 苏东鹏
  * @Date: 2023-10-17 09:57:06
- * @LastEditors: sudongpeng denny@frontop.cn
- * @LastEditTime: 2023-10-25 15:19:54
+ * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2024-03-19 10:40:51
  * @Description: 环境效果管理器
  */
 /* eslint-disable prefer-destructuring */
@@ -34,6 +34,7 @@ export default class EnvManager {
     this.shadow = this.proxyShadow();
     this.ambient = this.proxyAmbientLight();
     this.skybox = this.proxySkybox();
+    this.skyBox = this.proxyThreeSkybox();
   }
 
   // 有向光
@@ -206,5 +207,30 @@ export default class EnvManager {
       );
     }
     return undefined;
+  }
+
+  // three天空盒
+  proxyThreeSkybox() {
+    const skyBoxConfig = {
+      enable: true,
+      backgroundType: '天空盒',
+      backgroundColor: '',
+      backgroundUrl: '',
+      skyboxData: {
+        name: 'blueSky',
+        img: [`right.jpg`, `left.jpg`, `bottom.jpg`, `top.jpg`, `front.jpg`, `back.jpg`]
+      }
+    };
+    return new Proxy(skyBoxConfig, {
+      get: (target, property) => target[property],
+      set: (target, property, value) => {
+        target[property] = value;
+        if (property === 'backgroundUrl') return true;
+        const skyboxLayer = this._map.getLayer('skyBox');
+        if (!skyboxLayer) return 'cannot find skybox Layer';
+        skyboxLayer.setSkyBox(target);
+        return true;
+      }
+    });
   }
 }
