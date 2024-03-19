@@ -4,7 +4,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-11-29 15:54:21
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-03-18 17:10:42
+ * @LastEditTime: 2024-03-19 10:14:01
  * @Description:Funcity 根模块，用于挂载各个组件
  */
 /* eslint-disable class-methods-use-this */
@@ -281,7 +281,7 @@ export class Funcity {
           this.envManager[key][subKey] = config[key][subKey];
         });
       });
-      this.envManager.skyBox = config.skyBox;
+      // this.envManager.skyBox = config.skyBox;
       // 视角模块
       this.viewControl = new ViewControl(map);
       // 后处理
