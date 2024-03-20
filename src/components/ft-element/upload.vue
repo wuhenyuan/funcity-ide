@@ -1,7 +1,7 @@
 <!--
  * @Author: your name
  * @Date: 2023-04-23 14:08:27
- * @LastEditTime: 2024-03-20 11:53:55
+ * @LastEditTime: 2024-03-20 16:46:47
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\ft-element\upload.vue
@@ -115,7 +115,7 @@ const props = defineProps({
 
 const emits = defineEmits(['change', `update:modelValue`]);
 const modelData = ref(props.modelValue);
-const modelResData = ref(cloneDeep(props.modelValue));
+const modelResData = ref(cloneDeep(modelData.value));
 const resouceDialogVisible = ref(false);
 const state = reactive({
   showTip: false,
@@ -134,9 +134,6 @@ const acceptList = computed(() => {
 const isHDR = computed(() => {
   return acceptList.value.indexOf('.hdr') >= 0;
 });
-// const isZIP = (url) => {
-//   return url.indexOf('.zip') >= 0;
-// };
 const uploadSize = computed(() => {
   return props.size;
 });
@@ -183,6 +180,7 @@ const handleResoceClick = () => {
 const handleChangeResouce = (res) => {
   if (res.url.indexOf(acceptList.value) >= 0) {
     state.zipCover = res.cover;
+    emits('change', emits(`update:modelValue`, modelResData.value));
   }
 };
 watch(
@@ -192,16 +190,9 @@ watch(
       hdrPreviewImg(getFileUrl(n));
     } else {
       modelData.value = n;
-      modelResData.value = n;
     }
   },
   { immediate: true, deep: true }
-);
-watch(
-  () => modelResData.value,
-  (n) => {
-    emits('change', emits(`update:modelValue`, n));
-  }
 );
 </script>
 <style lang="scss" scoped>

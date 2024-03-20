@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2024-02-27 16:39:52
- * @LastEditTime: 2024-03-20 11:00:37
+ * @LastEditTime: 2024-03-20 16:41:42
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\resouceDialog\index.vue
@@ -95,7 +95,7 @@
 import { onMounted, reactive, defineEmits, defineProps, computed } from 'vue';
 import { getAssetsGroup, getVisualAssetDetailList, copyFileToVector } from '@/api/asset';
 import { getFileUrl } from '@/utils/file';
-import { getFileType } from '@/utils/util';
+import { getFileType, strToJson } from '@/utils/util';
 import uploadResouce from '@/components/resouceDialog/uploadResouce.vue';
 import { ElMessage } from 'element-plus';
 import { useStore } from 'vuex';
@@ -250,14 +250,18 @@ const handleSetModel = (item) => {
       return;
     }
     if (props.accept.indexOf(getFileType(result.url)) >= 0) {
-      emits('update:modelValue', result.url);
+      if (result.dropList) {
+        result.dropList = strToJson(result.dropList);
+      }
       store.commit('updateActiveField', {
         fields: ['uploadUpdate'],
-        values: [result]
+        values: [{ ...result }]
       });
+      emits('update:modelValue', getFileType(item.url) === 'zip' ? result.dropList[0] : result.url);
+
       // 返回所选全部结果
       if (state.chooseImg) {
-        emits('change', { ...result, cover: item.cover });
+        emits('change', { ...result, cover: result.dropList[0] });
       }
       handleClose();
     } else {
