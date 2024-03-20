@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-31 14:20:50
- * @LastEditTime: 2024-03-20 14:25:45
+ * @LastEditTime: 2024-03-20 16:49:36
  * @LastEditors: su
  * @Description: 场景设置
  * @FilePath: \funcity-ide\src\views\build\components\environment.vue
@@ -300,7 +300,7 @@ import { reactive, defineProps, watch, computed, ref } from 'vue';
 import EnvManager from '@/funcity/core/EnvManager';
 import { sceneForm, specialEffectsForm } from '@/views/build/config/formConfig';
 import { getAllCityLayersEdit } from '@/api/build';
-import { getDateTime, strToJson } from '@/utils/util';
+import { getDateTime } from '@/utils/util';
 import { useStore } from 'vuex';
 import { ElMessage } from 'element-plus';
 
@@ -384,10 +384,7 @@ const handleChange = (item, subItem, name) => {
   // 针对天空盒图片单独处理处理
   if (itemName === 'skyBox' && subItemName === 'backgroundUrl') {
     const skyUpload = store.state.active.uploadUpdate;
-    const list = strToJson(skyUpload.dropList);
-    envData.value[itemName].skyboxData.name = skyUpload.name;
-    envData.value[itemName].skyboxData.img = list;
-    envData.value[itemName][subItemName] = String(list[0]);
+    envData.value[itemName].skyboxData = { name: skyUpload.name, img: skyUpload.dropList };
   }
   // 请求接口保存数据
   handleUpdate(name === 'viewsConfig' || name === 'options' ? `修改-${subItem}` : historyName).then(
@@ -408,12 +405,6 @@ const handleChange = (item, subItem, name) => {
         const model = subItem ? state[name][item.model][subItem.model] : state[name][item.model];
         if (state.sceneActiveTabs === '场景') {
           envData.value[itemName][subItemName] = model;
-
-          // 通知更新历史记录
-          store.commit('updateActiveField', {
-            fields: ['change'],
-            values: [new Date().getTime()]
-          });
         }
         if (state.sceneActiveTabs === '特效') {
           const { postEffect } = window.funcity;
