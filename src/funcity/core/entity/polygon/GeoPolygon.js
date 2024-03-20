@@ -4,8 +4,8 @@
 /*
  * @Author: 苏东鹏
  * @Date: 2023-10-27 15:33:44
- * @LastEditors: cy
- * @LastEditTime: 2024-03-18 15:18:42
+ * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2024-03-20 11:36:14
  * @Description:  Geojson 数据
  */
 // import { GeoJSONVectorTileLayer } from '@maptalks/gl-layers';
@@ -16,7 +16,6 @@ import * as maptalks from 'maptalks';
 import BuildingBuffer from '../../../effects/geoutil/buildingbuffer';
 import PlanBuffer from '../../../effects/geoutil/planbuffer';
 import Building from '../../../effects/building';
-import Water from '../../../effects/water';
 import { setMinioUrl } from '../../../config';
 
 import Tools from '../../../utils/Tools';
@@ -56,6 +55,7 @@ export default class GeoPolygon {
       const bbox = turf.bbox(res.data);
       this.getFeasByOpts(rightSideOptions, features);
       const center = turf.center(res.data);
+      this.center = center.geometry.coordinates;
       this.centerPt = viewer.threeLayer.coordinateToVector3(
         new maptalks.Coordinate(center.geometry.coordinates),
         0
@@ -64,7 +64,7 @@ export default class GeoPolygon {
       const { renderType } = rightSideOptions;
       let meshs = null;
       if (renderType === '水体效果') {
-        meshs = this.createWater(this.jsondata, rightSideOptions, center);
+        meshs = this.createWater(this.jsondata, rightSideOptions, this.center);
       } else {
         this.createGeometryByopt(rightSideOptions);
         meshs = this.createBuilding();
@@ -138,19 +138,9 @@ export default class GeoPolygon {
       options: rightSideOptions.waterStyle,
       center
     };
-    meshes.push(new Ocean(data, opts, this.viewer));
+    const ocean = new Ocean(data, opts, this.viewer);
+    meshes.push(ocean);
     return meshes;
-  }
-
-  _createWater(rightSideOptions) {
-    if (this.watergeometry) {
-      const meshs = [];
-      const curstyle = rightSideOptions[this.optionsField[rightSideOptions.renderType]];
-      console.log(curstyle);
-      meshs.push(new Water(this.watergeometry, this.centerPt, curstyle, this.viewer));
-      return meshs;
-    }
-    return null;
   }
 
   createBuilding() {
@@ -516,8 +506,7 @@ export default class GeoPolygon {
     this.viewer.threeLayer.removeMesh(this.layer.meshs);
     let meshs = null;
     if (renderType === '水体效果') {
-      this.createWaterGeometryByopt(rightOption);
-      meshs = this.createWater(rightOption);
+      meshs = this.createWater(this.jsondata, rightOption, this.center);
     } else {
       this.createGeometryByopt(rightOption);
       meshs = this.createBuilding();
@@ -670,6 +659,10 @@ export default class GeoPolygon {
         });
       }
     });
+  }
+
+  updateWaterParams(name, value) {
+    this.layer.meshs.forEach((water) => water.update(name, value));
   }
 
   setZoom(value, type) {

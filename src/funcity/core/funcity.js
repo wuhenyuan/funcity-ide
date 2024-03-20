@@ -4,7 +4,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-11-29 15:54:21
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-03-19 10:14:01
+ * @LastEditTime: 2024-03-19 16:20:07
  * @Description:Funcity 根模块，用于挂载各个组件
  */
 /* eslint-disable class-methods-use-this */
@@ -341,7 +341,6 @@ export class Funcity {
       });
       this.addCityLayers(cityslayers);
     }
-
     // 灯光
     const lights = styleList.find((item) => item.type === 'lights').config;
     if (lights) {

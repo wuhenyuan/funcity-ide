@@ -296,7 +296,7 @@
                 resourceType="1"
                 :showFileList="false"
                 :resouceUpload="true"
-                @change="handleChange('rightSideOptions', polygonStyle.reflectionMap)"
+                @change="handleChange('reflectionMap', polygonStyle.reflectionMap)"
               />
             </div>
             &nbsp;
@@ -348,32 +348,32 @@
         </el-form-item>
         <el-form-item label="重复倍数">
           <ft-slider-input
-            :min="0.1"
-            :max="100"
+            :min="0"
+            :max="10"
             :step="0.1"
             showInput
-            v-model="polygonStyle.scale"
-            @change="handleChange('scale', polygonStyle.scale)"
+            v-model="polygonStyle.waterScale"
+            @change="handleChange('waterScale', polygonStyle.waterScale)"
           />
         </el-form-item>
         <el-form-item label="颜色叠加">
           <ft-color-picker
             style="flex: auto !important"
             class="flex-30"
-            v-model="polygonStyle.color"
+            v-model="polygonStyle.waterColor"
             format="rgb"
             :showInput="true"
-            @change="handleChange('color', polygonStyle.color)"
+            @change="handleChange('waterColor', polygonStyle.waterColor)"
           />
         </el-form-item>
         <el-form-item label="水流速度">
           <ft-slider-input
             :min="0"
-            :max="10"
+            :max="1"
             :step="0.1"
             showInput
-            v-model="polygonStyle.speed"
-            @change="handleChange('speed', polygonStyle.speed)"
+            v-model="polygonStyle.waterSpeed"
+            @change="handleChange('waterSpeed', polygonStyle.waterSpeed)"
           />
         </el-form-item>
         <el-form-item label="水流方向">
@@ -382,8 +382,8 @@
             :max="360"
             :step="1"
             showInput
-            v-model="polygonStyle.direction"
-            @change="handleChange('direction', polygonStyle.direction)"
+            v-model="polygonStyle.waterDirection"
+            @change="handleChange('waterDirection', polygonStyle.waterDirection)"
           />
         </el-form-item>
       </template>
