@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-31 14:20:50
- * @LastEditTime: 2024-03-20 11:44:00
+ * @LastEditTime: 2024-03-20 14:25:45
  * @LastEditors: su
  * @Description: 场景设置
  * @FilePath: \funcity-ide\src\views\build\components\environment.vue
@@ -386,8 +386,8 @@ const handleChange = (item, subItem, name) => {
     const skyUpload = store.state.active.uploadUpdate;
     const list = strToJson(skyUpload.dropList);
     envData.value[itemName].skyboxData.name = skyUpload.name;
-    envData.value[itemName].skyboxData.img = skyUpload.dropList;
-    envData.value[itemName][subItemName] = String(list[1]);
+    envData.value[itemName].skyboxData.img = list;
+    envData.value[itemName][subItemName] = String(list[0]);
   }
   // 请求接口保存数据
   handleUpdate(name === 'viewsConfig' || name === 'options' ? `修改-${subItem}` : historyName).then(
