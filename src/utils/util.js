@@ -2,7 +2,7 @@
 /*
  * @Author: your name
  * @Date: 2021-05-13 16:35:26
- * @LastEditTime: 2024-03-15 14:47:53
+ * @LastEditTime: 2024-03-20 11:34:26
  * @LastEditors: su
  * @Description: In User Settings Edit
  * @FilePath: \funcity-ide\src\utils\util.js
@@ -269,4 +269,13 @@ export const getFileType = (res) => {
   const regex = /\.(\w+)$/;
   const match = res.match(regex);
   return match ? match[1] : null;
+};
+// 字符串转json
+export const strToJson = (str) => {
+  const a1 = str.replace('[', '').replace(']', '');
+  const arr = a1.split(',');
+
+  return arr.map((item) => {
+    return item.replace(/^\s+|\s+$/g, '');
+  });
 };

@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-31 14:20:50
- * @LastEditTime: 2024-03-19 10:37:25
- * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2024-03-20 11:44:00
+ * @LastEditors: su
  * @Description: 场景设置
  * @FilePath: \funcity-ide\src\views\build\components\environment.vue
 -->
@@ -300,8 +300,7 @@ import { reactive, defineProps, watch, computed, ref } from 'vue';
 import EnvManager from '@/funcity/core/EnvManager';
 import { sceneForm, specialEffectsForm } from '@/views/build/config/formConfig';
 import { getAllCityLayersEdit } from '@/api/build';
-import { copyFileToVector } from '@/api/asset';
-import { getDateTime } from '@/utils/util';
+import { getDateTime, strToJson } from '@/utils/util';
 import { useStore } from 'vuex';
 import { ElMessage } from 'element-plus';
 
@@ -372,6 +371,7 @@ const handleUpdate = (name) => {
   };
   return getAllCityLayersEdit(params);
 };
+
 // eslint-disable-next-line sonarjs/cognitive-complexity
 const handleChange = (item, subItem, name) => {
   const historyName = subItem?.name
@@ -379,6 +379,16 @@ const handleChange = (item, subItem, name) => {
     : `修改${state.sceneActiveTabs}-${item?.name}`;
 
   const envData = ref(props.envData);
+  const itemName = item?.model;
+  const subItemName = subItem?.model;
+  // 针对天空盒图片单独处理处理
+  if (itemName === 'skyBox' && subItemName === 'backgroundUrl') {
+    const skyUpload = store.state.active.uploadUpdate;
+    const list = strToJson(skyUpload.dropList);
+    envData.value[itemName].skyboxData.name = skyUpload.name;
+    envData.value[itemName].skyboxData.img = skyUpload.dropList;
+    envData.value[itemName][subItemName] = String(list[1]);
+  }
   // 请求接口保存数据
   handleUpdate(name === 'viewsConfig' || name === 'options' ? `修改-${subItem}` : historyName).then(
     (res) => {
@@ -395,34 +405,15 @@ const handleChange = (item, subItem, name) => {
           }
         }
       } else if (name !== 'options') {
-        const itemName = item?.model;
-        const subItemName = subItem?.model;
         const model = subItem ? state[name][item.model][subItem.model] : state[name][item.model];
         if (state.sceneActiveTabs === '场景') {
           envData.value[itemName][subItemName] = model;
-          // 针对天空盒图片单独处理解压
-          if (itemName === 'skyBox' && subItemName === 'backgroundUrl') {
-            copyFileToVector(`moduleId=${moduleId.value}&url=${model}&resourceType=5`).then(
-              (fileData) => {
-                const { code, result, message } = fileData.data;
-                if (code !== 200) {
-                  ElMessage.error(message);
-                  return;
-                }
-                envData.value[itemName].skyboxData = {
-                  img: result.dropList,
-                  name: result.name
-                };
-                // envData.value[itemName].skyboxData.name = result.name;
-                // envData.value[itemName].skyboxData.img = result.dropList;
-                // 通知更新历史记录---接口请求较慢 暂时处理方式
-                store.commit('updateActiveField', {
-                  fields: ['change'],
-                  values: [new Date().getTime()]
-                });
-              }
-            );
-          }
+
+          // 通知更新历史记录
+          store.commit('updateActiveField', {
+            fields: ['change'],
+            values: [new Date().getTime()]
+          });
         }
         if (state.sceneActiveTabs === '特效') {
           const { postEffect } = window.funcity;
@@ -437,7 +428,6 @@ const handleChange = (item, subItem, name) => {
     }
   );
 };
-
 // 获取相机当前视角
 const getCameraView = (type) => {
   const { funcity } = window;

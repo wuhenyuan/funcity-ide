@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2024-03-05 14:38:25
- * @LastEditTime: 2024-03-13 15:34:12
+ * @LastEditTime: 2024-03-20 10:26:29
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\resouceDialog\uploadResouce.vue
@@ -148,6 +148,7 @@ defineProps({
   modelValue: { type: String },
   title: { type: String, default: '上传素材' }
 });
+
 const state = reactive({
   typeList: [
     { id: 1, label: '图片', value: 1 },
