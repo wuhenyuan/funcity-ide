@@ -50,15 +50,17 @@ const state = reactive({
   menuList: [
     { id: 1, label: '瓦片图层', name: 'tilelayer', disabled: true },
     // 目前仅支持开发模式预览
-    {
-      id: 2,
-      label: '矢量切片',
-      name: '矢量切片',
-      disabled: process.env.NODE_ENV === 'development'
-    },
+    // {
+    //   id: 2,
+    //   label: '矢量切片',
+    //   name: '矢量切片',
+    //   disabled: process.env.NODE_ENV === 'development'
+    // },
     { id: 3, label: 'GeoJson', name: 'GeoJson', disabled: true },
     // 地形有且仅有一份 判断已有地形前提下 禁止再次上传地形数据
-    { id: 4, label: '地形服务', name: '地形服务', disabled: true }
+    { id: 4, label: '地形服务', name: '地形服务', disabled: true },
+    { id: 5, label: '模型', name: '模型', disabled: true },
+    { id: 6, label: '矢量', name: '矢量', disabled: true }
   ]
 });
 watch(
