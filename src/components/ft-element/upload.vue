@@ -1,7 +1,7 @@
 <!--
  * @Author: your name
  * @Date: 2023-04-23 14:08:27
- * @LastEditTime: 2024-03-20 16:46:47
+ * @LastEditTime: 2024-03-20 17:02:06
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\ft-element\upload.vue
@@ -60,14 +60,14 @@
       @mouseleave="state.showResBotton = false"
       @click="handleResoceClick"
     >
-      <template v-if="modelResData">
+      <template v-if="modelData">
         <template v-if="isHDR">
           <img v-if="state.hdrImg" :src="state.hdrImg" />
           <i v-else class="iconfont-hdr fs-30"></i>
         </template>
-        <img v-else-if="!isHDR" class="upload-img" :src="getFileUrl(modelResData)" alt="" />
+        <img v-else-if="!isHDR" class="upload-img" :src="getFileUrl(modelData)" alt="" />
       </template>
-      <div class="upload-tips" v-if="showFileList && (!modelResData || state.showResBotton)">
+      <div class="upload-tips" v-if="showFileList && (!modelData || state.showResBotton)">
         <i
           v-if="modelData && state.showTip"
           @click.stop="handleRemove"
@@ -83,7 +83,7 @@
   <resouceDialog
     v-if="resouceDialogVisible"
     :visible="resouceDialogVisible"
-    v-model="modelResData"
+    v-model="modelData"
     :accept="acceptList"
     @change="handleChangeResouce"
     :resourceType="props.resourceType"
@@ -96,7 +96,7 @@ import { vectorUploadFile } from '@/api/build';
 import { setMinioUrl } from '@/config';
 import { getImageFromHdr } from '@/utils/hdrToImage';
 import resouceDialog from '@/components/resouceDialog/index.vue';
-import { cloneDeep } from 'lodash';
+// import { cloneDeep } from 'lodash';
 
 const props = defineProps({
   modelValue: { type: [String, Number] },
@@ -115,7 +115,6 @@ const props = defineProps({
 
 const emits = defineEmits(['change', `update:modelValue`]);
 const modelData = ref(props.modelValue);
-const modelResData = ref(cloneDeep(modelData.value));
 const resouceDialogVisible = ref(false);
 const state = reactive({
   showTip: false,
@@ -180,7 +179,7 @@ const handleResoceClick = () => {
 const handleChangeResouce = (res) => {
   if (res.url.indexOf(acceptList.value) >= 0) {
     state.zipCover = res.cover;
-    emits('change', emits(`update:modelValue`, modelResData.value));
+    emits('change', emits(`update:modelValue`, modelData.value));
   }
 };
 watch(
