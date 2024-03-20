@@ -3,11 +3,11 @@
 /* eslint-disable no-param-reassign */
 import * as THREE from 'three';
 import earcut from 'earcut';
-import { Water } from 'three/examples/jsm/objects/Water2.js';
+// import { Water } from 'three/examples/jsm/objects/Water2.js';
 import * as BufferGeometryUtils from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import * as maptalks from 'maptalks';
 import { BaseObject } from 'maptalks.three';
-// import Water from './Water2';
+import Water from './Water2';
 import { setMinioUrl } from '../config';
 
 if (import.meta.env.DEV) {
@@ -107,7 +107,8 @@ function getOceanGeometry(polygon, layer, centerPt) {
       const { positionsV, faces } = getSingleGeometry(lnglats[i], layer, centerPt);
       if (i > 0) {
         const LEN = positions.length;
-        for (let j = 0, len1 = faces.length; i < len1; j += 1) {
+        // eslint-disable-next-line no-shadow
+        for (let i = 0, len = faces.length; i < len; i += 1) {
           faces[i] += LEN;
         }
       }
@@ -146,7 +147,7 @@ class Ocean extends BaseObject {
     this._initOptions(options);
 
     const layer = viewer.threeLayer;
-    const centerPt = layer.coordinateToVector3(this.options.center.geometry.coordinates);
+    const centerPt = layer.coordinateToVector3(this.options.center);
     const polygons = maptalks.GeoJSON.toGeometry(geojson);
     const geometryMerged = Ocean.mergeGeometries(polygons, layer, centerPt);
     const water = this.createWater(geometryMerged, options);
@@ -156,21 +157,17 @@ class Ocean extends BaseObject {
     this.getObject3d().name = 'ocean';
     this.getObject3d().add(water);
 
-    water.position.z = 1.5;
-    // water.renderOrder = 10;
+    water.position.z = 0.5;
 
-    // const textureLoader = new THREE.TextureLoader();
-    // const map = textureLoader.load('/textures/water/hardwood2_diffuse.jpg');
     const child = new THREE.Mesh(
       water.geometry,
       new THREE.MeshBasicMaterial({ color: new THREE.Color(0xdedede) })
     );
-    child.position.z = 1;
-    // child.renderOrder = 0;
+    child.position.z = 0.3;
     this.getObject3d().add(child);
 
     // set object3d position
-    const { altitude } = options;
+    const { altitude } = options.options;
     const z = layer.altitudeToVector3(altitude, altitude).x;
     this.getObject3d().position.set(centerPt.x, centerPt.y, z || 0);
   }
@@ -184,10 +181,10 @@ class Ocean extends BaseObject {
 
   createWater(geometry, opts) {
     const {
-      speed,
-      color,
-      scale,
-      direction,
+      waterSpeed,
+      waterColor,
+      waterScale,
+      waterDirection,
       // opacity,
       reflectionNormal,
       refractionNormal,
@@ -200,8 +197,7 @@ class Ocean extends BaseObject {
 
     // reflectionMap = '/textures/water/refraction.jpg';
     // refractionMap = '/textures/water/icon_20211122171947591_953861.png';
-
-    const waterColor = new THREE.Color(color || '#ffffff');
+    const _waterColor = new THREE.Color(waterColor || '#ffffff');
     let nMap0 = null;
     let nMap1 = null;
     let tReflectionMap = null;
@@ -209,25 +205,25 @@ class Ocean extends BaseObject {
     let tflowMap = null;
 
     const waterconfig = {
-      color: waterColor,
-      scale: scale || 1,
+      color: _waterColor,
+      scale: waterScale || 1,
       flowDirection: new THREE.Vector2(1, 0),
       textureWidth: textureSize || 1024,
       textureHeight: textureSize || 1024,
-      flowSpeed: speed * 0.1 || 0.1
+      flowSpeed: waterSpeed || 0.1
     };
 
     // 反射法线纹理地址
     if (reflectionNormal) {
-      nMap0 = textureLoader.load(reflectionNormal);
-      // nMap0 = textureLoader.load(setMinioUrl(reflectionNormal, this.options.viewer.baseUrl));
+      // nMap0 = textureLoader.load(reflectionNormal);
+      nMap0 = textureLoader.load(setMinioUrl(reflectionNormal, this.options.viewer.baseUrl));
       nMap0.wrapS = nMap0.wrapT = THREE.RepeatWrapping;
       waterconfig.normalMap0 = nMap0;
     }
     // 折射法线纹理地址
     if (refractionNormal) {
-      // nMap1 = textureLoader.load(setMinioUrl(refractionNormal, this.options.viewer.baseUrl));
-      nMap1 = textureLoader.load(refractionNormal);
+      nMap1 = textureLoader.load(setMinioUrl(refractionNormal, this.options.viewer.baseUrl));
+      // nMap1 = textureLoader.load(refractionNormal);
       nMap1.wrapS = nMap0.wrapT = THREE.RepeatWrapping;
       waterconfig.normalMap1 = nMap1;
     }
@@ -253,20 +249,61 @@ class Ocean extends BaseObject {
       water.material.uniforms.tRefractionMap.value = tRefractionMap;
     }
 
-    Ocean.setDirection(water, direction);
     this.material = water.material;
+    Ocean.setDirection(this.material, waterDirection);
     // 反射率
     // this.material.uniforms.reflectivity.value = opacity || 0.9;
 
     return water;
   }
 
-  static setDirection(water, value) {
+  static setDirection(material, value) {
     const radian = THREE.MathUtils.degToRad(value);
     const x = Math.cos(radian);
     const y = Math.sin(radian);
-    water.material.uniforms.flowDirection.value.set(x, y);
+    material.uniforms.flowDirection.value.set(x, y);
     // water.material.uniforms.flowDirection.value.normalize();
+  }
+
+  setOpacity(val) {
+    this.material.opacity = val;
+  }
+
+  update(key, value) {
+    let texture = null;
+    const textureLoader = new THREE.TextureLoader();
+    switch (key) {
+      case 'waterScale':
+        this.material.uniforms.config.value.w = value;
+        break;
+      case 'waterSpeed':
+        this.water.flowSpeed = value;
+        break;
+      case 'waterDirection':
+        Ocean.setDirection(this.material, value);
+        break;
+      case 'waterColor':
+        this.material.uniforms.color.value = new THREE.Color(value);
+        break;
+      case 'reflectionNormal':
+        texture = textureLoader.load(setMinioUrl(value, this.options.viewer.baseUrl));
+        this.material.uniforms.tNormalMap0.value = texture;
+        break;
+      case 'refractionNormal':
+        texture = textureLoader.load(setMinioUrl(value, this.options.viewer.baseUrl));
+        this.material.uniforms.tNormalMap1.value = texture;
+        break;
+      case 'reflectionMap':
+        texture = textureLoader.load(setMinioUrl(value, this.options.viewer.baseUrl));
+        this.material.uniforms.tReflectionMap.value = texture;
+        break;
+      case 'refractionMap':
+        texture = textureLoader.load(setMinioUrl(value, this.options.viewer.baseUrl));
+        this.material.uniforms.tRefractionMap.value = texture;
+        break;
+      default:
+        break;
+    }
   }
 
   getSymbol() {

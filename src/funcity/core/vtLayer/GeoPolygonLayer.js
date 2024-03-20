@@ -146,6 +146,14 @@ class GeoPolygonLayer {
       },
 
       opacity: () => {
+        const entity = this.entities.get(id);
+        if (!entity) return;
+        if (entity.curOptions.renderType === '水体效果') {
+          entity.layer.meshs.forEach((water) => {
+            water.setOpacity(value);
+          });
+          return;
+        }
         this.setLayerOpacity(id, value);
       },
       color: () => {
@@ -170,6 +178,14 @@ class GeoPolygonLayer {
         this.entities.get(id).setHeightProperty(value);
       },
       GeometryByOpt: () => {
+        const entity = this.entities.get(id);
+        if (!entity) return;
+        if (entity.curOptions.renderType === '水体效果') {
+          entity.layer.meshs.forEach((water) => {
+            water.setAltitude(value.waterStyle.altitude);
+          });
+          return;
+        }
         this.entities.get(id).setGeometryByOpt(value);
       },
 
@@ -200,24 +216,6 @@ class GeoPolygonLayer {
       ColorAdd: () => {
         // 先用來控制泛光
         this.entities.get(id).setBloom(value);
-      },
-
-      // 水体参数
-
-      waterBaseColor: () => {
-        this.entities.get(id).setWaterBaseColor(value);
-      },
-
-      waterDirection: () => {
-        this.entities.get(id).setWaterDirection(value);
-      },
-
-      waveNormal: () => {
-        this.entities.get(id).setWaveNormal(value);
-      },
-
-      wavePerturbation: () => {
-        this.entities.get(id).setWavePerturbation(value);
       },
 
       lineWidth: () => {
@@ -303,6 +301,21 @@ class GeoPolygonLayer {
         this.entities.get(id).setZoom(value, name);
       }
     };
+    if (
+      [
+        'waterScale',
+        'waterSpeed',
+        'waterDirection',
+        'waterColor',
+        'reflectionNormal',
+        'refractionNormal',
+        'reflectionMap',
+        'refractionMap'
+      ].includes(name)
+    ) {
+      this.entities.get(id).updateWaterParams(name, value);
+      return this;
+    }
     if (handle[name]) handle[name]();
     return this;
   }

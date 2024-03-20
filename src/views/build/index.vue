@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2024-03-18 10:31:13
- * @LastEditors: su
+ * @LastEditTime: 2024-03-20 11:32:12
+ * @LastEditors: chris.c Chris.C@frontop.cn
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
 -->
@@ -313,7 +313,7 @@ const getCityStyle = (val) => {
     const { code, result } = res.data;
     if (code !== 200 || !result) return;
     state.cityResult = JSON.parse(result.mapJson);
-    if (window.funcity) {
+    if (window.funcity && window.funcity.map) {
       window.funcity.switchStyle(state, state.layers, state.cityResult, () => {
         state.layers.forEach((item) => {
           if (item.name !== '我的数据' && item.layers.length > 0) {

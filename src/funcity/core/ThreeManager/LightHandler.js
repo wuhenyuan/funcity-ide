@@ -3,7 +3,7 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2024-03-04 16:59:06
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-03-19 11:09:17
+ * @LastEditTime: 2024-03-19 15:30:30
  * @FilePath: \funcity-ide\src\funcity\core\ThreeManager\LightHandler.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -200,6 +200,7 @@ class LightHandler {
   }
 
   resetLights(data) {
+    if (!this.viewer.threeLayer.getScene()) return;
     if (this.lights) {
       this.viewer.threeLayer.getScene()?.remove(this.lights);
     }

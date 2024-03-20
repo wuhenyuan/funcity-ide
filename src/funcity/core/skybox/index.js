@@ -3,7 +3,7 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2024-01-22 16:41:20
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-03-19 10:17:36
+ * @LastEditTime: 2024-03-20 17:03:37
  * @FilePath: \funcity-ide\src\funcity\core\skybox\index.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -57,14 +57,10 @@ class SkyBox {
       // 贴图
       let urls = [rightPng, leftPng, bottomPng, topPng, frontPng, backPng];
       if (backgroundUrl && skyboxData.img) {
-        urls = skyboxData.img
-          .slice(1)
-          .slice(0, -1)
-          .split(',')
-          .map((v) => setMinioUrl(v.trim(), baseUrl));
+        urls = skyboxData.img.map((v) => setMinioUrl(v.trim(), baseUrl));
       }
       const textureCube = new THREE.CubeTextureLoader().load(urls);
-      this.getScene().background = textureCube;
+      scene.background = textureCube;
     };
     threeLayerSky.addTo(map);
     return threeLayerSky;
