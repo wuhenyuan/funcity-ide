@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2024-02-27 16:39:52
- * @LastEditTime: 2024-03-18 18:14:56
+ * @LastEditTime: 2024-03-20 11:00:37
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\resouceDialog\index.vue
@@ -53,7 +53,7 @@
             :key="item"
             :title="item.name"
             @click="handleChoose(item)"
-            @dblclick="handleSetModel"
+            @dblclick="handleSetModel(item)"
           >
             <video
               v-if="getFileType(item.url).indexOf(state.acceptInfo['2'].toString()) >= 0"
@@ -93,19 +93,22 @@
 
 <script setup>
 import { onMounted, reactive, defineEmits, defineProps, computed } from 'vue';
-import { getAssetsGroup, getVisualAssetDetailList } from '@/api/asset';
+import { getAssetsGroup, getVisualAssetDetailList, copyFileToVector } from '@/api/asset';
 import { getFileUrl } from '@/utils/file';
 import { getFileType } from '@/utils/util';
 import uploadResouce from '@/components/resouceDialog/uploadResouce.vue';
 import { ElMessage } from 'element-plus';
+import { useStore } from 'vuex';
 
 const emits = defineEmits(['update:modelValue', 'clsoe', 'change']);
+const store = useStore();
 const props = defineProps({
   modelValue: { type: String },
   // 0代表资源。1代表素材
   type: { type: Number, default: 1 },
   visible: { type: Boolean, default: false },
-  accept: { type: [String, Array], default: () => [] }
+  accept: { type: [String, Array], default: () => [] },
+  resourceType: { type: [String, Number], default: 1 }
 });
 const dislogVisible = computed(() => {
   return props.visible;
@@ -235,18 +238,32 @@ const handleClose = () => {
 const handleChoose = (res) => {
   state.chooseImg = res;
 };
-// 双击确认
-const handleSetModel = () => {
-  if (props.accept.indexOf(getFileType(state.chooseImg.url)) >= 0) {
-    emits('update:modelValue', state.chooseImg.url);
-    // 返回所选全部结果
-    if (state.chooseImg) {
-      emits('change', state.chooseImg);
+// 双击确认--将资源复制
+const handleSetModel = (item) => {
+  const id = localStorage.getItem('sceneId');
+  copyFileToVector(
+    `moduleId=${id}&url=${state.chooseImg.url}&resourceType=${props.resourceType}`
+  ).then((res) => {
+    const { code, result, message } = res.data;
+    if (code !== 200) {
+      ElMessage.error(message);
+      return;
     }
-    handleClose();
-  } else {
-    ElMessage.error('文件格式错误');
-  }
+    if (props.accept.indexOf(getFileType(result.url)) >= 0) {
+      emits('update:modelValue', result.url);
+      store.commit('updateActiveField', {
+        fields: ['uploadUpdate'],
+        values: [result]
+      });
+      // 返回所选全部结果
+      if (state.chooseImg) {
+        emits('change', { ...result, cover: item.cover });
+      }
+      handleClose();
+    } else {
+      ElMessage.error('文件格式错误');
+    }
+  });
 };
 onMounted(() => {
   getIconData().then(() => {

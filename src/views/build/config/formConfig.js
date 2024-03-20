@@ -103,7 +103,7 @@ export const sceneForm = [
         model: 'backgroundUrl',
         accept: ['.zip'],
         // accept: ['.png', '.jpg'],
-        resourceType: 1,
+        resourceType: 5,
         showFileList: true,
         resouceUpload: true,
         concat: 'backgroundType',

@@ -1,7 +1,7 @@
 <!--
  * @Author: your name
  * @Date: 2023-04-23 14:08:27
- * @LastEditTime: 2024-03-18 15:23:51
+ * @LastEditTime: 2024-03-20 11:25:30
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\ft-element\upload.vue
@@ -65,7 +65,6 @@
           <img v-if="state.hdrImg" :src="state.hdrImg" />
           <i v-else class="iconfont-hdr fs-30"></i>
         </template>
-        <img v-else-if="isZIP(modelResData)" :src="setMinioUrl(state.zipCover)" alt="" />
         <img v-else-if="!isHDR" class="upload-img" :src="getFileUrl(modelResData)" alt="" />
       </template>
       <div class="upload-tips" v-if="showFileList && (!modelResData || state.showResBotton)">
@@ -86,6 +85,7 @@
     v-model="modelResData"
     :accept="acceptList"
     @change="handleChangeResouce"
+    :resourceType="props.resourceType"
     @close="resouceDialogVisible = false"
   />
 </template>
@@ -121,7 +121,7 @@ const state = reactive({
   hdrImg: null,
   // 选择素材按钮 没有资源时显示 有资源后隐藏 鼠标移入显示 鼠标移出隐藏
   showResBotton: true,
-  zipCover: ''
+  zipCover: modelData.value
 });
 const acceptList = computed(() => {
   let res = props.accept;
@@ -133,9 +133,9 @@ const acceptList = computed(() => {
 const isHDR = computed(() => {
   return acceptList.value.indexOf('.hdr') >= 0;
 });
-const isZIP = (url) => {
-  return url.indexOf('.zip') >= 0;
-};
+// const isZIP = (url) => {
+//   return url.indexOf('.zip') >= 0;
+// };
 const uploadSize = computed(() => {
   return props.size;
 });
@@ -189,14 +189,16 @@ watch(
   (n) => {
     if (isHDR.value && n) {
       hdrPreviewImg(getFileUrl(n));
-    } else modelData.value = n;
+    } else {
+      modelData.value = n;
+      modelResData.value = n;
+    }
   },
   { immediate: true, deep: true }
 );
 watch(
   () => modelResData.value,
   (n) => {
-    console.log('%c [ n ]-160', 'font-size:13px; background:#9e4318; color:#e2875c;', n);
     emits('change', emits(`update:modelValue`, n));
   }
 );
