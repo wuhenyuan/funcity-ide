@@ -1,7 +1,7 @@
 <!--
  * @Author: your name
  * @Date: 2023-04-23 14:08:27
- * @LastEditTime: 2024-03-20 11:25:30
+ * @LastEditTime: 2024-03-20 11:53:55
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\ft-element\upload.vue
@@ -81,6 +81,7 @@
     </div>
   </div>
   <resouceDialog
+    v-if="resouceDialogVisible"
     :visible="resouceDialogVisible"
     v-model="modelResData"
     :accept="acceptList"
