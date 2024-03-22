@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2024-03-05 14:38:25
- * @LastEditTime: 2024-03-20 10:26:29
+ * @LastEditTime: 2024-03-22 11:49:51
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\resouceDialog\uploadResouce.vue
@@ -153,6 +153,7 @@ const state = reactive({
   typeList: [
     { id: 1, label: '图片', value: 1 },
     { id: 2, label: '视频', value: 2 },
+    { id: 2, label: 'hdr', value: 3 },
     { id: 3, label: 'zip压缩包', value: 5 }
   ],
   acceptInfo: {

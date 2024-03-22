@@ -2,7 +2,7 @@
 /*
  * @Author: Su
  * @Date: 2024-03-12 10:27:12
- * @LastEditTime: 2024-03-13 14:46:48
+ * @LastEditTime: 2024-03-22 15:06:08
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\utils\file.js
@@ -116,9 +116,12 @@ export const fileToBase64 = (file) => {
     reader.readAsDataURL(file);
   });
 };
-export const getHDRUrl = async (url) => {
+export const getHDRUrl = (url) => {
   const isHDR = url.indexOf('.hdr') >= 0;
-  const fullUrl = await getImageFromHdr(url);
+  let fullUrl = '';
+  getImageFromHdr(url).then((res) => {
+    fullUrl = res;
+  });
   return isHDR ? fullUrl : url;
 };
 // 返回文件完整链接
@@ -128,6 +131,11 @@ export const getFileUrl = (url) => {
   const fullUrl = url?.match(/(^http:\/\/|^https:\/\/|^\/\/|data:image\/)/)
     ? url
     : setMinioUrl(url);
+  let fullURL = fullUrl;
+  if (isHDR) {
+    fullURL = getHDRUrl(fullUrl);
+  }
+  console.log('%c [  ]-132', 'font-size:13px; background:#33a45d; color:#77e8a1;', fullURL);
   return isHDR ? getHDRUrl(fullUrl) : fullUrl;
 };
 
