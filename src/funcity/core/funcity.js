@@ -1,10 +1,11 @@
+/* eslint-disable no-param-reassign */
 /* eslint-disable no-unused-vars */
 /* eslint-disable no-shadow */
 /*
  * @Author: 苏东鹏
  * @Date: 2023-11-29 15:54:21
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-03-19 16:20:07
+ * @LastEditTime: 2024-03-22 10:29:37
  * @Description:Funcity 根模块，用于挂载各个组件
  */
 /* eslint-disable class-methods-use-this */
@@ -281,7 +282,6 @@ export class Funcity {
           this.envManager[key][subKey] = config[key][subKey];
         });
       });
-      // this.envManager.skyBox = config.skyBox;
       // 视角模块
       this.viewControl = new ViewControl(map);
       // 后处理
@@ -344,16 +344,22 @@ export class Funcity {
     // 灯光
     const lights = styleList.find((item) => item.type === 'lights').config;
     if (lights) {
-      // eslint-disable-next-line no-param-reassign
       state.environment.lights = lights;
       this.lightHandler.resetLights(lights);
     }
     // postProcess
     const postProcess = styleList.find((item) => item.type === 'postProcess')?.config;
     if (postProcess) {
-      // eslint-disable-next-line no-param-reassign
       state.maptalksMap.options.specialEffects = postProcess;
       this.postEffect.setSceneConfig(postProcess);
+    }
+    // skyBox
+    const skyBox = styleList.find((item) => item.type === 'skyBox')?.config;
+    if (skyBox) {
+      state.maptalksMap.options.skyBox = skyBox;
+      Object.keys(skyBox).forEach((v) => {
+        this.envManager.skyBox[v] = skyBox[v];
+      });
     }
     this.switchBaseMapStyle(styleList, layers).then(() => {
       if (callback) callback();
