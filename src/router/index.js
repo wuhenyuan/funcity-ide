@@ -2,13 +2,10 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2021-04-22 16:25:54
- * @LastEditors: cy
- * @LastEditTime: 2024-03-14 15:37:41
+ * @LastEditors: aoyaZY 3284002331@qq.com
+ * @LastEditTime: 2024-03-14 16:02:11
  */
 import { createRouter, createWebHashHistory } from 'vue-router';
-// eslint-disable-next-line import/no-unresolved
-// import Home from '@/views/Home.vue';
-import testRoute from './testRoute';
 
 const routes = [
   {
@@ -36,17 +33,6 @@ const routes = [
     name: 'cityView',
     component: () => import('@/views/view/index.vue')
   },
-  {
-    path: '/test',
-    name: 'Test',
-    component: () => import('@/views/Test.vue'),
-    children: testRoute
-  },
-  // {
-  //   path: '/init',
-  //   name: 'init',
-  //   component: () => import('@/components/test/initMap.vue')
-  // },
   {
     path: '/404',
     name: 'notfound',

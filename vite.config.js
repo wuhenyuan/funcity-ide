@@ -1,8 +1,8 @@
 /*
  * @Author: your name
  * @Date: 2021-04-22 16:14:10
- * @LastEditTime: 2024-02-21 16:30:08
- * @LastEditors: su
+ * @LastEditTime: 2024-03-22 10:51:01
+ * @LastEditors: aoyaZY 3284002331@qq.com
  * @Description: In User Settings Edit
  * @FilePath: \funcity-ide\vite.config.js
  */
@@ -14,6 +14,23 @@ import { resolve } from 'path';
 export default ({ mode }) => {
   return defineConfig({
     plugins: [vue()],
+    build: {
+      // minify为false时，不对代码格式压缩，minify为'terser'时，会对格式压缩，并改写类名
+      // minify: false,
+      minify: 'terser',
+      terserOptions: {
+        keep_classnames: true // 保持类名，要和下面的manualChunks配合使用
+      },
+      rollupOptions: {
+        output: {
+          // 将某几个包单独打成一个文件
+          manualChunks: {
+            fusiongl: ['@maptalks/fusiongl']
+          }
+        }
+      },
+      emptyoutDir: true
+    },
     resolve: {
       alias: {
         '@': resolve(__dirname, 'src'), // 设置 `@` 指向 `src` 目录
