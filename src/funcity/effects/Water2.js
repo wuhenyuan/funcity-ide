@@ -209,6 +209,11 @@ Water.WaterShader = {
       value: 0
     },
 
+    opacity: {
+      type: 'f',
+      value: 1.0
+    },
+
     tReflectionMap: {
       type: 't',
       value: null
@@ -288,6 +293,7 @@ Water.WaterShader = {
 		uniform vec3 color;
 		uniform float reflectivity;
 		uniform vec4 config;
+    uniform float opacity;
 
 		varying vec4 vCoord;
 		varying vec2 vUv;
@@ -336,7 +342,8 @@ Water.WaterShader = {
 			vec4 refractColor = texture2D( tRefractionMap, uv );
 
 			// multiply water color with the mix of both textures
-			gl_FragColor = vec4( color, 1.0 ) * mix( refractColor, reflectColor, reflectance );
+			// gl_FragColor = vec4( color, 1.0 ) * mix( refractColor, reflectColor, reflectance );
+			gl_FragColor = vec4( color, opacity ) * mix( refractColor, reflectColor, reflectance );
 
 			#include <tonemapping_fragment>
 			#include <colorspace_fragment>

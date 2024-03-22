@@ -157,14 +157,15 @@ class Ocean extends BaseObject {
     this.getObject3d().name = 'ocean';
     this.getObject3d().add(water);
 
-    water.position.z = 0.5;
-
-    const child = new THREE.Mesh(
-      water.geometry,
-      new THREE.MeshBasicMaterial({ color: new THREE.Color(0xdedede) })
-    );
-    child.position.z = 0.3;
-    this.getObject3d().add(child);
+    if (!options.options.refractionMap) {
+      water.position.z = 0.5;
+      const child = new THREE.Mesh(
+        water.geometry,
+        new THREE.MeshBasicMaterial({ color: new THREE.Color(0xdedede) })
+      );
+      child.position.z = 0.3;
+      this.getObject3d().add(child);
+    }
 
     // set object3d position
     const { altitude } = options.options;
@@ -185,7 +186,7 @@ class Ocean extends BaseObject {
       waterColor,
       waterScale,
       waterDirection,
-      // opacity,
+      opacity,
       reflectionNormal,
       refractionNormal,
       reflectionMap,
@@ -251,8 +252,8 @@ class Ocean extends BaseObject {
 
     this.material = water.material;
     Ocean.setDirection(this.material, waterDirection);
-    // 反射率
-    // this.material.uniforms.reflectivity.value = opacity || 0.9;
+    // 透明度
+    this.material.uniforms.opacity.value = opacity || 1;
 
     return water;
   }
@@ -266,7 +267,7 @@ class Ocean extends BaseObject {
   }
 
   setOpacity(val) {
-    this.material.opacity = val;
+    this.material.uniforms.opacity.value = val;
   }
 
   update(key, value) {
@@ -275,6 +276,9 @@ class Ocean extends BaseObject {
     switch (key) {
       case 'waterScale':
         this.material.uniforms.config.value.w = value;
+        break;
+      case 'opacity':
+        this.material.uniforms.opacity.value = value;
         break;
       case 'waterSpeed':
         this.water.flowSpeed = value;
