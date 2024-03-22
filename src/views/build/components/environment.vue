@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-31 14:20:50
- * @LastEditTime: 2024-03-22 15:07:31
+ * @LastEditTime: 2024-03-22 15:36:11
  * @LastEditors: su
  * @Description: 场景设置
  * @FilePath: \funcity-ide\src\views\build\components\environment.vue
@@ -384,10 +384,14 @@ const handleChange = (item, subItem, name) => {
   // 针对天空盒图片单独处理处理
   if (itemName === 'skyBox' && subItemName === 'backgroundUrl') {
     const skyUpload = store.state.active.uploadUpdate;
+
+    envData.value[itemName].skyboxData.name = skyUpload?.name || '';
+    envData.value[itemName].skyboxData.img = skyUpload?.dropList || [];
     envData.value[itemName].skyboxData = {
       name: skyUpload?.name || '',
       img: skyUpload?.dropList || []
     };
+    state.envConfig.options[itemName].skyboxData = envData.value[itemName].skyboxData;
   }
   // 请求接口保存数据
   handleUpdate(name === 'viewsConfig' || name === 'options' ? `修改-${subItem}` : historyName).then(
