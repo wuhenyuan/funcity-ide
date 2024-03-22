@@ -6,7 +6,7 @@ export const menuTag = {
       id: -2,
       label: '全部数据',
       name: 'all',
-      icon: 'folder-close',
+      icon: `folder-close`,
       children: [],
       outsider: true,
       add: false
@@ -15,7 +15,7 @@ export const menuTag = {
       id: -1,
       label: '数据分组',
       name: 'grouped',
-      icon: 'folder-close',
+      icon: `folder-close`,
       children: [],
       outsider: true,
       add: true
@@ -24,7 +24,7 @@ export const menuTag = {
       id: 0,
       label: '未分组',
       name: 'ungrouped',
-      icon: 'folder-close',
+      icon: `folder-close`,
       children: [],
       outsider: true,
       add: false
@@ -36,7 +36,7 @@ export const menuTag = {
       id: -2,
       label: '全部应用',
       name: 'all',
-      icon: 'folder-close',
+      icon: `folder-close`,
       children: [],
       outsider: true,
       add: false
@@ -45,7 +45,7 @@ export const menuTag = {
       id: -1,
       label: '应用分组',
       name: 'grouped',
-      icon: 'folder-close',
+      icon: `folder-close`,
       children: [],
       outsider: true,
       add: true
@@ -54,7 +54,7 @@ export const menuTag = {
       id: 0,
       label: '未分组',
       name: 'ungrouped',
-      icon: 'folder-close',
+      icon: `folder-close`,
       children: [],
       outsider: true,
       add: false
@@ -66,7 +66,7 @@ export const menuTag = {
       id: -2,
       label: '全部场景',
       name: 'all',
-      icon: 'folder-close',
+      icon: `folder-close`,
       children: [],
       outsider: true,
       add: false
@@ -75,7 +75,7 @@ export const menuTag = {
       id: -1,
       label: '场景分组',
       name: 'grouped',
-      icon: 'folder-close',
+      icon: `folder-close`,
       children: [],
       outsider: true,
       add: true
@@ -84,7 +84,7 @@ export const menuTag = {
       id: 0,
       label: '未分组',
       name: 'ungrouped',
-      icon: 'folder-close',
+      icon: `folder-close`,
       children: [],
       outsider: true,
       add: false
@@ -96,7 +96,7 @@ export const menuTag = {
       id: 1,
       label: '页面资产',
       name: 'pageGroups',
-      icon: 'folder-close',
+      icon: `folder-close`,
       children: [
         {
           id: '0',
@@ -113,7 +113,7 @@ export const menuTag = {
       id: 2,
       label: '场景资产',
       name: 'modelGroups',
-      icon: 'folder-close',
+      icon: `folder-close`,
       children: [
         {
           id: '0',
@@ -130,7 +130,7 @@ export const menuTag = {
       id: 3,
       label: '系统页面资产',
       name: 'systemPageGroups',
-      icon: 'folder-close',
+      icon: `folder-close`,
       children: [],
       outsider: true,
       add: false,
@@ -140,7 +140,7 @@ export const menuTag = {
       id: 4,
       label: '系统场景资产',
       name: 'systemModelGroups',
-      icon: 'folder-close',
+      icon: `folder-close`,
       children: [],
       outsider: true,
       add: false,
@@ -153,7 +153,7 @@ export const menuTag = {
       id: -2,
       label: '全部场景',
       name: 'all',
-      icon: 'folder-close',
+      icon: `folder-close`,
       children: [],
       outsider: true,
       add: false
@@ -162,7 +162,7 @@ export const menuTag = {
       id: -1,
       label: '场景分组',
       name: 'grouped',
-      icon: 'folder-close',
+      icon: `folder-close`,
       children: [],
       outsider: true,
       add: true
@@ -171,10 +171,19 @@ export const menuTag = {
       id: 0,
       label: '未分组',
       name: 'ungrouped',
-      icon: 'folder-close',
+      icon: `folder-close`,
       children: [],
       outsider: true,
       add: false
     }
   ]
+};
+
+export const acceptList = {
+  0: ['.glb'],
+  1: ['.png', '.jpg', '.gif'],
+  2: ['.mp4', '.webm'],
+  3: ['.hdr'],
+  4: ['.geojson', '.json'],
+  5: ['.zip']
 };

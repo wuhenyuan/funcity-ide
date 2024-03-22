@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2024-02-27 16:39:52
- * @LastEditTime: 2024-03-22 14:55:29
+ * @LastEditTime: 2024-03-22 17:26:07
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\resouceDialog\index.vue
@@ -56,6 +56,7 @@
               @dblclick="handleSetModel(item)"
               :url="getFileType(item.url) === 'zip' ? item.cover : item.url"
               :name="item.name"
+              :fileName="item.fileName"
               :time="item.updatedTime"
             />
           </div>
