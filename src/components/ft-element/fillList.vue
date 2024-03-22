@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-12-29 15:37:18
- * @LastEditTime: 2024-03-15 14:27:34
+ * @LastEditTime: 2024-03-22 17:16:17
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\ft-element\fillList.vue
@@ -372,7 +372,7 @@ onMounted(() => {
   position: absolute;
   // left: -52%;
   right: 0;
-  top: 35px;
+  // top: 35px;
   min-height: 100px;
   max-height: 300px;
   overflow: hidden;
@@ -383,6 +383,9 @@ onMounted(() => {
   box-sizing: border-box;
   box-shadow: 0 0 4px 0 rgba(0, 0, 0, 0.5);
   overflow: auto;
+  position: fixed;
+  right: 20px;
+  margin-top: 10px;
   .dialog-fill-content {
     height: calc(100% - 51px);
   }

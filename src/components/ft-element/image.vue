@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2024-03-20 14:52:23
- * @LastEditTime: 2024-03-22 14:50:06
+ * @LastEditTime: 2024-03-22 17:41:32
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\ft-element\image.vue
@@ -9,17 +9,13 @@
 <template>
   <div class="ft-card-box">
     <div class="card-content">
-      <span v-if="!getFileType(cardUrl)">资源损坏</span>
-      <video v-if="isVideo" :src="getFileUrl(cardUrl)" :muted="false" :loop="true"></video>
-      <img v-else-if="getFileType(cardUrl) === 'geojson'" src="@/assets/images/json.png" alt="" />
-      <img
-        v-else-if="getFileType(cardUrl) === 'hdr'"
-        class="upload-img"
-        :src="getFileUrl()"
-        alt=""
-      />
+      <!-- <span v-if="!getFileType(cardUrl)">资源损坏</span> -->
+      <img v-if="state.jsonUrl" src="@/assets/images/json.png" alt="" />
+      <img v-else-if="state.imgUrl" :src="state.imgUrl" alt="" />
+      <video v-else-if="state.videoUrl" :src="state.videoUrl" :muted="false" :loop="true"></video>
       <img v-else :src="getFileUrl(cardUrl)" alt="" />
-      <div :class="`tip-img ${getTipInfo(cardUrl)}`"></div>
+
+      <div :class="`tip-img ${state.tipIcon}`"></div>
     </div>
     <div class="card-info flex flex-wrap flex-center">
       <div class="card-item card-label text-overflow">{{ name }}</div>
@@ -29,36 +25,33 @@
 </template>
 
 <script setup>
-import { computed, defineProps, reactive } from 'vue';
+import { computed, defineProps, reactive, watch } from 'vue';
 import { getFileUrl } from '@/utils/file';
 import { getFileType } from '@/utils/util';
+import { acceptList } from '@/option/config';
+import { getImageFromHdr } from '@/utils/hdrToImage';
 
 const props = defineProps({
   url: { type: String, default: '' },
   name: { type: String, default: '' },
+  fileName: { type: String, default: '' },
   time: { type: String, default: '' }
 });
 
 const state = reactive({
-  acceptInfo: {
-    1: ['.png', '.jpg', '.gif'],
-    2: ['.mp4', '.webm'],
-    3: ['.hdr'],
-    4: ['.geojson', '.json'],
-    5: ['.zip']
-  }
+  acceptInfo: acceptList,
+  imgUrl: '',
+  videoUrl: '',
+  jsonUrl: '',
+  tipIcon: ''
 });
 const cardUrl = computed(() => {
   return getFileUrl(props.url);
 });
-const isVideo = computed(() => {
-  return getFileType(cardUrl.value)
-    ? false
-    : getFileType(cardUrl.value).indexOf(state.acceptInfo['2'].toString()) >= 0;
-});
+
 const getTipInfo = (res) => {
-  const type = getFileType(res);
   let iconName = '';
+  const type = getFileType(res);
   switch (type) {
     case 'png':
     case 'jpg':
@@ -74,19 +67,64 @@ const getTipInfo = (res) => {
       break;
     case 'geojson':
     case 'json':
-      iconName = 'iconfont iconfont-json-full';
+      iconName = 'json-icon';
       break;
     case 'glb':
       iconName = 'model-icon';
       break;
     case 'zip':
-      iconName = 'iconfont iconfont-zip';
+      iconName = 'zip-icon';
       break;
     default:
       break;
   }
+  console.log('%c [ iconName ]-81', 'font-size:13px; background:#4fde89; color:#93ffcd;', iconName);
   return iconName;
 };
+
+const init = (url) => {
+  state.imgUrl = '';
+  state.videoUrl = '';
+  state.jsonUrl = '';
+  const type = getFileType(url);
+  switch (type) {
+    case 'png':
+    case 'jpg':
+    case 'gif':
+      state.imgUrl = getFileUrl(url);
+      break;
+    case 'mp4':
+    case 'webm':
+      state.imgUrl = getFileUrl(url);
+      break;
+    case 'hdr':
+      getImageFromHdr(getFileUrl(url)).then((res) => {
+        state.imgUrl = res;
+      });
+      break;
+    case 'geojson':
+    case 'json':
+      state.jsonUrl = '@/assets/images/json.png';
+      break;
+    case 'glb':
+      break;
+    case 'zip':
+      break;
+    default:
+      break;
+  }
+};
+
+watch(
+  () => props.url,
+  (n) => {
+    init(n);
+    state.tipIcon = getTipInfo(props.fileName || props.url);
+  },
+  {
+    immediate: true
+  }
+);
 </script>
 
 <style lang="scss" scoped>
@@ -126,6 +164,22 @@ const getTipInfo = (res) => {
     .card-item {
       flex: 1 0 100%;
     }
+  }
+}
+.tip-img {
+  position: absolute;
+  right: 5px;
+  top: 5px;
+  width: 20px;
+  height: 20px;
+  z-index: 5;
+  font-size: 20px;
+  background-size: contain;
+  &.iconfont {
+    background: var(--system-linear-color);
+    background-clip: text;
+    -webkit-background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
   }
 }
 </style>

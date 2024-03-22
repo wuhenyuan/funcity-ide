@@ -2,7 +2,7 @@
 /*
  * @Author: Su
  * @Date: 2024-03-12 10:27:12
- * @LastEditTime: 2024-03-22 15:06:08
+ * @LastEditTime: 2024-03-22 16:29:27
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\utils\file.js
@@ -127,16 +127,7 @@ export const getHDRUrl = (url) => {
 // 返回文件完整链接
 export const getFileUrl = (url) => {
   if (typeof url !== 'string') return '';
-  const isHDR = url.indexOf('.hdr') >= 0;
-  const fullUrl = url?.match(/(^http:\/\/|^https:\/\/|^\/\/|data:image\/)/)
-    ? url
-    : setMinioUrl(url);
-  let fullURL = fullUrl;
-  if (isHDR) {
-    fullURL = getHDRUrl(fullUrl);
-  }
-  console.log('%c [  ]-132', 'font-size:13px; background:#33a45d; color:#77e8a1;', fullURL);
-  return isHDR ? getHDRUrl(fullUrl) : fullUrl;
+  return url?.match(/(^http:\/\/|^https:\/\/|^\/\/|data:image\/)/) ? url : setMinioUrl(url);
 };
 
 // 返回accept
