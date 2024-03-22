@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2024-02-27 16:39:52
- * @LastEditTime: 2024-03-20 16:41:42
+ * @LastEditTime: 2024-03-22 14:55:29
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\resouceDialog\index.vue
@@ -38,39 +38,29 @@
       </div>
       <!-- 右侧列表 -->
       <div class="content">
-        <div class="img-list flex flex-wrap">
-          <div
-            class="upload-box"
-            @click="(state.showUploadResouce = true), (state.visible = true)"
-            v-if="state.activeHeader === 1"
-          >
-            <img :src="state.uploadImg" alt="" />
-            <span class="upload-text">上传本应用资产</span>
-          </div>
-          <div
-            :class="[`img-item`, { active: state.chooseImg.id === item.id }]"
-            v-for="item in state.menuData"
-            :key="item"
-            :title="item.name"
-            @click="handleChoose(item)"
-            @dblclick="handleSetModel(item)"
-          >
-            <video
-              v-if="getFileType(item.url).indexOf(state.acceptInfo['2'].toString()) >= 0"
-              :src="getFileUrl(item.url)"
-            ></video>
-            <img v-if="getFileType(item.url) === 'geojson'" src="@/assets/images/json.png" alt="" />
-            <img v-else-if="getFileType(item.url) === 'zip'" :src="getFileUrl(item.cover)" alt="" />
-            <!-- <img
-              v-else-if="getFileType(item.url) === 'hdr'"
-              class="upload-img"
-              :src="getFileUrl()"
-              alt=""
-            /> -->
-            <img v-else :src="getFileUrl(item.url)" alt="" />
-            <div :class="`tip-img ${getTipInfo(item)}`"></div>
+        <div class="content-card">
+          <div class="img-list flex flex-wrap">
+            <div
+              class="upload-box"
+              @click="(state.showUploadResouce = true), (state.visible = true)"
+              v-if="state.activeHeader === 1"
+            >
+              <img :src="state.uploadImg" alt="" />
+              <span class="upload-text">上传本应用资产</span>
+            </div>
+            <ft-image
+              :class="[`img-item`, { active: state.chooseImg.id === item.id }]"
+              v-for="item in state.menuData"
+              :key="item"
+              @click="handleChoose(item)"
+              @dblclick="handleSetModel(item)"
+              :url="getFileType(item.url) === 'zip' ? item.cover : item.url"
+              :name="item.name"
+              :time="item.updatedTime"
+            />
           </div>
         </div>
+
         <div class="flex flex-center">
           共{{ state.pageQuery.pageTotal }}条
           <el-pagination
@@ -92,7 +82,7 @@
 </template>
 
 <script setup>
-import { onMounted, reactive, defineEmits, defineProps, computed } from 'vue';
+import { onMounted, reactive, defineEmits, defineProps, computed, watch } from 'vue';
 import { getAssetsGroup, getVisualAssetDetailList, copyFileToVector } from '@/api/asset';
 import { getFileUrl } from '@/utils/file';
 import { getFileType, strToJson } from '@/utils/util';
@@ -124,6 +114,7 @@ const state = reactive({
   acceptInfo: {
     1: ['.png', '.jpg', '.gif'],
     2: ['.mp4', '.webm'],
+    3: ['.hdr'],
     4: ['.geojson', '.json'],
     5: ['.zip']
   },
@@ -133,7 +124,20 @@ const state = reactive({
   headerData: [
     // 使用大屏的资产
     { id: 0, name: '系统资产', mode: 'systemCityGroups', list: [] },
-    { id: 1, name: '我的', mode: 'cityGroups', list: [] }
+    {
+      id: 1,
+      name: '我的',
+      mode: 'cityGroups',
+      list: [
+        {
+          id: -2,
+          pid: 6, // 对应场景资产的groupId
+          label: '全部',
+          name: '全部',
+          outsider: true
+        }
+      ]
+    }
   ],
   resouceData: null,
   // 后续通过props
@@ -170,20 +174,49 @@ const getIconData = async () => {
 };
 // 获取右侧资源列表
 const getAssetDetailList = (current = 1) => {
-  getVisualAssetDetailList({
-    size: state.pageQuery.pageSize,
-    current,
-    fileType: '4',
-    groupId: state.menuActive || -2,
-    time: 1,
-    resourceType: ''
-  })
+  // 系统资产city/publicResource 我的
+  getVisualAssetDetailList(
+    state.activeHeader
+      ? {
+          size: state.pageQuery.pageSize,
+          current,
+          // 文件类型 1.个人大屏文件,2.个人页面资产,3.个人场景资产,4.城市编辑器资产
+          fileType: '4',
+          groupId: state.menuActive || -2,
+          // 时间排序方式： 1.按修改时间倒序排序 2.按新增时间倒序排序D
+          time: 1,
+          // 资源类型 0.三维模型,1.图片2.视频，3.材质贴图
+          resourceType: props.resourceType
+        }
+      : {
+          size: state.pageQuery.pageSize,
+          current,
+          groupIds: [state.menuActive],
+          type: 1
+        },
+    state.activeHeader ? '/minio' : '/city/publicResource'
+  )
     .then((res) => {
       const { success, result } = res.data;
       if (!success) return;
       state.menuData = result.records;
       state.pageQuery.pageTotal = result.total;
       state.pageQuery.pages = result.pages;
+      if (props.resourceType === 3) {
+        result.records.forEach((fileKey) => {
+          // getFileUrl(fileKey.url)
+          console.log(
+            '%c [ getFileUrl(fileKey.url) ]-222',
+            'font-size:13px; background:#bfcbf2; color:#ffffff;',
+            getFileUrl(fileKey.url)
+          );
+        });
+      }
+      console.log(
+        '%c [  ]-200',
+        'font-size:13px; background:#0997f0; color:#4ddbff;',
+        state.menuData
+      );
     })
     .catch((res) => {
       console.log('%c [ res ]-163', 'font-size:13px; background:#8e1053; color:#d25497;', res);
@@ -197,37 +230,6 @@ const handleClickMenu = (item) => {
 const handleChangeTab = (item) => {
   state.activeHeader = item.id;
   handleClickMenu(item.list[0]);
-};
-const getTipInfo = (res) => {
-  const type = getFileType(res.url);
-  let iconName = '';
-  switch (type) {
-    case 'png':
-    case 'jpg':
-    case 'gif':
-      iconName = 'picture-icon';
-      break;
-    case 'mp4':
-    case 'webm':
-      iconName = 'video-icon';
-      break;
-    case 'hdr':
-      iconName = 'iconfont iconfont-hdr';
-      break;
-    case 'geojson':
-    case 'json':
-      iconName = 'iconfont iconfont-json-full';
-      break;
-    case 'glb':
-      iconName = 'model-icon';
-      break;
-    case 'zip':
-      iconName = 'iconfont iconfont-zip';
-      break;
-    default:
-      break;
-  }
-  return iconName;
 };
 // 关闭
 const handleClose = () => {
@@ -269,6 +271,12 @@ const handleSetModel = (item) => {
     }
   });
 };
+watch(
+  () => state.showUploadResouce,
+  () => {
+    getAssetDetailList();
+  }
+);
 onMounted(() => {
   getIconData().then(() => {
     if (state.headerData[0].list.length > 0) handleChangeTab(state.headerData[0]);
@@ -349,13 +357,25 @@ onMounted(() => {
   .content {
     width: calc(100% - 115px);
     // background: #181a24;
-    .img-list {
+    .content-card {
       height: calc(100% - 40px);
+      overflow: auto;
+    }
+    .img-list {
+      // height: 100%;
+      display: flex;
+      flex-direction: row;
+      align-items: flex-start;
+      justify-content: flex-start;
+      flex-wrap: wrap;
+      align-content: flex-start;
     }
     .upload-box {
       margin: 7px 8px;
-      width: 140px;
-      height: 98px;
+      // width: 140px;
+      // height: 98px;
+      width: 180px;
+      height: 157px;
       border-radius: 4px;
       position: relative;
       background-color: #4b4d58 !important;
@@ -373,15 +393,18 @@ onMounted(() => {
         color: #b4b7c1;
         width: 100%;
         text-align: center;
-        top: 80px;
+        // top: 80px;
+        bottom: 25%;
         left: 0;
         font-size: 14px;
         z-index: 1;
       }
     }
     .img-item {
-      width: 140px;
-      height: 98px;
+      // width: 160px;
+      // height: 98px;
+      width: 180px;
+      height: 157px;
       margin: 7px 8px;
       cursor: pointer;
       box-sizing: border-box;

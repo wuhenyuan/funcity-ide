@@ -1,7 +1,7 @@
 <!--
  * @Author: your name
  * @Date: 2023-04-23 14:08:27
- * @LastEditTime: 2024-03-20 17:02:06
+ * @LastEditTime: 2024-03-22 15:03:18
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\ft-element\upload.vue
@@ -96,6 +96,7 @@ import { vectorUploadFile } from '@/api/build';
 import { setMinioUrl } from '@/config';
 import { getImageFromHdr } from '@/utils/hdrToImage';
 import resouceDialog from '@/components/resouceDialog/index.vue';
+import { getFileType } from '@/utils/util';
 // import { cloneDeep } from 'lodash';
 
 const props = defineProps({
@@ -177,7 +178,7 @@ const handleResoceClick = () => {
   }
 };
 const handleChangeResouce = (res) => {
-  if (res.url.indexOf(acceptList.value) >= 0) {
+  if (acceptList.value.indexOf(getFileType(res.url)) >= 0) {
     state.zipCover = res.cover;
     emits('change', emits(`update:modelValue`, modelData.value));
   }
