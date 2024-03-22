@@ -4,8 +4,8 @@
 /*
  * @Author: 苏东鹏
  * @Date: 2023-10-27 15:33:44
- * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-03-20 11:36:14
+ * @LastEditors: cy
+ * @LastEditTime: 2024-03-22 15:12:49
  * @Description:  Geojson 数据
  */
 // import { GeoJSONVectorTileLayer } from '@maptalks/gl-layers';
@@ -50,7 +50,6 @@ export default class GeoPolygon {
     }).then((res) => {
       if (!res) return undefined;
       const { features } = res.data;
-      console.log(features.length);
       this.jsondata = res.data;
       const bbox = turf.bbox(res.data);
       this.getFeasByOpts(rightSideOptions, features);
@@ -70,6 +69,10 @@ export default class GeoPolygon {
         meshs = this.createBuilding();
       }
 
+      // 泛光测试
+      meshs.forEach((m) => {
+        this.viewer.composer.BloomEffect.selection.toggle(m.getObject3d());
+      });
       viewer.threeLayer.addMesh(meshs);
       this.layer = {
         meshs,

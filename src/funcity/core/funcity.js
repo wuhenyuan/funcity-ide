@@ -4,8 +4,8 @@
 /*
  * @Author: 苏东鹏
  * @Date: 2023-11-29 15:54:21
- * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-03-22 10:29:37
+ * @LastEditors: cy
+ * @LastEditTime: 2024-03-22 15:12:41
  * @Description:Funcity 根模块，用于挂载各个组件
  */
 /* eslint-disable class-methods-use-this */
@@ -135,11 +135,15 @@ export class Funcity {
 
     const sceneConfigClone = JSON.parse(JSON.stringify(sceneConfig));
     sceneConfigClone.postProcess = config.specialEffects;
+    // sceneConfigClone.postProcess.enable = false;
     sceneConfigClone.environment = config.skybox;
     const groupLayer = new GroupGLLayer('group', [threeLayer], {
       sceneConfig: sceneConfigClone,
       onlyWebGL1: false
     });
+    // groupLayer.on('postprocessstart', () => {
+    //   console.log('开始后处理。。。。。。。。。');
+    // });
     groupLayer.addTo(map);
 
     Object.defineProperty(viewer, 'groupLayer', {
@@ -189,18 +193,10 @@ export class Funcity {
     };
     const defaultParams = {
       enabled: true, // 是否开启后处理
-      outlineEnabled: false, // 是否开启外轮廓高亮
-      bloomRadius: 0.001, // 泛光半径
-      bloomStrength: 0.001, // 泛光强度
-      dofEnabled: false, // 景深
-      unrealBloomEnabled: true, // 是否开启泛光
-      saoEnabled: false,
-      ssaoEnabled: false, // 环境光遮蔽
-      ssrDistance: 10,
-      ssrThickness: 0.5,
-      ssrEnabled: false, // 是否开启环境反射
-      gammaEnabled: true,
-      smaaEnabled: false
+      bloomRadius: 0.85, // 泛光半径
+      bloomStrength: 10, // 泛光强度
+      bloomThreshold: 0.1,
+      bloomEnable: true // 是否开启泛光
     };
     const composer = new Composer(sceneObj, defaultParams);
     Object.defineProperty(viewer, 'composer', {
@@ -227,28 +223,23 @@ export class Funcity {
       writable: false,
       configurable: false
     });
-    // const animation = () => {
-    //   // layer animation support Skipping frames
-    //   if (!composer.composerEnabled) {
-    //     renderer.render(this.viewer.threeScene, this.viewer.threeCamera);
-    //   } else {
-    //     if (this.viewer.composer.unrealBloomPass && this.viewer.composer.unrealBloomPass.enabled) {
-    //       this.viewer.threeScene.traverse(
-    //         darkenNonBloomed(this.bloomLayer, this.bloomStoreMateriels)
-    //       );
-    //       // if (this.fogExp.isOpen) {
-    //       //   this.scene.fog.color.set(0x000000);
-    //       // }
-    //       this.viewer.composer.bloomComposer.render();
-    //       this.viewer.threeScene.traverse(restoreMaterial(this.bloomStoreMateriels));
-    //     }
-    //     this.viewer.composer.composer.render();
-    //   }
-    //   this.viewer.threeRender.render(this.viewer.threeScene, this.viewer.threeCamera);
-    //   // threeLayer.redraw();
-    //   requestAnimationFrame(animation);
-    // };
-    // animation();
+    const animation = () => {
+      // layer animation support Skipping frames
+      if (!composer.composerEnabled) {
+        threeLayer.redraw();
+      } else {
+        // if (this.viewer.composer.BloomEffect && this.viewer.composer.BloomEffect.enabled) {
+        //   this.viewer.threeScene.traverse(
+        //     darkenNonBloomed(this.bloomLayer, this.bloomStoreMateriels)
+        //   );
+        // }
+        // threeLayer.redraw();
+        this.viewer.composer.composer.render();
+      }
+
+      requestAnimationFrame(animation);
+    };
+    animation();
   }
 
   init(dom, config, threeConfig, baseUrl) {
@@ -458,6 +449,10 @@ export class Funcity {
       sceneConfig,
       onlyWebGL1: false
     });
+    groupLayer.on('postprocessstart', () => {
+      console.log('开始后处理。。。。。。。。。');
+    });
+
     groupLayer.addTo(map);
     map.groupLayer = groupLayer;
     Object.defineProperty(viewer, 'groupLayer', {
