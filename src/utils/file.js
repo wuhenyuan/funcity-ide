@@ -2,7 +2,7 @@
 /*
  * @Author: Su
  * @Date: 2024-03-12 10:27:12
- * @LastEditTime: 2024-03-22 16:29:27
+ * @LastEditTime: 2024-03-25 18:27:33
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\utils\file.js
@@ -138,3 +138,23 @@ export const acceptList = (list) => {
   }
   return res;
 };
+// 截取视频第一帧作为封面图 然后转成base64
+export function getVideoBase64(url, type = 'jpeg') {
+  return new Promise((resolve) => {
+    let dataURL = '';
+    const video = document.createElement('video');
+    video.setAttribute('crossOrigin', 'anonymous'); // 处理跨域
+    video.setAttribute('src', url);
+    video.setAttribute('preload', 'auto');
+    video.addEventListener('loadeddata', () => {
+      const canvas = document.createElement('canvas');
+      const width = video.videoWidth || 400; // canvas的尺寸和图片一样
+      const height = video.videoHeight || 240; // 设置默认宽高为  400  240
+      canvas.width = width;
+      canvas.height = height;
+      canvas.getContext('2d').drawImage(video, 0, 0, width, height); // 绘制canvas
+      dataURL = canvas.toDataURL(`image/${type}`); // 转换为base64
+      resolve(dataURL);
+    });
+  });
+}

@@ -180,7 +180,7 @@ export const menuTag = {
 };
 
 export const acceptList = {
-  0: ['.glb'],
+  0: ['.glb', '.gltf'],
   1: ['.png', '.jpg', '.gif'],
   2: ['.mp4', '.webm'],
   3: ['.hdr'],
