@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-11-29 15:54:21
  * @LastEditors: cy
- * @LastEditTime: 2024-03-25 16:54:10
+ * @LastEditTime: 2024-03-25 19:35:34
  * @Description:Funcity 根模块，用于挂载各个组件
  */
 /* eslint-disable class-methods-use-this */
@@ -27,7 +27,7 @@ import FileManager from './FileManager';
 import ViewControl from './ViewControl';
 import PostEffect from './PostEffect';
 import LayerHandler from './LayerHandler';
-import Composer from './ThreeManager/composer/composer';
+// import Composer from './ThreeManager/composer/composer';
 import SkyBox from './skybox';
 import LightHandler from './ThreeManager/LightHandler';
 import ExportUtil from '../utils/exportUtil';
@@ -198,13 +198,13 @@ export class Funcity {
       bloomThreshold: 0.1,
       bloomEnable: true // 是否开启泛光
     };
-    const composer = new Composer(sceneObj, defaultParams);
-    Object.defineProperty(viewer, 'composer', {
-      value: composer,
-      enumerable: false,
-      writable: false,
-      configurable: false
-    });
+    // const composer = new Composer(sceneObj, defaultParams);
+    // Object.defineProperty(viewer, 'composer', {
+    //   value: composer,
+    //   enumerable: false,
+    //   writable: false,
+    //   configurable: false
+    // });
     Object.defineProperty(viewer, 'threeRender', {
       value: renderer,
       enumerable: false,
@@ -223,23 +223,23 @@ export class Funcity {
       writable: false,
       configurable: false
     });
-    const animation = () => {
-      // layer animation support Skipping frames
-      if (!composer.composerEnabled) {
-        threeLayer.redraw();
-      } else {
-        // if (this.viewer.composer.BloomEffect && this.viewer.composer.BloomEffect.enabled) {
-        //   this.viewer.threeScene.traverse(
-        //     darkenNonBloomed(this.bloomLayer, this.bloomStoreMateriels)
-        //   );
-        // }
-        // threeLayer.redraw();
-        this.viewer.composer.composer.render();
-      }
+    // const animation = () => {
+    //   // layer animation support Skipping frames
+    //   if (!composer.composerEnabled) {
+    //     threeLayer.redraw();
+    //   } else {
+    //     // if (this.viewer.composer.BloomEffect && this.viewer.composer.BloomEffect.enabled) {
+    //     //   this.viewer.threeScene.traverse(
+    //     //     darkenNonBloomed(this.bloomLayer, this.bloomStoreMateriels)
+    //     //   );
+    //     // }
+    //     // threeLayer.redraw();
+    //     this.viewer.composer.composer.render();
+    //   }
 
-      requestAnimationFrame(animation);
-    };
-    animation();
+    //   requestAnimationFrame(animation);
+    // };
+    // animation();
   }
 
   init(dom, config, threeConfig, baseUrl) {
