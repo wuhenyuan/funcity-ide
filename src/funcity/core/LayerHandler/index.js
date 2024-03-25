@@ -2,8 +2,8 @@
 /*
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-11-28 14:36:33
- * @LastEditors: cy
- * @LastEditTime: 2024-03-15 11:55:55
+ * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2024-03-25 11:40:22
  * @FilePath: \funcity-ide\src\funcity\core\LayerHandler\index.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -213,6 +213,11 @@ export default class LayerHandler {
       default:
         break;
     }
+  }
+
+  loadModel(data) {
+    console.log(data);
+    return this;
   }
 
   // 加载地形服务
