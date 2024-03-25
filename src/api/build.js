@@ -1,7 +1,7 @@
 /*
  * @Author: Su
  * @Date: 2023-10-26 16:30:12
- * @LastEditTime: 2024-03-12 10:02:12
+ * @LastEditTime: 2024-03-22 17:48:21
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\api\build.js
@@ -147,11 +147,3 @@ export const getHotCity = () => {
     config: { showLoading: false }
   });
 };
-/* 三维场景--场景系统资产 */
-export const getPublicResourceDetailList = (data, showLoading = false) =>
-  request({
-    url: `/bi-system/scene/publicResource/page`,
-    method: 'post',
-    data,
-    config: { showLoading }
-  });

@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2024-03-20 14:52:23
- * @LastEditTime: 2024-03-22 17:41:32
+ * @LastEditTime: 2024-03-22 17:47:17
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\ft-element\image.vue
@@ -9,7 +9,6 @@
 <template>
   <div class="ft-card-box">
     <div class="card-content">
-      <!-- <span v-if="!getFileType(cardUrl)">资源损坏</span> -->
       <img v-if="state.jsonUrl" src="@/assets/images/json.png" alt="" />
       <img v-else-if="state.imgUrl" :src="state.imgUrl" alt="" />
       <video v-else-if="state.videoUrl" :src="state.videoUrl" :muted="false" :loop="true"></video>

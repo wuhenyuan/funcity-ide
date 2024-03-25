@@ -16,17 +16,23 @@
       text-color="#bfbfbf"
       @select="handleSelectMenu"
     >
-      <div class="menu-list" v-for="item in state.menuList" :key="item.id">
+      <div
+        @click="handleClickMenu(item)"
+        class="menu-list"
+        v-for="item in state.menuList"
+        :key="item.id"
+      >
         <el-menu-item :index="item.id" v-if="item.disabled">
           <span>{{ item.label }}</span>
         </el-menu-item>
       </div>
     </el-menu>
     <div class="container">
-      <tileLayerCom v-if="state.menuActive === 1" />
-      <vectorSlice v-if="state.menuActive === 2" />
-      <GeoJsonCom v-if="state.menuActive === 3" />
-      <terrain-service v-if="state.menuActive === 4"></terrain-service>
+      <component :is="state.activeTemplate" :type="state.active.type" :accept="acceptList['0']" />
+      <!-- <tileLayerCom v-if="state.menuActive === 1" /> -->
+      <!-- <vectorSlice v-if="state.menuActive === 2" /> -->
+      <!-- <GeoJsonCom v-if="state.menuActive === 3" /> -->
+      <!-- <terrain-service v-if="state.menuActive === 4"></terrain-service> -->
     </div>
   </el-dialog>
 </template>
@@ -34,9 +40,11 @@
 <script setup>
 import { onMounted, reactive, defineProps, watch } from 'vue';
 import tileLayerCom from '@/components/layer/components/tileLayer.vue';
-import vectorSlice from '@/components/layer/components/vectorSlice.vue';
+// import vectorSlice from '@/components/layer/components/vectorSlice.vue';
 import GeoJsonCom from '@/components/layer/components/GeoJson.vue';
 import TerrainService from '@/components/layer/components/TerrainService.vue';
+import resource from '@/components/layer/components/resource.vue';
+import { acceptList } from '@/option/config';
 
 const props = defineProps({
   visible: {
@@ -47,20 +55,15 @@ const props = defineProps({
 const state = reactive({
   layerVisible: false,
   menuActive: 1,
+  activeTemplate: tileLayerCom,
+  active: {},
   menuList: [
-    { id: 1, label: '瓦片图层', name: 'tilelayer', disabled: true },
-    // 目前仅支持开发模式预览
-    // {
-    //   id: 2,
-    //   label: '矢量切片',
-    //   name: '矢量切片',
-    //   disabled: process.env.NODE_ENV === 'development'
-    // },
-    { id: 3, label: 'GeoJson', name: 'GeoJson', disabled: true },
+    { id: 1, label: '瓦片图层', name: 'tilelayer', template: tileLayerCom, disabled: true },
+    { id: 3, label: 'GeoJson', name: 'GeoJson', template: GeoJsonCom, disabled: true },
     // 地形有且仅有一份 判断已有地形前提下 禁止再次上传地形数据
-    { id: 4, label: '地形服务', name: '地形服务', disabled: true },
-    { id: 5, label: '模型', name: '模型', disabled: true },
-    { id: 6, label: '矢量', name: '矢量', disabled: true }
+    { id: 4, label: '地形服务', name: '地形服务', template: TerrainService, disabled: true },
+    { id: 5, label: '模型', name: '模型', type: '1', template: resource, disabled: true },
+    { id: 6, label: '矢量', name: '矢量', template: '', disabled: true }
   ]
 });
 watch(
@@ -74,7 +77,10 @@ watch(
 // 菜单选择
 const handleSelectMenu = (params) => {
   state.menuActive = params;
-  // initConfig(params);
+};
+const handleClickMenu = (res) => {
+  state.activeTemplate = res.template || '';
+  state.active = res;
 };
 onMounted(() => {});
 </script>
