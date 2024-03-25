@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2024-03-20 11:32:12
+ * @LastEditTime: 2024-03-25 11:39:46
  * @LastEditors: chris.c Chris.C@frontop.cn
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -417,6 +417,9 @@ const handleLayerData = (layerInfo) => {
     },
     地形服务: () => {
       layerHandler.loadTerrain(layerInfo);
+    },
+    ModelLayer: () => {
+      layerHandler.loadModel(layerInfo);
     }
   };
   handle[type]();
