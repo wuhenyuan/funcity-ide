@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2024-03-22 18:02:54
- * @LastEditTime: 2024-03-25 14:26:24
+ * @LastEditTime: 2024-03-25 18:54:30
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\layer\components\resource.vue
@@ -74,15 +74,19 @@
     @close="state.visible = false"
     v-if="state.showUploadResouce && state.visible"
     v-model="state.showUploadResouce"
+    :typeList="active.typeList"
+    :acceptInfo="active.accept"
   />
 </template>
 
 <script setup>
-import { onMounted, reactive, defineProps, watch, computed } from 'vue';
+import { reactive, defineProps, watch, computed } from 'vue';
 import { getAssetsGroup, getVisualAssetDetailList, copyFileToVector } from '@/api/asset';
 import { getFileUrl } from '@/utils/file';
 import { getFileType } from '@/utils/util';
+import { acceptList } from '@/option/config';
 import { ModelConfig } from '@/funcity/config/default';
+// import DataGenerator from '@/funcity/utils/DataGenerator';
 import uploadResouce from '@/components/resouceDialog/uploadResouce.vue';
 import { ElMessage } from 'element-plus';
 import { useStore } from 'vuex';
@@ -92,6 +96,7 @@ const props = defineProps({
   modelValue: { type: String },
   // 0代表资源。1代表素材
   type: { type: Number, default: 1 },
+  active: { type: String, default: '' },
   visible: { type: Boolean, default: false },
   accept: { type: [String, Array], default: () => ['.glb'] },
   resourceType: { type: [String, Number], default: 1 }
@@ -108,19 +113,13 @@ const state = reactive({
     pageTotal: 1,
     pages: 1
   },
-  acceptInfo: {
-    1: ['.png', '.jpg', '.gif'],
-    2: ['.mp4', '.webm'],
-    3: ['.hdr'],
-    4: ['.geojson', '.json'],
-    5: ['.zip']
-  },
+  acceptInfo: acceptList,
   visible: false,
   showUploadResouce: false,
   activeHeader: 0,
   headerData: [
     // 使用大屏的资产
-    { id: 0, name: '系统资产', mode: 'systemModelGroups', base: '/scene', type: 'model', list: [] },
+    { id: 0, name: '系统资产', mode: '', base: '', type: '', list: [] },
     {
       id: 1,
       name: '我的',
@@ -149,7 +148,7 @@ const state = reactive({
   menuData: []
 });
 
-// 获取图标资源
+// 获取左侧系统资产
 const getIconData = async () => {
   state.headerData = await getAssetsGroup().then((res) => {
     const { success, result } = res.data;
@@ -212,7 +211,7 @@ const getAssetDetailList = (current = 1) => {
       state.menuData = result.records;
       state.pageQuery.pageTotal = result.total;
       state.pageQuery.pages = result.pages;
-      if (props.resourceType === 3) {
+      if (state.resourceType === 3) {
         result.records.forEach((fileKey) => {
           // getFileUrl(fileKey.url)
           console.log(
@@ -222,26 +221,21 @@ const getAssetDetailList = (current = 1) => {
           );
         });
       }
-      console.log(
-        '%c [  ]-200',
-        'font-size:13px; background:#0997f0; color:#4ddbff;',
-        state.menuData
-      );
     })
     .catch((res) => {
       console.log('%c [ res ]-163', 'font-size:13px; background:#8e1053; color:#d25497;', res);
     });
 };
 const handleClickMenu = (item) => {
-  if (!state.menuActive || state.menuActive?.id !== item.id) {
-    state.menuActive = item;
-  } else if (state.menuActive.id === item.id) {
-    state.menuActive = null;
-  }
+  if (state.menuActive?.id === item.id) return;
+  state.menuActive = item;
+  // if (!state.menuActive || state.menuActive?.id !== item.id) {
+  // } else if (state.menuActive.id === item.id) {
+  //   state.menuActive = null;
+  // }
   getAssetDetailList();
 };
 const handleChangeTab = (item) => {
-  console.log('%c [ item ]-235', 'font-size:13px; background:#b19b7c; color:#f5dfc0;', item);
   state.activeHeader = item.id;
   state.pageQuery.pageSize = item.id === 0 ? 6 : 5;
   handleClickMenu(item.list[0]);
@@ -255,7 +249,7 @@ const handleChoose = (res) => {
 const handleSetModel = () => {
   const id = localStorage.getItem('sceneId');
   copyFileToVector(
-    `moduleId=${id}&url=${state.chooseImg.url}&resourceType=${props.resourceType}`
+    `moduleId=${id}&url=${state.chooseImg.url}&resourceType=${state.resourceType}`
   ).then((res) => {
     const { code, result, message } = res.data;
     if (code !== 200) {
@@ -263,18 +257,33 @@ const handleSetModel = () => {
       return;
     }
     if (accept.value.indexOf(getFileType(result.url)) >= 0) {
-      const data = {
-        ...ModelConfig,
-        fileName: result.name,
-        name: state.chooseImg.label,
-        url: result.url,
-        fileType: 'model'
-      };
+      if (props.active.label === '模型') {
+        const data = {
+          ...ModelConfig,
+          fileName: result.name,
+          name: state.chooseImg.label,
+          url: result.url,
+          fileType: 'model'
+        };
 
-      store.commit('updateActiveField', {
-        fields: ['layerInfo'],
-        values: [{ name: 'model', data }]
-      });
+        store.commit('updateActiveField', {
+          fields: ['layerInfo'],
+          values: [{ name: 'model', data }]
+        });
+      } else if (props.active.label === '矢量') {
+        // const data = {
+        //   ...DataGenerator.generateGeojson(GeoJson.localFile),
+        //   fileName: res.name,
+        //   name: res.originalName,
+        //   url: res.url,
+        //   dropList: res.dropList,
+        //   fileType: res.type
+        // };
+        // store.commit('updateActiveField', {
+        //   fields: ['layerInfo'],
+        //   values: [{ name: 'geojson', data, localFile: GeoJson.localFile }]
+        // });
+      }
     } else {
       ElMessage.error('文件格式错误');
     }
@@ -286,14 +295,34 @@ watch(
     getAssetDetailList();
   }
 );
-onMounted(() => {
-  getIconData().then(() => {
-    if (state.headerData[0].list.length > 0) handleChangeTab(state.headerData[0]);
-  });
-});
+watch(
+  () => props.active,
+  (n) => {
+    state.headerData[0].list = [];
+    if (n.mode) state.headerData[0].mode = n.mode;
+    if (n.base) state.headerData[0].base = n.base;
+
+    state.headerData[0].type = n.type ?? null;
+    state.headerData[1].resourceType = n.resourceType ?? null;
+    getIconData().then(() => {
+      if (state.headerData[0].list.length > 0) handleChangeTab(state.headerData[0]);
+    });
+    console.log('%c [ n ]-288', 'font-size:13px; background:#c61a79; color:#ff5ebd;', n);
+  },
+  { immediate: true }
+);
+// onMounted(() => {
+//   getIconData().then(() => {
+//     if (state.headerData[0].list.length > 0) handleChangeTab(state.headerData[0]);
+//   });
+// });
 </script>
 
 <style lang="scss" scoped>
+.resouce-container {
+  width: 100%;
+  height: 100%;
+}
 .header {
   height: 40px;
   line-height: 40px;
@@ -367,7 +396,7 @@ onMounted(() => {
     width: calc(100% - 115px);
     // background: #181a24;
     .content-card {
-      height: calc(100% - 40px);
+      height: calc(100% - 35px);
       overflow: auto;
     }
     .img-list {

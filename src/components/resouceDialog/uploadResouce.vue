@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2024-03-05 14:38:25
- * @LastEditTime: 2024-03-22 11:49:51
+ * @LastEditTime: 2024-03-25 20:26:46
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\resouceDialog\uploadResouce.vue
@@ -20,7 +20,7 @@
           <ft-radio
             @change="handleRadio"
             v-model="formData.resourceType"
-            :list="state.typeList"
+            :list="typeList"
           ></ft-radio>
         </el-form-item>
         <template v-if="formData.resourceType !== 5">
@@ -45,9 +45,10 @@
                 />
                 <video
                   class="upload-view"
-                  v-if="formData.resourceType === 2"
+                  v-else-if="formData.resourceType === 2"
                   :src="getFileUrl(formData.file)"
                 ></video>
+                <img class="main-list-img" v-else src="@img/bg/default_content_item.png" alt="" />
               </template>
               <div v-else class="el-upload__text flex flex-center flex-wrap">
                 <img src="@/assets/images/assets-upload.png" />
@@ -144,39 +145,44 @@ import { fileToBase64, getFileUrl } from '@/utils/file';
 import { minioUploadFile } from '@/api/build';
 
 const emits = defineEmits(['update:modelValue', 'close']);
-defineProps({
+const props = defineProps({
   modelValue: { type: String },
-  title: { type: String, default: '上传素材' }
+  title: { type: String, default: '上传素材' },
+  typeList: {
+    type: Array,
+    default: () => [
+      { id: 1, label: '图片', value: 1 },
+      { id: 2, label: '视频', value: 2 },
+      { id: 2, label: 'hdr', value: 3 },
+      { id: 3, label: 'zip压缩包', value: 5 }
+    ]
+  },
+  acceptInfo: {
+    type: Object,
+    default: () => {
+      return { 1: ['.png', '.jpg', '.gif'], 2: ['.mp4', '.webm'], 5: ['.zip'] };
+    }
+  }
 });
 
+const typeList = computed(() => {
+  return props.typeList;
+});
 const state = reactive({
-  typeList: [
-    { id: 1, label: '图片', value: 1 },
-    { id: 2, label: '视频', value: 2 },
-    { id: 2, label: 'hdr', value: 3 },
-    { id: 3, label: 'zip压缩包', value: 5 }
-  ],
-  acceptInfo: {
-    1: ['.png', '.jpg', '.gif'],
-    2: ['.mp4', '.webm'],
-    5: ['.zip']
-  },
   uploadList: [],
   uploadFile: ''
 });
 const formData = reactive({
-  resourceType: 1,
+  resourceType: typeList.value[0].value,
   file: '',
   uploadSrc: '',
   fileName: ''
 });
-
 const accept = computed(() => {
-  return state.acceptInfo[formData.resourceType]?.toString();
+  return props.acceptInfo[formData.resourceType]?.toString();
 });
 // 切换类型选择
 const handleRadio = () => {
-  console.log('%c [ handleRadio ]-177', 'font-size:13px; background:#54e41c; color:#98ff60;');
   formData.file = '';
   formData.fileName = '';
 };

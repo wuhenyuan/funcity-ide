@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2024-03-20 14:52:23
- * @LastEditTime: 2024-03-22 17:47:17
+ * @LastEditTime: 2024-03-25 20:31:01
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\ft-element\image.vue
@@ -12,7 +12,8 @@
       <img v-if="state.jsonUrl" src="@/assets/images/json.png" alt="" />
       <img v-else-if="state.imgUrl" :src="state.imgUrl" alt="" />
       <video v-else-if="state.videoUrl" :src="state.videoUrl" :muted="false" :loop="true"></video>
-      <img v-else :src="getFileUrl(cardUrl)" alt="" />
+      <img class="main-list-img" v-else src="@img/bg/default_content_item.png" alt="" />
+      <!-- <img v-else :src="getFileUrl(cardUrl)" alt="" /> -->
 
       <div :class="`tip-img ${state.tipIcon}`"></div>
     </div>
@@ -24,7 +25,7 @@
 </template>
 
 <script setup>
-import { computed, defineProps, reactive, watch } from 'vue';
+import { defineProps, reactive, watch } from 'vue';
 import { getFileUrl } from '@/utils/file';
 import { getFileType } from '@/utils/util';
 import { acceptList } from '@/option/config';
@@ -44,9 +45,9 @@ const state = reactive({
   jsonUrl: '',
   tipIcon: ''
 });
-const cardUrl = computed(() => {
-  return getFileUrl(props.url);
-});
+// const cardUrl = computed(() => {
+//   return getFileUrl(props.url);
+// });
 
 const getTipInfo = (res) => {
   let iconName = '';
