@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-27 15:33:44
  * @LastEditors: cy
- * @LastEditTime: 2024-03-22 15:12:49
+ * @LastEditTime: 2024-03-25 17:30:18
  * @Description:  Geojson 数据
  */
 // import { GeoJSONVectorTileLayer } from '@maptalks/gl-layers';
@@ -38,6 +38,8 @@ export default class GeoPolygon {
   }
 
   initLayerByOpt(viewer, config) {
+    this.storeField = {};
+
     const { url, name, rightSideOptions, id, enable } = config;
     this.curOptions = rightSideOptions;
     this.materials = this.createMaterialByopt(rightSideOptions);
@@ -70,9 +72,9 @@ export default class GeoPolygon {
       }
 
       // 泛光测试
-      meshs.forEach((m) => {
-        this.viewer.composer.BloomEffect.selection.toggle(m.getObject3d());
-      });
+      // meshs.forEach((m) => {
+      //   this.viewer.composer.BloomEffect.selection.toggle(m.getObject3d());
+      // });
       viewer.threeLayer.addMesh(meshs);
       this.layer = {
         meshs,
@@ -162,11 +164,20 @@ export default class GeoPolygon {
             )
           );
         } else {
+          const formerMaterials = this.materials[bkey][index]
+            ? this.materials[bkey][index]
+            : this.materials[bkey];
+          if (this.storeField.UVType === '平铺' && this.storeField.UVHeight && geo.realHeight) {
+            formerMaterials.map.repeat = new THREE.Vector2(
+              1,
+              geo.realHeight / this.storeField.UVHeight
+            );
+          }
           meshs.push(
             new Building(
               geo,
               this.centerPt,
-              this.materials[bkey][index] ? this.materials[bkey][index] : this.materials[bkey],
+              formerMaterials,
               { buildingkey: bkey, meshType: 'side', ...this.curOptions },
               this.viewer
             )
@@ -186,6 +197,7 @@ export default class GeoPolygon {
     feakeys.forEach((feakey) => {
       const topgeometies = [];
       const sidegeometies = [];
+      let realHeight = null;
       this.feaByOpts[feakey].forEach((singleFea) => {
         let polygon;
         if (singleFea.geometry.type === 'Polygon') {
@@ -197,6 +209,7 @@ export default class GeoPolygon {
         const buildingHeight = curstyle.heightKey
           ? singleFea.properties[curstyle.heightKey] * curstyle.heightVal
           : 0;
+        realHeight = singleFea.properties[curstyle.heightKey];
         const buildingAlt = curstyle.altitudeAddkey
           ? singleFea.properties[curstyle.altitudeAddkey] + curstyle.altitude
           : curstyle.altitude;
@@ -234,6 +247,7 @@ export default class GeoPolygon {
         topbuffers.uv,
         sidebuffers.indices
       );
+      sideBufferGeometry.realHeight = realHeight;
       geometrys[feakey] = [topBufferGeometry, sideBufferGeometry];
     });
     this.geometrys = geometrys;
@@ -389,6 +403,8 @@ export default class GeoPolygon {
 
   creatMatByOpt(opt, type) {
     console.log(opt);
+    this.storeField.UVType = opt.UVType;
+    this.storeField.UVHeight = opt.UVHeight;
     const uvtype = opt.UVType === '拉伸' ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping;
     const toptexture = new THREE.TextureLoader().load(setMinioUrl(opt.topUrl, this.viewer.baseUrl));
     toptexture.wrapS = type === 'plan' ? uvtype : THREE.RepeatWrapping;
@@ -397,8 +413,11 @@ export default class GeoPolygon {
       setMinioUrl(opt.sideUrl, this.viewer.baseUrl)
     );
     sidetexture.wrapS = THREE.RepeatWrapping;
-    sidetexture.wrapT = type === 'building' ? uvtype : THREE.RepeatWrapping;
-    sidetexture.repeat = new THREE.Vector2(1, 50 / (opt.UVHeight ? opt.UVHeight : 30));
+    sidetexture.wrapT = THREE.RepeatWrapping;
+    sidetexture.repeat = new THREE.Vector2(
+      1,
+      opt.UVType === '拉伸' ? 1 : 50 / (opt.UVHeight ? opt.UVHeight : 30)
+    );
 
     const topMaterial = new THREE.MeshStandardMaterial({
       map: toptexture,
@@ -575,11 +594,13 @@ export default class GeoPolygon {
 
   // 贴图类型
   setSideUVtype(val) {
+    this.storeField.UVType = val;
     const matkeys = Object.keys(this.materials);
     matkeys.forEach((key) => {
       const sidemat = this.materials[key][1];
-      sidemat.map.wrapS = val === '拉伸' ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping;
-      sidemat.map.wrapT = val === '拉伸' ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping;
+      // sidemat.map.wrapS = val === '拉伸' ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping;
+      // sidemat.map.wrapT = val === '拉伸' ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping;
+      sidemat.map.repeat = new THREE.Vector2(1, val === '拉伸' ? 1 : 50 / this.storeField.UVHeight);
       sidemat.map.needsUpdate = true;
       sidemat.needsUpdate = true;
     });
@@ -587,6 +608,7 @@ export default class GeoPolygon {
 
   // 贴图倍数
   setUVHeight(val) {
+    this.storeField.UVHeight = val;
     const matkeys = Object.keys(this.materials);
     matkeys.forEach((key) => {
       const sidemat = this.materials[key][1];

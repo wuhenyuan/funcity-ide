@@ -10,11 +10,11 @@ import { BaseObject } from 'maptalks.three';
 import Water from './Water2';
 import { setMinioUrl } from '../config';
 
-if (import.meta.env.DEV) {
-  window.THREE = THREE;
-  window.maptalks = maptalks;
-  window.Water = Water;
-}
+// if (import.meta.env.DEV) {
+//   window.THREE = THREE;
+//   window.maptalks = maptalks;
+//   window.Water = Water;
+// }
 
 const OPTIONS = {
   textureWidth: 512,

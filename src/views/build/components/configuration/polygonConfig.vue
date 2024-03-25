@@ -172,15 +172,15 @@
                   @change="handleChange('UVType', polygonStyle.fill['1'].UVType)"
                 ></ft-select>
               </el-form-item>
+              <el-form-item label="贴图高度" v-if="polygonStyle.fill['1'].UVType === '平铺'">
+                <ft-input
+                  type="number"
+                  :min="1"
+                  v-model="polygonStyle.fill['1'].UVHeight"
+                  @change="handleChange('UVHeight', polygonStyle.fill['1'].UVHeight)"
+                ></ft-input>
+              </el-form-item>
               <template v-if="renderType === '建筑效果'">
-                <el-form-item label="贴图高度" v-if="polygonStyle.fill['1'].UVType === '平铺'">
-                  <ft-input
-                    type="number"
-                    :min="1"
-                    v-model="polygonStyle.fill['1'].UVHeight"
-                    @change="handleChange('UVHeight', polygonStyle.fill['1'].UVHeight)"
-                  ></ft-input>
-                </el-form-item>
                 <el-form-item label="贴图滚动">
                   <div class="flex flex-100">
                     <ft-input
