@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-27 15:33:44
  * @LastEditors: cy
- * @LastEditTime: 2024-03-25 20:36:22
+ * @LastEditTime: 2024-03-25 21:43:03
  * @Description:  Geojson 数据
  */
 // import { GeoJSONVectorTileLayer } from '@maptalks/gl-layers';
@@ -168,7 +168,12 @@ export default class GeoPolygon {
           const formerMaterials = this.materials[bkey][index]
             ? this.materials[bkey][index]
             : this.materials[bkey];
-          if (this.storeField.UVType === '平铺' && this.storeField.UVHeight && geo.realHeight) {
+          if (
+            this.storeField.UVType === '平铺' &&
+            this.storeField.UVHeight &&
+            geo.realHeight &&
+            formerMaterials.map
+          ) {
             formerMaterials.map.repeat = new THREE.Vector2(
               1,
               geo.realHeight / this.storeField.UVHeight
