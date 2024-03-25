@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2024-03-25 20:48:55
+ * @LastEditTime: 2024-03-25 22:08:32
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -308,6 +308,7 @@ const initFuncityStyle = (data, dataType) => {
     })();
   });
 };
+
 // 获取城市效果模板数据
 const getCityStyle = (val) => {
   cityStyleChat(val?.id || 1).then((res) => {
@@ -508,7 +509,9 @@ const addCity = (params) => {
   const curCityLayer = params.layers.filter((item) => {
     return item.name === 'fun城市';
   })[0];
-  window.funcity.addCityLayers(curCityLayer);
+  const layers = window.funcity.addCityLayers(curCityLayer);
+  // 更新layers数据
+  initFuncityStyle(layers, 'system');
 };
 
 const resetLayerThree = (params) => {
