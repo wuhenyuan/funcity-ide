@@ -252,13 +252,21 @@ export const cityData = [
         // 天空盒只能上传6张图zip
         skyBox: {
           enable: true,
-          backgroundType: '天空盒',
-          backgroundColor: '',
-          backgroundUrl: '',
           skyboxData: {
-            name: 'blueSky',
-            img: [`right.jpg`, `left.jpg`, `bottom.jpg`, `top.jpg`, `front.jpg`, `back.jpg`]
-          }
+            img: [
+              'version-test/cityScene/1407967842/right_40f3d5af-4df0-4fc9-b56d-c3ecbfc94de6.jpg',
+              'version-test/cityScene/1407967842/left_82f6a6c8-0bca-4629-b3a7-1f60f93566d9.jpg',
+              'version-test/cityScene/1407967842/bottom_85f948b9-fa7d-49fb-81d3-575a3b696420.jpg',
+              'version-test/cityScene/1407967842/top_e4aa793a-282c-4255-b09a-a0bc2d51719b.jpg',
+              'version-test/cityScene/1407967842/front_94b023e8-92ec-4e16-89e3-ac4ccb5979e8.jpg',
+              'version-test/cityScene/1407967842/back_08e62aec-8a91-474b-b70a-d83b0ba51865.jpg'
+            ],
+            name: 'bd8fa364-cdec-4df5-9a43-1a4f78b73695.zip'
+          },
+          backgroundUrl:
+            'version-test/cityScene/1407967842/right_40f3d5af-4df0-4fc9-b56d-c3ecbfc94de6.jpg',
+          backgroundType: '天空盒',
+          backgroundColor: 'rgb(255, 138, 102)'
         },
         overviewControl: false,
         centerCross: true,
