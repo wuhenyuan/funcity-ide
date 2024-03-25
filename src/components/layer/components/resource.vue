@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2024-03-22 18:02:54
- * @LastEditTime: 2024-03-25 11:29:32
+ * @LastEditTime: 2024-03-25 14:26:24
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\layer\components\resource.vue
@@ -265,8 +265,8 @@ const handleSetModel = () => {
     if (accept.value.indexOf(getFileType(result.url)) >= 0) {
       const data = {
         ...ModelConfig,
-        fileName: result.label,
-        name: result.originalName,
+        fileName: result.name,
+        name: state.chooseImg.label,
         url: result.url,
         fileType: 'model'
       };

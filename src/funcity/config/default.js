@@ -492,12 +492,13 @@ export const Tiledefault = {
 // 模型配置
 export const ModelConfig = {
   type: 'ModelLayer',
+  dataType: 'model',
   url: '',
   name: 'model1',
   id: 'model1',
   enable: true,
   rightSideOptions: {
-    position: [122.32, 23.11, 1], // 位置 x-y-z
+    position: [122.32, 23.11, 1], // 位置 x-y-z x:-180~180 y:-90~90
     scale: [1, 1, 1], // 缩放 x-y-z
     rotation: [-Math.PI / 2, 0, 0], // 旋转 x-y-z
     isAnimationPlay: false, // 开启动画

@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-11-27 16:39:39
- * @LastEditTime: 2024-03-15 14:17:17
+ * @LastEditTime: 2024-03-25 15:40:15
  * @LastEditors: su
  * @Description: 图层设置
  * @FilePath: \funcity-ide\src\views\build\components\layerConfig.vue
@@ -33,6 +33,75 @@
       @change="handleChange"
       v-if="state.data.dataType === 'polygon'"
     />
+    <!-- 模型配置 -->
+    <el-collapse
+      v-else-if="state.data.dataType === 'model'"
+      v-model="state.layerActive"
+      class="layer-collapse"
+    >
+      <el-collapse-item name="定位" title="定位">
+        <el-form-item
+          :label="state.positonLabel[i]"
+          v-for="(key, i) in state.data.rightSideOptions.position"
+          :key="i"
+        >
+          <ft-input
+            :step="1"
+            type="number"
+            showInput
+            v-model="state.data.rightSideOptions.position[i]"
+            @change="handleChange('position', state.data.rightSideOptions.position)"
+          />
+        </el-form-item>
+      </el-collapse-item>
+      <el-collapse-item name="旋转" title="旋转">
+        <el-form-item
+          :label="state.positonLabel[i]"
+          v-for="(key, i) in state.data.rightSideOptions.rotation"
+          :key="i"
+        >
+          <ft-slider-input
+            :min="-360"
+            :max="360"
+            :step="1"
+            type="input"
+            showInput
+            v-model="state.data.rightSideOptions.rotation[i]"
+            @change="handleChange('rotation', state.data.rightSideOptions.rotation)"
+          />
+        </el-form-item>
+      </el-collapse-item>
+      <el-collapse-item name="缩放" title="缩放">
+        <el-form-item
+          :label="state.positonLabel[i]"
+          v-for="(key, i) in state.data.rightSideOptions.scale"
+          :key="i"
+        >
+          <ft-input
+            type="number"
+            showInput
+            v-model="state.data.rightSideOptions.scale[i]"
+            @change="handleChange('scale', state.data.rightSideOptions.scale)"
+          />
+        </el-form-item>
+      </el-collapse-item>
+      <ft-collapse-item
+        title="默认动画"
+        :isDisabled="true"
+        v-model:disabled="state.data.rightSideOptions.isAnimationPlay"
+        switchShow
+        @handleVisible="
+          handleChange('isAnimationPlay', state.data.rightSideOptions.isAnimationPlay)
+        "
+      >
+        <el-form-item label="是否循环">
+          <el-switch
+            v-model="state.data.rightSideOptions.isAnimationLoop"
+            @change="handleChange('isAnimationLoop', state.data.rightSideOptions.isAnimationLoop)"
+          />
+        </el-form-item>
+      </ft-collapse-item>
+    </el-collapse>
     <el-collapse v-else v-model="state.layerActive" class="layer-collapse">
       <template v-if="state.data.type === 'TileLayer'">
         <el-collapse-item name="底图设置" title="底图设置">
@@ -1305,7 +1374,8 @@ const state = reactive({
   styleConfig: null,
   showZoom: false,
   zoomInterval: [0, 22],
-  layerActive: ['基础设置', '效果设置']
+  layerActive: ['基础设置', '效果设置'],
+  positonLabel: ['X', 'Y', 'Z']
 });
 const dateTypeArr = {
   line: layerLinesDic,
@@ -1376,6 +1446,9 @@ watch(
         dropList?.map((item) => {
           return { label: item, value: item };
         }) || [];
+    }
+    if (n.dataType === 'model') {
+      state.layerActive = ['定位', '旋转', '缩放'];
     }
   },
   { deep: true, immediate: true }

@@ -248,6 +248,8 @@ const getNodeIcon = (res) => {
       default:
         break;
     }
+  } else if (type === 'ModelLayer') {
+    params = 'iconfont-model';
   } else if (res.layers) {
     params = 'iconfont-folder-close';
   }

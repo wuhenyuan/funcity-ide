@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2024-03-25 11:39:46
- * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2024-03-25 14:21:30
+ * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
 -->
@@ -138,7 +138,8 @@ const menu = {
   瓦片图层: 'tilelayer',
   矢量切片: '矢量切片',
   geojson: 'geojson',
-  地形服务: '地形服务'
+  地形服务: '地形服务',
+  model: 'model'
 };
 
 const state = reactive({

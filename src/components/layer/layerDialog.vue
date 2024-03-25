@@ -42,7 +42,7 @@ import { onMounted, reactive, defineProps, watch } from 'vue';
 import tileLayerCom from '@/components/layer/components/tileLayer.vue';
 // import vectorSlice from '@/components/layer/components/vectorSlice.vue';
 import GeoJsonCom from '@/components/layer/components/GeoJson.vue';
-import TerrainService from '@/components/layer/components/TerrainService.vue';
+// import TerrainService from '@/components/layer/components/TerrainService.vue';
 import resource from '@/components/layer/components/resource.vue';
 import { acceptList } from '@/option/config';
 
@@ -61,7 +61,7 @@ const state = reactive({
     { id: 1, label: '瓦片图层', name: 'tilelayer', template: tileLayerCom, disabled: true },
     { id: 3, label: 'GeoJson', name: 'GeoJson', template: GeoJsonCom, disabled: true },
     // 地形有且仅有一份 判断已有地形前提下 禁止再次上传地形数据
-    { id: 4, label: '地形服务', name: '地形服务', template: TerrainService, disabled: true },
+    // { id: 4, label: '地形服务', name: '地形服务', template: TerrainService, disabled: true },
     { id: 5, label: '模型', name: '模型', type: '1', template: resource, disabled: true },
     { id: 6, label: '矢量', name: '矢量', template: '', disabled: true }
   ]
