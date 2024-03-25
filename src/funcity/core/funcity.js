@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-11-29 15:54:21
  * @LastEditors: cy
- * @LastEditTime: 2024-03-25 19:35:34
+ * @LastEditTime: 2024-03-25 21:54:35
  * @Description:Funcity 根模块，用于挂载各个组件
  */
 /* eslint-disable class-methods-use-this */
@@ -47,7 +47,6 @@ export class Funcity {
     // }
     const result = this.formatConfig(config);
     const threeConfig = config.environment;
-    console.log(result);
     this.init(dom, result, threeConfig, baseUrl);
   }
 
@@ -312,7 +311,7 @@ export class Funcity {
   // }
 
   addCityLayers(citys) {
-    this.layerHandler.initLayers([citys]);
+    return this.layerHandler.initLayers([citys]);
   }
 
   resetLayerThree(layers) {
@@ -513,6 +512,26 @@ export class Funcity {
     this.map.remove();
     setTimeout(() => {
       this.map = null;
+    }, 100);
+  }
+
+  reLoad(sceneconfig, document, baseUrl) {
+    this.map.remove();
+    setTimeout(() => {
+      this.map = null;
+      this.envManager = null;
+      this.defaultView = null;
+      this.viewControl = null;
+      this.postEffect = null;
+      this.styleList = null;
+      // this.bloomLayer = createLayer(2);
+      this.bloomStoreMateriels = {};
+      // if (options && options.defaultView) {
+      //   this.defaultView = Tools.copy(options.defaultView);
+      // }
+      const result = this.formatConfig(sceneconfig);
+      const threeConfig = sceneconfig.environment;
+      this.init(document, result, threeConfig, baseUrl);
     }, 100);
   }
 }
