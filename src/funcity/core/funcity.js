@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-11-29 15:54:21
  * @LastEditors: cy
- * @LastEditTime: 2024-03-25 21:54:35
+ * @LastEditTime: 2024-03-25 22:05:46
  * @Description:Funcity 根模块，用于挂载各个组件
  */
 /* eslint-disable class-methods-use-this */
@@ -523,7 +523,7 @@ export class Funcity {
       this.defaultView = null;
       this.viewControl = null;
       this.postEffect = null;
-      this.styleList = null;
+      this.styleList = [];
       // this.bloomLayer = createLayer(2);
       this.bloomStoreMateriels = {};
       // if (options && options.defaultView) {
