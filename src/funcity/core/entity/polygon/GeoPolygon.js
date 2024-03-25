@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-27 15:33:44
  * @LastEditors: cy
- * @LastEditTime: 2024-03-25 17:30:18
+ * @LastEditTime: 2024-03-25 20:36:22
  * @Description:  Geojson 数据
  */
 // import { GeoJSONVectorTileLayer } from '@maptalks/gl-layers';
@@ -153,6 +153,7 @@ export default class GeoPolygon {
     const buildingkeys = Object.keys(this.materials);
     buildingkeys.forEach((bkey) => {
       this.geometrys[bkey].forEach((geo, index) => {
+        if (!geo) return;
         if (index === 0) {
           meshs.push(
             new Building(
@@ -247,7 +248,9 @@ export default class GeoPolygon {
         topbuffers.uv,
         sidebuffers.indices
       );
-      sideBufferGeometry.realHeight = realHeight;
+      if (sideBufferGeometry) {
+        sideBufferGeometry.realHeight = realHeight;
+      }
       geometrys[feakey] = [topBufferGeometry, sideBufferGeometry];
     });
     this.geometrys = geometrys;
