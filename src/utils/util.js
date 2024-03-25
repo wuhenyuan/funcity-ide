@@ -2,7 +2,7 @@
 /*
  * @Author: your name
  * @Date: 2021-05-13 16:35:26
- * @LastEditTime: 2024-03-20 11:34:26
+ * @LastEditTime: 2024-03-25 11:31:06
  * @LastEditors: su
  * @Description: In User Settings Edit
  * @FilePath: \funcity-ide\src\utils\util.js
@@ -266,6 +266,7 @@ export const trim = (str) => {
 };
 // 获取文件格式
 export const getFileType = (res) => {
+  if (!res) return null;
   const regex = /\.(\w+)$/;
   const match = res.match(regex);
   return match ? match[1] : null;
