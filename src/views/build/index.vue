@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2024-03-25 14:21:30
+ * @LastEditTime: 2024-03-25 20:48:55
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -545,6 +545,7 @@ const initLayers = (config, type = 'custom') => {
         fields: ['change'],
         values: [new Date().getTime()]
       });
+
       loadingController.hideLoading();
     })
     .then(() => {
@@ -674,6 +675,7 @@ watch(
 );
 
 onMounted(() => {
+  simulateProgress();
   nextTick(() => {
     // 保存当前场景id
     state.id = Number(route.params.id);
@@ -692,7 +694,6 @@ onMounted(() => {
       .then(() => {
         getEffectData().then(() => {
           initLeftTree(state.id, initScene);
-          simulateProgress();
         });
       });
   });
