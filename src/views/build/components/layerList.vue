@@ -35,6 +35,7 @@
             class="node-label"
             v-model="state.editableNode.name"
             @change.stop="handleChangeLabel(state.editableNode.name)"
+            @blur="handleBlur"
           ></ft-input>
           <span class="node-label" v-else @dblclick="handleEditable(data, node)">
             {{ node.label }}
@@ -414,6 +415,9 @@ watch(
     });
   }
 );
+const handleBlur = () => {
+  state.editableNode = null;
+};
 </script>
 
 <style lang="scss" scoped>
@@ -461,7 +465,7 @@ watch(
 
 .node-label {
   display: inline-block;
-  width: 170px;
+  width: 170px !important;
   height: 20px;
   line-height: 20px;
   text-align: left;

@@ -100,6 +100,7 @@ onMounted(() => {});
           left: 10px;
           bottom: 10px;
           z-index: 10;
+          text-shadow: 0px -1px 3px rgba(0, 0, 0, 0.849);
         }
         .map-template-img {
           width: 240px;
@@ -125,6 +126,15 @@ onMounted(() => {});
               height: 100%;
               border-radius: 6px;
               object-fit: cover;
+            }
+            &::before {
+              content: '';
+              width: 100%;
+              height: 100%;
+              position: absolute;
+              top: 0;
+              left: 0;
+              box-shadow: inset 0 0 16px 16px rgba(61, 64, 76, 0.5);
             }
           }
         }
