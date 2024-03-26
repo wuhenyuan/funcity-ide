@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2024-03-26 15:57:32
- * @LastEditors: su
+ * @LastEditTime: 2024-03-26 18:19:36
+ * @LastEditors: cy
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
 -->
@@ -600,7 +600,10 @@ const layerDrawerFun = (params) => {
         getAllCityLayersCopy(layerActive.id).then((res) => {
           const { code } = res.data;
           if (code !== 200) return;
-          initLeftTree(state.id, initScene);
+
+          initLeftTree(state.id, () => {
+            handleLayerData(JSON.parse(res.data.result.config));
+          });
         });
       }
       break;
