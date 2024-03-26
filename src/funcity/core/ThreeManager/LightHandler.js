@@ -51,7 +51,6 @@ class LightHandler {
   }
 
   update(key, lightConfig) {
-    console.log(lightConfig);
     const { index, type } = lightConfig;
     const light = this.lightUtils.getLightByIndex(index);
     if (!light) return;

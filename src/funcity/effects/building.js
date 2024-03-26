@@ -32,7 +32,6 @@ export default class Building extends BaseObject {
     super();
     this._initOptions(opts);
     this.centerPt = centerPT;
-    console.log(this);
     this.options.minZoom = this.options.options.minZoom;
     this.options.maxZoom = this.options.options.maxZoom;
     this.buildingMaterial = material;

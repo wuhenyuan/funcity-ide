@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-27 15:33:44
  * @LastEditors: cy
- * @LastEditTime: 2024-01-25 14:50:32
+ * @LastEditTime: 2024-03-26 17:18:25
  * @Description:  Geojson 数据
  */
 import { GeoJSONVectorTileLayer } from '@maptalks/gl-layers';
@@ -86,7 +86,6 @@ export default class GeoPolygon {
         layer.id = id;
         const styleMap = this.handleOptionStyle(rightSideOptions);
         this.styleMap = styleMap;
-        console.log(styleMap);
         // const style = [...styleMap.values()];
         if (styleMap) layer.setStyle({ style: Tools.copy(styleMap) });
         try {
@@ -451,7 +450,6 @@ export default class GeoPolygon {
     this.renderType = value.rightSideOptions.renderType;
     this.curOptions = value.rightSideOptions;
     const styleMap = this.handleOptionStyle(value.rightSideOptions);
-    console.log(styleMap);
     this.styleMap = styleMap;
     // const style = [...styleMap.values()];
     if (styleMap) this.layer.setStyle({ style: Tools.copy(styleMap) });
@@ -483,7 +481,6 @@ export default class GeoPolygon {
     this.curOptions = val;
     const styleMap = this.handleOptionStyle(val);
     this.styleMap = styleMap;
-    console.log(styleMap);
     // const style = [...styleMap.values()];
     if (styleMap) this.layer.setStyle({ style: Tools.copy(styleMap) });
   }
@@ -765,12 +762,10 @@ export default class GeoPolygon {
 
       Tools.loadImageAsBase64()
         .then((dataURL) => {
-          console.log('dataURL', dataURL);
           this.styleMap.get(styleType).symbol[name] = dataURL;
           this._layer.setStyle({ style: [...this.styleMap.values()] });
         })
-        .catch((err) => {
-          console.log('图片无法加载', err);
+        .catch(() => {
           this.styleMap.get(styleType).symbol[name] = img[name];
           this._layer.setStyle({ style: [...this.styleMap.values()] });
         });
