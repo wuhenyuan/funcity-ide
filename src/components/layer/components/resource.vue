@@ -1,9 +1,9 @@
 <!--
  * @Author: Su
  * @Date: 2024-03-22 18:02:54
- * @LastEditTime: 2024-03-26 16:07:34
- * @LastEditors: chris.c Chris.C@frontop.cn
- * @Description:
+ * @LastEditTime: 2024-03-26 17:00:29
+ * @LastEditors: su
+ * @Description: 
  * @FilePath: \funcity-ide\src\components\layer\components\resource.vue
 -->
 <template>
@@ -204,16 +204,6 @@ const getAssetDetailList = (current = 1) => {
       state.menuData = result.records;
       state.pageQuery.pageTotal = result.total;
       state.pageQuery.pages = result.pages;
-      if (state.resourceType === 3) {
-        result.records.forEach((fileKey) => {
-          // getFileUrl(fileKey.url)
-          console.log(
-            '%c [ getFileUrl(fileKey.url) ]-222',
-            'font-size:13px; background:#bfcbf2; color:#ffffff;',
-            getFileUrl(fileKey.url)
-          );
-        });
-      }
     })
     .catch((res) => {
       console.log('%c [ res ]-163', 'font-size:13px; background:#8e1053; color:#d25497;', res);
@@ -222,10 +212,6 @@ const getAssetDetailList = (current = 1) => {
 const handleClickMenu = (item) => {
   if (state.menuActive?.id === item.id) return;
   state.menuActive = item;
-  // if (!state.menuActive || state.menuActive?.id !== item.id) {
-  // } else if (state.menuActive.id === item.id) {
-  //   state.menuActive = null;
-  // }
   getAssetDetailList();
 };
 const handleChangeTab = (item) => {

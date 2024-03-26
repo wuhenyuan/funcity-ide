@@ -312,7 +312,7 @@ const handleChangeLabel = (params) => {
 };
 const initTreeData = (list, i) => {
   return list.map((item, index) => {
-    const newIndex = i ? `${i}-${index}` : index;
+    const newIndex = i >= 0 ? `${i}-${index}` : index;
     let result = { ...item, index: newIndex, id: item.id || index };
     if (item.layers) {
       result = {
