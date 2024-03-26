@@ -3,7 +3,7 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-11-28 14:36:33
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-03-25 11:40:22
+ * @LastEditTime: 2024-03-25 18:11:04
  * @FilePath: \funcity-ide\src\funcity\core\LayerHandler\index.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -13,6 +13,7 @@ import GeoPointLayer from '../vtLayer/geoPointLayer';
 import FTTileLayer from '../tileLayer/tileLayer';
 import FTWmsTileLayer from '../tileLayer/wmsTileLayer';
 import TerrainLayer from './TerrainLayer';
+import ModelLayer from './ModelLayer';
 
 export default class LayerHandler {
   constructor(viewer, styleList) {
@@ -183,6 +184,9 @@ export default class LayerHandler {
         break;
       case '地形服务':
         break;
+      case 'ModelLayer':
+        this.loadModel(config);
+        break;
       default:
         break;
     }
@@ -216,8 +220,7 @@ export default class LayerHandler {
   }
 
   loadModel(data) {
-    console.log(data);
-    return this;
+    this.labor.modelLabor.initLayerByConfig(data);
   }
 
   // 加载地形服务
@@ -231,6 +234,7 @@ export default class LayerHandler {
     this.labor.geoPolygonLabor = new GeoPolygonLayer(this.viewer);
     this.labor.geoLineLabor = new GeoLineLayer(this.viewer, threeLayer);
     this.labor.geoPointLabor = new GeoPointLayer(this.viewer);
+    this.labor.modelLabor = new ModelLayer(this.viewer);
   }
 
   // 根据数据类型获取主管labor
@@ -244,6 +248,9 @@ export default class LayerHandler {
     }
     if (lyr.type === 'geojson' && lyr.dataType === 'point') {
       labor = this.labor.geoPointLabor;
+    }
+    if (lyr.type === 'ModelLayer') {
+      labor = this.labor.modelLabor;
     }
     return labor;
   }
@@ -259,6 +266,9 @@ export default class LayerHandler {
     if (!layer) return;
     switch (layer.type) {
       case 'geojson':
+        this.getLaborByType(layer).fitExtent(layer);
+        break;
+      case 'ModelLayer':
         this.getLaborByType(layer).fitExtent(layer);
         break;
       case '瓦片图层':
@@ -288,6 +298,9 @@ export default class LayerHandler {
           break;
         case 'TileLayer':
           this.getTileByOpt(layer).switchVisible(isBool);
+          break;
+        case 'ModelLayer':
+          this.getLaborByType(layer).toggle(layer.id, isBool);
           break;
         case '矢量切片':
           break;
@@ -326,6 +339,9 @@ export default class LayerHandler {
           this.labor.tilelayers.findIndex((v) => v.options.id === lyr.id),
           1
         );
+        break;
+      case 'ModelLayer':
+        this.getLaborByType(lyr).remove(lyr.id);
         break;
       default:
         break;

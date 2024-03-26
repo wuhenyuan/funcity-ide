@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2024-03-25 22:08:32
- * @LastEditors: su
+ * @LastEditTime: 2024-03-26 09:38:46
+ * @LastEditors: chris.c Chris.C@frontop.cn
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
 -->
@@ -509,6 +509,7 @@ const addCity = (params) => {
   const curCityLayer = params.layers.filter((item) => {
     return item.name === 'fun城市';
   })[0];
+  if (!curCityLayer) return;
   const layers = window.funcity.addCityLayers(curCityLayer);
   // 更新layers数据
   initFuncityStyle(layers, 'system');
