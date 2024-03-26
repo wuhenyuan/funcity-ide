@@ -1,9 +1,9 @@
 <!--
  * @Author: Su
  * @Date: 2024-03-22 18:02:54
- * @LastEditTime: 2024-03-26 10:59:33
- * @LastEditors: su
- * @Description: 
+ * @LastEditTime: 2024-03-26 16:07:34
+ * @LastEditors: chris.c Chris.C@frontop.cn
+ * @Description:
  * @FilePath: \funcity-ide\src\components\layer\components\resource.vue
 -->
 <template>
@@ -267,8 +267,12 @@ const handleSetModel = () => {
     }
     if (accept.value.indexOf(getFileType(result.url)) >= 0) {
       if (props.active.label === '模型') {
+        // 更新模型位置-position
+        const mapCenter = window.funcity.map.getCenter();
+        const modelConfigClone = JSON.parse(JSON.stringify(ModelConfig));
+        modelConfigClone.rightSideOptions.position = [mapCenter.x, mapCenter.y, 100];
         const data = {
-          ...ModelConfig,
+          ...modelConfigClone,
           fileName: result.name,
           name: state.chooseImg.label || state.chooseImg.name,
           url: result.url,
