@@ -11,13 +11,8 @@ import * as meshline from '../../../effects/meshline/main';
 export default class RippleWallLine {
   constructor(lyr, options) {
     this.lyr = lyr;
-    this.configs = {
-      maxZoom: options.config.rightSideOptions.maxZoom,
-      minZoom: options.config.rightSideOptions.minZoom
-    };
     this.create(options.lineStrings, options.config);
     this.toggle(options.config.enable);
-    this.initZoomHandle();
   }
 
   create(LineStrings, configs) {
@@ -25,6 +20,8 @@ export default class RippleWallLine {
     const type = configs.rightSideOptions.ftMaterialType;
     let meshes = [];
     const options = RippleWallLine.createMaterialObj(config, type);
+    options.minZoom = configs.rightSideOptions.minZoom;
+    options.maxZoom = configs.rightSideOptions.maxZoom;
     this.material =
       type === 'ripple'
         ? RippleWall.createRippleMaterial(options)
@@ -132,26 +129,6 @@ export default class RippleWallLine {
     );
   }
 
-  initZoomHandle() {
-    const zoomHandle = () => {
-      const zoom = this.lyr.map.getZoom();
-      const { maxZoom, minZoom } = this.configs;
-      if (zoom <= maxZoom && zoom > minZoom) {
-        if (!this.added) {
-          this.added = true;
-          this.lyr.addMesh(this.meshes);
-        }
-      } else if ((zoom > maxZoom || zoom < minZoom) && this.added) {
-        this.added = false;
-        this.lyr.removeMesh(this.meshes);
-      }
-    };
-    this.zoomHandle = zoomHandle;
-    this.lyr.map.off('zoomend', this.zoomHandle);
-    this.lyr.map.on('zoomend', this.zoomHandle);
-    this.zoomHandle();
-  }
-
   // 更新某个层级的style
   setStyle() {
     // 如果当前renderType不一样，需要找到相应的纹理（后面做）
@@ -170,6 +147,8 @@ export default class RippleWallLine {
       altitude: wallStyle.altitude || 0,
       opacity: wallStyle.opacity || 1,
       height: wallStyle.height || 0.01,
+      minZoom: config.minZoom,
+      maxZoom: config.maxZoom,
       type
     };
     Object.assign(obj, wallStyle[type]);
@@ -190,12 +169,21 @@ export default class RippleWallLine {
     });
   }
 
+  setZoom(type, value) {
+    if (this.meshes && this.meshes.length > 0) {
+      this.meshes.forEach((mesh) => {
+        // eslint-disable-next-line no-param-reassign
+        mesh.options[type] = value;
+      });
+    }
+    this.lyr.map.fire('zoomend');
+  }
+
   // 更新normalLine的样式
   // eslint-disable-next-line sonarjs/cognitive-complexity
   updateFtSymbol(key, val) {
     if (['minZoom', 'maxZoom'].includes(key)) {
-      this.configs[key] = val;
-      this.zoomHandle();
+      this.setZoom(key, val);
       return;
     }
     if (key === 'ftMaterialType') {

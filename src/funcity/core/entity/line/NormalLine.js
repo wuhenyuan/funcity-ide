@@ -17,7 +17,6 @@ export default class NormalLine {
     };
     this.create(options.lineStrings, options.config);
     this.toggle(options.config.enable);
-    this.initZoomHandle();
   }
 
   // 解决隐藏问题
@@ -76,7 +75,9 @@ export default class NormalLine {
       {
         speed: config.speed / 5 || 0.002,
         bloom: config.bloom || false,
-        center: configs.center
+        center: configs.center,
+        maxZoom: configs.rightSideOptions.maxZoom,
+        minZoom: configs.rightSideOptions.minZoom
       },
       this.material,
       this.lyr
@@ -86,6 +87,16 @@ export default class NormalLine {
     this.lyr.addMesh(this.meshes);
     this.setAltitude(config.altitude);
     this.added = true;
+  }
+
+  setZoom(type, value) {
+    if (this.meshes && this.meshes.length > 0) {
+      this.meshes.forEach((mesh) => {
+        // eslint-disable-next-line no-param-reassign
+        mesh.options[type] = value;
+      });
+    }
+    this.lyr.map.fire('zoomend');
   }
 
   createLine(lineString, config) {
@@ -175,8 +186,7 @@ export default class NormalLine {
   // 更新normalLine的样式
   updateFtSymbol(key, val) {
     if (['minZoom', 'maxZoom'].includes(key)) {
-      this.configs[key] = val;
-      this.zoomHandle();
+      this.setZoom(key, val);
       return;
     }
     const curMaterial = this.material;
