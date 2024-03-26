@@ -2,8 +2,8 @@
 /*
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-11-28 14:36:33
- * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-03-25 18:11:04
+ * @LastEditors: cy
+ * @LastEditTime: 2024-03-26 17:07:05
  * @FilePath: \funcity-ide\src\funcity\core\LayerHandler\index.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -45,7 +45,6 @@ export default class LayerHandler {
   }
 
   formatLayerData(layers, type) {
-    console.log(this.citys);
     let data = [];
     // eslint-disable-next-line sonarjs/cognitive-complexity
     layers.forEach((lyr) => {
@@ -120,7 +119,6 @@ export default class LayerHandler {
           }
         });
       } else if (lyr?.dataType === 'base') {
-        console.log(this.styleList);
         data = [
           ...data,
           ...lyr.layers.map((basemap) => {
@@ -142,7 +140,6 @@ export default class LayerHandler {
             return curbm;
           })
         ];
-        console.log(data);
       }
     });
     return [data, layers];
@@ -284,12 +281,11 @@ export default class LayerHandler {
 
   // 控制图层显示隐藏
   toggleLayer(layer, isBool) {
-    console.log(layer);
     if (!layer) return;
 
     if (layer.layers) {
       layer.layers.forEach((lyr) => {
-        this.toggleLayer(lyr, layer.enable);
+        this.toggleLayer(lyr, lyr.enable);
       });
     } else {
       switch (layer.type) {
@@ -328,7 +324,6 @@ export default class LayerHandler {
 
   // 删除图层
   remove(lyr) {
-    console.log(lyr);
     switch (lyr.type) {
       case 'geojson':
         this.getLaborByType(lyr).remove(lyr.id);

@@ -414,7 +414,6 @@ export default class GeoPolygon {
   }
 
   creatMatByOpt(opt, type) {
-    console.log(opt);
     this.storeField.UVType = opt.UVType;
     this.storeField.UVHeight = opt.UVHeight;
     const uvtype = opt.UVType === '拉伸' ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping;

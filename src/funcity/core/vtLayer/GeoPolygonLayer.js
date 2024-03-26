@@ -64,60 +64,9 @@ class GeoPolygonLayer {
   // }
 
   initLayerByConfig(config) {
-    // // 临时处理 跨过前端配置
-    // const testdata = {
-    //   rightSideOptions: PolygonGeojsonRightOptions,
-    //   enable: true,
-    //   dataType: 'polygon',
-    //   // eslint-disable-next-line sonarjs/no-duplicate-string
-    //   name: 'mian.geojson',
-    //   id: 612,
-    //   type: 'geojson',
-    //   url: config.url
-    // };
-    console.log(config);
     this.configs = config;
     const entity = new GeoPolygon(this.viewer, config);
     this.entities.set(config.id, entity);
-    // if (!this.gui) {
-    //   const { gui } = useGUI();
-    //   this.gui = gui;
-    //   const f1 = gui.value.addFolder('基础设置');
-    //   f1.open();
-    //   f1.add({ layerType: '区域面' }, 'layerType', {
-    //     区域面: '区域面',
-    //     建筑效果: '建筑效果',
-    //     水体效果: '水体效果'
-    //   }).onChange((val) => {
-    //     this.switchLayerType(612, val);
-    //   });
-
-    //   f1.addColor({ color: 'rgb(233,233,233)' }, 'color').onChange((val) => {
-    //     this.entities.get(612).setFillColor(val);
-    //     // console.log('geopolygonManager', geopolygonManager.entities.get(612).layer.getStyle());
-    //   });
-
-    //   f1.add({ opacity: 1 }, 'opacity', 0, 1).onChange((val) => {
-    //     this.setLayerOpacity(612, val);
-    //     // console.log('geopolygonManager', geopolygonManager.entities.get(612)._layer.getStyle());
-    //   });
-
-    //   f1.add({ heightVal: 1 }, 'heightVal', 0, 10).onChange((val) => {
-    //     this.entities.get(612).setHeight(val);
-    //   });
-
-    //   f1.add({ UVType: '平铺' }, 'UVType', {
-    //     平铺: '平铺',
-    //     拉伸: '拉伸'
-    //   }).onChange((val) => {
-    //     this.entities.get(612).setSideUVtype(val);
-    //   });
-
-    //   f1.add({ UVscale: 1 }, 'UVscale', 0, 10).onChange((val) => {
-    //     this.entities.get(612).setUVScale(val);
-    //   });
-    // }
-
     return entity;
   }
 

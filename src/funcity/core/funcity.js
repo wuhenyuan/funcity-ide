@@ -4,8 +4,8 @@
 /*
  * @Author: 苏东鹏
  * @Date: 2023-11-29 15:54:21
- * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-03-25 17:56:32
+ * @LastEditors: cy
+ * @LastEditTime: 2024-03-26 17:17:28
  * @Description:Funcity 根模块，用于挂载各个组件
  */
 /* eslint-disable class-methods-use-this */
@@ -26,6 +26,7 @@ import Tools from '../utils/Tools';
 import FileManager from './FileManager';
 import ViewControl from './ViewControl';
 import PostEffect from './PostEffect';
+// eslint-disable-next-line import/no-named-as-default
 import LayerHandler from './LayerHandler';
 // import Composer from './ThreeManager/composer/composer';
 import SkyBox from './skybox';
@@ -53,7 +54,6 @@ export class Funcity {
   formatConfig(config) {
     // const state = {};
     const params = config;
-    console.log(config);
 
     const { ambient, dirctionLight, shadow, skybox, viewpoint, skyBox, specialEffects } =
       params.maptalksMap.options;
@@ -443,7 +443,6 @@ export class Funcity {
     });
     // eslint-disable-next-line sonarjs/no-identical-functions
     threeLayer.prepareToDraw = () => {
-      console.log(viewer);
       this.lightsControl = new LightsControl(viewer);
       this.animatiionThree(viewer, threeLayer);
     };

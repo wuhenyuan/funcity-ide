@@ -218,7 +218,6 @@ export default class NormalLine {
       this.setOptions({ key: 'speed', value: val / 5 });
     } else if (key === 'enable') {
       this.added = val;
-      console.log(1);
     } else if (curMaterial.uniforms[key]) {
       curMaterial.uniforms[key].value = val;
     }
