@@ -2,8 +2,8 @@
  * @Description:
  * @Autor: cy
  * @Date: 2024-03-07 14:58:21
- * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-03-11 16:31:47
+ * @LastEditors: cy
+ * @LastEditTime: 2024-03-26 18:13:04
  */
 class ExportUtil {
   static exportConfig(config) {
@@ -14,6 +14,7 @@ class ExportUtil {
           layers.push(l);
         });
       } else if (lyr.name === 'fun城市') {
+        if (!lyr.layers[0]) return;
         lyr.layers[0].layers.forEach((l) => {
           layers.push(l);
         });
