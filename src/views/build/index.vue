@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2024-03-26 09:38:46
- * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2024-03-26 11:07:09
+ * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
 -->
@@ -83,7 +83,7 @@
     </div>
   </div>
 
-  <layerDialog v-model="state.showLayerDialog" />
+  <layerDialog v-model="state.showLayerDialog" v-if="state.showLayerDialog" />
   <!-- <resouceDialog /> -->
 </template>
 

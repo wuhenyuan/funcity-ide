@@ -84,11 +84,14 @@ onMounted(() => {});
       overflow-y: auto;
 
       .item {
+        width: 240px;
         height: 135px;
         z-index: 1;
         cursor: pointer;
         position: relative;
         margin-bottom: 20px;
+        box-shadow: 0 0 0 #000;
+        border-radius: 6px;
         &:last-child {
           margin-bottom: 5px;
         }
