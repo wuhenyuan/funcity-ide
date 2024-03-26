@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-27 15:33:44
  * @LastEditors: cy
- * @LastEditTime: 2024-03-25 21:43:03
+ * @LastEditTime: 2024-03-26 09:52:30
  * @Description:  Geojson 数据
  */
 // import { GeoJSONVectorTileLayer } from '@maptalks/gl-layers';
@@ -105,12 +105,14 @@ export default class GeoPolygon {
           polygon = new maptalks.MultiPolygon(singleFea.geometry.coordinates);
         }
         // const z = layer.distanceToVector3(options.altitude, options.altitude).x;
-        const buildingHeight = curstyle.heightKey
-          ? singleFea.properties[curstyle.heightKey] * curstyle.heightVal
-          : 0;
-        const buildingAlt = curstyle.altitudeAddkey
-          ? singleFea.properties[curstyle.altitudeAddkey] + curstyle.altitude
-          : curstyle.altitude;
+        const buildingHeight =
+          curstyle.heightKey && singleFea.properties[curstyle.heightKey]
+            ? singleFea.properties[curstyle.heightKey] * curstyle.heightVal
+            : 0;
+        const buildingAlt =
+          curstyle.altitudeAddkey && singleFea.properties[curstyle.altitudeAddkey]
+            ? singleFea.properties[curstyle.altitudeAddkey] + curstyle.altitude
+            : curstyle.altitude;
         const bufferGeo = PlanBuffer.getExtrudeGeometryParams(
           polygon,
           layer.distanceToVector3(buildingHeight, buildingHeight).x,
@@ -212,13 +214,15 @@ export default class GeoPolygon {
           polygon = new maptalks.MultiPolygon(singleFea.geometry.coordinates);
         }
         // const z = layer.distanceToVector3(options.altitude, options.altitude).x;
-        const buildingHeight = curstyle.heightKey
-          ? singleFea.properties[curstyle.heightKey] * curstyle.heightVal
-          : 0;
+        const buildingHeight =
+          curstyle.heightKey && singleFea.properties[curstyle.heightKey]
+            ? singleFea.properties[curstyle.heightKey] * curstyle.heightVal
+            : 0;
         realHeight = singleFea.properties[curstyle.heightKey];
-        const buildingAlt = curstyle.altitudeAddkey
-          ? singleFea.properties[curstyle.altitudeAddkey] + curstyle.altitude
-          : curstyle.altitude;
+        const buildingAlt =
+          curstyle.altitudeAddkey && singleFea.properties[curstyle.altitudeAddkey]
+            ? singleFea.properties[curstyle.altitudeAddkey] + curstyle.altitude
+            : curstyle.altitude;
         const bufferGeo = BuildingBuffer.getExtrudeGeometryParams(
           polygon,
           layer.distanceToVector3(buildingHeight, buildingHeight).x,
@@ -253,7 +257,7 @@ export default class GeoPolygon {
         topbuffers.uv,
         sidebuffers.indices
       );
-      if (sideBufferGeometry) {
+      if (sideBufferGeometry && realHeight) {
         sideBufferGeometry.realHeight = realHeight;
       }
       geometrys[feakey] = [topBufferGeometry, sideBufferGeometry];
