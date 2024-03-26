@@ -42,7 +42,7 @@
 import { onMounted, reactive, defineProps, watch } from 'vue';
 import tileLayerCom from '@/components/layer/components/tileLayer.vue';
 // import vectorSlice from '@/components/layer/components/vectorSlice.vue';
-import GeoJsonCom from '@/components/layer/components/GeoJson.vue';
+// import GeoJsonCom from '@/components/layer/components/GeoJson.vue';
 // import TerrainService from '@/components/layer/components/TerrainService.vue';
 import resource from '@/components/layer/components/resource.vue';
 import { acceptList } from '@/option/config';
@@ -60,9 +60,19 @@ const state = reactive({
   active: {},
   menuList: [
     { id: 1, label: '瓦片图层', name: 'tilelayer', template: tileLayerCom, disabled: true },
-    { id: 3, label: 'GeoJson', name: 'GeoJson', template: GeoJsonCom, disabled: true },
-    // 地形有且仅有一份 判断已有地形前提下 禁止再次上传地形数据
-    // { id: 4, label: '地形服务', name: '地形服务', template: TerrainService, disabled: true },
+    {
+      id: 6,
+      label: '矢量',
+      name: '矢量',
+      type: 0,
+      resourceType: 4,
+      mode: 'systemCityGroups',
+      base: '/city',
+      template: resource,
+      disabled: true,
+      accept: acceptList[4],
+      typeList: [{ id: 1, label: '矢量', value: 4 }]
+    },
     {
       id: 5,
       label: '模型',
@@ -76,19 +86,6 @@ const state = reactive({
       accept: acceptList[0],
       typeList: [{ id: 1, label: '模型', value: 0 }]
     }
-    // {
-    //   id: 6,
-    //   label: '矢量',
-    //   name: '矢量',
-    //   type: 0,
-    //   resourceType: 4,
-    //   mode: 'systemCityGroups',
-    //   base: '/city',
-    //   template: resource,
-    //   disabled: true,
-    //   accept: acceptList[4],
-    //   typeList: [{ id: 1, label: '矢量', value: 4 }]
-    // }
   ]
 });
 watch(

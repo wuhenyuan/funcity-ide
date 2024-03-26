@@ -1,8 +1,8 @@
 /*
  * @Author: Su
  * @Date: 2023-11-24 14:23:35
- * @LastEditTime: 2024-03-04 17:53:11
- * @LastEditors: cy
+ * @LastEditTime: 2024-03-26 10:52:47
+ * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\funcity\utils\DataGenerator.js
  */
@@ -18,7 +18,7 @@ import {
 
 export default class DataGenerator {
   static generateGeojson(data) {
-    const feature = JSON.parse(data).features[0];
+    const feature = typeof data === 'object' ? data.features[0] : JSON.parse(data).features[0];
     const dataType = DataGenerator.getGeojsonType(feature);
     const formSet = {
       type: 'geojson',

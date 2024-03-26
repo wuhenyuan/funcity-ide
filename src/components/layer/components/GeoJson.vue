@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-12 16:53:13
- * @LastEditTime: 2024-03-25 18:55:21
+ * @LastEditTime: 2024-03-26 10:38:14
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\components\layer\components\GeoJson.vue
@@ -151,6 +151,11 @@ const uploadFile = (options) => {
     // 读取完文件之后会回来这里
     const fileString = evt.target.result; // 读取文件内容
     GeoJson.localFile = fileString;
+    console.log(
+      '%c [ fileString ]-154',
+      'font-size:13px; background:#2bda69; color:#6fffad;',
+      fileString
+    );
     state.submitControl = true;
   };
 };

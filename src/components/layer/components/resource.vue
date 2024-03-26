@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2024-03-22 18:02:54
- * @LastEditTime: 2024-03-25 18:54:30
+ * @LastEditTime: 2024-03-26 10:59:33
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\layer\components\resource.vue
@@ -50,7 +50,7 @@
               @click="handleChoose(item)"
               @dblclick="handleSetModel(item)"
               :url="getFileType(item.url) === 'glb' ? item.img : item.url"
-              :name="item.label"
+              :name="item.label || item.name"
               :fileName="item.fileName"
               :time="item.updatedTime"
             />
@@ -80,13 +80,13 @@
 </template>
 
 <script setup>
-import { reactive, defineProps, watch, computed } from 'vue';
+import { reactive, defineProps, watch, ref } from 'vue';
 import { getAssetsGroup, getVisualAssetDetailList, copyFileToVector } from '@/api/asset';
 import { getFileUrl } from '@/utils/file';
 import { getFileType } from '@/utils/util';
 import { acceptList } from '@/option/config';
 import { ModelConfig } from '@/funcity/config/default';
-// import DataGenerator from '@/funcity/utils/DataGenerator';
+import DataGenerator from '@/funcity/utils/DataGenerator';
 import uploadResouce from '@/components/resouceDialog/uploadResouce.vue';
 import { ElMessage } from 'element-plus';
 import { useStore } from 'vuex';
@@ -102,9 +102,7 @@ const props = defineProps({
   resourceType: { type: [String, Number], default: 1 }
 });
 
-const accept = computed(() => {
-  return props.accept.toString();
-});
+const accept = ref(null);
 const state = reactive({
   chooseImg: '',
   pageQuery: {
@@ -167,11 +165,6 @@ const getIconData = async () => {
         }
       });
     });
-    console.log(
-      '%c [ headerData ]-164',
-      'font-size:13px; background:#982717; color:#dc6b5b;',
-      headerData
-    );
     return headerData;
   });
 };
@@ -245,6 +238,22 @@ const handleChangeTab = (item) => {
 const handleChoose = (res) => {
   state.chooseImg = res;
 };
+const getJsonData = async (result, url) => {
+  const geojson = await fetch(url).then((json) => json.json());
+  const data = {
+    ...DataGenerator.generateGeojson(geojson),
+    fileName: result.name,
+    name: state.chooseImg.name,
+    url: result.url,
+    dropList: result.dropList,
+    fileType: result.type
+  };
+  store.commit('updateActiveField', {
+    fields: ['layerInfo'],
+    values: [{ name: 'geojson', data }]
+  });
+  // return geojson || {};
+};
 // 双击确认--将资源复制
 const handleSetModel = () => {
   const id = localStorage.getItem('sceneId');
@@ -261,7 +270,7 @@ const handleSetModel = () => {
         const data = {
           ...ModelConfig,
           fileName: result.name,
-          name: state.chooseImg.label,
+          name: state.chooseImg.label || state.chooseImg.name,
           url: result.url,
           fileType: 'model'
         };
@@ -271,18 +280,8 @@ const handleSetModel = () => {
           values: [{ name: 'model', data }]
         });
       } else if (props.active.label === '矢量') {
-        // const data = {
-        //   ...DataGenerator.generateGeojson(GeoJson.localFile),
-        //   fileName: res.name,
-        //   name: res.originalName,
-        //   url: res.url,
-        //   dropList: res.dropList,
-        //   fileType: res.type
-        // };
-        // store.commit('updateActiveField', {
-        //   fields: ['layerInfo'],
-        //   values: [{ name: 'geojson', data, localFile: GeoJson.localFile }]
-        // });
+        const fullFileUrl = getFileUrl(result.url);
+        getJsonData(result, fullFileUrl);
       }
     } else {
       ElMessage.error('文件格式错误');
@@ -301,7 +300,7 @@ watch(
     state.headerData[0].list = [];
     if (n.mode) state.headerData[0].mode = n.mode;
     if (n.base) state.headerData[0].base = n.base;
-
+    accept.value = n.accept.toString();
     state.headerData[0].type = n.type ?? null;
     state.headerData[1].resourceType = n.resourceType ?? null;
     getIconData().then(() => {
