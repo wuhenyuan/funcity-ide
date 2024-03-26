@@ -2,7 +2,7 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2024-03-25 14:52:03
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-03-26 09:40:43
+ * @LastEditTime: 2024-03-26 14:32:37
  * @FilePath: \funcity-ide\src\funcity\core\entity\model\Model.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -20,17 +20,25 @@ export default class Model extends BaseObject {
     this.viewer = viewer;
 
     this._createGroup();
-    this.loadModel();
+    this.clock = new THREE.Clock();
+    const { url } = options;
+    const type = url.substring(url.length, url.length - 4);
+    if (type === 'gltf' || type === '.glb') {
+      this.loadGltfModel();
+    } else {
+      throw new Error('目前只支持gltf文件');
+    }
   }
 
-  loadModel() {
+  loadGltfModel() {
     const loader = new GLTFLoader();
     const dracoLoader = new DRACOLoader();
     dracoLoader.setDecoderPath('three/examples/jsm/libs/draco/');
     loader.setDRACOLoader(dracoLoader);
 
     const { url, id, name, enable } = this.options;
-    const { position, scale, rotation } = this.options.rightSideOptions;
+    const { position, scale, rotation, isAnimationPlay, isAnimationLoop } =
+      this.options.rightSideOptions;
     loader.load(setMinioUrl(url, this.viewer.baseUrl), (model) => {
       const child = model.scene;
       child.visible = !!enable;
@@ -41,7 +49,33 @@ export default class Model extends BaseObject {
       this.setScale(scale);
       this.setRotation(rotation);
       this.setPosition(position);
+
+      const { animations } = model;
+      if (animations.length > 0) {
+        const mixer = new THREE.AnimationMixer(child);
+        this.animationPlayer = mixer.clipAction(animations[0]);
+        this.animationPlayer.loop = isAnimationLoop ? THREE.LoopRepeat : THREE.LoopOnce;
+        if (isAnimationPlay) {
+          this.toggleAnimationPlay(isAnimationPlay);
+        }
+      }
     });
+  }
+
+  setLoop(isBool) {
+    this.animationPlayer.loop = isBool ? THREE.LoopRepeat : THREE.LoopOnce;
+    if (isBool) {
+      this.animationPlayer.stop();
+      this.animationPlayer.play();
+    }
+  }
+
+  toggleAnimationPlay(isBool) {
+    if (isBool) {
+      this.animationPlayer.play();
+    } else {
+      this.animationPlayer.stop();
+    }
   }
 
   setPosition(position) {
@@ -59,7 +93,6 @@ export default class Model extends BaseObject {
   }
 
   update(key, val) {
-    console.log(key, val);
     switch (key) {
       case 'position':
         this.setPosition(val);
@@ -69,6 +102,12 @@ export default class Model extends BaseObject {
         break;
       case 'rotation':
         this.setRotation(val);
+        break;
+      case 'isAnimationLoop':
+        this.setLoop(val);
+        break;
+      case 'isAnimationPlay':
+        this.toggleAnimationPlay(val);
         break;
       default:
         break;
@@ -95,8 +134,16 @@ export default class Model extends BaseObject {
         }
       }
     });
-
+    if (this.animationPlayer) {
+      this.animationPlayer.getMixer().uncacheRoot();
+    }
     // 将模型设置为null，避免内存泄漏
     this.object3d = null;
+  }
+
+  _animation() {
+    if (this.animationPlayer) {
+      this.animationPlayer.getMixer().update(this.clock.getDelta());
+    }
   }
 }
