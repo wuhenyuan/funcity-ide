@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-31 14:20:50
- * @LastEditTime: 2024-03-22 15:36:11
+ * @LastEditTime: 2024-03-26 15:47:17
  * @LastEditors: su
  * @Description: 场景设置
  * @FilePath: \funcity-ide\src\views\build\components\environment.vue
@@ -476,7 +476,6 @@ const handleRoamsTabClick = (params) => {
 watch(
   () => props.data,
   (env) => {
-    console.log('%c [ env ]-486', 'font-size:13px; background:#70542e; color:#b49872;', env);
     if (Object.keys(env).length > 0) {
       state.envConfig = env;
       // state.envConfig = cloneDeep(env);
