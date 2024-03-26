@@ -4,8 +4,8 @@
 /*
  * @Author: 苏东鹏
  * @Date: 2023-11-29 15:54:21
- * @LastEditors: cy
- * @LastEditTime: 2024-03-25 22:05:46
+ * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2024-03-25 17:56:32
  * @Description:Funcity 根模块，用于挂载各个组件
  */
 /* eslint-disable class-methods-use-this */
@@ -80,7 +80,7 @@ export class Funcity {
     };
   }
 
-  initByConfig(dom, config, threeConfig, baseUrl) {
+  initByConfig(dom, config, threeConfig, baseUrl, handler) {
     const viewer = {};
     Object.defineProperty(viewer, 'document', {
       value: dom,
@@ -127,9 +127,9 @@ export class Funcity {
       renderer.toneMapping = ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1;
 
-      // this.lightsControl = new LightsControl(viewer);
       this.lightHandler = new LightHandler(viewer, threeConfig.lights);
       // this.animatiionThree(viewer, threeLayer);
+      if (handler) handler(viewer);
     };
 
     const sceneConfigClone = JSON.parse(JSON.stringify(sceneConfig));
@@ -243,25 +243,30 @@ export class Funcity {
 
   init(dom, config, threeConfig, baseUrl) {
     if (!(dom instanceof HTMLElement)) return undefined;
+    // 初始化完threeLayer，初始化图层；
+    const threeLoadedHandler = (styleList) => {
+      return (viewerObj) => {
+        // 初始化图层
+        this.layerHandler = new LayerHandler(viewerObj, styleList);
+        this.layersConfig = this.layerHandler.initLayers(config.layers, 'init');
+        const exportConfig = {
+          layers: this.layersConfig,
+          environment: {
+            lights: threeConfig.lights
+          },
+          config
+        };
+        ExportUtil.exportConfig(exportConfig);
+      };
+    };
+
     const viewer = config
-      ? this.initByConfig(dom, config, threeConfig, baseUrl)
+      ? this.initByConfig(dom, config, threeConfig, baseUrl, threeLoadedHandler(this.styleList))
       : this.create(dom, baseUrl);
     window.viewer = viewer;
     const { map } = viewer;
     if (map.isLoaded()) {
       // map.options.centerCross = true;
-
-      // 初始化图层
-      this.layerHandler = new LayerHandler(viewer, this.styleList);
-      this.layersConfig = this.layerHandler.initLayers(config.layers, 'init');
-      const exportConfig = {
-        layers: this.layersConfig,
-        environment: {
-          lights: threeConfig.lights
-        },
-        config
-      };
-      ExportUtil.exportConfig(exportConfig);
 
       // 天空盒图层
       this.skyboxLayer = new SkyBox(viewer, config.skyBox);
