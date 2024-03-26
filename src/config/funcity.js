@@ -341,13 +341,13 @@ export const cityData = [
           roams: [
             {
               // 偏转角
-              bearing: -10.429,
+              bearing: 3.22,
               // 坐标
-              center: [106.81367324, 36.68373051],
+              center: [104.41534288, 37.07580914],
               // 缩放层级
-              zoom: 4.82,
+              zoom: 4.73,
               // 俯仰角
-              pitch: 0,
+              pitch: 9.45,
               // 间隔时间
               gap: 0,
               // 持续时间
