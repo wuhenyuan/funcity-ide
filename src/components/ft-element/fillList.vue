@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-12-29 15:37:18
- * @LastEditTime: 2024-03-22 17:16:17
+ * @LastEditTime: 2024-03-27 17:39:16
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\ft-element\fillList.vue
@@ -374,20 +374,24 @@ onMounted(() => {
   right: 0;
   // top: 35px;
   min-height: 100px;
-  max-height: 300px;
+  max-height: 280px;
+  height: fit-content;
   overflow: hidden;
   z-index: 12;
   background: #28292c;
   border-radius: 2px;
   padding: 10px;
+  padding-right: 2px;
   box-sizing: border-box;
   box-shadow: 0 0 4px 0 rgba(0, 0, 0, 0.5);
-  overflow: auto;
+  overflow: hidden;
   position: fixed;
   right: 20px;
   margin-top: 10px;
   .dialog-fill-content {
-    height: calc(100% - 51px);
+    // height: calc(100% - 51px);
+    max-height: 200px;
+    overflow: auto;
   }
   .el-dialog__header {
     display: none;
@@ -404,6 +408,9 @@ onMounted(() => {
   }
   .dialog-fill-list {
     margin-bottom: 10px;
+    &:last-child {
+      margin-bottom: 0;
+    }
     .inputBox {
       flex: 1 0 25%;
     }
@@ -438,7 +445,7 @@ onMounted(() => {
   // }
 }
 .list-add {
-  margin-top: 10px;
+  // margin-top: 10px;
   margin-bottom: 10px;
   .list-add-input {
     flex: 1 0 50%;
@@ -470,6 +477,11 @@ onMounted(() => {
 :deep(.el-input) {
   .el-input__wrapper {
     padding: 0 5px;
+  }
+}
+.dialog-footer {
+  :deep(.el-button) {
+    height: 26px;
   }
 }
 </style>

@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2024-03-22 18:02:54
- * @LastEditTime: 2024-03-26 17:00:29
+ * @LastEditTime: 2024-03-27 18:27:43
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\layer\components\resource.vue
@@ -28,7 +28,7 @@
           :key="item.id"
           :title="item.label"
         >
-          {{ item.label }}
+          {{ item.label || item.name }}
         </div>
       </div>
       <!-- 右侧列表 -->
@@ -76,6 +76,7 @@
     v-model="state.showUploadResouce"
     :typeList="active.typeList"
     :acceptInfo="active.accept"
+    :formInfo="formData"
   />
 </template>
 
@@ -145,59 +146,55 @@ const state = reactive({
   menuActive: null,
   menuData: []
 });
-
+const formData = ref({
+  groupId: null,
+  groupList: []
+});
 // 获取左侧系统资产
 const getIconData = async () => {
   state.headerData = await getAssetsGroup().then((res) => {
     const { success, result } = res.data;
     if (!success) return false;
-    let headerData = [];
     // 系统资产分组列表赋值
-    Object.keys(result).forEach((item) => {
-      state.headerData.forEach((subItem, subIndex) => {
-        if (item === subItem.mode) {
-          let resultData = [{ list: [{ label: '全部', id: -2 }] }];
-          if (result[item].list.length > 0) {
-            resultData = result[item]?.list.filter((key) => key.type === subItem.type);
-          }
-          state.headerData[subIndex] = { ...state.headerData[subIndex], ...resultData[0] };
-          headerData = state.headerData;
-        }
-      });
+    state.headerData.forEach((item, index) => {
+      const { mode, name } = item;
+      if (name === '系统资产') {
+        state.headerData[index].list = result[mode]?.list.filter(
+          (key) => key.type === props.type
+        )[0].list;
+      } else {
+        state.headerData[index].list = result[mode].list;
+      }
     });
-    return headerData;
+    return state.headerData;
   });
 };
 // 获取右侧资源列表
 const getAssetDetailList = (current = 1) => {
   state.menuData = [];
-  let params = {};
-  if (state.activeHeader) {
-    params = {
-      size: state.pageQuery.pageSize,
-      current,
-      // 文件类型 1.个人大屏文件,2.个人页面资产,3.个人场景资产,4.城市编辑器资产
-      fileType: '4',
-      groupId: state.menuActive.id || -2,
-      // 时间排序方式： 1.按修改时间倒序排序 2.按新增时间倒序排序D
-      time: 1,
-      // 资源类型 0.三维模型,1.图片2.视频，3.材质贴图
-      resourceType: state.headerData[1].resourceType
-    };
-  } else {
+  let params = {
+    size: state.pageQuery.pageSize,
+    current,
+    // 文件类型 1.个人大屏文件,2.个人页面资产,3.个人场景资产,4.城市编辑器资产
+    fileType: '4',
+    groupId: state.menuActive.id || -2,
+    // 时间排序方式： 1.按修改时间倒序排序 2.按新增时间倒序排序D
+    time: 1,
+    // 资源类型 0.三维模型,1.图片2.视频，3.材质贴图
+    resourceType: state.headerData[1].resourceType
+  };
+  let base = '/minio';
+  if (!state.activeHeader) {
     params = {
       size: state.pageQuery.pageSize,
       current,
       groupIds: state.menuActive.ids,
       name: null
-      //   type: 1
     };
+    base = `${state.headerData[0].base}/publicResource`;
   }
   // 系统资产city/publicResource 我的
-  getVisualAssetDetailList(
-    params,
-    state.activeHeader ? '/minio' : `${state.headerData[0].base}/publicResource`
-  )
+  getVisualAssetDetailList(params, base)
     .then((res) => {
       const { success, result } = res.data;
       if (!success) return;
@@ -212,6 +209,12 @@ const getAssetDetailList = (current = 1) => {
 const handleClickMenu = (item) => {
   if (state.menuActive?.id === item.id) return;
   state.menuActive = item;
+  formData.value.groupId = item.id;
+  formData.value.groupList = state.headerData[state.activeHeader].list.map((key) => {
+    return { label: key.name, value: key.id };
+  });
+
+  console.log('%c [  ]-220', 'font-size:13px; background:#5a291a; color:#9e6d5e;', formData.value);
   getAssetDetailList();
 };
 const handleChangeTab = (item) => {
