@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2024-03-05 14:38:25
- * @LastEditTime: 2024-03-25 20:26:46
+ * @LastEditTime: 2024-03-27 18:51:35
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\resouceDialog\uploadResouce.vue
@@ -38,17 +38,18 @@
                 :http-request="uploadFile"
               />
               <template v-if="formData.file">
+                <img class="upload-view" v-if="formData.resourceType === 0" :src="modelImg" />
                 <img
                   class="upload-view"
-                  v-if="formData.resourceType === 1"
+                  v-else-if="formData.resourceType === 1"
                   :src="getFileUrl(formData.file)"
                 />
-                <video
+                <img
                   class="upload-view"
                   v-else-if="formData.resourceType === 2"
-                  :src="getFileUrl(formData.file)"
-                ></video>
-                <img class="main-list-img" v-else src="@img/bg/default_content_item.png" alt="" />
+                  :src="formData.file"
+                />
+                <img class="upload-view" v-else src="@img/bg/default_content_item.png" alt="" />
               </template>
               <div v-else class="el-upload__text flex flex-center flex-wrap">
                 <img src="@/assets/images/assets-upload.png" />
@@ -140,9 +141,10 @@
 </template>
 
 <script setup>
-import { computed, defineEmits, defineProps, reactive } from 'vue';
-import { fileToBase64, getFileUrl } from '@/utils/file';
+import { computed, defineEmits, defineProps, reactive, watch } from 'vue';
+import { fileToBase64, getFileUrl, getVideoBase64 } from '@/utils/file';
 import { minioUploadFile } from '@/api/build';
+import modelImg from '@/assets/images/assets-icon-modal.png';
 
 const emits = defineEmits(['update:modelValue', 'close']);
 const props = defineProps({
@@ -162,6 +164,10 @@ const props = defineProps({
     default: () => {
       return { 1: ['.png', '.jpg', '.gif'], 2: ['.mp4', '.webm'], 5: ['.zip'] };
     }
+  },
+  formInfo: {
+    type: Object,
+    default: () => {}
   }
 });
 
@@ -170,7 +176,8 @@ const typeList = computed(() => {
 });
 const state = reactive({
   uploadList: [],
-  uploadFile: ''
+  uploadFile: '',
+  videoCover: ''
 });
 const formData = reactive({
   resourceType: typeList.value[0].value,
@@ -196,17 +203,16 @@ const uploadFile = async (options) => {
   if (formData.resourceType === 1) {
     const base64file = await fileToBase64(file);
     formData.file = base64file;
-  } else if (formData.resourceType === 5) {
+  } else if (formData.resourceType === 2) {
+    getVideoBase64(URL.createObjectURL(options.file)).then((res) => {
+      state.videoCover = res;
+      formData.file = res;
+    });
+  } else {
     formData.file = file;
   }
   formData.fileName = file.name;
   state.uploadFile = file;
-  console.log(
-    '%c [ state.uploadFile ]-185',
-    'font-size:13px; background:#5178e4; color:#95bcff;',
-    formData,
-    file
-  );
 };
 const handleSubmit = () => {
   const formdata = new FormData();
@@ -228,6 +234,14 @@ const handleSubmit = () => {
     emits('close');
   });
 };
+watch(
+  () => props.formInfo,
+  (n) => {
+    formData.uploadSrc = n.groupId;
+    state.uploadList = n.groupList;
+  },
+  { immediate: true }
+);
 </script>
 
 <style lang="scss" scoped>

@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2024-02-27 16:39:52
- * @LastEditTime: 2024-03-22 17:26:07
+ * @LastEditTime: 2024-03-27 18:27:36
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\resouceDialog\index.vue
@@ -33,7 +33,7 @@
           :key="item.id"
           :title="item.label"
         >
-          {{ item.label }}
+          {{ item.label || item.name }}
         </div>
       </div>
       <!-- 右侧列表 -->
@@ -79,13 +79,13 @@
     @close="state.visible = false"
     v-if="state.showUploadResouce && state.visible"
     v-model="state.showUploadResouce"
+    :formInfo="formData"
   />
 </template>
 
 <script setup>
-import { onMounted, reactive, defineEmits, defineProps, computed, watch } from 'vue';
+import { onMounted, reactive, defineEmits, defineProps, computed, watch, ref } from 'vue';
 import { getAssetsGroup, getVisualAssetDetailList, copyFileToVector } from '@/api/asset';
-import { getFileUrl } from '@/utils/file';
 import { getFileType, strToJson } from '@/utils/util';
 import uploadResouce from '@/components/resouceDialog/uploadResouce.vue';
 import { ElMessage } from 'element-plus';
@@ -150,74 +150,60 @@ const state = reactive({
   menuActive: null,
   menuData: []
 });
-
+const formData = ref({
+  groupId: null,
+  groupList: []
+});
 // 获取图标资源
 const getIconData = async () => {
   state.headerData = await getAssetsGroup().then((res) => {
     const { success, result } = res.data;
     if (!success) return false;
-    let headerData = [];
     // 系统资产分组列表赋值
-    Object.keys(result).forEach((item) => {
-      state.headerData.forEach((subItem, subIndex) => {
-        if (item === subItem.mode) {
-          let resultData = [{ list: [{ label: '全部', id: -2 }] }];
-          if (result[item].list.length > 0) {
-            resultData = result[item]?.list.filter((key) => key.type === props.type);
-          }
-          state.headerData[subIndex] = { ...state.headerData[subIndex], ...resultData[0] };
-          headerData = state.headerData;
-        }
-      });
+    state.headerData.forEach((item, index) => {
+      const { mode, name } = item;
+      if (name === '系统资产') {
+        state.headerData[index].list = result[mode]?.list.filter(
+          (key) => key.type === props.type
+        )[0].list;
+      } else {
+        state.headerData[index].list = result[mode].list;
+      }
     });
-    return headerData;
+    return state.headerData;
   });
 };
 // 获取右侧资源列表
 const getAssetDetailList = (current = 1) => {
   // 系统资产city/publicResource 我的
-  getVisualAssetDetailList(
-    state.activeHeader
-      ? {
-          size: state.pageQuery.pageSize,
-          current,
-          // 文件类型 1.个人大屏文件,2.个人页面资产,3.个人场景资产,4.城市编辑器资产
-          fileType: '4',
-          groupId: state.menuActive || -2,
-          // 时间排序方式： 1.按修改时间倒序排序 2.按新增时间倒序排序D
-          time: 1,
-          // 资源类型 0.三维模型,1.图片2.视频，3.材质贴图
-          resourceType: props.resourceType
-        }
-      : {
-          size: state.pageQuery.pageSize,
-          current,
-          groupIds: [state.menuActive],
-          type: 1
-        },
-    state.activeHeader ? '/minio' : '/city/publicResource'
-  )
+  let params = {
+    size: state.pageQuery.pageSize,
+    current,
+    // 文件类型 1.个人大屏文件,2.个人页面资产,3.个人场景资产,4.城市编辑器资产
+    fileType: '4',
+    groupId: state.menuActive || -2,
+    // 时间排序方式： 1.按修改时间倒序排序 2.按新增时间倒序排序D
+    time: 1,
+    // 资源类型 0.三维模型,1.图片2.视频，3.材质贴图
+    resourceType: props.resourceType
+  };
+  let base = '/minio';
+  if (state.activeHeader === 0) {
+    params = {
+      size: state.pageQuery.pageSize,
+      current,
+      groupIds: [state.menuActive],
+      type: 1
+    };
+    base = '/city/publicResource';
+  }
+  getVisualAssetDetailList(params, base)
     .then((res) => {
       const { success, result } = res.data;
       if (!success) return;
       state.menuData = result.records;
       state.pageQuery.pageTotal = result.total;
       state.pageQuery.pages = result.pages;
-      if (props.resourceType === 3) {
-        result.records.forEach((fileKey) => {
-          // getFileUrl(fileKey.url)
-          console.log(
-            '%c [ getFileUrl(fileKey.url) ]-222',
-            'font-size:13px; background:#bfcbf2; color:#ffffff;',
-            getFileUrl(fileKey.url)
-          );
-        });
-      }
-      console.log(
-        '%c [  ]-200',
-        'font-size:13px; background:#0997f0; color:#4ddbff;',
-        state.menuData
-      );
     })
     .catch((res) => {
       console.log('%c [ res ]-163', 'font-size:13px; background:#8e1053; color:#d25497;', res);
@@ -226,6 +212,10 @@ const getAssetDetailList = (current = 1) => {
 const handleClickMenu = (item) => {
   if (state.menuActive === item.id) return;
   state.menuActive = item.id;
+  formData.value.groupId = item.id;
+  formData.value.groupList = state.headerData[state.activeHeader].list.map((key) => {
+    return { label: key.name, value: key.id };
+  });
   getAssetDetailList();
 };
 const handleChangeTab = (item) => {
