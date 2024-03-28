@@ -170,7 +170,7 @@ onMounted(() => {
 <style lang="scss">
 $assets: '@img';
 .login {
-  height: 100vh;
+  height: 100%;
   color: #f0eaff;
   background-size: cover;
   font-family: siayuan-normal, siyuan-heavy;

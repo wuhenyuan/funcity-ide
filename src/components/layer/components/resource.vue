@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2024-03-22 18:02:54
- * @LastEditTime: 2024-03-27 18:27:43
+ * @LastEditTime: 2024-03-28 17:13:38
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\layer\components\resource.vue
@@ -162,7 +162,7 @@ const getIconData = async () => {
         state.headerData[index].list = result[mode]?.list.filter(
           (key) => key.type === props.type
         )[0].list;
-      } else {
+      } else if (result[mode].list.length > 0) {
         state.headerData[index].list = result[mode].list;
       }
     });
