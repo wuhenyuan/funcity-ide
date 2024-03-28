@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2024-02-27 16:39:52
- * @LastEditTime: 2024-03-27 18:27:36
+ * @LastEditTime: 2024-03-28 17:13:13
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\resouceDialog\index.vue
@@ -166,7 +166,7 @@ const getIconData = async () => {
         state.headerData[index].list = result[mode]?.list.filter(
           (key) => key.type === props.type
         )[0].list;
-      } else {
+      } else if (result[mode].list.length > 0) {
         state.headerData[index].list = result[mode].list;
       }
     });
