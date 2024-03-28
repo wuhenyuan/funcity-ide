@@ -3,7 +3,7 @@
  * @Autor: cy
  * @Date: 2023-12-01 15:40:35
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-03-14 15:30:43
+ * @LastEditTime: 2024-03-28 17:17:24
  */
 /* eslint-disable sonarjs/no-identical-functions */
 import * as maptalks from 'maptalks';
@@ -208,7 +208,7 @@ export default class FTTileLayer {
       },
       // // 解决透明图像隐藏threeLayer的bug
       // depthMask: false,
-      zIndex: 0,
+      zIndex: this.options.zIndex || 0,
       visible: this.options.enable
     };
     this.tileLayer = new maptalks.TileLayer(
