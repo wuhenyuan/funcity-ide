@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2024-03-26 18:19:36
- * @LastEditors: cy
+ * @LastEditTime: 2024-03-28 18:44:12
+ * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
 -->
@@ -187,14 +187,14 @@ const state = reactive({
 useFrontToMap();
 
 // 保存当前场景截图
-const saveScenePic = () => {
+const saveScenePic = (scale = 1) => {
   const el = document.getElementById('map-container');
   const options = {
     width: 1920,
     height: document.getElementById('map-container').clientHeight,
     useCORS: true, // 是否尝试使用 CORS 从服务器加载图像
     allowTaint: false, // 是否允许跨源图像污染画布
-    scale: 0.2
+    scale
   };
   return html2canvas(el, options).then((canvas) => {
     // 保存当前地图图像 用于列表页渲染
@@ -202,8 +202,8 @@ const saveScenePic = () => {
   });
 };
 
-const saveSceneImage = () => {
-  saveScenePic().then((dataURL) => {
+const saveSceneImage = (scale) => {
+  saveScenePic(scale).then((dataURL) => {
     const file = base64ToFile(dataURL);
     const formdata = new FormData();
     const fileParams = {
@@ -249,7 +249,7 @@ const handleMenu = (params) => {
       });
       break;
     case '保存封面':
-      saveSceneImage();
+      saveSceneImage(0.2);
       break;
     case '导入场景':
       break;
