@@ -4,8 +4,8 @@
 /*
  * @Author: 苏东鹏
  * @Date: 2023-11-29 15:54:21
- * @LastEditors: cy
- * @LastEditTime: 2024-03-26 17:17:28
+ * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2024-03-28 17:57:03
  * @Description:Funcity 根模块，用于挂载各个组件
  */
 /* eslint-disable class-methods-use-this */
@@ -379,16 +379,22 @@ export class Funcity {
               const filterstyle = styleList.filter((st) => {
                 return st.type === 'baseMap';
               })[0];
+              tilelayer.options.zIndex = 0;
               if (filterstyle) rightopt = filterstyle.rightSideOptions;
             } else if (tilelayer.options.name === '底图标注') {
               const filterstyle = styleList.filter((st) => {
                 return st.type === 'baseMapFont';
               })[0];
+              tilelayer.options.zIndex = 1;
               if (filterstyle) rightopt = filterstyle.rightSideOptions;
             }
             if (rightopt) {
               setTimeout(() => {
-                tilelayer.update('brightness', rightopt.maskOptions);
+                tilelayer.options.enable = true;
+                curlayerconfig.enable = true;
+                tilelayer.options.rightSideOptions = rightopt;
+                tilelayer.reload(tilelayer.options);
+                // tilelayer.update('brightness', rightopt.maskOptions);
                 if (typeof curlayerconfig.rightSideOptions === 'object') {
                   curlayerconfig.rightSideOptions.maskOptions = rightopt.maskOptions; // 更新前端面板
                 } else {
@@ -399,6 +405,9 @@ export class Funcity {
                 }
                 resolve();
               }, 300);
+            } else {
+              tilelayer.tileLayer.hide();
+              curlayerconfig.enable = false;
             }
           }
         });
