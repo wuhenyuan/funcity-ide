@@ -1,7 +1,7 @@
 <!--
  * @Author: your name
  * @Date: 2021-04-22 16:14:10
- * @LastEditTime: 2024-02-26 17:21:33
+ * @LastEditTime: 2024-03-29 10:39:00
  * @LastEditors: su
  * @Description: In User Settings Edit
  * @FilePath: \funcity-ide\src\App.vue
@@ -11,24 +11,24 @@
 </template>
 
 <script setup>
-import ScaleBox from '@/utils/scale';
+// import ScaleBox from '@/utils/scale';
 import { nextTick, onMounted } from 'vue';
 // This starter template is using Vue 3 experimental <script setup> SFCs
 // Check out https://github.com/vuejs/rfcs/blob/script-setup-2/active-rfcs/0000-script-setup.md
 // const token = window.localStorage.getItem('bi_token');
 // 自适应分辨率
-const initScale = () => {
-  const scale = new ScaleBox({
-    width: 1920,
-    height: window.innerHeight,
-    element: document.querySelector('.app'),
-    status: 'width'
-  });
-  scale.setScale();
-};
+// const initScale = () => {
+//   const scale = new ScaleBox({
+//     width: 1920,
+//     height: window.innerHeight,
+//     element: document.querySelector('.app'),
+//     status: 'width'
+//   });
+//   scale.setScale();
+// };
 onMounted(() => {
   nextTick(() => {
-    initScale();
+    // initScale();
   });
 });
 </script>
