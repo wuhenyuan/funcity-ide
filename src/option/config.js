@@ -183,7 +183,7 @@ export const acceptList = {
   0: ['.glb', '.gltf'],
   1: ['.png', '.jpg', '.gif'],
   2: ['.mp4', '.webm'],
-  3: ['.hdr'],
+  3: ['.hdr', '.png', '.jpg'],
   4: ['.geojson', '.json'],
   5: ['.zip']
 };

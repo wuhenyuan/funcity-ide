@@ -1,4 +1,5 @@
 import { quality, qualityAll, backgroundType } from '@/option/layerConfig';
+import { acceptList } from '../../../option/config';
 
 // 外部场景
 export const sceneForm = [
@@ -63,7 +64,7 @@ export const sceneForm = [
         type: 'hdr',
         name: 'HDR',
         model: 'HDR',
-        accept: ['.hdr'],
+        accept: acceptList['3'],
         resourceType: '3',
         resouceUpload: true,
         showFileList: true
