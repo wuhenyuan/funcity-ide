@@ -388,6 +388,72 @@
         </el-form-item>
       </template>
     </el-collapse-item>
+    <template v-if="state.data.rightSideOptions.renderType !== '水体效果'">
+      <ft-collapse-item
+        title="窗体效果"
+        name="窗体效果"
+        :isDisabled="true"
+        v-model:disabled="polygonStyle.windowFill.enable"
+        switchShow
+        @handleVisible="handleChange('enable', polygonStyle.windowFill.enable)"
+      >
+        <el-form-item label="贴图">
+          <div class="upload-box">
+            <ft-upload
+              v-model="polygonStyle.windowFill.fillByKey"
+              :multiple="false"
+              :accept="['.jpg', '.jpeg', '.png']"
+              :showFileList="true"
+              :resouceUpload="true"
+              resourceType="1"
+              @change="handleChange('fillByKey', polygonStyle.windowFill.fillByKey)"
+            />
+          </div>
+        </el-form-item>
+        <el-form-item label="强度">
+          <ft-slider-input
+            :min="0"
+            :max="10"
+            :step="0.01"
+            showInput
+            v-model="polygonStyle.windowFill.lightIntensity"
+            @change="handleChange('lightIntensity', polygonStyle.windowFill.lightIntensity)"
+          ></ft-slider-input>
+        </el-form-item>
+      </ft-collapse-item>
+      <ft-collapse-item
+        title="窗体效果"
+        name="窗体效果"
+        :isDisabled="true"
+        v-model:disabled="polygonStyle.AOMap.enable"
+        switchShow
+        @handleVisible="handleChange('enable', polygonStyle.AOMap.enable)"
+      >
+        <el-form-item label="贴图">
+          <div class="upload-box">
+            <ft-upload
+              v-model="polygonStyle.AOMap.AOMapUrl"
+              :multiple="false"
+              :accept="['.jpg', '.jpeg', '.png']"
+              :showFileList="true"
+              :resouceUpload="true"
+              resourceType="1"
+              @change="handleChange('AOMapUrl', polygonStyle.AOMap.AOMapUrl)"
+            />
+          </div>
+        </el-form-item>
+        <el-form-item label="强度">
+          <ft-slider-input
+            :min="0"
+            :max="5"
+            :step="0.01"
+            showInput
+            v-model="polygonStyle.AOMap.intensity"
+            @change="handleChange('intensity', polygonStyle.AOMap.intensity)"
+          ></ft-slider-input>
+        </el-form-item>
+      </ft-collapse-item>
+    </template>
   </el-collapse>
 </template>
 
@@ -421,7 +487,20 @@ const polygonStyle = computed(() => {
     建筑效果: 'buildingStyle',
     水体效果: 'waterStyle'
   };
-  return state.data.rightSideOptions[style[state.data.rightSideOptions.renderType]];
+  let option = state.data.rightSideOptions[style[state.data.rightSideOptions.renderType]];
+  // 如果区域面以及建筑效果缺少ao配置 自动加上并将窗体配置默认隐藏
+  if (['区域面', '建筑效果'].includes(state.data.rightSideOptions.renderType) && !option.AOMap) {
+    option.windowFill.enable = false;
+    option = {
+      ...option,
+      AOMap: {
+        enable: false, // 是否启用
+        AOMapUrl: '', // 贴图地址
+        intensity: 1 // AO强度
+      }
+    };
+  }
+  return option;
 });
 const handleChangeType = (index = '0', label = 'colorFilter') => {
   const value =
