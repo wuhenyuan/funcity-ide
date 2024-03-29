@@ -3,7 +3,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-17 09:57:06
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-03-29 14:20:40
+ * @LastEditTime: 2024-03-29 14:37:50
  * @Description: 环境效果管理器
  */
 /* eslint-disable prefer-destructuring */
@@ -175,16 +175,22 @@ export default class EnvManager {
   setThreeHdr(config) {
     const lyr = this._map.getLayer('group').getLayer('threeLayer');
     const { HDR } = config;
-    if (!lyr || !HDR) return;
+    if (!lyr) return;
 
     const scene = lyr.getScene();
     if (!scene) return;
-    const pmremGenerator = new THREE.PMREMGenerator(lyr.getThreeRenderer());
-    this.pmremGenerator = pmremGenerator;
+    if (!this.pmremGenerator) {
+      const pmremGenerator = new THREE.PMREMGenerator(lyr.getThreeRenderer());
+      this.pmremGenerator = pmremGenerator;
+    }
     if (scene.environment) {
       // 释放资源
       scene.environment.dispose();
       this.pmremGenerator.dispose();
+    }
+    if (!HDR) {
+      scene.environment = null;
+      return;
     }
     const loader = new RGBELoader();
     // 加载HDR环境贴图
@@ -192,9 +198,9 @@ export default class EnvManager {
       texture.mapping = THREE.EquirectangularReflectionMapping;
 
       // 创建一个立方体贴图
-      pmremGenerator.compileEquirectangularShader();
+      this.pmremGenerator.compileEquirectangularShader();
 
-      const envMap = pmremGenerator.fromEquirectangular(texture).texture;
+      const envMap = this.pmremGenerator.fromEquirectangular(texture).texture;
       // 应用HDR环境贴图到场景中的所有物体
       scene.environment = envMap;
     });
