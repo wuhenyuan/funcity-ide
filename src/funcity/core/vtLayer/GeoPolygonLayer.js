@@ -248,6 +248,18 @@ class GeoPolygonLayer {
       },
       minZoom: () => {
         this.entities.get(id).setZoom(value, name);
+      },
+      fillByKey: () => {
+        this.entities.get(id).settexture(value, 'window');
+      },
+      lightIntensity: () => {
+        this.entities.get(id).setintensity(value, 'window');
+      },
+      AOMapUrl: () => {
+        this.entities.get(id).settexture(value, 'ao');
+      },
+      intensity: () => {
+        this.entities.get(id).setintensity(value, 'ao');
       }
     };
     if (

@@ -1,9 +1,10 @@
+/* eslint-disable no-param-reassign */
 /*
  * @Description:
  * @Autor: cy
  * @Date: 2024-03-07 14:58:21
  * @LastEditors: cy
- * @LastEditTime: 2024-03-26 18:13:04
+ * @LastEditTime: 2024-03-29 16:22:52
  */
 class ExportUtil {
   static exportConfig(config) {
@@ -16,7 +17,29 @@ class ExportUtil {
       } else if (lyr.name === 'fun城市') {
         if (!lyr.layers[0]) return;
         lyr.layers[0].layers.forEach((l) => {
+          if (l.dataType === 'polygon') {
+            l.rightSideOptions.buildingStyle.windowFill.enable = false;
+            l.rightSideOptions.buildingStyle.AOMap = {
+              enable: false, // 是否启用
+              AOMapUrl: '', // 贴图地址
+              intensity: 1 // A0强度
+            };
+            const filterarr = l.rightSideOptions.buildingStyle.fill[1].uvFilter.filterArr;
+            const obj = Object.keys(filterarr);
+            obj.forEach((element) => {
+              filterarr[element].alphaUrl = '';
+            });
+
+            l.rightSideOptions.planStyle.windowFill.enable = false;
+            l.rightSideOptions.planStyle.AOMap = {
+              enable: false, // 是否启用
+              AOMapUrl: '', // 贴图地址
+              intensity: 1 // A0强度
+            };
+          }
           layers.push(l);
+
+          console.log(l);
         });
       }
     });
