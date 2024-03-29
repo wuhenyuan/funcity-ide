@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-11-27 16:39:39
- * @LastEditTime: 2024-03-25 15:40:15
+ * @LastEditTime: 2024-03-29 16:06:40
  * @LastEditors: su
  * @Description: 图层设置
  * @FilePath: \funcity-ide\src\views\build\components\layerConfig.vue
@@ -1449,6 +1449,29 @@ watch(
     }
     if (n.dataType === 'model') {
       state.layerActive = ['定位', '旋转', '缩放'];
+    }
+    if (n.dataType === 'polygon') {
+      const { buildingStyle, planStyle } = n.rightSideOptions;
+      if (!buildingStyle.AOMap) {
+        const AOMap = {
+          enable: false, // 是否启用
+          AOMapUrl: '', // 贴图地址
+          intensity: 1 // AO强度
+        };
+        state.data.rightSideOptions.buildingStyle.AOMap = AOMap;
+        state.data.rightSideOptions.buildingStyle.windowFill.enable = false;
+        handleChange();
+      }
+      if (!planStyle.AOMap) {
+        const AOMap = {
+          enable: false, // 是否启用
+          AOMapUrl: '', // 贴图地址
+          intensity: 1 // AO强度
+        };
+        state.data.rightSideOptions.planStyle.AOMap = AOMap;
+        state.data.rightSideOptions.planStyle.windowFill.enable = false;
+        handleChange();
+      }
     }
   },
   { deep: true, immediate: true }

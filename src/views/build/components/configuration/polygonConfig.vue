@@ -487,20 +487,7 @@ const polygonStyle = computed(() => {
     建筑效果: 'buildingStyle',
     水体效果: 'waterStyle'
   };
-  let option = state.data.rightSideOptions[style[state.data.rightSideOptions.renderType]];
-  // 如果区域面以及建筑效果缺少ao配置 自动加上并将窗体配置默认隐藏
-  if (['区域面', '建筑效果'].includes(state.data.rightSideOptions.renderType) && !option.AOMap) {
-    option.windowFill.enable = false;
-    option = {
-      ...option,
-      AOMap: {
-        enable: false, // 是否启用
-        AOMapUrl: '', // 贴图地址
-        intensity: 1 // AO强度
-      }
-    };
-  }
-  return option;
+  return state.data.rightSideOptions[style[state.data.rightSideOptions.renderType]];
 });
 const handleChangeType = (index = '0', label = 'colorFilter') => {
   const value =
