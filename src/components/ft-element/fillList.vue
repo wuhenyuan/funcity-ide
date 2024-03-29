@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-12-29 15:37:18
- * @LastEditTime: 2024-03-27 17:39:16
+ * @LastEditTime: 2024-03-29 17:01:42
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\ft-element\fillList.vue
@@ -62,11 +62,11 @@
             :showInput="false"
             @change="handleChangeColor(item)"
           />
-          <!-- 图片 -->
+          <!-- 图片  -->
           <template v-else>
             <div
               class="upload-box"
-              :title="`${subIndex ? '侧面' : '顶面'}`"
+              :title="state.nameList[subIndex]"
               v-for="(subItem, subIndex) in filterList"
               :key="subIndex"
             >
@@ -136,10 +136,15 @@ const state = reactive({
   visible: false,
   visibleAdd: false,
   addModel: null,
-  modelData: cloneDeep(props.modelValue)
+  modelData: cloneDeep(props.modelValue),
+  nameList: {
+    0: '顶面',
+    1: '侧面',
+    2: '透明贴图'
+  }
 });
 const filterList = computed(() => {
-  return props.filterList;
+  return [...props.filterList, 'alphaUrl'];
 });
 const markerType = computed(() => {
   return props.markerType;
@@ -171,7 +176,11 @@ const convertData = (data) => {
     const max = parseFloat(keys.length === 1 ? sortKeys[0] : sortKeys[1]);
     const minName = `min(${min})`;
     const maxName = `max(${max})`;
-
+    const urlInfo = data[sortKeys[keys.length - 1]];
+    const hasAlphaUrl = Object.keys(urlInfo).filter((item) => item === 'alphaUrl');
+    if (!hasAlphaUrl.toString()) {
+      urlInfo.alphaUrl = '';
+    }
     return [
       {
         label: sortKeys[0],
@@ -179,7 +188,7 @@ const convertData = (data) => {
         minName,
         max,
         maxName,
-        ...data[sortKeys[keys.length - 1]]
+        ...urlInfo
       }
     ];
   }
@@ -194,14 +203,18 @@ const convertData = (data) => {
       const max = parseFloat(maxKey);
       const minName = index === 0 ? `min(${min})` : min;
       const maxName = keys.length - 2 === index ? `max(${max})` : `${max}`;
-
+      const urlInfo = data[sortKeys[index + 1]];
+      const hasAlphaUrl = Object.keys(urlInfo).filter((key) => key === 'alphaUrl');
+      if (!hasAlphaUrl.toString()) {
+        urlInfo.alphaUrl = '';
+      }
       return {
         label: sortKeys[index],
         min,
         minName,
         max,
         maxName,
-        ...data[sortKeys[index + 1]]
+        ...urlInfo
       };
     })
     .filter((item) => item !== null); // 过滤掉为null的数据
@@ -303,6 +316,11 @@ watch(
 onMounted(() => {
   nextTick(() => {
     state.data = convertData(state.modelData);
+    console.log(
+      '%c [ state.data ]-314',
+      'font-size:13px; background:#848c0e; color:#c8d052;',
+      state.data
+    );
   });
 });
 </script>
