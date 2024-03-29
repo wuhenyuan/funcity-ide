@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-27 15:33:44
  * @LastEditors: cy
- * @LastEditTime: 2024-03-26 09:52:30
+ * @LastEditTime: 2024-03-29 15:49:23
  * @Description:  Geojson 数据
  */
 // import { GeoJSONVectorTileLayer } from '@maptalks/gl-layers';
@@ -708,6 +708,37 @@ export default class GeoPolygon {
       });
     }
     this.viewer.threeLayer.map.fire('zoomend');
+  }
+
+  setintensity(val, type) {
+    const matkeys = Object.keys(this.materials);
+    matkeys.forEach((key) => {
+      const sidemat = this.materials[key][1] ? this.materials[key][1] : this.materials[key];
+      if (sidemat) {
+        const field = type === 'ao' ? 'aoMapIntensity' : 'emissiveIntensity';
+        const mapfield = type === 'ao' ? 'aoMap' : 'emissiveMap';
+        sidemat[field] = val;
+        sidemat[mapfield].needsUpdate = true;
+        sidemat.needsUpdate = true;
+      }
+    });
+  }
+
+  settexture(val, type) {
+    const matkeys = Object.keys(this.materials);
+    matkeys.forEach((key) => {
+      const sidemat = this.materials[key][1] ? this.materials[key][1] : this.materials[key];
+      if (sidemat) {
+        const field = type === 'ao' ? 'aoMap' : 'emissiveMap';
+        const valtexture = new THREE.TextureLoader().load(setMinioUrl(val, this.viewer.baseUrl));
+        sidemat[field] = valtexture;
+        if (type === 'window') {
+          sidemat.emissive = new THREE.Color('#ffffff');
+        }
+        sidemat[field].needsUpdate = true;
+        sidemat.needsUpdate = true;
+      }
+    });
   }
 
   toggle(isBool) {
