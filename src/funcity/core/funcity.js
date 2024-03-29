@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-11-29 15:54:21
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-03-28 17:57:03
+ * @LastEditTime: 2024-03-29 14:15:01
  * @Description:Funcity 根模块，用于挂载各个组件
  */
 /* eslint-disable class-methods-use-this */
@@ -246,6 +246,8 @@ export class Funcity {
     // 初始化完threeLayer，初始化图层；
     const threeLoadedHandler = (styleList) => {
       return (viewerObj) => {
+        // 设置hdr
+        this.envManager.setThreeHdr(config.ambient);
         // 初始化图层
         this.layerHandler = new LayerHandler(viewerObj, styleList);
         this.layersConfig = this.layerHandler.initLayers(config.layers, 'init');
@@ -271,7 +273,7 @@ export class Funcity {
       // 天空盒图层
       this.skyboxLayer = new SkyBox(viewer, config.skyBox);
       // 环境模块
-      this.envManager = new EnvManager(map);
+      this.envManager = new EnvManager(viewer);
       Object.keys(this.envManager).forEach((key) => {
         Object.keys(this.envManager[key]).forEach((subKey) => {
           this.envManager[key][subKey] = config[key][subKey];

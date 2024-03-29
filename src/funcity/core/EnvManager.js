@@ -1,12 +1,16 @@
+/* eslint-disable import/extensions */
 /*
  * @Author: 苏东鹏
  * @Date: 2023-10-17 09:57:06
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-03-20 16:55:40
+ * @LastEditTime: 2024-03-29 14:20:40
  * @Description: 环境效果管理器
  */
 /* eslint-disable prefer-destructuring */
 /* eslint-disable no-param-reassign */
+import * as THREE from 'three';
+import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
+import { setMinioUrl } from '../config';
 import Tools from '../utils/Tools';
 
 const DIRECTION = {
@@ -15,7 +19,9 @@ const DIRECTION = {
   dirctionZ: 2
 };
 export default class EnvManager {
-  constructor(map) {
+  constructor(viewer) {
+    this.viewer = viewer;
+    const map = viewer.map;
     if (!map) {
       return undefined;
     }
@@ -156,25 +162,80 @@ export default class EnvManager {
         get: (target, property) => target[property],
         set: (target, property, value) => {
           target[property] = value;
-          const cache = Object.assign(this._map.options.lights, {
-            ambient: {
-              exposure: target.exposure,
-              hsv: [target.hue, target.saturability, target.brightness],
-              orientation: target.orientation,
-              resource: {
-                url: target.HDR,
-                prefilterCubeSize: Number(target.quality)
-              },
-              prefilterCubeSize: Number(target.quality)
-            }
-          });
-          this._map.setLights(cache);
+          if (property === 'HDR') {
+            this.setThreeHdr(target);
+          }
           return true;
         }
       });
     }
     return undefined;
   }
+
+  setThreeHdr(config) {
+    const lyr = this._map.getLayer('group').getLayer('threeLayer');
+    const { HDR } = config;
+    if (!lyr || !HDR) return;
+
+    const scene = lyr.getScene();
+    if (!scene) return;
+    const pmremGenerator = new THREE.PMREMGenerator(lyr.getThreeRenderer());
+    this.pmremGenerator = pmremGenerator;
+    if (scene.environment) {
+      // 释放资源
+      scene.environment.dispose();
+      this.pmremGenerator.dispose();
+    }
+    const loader = new RGBELoader();
+    // 加载HDR环境贴图
+    loader.load(`${setMinioUrl(HDR, this.viewer.baseUrl)}`, function (texture) {
+      texture.mapping = THREE.EquirectangularReflectionMapping;
+
+      // 创建一个立方体贴图
+      pmremGenerator.compileEquirectangularShader();
+
+      const envMap = pmremGenerator.fromEquirectangular(texture).texture;
+      // 应用HDR环境贴图到场景中的所有物体
+      scene.environment = envMap;
+    });
+  }
+
+  // _proxyAmbientLight() {
+  //   const { ambient } = this._map.options.lights;
+
+  //   const model = {
+  //     HDR: ambient.resource.url,
+  //     hue: ambient.hsv[0],
+  //     saturability: ambient.hsv[1],
+  //     brightness: ambient.hsv[2],
+  //     exposure: ambient.exposure,
+  //     orientation: ambient.orientation,
+  //     quality: ambient.resource.prefilterCubeSize
+  //   };
+  //   if (ambient) {
+  //     return new Proxy(model, {
+  //       get: (target, property) => target[property],
+  //       set: (target, property, value) => {
+  //         target[property] = value;
+  //         const cache = Object.assign(this._map.options.lights, {
+  //           ambient: {
+  //             exposure: target.exposure,
+  //             hsv: [target.hue, target.saturability, target.brightness],
+  //             orientation: target.orientation,
+  //             resource: {
+  //               url: target.HDR,
+  //               prefilterCubeSize: Number(target.quality)
+  //             },
+  //             prefilterCubeSize: Number(target.quality)
+  //           }
+  //         });
+  //         this._map.setLights(cache);
+  //         return true;
+  //       }
+  //     });
+  //   }
+  //   return undefined;
+  // }
 
   updateHSV(index, value) {
     const temp = this.ambient.hsv;
