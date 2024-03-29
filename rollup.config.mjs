@@ -4,7 +4,7 @@
  * @Autor: xjh
  * @Date: 2021-09-08 17:47:56
  * @LastEditors: cy
- * @LastEditTime: 2024-03-25 14:46:47
+ * @LastEditTime: 2024-03-29 10:42:30
  */
 import babel from 'rollup-plugin-babel';
 // // import { uglify } from 'rollup-plugin-uglify';
@@ -41,20 +41,7 @@ export default {
       plugins: [['@babel/plugin-transform-runtime']],
       extensions
     }),
-    images({ include: ['**/*.png', '**/*.jpg'] }),
-    // uglify(),
-    terser({
-      compress: {
-        keep_classnames: true,
-        keep_fnames: true
-      },
-      mangle: {
-        keep_classnames: true,
-        keep_fnames: true
-      },
-      keep_classnames: true,
-      keep_fnames: true
-    })
+    images({ include: ['**/*.png', '**/*.jpg'] })
   ],
   output: {
     format: 'umd',
@@ -63,19 +50,13 @@ export default {
     plugins: [
       terser({
         compress: {
-          keep_classnames: true,
-          keep_fnames: true
+          drop_console: true,
+          keep_classnames: /^WebGL2RenderingContext$/
         },
         mangle: {
-          keep_classnames: true,
-          keep_fnames: true
-        },
-        keep_classnames: true,
-        keep_fnames: true
+          keep_classnames: /^WebGL2RenderingContext$/
+        }
       })
     ]
-    // manualChunks: {
-    //   fusiongl: ['@maptalks/fusiongl']
-    // }
   }
 };
