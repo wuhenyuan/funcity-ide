@@ -15,7 +15,7 @@
 </template>
 
 <script setup>
-import { reactive, defineProps, watch, ref, onMounted } from 'vue';
+import { reactive, defineProps, watch, ref, onMounted, onUnmounted } from 'vue';
 import { useStore } from 'vuex';
 
 const isWatchZoom = ref(false);
@@ -25,7 +25,7 @@ const props = defineProps({
 });
 const state = reactive({
   list: [
-    { id: 1, name: '指北针', icon: 'iconfont-zhibei', isGroup: false, disabled: false },
+    // { id: 1, name: '指北针', icon: 'iconfont-zhibei', isGroup: false, disabled: false },
     { id: 2, name: '放大', icon: 'iconfont-addIcon', isGroup: true, disabled: false },
     { id: 3, name: '缩小', icon: 'iconfont-subtract', isGroup: true, disabled: false },
     { id: 4, name: '默认视角', icon: 'iconfont-shuaxin', isGroup: false, disabled: false },
@@ -43,37 +43,40 @@ const zoom = (val) => {
   return true;
 };
 // 进入全屏
-function enterFullScreen() {
-  const element = document.documentElement;
-  if (element.requestFullscreen) {
-    element.requestFullscreen();
-  } else if (element.mozRequestFullScreen) {
-    // Firefox
-    element.mozRequestFullScreen();
-  } else if (element.webkitRequestFullscreen) {
-    // Chrome, Safari and Opera
-    element.webkitRequestFullscreen();
-  } else if (element.msRequestFullscreen) {
-    // IE/Edge
-    element.msRequestFullscreen();
-  }
-}
+// function enterFullScreen() {
+//   const { document } = window;
+//   const element = document.documentElement;
+//   if (element.requestFullscreen) {
+//     element.requestFullscreen();
+//   } else if (element.mozRequestFullScreen) {
+//     // Firefox
+//     element.mozRequestFullScreen();
+//   } else if (element.webkitRequestFullscreen) {
+//     // Chrome, Safari and Opera
+//     element.webkitRequestFullscreen();
+//   } else if (element.msRequestFullscreen) {
+//     // IE/Edge
+//     element.msRequestFullscreen();
+//   }
+// }
 
 // 退出全屏
-function exitFullScreen() {
-  if (document.exitFullscreen) {
-    document.exitFullscreen();
-  } else if (document.mozCancelFullScreen) {
-    // Firefox
-    document.mozCancelFullScreen();
-  } else if (document.webkitExitFullscreen) {
-    // Chrome, Safari and Opera
-    document.webkitExitFullscreen();
-  } else if (document.msExitFullscreen) {
-    // IE/Edge
-    document.msExitFullscreen();
-  }
-}
+// function exitFullScreen() {
+//   const { document } = window;
+//   console.log('%c [ document ]-65', 'font-size:13px; background:#fc7ace; color:#ffbeff;', document);
+//   if (document.exitFullscreen) {
+//     document.exitFullscreen();
+//   } else if (document.mozCancelFullScreen) {
+//     // Firefox
+//     document.mozCancelFullScreen();
+//   } else if (document.webkitExitFullscreen) {
+//     // Chrome, Safari and Opera
+//     document.webkitExitFullscreen();
+//   } else if (document.msExitFullscreen) {
+//     // IE/Edge
+//     document.msExitFullscreen();
+//   }
+// }
 const defaultScene = () => {
   const { funcity } = window;
   if (!funcity) return new Error('funcity is not found;');
@@ -103,7 +106,7 @@ const handleClick = (params, index) => {
         fields: ['isFullScreen'],
         values: [{ status: true, time: new Date().getTime() }]
       });
-      enterFullScreen();
+      // if (params.id)enterFullScreen();
       break;
     case '退出全屏':
       state.list[index].disabled = true;
@@ -112,7 +115,7 @@ const handleClick = (params, index) => {
         fields: ['isFullScreen'],
         values: [{ status: false, time: new Date().getTime() }]
       });
-      exitFullScreen();
+      // if (params.id)exitFullScreen();
       break;
     default:
       break;
@@ -134,11 +137,15 @@ watch(
 );
 onMounted(() => {
   window.addEventListener('keydown', (e) => {
-    if (e.code === 'Escape' && state.list[5].disabled) {
-      state.list[5].disabled = false;
-      state.list[6].disabled = true;
+    if (e.code === 'Escape' && state.list[4].disabled) {
+      state.list.forEach((item, index) => {
+        if (item.name === '退出全屏') handleClick(item, index);
+      });
     }
   });
+});
+onUnmounted(() => {
+  window.removeEventListener('keydown', () => {});
 });
 </script>
 
