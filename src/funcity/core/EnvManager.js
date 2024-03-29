@@ -3,7 +3,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-17 09:57:06
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-03-29 14:37:50
+ * @LastEditTime: 2024-03-29 14:40:16
  * @Description: 环境效果管理器
  */
 /* eslint-disable prefer-destructuring */
@@ -194,7 +194,7 @@ export default class EnvManager {
     }
     const loader = new RGBELoader();
     // 加载HDR环境贴图
-    loader.load(`${setMinioUrl(HDR, this.viewer.baseUrl)}`, function (texture) {
+    loader.load(`${setMinioUrl(HDR, this.viewer.baseUrl)}`, (texture) => {
       texture.mapping = THREE.EquirectangularReflectionMapping;
 
       // 创建一个立方体贴图
