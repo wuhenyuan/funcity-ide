@@ -415,11 +415,17 @@
 * **components:** element样式调整 ([3bc9c63](http://10.0.3.250:7001/yf5/bi-system/funcity-ide/commits/3bc9c632a0788294f648d9f6cb3ecc9192b943e9))
 * **components:** envManager添加天空盒数据 ([9e38a02](http://10.0.3.250:7001/yf5/bi-system/funcity-ide/commits/9e38a025e506a4d7f43863d1448dec92db795fb9))
 * **components:** fillList排序 ([2abcdde](http://10.0.3.250:7001/yf5/bi-system/funcity-ide/commits/2abcddeea06e2f4d6e8f745bfe6c1d9bc6ac62f7))
+<<<<<<< Updated upstream
 * **components:** fillList新增透明贴图 ([495f83f](http://10.0.3.250:7001/yf5/bi-system/funcity-ide/commits/495f83f53ab53bc894e5f410c14972d3319b4849))
 * **components:** fun城市框架搭建完成 ([567686d](http://10.0.3.250:7001/yf5/bi-system/funcity-ide/commits/567686d2447ed5495858087435052e802f2ab3cf))
 * **components:** geojson接入三维渲染 ([99ec0c2](http://10.0.3.250:7001/yf5/bi-system/funcity-ide/commits/99ec0c242e12289cc94ce3bb9e5996de8cf37fab))
 * **components:** hdr添加jpg/png ([03ab6e3](http://10.0.3.250:7001/yf5/bi-system/funcity-ide/commits/03ab6e3c9f9374f5af0264cb4c69608898c0167d))
 * **components:** hdr支持png、jpg格式 ([7a01112](http://10.0.3.250:7001/yf5/bi-system/funcity-ide/commits/7a01112bdbd38264c524f30d4a688206414f957d))
+=======
+* **components:** fun城市框架搭建完成 ([567686d](http://10.0.3.250:7001/yf5/bi-system/funcity-ide/commits/567686d2447ed5495858087435052e802f2ab3cf))
+* **components:** geojson接入三维渲染 ([99ec0c2](http://10.0.3.250:7001/yf5/bi-system/funcity-ide/commits/99ec0c242e12289cc94ce3bb9e5996de8cf37fab))
+* **components:** hdr添加jpg/png ([03ab6e3](http://10.0.3.250:7001/yf5/bi-system/funcity-ide/commits/03ab6e3c9f9374f5af0264cb4c69608898c0167d))
+>>>>>>> Stashed changes
 * **components:** heb新增切换模版回调函数 ([357a35f](http://10.0.3.250:7001/yf5/bi-system/funcity-ide/commits/357a35fcb4c1d8fe9b5d489cec29e3fbe954deab))
 * **components:** ji校验后处理的问题 ([3491d21](http://10.0.3.250:7001/yf5/bi-system/funcity-ide/commits/3491d2128ef54295db32121171cd4124dc88d747))
 * **components:** jiej解决冲突 ([e1f5ec3](http://10.0.3.250:7001/yf5/bi-system/funcity-ide/commits/e1f5ec3eaed042dbfcf9b4488076df51e79169b4))
