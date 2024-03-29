@@ -1,13 +1,13 @@
 <!--
  * @Author: Su
  * @Date: 2023-12-29 15:37:18
- * @LastEditTime: 2024-03-29 17:01:42
+ * @LastEditTime: 2024-03-29 17:35:44
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\ft-element\fillList.vue
 -->
 <template>
-  <div class="fill-list-content" :style="{ width: `${width || 40}px` }">
+  <div class="fill-list-content" :style="{ width: `${width || 40}px` }" ref="fillContent">
     <div
       :class="['fill-list flex', { 'fill-list-img': markerType === 'img' }]"
       @click="handleClick"
@@ -115,7 +115,7 @@
 <script setup>
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { cloneDeep } from 'lodash';
-import { defineProps, defineEmits, nextTick, onMounted, reactive, watch, computed } from 'vue';
+import { defineProps, defineEmits, nextTick, onMounted, reactive, watch, computed, ref } from 'vue';
 import { aseSort } from '@/utils/util';
 import { setMinioUrl } from '@/config';
 
@@ -141,8 +141,10 @@ const state = reactive({
     0: '顶面',
     1: '侧面',
     2: '透明贴图'
-  }
+  },
+  positionTop: 0
 });
+const fillContent = ref(null);
 const filterList = computed(() => {
   return [...props.filterList, 'alphaUrl'];
 });
@@ -222,6 +224,8 @@ const convertData = (data) => {
 
 const handleClick = () => {
   state.visible = !state.visible;
+
+  console.log('%c [  ]-227', 'font-size:13px; background:#a859ca; color:#ec9dff;', fillContent);
 };
 // 新增数据
 const handleAdd = () => {
@@ -316,11 +320,6 @@ watch(
 onMounted(() => {
   nextTick(() => {
     state.data = convertData(state.modelData);
-    console.log(
-      '%c [ state.data ]-314',
-      'font-size:13px; background:#848c0e; color:#c8d052;',
-      state.data
-    );
   });
 });
 </script>

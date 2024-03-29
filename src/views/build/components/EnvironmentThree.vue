@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-31 14:20:50
- * @LastEditTime: 2024-03-15 14:17:31
+ * @LastEditTime: 2024-03-29 18:05:17
  * @LastEditors: su
  * @Description: 场景设置
  * @FilePath: \funcity-ide\src\views\build\components\EnvironmentThree.vue
@@ -1087,7 +1087,8 @@ const state = reactive({
   lightsTabsName: ['灯光1', '灯光2', '灯光3'],
   ...sceneData.value,
   effectTabs: '画面特效',
-  effectOption: ['画面特效', '空间特效'],
+  effectOption: ['画面特效'],
+  // effectOption: ['画面特效', '空间特效'],
   spaceEffectTabs: '特效1',
   camerasTabs: '视角1',
   lightIconType: ['spotLight', 'directionalLight', 'pointLight'],
@@ -1163,12 +1164,6 @@ const handleLightTabClick = (params) => {
 };
 // 接口更新
 const handleChange = (name, key, config, historyName) => {
-  console.log(
-    '%c [ config ]-1106',
-    'font-size:13px; background:#1cc414; color:#60ff58;',
-    key,
-    config
-  );
   let result = state[name];
   if (name === 'lights') {
     result = Object.values(state[name]).map((item) => item);
@@ -1181,35 +1176,28 @@ const handleChange = (name, key, config, historyName) => {
     updatedTime: getDateTime(),
     historyName: `修改场景效果-${historyName}`
   };
-  window.funcity.lightHandler.update(key, config);
-
   getAllCityLayersEdit(params);
+  window.funcity.lightHandler.update(key, config);
 };
 const handleLights = (type) => {
   const lastLight = state.lights[state.lights.length - 1] || { tabsName: '灯光0' };
   const addLabel =
     lastLight.tabsName.indexOf('灯光') >= 0 ? Number(lastLight.tabsName.split('灯光')[1]) + 1 : 1;
-
-  switch (type) {
-    case 'add':
-      state.lightsTabsName.push(`灯光${addLabel}`);
-      state.lights.push({
-        ...cloneDeep(defaultLight),
-        tabsName: `灯光${addLabel}`,
-        index: uuid()
-      });
-      if (state.lights.length === 1) state.lightsTabs = state.lights[0].tabsName;
-      handleChange('lights', '新增灯光');
-      break;
-    case 'delete':
-      // state.lightsTabsName.splice(state.lightActive, 1);
-      // state.lights.splice(state.lightActive, 1);
-      state.lightsTabsName.pop();
-      state.lights.pop();
-      handleChange('lights', '删除灯光');
-      break;
-    default:
-      break;
+  if (type === 'add') {
+    state.lightsTabsName.push(`灯光${addLabel}`);
+    const config = {
+      ...cloneDeep(defaultLight),
+      tabsName: `灯光${addLabel}`,
+      index: uuid()
+    };
+    state.lights.push(config);
+    if (state.lights.length === 1) state.lightsTabs = state.lights[0].tabsName;
+    handleChange('lights', '新增灯光', config);
+  } else if (type === 'delete') {
+    const config = cloneDeep(state.lights[state.lights.length - 1]);
+    state.lightsTabsName.pop();
+    state.lights.pop();
+    handleChange('lights', '删除灯光', config);
   }
 };
 // 空间特效tabs

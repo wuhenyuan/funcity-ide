@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2024-03-28 18:44:12
+ * @LastEditTime: 2024-03-29 17:46:25
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -813,7 +813,8 @@ onBeforeUnmount(() => {
   #pane-Rendering {
     :deep(.el-collapse) {
       overflow: auto;
-      height: calc(100% - 20px);
+      height: calc(100% - 21px);
+      min-height: 40px;
     }
   }
 }
