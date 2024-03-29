@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2024-03-05 14:38:25
- * @LastEditTime: 2024-03-27 18:51:35
+ * @LastEditTime: 2024-03-29 11:25:32
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\resouceDialog\uploadResouce.vue
@@ -81,27 +81,27 @@
                 <ul>
                   <li class="pl-10 ml-24">
                     <span class="iconfont uinnova iconfont-picture mr-4"></span>
-                    negx.jpg
+                    right.jpg
                   </li>
                   <li class="pl-10 ml-24">
                     <span class="iconfont uinnova iconfont-picture mr-4"></span>
-                    negy.jpg
+                    left.jpg
                   </li>
                   <li class="pl-10 ml-24">
                     <span class="iconfont uinnova iconfont-picture mr-4"></span>
-                    negz.jpg
+                    bottom.jpg
                   </li>
                   <li class="pl-10 ml-24">
                     <span class="iconfont uinnova iconfont-picture mr-4"></span>
-                    posx.jpg
+                    top.jpg
                   </li>
                   <li class="pl-10 ml-24">
                     <span class="iconfont uinnova iconfont-picture mr-4"></span>
-                    posy.jpg
+                    front.jpg
                   </li>
                   <li class="pl-10 ml-24">
                     <span class="iconfont uinnova iconfont-picture mr-4"></span>
-                    posz.jpg
+                    back.jpg
                   </li>
                 </ul>
               </div>
@@ -145,6 +145,7 @@ import { computed, defineEmits, defineProps, reactive, watch } from 'vue';
 import { fileToBase64, getFileUrl, getVideoBase64 } from '@/utils/file';
 import { minioUploadFile } from '@/api/build';
 import modelImg from '@/assets/images/assets-icon-modal.png';
+import { acceptList } from '@/option/config';
 
 const emits = defineEmits(['update:modelValue', 'close']);
 const props = defineProps({
@@ -186,7 +187,12 @@ const formData = reactive({
   fileName: ''
 });
 const accept = computed(() => {
-  return props.acceptInfo[formData.resourceType]?.toString();
+  console.log(
+    '%c [  ]-190',
+    'font-size:13px; background:#f29e93; color:#ffe2d7;',
+    acceptList[formData.resourceType]?.toString()
+  );
+  return acceptList[formData.resourceType]?.toString();
 });
 // 切换类型选择
 const handleRadio = () => {
@@ -219,6 +225,7 @@ const handleSubmit = () => {
   const params = {
     name: formData.fileName,
     file: state.uploadFile,
+    groupId: formData.uploadSrc || -2,
     // id: localStorage.getItem('sceneId'),
     // 资源类型 0.三维模型,1.图片,2.视频，3.材质贴图，4.GEOJSON
     resourceType: String(formData.resourceType),
