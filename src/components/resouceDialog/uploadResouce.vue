@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2024-03-05 14:38:25
- * @LastEditTime: 2024-03-29 11:25:32
+ * @LastEditTime: 2024-03-29 11:42:43
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\resouceDialog\uploadResouce.vue
@@ -225,7 +225,7 @@ const handleSubmit = () => {
   const params = {
     name: formData.fileName,
     file: state.uploadFile,
-    groupId: formData.uploadSrc || -2,
+    groupId: Number(formData.uploadSrc) >= 0 ? formData.uploadSrc : '',
     // id: localStorage.getItem('sceneId'),
     // 资源类型 0.三维模型,1.图片,2.视频，3.材质贴图，4.GEOJSON
     resourceType: String(formData.resourceType),
