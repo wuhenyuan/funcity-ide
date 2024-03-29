@@ -3,16 +3,18 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-17 09:57:06
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-03-29 14:40:16
+ * @LastEditTime: 2024-03-29 16:04:41
  * @Description: 环境效果管理器
  */
 /* eslint-disable prefer-destructuring */
 /* eslint-disable no-param-reassign */
 import * as THREE from 'three';
 import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
+import { HDRJPGLoader } from '@monogrid/gainmap-js';
 import { setMinioUrl } from '../config';
 import Tools from '../utils/Tools';
 
+window.THREE = THREE;
 const DIRECTION = {
   dirctionX: 0,
   dirctionY: 1,
@@ -192,18 +194,32 @@ export default class EnvManager {
       scene.environment = null;
       return;
     }
-    const loader = new RGBELoader();
-    // 加载HDR环境贴图
-    loader.load(`${setMinioUrl(HDR, this.viewer.baseUrl)}`, (texture) => {
-      texture.mapping = THREE.EquirectangularReflectionMapping;
-
-      // 创建一个立方体贴图
-      this.pmremGenerator.compileEquirectangularShader();
-
-      const envMap = this.pmremGenerator.fromEquirectangular(texture).texture;
-      // 应用HDR环境贴图到场景中的所有物体
-      scene.environment = envMap;
-    });
+    // 根据类型添加hdr
+    const isHdr = HDR.slice(HDR.length - 3, HDR.length) === 'hdr';
+    if (isHdr) {
+      const loader = new RGBELoader();
+      // 加载HDR环境贴图
+      loader.load(`${setMinioUrl(HDR, this.viewer.baseUrl)}`, (texture) => {
+        texture.mapping = THREE.EquirectangularReflectionMapping;
+        // 创建一个立方体贴图
+        this.pmremGenerator.compileEquirectangularShader();
+        const envMap = this.pmremGenerator.fromEquirectangular(texture).texture;
+        // 应用HDR环境贴图到场景中的所有物体
+        scene.environment = envMap;
+      });
+    } else {
+      const jpgLoader = new HDRJPGLoader(lyr.getThreeRenderer()).load(
+        `${setMinioUrl(HDR, this.viewer.baseUrl)}`,
+        () => {
+          const texture = jpgLoader.renderTarget.texture;
+          texture.mapping = THREE.EquirectangularReflectionMapping;
+          texture.needsUpdate = true;
+          // 应用HDR环境贴图到场景中的所有物体
+          scene.environment = texture;
+          texture.dispose();
+        }
+      );
+    }
   }
 
   // _proxyAmbientLight() {
