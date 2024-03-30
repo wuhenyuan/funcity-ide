@@ -422,8 +422,8 @@
         </el-form-item>
       </ft-collapse-item>
       <ft-collapse-item
-        title="窗体效果"
-        name="窗体效果"
+        title="AO效果"
+        name="AO效果"
         :isDisabled="true"
         v-model:disabled="polygonStyle.AOMap.enable"
         switchShow
