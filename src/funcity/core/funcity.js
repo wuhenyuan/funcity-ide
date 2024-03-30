@@ -4,8 +4,8 @@
 /*
  * @Author: 苏东鹏
  * @Date: 2023-11-29 15:54:21
- * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-03-29 14:15:01
+ * @LastEditors: cy
+ * @LastEditTime: 2024-03-30 15:12:16
  * @Description:Funcity 根模块，用于挂载各个组件
  */
 /* eslint-disable class-methods-use-this */
@@ -398,7 +398,7 @@ export class Funcity {
                 tilelayer.reload(tilelayer.options);
                 // tilelayer.update('brightness', rightopt.maskOptions);
                 if (typeof curlayerconfig.rightSideOptions === 'object') {
-                  curlayerconfig.rightSideOptions.maskOptions = rightopt.maskOptions; // 更新前端面板
+                  curlayerconfig.rightSideOptions = rightopt; // 更新前端面板
                 } else {
                   let options = JSON.parse(curlayerconfig.rightSideOptions);
                   options.maskOptions = rightopt.maskOptions;
@@ -410,6 +410,7 @@ export class Funcity {
             } else {
               tilelayer.tileLayer.hide();
               curlayerconfig.enable = false;
+              resolve();
             }
           }
         });
