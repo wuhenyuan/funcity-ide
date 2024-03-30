@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-27 15:33:44
  * @LastEditors: cy
- * @LastEditTime: 2024-03-30 11:54:24
+ * @LastEditTime: 2024-03-30 15:23:42
  * @Description:  Geojson 数据
  */
 // import { GeoJSONVectorTileLayer } from '@maptalks/gl-layers';
@@ -376,12 +376,12 @@ export default class GeoPolygon {
     let aotexture;
     let windowtexture;
 
-    if (curstyle.AOMap.enable) {
+    if (curstyle.AOMap && curstyle.AOMap.enable) {
       aotexture = new THREE.TextureLoader().load(
         setMinioUrl(curstyle.AOMap.AOMapUrl, this.viewer.baseUrl)
       );
     }
-    if (curstyle.windowFill.enable) {
+    if (curstyle.windowFill && curstyle.windowFill.enable) {
       windowtexture = new THREE.TextureLoader().load(
         setMinioUrl(curstyle.windowFill.fillByKey, this.viewer.baseUrl)
       );
@@ -532,12 +532,12 @@ export default class GeoPolygon {
     let aotexture;
     let windowtexture;
 
-    if (curstyle.AOMap.enable) {
+    if (curstyle.AOMap && curstyle.AOMap.enable) {
       aotexture = new THREE.TextureLoader().load(
         setMinioUrl(curstyle.AOMap.AOMapUrl, this.viewer.baseUrl)
       );
     }
-    if (curstyle.windowFill.enable) {
+    if (curstyle.windowFill && curstyle.windowFill.enable) {
       windowtexture = new THREE.TextureLoader().load(
         setMinioUrl(curstyle.windowFill.fillByKey, this.viewer.baseUrl)
       );
