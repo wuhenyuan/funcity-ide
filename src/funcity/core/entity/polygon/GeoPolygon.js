@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-27 15:33:44
  * @LastEditors: cy
- * @LastEditTime: 2024-03-29 18:05:35
+ * @LastEditTime: 2024-03-30 11:54:24
  * @Description:  Geojson 数据
  */
 // import { GeoJSONVectorTileLayer } from '@maptalks/gl-layers';
@@ -496,7 +496,7 @@ export default class GeoPolygon {
     const sideMaterial = new THREE.MeshStandardMaterial({
       map: sidetexture,
       alphaMap: alphatexture || null,
-      transparent: opt.opacity !== 1,
+      transparent: alphatexture ? true : opt.opacity !== 1,
       opacity: opt.opacity,
       side: THREE.DoubleSide
     });
@@ -752,7 +752,9 @@ export default class GeoPolygon {
   setOpacity(val) {
     this.layer.meshs.forEach((mesh) => {
       mesh.getObject3d().material.opacity = val;
-      mesh.getObject3d().material.transparent = val !== 1;
+      mesh.getObject3d().material.transparent = mesh.getObject3d().material.alphaMap
+        ? true
+        : val !== 1;
     });
   }
 
