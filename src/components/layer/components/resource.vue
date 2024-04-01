@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2024-03-22 18:02:54
- * @LastEditTime: 2024-04-01 15:11:58
+ * @LastEditTime: 2024-04-01 16:03:42
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\layer\components\resource.vue
@@ -223,7 +223,6 @@ const handleClickMenu = (item) => {
     return { label: key.name, value: key.id };
   });
 
-  console.log('%c [  ]-220', 'font-size:13px; background:#5a291a; color:#9e6d5e;', formData.value);
   getAssetDetailList();
 };
 const handleChangeTab = (item) => {
