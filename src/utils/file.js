@@ -86,8 +86,6 @@ export const base64Encode = (str) => {
    /* @return File 对象
    */
 export const base64ToFile = (data, filename) => {
-  const yasuo = base64Encode(data);
-  console.log('%c [ yasuo ]-285', 'font-size:13px; background:#9b82f3; color:#dfc6ff;', yasuo);
   const arr = data.split(',');
   const mime = arr[0].match(/:(.*?);/)[1];
   const bstr = atob(arr[1]);
