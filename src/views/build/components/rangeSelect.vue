@@ -273,6 +273,7 @@ const isActiveCounties = (params) => {
  */
 const handleHotCounties = (params) => {
   if (state.selectCityCode === null) state.selectCityCode = params.parentNode;
+  state.selectCityCode = params.parentNode;
   if (!isActiveCounties(params)) {
     state.activeHotProperties.push(params);
   } else {
@@ -319,7 +320,7 @@ const handleRemove = (type, params, index) => {
       state.activeHotProperties = [];
     } else state.activeHotProperties.splice(index, 1);
     // 已选数据为空 重置已选城市编码
-    // if (state.activeHotProperties.length === 0 && ) state.selectCityCode = null;
+    if (state.activeHotProperties.length === 0) state.selectCityCode = null;
   });
 };
 // 点击空白区域 关闭区域选择
