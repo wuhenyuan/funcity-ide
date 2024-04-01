@@ -439,19 +439,19 @@ export default class GeoPolygon {
       const filterArrKeys = Object.keys(curfill.uvFilter.filterArr);
       if (!curfill.fillByKey) {
         const curopt = {
-          opacity: curfill.opacity,
-          UVType: curfill.UVType,
           ...curfill.uvFilter.filterArr[filterArrKeys[0]],
-          ...curstyle
+          ...curstyle,
+          opacity: curfill.opacity,
+          UVType: curfill.UVType
         };
         materials[filterArrKeys[0]] = this.creatMatByOpt(curopt, 'plan', maps);
       } else {
         filterArrKeys.forEach((key) => {
           const curopt = {
-            opacity: curfill.opacity,
-            UVType: curfill.UVType,
             ...curfill.uvFilter.filterArr[key],
-            ...curstyle
+            ...curstyle,
+            opacity: curfill.opacity,
+            UVType: curfill.UVType
           };
           materials[key] = this.creatMatByOpt(curopt, 'plan', maps);
         });
@@ -597,21 +597,21 @@ export default class GeoPolygon {
       const filterArrKeys = Object.keys(curfill.uvFilter.filterArr);
       if (!curfill.fillByKey) {
         const curopt = {
+          ...curfill.uvFilter.filterArr[filterArrKeys[0]],
+          ...curstyle,
           opacity: curfill.opacity,
           UVHeight: curfill.UVHeight,
-          UVType: curfill.UVType,
-          ...curfill.uvFilter.filterArr[filterArrKeys[0]],
-          ...curstyle
+          UVType: curfill.UVType
         };
         materials[filterArrKeys[0]] = this.creatMatByOpt(curopt, 'building', maps);
       } else {
         filterArrKeys.forEach((key) => {
           const curopt = {
+            ...curfill.uvFilter.filterArr[key],
+            ...curstyle,
             opacity: curfill.opacity,
             UVHeight: curfill.UVHeight,
-            UVType: curfill.UVType,
-            ...curfill.uvFilter.filterArr[key],
-            ...curstyle
+            UVType: curfill.UVType
           };
           materials[key] = this.creatMatByOpt(curopt, 'building', maps);
         });
