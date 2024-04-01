@@ -128,7 +128,9 @@ watch(
     if (n && !isWatchZoom.value) {
       const map = n;
       map.on('zooming', () => {
-        state.list[4].label = Number(map.getZoom().toFixed(1));
+        state.list.forEach((item, index) => {
+          if (item.name === '层级') state.list[index].label = Number(map.getZoom().toFixed(1));
+        });
       });
       isWatchZoom.value = true;
     }
