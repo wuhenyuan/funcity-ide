@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-12-29 15:37:18
- * @LastEditTime: 2024-03-29 17:35:44
+ * @LastEditTime: 2024-04-01 17:57:09
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\ft-element\fillList.vue
@@ -25,90 +25,102 @@
       ></div>
       <i class="fs-12 iconfont iconfont-shangjiantou shangjiantou"></i>
     </div>
-    <div class="collClassify" v-if="state.visible">
-      <div class="dialog-fill-content">
-        <div
-          class="dialog-fill-list flex flex-center"
-          v-for="(item, index) in state.data"
-          :key="item"
-        >
-          <template v-if="state.type === 'number'">
-            <ft-input :controls="false" v-model="item.minName" :disabled="true" />
-            <div class="line">-</div>
-            <ft-input
-              :controls="false"
-              :type="index === state.data.length - 1 ? 'text' : 'number'"
-              :disabled="index === state.data.length - 1"
-              v-model="item.maxName"
-              @change="handleInput(item)"
-            />
-          </template>
-          <template v-else>
-            <ft-input
-              type="text"
-              :disabled="!index"
-              v-model="item.label"
-              @change="handleInput(item)"
-              class="stringList"
-            />
-            &nbsp;
-          </template>
-          &nbsp;
-          <ft-color-picker
-            v-if="markerType === 'color'"
-            class="fill-color-picker"
-            v-model="item.color"
-            format="rgb"
-            :showInput="false"
-            @change="handleChangeColor(item)"
-          />
-          <!-- 图片  -->
-          <template v-else>
-            <div
-              class="upload-box"
-              :title="state.nameList[subIndex]"
-              v-for="(subItem, subIndex) in filterList"
-              :key="subIndex"
-            >
-              <ft-upload
-                v-model="item[subItem]"
-                :multiple="false"
-                size="small"
-                :accept="['.jpg', '.jpeg', '.png']"
-                resourceType="1"
-                :showFileList="false"
-                :resouceUpload="true"
-                @change="handleChangeimg(item, subItem)"
-              >
-              </ft-upload>
-            </div>
-          </template>
-          <!-- 删除当前条/第一条不可删除 -->
+    <el-dialog
+      title="设置样式"
+      class="collClassify"
+      v-model="state.visible"
+      width="290"
+      :append-to-body="false"
+      :before-close="dialogBeforeClose"
+    >
+      <div class="content">
+        <div class="dialog-fill-content">
           <div
-            class="iocnfont iconfont-closeToHomepage dialog-fill-list-close"
-            @click="removeList(item, index)"
-          ></div>
+            class="dialog-fill-list flex flex-center"
+            v-for="(item, index) in state.data"
+            :key="item"
+          >
+            <template v-if="state.type === 'number'">
+              <ft-input :controls="false" v-model="item.minName" :disabled="true" />
+              <div class="line">-</div>
+              <ft-input
+                :controls="false"
+                :type="index === state.data.length - 1 ? 'text' : 'number'"
+                :disabled="index === state.data.length - 1"
+                v-model="item.maxName"
+                @change="handleInput(item)"
+              />
+            </template>
+            <template v-else>
+              <ft-input
+                type="text"
+                :disabled="!index"
+                v-model="item.label"
+                @change="handleInput(item)"
+                class="stringList"
+              />
+              &nbsp;
+            </template>
+            &nbsp;
+            <ft-color-picker
+              v-if="markerType === 'color'"
+              class="fill-color-picker"
+              v-model="item.color"
+              format="rgb"
+              :showInput="false"
+              @change="handleChangeColor(item)"
+            />
+            <!-- 图片  -->
+            <template v-else>
+              <div
+                class="upload-box"
+                :title="state.nameList[subIndex]"
+                v-for="(subItem, subIndex) in filterList"
+                :key="subIndex"
+              >
+                <ft-upload
+                  v-model="item[subItem]"
+                  :multiple="false"
+                  size="small"
+                  :accept="['.jpg', '.jpeg', '.png']"
+                  resourceType="1"
+                  :showFileList="false"
+                  :resouceUpload="true"
+                  @change="handleChangeimg(item, subItem)"
+                >
+                </ft-upload>
+              </div>
+            </template>
+            <!-- 删除当前条/第一条不可删除 -->
+            <div
+              class="iocnfont iconfont-closeToHomepage dialog-fill-list-close"
+              @click="removeList(item, index)"
+            ></div>
+          </div>
         </div>
-      </div>
 
-      <div class="list-add flex flex-center" v-if="state.visibleAdd">
-        <ft-input
-          class="list-add-input"
-          :type="state.type === 'number' ? 'number' : 'text'"
-          :controls="false"
-          v-model="state.addModel"
-        />
-        <i class="iconfont iconfont-xuanzhong" @click="handleAdd"></i>
-        <i class="iocnfont iconfont-closeToHomepage dialog-fill-list-close" @click="cancelAdd"></i>
+        <div class="list-add flex flex-center" v-if="state.visibleAdd">
+          <ft-input
+            class="list-add-input"
+            :type="state.type === 'number' ? 'number' : 'text'"
+            :controls="false"
+            v-model="state.addModel"
+          />
+          <i class="iconfont iconfont-xuanzhong" @click="handleAdd"></i>
+          <i
+            class="iocnfont iconfont-closeToHomepage dialog-fill-list-close"
+            @click="cancelAdd"
+          ></i>
+        </div>
+        <span class="addFillContent" @click="state.visibleAdd = true" v-if="!state.visibleAdd">
+          <i class="iconfont iconfont-addIcon"></i>&nbsp;添加字段
+        </span>
       </div>
-      <span class="addFillContent" @click="state.visibleAdd = true" v-if="!state.visibleAdd">
-        <i class="iconfont iconfont-addIcon"></i>&nbsp;添加字段
-      </span>
       <div class="dialog-footer flex flex-center">
         <el-button class="purple" @click="handleAddControl('取消')">取消</el-button>
         <el-button class="purple" @click="handleAddControl('确定')">确定</el-button>
       </div>
-    </div>
+    </el-dialog>
   </div>
 </template>
 
@@ -391,7 +403,7 @@ onMounted(() => {
   right: 0;
   // top: 35px;
   min-height: 100px;
-  max-height: 280px;
+  max-height: 250px;
   height: fit-content;
   overflow: hidden;
   z-index: 12;
@@ -499,6 +511,14 @@ onMounted(() => {
 .dialog-footer {
   :deep(.el-button) {
     height: 26px;
+  }
+}
+:deep(.el-dialog) {
+  .el-dialog__header {
+    padding: 10px;
+  }
+  .el-dialog__body {
+    padding: 10px;
   }
 }
 </style>

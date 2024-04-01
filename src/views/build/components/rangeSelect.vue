@@ -325,7 +325,7 @@ const handleRemove = (type, params, index) => {
 };
 // 点击空白区域 关闭区域选择
 const handleRangeClick = (e) => {
-  if (e.target.className.indexOf('range-dialog') >= 0) return;
+  if (e.target.className && e.target.className.indexOf('range-dialog') >= 0) return;
   state.activeHotCity = null;
   state.activeCity = null;
 };

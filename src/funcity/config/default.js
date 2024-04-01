@@ -1,7 +1,7 @@
-import buildtop from '../../assets/images/map/top.jpg';
-import buildside from '../../assets/images/map/side.jpg';
-import buildside2 from '../../assets/images/map/side2.jpg';
-import buildside3 from '../../assets/images/map/side3.jpg';
+// import buildtop from '../../assets/images/map/top.jpg';
+// import buildside from '../../assets/images/map/side.jpg';
+// import buildside2 from '../../assets/images/map/side2.jpg';
+// import buildside3 from '../../assets/images/map/side3.jpg';
 
 export const mapConfig = {
   center: [116.39105683, 39.9151731], // 默认位置 北京天安门
@@ -320,16 +320,16 @@ export const PolygonGeojsonRightOptions = {
           fieldType: 'number',
           filterArr: {
             0: {
-              topUrl: buildtop,
-              sideUrl: buildtop
+              topUrl: '',
+              sideUrl: ''
             },
             7: {
-              topUrl: buildtop,
-              sideUrl: buildside2
+              topUrl: '',
+              sideUrl: ''
             },
             13: {
-              topUrl: buildtop,
-              sideUrl: buildside3
+              topUrl: '',
+              sideUrl: ''
             }
           }
         },
@@ -385,16 +385,16 @@ export const PolygonGeojsonRightOptions = {
           fieldType: 'number',
           filterArr: {
             0: {
-              topUrl: buildtop,
-              sideUrl: buildside
+              topUrl: '',
+              sideUrl: ''
             },
             7: {
-              topUrl: buildtop,
-              sideUrl: buildside2
+              topUrl: '',
+              sideUrl: ''
             },
             13: {
-              topUrl: buildtop,
-              sideUrl: buildside3
+              topUrl: '',
+              sideUrl: ''
             }
           }
         },
@@ -416,13 +416,13 @@ export const PolygonGeojsonRightOptions = {
         fieldType: 'number',
         filterArr: {
           0: {
-            winodwUrl: buildtop
+            winodwUrl: ''
           },
           7: {
-            winodwUrl: buildside2
+            winodwUrl: ''
           },
           13: {
-            winodwUrl: buildside3
+            winodwUrl: ''
           }
         }
       },
