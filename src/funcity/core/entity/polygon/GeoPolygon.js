@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-27 15:33:44
  * @LastEditors: cy
- * @LastEditTime: 2024-03-30 15:23:42
+ * @LastEditTime: 2024-04-01 12:33:59
  * @Description:  Geojson 数据
  */
 // import { GeoJSONVectorTileLayer } from '@maptalks/gl-layers';
@@ -85,6 +85,11 @@ export default class GeoPolygon {
         }
       };
       this.toggle(enable);
+      const curfillmaker = rightSideOptions.buildingStyle.fill.ftMarkerType;
+      if (renderType === '建筑效果' && curfillmaker === 1) {
+        const curuvtype = rightSideOptions.buildingStyle.fill[curfillmaker].UVType;
+        this.setSideUVtype(curuvtype);
+      }
       return null;
     });
   }
@@ -470,21 +475,21 @@ export default class GeoPolygon {
     const sidetexture = new THREE.TextureLoader().load(
       setMinioUrl(opt.sideUrl, this.viewer.baseUrl)
     );
-    sidetexture.wrapS = THREE.RepeatWrapping;
-    sidetexture.wrapT = THREE.RepeatWrapping;
-    sidetexture.repeat = new THREE.Vector2(
+    const repeadV2 = new THREE.Vector2(
       1,
       opt.UVType === '拉伸' ? 1 : 50 / (opt.UVHeight ? opt.UVHeight : 30)
     );
+    sidetexture.wrapS = THREE.RepeatWrapping;
+    sidetexture.wrapT = THREE.RepeatWrapping;
+    sidetexture.repeat = repeadV2;
+    sidetexture.needsUpdate = true;
     let alphatexture;
     if (opt.alphaUrl) {
       alphatexture = new THREE.TextureLoader().load(setMinioUrl(opt.alphaUrl, this.viewer.baseUrl));
       alphatexture.wrapS = THREE.RepeatWrapping;
       alphatexture.wrapT = THREE.RepeatWrapping;
-      alphatexture.repeat = new THREE.Vector2(
-        1,
-        opt.UVType === '拉伸' ? 1 : 50 / (opt.UVHeight ? opt.UVHeight : 30)
-      );
+      alphatexture.repeat = repeadV2;
+      alphatexture.needsUpdate = true;
     }
 
     const topMaterial = new THREE.MeshStandardMaterial({
@@ -725,6 +730,13 @@ export default class GeoPolygon {
       // sidemat.map.wrapT = val === '拉伸' ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping;
       sidemat.map.repeat = new THREE.Vector2(1, val === '拉伸' ? 1 : 50 / this.storeField.UVHeight);
       sidemat.map.needsUpdate = true;
+      if (sidemat.alphaMap) {
+        sidemat.alphaMap.repeat = new THREE.Vector2(
+          1,
+          val === '拉伸' ? 1 : 50 / this.storeField.UVHeight
+        );
+        sidemat.alphaMap.needsUpdate = true;
+      }
       sidemat.needsUpdate = true;
     });
   }
@@ -737,6 +749,11 @@ export default class GeoPolygon {
       const sidemat = this.materials[key][1];
       sidemat.map.repeat = new THREE.Vector2(1, 50 / val);
       sidemat.map.needsUpdate = true;
+      if (sidemat.alphaMap) {
+        sidemat.alphaMap.repeat = new THREE.Vector2(1, 50 / val);
+        sidemat.alphaMap.needsUpdate = true;
+      }
+
       sidemat.needsUpdate = true;
     });
   }
