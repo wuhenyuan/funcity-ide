@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2024-03-22 18:02:54
- * @LastEditTime: 2024-03-28 17:13:38
+ * @LastEditTime: 2024-04-01 15:11:58
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\layer\components\resource.vue
@@ -185,12 +185,21 @@ const getAssetDetailList = (current = 1) => {
   };
   let base = '/minio';
   if (!state.activeHeader) {
-    params = {
-      size: state.pageQuery.pageSize,
-      current,
-      groupIds: state.menuActive.ids,
-      name: null
-    };
+    params =
+      state.headerData[0].base === '/scene'
+        ? {
+            size: state.pageQuery.pageSize,
+            current,
+            groupIds: state.menuActive.ids,
+            name: null
+          }
+        : {
+            size: state.pageQuery.pageSize,
+            current,
+            type: 0,
+            groupIds: [state.menuActive.ids || state.menuActive.id],
+            name: null
+          };
     base = `${state.headerData[0].base}/publicResource`;
   }
   // 系统资产city/publicResource 我的

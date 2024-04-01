@@ -34,7 +34,7 @@
             v-if="state.editableNode && state.editableNode.id === data.id"
             class="node-label"
             v-model="state.editableNode.name"
-            @change.stop="handleChangeLabel(state.editableNode.name)"
+            @change="handleChangeLabel(state.editableNode)"
             @blur="handleBlur"
           ></ft-input>
           <span class="node-label" v-else @dblclick="handleEditable(data, node)">

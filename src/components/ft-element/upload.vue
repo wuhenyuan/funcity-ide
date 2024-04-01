@@ -1,7 +1,7 @@
 <!--
  * @Author: your name
  * @Date: 2023-04-23 14:08:27
- * @LastEditTime: 2024-03-29 16:37:26
+ * @LastEditTime: 2024-04-01 14:28:26
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\ft-element\upload.vue
@@ -132,7 +132,7 @@ const acceptList = computed(() => {
   return res;
 });
 const isHDR = computed(() => {
-  return modelData.value.indexOf('.hdr') >= 0;
+  return modelData.value ? modelData.value.indexOf('.hdr') >= 0 : false;
 });
 const uploadSize = computed(() => {
   return props.size;
