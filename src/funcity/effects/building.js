@@ -6,7 +6,7 @@
  * @Autor: cy
  * @Date: 2024-01-10 17:49:13
  * @LastEditors: cy
- * @LastEditTime: 2024-03-11 15:28:55
+ * @LastEditTime: 2024-04-01 12:09:04
  */
 /* eslint-disable no-sequences */
 /* eslint-disable no-plusplus */
@@ -48,6 +48,12 @@ export default class Building extends BaseObject {
       if (uvoffset && building.material.map) {
         const curoffset = building.material.map.offset;
         building.material.map.offset.set(curoffset.x + uvoffset[0], curoffset.y + uvoffset[1]);
+        if (building.material.alphaMap) {
+          building.material.alphaMap.offset.set(
+            curoffset.x + uvoffset[0],
+            curoffset.y + uvoffset[1]
+          );
+        }
       }
     };
     // this.getObject3d().name = options.name;
