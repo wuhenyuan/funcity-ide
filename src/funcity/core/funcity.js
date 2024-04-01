@@ -4,8 +4,8 @@
 /*
  * @Author: 苏东鹏
  * @Date: 2023-11-29 15:54:21
- * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-03-30 19:47:50
+ * @LastEditors: su
+ * @LastEditTime: 2024-04-01 10:53:26
  * @Description:Funcity 根模块，用于挂载各个组件
  */
 /* eslint-disable class-methods-use-this */
@@ -251,14 +251,14 @@ export class Funcity {
         // 初始化图层
         this.layerHandler = new LayerHandler(viewerObj, styleList);
         this.layersConfig = this.layerHandler.initLayers(config.layers, 'init');
-        const exportConfig = {
-          layers: this.layersConfig,
-          environment: {
-            lights: threeConfig.lights
-          },
-          config
-        };
-        ExportUtil.exportConfig(exportConfig);
+        // const exportConfig = {
+        //   layers: this.layersConfig,
+        //   environment: {
+        //     lights: threeConfig.lights
+        //   },
+        //   config
+        // };
+        // ExportUtil.exportConfig(exportConfig);
       };
     };
 
