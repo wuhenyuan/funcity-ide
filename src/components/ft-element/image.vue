@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2024-03-20 14:52:23
- * @LastEditTime: 2024-03-25 20:31:01
+ * @LastEditTime: 2024-04-01 14:47:34
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\ft-element\image.vue
@@ -78,7 +78,6 @@ const getTipInfo = (res) => {
     default:
       break;
   }
-  console.log('%c [ iconName ]-81', 'font-size:13px; background:#4fde89; color:#93ffcd;', iconName);
   return iconName;
 };
 
