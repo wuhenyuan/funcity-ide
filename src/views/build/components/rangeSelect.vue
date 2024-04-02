@@ -384,10 +384,11 @@ onMounted(() => {
 <style lang="scss" scoped>
 .range-select-container {
   position: fixed;
-  left: 350px;
+  left: 320px;
   top: 80px;
   color: var(--white-color);
   max-width: 360px;
+  transition: all 0.5s ease;
   & > * {
     user-select: none;
   }
