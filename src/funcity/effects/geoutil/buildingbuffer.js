@@ -6,7 +6,7 @@
  * @Autor: cy
  * @Date: 2024-01-10 17:49:13
  * @LastEditors: cy
- * @LastEditTime: 2024-03-18 15:23:00
+ * @LastEditTime: 2024-04-02 15:18:04
  */
 /* eslint-disable no-sequences */
 /* eslint-disable no-plusplus */
@@ -129,7 +129,7 @@ export default class BuildingBuffer {
       var ring = polygon[i];
       var j = 0;
       var len1 = ring.length;
-
+      var uvsum = 0;
       while (j < len1) {
         var v1 = ring[j];
         var v2 = ring[j + 1];
@@ -151,7 +151,7 @@ export default class BuildingBuffer {
 
         sideindex.push(a, c, b, c, d, b); // index.push(c, d, b);
 
-        BuildingBuffer.generateSideWallUV(uvs, points, a, b, c, d);
+        uvsum = BuildingBuffer.generateSideWallUV(uvs, points, a, b, c, d, uvsum);
         j++;
       }
     }
@@ -574,7 +574,7 @@ export default class BuildingBuffer {
     return sum > 0;
   }
 
-  static generateSideWallUV(uvs, vertices, indexA, indexB, indexC, indexD) {
+  static generateSideWallUV(uvs, vertices, indexA, indexB, indexC, indexD, uvsum) {
     var idx1 = indexA * 3,
       idx2 = indexB * 3,
       idx3 = indexC * 3,
@@ -591,22 +591,26 @@ export default class BuildingBuffer {
     var d_x = vertices[idx4];
     var d_y = vertices[idx4 + 1];
     var d_z = vertices[idx4 + 2];
+    console.log(b_x - a_x, b_y - a_y);
 
-    // if (Math.abs(a_y - b_y) < Math.abs(a_x - b_x)) {
-    //   uvs.push(a_x, 1 - a_z);
-    //   uvs.push(b_x, 1 - b_z);
-    //   uvs.push(c_x, 1 - c_z);
-    //   uvs.push(d_x, 1 - d_z);
-    // } else {
-    //   uvs.push(a_y, 1 - a_z);
-    //   uvs.push(b_y, 1 - b_z);
-    //   uvs.push(c_y, 1 - c_z);
-    //   uvs.push(d_y, 1 - d_z);
-    // }
-    uvs.push(0, 0);
-    uvs.push(1, 0);
-    uvs.push(0, 1);
-    uvs.push(1, 1);
+    if (Math.abs(a_y - b_y) < Math.abs(a_x - b_x)) {
+      uvs.push(uvsum, 0);
+      uvs.push(uvsum + Math.abs(b_x - a_x), 0);
+      uvs.push(uvsum, 1);
+      uvs.push(uvsum + Math.abs(b_x - a_x), 1);
+      uvsum += Math.abs(b_x - a_x);
+    } else {
+      uvs.push(uvsum, 0);
+      uvs.push(uvsum + Math.abs(b_y - a_y), 0);
+      uvs.push(uvsum, 1);
+      uvs.push(uvsum + Math.abs(b_y - a_y), 1);
+      uvsum += Math.abs(b_y - a_y);
+    }
+    return uvsum;
+    // uvs.push(a_x, 0);
+    // uvs.push(b_x, 0);
+    // uvs.push(a_x, 1);
+    // uvs.push(b_x, 1);
   }
 
   static mergeBufferGeometries(geometries) {
