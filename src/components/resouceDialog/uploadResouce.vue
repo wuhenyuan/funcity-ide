@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2024-03-05 14:38:25
- * @LastEditTime: 2024-03-29 12:01:50
+ * @LastEditTime: 2024-04-01 18:23:59
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\resouceDialog\uploadResouce.vue
@@ -146,6 +146,7 @@ import { fileToBase64, getFileUrl, getVideoBase64 } from '@/utils/file';
 import { minioUploadFile } from '@/api/build';
 import modelImg from '@/assets/images/assets-icon-modal.png';
 import { acceptList } from '@/option/config';
+import { ElMessage } from 'element-plus';
 
 const emits = defineEmits(['update:modelValue', 'close']);
 const props = defineProps({
@@ -236,10 +237,13 @@ const handleSubmit = () => {
     formdata.append(item, params[item]);
   });
   minioUploadFile(formdata).then((res) => {
-    const { code, result } = res.data;
-    if (code !== 200) return;
-    emits('change', emits(`update:modelValue`, result.url));
-    emits('close');
+    const { result } = res.data;
+    try {
+      emits('change', emits(`update:modelValue`, result.url));
+      emits('close');
+    } catch {
+      ElMessage.error(res.data.message);
+    }
   });
 };
 watch(
