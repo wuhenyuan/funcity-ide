@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2021-04-22 16:14:10
- * @LastEditTime: 2024-04-02 10:11:13
+ * @LastEditTime: 2024-04-02 10:55:17
  * @LastEditors: aoyaZY 3284002331@qq.com
  * @Description: In User Settings Edit
  * @FilePath: \funcity-ide\vite.config.js
@@ -18,10 +18,10 @@ export default ({ mode }) => {
       // minify为false时，不对代码格式压缩，minify为'terser'时，会对格式压缩，并改写类名
       // minify: false,
       minify: 'terser',
-      compress: {
-        drop_console: true
-      },
       terserOptions: {
+        compress: {
+          drop_console: true
+        },
         keep_classnames: true // 保持类名，要和下面的manualChunks配合使用
       },
       rollupOptions: {
