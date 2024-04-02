@@ -146,6 +146,7 @@ export default class NormalLine {
       map: texture || undefined,
       useMap: !!texture,
       lineWidth: config.lineWidth || 5,
+      resolution: new THREE.Vector2(this.lyr.map.width, this.lyr.map.height),
       sizeAttenuation: false,
       transparent: true
     });
