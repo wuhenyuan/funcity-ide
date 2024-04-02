@@ -4,8 +4,8 @@
 /*
  * @Author: 苏东鹏
  * @Date: 2023-11-29 15:54:21
- * @LastEditors: su
- * @LastEditTime: 2024-04-01 10:53:26
+ * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2024-04-02 16:32:52
  * @Description:Funcity 根模块，用于挂载各个组件
  */
 /* eslint-disable class-methods-use-this */
@@ -335,6 +335,14 @@ export class Funcity {
     if (citys) {
       citys.forEach((city) => {
         this.layerHandler.removeLayer(city);
+      });
+      // 查询是否存在图层，如果不存在，则将enable=false；
+      citys.forEach((city) => {
+        const lyr = city.layers;
+        lyr.forEach((v) => {
+          const isExist = !!styleList.find((style) => style.type === v.fileType);
+          v.enable = isExist;
+        });
       });
       this.addCityLayers(cityslayers);
     }
