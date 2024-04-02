@@ -187,3 +187,11 @@ export const acceptList = {
   4: ['.geojson', '.json'],
   5: ['.zip']
 };
+export const acceptTypeList = [
+  { id: 0, label: '模型', value: 0 },
+  { id: 1, label: '图片', value: 1 },
+  { id: 2, label: '视频', value: 2 },
+  { id: 2, label: 'hdr', value: 3 },
+  { id: 4, label: '矢量', value: 4 },
+  { id: 3, label: 'zip压缩包', value: 5 }
+];
