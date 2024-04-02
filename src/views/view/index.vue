@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-12-06 15:03:11
- * @LastEditTime: 2024-02-20 10:53:46
- * @LastEditors: su
+ * @LastEditTime: 2024-04-01 17:50:43
+ * @LastEditors: cy
  * @Description:
  * @FilePath: \funcity-ide\src\views\view\index.vue
 -->
@@ -32,22 +32,26 @@ const viewId = computed(() => {
 
 // JSON.stringify to JSON.parse
 const getDataForParse = (data) => {
-  return data.map((item) => {
-    const { camera, fog, lights, postProcessing, renderer, skyBox, skyCloud, spaceEffect } =
-      item.environment;
+  const resdata = [data];
+  return resdata.map((item) => {
+    const parseJSON = (prop) => (item.environment[prop] ? JSON.parse(item.environment[prop]) : {});
+    const parseArrayJSON = (prop) =>
+      item.environment[prop] ? JSON.parse(item.environment[prop]) : [];
+
     const { extent, options } = item.maptalksMap;
-    const layers = item.layers && item.layers.length ? item.layers.map((a) => JSON.parse(a)) : [];
+    const { layers } = item;
+
     return {
       layers,
       environment: {
-        camera: camera ? JSON.parse(camera) : {},
-        fog: camera ? JSON.parse(fog) : {},
-        lights: camera ? JSON.parse(lights) : [],
-        postProcessing: camera ? JSON.parse(postProcessing) : {},
-        renderer: camera ? JSON.parse(renderer) : {},
-        skyBox: camera ? JSON.parse(skyBox) : {},
-        skyCloud: camera ? JSON.parse(skyCloud) : {},
-        spaceEffect: camera ? JSON.parse(spaceEffect) : []
+        camera: parseJSON('camera'),
+        fog: parseJSON('fog'),
+        lights: parseArrayJSON('lights'),
+        postProcessing: parseJSON('postProcessing'),
+        renderer: parseJSON('renderer'),
+        skyBox: parseJSON('skyBox'),
+        skyCloud: parseJSON('skyCloud'),
+        spaceEffect: parseArrayJSON('spaceEffect')
       },
       maptalksMap: {
         extent: extent ? JSON.parse(extent) : {},
@@ -66,8 +70,10 @@ const setInitCity = (configData) => {
   const map = new funcityTools.Funcity(
     maptalksCanvas,
     configData[0],
-    process.env.VITE_APP_MINIO_BASE_URL
+    process.env.VITE_APP_MINIO_BASE_URL,
+    []
   );
+
   window.maptalksmap = map;
   loadingController.hideLoading();
   maptalksCanvas.addEventListener('resize', () => {
@@ -76,7 +82,7 @@ const setInitCity = (configData) => {
 };
 const initByEditorId = (id) => {
   // 获取场景配置
-  // const isOpen = !this.main.isBuild && this.main.visual.status;
+  // const isOpen = !this.main.isBuild && this.main.visua.status;
   // const isLoadScene = !this.main.isBuild || this.option.isInitLoading;
   // const largeScreenId = this.main.visual.id; // 用于多人协作其他子用户拥有权限访问
   // 获取城市配置信息
