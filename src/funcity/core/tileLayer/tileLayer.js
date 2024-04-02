@@ -3,7 +3,7 @@
  * @Autor: cy
  * @Date: 2023-12-01 15:40:35
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-03-28 17:17:24
+ * @LastEditTime: 2024-04-02 15:27:46
  */
 /* eslint-disable sonarjs/no-identical-functions */
 import * as maptalks from 'maptalks';
@@ -206,6 +206,7 @@ export default class FTTileLayer {
       spatialReference: {
         projection: this.options.rightSideOptions.crs
       },
+      maxAvailableZoom: 16,
       // // 解决透明图像隐藏threeLayer的bug
       // depthMask: false,
       zIndex: this.options.zIndex || 0,
