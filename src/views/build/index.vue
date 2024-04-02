@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2024-04-02 14:46:57
+ * @LastEditTime: 2024-04-02 20:22:51
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -16,19 +16,17 @@
         :moduleId="state.id"
         @handleBtn="layerDrawerFun"
       />
-      <!-- <submenu
-        :baseList="topMenu[baseIndex]"
-        :baseListDetail="baseListDetail"
-        :page="page"
-        :openArray="openArray"
-        :status="subStatus"
-        @handleSub="handleSub"
-        @getSizeChange="handleSizeChange"
-        @getCurrentChange="hanldeCurrentChange"
-      ></submenu> -->
       <div id="map-container" class="map-container" ref="dom"></div>
-      <rangeSelect @click="handleRangeClick" />
-      <mapControl :targetMap="state.targetMap" />
+      <rangeSelect
+        @click="handleRangeClick"
+        :style="{ left: state.layerDrawer ? '320px' : '20px' }"
+      />
+      <mapControl :targetMap="state.targetMap" :bearing="round(state.mapCenter?.bearing || 0, 2)" />
+      <div class="mapInfo flex flex-center" v-if="state.mapCenter">
+        <div class="lot">经度：{{ state.mapCenter.center[0] }}</div>
+        <div class="lat">纬度：{{ state.mapCenter.center[1] }}</div>
+        <div class="bearing">指北针角度：{{ round(state.mapCenter.bearing, 2) }}</div>
+      </div>
       <div
         :class="`menu params manage-property vivify ${
           state.propertyDrawer ? 'fadeInRight' : 'fadeOutRight'
@@ -120,6 +118,7 @@ import { downloadBase64Image, base64ToFile, exportFileJSON } from '@/utils/file'
 import { getActive, setActive } from '@/utils/auth';
 import useFrontToMap from '@/hooks/useFrontToMap';
 import LoadingController from '@/utils/loading';
+import { round } from 'lodash';
 // import { menuTag } from '@/option/config';
 import * as funcityIde from '../../funcity';
 
@@ -182,13 +181,14 @@ const state = reactive({
   },
   cityResult: undefined,
   cityStart: true,
-  layersCity: ['建筑', '绿地', '水系', '区划', '高速公路', '国道', '省道']
+  layersCity: ['建筑', '绿地', '水系', '区划', '高速公路', '国道', '省道'],
+  mapCenter: null
 });
 useFrontToMap();
 
 // 保存当前场景截图
 const saveScenePic = (scale = 1) => {
-  const el = document.getElementById('map-container');
+  const el = document.getElementById(`map-container`);
   const options = {
     width: 1920,
     height: document.getElementById('map-container').clientHeight,
@@ -511,6 +511,11 @@ const initScene = (params) => {
   if (import.meta.env.DEV) {
     window.map = funcity.map;
   }
+  state.mapCenter = funcity.map.getView();
+  const mapDom = document.getElementById('map-container');
+  mapDom.addEventListener('mousemove', () => {
+    state.mapCenter = funcity.map.getView();
+  });
   loadingController.hideLoading();
 };
 
@@ -826,6 +831,22 @@ onBeforeUnmount(() => {
       height: calc(100% - 21px);
       min-height: 40px;
     }
+  }
+}
+.mapInfo {
+  position: fixed;
+  bottom: 0;
+  padding: 5px 10px;
+  color: #fbfbfb;
+  font-size: 12px;
+  overflow: visible;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #101314;
+  border-top-left-radius: 4px;
+  border-top-right-radius: 4px;
+  div {
+    padding-right: 20px;
   }
 }
 </style>

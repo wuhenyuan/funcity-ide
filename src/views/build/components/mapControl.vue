@@ -15,24 +15,29 @@
 </template>
 
 <script setup>
-import { reactive, defineProps, watch, ref, onMounted, onUnmounted } from 'vue';
+import { reactive, defineProps, watch, ref, onMounted, onUnmounted, computed } from 'vue';
 import { useStore } from 'vuex';
 
 const isWatchZoom = ref(false);
 const store = useStore();
 const props = defineProps({
-  targetMap: undefined
+  targetMap: undefined,
+  bearing: { type: Number, default: 0 }
+});
+const bearing = computed(() => {
+  return `rotate(${(props.bearing / 90) * 1.570796326794897}rad)`;
 });
 const state = reactive({
   list: [
-    // { id: 1, name: '指北针', icon: 'iconfont-zhibei', isGroup: false, disabled: false },
+    { id: 1, name: '指北针', icon: 'iconfont-zhibei', isGroup: false, disabled: false },
     { id: 2, name: '放大', icon: 'iconfont-addIcon', isGroup: true, disabled: false },
     { id: 3, name: '缩小', icon: 'iconfont-subtract', isGroup: true, disabled: false },
     { id: 4, name: '默认视角', icon: 'iconfont-shuaxin', isGroup: false, disabled: false },
     { id: 5, name: '层级', icon: '', label: 16, isGroup: false, disabled: false },
     { id: 6, name: '全屏', icon: 'iconfont-full-screen', isGroup: false, disabled: false },
     { id: 7, name: '退出全屏', icon: `iconfont-tuichuquanping`, isGroup: false, disabled: true }
-  ]
+  ],
+  bearing
 });
 
 const zoom = (val) => {
@@ -156,7 +161,7 @@ onUnmounted(() => {
   position: fixed;
   pointer-events: auto;
   top: 70px;
-  right: 352px;
+  right: 350px;
   width: -webkit-fit-content;
   width: -moz-fit-content;
   width: fit-content;
@@ -165,14 +170,21 @@ onUnmounted(() => {
   box-shadow: 0 2px 3px rgb(0 0 0 / 65%);
   -webkit-box-shadow: 0 2px 3px rgb(0 0 0 / 65%);
   background-color: #232630;
-  padding-left: 12px;
+  // padding-left: 12px;
+  padding: 0 12px;
+  transition: all 0.5s ease;
   .list-item {
-    margin-right: 12px;
     cursor: pointer;
     color: #b4b7c1;
     &:hover {
       color: #06ffff;
     }
+  }
+  .control-list {
+    width: 30px;
+  }
+  .control-list[title='指北针'] {
+    transform: v-bind(bearing);
   }
 }
 </style>

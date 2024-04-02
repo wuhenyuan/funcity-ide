@@ -1,7 +1,7 @@
 .vivify {
-  -webkit-animation-duration: 0.8s;
+  -webkit-animation-duration: 0.5s;
   -webkit-animation-fill-mode: both;
-  animation-duration: 0.8s;
+  animation-duration: 0.85;
   animation-fill-mode: both;
 }
 .infinite {
