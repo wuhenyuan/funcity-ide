@@ -3,8 +3,8 @@
  * @Description:
  * @Autor: cy
  * @Date: 2024-03-07 14:58:21
- * @LastEditors: cy
- * @LastEditTime: 2024-03-29 16:22:52
+ * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2024-04-01 16:47:16
  */
 class ExportUtil {
   static exportConfig(config) {
@@ -65,6 +65,7 @@ class ExportUtil {
     });
     resultModule.push({ type: 'lights', config: config.environment.lights });
     resultModule.push({ type: 'postProcess', config: config.config.specialEffects });
+    resultModule.push({ type: 'skyBox', config: config.config.skyBox });
     console.log(resultModule);
   }
 }

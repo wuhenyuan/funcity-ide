@@ -6,14 +6,15 @@
  * @Autor: xjh
  * @Date: 2023-06-05 19:56:06
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-02-22 16:06:28
+ * @LastEditTime: 2024-04-02 11:43:00
  */
 import * as THREE from 'three';
 import * as maptalks from 'maptalks';
 import { BaseObject } from 'maptalks.three';
 import * as BufferGeometryUtils from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { GeoUtil } from './geoutil/index';
-import * as meshline from './meshline/main';
+// import * as meshline from './meshline/main';
+import meshline from './meshline/meshline';
 
 const simplepath = {
   positionsConvert(worldPoints, altitude = 0, layer) {
