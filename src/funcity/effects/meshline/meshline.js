@@ -1,7 +1,7 @@
 /* eslint-disable */
-import * as THREE from 'three';
+import * as THREE144 from '../three144';
 
-class MeshLine extends THREE.BufferGeometry {
+class MeshLine extends THREE144.BufferGeometry {
   constructor() {
     super();
     this.isMeshLine = true;
@@ -22,7 +22,7 @@ class MeshLine extends THREE.BufferGeometry {
     this.widthCallback = null;
 
     // Used to raycast
-    this.matrixWorld = new THREE.Matrix4();
+    this.matrixWorld = new THREE144.Matrix4();
 
     Object.defineProperties(this, {
       // this is now a bufferGeometry
@@ -84,7 +84,7 @@ MeshLine.prototype.setPoints = function (points, wcb) {
   this.widthCallback = wcb;
   this.positions = [];
   this.counters = [];
-  if (points.length && points[0] instanceof THREE.Vector3) {
+  if (points.length && points[0] instanceof THREE144.Vector3) {
     // could transform Vector3 array into the array used below
     // but this approach will only loop through the array once
     // and is more performant
@@ -109,10 +109,10 @@ MeshLine.prototype.setPoints = function (points, wcb) {
 };
 
 function MeshLineRaycast(raycaster, intersects) {
-  var inverseMatrix = new THREE.Matrix4();
-  var ray = new THREE.Ray();
-  var sphere = new THREE.Sphere();
-  var interRay = new THREE.Vector3();
+  var inverseMatrix = new THREE144.Matrix4();
+  var ray = new THREE144.Ray();
+  var sphere = new THREE144.Sphere();
+  var interRay = new THREE144.Vector3();
   var geometry = this.geometry;
   // Checking boundingSphere distance to ray
 
@@ -127,10 +127,10 @@ function MeshLineRaycast(raycaster, intersects) {
   inverseMatrix.copy(this.matrixWorld).invert();
   ray.copy(raycaster.ray).applyMatrix4(inverseMatrix);
 
-  var vStart = new THREE.Vector3();
-  var vEnd = new THREE.Vector3();
-  var interSegment = new THREE.Vector3();
-  var step = this instanceof THREE.LineSegments ? 2 : 1;
+  var vStart = new THREE144.Vector3();
+  var vEnd = new THREE144.Vector3();
+  var interSegment = new THREE144.Vector3();
+  var step = this instanceof THREE144.LineSegments ? 2 : 1;
   var index = geometry.index;
   var attributes = geometry.attributes;
 
@@ -259,14 +259,14 @@ MeshLine.prototype.process = function () {
   // if the user sets a differing number of vertices
   if (!this._attributes || this._attributes.position.count !== this.positions.length) {
     this._attributes = {
-      position: new THREE.BufferAttribute(new Float32Array(this.positions), 3),
-      previous: new THREE.BufferAttribute(new Float32Array(this.previous), 3),
-      next: new THREE.BufferAttribute(new Float32Array(this.next), 3),
-      side: new THREE.BufferAttribute(new Float32Array(this.side), 1),
-      width: new THREE.BufferAttribute(new Float32Array(this.width), 1),
-      uv: new THREE.BufferAttribute(new Float32Array(this.uvs), 2),
-      index: new THREE.BufferAttribute(new Uint16Array(this.indices_array), 1),
-      counters: new THREE.BufferAttribute(new Float32Array(this.counters), 1)
+      position: new THREE144.BufferAttribute(new Float32Array(this.positions), 3),
+      previous: new THREE144.BufferAttribute(new Float32Array(this.previous), 3),
+      next: new THREE144.BufferAttribute(new Float32Array(this.next), 3),
+      side: new THREE144.BufferAttribute(new Float32Array(this.side), 1),
+      width: new THREE144.BufferAttribute(new Float32Array(this.width), 1),
+      uv: new THREE144.BufferAttribute(new Float32Array(this.uvs), 2),
+      index: new THREE144.BufferAttribute(new Uint16Array(this.indices_array), 1),
+      counters: new THREE144.BufferAttribute(new Float32Array(this.counters), 1)
     };
   } else {
     this._attributes.position.copyArray(new Float32Array(this.positions));
@@ -360,10 +360,10 @@ MeshLine.prototype.advance = function (position) {
   this._attributes.next.needsUpdate = true;
 };
 
-THREE.ShaderChunk['meshline_vert'] = [
+THREE144.ShaderChunk['meshline_vert'] = [
   '',
-  THREE.ShaderChunk.logdepthbuf_pars_vertex,
-  THREE.ShaderChunk.fog_pars_vertex,
+  THREE144.ShaderChunk.logdepthbuf_pars_vertex,
+  THREE144.ShaderChunk.fog_pars_vertex,
   '',
   'attribute vec3 previous;',
   'attribute vec3 next;',
@@ -435,16 +435,17 @@ THREE.ShaderChunk['meshline_vert'] = [
   '',
   '    gl_Position = finalPosition;',
   '',
-  THREE.ShaderChunk.logdepthbuf_vertex,
-  THREE.ShaderChunk.fog_vertex && '    vec4 mvPosition = modelViewMatrix * vec4( position, 1.0 );',
-  THREE.ShaderChunk.fog_vertex,
+  THREE144.ShaderChunk.logdepthbuf_vertex,
+  THREE144.ShaderChunk.fog_vertex &&
+    '    vec4 mvPosition = modelViewMatrix * vec4( position, 1.0 );',
+  THREE144.ShaderChunk.fog_vertex,
   '}'
 ].join('\n');
 
-THREE.ShaderChunk['meshline_frag'] = [
+THREE144.ShaderChunk['meshline_frag'] = [
   '',
-  THREE.ShaderChunk.fog_pars_fragment,
-  THREE.ShaderChunk.logdepthbuf_pars_fragment,
+  THREE144.ShaderChunk.fog_pars_fragment,
+  THREE144.ShaderChunk.logdepthbuf_pars_fragment,
   '',
   'uniform sampler2D map;',
   'uniform sampler2D alphaMap;',
@@ -464,7 +465,7 @@ THREE.ShaderChunk['meshline_frag'] = [
   '',
   'void main() {',
   '',
-  THREE.ShaderChunk.logdepthbuf_fragment,
+  THREE144.ShaderChunk.logdepthbuf_fragment,
   '',
   '    vec4 c = vColor;',
   '    if( useMap == 1. ) c *= texture2D( map, vUV * repeat );',
@@ -476,22 +477,22 @@ THREE.ShaderChunk['meshline_frag'] = [
   '    gl_FragColor = c;',
   '    gl_FragColor.a *= step(vCounters, visibility);',
   '',
-  THREE.ShaderChunk.fog_fragment,
+  THREE144.ShaderChunk.fog_fragment,
   '}'
 ].join('\n');
 
-class MeshLineMaterial extends THREE.ShaderMaterial {
+class MeshLineMaterial extends THREE144.ShaderMaterial {
   constructor(parameters) {
     super({
-      uniforms: Object.assign({}, THREE.UniformsLib.fog, {
+      uniforms: Object.assign({}, THREE144.UniformsLib.fog, {
         lineWidth: { value: 1 },
         map: { value: null },
         useMap: { value: 0 },
         alphaMap: { value: null },
         useAlphaMap: { value: 0 },
-        color: { value: new THREE.Color(0xffffff) },
+        color: { value: new THREE144.Color(0xffffff) },
         opacity: { value: 1 },
-        resolution: { value: new THREE.Vector2(1, 1) },
+        resolution: { value: new THREE144.Vector2(1, 1) },
         sizeAttenuation: { value: 1 },
         dashArray: { value: 0 },
         dashOffset: { value: 0 },
@@ -499,12 +500,12 @@ class MeshLineMaterial extends THREE.ShaderMaterial {
         useDash: { value: 0 },
         visibility: { value: 1 },
         alphaTest: { value: 0 },
-        repeat: { value: new THREE.Vector2(1, 1) }
+        repeat: { value: new THREE144.Vector2(1, 1) }
       }),
 
-      vertexShader: THREE.ShaderChunk.meshline_vert,
+      vertexShader: THREE144.ShaderChunk.meshline_vert,
 
-      fragmentShader: THREE.ShaderChunk.meshline_frag
+      fragmentShader: THREE144.ShaderChunk.meshline_frag
     });
     this.isMeshLineMaterial = true;
     this.type = 'MeshLineMaterial';
@@ -662,7 +663,7 @@ class MeshLineMaterial extends THREE.ShaderMaterial {
 }
 
 MeshLineMaterial.prototype.copy = function (source) {
-  THREE.ShaderMaterial.prototype.copy.call(this, source);
+  THREE144.ShaderMaterial.prototype.copy.call(this, source);
 
   this.lineWidth = source.lineWidth;
   this.map = source.map;
