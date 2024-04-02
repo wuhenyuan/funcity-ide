@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2024-04-01 16:55:43
+ * @LastEditTime: 2024-04-02 14:46:57
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -116,7 +116,7 @@ import {
 import { cityStyleList, cityStyleChat } from '@/api/style';
 // import { getAssetsGroup } from '@/api/asset';
 import { getDateTime, uuid } from '@/utils/util';
-import { downloadBase64Image, base64ToFile } from '@/utils/file';
+import { downloadBase64Image, base64ToFile, exportFileJSON } from '@/utils/file';
 import { getActive, setActive } from '@/utils/auth';
 import useFrontToMap from '@/hooks/useFrontToMap';
 import LoadingController from '@/utils/loading';
@@ -280,6 +280,16 @@ const handleMenu = (params) => {
       // subStatus.value = !subStatus.value;
       // baseIndex.value = 1;
       // if (subStatus.value) getIconData();
+      break;
+    case '导出场景':
+      exportFileJSON(
+        {
+          environment: state.environment,
+          layers: state.layers,
+          maptalksMap: state.maptalksMap
+        },
+        `${state.id}.json`
+      );
       break;
     default:
       ElMessage.warning('正在开发中...');
