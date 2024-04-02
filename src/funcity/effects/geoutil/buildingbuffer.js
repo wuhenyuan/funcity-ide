@@ -6,7 +6,7 @@
  * @Autor: cy
  * @Date: 2024-01-10 17:49:13
  * @LastEditors: cy
- * @LastEditTime: 2024-04-02 15:18:04
+ * @LastEditTime: 2024-04-02 15:50:45
  */
 /* eslint-disable no-sequences */
 /* eslint-disable no-plusplus */
@@ -591,7 +591,6 @@ export default class BuildingBuffer {
     var d_x = vertices[idx4];
     var d_y = vertices[idx4 + 1];
     var d_z = vertices[idx4 + 2];
-    console.log(b_x - a_x, b_y - a_y);
 
     if (Math.abs(a_y - b_y) < Math.abs(a_x - b_x)) {
       uvs.push(uvsum, 0);

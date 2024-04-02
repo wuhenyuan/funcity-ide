@@ -1,8 +1,8 @@
 /* eslint-disable sonarjs/no-identical-functions */
 
 // import * as maptalks from 'maptalks';
-import * as THREE from 'three';
 import * as maptalks from 'maptalks';
+import * as THREE from '../../../effects/three144';
 import { setMinioUrl } from '../../../config';
 import * as meshline from '../../../effects/meshline/main';
 import SpriteLine from '../../../effects/SpriteLine';
