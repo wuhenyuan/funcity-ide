@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-27 15:33:44
  * @LastEditors: cy
- * @LastEditTime: 2024-04-02 11:06:39
+ * @LastEditTime: 2024-04-02 11:12:39
  * @Description:  Geojson 数据
  */
 // import { GeoJSONVectorTileLayer } from '@maptalks/gl-layers';
@@ -177,13 +177,14 @@ export default class GeoPolygon {
             ? this.materials[bkey][index]
             : this.materials[bkey];
           formerMaterials.realHeight = geo.realHeight;
+          // eslint-disable-next-line sonarjs/no-collapsible-if
           if (this.storeField.UVType === '平铺' && this.storeField.UVHeight && geo.realHeight) {
-            if (formerMaterials.map) {
-              formerMaterials.map.repeat = new THREE.Vector2(
-                1,
-                geo.realHeight / this.storeField.UVHeight
-              );
-            }
+            // if (formerMaterials.map) {
+            //   formerMaterials.map.repeat = new THREE.Vector2(
+            //     1,
+            //     geo.realHeight / this.storeField.UVHeight
+            //   );
+            // }
             if (formerMaterials.emissiveMap) {
               formerMaterials.emissiveMap.repeat = new THREE.Vector2(
                 1,
@@ -742,15 +743,12 @@ export default class GeoPolygon {
 
       // sidemat.map.wrapS = val === '拉伸' ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping;
       // sidemat.map.wrapT = val === '拉伸' ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping;
-      sidemat.map.repeat = new THREE.Vector2(
-        1,
-        val === '拉伸' ? 1 : curheight / this.storeField.UVHeight
-      );
+      sidemat.map.repeat = new THREE.Vector2(1, val === '拉伸' ? 1 : 50 / this.storeField.UVHeight);
       sidemat.map.needsUpdate = true;
       if (sidemat.alphaMap) {
         sidemat.alphaMap.repeat = new THREE.Vector2(
           1,
-          val === '拉伸' ? 1 : curheight / this.storeField.UVHeight
+          val === '拉伸' ? 1 : 50 / this.storeField.UVHeight
         );
         sidemat.alphaMap.needsUpdate = true;
       }
@@ -773,10 +771,10 @@ export default class GeoPolygon {
       const sidemat = this.materials[key][1];
       const curheight = sidemat.realHeight ? sidemat.realHeight : 50;
 
-      sidemat.map.repeat = new THREE.Vector2(1, curheight / val);
+      sidemat.map.repeat = new THREE.Vector2(1, 50 / val);
       sidemat.map.needsUpdate = true;
       if (sidemat.alphaMap) {
-        sidemat.alphaMap.repeat = new THREE.Vector2(1, curheight / val);
+        sidemat.alphaMap.repeat = new THREE.Vector2(1, 50 / val);
         sidemat.alphaMap.needsUpdate = true;
       }
       if (sidemat.emissiveMap) {
