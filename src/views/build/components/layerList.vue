@@ -268,8 +268,7 @@ const handleDrop = (nodes, dropNode, type) => {
   // 不同级进行处理
   return false;
 };
-const layersSort = (params) => {
-  console.log('%c [ params ]-206', 'font-size:13px; background:#8823ec; color:#cc67ff;', params);
+const layersSort = () => {
   const listIdSort = state.list.map((item, index) => {
     return { id: item.id, sortNo: index };
   });
@@ -284,7 +283,7 @@ const handleNodeDrop = (params) => {
     fields: ['layerActive'],
     values: ['']
   });
-  layersSort(params);
+  layersSort();
 };
 const getListIds = (params) => {
   return params.map((item) => {

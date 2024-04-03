@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2024-03-05 14:38:25
- * @LastEditTime: 2024-04-03 11:32:39
+ * @LastEditTime: 2024-04-03 17:25:14
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\resouceDialog\uploadResouce.vue
@@ -20,10 +20,10 @@
           <ft-radio
             @change="handleRadio"
             v-model="formData.resourceType"
-            :list="typeList"
+            :list="state.typeList"
           ></ft-radio>
         </el-form-item>
-        <span class="tips" v-if="formData.resourceType === 0">*模型文件必须小于100M</span>
+        <div class="tips" v-if="formData.resourceType === 0">*模型文件必须小于100M</div>
         <template v-if="formData.resourceType !== 5">
           <el-form-item label="上传文件:">
             <div class="upload-box">
@@ -69,7 +69,7 @@
           <div class="zip-content flex">
             <div class="demo-carousel">
               <h3>上传天空盒图片组</h3>
-              <h5 class="mb-20">1.准备图片组</h5>
+              <!-- <h5 class="mb-20">1.准备图片组</h5> -->
               <p class="mb-20">
                 天空盒由六张图片组成，分别代表在上、下、左、右、前、后方向立方体的贴图，请准备好包含如下格式内容的文件夹。
               </p>
@@ -150,54 +150,33 @@ import { computed, defineEmits, defineProps, reactive, watch } from 'vue';
 import { fileToBase64, getFileUrl, getVideoBase64 } from '@/utils/file';
 import { minioUploadFile } from '@/api/build';
 import modelImg from '@/assets/images/assets-icon-modal.png';
-import { acceptList } from '@/option/config';
+import { acceptList, acceptTypeList } from '@/option/config';
 import { ElMessage } from 'element-plus';
 
 const emits = defineEmits(['update:modelValue', 'close']);
 const props = defineProps({
   modelValue: { type: String },
   title: { type: String, default: '上传素材' },
-  typeList: {
-    type: Array,
-    default: () => [
-      { id: 1, label: '图片', value: 1 },
-      { id: 2, label: '视频', value: 2 },
-      { id: 2, label: 'hdr', value: 3 },
-      { id: 3, label: 'zip压缩包', value: 5 }
-    ]
-  },
-  acceptInfo: {
-    type: Object,
-    default: () => {
-      return { 1: ['.png', '.jpg', '.gif'], 2: ['.mp4', '.webm'], 5: ['.zip'] };
-    }
-  },
+  resourceType: { type: [Number, String], default: 0 },
   formInfo: {
     type: Object,
     default: () => {}
   }
 });
 
-const typeList = computed(() => {
-  return props.typeList;
-});
 const state = reactive({
   uploadList: [],
   uploadFile: '',
-  videoCover: ''
+  videoCover: '',
+  typeList: []
 });
 const formData = reactive({
-  resourceType: typeList.value[0].value,
+  resourceType: null,
   file: '',
   uploadSrc: '',
   fileName: ''
 });
 const accept = computed(() => {
-  console.log(
-    '%c [  ]-190',
-    'font-size:13px; background:#f29e93; color:#ffe2d7;',
-    acceptList[formData.resourceType]?.toString()
-  );
   return acceptList[formData.resourceType]?.toString();
 });
 // 切换类型选择
@@ -261,6 +240,18 @@ watch(
   (n) => {
     formData.uploadSrc = n.groupId;
     state.uploadList = n.groupList;
+  },
+  { immediate: true }
+);
+watch(
+  () => props.resourceType,
+  (n) => {
+    const type = typeof n !== 'object' ? [n] : n;
+    state.typeList = [];
+    type.forEach((item) => {
+      state.typeList.push(acceptTypeList[Number(item)]);
+    });
+    formData.resourceType = state.typeList[0].value;
   },
   { immediate: true }
 );
@@ -406,7 +397,9 @@ watch(
 .tips {
   color: var(--red-color);
   opacity: 0.6;
-  padding: 110px;
+  padding-left: 110px;
+  margin-top: -16px;
+  margin-bottom: 10px;
 }
 .system-color {
   color: var(--system-color);
