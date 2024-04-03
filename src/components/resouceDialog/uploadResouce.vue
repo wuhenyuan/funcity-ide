@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2024-03-05 14:38:25
- * @LastEditTime: 2024-04-01 18:23:59
+ * @LastEditTime: 2024-04-03 11:32:39
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\resouceDialog\uploadResouce.vue
@@ -23,6 +23,7 @@
             :list="typeList"
           ></ft-radio>
         </el-form-item>
+        <span class="tips" v-if="formData.resourceType === 0">*模型文件必须小于100M</span>
         <template v-if="formData.resourceType !== 5">
           <el-form-item label="上传文件:">
             <div class="upload-box">
@@ -73,10 +74,14 @@
                 天空盒由六张图片组成，分别代表在上、下、左、右、前、后方向立方体的贴图，请准备好包含如下格式内容的文件夹。
               </p>
               <p class="mb-20">图片名称以及格式与示例保持一致。</p>
+              <p class="mb-20">
+                目前仅支持 <span class="system-color">png</span> 及
+                <span class="system-color">jpg</span> 格式图片
+              </p>
               <div class="example-area">
                 <div class="folder ml-8">
-                  <span class="iconfont uinnova iconfont-folder-open mr-4"></span>
-                  skyImgFolder
+                  <span class="iconfont uinnova iconfont-zip mr-4"></span>
+                  skyImgFolder.zip
                 </div>
                 <ul>
                   <li class="pl-10 ml-24">
@@ -207,6 +212,11 @@ const handleClose = () => {
 const uploadFile = async (options) => {
   if (formData.resourceType < 0) return;
   const { file } = options;
+  if (formData.resourceType === 0 && file.size / 1024 / 1024 > 100) {
+    formData.file = null;
+    ElMessage.error('模型文件必须小于100M');
+    return;
+  }
   if (formData.resourceType === 1) {
     const base64file = await fileToBase64(file);
     formData.file = base64file;
@@ -392,5 +402,15 @@ watch(
       border: none !important;
     }
   }
+}
+.tips {
+  color: var(--red-color);
+  opacity: 0.6;
+  padding: 110px;
+}
+.system-color {
+  color: var(--system-color);
+  font-weight: 600;
+  font-size: 14px;
 }
 </style>
