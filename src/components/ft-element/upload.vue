@@ -1,7 +1,7 @@
 <!--
  * @Author: your name
  * @Date: 2023-04-23 14:08:27
- * @LastEditTime: 2024-04-01 14:28:26
+ * @LastEditTime: 2024-04-02 14:55:27
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\ft-element\upload.vue
@@ -80,15 +80,22 @@
       {{ bottomLabel }}
     </div>
   </div>
-  <resouceDialog
+  <ft-dialog
+    class="resouceDialog"
     v-if="resouceDialogVisible"
+    title="素材选择"
     :visible="resouceDialogVisible"
-    v-model="modelData"
-    :accept="acceptList"
-    @change="handleChangeResouce"
-    :resourceType="props.resourceType"
     @close="resouceDialogVisible = false"
-  />
+  >
+    <resouceDialog
+      v-model="modelData"
+      :accept="acceptList"
+      :type="1"
+      :resourceType="resourceType"
+      @change="handleChangeResouce"
+      @close="resouceDialogVisible = false"
+    />
+  </ft-dialog>
 </template>
 <script setup>
 import { defineProps, defineEmits, ref, watch, computed, reactive } from 'vue';

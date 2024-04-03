@@ -1,18 +1,13 @@
 <!--
  * @Author: Su
  * @Date: 2024-02-27 16:39:52
- * @LastEditTime: 2024-03-28 17:13:13
+ * @LastEditTime: 2024-04-03 17:15:17
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\resouceDialog\index.vue
 -->
 <template>
-  <ft-dialog
-    class="resouceDialog"
-    :title="!type ? '资源选择' : '素材选择'"
-    :visible="dislogVisible"
-    @close="handleClose"
-  >
+  <div class="resouce-container">
     <div class="header flex">
       <div
         :class="[`header-item`, { active: item.id === state.activeHeader }]"
@@ -28,7 +23,10 @@
       <div class="menu">
         <div
           @click.stop="handleClickMenu(item)"
-          :class="[`menu-list`, { active: state.menuActive === item.id }]"
+          :class="[
+            `menu-list`,
+            { active: state.menuActive === item.id || state.menuActive?.id === item.id }
+          ]"
           v-for="item in state.headerData[state.activeHeader].list"
           :key="item.id"
           :title="item.label"
@@ -54,8 +52,8 @@
               :key="item"
               @click="handleChoose(item)"
               @dblclick="handleSetModel(item)"
-              :url="getFileType(item.url) === 'zip' ? item.cover : item.url"
-              :name="item.name"
+              :url="getUrlKey(item)"
+              :name="item.name || item.label"
               :fileName="item.fileName"
               :time="item.updatedTime"
             />
@@ -74,19 +72,21 @@
         </div>
       </div>
     </div>
-  </ft-dialog>
+  </div>
   <uploadResouce
     @close="state.visible = false"
     v-if="state.showUploadResouce && state.visible"
     v-model="state.showUploadResouce"
     :formInfo="formData"
+    :resourceType="resourceType"
   />
 </template>
 
 <script setup>
-import { onMounted, reactive, defineEmits, defineProps, computed, watch, ref } from 'vue';
+import { onMounted, reactive, defineEmits, defineProps, watch, ref } from 'vue';
 import { getAssetsGroup, getVisualAssetDetailList, copyFileToVector } from '@/api/asset';
 import { getFileType, strToJson } from '@/utils/util';
+import { acceptList } from '@/option/config';
 import uploadResouce from '@/components/resouceDialog/uploadResouce.vue';
 import { ElMessage } from 'element-plus';
 import { useStore } from 'vuex';
@@ -97,12 +97,10 @@ const props = defineProps({
   modelValue: { type: String },
   // 0代表资源。1代表素材
   type: { type: Number, default: 1 },
+  active: { type: String, default: '' },
   visible: { type: Boolean, default: false },
   accept: { type: [String, Array], default: () => [] },
-  resourceType: { type: [String, Number], default: 1 }
-});
-const dislogVisible = computed(() => {
-  return props.visible;
+  resourceType: { type: [String, Number], default: 0 }
 });
 const state = reactive({
   chooseImg: '',
@@ -112,19 +110,13 @@ const state = reactive({
     pageTotal: 1,
     pages: 1
   },
-  acceptInfo: {
-    1: ['.png', '.jpg', '.gif'],
-    2: ['.mp4', '.webm'],
-    3: ['.hdr'],
-    4: ['.geojson', '.json'],
-    5: ['.zip']
-  },
+  acceptInfo: acceptList,
   visible: false,
   showUploadResouce: false,
   activeHeader: 0,
   headerData: [
     // 使用大屏的资产
-    { id: 0, name: '系统资产', mode: 'systemCityGroups', list: [] },
+    { id: 0, name: '系统资产', mode: 'systemCityGroups', base: '/city', list: [] },
     {
       id: 1,
       name: '我的',
@@ -154,6 +146,21 @@ const formData = ref({
   groupId: null,
   groupList: []
 });
+const getUrlKey = (item) => {
+  let key = '';
+  switch (getFileType(item.url)) {
+    case 'zip':
+      key = item.cover;
+      break;
+    case 'glb':
+      key = item.img;
+      break;
+    default:
+      key = item.url;
+      break;
+  }
+  return key;
+};
 // 获取图标资源
 const getIconData = async () => {
   state.headerData = await getAssetsGroup().then((res) => {
@@ -173,30 +180,44 @@ const getIconData = async () => {
     return state.headerData;
   });
 };
-// 获取右侧资源列表
-const getAssetDetailList = (current = 1) => {
-  // 系统资产city/publicResource 我的
+const getParamsAndBase = (current, type) => {
+  const resourceType = Number(type);
   let params = {
     size: state.pageQuery.pageSize,
     current,
-    // 文件类型 1.个人大屏文件,2.个人页面资产,3.个人场景资产,4.城市编辑器资产
+    // 文件类型 1.个人大屏文件，2.个人页面资产，3.个人场景资产，4.城市编辑器资产
     fileType: '4',
-    groupId: state.menuActive || -2,
+    groupId: [0, 4].includes(resourceType) ? state.menuActive.id || -2 : state.menuActive || -2,
     // 时间排序方式： 1.按修改时间倒序排序 2.按新增时间倒序排序D
     time: 1,
-    // 资源类型 0.三维模型,1.图片2.视频，3.材质贴图
-    resourceType: props.resourceType
+    // 资源类型 0.三维模型，1.图片2.视频，3.材质贴图4.glb,5.zip
+    resourceType
   };
   let base = '/minio';
-  if (state.activeHeader === 0) {
-    params = {
-      size: state.pageQuery.pageSize,
-      current,
-      groupIds: [state.menuActive],
-      type: 1
-    };
-    base = '/city/publicResource';
+  if (!state.activeHeader) {
+    params =
+      state.headerData[0].base === '/scene'
+        ? {
+            size: state.pageQuery.pageSize,
+            current,
+            groupIds: state.menuActive.ids || state.menuActive.id || state.menuActive
+          }
+        : {
+            size: state.pageQuery.pageSize,
+            current,
+            type: [0, 4].includes(resourceType) ? 0 : 1,
+            groupIds: [state.menuActive.ids || state.menuActive.id || state.menuActive || -2]
+          };
+    base = `${state.headerData[0].base}/publicResource`;
   }
+  return { params, base };
+};
+// 获取右侧资源列表
+const getAssetDetailList = (current = 1) => {
+  const { resourceType } = props;
+  const { params, base } = getParamsAndBase(current, resourceType);
+  state.menuData = [];
+
   getVisualAssetDetailList(params, base)
     .then((res) => {
       const { success, result } = res.data;
@@ -210,8 +231,15 @@ const getAssetDetailList = (current = 1) => {
     });
 };
 const handleClickMenu = (item) => {
-  if (state.menuActive === item.id) return;
-  state.menuActive = item.id;
+  const { resourceType } = props;
+  if (Number(resourceType) === 0 || Number(resourceType) === 4) {
+    if (state.menuActive?.id === item.id) return;
+    state.menuActive = item;
+  } else {
+    if (state.menuActive === item.id) return;
+    state.menuActive = item.id;
+  }
+
   formData.value.groupId = item.id;
   formData.value.groupList = state.headerData[state.activeHeader].list.map((key) => {
     return { label: key.name, value: key.id };
@@ -220,12 +248,13 @@ const handleClickMenu = (item) => {
 };
 const handleChangeTab = (item) => {
   state.activeHeader = item.id;
+  state.pageQuery.pageSize = item.id === 0 ? 6 : 5;
   handleClickMenu(item.list[0]);
 };
 // 关闭
 const handleClose = () => {
+  console.log('%c [ handleClose ]-229', 'font-size:13px; background:#dd0bec; color:#ff4fff;');
   emits('close');
-  // emits('update:modelValue', false);
 };
 // 图片选择
 const handleChoose = (res) => {
@@ -233,16 +262,16 @@ const handleChoose = (res) => {
 };
 // 双击确认--将资源复制
 const handleSetModel = (item) => {
-  const id = localStorage.getItem('sceneId');
-  copyFileToVector(
-    `moduleId=${id}&url=${state.chooseImg.url}&resourceType=${props.resourceType}`
-  ).then((res) => {
-    const { code, result, message } = res.data;
-    if (code !== 200) {
-      ElMessage.error(message);
-      return;
-    }
-    if (props.accept.indexOf(getFileType(result.url)) >= 0) {
+  if (props.accept.indexOf(getFileType(item.url)) >= 0) {
+    const id = localStorage.getItem('sceneId');
+    copyFileToVector(
+      `moduleId=${id}&url=${state.chooseImg.url}&resourceType=${props.resourceType}`
+    ).then((res) => {
+      const { code, result, message } = res.data;
+      if (code !== 200) {
+        ElMessage.error(message);
+        return;
+      }
       if (result.dropList) {
         result.dropList = strToJson(result.dropList);
       }
@@ -257,16 +286,33 @@ const handleSetModel = (item) => {
         emits('change', { ...result, cover: result.dropList[0] });
       }
       handleClose();
-    } else {
-      ElMessage.error('文件格式错误');
-    }
-  });
+    });
+  } else {
+    ElMessage.error('文件格式错误');
+  }
 };
 watch(
   () => state.showUploadResouce,
   () => {
     getAssetDetailList();
   }
+);
+watch(
+  () => props.active,
+  (n) => {
+    if (!n) return;
+    state.resourceType = n.resourceType;
+    state.headerData[0].list = [];
+    if (n.mode) state.headerData[0].mode = n.mode;
+    if (n.base) state.headerData[0].base = n.base;
+    state.accept = n.accept.toString();
+    state.headerData[0].type = n.type ?? null;
+    state.headerData[1].resourceType = n.resourceType ?? null;
+    getIconData().then(() => {
+      if (state.headerData[0].list.length > 0) handleChangeTab(state.headerData[0]);
+    });
+  },
+  { immediate: true }
 );
 onMounted(() => {
   getIconData().then(() => {
@@ -276,6 +322,10 @@ onMounted(() => {
 </script>
 
 <style lang="scss" scoped>
+.resouce-container {
+  width: 100%;
+  height: 100%;
+}
 .header {
   height: 40px;
   line-height: 40px;
@@ -351,6 +401,10 @@ onMounted(() => {
     .content-card {
       height: calc(100% - 40px);
       overflow: auto;
+      padding-left: 20px;
+      box-sizing: border-box;
+      // display: flex;
+      // justify-content: center;
     }
     .img-list {
       // height: 100%;

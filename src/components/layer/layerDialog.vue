@@ -32,6 +32,7 @@
         :is="state.activeTemplate"
         :type="state.active.type"
         :active="state.active"
+        :resourceType="state.active?.resourceType || 0"
         :accept="acceptList['0']"
       />
     </div>
@@ -41,10 +42,7 @@
 <script setup>
 import { onMounted, reactive, defineProps, watch } from 'vue';
 import tileLayerCom from '@/components/layer/components/tileLayer.vue';
-// import vectorSlice from '@/components/layer/components/vectorSlice.vue';
-// import GeoJsonCom from '@/components/layer/components/GeoJson.vue';
-// import TerrainService from '@/components/layer/components/TerrainService.vue';
-import resource from '@/components/layer/components/resource.vue';
+import resouceDialog from '@/components/resouceDialog/index.vue';
 import { acceptList } from '@/option/config';
 
 const props = defineProps({
@@ -68,7 +66,7 @@ const state = reactive({
       resourceType: 4,
       mode: 'systemCityGroups',
       base: '/city',
-      template: resource,
+      template: resouceDialog,
       disabled: true,
       accept: acceptList[4],
       typeList: [{ id: 1, label: '矢量', value: 4 }]
@@ -81,7 +79,7 @@ const state = reactive({
       resourceType: 0,
       mode: 'systemModelGroups',
       base: '/scene',
-      template: resource,
+      template: resouceDialog,
       disabled: true,
       accept: acceptList[0],
       typeList: [{ id: 1, label: '模型', value: 0 }]
