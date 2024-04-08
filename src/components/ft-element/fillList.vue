@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-12-29 15:37:18
- * @LastEditTime: 2024-04-01 17:57:09
+ * @LastEditTime: 2024-04-08 14:34:46
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\ft-element\fillList.vue
@@ -350,6 +350,7 @@ onMounted(() => {
   padding: 3px;
   box-sizing: border-box;
   position: relative;
+  overflow: hidden;
   .fill-list {
     width: 100%;
     height: 100%;
@@ -368,7 +369,8 @@ onMounted(() => {
     align-items: center;
     justify-content: center;
     .fill-list-item-img {
-      width: 20px;
+      // width: 20px;
+      min-width: 5px;
       max-width: 20px;
       height: 20px;
       margin: 1px;

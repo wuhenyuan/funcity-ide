@@ -4,8 +4,8 @@
 /*
  * @Author: 苏东鹏
  * @Date: 2023-10-27 15:33:44
- * @LastEditors: cy
- * @LastEditTime: 2024-04-02 11:12:39
+ * @LastEditors: su
+ * @LastEditTime: 2024-04-08 14:27:15
  * @Description:  Geojson 数据
  */
 // import { GeoJSONVectorTileLayer } from '@maptalks/gl-layers';
@@ -161,7 +161,7 @@ export default class GeoPolygon {
     buildingkeys.forEach((bkey) => {
       this.geometrys[bkey].forEach((geo, index) => {
         if (!geo) return;
-        console.log(geo);
+        // console.log(geo);
         if (index === 0) {
           meshs.push(
             new Building(
