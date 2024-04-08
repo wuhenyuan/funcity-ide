@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2024-03-05 14:38:25
- * @LastEditTime: 2024-04-08 17:23:42
+ * @LastEditTime: 2024-04-08 17:43:26
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\resouceDialog\uploadResouce.vue
@@ -191,6 +191,7 @@ const handleClose = () => {
 const uploadFile = async (options) => {
   if (formData.resourceType < 0) return;
   const { file } = options;
+  // const loading = file.size / 1024 / 1024 > 100;
   // if (formData.resourceType === 0 && file.size / 1024 / 1024 > 100) {
   //   formData.file = null;
   //   ElMessage.error('模型文件必须小于100M');
@@ -225,7 +226,7 @@ const handleSubmit = () => {
   Object.keys(params).forEach((item) => {
     formdata.append(item, params[item]);
   });
-  minioUploadFile(formdata).then((res) => {
+  minioUploadFile(formdata, true).then((res) => {
     const { result } = res.data;
     try {
       emits('change', emits(`update:modelValue`, result.url));

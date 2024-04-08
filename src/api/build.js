@@ -19,11 +19,12 @@ import request from '@/utils/axios';
  * resourceType:''
  * }
  * */
-export const minioUploadFile = (params) =>
+export const minioUploadFile = (params, loading = true) =>
   request({
     url: `/bi-system/minio/uploadFile`,
     method: 'post',
-    data: params
+    data: params,
+    config: { showLoading: loading }
     // headers: {
     //   'Content-Type': 'multipart/form-data'
     // }
