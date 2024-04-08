@@ -33,25 +33,27 @@
         :type="state.active.type"
         :active="state.active"
         :resourceType="state.active?.resourceType || 0"
-        :accept="acceptList['0']"
+        :accept="state.active.accept"
+        v-model="state.layerInfo"
+        @change="handleChange"
       />
     </div>
   </el-dialog>
 </template>
 
 <script setup>
-import { onMounted, reactive, defineProps, watch } from 'vue';
+import { onMounted, reactive } from 'vue';
 import tileLayerCom from '@/components/layer/components/tileLayer.vue';
 import resouceDialog from '@/components/resouceDialog/index.vue';
 import { acceptList } from '@/option/config';
+import { getFileUrl } from '@/utils/file';
+import DataGenerator from '@/funcity/utils/DataGenerator';
+import { ModelConfig } from '@/funcity/config/default';
+import { useStore } from 'vuex';
 
-const props = defineProps({
-  visible: {
-    type: Boolean,
-    default: false
-  }
-});
+const store = useStore();
 const state = reactive({
+  layerInfo: null,
   layerVisible: false,
   menuActive: 1,
   activeTemplate: tileLayerCom,
@@ -86,14 +88,7 @@ const state = reactive({
     }
   ]
 });
-watch(
-  () => props.visible,
-  (n) => {
-    if (n) {
-      // initConfig();
-    }
-  }
-);
+
 // 菜单选择
 const handleSelectMenu = (params) => {
   state.menuActive = params;
@@ -101,6 +96,46 @@ const handleSelectMenu = (params) => {
 const handleClickMenu = (res) => {
   state.activeTemplate = res.template || '';
   state.active = res;
+};
+const getJsonData = async (result, url) => {
+  const geojson = await fetch(url).then((json) => json.json());
+  const data = {
+    ...DataGenerator.generateGeojson(geojson),
+    fileName: result.name,
+    name: result.coverName,
+    url: result.url,
+    dropList: result.dropList,
+    fileType: result.type
+  };
+  store.commit('updateActiveField', {
+    fields: ['layerInfo'],
+    values: [{ name: 'geojson', data }]
+  });
+  // return geojson || {};
+};
+const handleChange = (result) => {
+  if (state.menuActive === 5) {
+    // 模型// 更新模型位置-position
+    const mapCenter = window.funcity.map.getCenter();
+    const modelConfigClone = JSON.parse(JSON.stringify(ModelConfig));
+    modelConfigClone.rightSideOptions.position = [mapCenter.x, mapCenter.y, 100];
+    const data = {
+      ...modelConfigClone,
+      fileName: result.name,
+      name: result.coverName,
+      url: result.url,
+      fileType: 'model'
+    };
+
+    store.commit('updateActiveField', {
+      fields: ['layerInfo'],
+      values: [{ name: 'model', data }]
+    });
+  } else if (state.menuActive === 6) {
+    // 矢量
+    const fullFileUrl = getFileUrl(result.url);
+    getJsonData(result, fullFileUrl);
+  }
 };
 onMounted(() => {});
 </script>
