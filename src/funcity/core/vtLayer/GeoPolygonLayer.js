@@ -63,9 +63,9 @@ class GeoPolygonLayer {
   //   console.log('handleAOEffect');
   // }
 
-  initLayerByConfig(config) {
+  initLayerByConfig(config, opts) {
     this.configs = config;
-    const entity = new GeoPolygon(this.viewer, config);
+    const entity = new GeoPolygon(this.viewer, { ...config, onload: opts.onload });
     this.entities.set(config.id, entity);
     return entity;
   }

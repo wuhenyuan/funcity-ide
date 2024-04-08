@@ -3,7 +3,7 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-11-28 14:36:33
  * @LastEditors: cy
- * @LastEditTime: 2024-03-26 17:07:05
+ * @LastEditTime: 2024-04-08 15:51:59
  * @FilePath: \funcity-ide\src\funcity\core\LayerHandler\index.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -192,12 +192,27 @@ export default class LayerHandler {
   // 加载geojson数据
   loadGeojson(data, options) {
     if (data.dataType === 'line') {
-      this.labor.geoLineLabor.initLayerByConfig(data, { isinit: options.isinit });
+      this.labor.geoLineLabor.initLayerByConfig(data, {
+        isinit: options.isinit,
+        onload: () => {
+          console.log('加载完成');
+        }
+      });
     } else if (data.dataType === 'point') {
-      this.labor.geoPointLabor.initLayerByConfig(data, { isinit: options.isinit });
+      this.labor.geoPointLabor.initLayerByConfig(data, {
+        isinit: options.isinit,
+        onload: () => {
+          console.log('加载完成');
+        }
+      });
     }
     if (data.dataType === 'polygon') {
-      this.labor.geoPolygonLabor.initLayerByConfig(data, { isinit: options.isinit });
+      this.labor.geoPolygonLabor.initLayerByConfig(data, {
+        isinit: options.isinit,
+        onload: () => {
+          console.log('加载完成');
+        }
+      });
     }
   }
 
@@ -205,10 +220,24 @@ export default class LayerHandler {
   loadTiles(data) {
     switch (data.layerType) {
       case 'wmts':
-        this.labor.tilelayers.push(new FTTileLayer(this.viewer, data));
+        this.labor.tilelayers.push(
+          new FTTileLayer(this.viewer, {
+            ...data,
+            onload: () => {
+              console.log('加载完成');
+            }
+          })
+        );
         break;
       case 'wms':
-        this.labor.tilelayers.push(new FTWmsTileLayer(this.viewer, data));
+        this.labor.tilelayers.push(
+          new FTWmsTileLayer(this.viewer, {
+            ...data,
+            onload: () => {
+              console.log('加载完成');
+            }
+          })
+        );
 
         break;
       default:
@@ -217,7 +246,12 @@ export default class LayerHandler {
   }
 
   loadModel(data) {
-    this.labor.modelLabor.initLayerByConfig(data);
+    this.labor.modelLabor.initLayerByConfig({
+      ...data,
+      onload: () => {
+        console.log('加载完成');
+      }
+    });
   }
 
   // 加载地形服务
