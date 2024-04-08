@@ -5,14 +5,14 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2023-06-05 19:56:06
- * @LastEditors: cy
- * @LastEditTime: 2024-04-02 15:43:18
+ * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2024-04-08 11:09:23
  */
 import * as maptalks from 'maptalks';
 import { BaseObject } from 'maptalks.three';
 import * as BufferGeometryUtils from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import * as THREE144 from '@/funcity/lib/three144';
 import { GeoUtil } from './geoutil/index';
-import * as THREE144 from '../lib/three144';
 import * as meshline from './meshline/main';
 // import meshline from './meshline/meshline';
 

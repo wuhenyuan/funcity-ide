@@ -3,11 +3,11 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2023-06-19 14:10:27
- * @LastEditors: cy
- * @LastEditTime: 2024-04-02 15:45:35
+ * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2024-04-08 11:09:55
  */
 /* eslint-disable import/prefer-default-export */
-import * as THREE from '../../../lib/three144';
+import * as THREE from '@/funcity/lib/three144';
 
 export function MeshLineRaycast(raycaster, intersects) {
   const inverseMatrix = new THREE.Matrix4();
