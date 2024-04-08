@@ -88,7 +88,10 @@
                       `city-name`,
                       {
                         active:
-                          state.activeCity === city.name || state.selectCityCode == city.adcode
+                          state.activeCity === city.name || state.selectCityCode == city.adcode,
+                        notActive:
+                          (state.activeCity || state.selectCityCode) &&
+                          (state.activeCity !== city.name || state.selectCityCode !== city.adcode)
                       }
                     ]"
                     @click.stop="handleClickCity(city, $event)"
@@ -98,7 +101,9 @@
                   <div
                     :class="[
                       `city-contents flex flex-wrap  range-dialog vivify pullRight`,
-                      { cityContentActive: state.activeCity === city.name }
+                      {
+                        cityContentActive: state.activeCity === city.name
+                      }
                     ]"
                     v-if="
                       state.activeCity === city.name &&
@@ -260,6 +265,19 @@ const isActiveCounties = (params) => {
   const isActive = activeCodeArr.filter((item) => Number(item) === Number(code));
   return isActive.length > 0;
 };
+// const isNotActiveCounties = (params) => {
+//   console.log(
+//     'state.activeCity || state.selectCityCode',
+//     state.activeCity,
+//     state.selectCityCode,
+//     params
+//   );
+//   return (
+//     (state.activeCity || state.selectCityCode) &&
+//     (state.activeCity !== params.name || state.selectCityCode !== params.adcode)
+//   );
+// };
+
 /**
  * 区域选中
  * 已存在选中则取消
@@ -389,6 +407,10 @@ onMounted(() => {
   & > * {
     user-select: none;
   }
+  .notActive {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
   .range-header {
     height: 40px;
     line-height: 40px;
@@ -458,10 +480,6 @@ onMounted(() => {
         cursor: pointer;
         &.active {
           color: var(--system-color);
-        }
-        &.notActive {
-          opacity: 0.5;
-          cursor: not-allowed;
         }
         &.free {
           color: var(--system-color);
@@ -580,6 +598,7 @@ onMounted(() => {
           &.active {
             color: var(--system-color);
             font-weight: 200;
+            opacity: 1 !important;
           }
         }
         .city-contents {
