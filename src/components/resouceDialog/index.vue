@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2024-02-27 16:39:52
- * @LastEditTime: 2024-04-03 17:15:17
+ * @LastEditTime: 2024-04-08 11:57:12
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\resouceDialog\index.vue
@@ -253,7 +253,6 @@ const handleChangeTab = (item) => {
 };
 // 关闭
 const handleClose = () => {
-  console.log('%c [ handleClose ]-229', 'font-size:13px; background:#dd0bec; color:#ff4fff;');
   emits('close');
 };
 // 图片选择
@@ -262,7 +261,7 @@ const handleChoose = (res) => {
 };
 // 双击确认--将资源复制
 const handleSetModel = (item) => {
-  if (props.accept.indexOf(getFileType(item.url)) >= 0) {
+  if (props.accept.toString().indexOf(getFileType(item.url)) >= 0) {
     const id = localStorage.getItem('sceneId');
     copyFileToVector(
       `moduleId=${id}&url=${state.chooseImg.url}&resourceType=${props.resourceType}`
@@ -283,7 +282,11 @@ const handleSetModel = (item) => {
 
       // 返回所选全部结果
       if (state.chooseImg) {
-        emits('change', { ...result, cover: result.dropList[0] });
+        emits('change', {
+          ...result,
+          cover: result.dropList[0],
+          coverName: item.name || item.label
+        });
       }
       handleClose();
     });
