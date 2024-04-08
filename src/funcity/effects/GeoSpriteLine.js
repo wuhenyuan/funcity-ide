@@ -12,7 +12,7 @@ import * as maptalks from 'maptalks';
 import { BaseObject } from 'maptalks.three';
 import * as BufferGeometryUtils from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { GeoUtil } from './geoutil/index';
-import * as THREE144 from './three144';
+import * as THREE144 from '../lib/three144';
 import * as meshline from './meshline/main';
 // import meshline from './meshline/meshline';
 

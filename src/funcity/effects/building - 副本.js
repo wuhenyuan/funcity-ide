@@ -11,9 +11,9 @@
 /* eslint-disable no-sequences */
 /* eslint-disable no-plusplus */
 /* eslint-disable no-unused-expressions */
-// import * as THREE from 'three';
+// import * as THREE from '@/funcity/lib/three144';
 
-import * as THREE from 'three';
+import * as THREE from '@/funcity/lib/three144';
 import * as maptalks from 'maptalks';
 import { BaseObject } from 'maptalks.three';
 // import { setMinioUrl } from '../config';

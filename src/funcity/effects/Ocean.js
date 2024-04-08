@@ -1,7 +1,7 @@
 /* eslint-disable import/extensions */
 /* eslint-disable no-multi-assign */
 /* eslint-disable no-param-reassign */
-import * as THREE from 'three';
+import * as THREE from '@/funcity/lib/three144';
 import earcut from 'earcut';
 // import { Water } from 'three/examples/jsm/objects/Water2.js';
 import * as BufferGeometryUtils from 'three/examples/jsm/utils/BufferGeometryUtils.js';

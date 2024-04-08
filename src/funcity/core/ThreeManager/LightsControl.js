@@ -9,7 +9,7 @@
 /* eslint-disable class-methods-use-this */
 
 import * as maptalks from 'maptalks';
-import * as THREE from 'three';
+import * as THREE from '@/funcity/lib/three144';
 
 export default class LightsControl {
   constructor(viewer) {

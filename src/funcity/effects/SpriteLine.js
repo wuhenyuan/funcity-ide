@@ -5,13 +5,13 @@
  * @Autor: xjh
  * @Date: 2023-06-05 19:56:06
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-02-18 14:44:47
+ * @LastEditTime: 2024-04-07 17:06:25
  */
-import * as THREE from 'three';
+import * as THREE from '@/funcity/lib/three144';
 import * as maptalks from 'maptalks';
 import { BaseObject } from 'maptalks.three';
 
-import * as ftthree from '../lib/ftthree.esm';
+// import * as THREE from '../lib/THREE.esm';
 import { GeoUtil } from './geoutil/index';
 import * as meshline from './meshline/main';
 
@@ -199,20 +199,20 @@ export default class SpriteLine extends BaseObject {
 
 export const createWallLine = (options, layer) => {
   const { positions, textureURL, name, color, lindeWidth, dz } = options;
-  const geometry = new ftthree.BufferGeometry();
+  const geometry = new THREE.BufferGeometry();
   const pointsArray = [];
   for (let i = 0; i < positions.length; i += 1) {
     const pos = layer.coordinateToVector3(positions[i]);
-    pointsArray.push(new ftthree.Vector3(pos.x, pos.y, dz || 0.1));
+    pointsArray.push(new THREE.Vector3(pos.x, pos.y, dz || 0.1));
   }
   geometry.setFromPoints(pointsArray);
   const meshLine = new meshline.MeshLine();
   meshLine.setGeometry(geometry);
 
-  const texture = new ftthree.TextureLoader().load(textureURL);
+  const texture = new THREE.TextureLoader().load(textureURL);
   texture.anisotropy = 16;
-  texture.wrapS = ftthree.RepeatWrapping;
-  texture.wrapT = ftthree.RepeatWrapping;
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.wrapT = THREE.RepeatWrapping;
   const camera = layer.getCamera();
   const material = new meshline.MeshLineMaterial({
     map: texture,
@@ -225,7 +225,7 @@ export const createWallLine = (options, layer) => {
     far: camera.far,
     repeat: new THREE.Vector2(1, 12)
   });
-  const line = new ftthree.Mesh(meshLine.geometry, material);
+  const line = new THREE.Mesh(meshLine.geometry, material);
   line.name = name;
   return line;
 };
