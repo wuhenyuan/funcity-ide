@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2021-04-22 17:48:38
- * @LastEditTime: 2024-03-26 10:13:01
+ * @LastEditTime: 2024-04-08 14:29:03
  * @LastEditors: su
  * @Description: In User Settings Edit
  * @FilePath: \funcity-ide\src\utils\axios.js
@@ -96,7 +96,6 @@ axios.interceptors.response.use(
     // 响应头'X-Access-Token'更新本地
     const xAccessToken =
       response.headers['x-access-token'] || response.headers['X-Access-Token'] || '';
-    console.log('更新token: ', xAccessToken);
     if (xAccessToken) setToken(xAccessToken);
     isExpire = false;
     return response;
