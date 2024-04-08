@@ -2,7 +2,7 @@
 /*
  * @Author: your name
  * @Date: 2021-05-13 16:35:26
- * @LastEditTime: 2024-03-25 11:31:06
+ * @LastEditTime: 2024-04-08 10:14:32
  * @LastEditors: su
  * @Description: In User Settings Edit
  * @FilePath: \funcity-ide\src\utils\util.js
@@ -279,4 +279,9 @@ export const strToJson = (str) => {
   return arr.map((item) => {
     return item.replace(/^\s+|\s+$/g, '');
   });
+};
+// 判断后四位是否都为0
+export const isLastFourDigitsZero = (res) => {
+  const regex = /^(\d+)0{4}$/;
+  return regex.test(res);
 };
