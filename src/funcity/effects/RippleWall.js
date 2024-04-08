@@ -6,8 +6,8 @@
 // import * as THREE from 'three';
 import * as maptalks from 'maptalks';
 import { BaseObject } from 'maptalks.three';
+import * as THREE from '@/funcity/lib/three144';
 import { setMinioUrl } from '../config';
-import * as THREE from './three144';
 
 export default class RippleWall extends BaseObject {
   constructor(polygon, material, options, layer) {
