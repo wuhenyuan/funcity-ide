@@ -4,7 +4,7 @@
       <div class="layer-title flex flex-center fs-16">
         <i class="iconfont"></i>
         <div class="scene-label">
-          <div class="scene-name">
+          <div class="scene-name text-overflow" :title="state.cloudData?.name || '未标题'">
             {{ state.cloudData?.name || '未标题' }}
           </div>
           <!-- <div class="scene-version flex flex-justify-between">
@@ -180,7 +180,8 @@ watch(
       width: calc(100% - 46px);
     }
     .layer-title {
-      width: 196px;
+      // width: 196px;
+      width: 305px;
       justify-content: flex-start;
       padding-right: 2px;
       box-sizing: border-box;

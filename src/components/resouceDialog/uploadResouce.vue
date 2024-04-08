@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2024-03-05 14:38:25
- * @LastEditTime: 2024-04-03 17:25:14
+ * @LastEditTime: 2024-04-08 17:23:42
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\resouceDialog\uploadResouce.vue
@@ -23,7 +23,7 @@
             :list="state.typeList"
           ></ft-radio>
         </el-form-item>
-        <div class="tips" v-if="formData.resourceType === 0">*模型文件必须小于100M</div>
+        <!-- <div class="tips" v-if="formData.resourceType === 0">*模型文件必须小于100M</div> -->
         <template v-if="formData.resourceType !== 5">
           <el-form-item label="上传文件:">
             <div class="upload-box">
@@ -191,11 +191,11 @@ const handleClose = () => {
 const uploadFile = async (options) => {
   if (formData.resourceType < 0) return;
   const { file } = options;
-  if (formData.resourceType === 0 && file.size / 1024 / 1024 > 100) {
-    formData.file = null;
-    ElMessage.error('模型文件必须小于100M');
-    return;
-  }
+  // if (formData.resourceType === 0 && file.size / 1024 / 1024 > 100) {
+  //   formData.file = null;
+  //   ElMessage.error('模型文件必须小于100M');
+  //   return;
+  // }
   if (formData.resourceType === 1) {
     const base64file = await fileToBase64(file);
     formData.file = base64file;
