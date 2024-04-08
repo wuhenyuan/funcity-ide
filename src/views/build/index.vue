@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2024-04-02 20:22:51
+ * @LastEditTime: 2024-04-07 11:47:52
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -99,7 +99,6 @@ import mapTop from '@/views/build/components/mapTop.vue';
 import rangeSelect from '@/views/build/components/rangeSelect.vue';
 import layerConfig from '@/views/build/components/layerConfig.vue';
 import mapControl from '@/views/build/components/mapControl.vue';
-// import submenu from '@/views/build/components/submenu.vue';
 import effectTemplate from '@/views/build/components/effectTemplate.vue';
 import {
   cityScenesSave,
@@ -660,7 +659,7 @@ const handleRangeClick = (params) => {
     activeStatus: true,
     dataType: 'system',
     // 风格类型 后续使用动态参数
-    styleCode: '001',
+    styleCode: Number(store.state.active.styleType),
     ...params
   };
   loadingController.showLoading(true, 90);

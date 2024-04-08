@@ -18,7 +18,13 @@
       <!-- 热门城市  存在已选中城市 其他城市置灰-->
       <div class="hotCities flex flex-wrap">
         <div
-          :class="[`cityItem`, { active: state.selectCityCode === item.code }]"
+          :class="[
+            `cityItem`,
+            {
+              active: state.selectCityCode === item.code,
+              notActive: state.selectCityCode && state.selectCityCode !== item.code
+            }
+          ]"
           v-for="item in state.hotCity"
           :key="item"
         >
@@ -144,14 +150,6 @@
             <p class="total-num-empty">
               <span>请在上方选择所需区域</span>
             </p>
-            <!-- <p class="total-num" style="display: none">
-              <span class="text-big"> 0</span>个范围，共 <span class="text-big">0</span>km²，含<span
-                class="text-big"
-              >
-                0</span
-              >栋建筑<span>; 预估价格: </span> <span class="text-big text-price">0</span
-              ><span>元</span>
-            </p> -->
           </div>
         </div>
         <div class="title-content">
@@ -182,7 +180,7 @@
 import { computed, nextTick, onMounted, reactive, defineEmits, watch } from 'vue';
 import { allCityData } from '@/option/cityConfig';
 import { ElMessageBox } from 'element-plus';
-import { classifiedArray, descSortToLetter, trim } from '@/utils/util';
+import { classifiedArray, descSortToLetter, trim, isLastFourDigitsZero } from '@/utils/util';
 import { getHotCity, getCityDistrict } from '@/api/build';
 import { useStore } from 'vuex';
 import { cloneDeep } from 'lodash';
@@ -227,11 +225,6 @@ const initCityData = computed(() => {
 
   return descSortToLetter(params, 'name');
 });
-// 判断后四位是否都为0
-function isLastFourDigitsZero(num) {
-  const regex = /^(\d+)0{4}$/;
-  return regex.test(num);
-}
 
 // 获取热门城市数据
 function getHotCityFun() {
@@ -269,7 +262,7 @@ const isActiveCounties = (params) => {
 };
 /**
  * 区域选中
- * 已存在选中则取消bianji
+ * 已存在选中则取消
  */
 const handleHotCounties = (params) => {
   if (state.selectCityCode === null) state.selectCityCode = params.parentNode;
@@ -279,6 +272,7 @@ const handleHotCounties = (params) => {
   } else {
     const index = state.activeHotProperties.findIndex((item) => item.name === params.name);
     state.activeHotProperties.splice(index, 1);
+    state.selectCityCode = state.activeHotProperties.length > 0 ? params.parentNode : null;
   }
 };
 // 省份单词选中
@@ -304,7 +298,10 @@ const handleClickCity = (params, event) => {
     getCityDistrict(params.adcode).then((cityData) => {
       const { code, result } = cityData.data;
       if (code !== 200) return;
-      state.cityWrapper = result;
+      state.cityWrapper =
+        result.length > 0
+          ? result
+          : [{ ...params, code: params.adcode, parentNode: params.adcode }];
     });
   }
 };
@@ -462,6 +459,10 @@ onMounted(() => {
         &.active {
           color: var(--system-color);
         }
+        &.notActive {
+          opacity: 0.5;
+          cursor: not-allowed;
+        }
         &.free {
           color: var(--system-color);
         }
@@ -594,18 +595,6 @@ onMounted(() => {
           z-index: 3;
           &.cityContentActive {
             top: v-bind('state.cityStyleTop');
-            // &::before {
-            //   content: '';
-            //   width: 0;
-            //   height: 0;
-            //   border-top: 6px solid transparent;
-            //   border-left: 6px solid transparent;
-            //   border-bottom: 6px solid var(--item-bg-color);
-            //   border-right: 6px solid transparent;
-            //   position: absolute;
-            //   top: -12px;
-            //   left: v-bind('state.cityStyleLeft');
-            // }
           }
           .item {
             margin: 5px 5px 0;
