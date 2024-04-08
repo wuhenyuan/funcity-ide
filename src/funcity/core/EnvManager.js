@@ -2,15 +2,16 @@
 /*
  * @Author: 苏东鹏
  * @Date: 2023-10-17 09:57:06
- * @LastEditors: cy
- * @LastEditTime: 2024-03-29 16:28:09
+ * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2024-04-08 10:47:40
  * @Description: 环境效果管理器
  */
 /* eslint-disable prefer-destructuring */
 /* eslint-disable no-param-reassign */
-import * as THREE from 'three';
+// import * as THREE from '@/funcity/lib/three144';
 import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
 import { HDRJPGLoader } from '@monogrid/gainmap-js';
+import * as THREE from '@/funcity/lib/three144';
 import { setMinioUrl } from '../config';
 import Tools from '../utils/Tools';
 

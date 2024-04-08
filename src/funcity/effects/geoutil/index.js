@@ -5,9 +5,9 @@
 /* eslint-disable no-restricted-properties */
 /* eslint-disable no-param-reassign */
 /* eslint-disable class-methods-use-this */
-// import * as THREE from 'three';
+// import * as THREE from '@/funcity/lib/three144';
 
-import * as THREE from 'three';
+import * as THREE from '@/funcity/lib/three144';
 import * as maptalks from 'maptalks';
 
 const PI = Math.PI / 180;

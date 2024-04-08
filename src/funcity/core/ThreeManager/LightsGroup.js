@@ -8,7 +8,7 @@
  */
 /* eslint-disable class-methods-use-this */
 
-import * as THREE from 'three';
+import * as THREE from '@/funcity/lib/three144';
 // const { THREE } = window;
 
 const {

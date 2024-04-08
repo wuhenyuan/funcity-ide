@@ -10,7 +10,7 @@
  */
 // import { GeoJSONVectorTileLayer } from '@maptalks/gl-layers';
 
-import * as THREE from 'three';
+import * as THREE from '@/funcity/lib/three144';
 import * as turf from '@turf/turf';
 import * as maptalks from 'maptalks';
 import BuildingBuffer from '../../../effects/geoutil/buildingbuffer';

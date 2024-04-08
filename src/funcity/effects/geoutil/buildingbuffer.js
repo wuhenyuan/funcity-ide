@@ -11,9 +11,9 @@
 /* eslint-disable no-sequences */
 /* eslint-disable no-plusplus */
 /* eslint-disable no-unused-expressions */
-// import * as THREE from 'three';
+// import * as THREE from '@/funcity/lib/three144';
 
-import * as THREE from 'three';
+import * as THREE from '@/funcity/lib/three144';
 import earcut from 'earcut';
 import * as maptalks from 'maptalks';
 import * as maptalksthree from 'maptalks.three';
