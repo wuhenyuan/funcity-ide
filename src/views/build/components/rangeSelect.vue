@@ -182,16 +182,16 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onMounted, reactive, defineEmits, watch } from 'vue';
+import { computed, nextTick, onMounted, reactive, defineEmits } from 'vue';
 import { allCityData } from '@/option/cityConfig';
 import { ElMessageBox } from 'element-plus';
 import { classifiedArray, descSortToLetter, trim, isLastFourDigitsZero } from '@/utils/util';
 import { getHotCity, getCityDistrict } from '@/api/build';
-import { useStore } from 'vuex';
+// import { useStore } from 'vuex';
 import { cloneDeep } from 'lodash';
 
 const city = ['ABCFGHJLNQSTXYZ', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
-const store = useStore();
+// const store = useStore();
 const emits = defineEmits(['click']);
 const state = reactive({
   allCityData: [],
@@ -353,7 +353,10 @@ const handleAdd = () => {
   };
   emits('click', params);
   state.activeHotProperties = [];
+  state.selectCityCode = null;
   state.dropVisible = false;
+  state.activeHotCity = null;
+  state.activeCity = null;
 };
 function fuzzySearch(data, keyword) {
   const result = [];
@@ -381,13 +384,13 @@ const handleSearch = () => {
     state.allCityData = allCityDataClone;
   }
 };
-watch(
-  () => store.state.active.selectCityCode,
-  (n) => {
-    state.selectCityCode = Number(n);
-  },
-  { immediate: true }
-);
+// watch(
+//   () => store.state.active.selectCityCode,
+//   (n) => {
+//     state.selectCityCode = Number(n);
+//   },
+//   { immediate: true }
+// );
 onMounted(() => {
   state.allCityData = cloneDeep(allCityData);
   nextTick(() => {
