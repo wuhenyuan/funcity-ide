@@ -2,8 +2,8 @@
  * @Description:
  * @Autor: cy
  * @Date: 2023-12-01 15:40:35
- * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-04-02 15:27:46
+ * @LastEditors: cy
+ * @LastEditTime: 2024-04-08 15:31:30
  */
 /* eslint-disable sonarjs/no-identical-functions */
 import * as maptalks from 'maptalks';
@@ -51,7 +51,7 @@ export default class FTTileLayer {
     this.options = JSON.parse(JSON.stringify(options));
     this.tileLayer = null;
     this.added = false;
-    this.initlayer();
+    this.initlayer(options);
     // this.initGui();
   }
 
@@ -197,7 +197,7 @@ export default class FTTileLayer {
     this.remove();
   }
 
-  initlayer() {
+  initlayer(options) {
     const opts = {
       ...this.options.rightSideOptions,
       repeatWorld: false,
@@ -249,6 +249,9 @@ export default class FTTileLayer {
       // this.svgCsf = 'url(#ft-filter)';
       if (this.options.rightSideOptions.maskOptions.enable && !this.added) {
         e.renderer.loadTileImage = this.loadImage(this.cssFilter, this.svgCsf);
+      }
+      if (options.onload) {
+        options.onload();
       }
       this.added = true;
     });

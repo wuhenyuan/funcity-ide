@@ -2,7 +2,7 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-11-07 16:07:10
  * @LastEditors: cy
- * @LastEditTime: 2024-01-09 15:26:27
+ * @LastEditTime: 2024-04-08 15:16:10
  * @FilePath: \funcity-ide\src\funcity\core\vtLayer\geoPointLayer.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -166,6 +166,9 @@ class GeoPointLayer {
       this.resource[config.id] = np;
     } else if (renderType === '热力图') {
       console.log('热力图');
+    }
+    if (options.onload) {
+      options.onload();
     }
   }
 

@@ -25,13 +25,13 @@ export default class Model extends BaseObject {
     const { url } = options;
     const type = url.substring(url.length, url.length - 4);
     if (type === 'gltf' || type === '.glb') {
-      this.loadGltfModel();
+      this.loadGltfModel(options);
     } else {
       throw new Error('目前只支持gltf文件');
     }
   }
 
-  loadGltfModel() {
+  loadGltfModel(options) {
     const loader = new GLTFLoader();
     const dracoLoader = new DRACOLoader();
     dracoLoader.setDecoderPath('three/examples/jsm/libs/draco/');
@@ -66,6 +66,9 @@ export default class Model extends BaseObject {
         if (isAnimationPlay) {
           this.toggleAnimationPlay(isAnimationPlay);
         }
+      }
+      if (options.onload) {
+        options.onload();
       }
     });
   }

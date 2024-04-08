@@ -4,8 +4,8 @@
 /*
  * @Author: 苏东鹏
  * @Date: 2023-10-27 15:33:44
- * @LastEditors: su
- * @LastEditTime: 2024-04-08 14:27:15
+ * @LastEditors: cy
+ * @LastEditTime: 2024-04-08 15:57:42
  * @Description:  Geojson 数据
  */
 // import { GeoJSONVectorTileLayer } from '@maptalks/gl-layers';
@@ -29,6 +29,7 @@ export default class GeoPolygon {
   constructor(viewer, options) {
     this.viewer = viewer;
     window.polygon = this;
+    this.options = options;
     this.initLayerByOpt(viewer, options);
     this.optionsField = {
       区域面: 'planStyle',
@@ -89,6 +90,9 @@ export default class GeoPolygon {
       if (renderType === '建筑效果' && curfillmaker === 1) {
         const curuvtype = rightSideOptions.buildingStyle.fill[curfillmaker].UVType;
         this.setSideUVtype(curuvtype);
+      }
+      if (this.options.onload) {
+        this.options.onload();
       }
       return null;
     });
@@ -877,7 +881,9 @@ export default class GeoPolygon {
         const field = type === 'ao' ? 'aoMapIntensity' : 'emissiveIntensity';
         const mapfield = type === 'ao' ? 'aoMap' : 'emissiveMap';
         sidemat[field] = val;
-        sidemat[mapfield].needsUpdate = true;
+        if (sidemat[mapfield]) {
+          sidemat[mapfield].needsUpdate = true;
+        }
         sidemat.needsUpdate = true;
       }
     });
