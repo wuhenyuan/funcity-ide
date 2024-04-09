@@ -6,16 +6,15 @@
  * @Autor: cy
  * @Date: 2024-01-10 17:49:13
  * @LastEditors: cy
- * @LastEditTime: 2024-04-01 12:09:04
+ * @LastEditTime: 2024-04-09 15:17:23
  */
 /* eslint-disable no-sequences */
 /* eslint-disable no-plusplus */
 /* eslint-disable no-unused-expressions */
-// import * as THREE from '@/funcity/lib/three144';
 
-import * as THREE from '@/funcity/lib/three144';
 import * as maptalks from 'maptalks';
 import { BaseObject } from 'maptalks.three';
+import * as THREE from '../lib/three144';
 // import { setMinioUrl } from '../config';
 
 export default class Building extends BaseObject {

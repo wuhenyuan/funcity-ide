@@ -1,7 +1,6 @@
 /* eslint-disable import/extensions */
 /* eslint-disable no-multi-assign */
 /* eslint-disable no-param-reassign */
-import * as THREE from '@/funcity/lib/three144';
 import earcut from 'earcut';
 // import { Water } from 'three/examples/jsm/objects/Water2.js';
 import * as BufferGeometryUtils from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -9,6 +8,7 @@ import * as maptalks from 'maptalks';
 import { BaseObject } from 'maptalks.three';
 import Water from './Water2';
 import { setMinioUrl } from '../config';
+import * as THREE from '../lib/three144';
 
 // if (import.meta.env.DEV) {
 //   window.THREE = THREE;

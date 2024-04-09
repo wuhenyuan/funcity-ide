@@ -7,11 +7,11 @@
  * @LastEditors: chris.c Chris.C@frontop.cn
  * @LastEditTime: 2024-04-07 17:06:25
  */
-import * as THREE from '@/funcity/lib/three144';
 import * as maptalks from 'maptalks';
 import { BaseObject } from 'maptalks.three';
 
 // import * as THREE from '../lib/THREE.esm';
+import * as THREE from '../lib/three144';
 import { GeoUtil } from './geoutil/index';
 import * as meshline from './meshline/main';
 

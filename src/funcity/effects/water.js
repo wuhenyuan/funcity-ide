@@ -11,14 +11,13 @@
 /* eslint-disable no-sequences */
 /* eslint-disable no-plusplus */
 /* eslint-disable no-unused-expressions */
-// import * as THREE from '@/funcity/lib/three144';
 
-import * as THREE from '@/funcity/lib/three144';
 // eslint-disable-next-line import/extensions
 import { Water } from 'three/examples/jsm/objects/Water2.js';
 import * as maptalks from 'maptalks';
 import { BaseObject } from 'maptalks.three';
 import { setMinioUrl } from '../config';
+import * as THREE from '../lib/three144';
 
 // import { setMinioUrl } from '../config';
 

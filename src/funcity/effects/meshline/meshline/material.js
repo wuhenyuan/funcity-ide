@@ -1,6 +1,5 @@
 /* eslint-disable import/prefer-default-export */
-// import * as THREE from '@/funcity/lib/three144';
-import * as THREE from '@/funcity/lib/three144';
+import * as THREE from '../../../lib/three144';
 
 THREE.ShaderChunk.meshline_vert = [
   '',

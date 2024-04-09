@@ -8,4 +8,8 @@ import * as ftthree from './lib/ftthree.esm';
 export * from './effects';
 export * from './core';
 export * from './utils';
+export * from 'maptalks';
+export * from 'maptalks.three';
+export * from '@maptalks/gl-layers';
+export * from './lib/three144';
 export { ftthree };
