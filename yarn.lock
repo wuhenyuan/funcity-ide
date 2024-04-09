@@ -4977,6 +4977,11 @@ map-obj@^4.0.0:
   resolved "https://registry.npmmirror.com/map-obj/-/map-obj-4.3.0.tgz#9304f906e93faae70880da102a9f1df0ea8bb05a"
   integrity sha512-hdN1wVrZbb29eBGiGjJbeP8JbKjq1urkHJ/LIP/NY48MZ1QVXUsQBV1G1zvYFHn1XE06cwjBsOI2K3Ulnj1YXQ==
 
+maptalks.markercluster@^0.8.8:
+  version "0.8.8"
+  resolved "https://registry.yarnpkg.com/maptalks.markercluster/-/maptalks.markercluster-0.8.8.tgz#38b30c8fa6f7e0e4a8749a27735f0615bcea7c95"
+  integrity sha512-YpOnS3NMNSf+sh+8GNs9I6fNw68aT4Lmt/s0WrJElah1lr+KPzKNIyLTmo+YNIz7llwzViswWaSbddNo9d0cVQ==
+
 maptalks.three@^0.38.1:
   version "0.38.1"
   resolved "https://registry.npmmirror.com/maptalks.three/-/maptalks.three-0.38.1.tgz#59991c200087e8d38dd77c818965035b8a0e5a91"
