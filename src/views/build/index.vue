@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2024-04-08 14:55:58
- * @LastEditors: su
+ * @LastEditTime: 2024-04-09 10:33:21
+ * @LastEditors: cy
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
 -->
@@ -498,7 +498,18 @@ const initScene = (params) => {
     dom.value,
     params,
     process.env.VITE_APP_MINIO_BASE_URL,
-    state.cityResult
+    state.cityResult,
+    {
+      onloadprocess: (num) => {
+        console.log('========================', num * 100);
+        loadingController.showLoading(true, num * 100);
+        if (num === 1) {
+          setTimeout(() => {
+            loadingController.hideLoading();
+          }, 500);
+        }
+      }
+    }
   );
   const { map, envManager } = funcity;
   // 传值
@@ -564,7 +575,7 @@ const initLayers = (config, type = 'custom') => {
         values: [new Date().getTime()]
       });
 
-      loadingController.hideLoading();
+      // loadingController.hideLoading();
     })
     .then(() => {
       if (!state.layerInfo) return;
@@ -662,7 +673,7 @@ const handleRangeClick = (params) => {
     styleCode: Number(store.state.active.styleType),
     ...params
   };
-  loadingController.showLoading(true, 90);
+  // loadingController.showLoading(true, 90);
   initLayers(result, 'system');
 };
 const simulateProgress = () => {

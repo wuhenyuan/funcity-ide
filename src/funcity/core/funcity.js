@@ -4,8 +4,8 @@
 /*
  * @Author: 苏东鹏
  * @Date: 2023-11-29 15:54:21
- * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-04-03 10:41:32
+ * @LastEditors: cy
+ * @LastEditTime: 2024-04-09 09:57:59
  * @Description:Funcity 根模块，用于挂载各个组件
  */
 /* eslint-disable class-methods-use-this */
@@ -34,13 +34,14 @@ import LightHandler from './ThreeManager/LightHandler';
 import ExportUtil from '../utils/exportUtil';
 
 export class Funcity {
-  constructor(dom, config, baseUrl, styleList) {
+  constructor(dom, config, baseUrl, styleList, options = {}) {
     this.map = null;
     this.envManager = null;
     this.defaultView = null;
     this.viewControl = null;
     this.postEffect = null;
     this.styleList = styleList;
+    this.options = options;
     // this.bloomLayer = createLayer(2);
     this.bloomStoreMateriels = {};
     // if (options && options.defaultView) {
@@ -249,7 +250,7 @@ export class Funcity {
         // 设置hdr
         this.envManager.setThreeHdr(config.ambient);
         // 初始化图层
-        this.layerHandler = new LayerHandler(viewerObj, styleList);
+        this.layerHandler = new LayerHandler(viewerObj, styleList, this.options.onloadprocess);
         this.layersConfig = this.layerHandler.initLayers(config.layers, 'init');
         // const exportConfig = {
         //   layers: this.layersConfig,
