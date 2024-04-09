@@ -5,19 +5,18 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-27 15:33:44
  * @LastEditors: cy
- * @LastEditTime: 2024-04-08 15:57:42
+ * @LastEditTime: 2024-04-09 16:48:05
  * @Description:  Geojson 数据
  */
 // import { GeoJSONVectorTileLayer } from '@maptalks/gl-layers';
 
-import * as THREE from '@/funcity/lib/three144';
 import * as turf from '@turf/turf';
 import * as maptalks from 'maptalks';
 import BuildingBuffer from '../../../effects/geoutil/buildingbuffer';
 import PlanBuffer from '../../../effects/geoutil/planbuffer';
 import Building from '../../../effects/building';
 import { setMinioUrl } from '../../../config';
-
+import * as THREE from '../../../lib/three144';
 import Tools from '../../../utils/Tools';
 // import windowpng from '../../../../assets/images/map/windopng.jpg';
 import Ocean from '../../../effects/Ocean';
@@ -896,6 +895,10 @@ export default class GeoPolygon {
       if (sidemat) {
         const field = type === 'ao' ? 'aoMap' : 'emissiveMap';
         const valtexture = new THREE.TextureLoader().load(setMinioUrl(val, this.viewer.baseUrl));
+        if (type !== 'ao') {
+          valtexture.wrapS = THREE.RepeatWrapping;
+          valtexture.wrapT = THREE.RepeatWrapping;
+        }
         sidemat[field] = valtexture;
         if (type === 'window') {
           sidemat.emissive = new THREE.Color('#ffffff');

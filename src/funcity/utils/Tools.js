@@ -5,13 +5,13 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-18 10:03:31
  * @LastEditors: cy
- * @LastEditTime: 2024-03-14 09:46:10
+ * @LastEditTime: 2024-04-09 15:32:48
  * @Description:工具类
  */
 // eslint-disable-next-line import/extensions
 import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
-import * as THREE from '@/funcity/lib/three144';
 import { PolygonConfig, LineStringConfig, default3dStyle, MaptalksMvtTypes } from '../config/index';
+import * as THREE from '../lib/three144';
 
 export default class Tools {
   /**

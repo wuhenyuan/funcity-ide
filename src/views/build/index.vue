@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2024-04-09 10:33:21
+ * @LastEditTime: 2024-04-09 16:34:16
  * @LastEditors: cy
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -501,7 +501,11 @@ const initScene = (params) => {
     state.cityResult,
     {
       onloadprocess: (num) => {
-        console.log('========================', num * 100);
+        // eslint-disable-next-line no-restricted-globals
+        if (isNaN(num)) {
+          loadingController.hideLoading();
+          return;
+        }
         loadingController.showLoading(true, num * 100);
         if (num === 1) {
           setTimeout(() => {

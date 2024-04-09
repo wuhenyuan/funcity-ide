@@ -10,11 +10,10 @@
  */
 // import { GeoJSONVectorTileLayer } from '@maptalks/gl-layers';
 
-import * as THREE from '@/funcity/lib/three144';
 import * as turf from '@turf/turf';
 import * as maptalks from 'maptalks';
 import { setMinioUrl } from '../../../config';
-
+import * as THREE from '../../../lib/three144';
 import Building from '../../../effects/building';
 import Tools from '../../../utils/Tools';
 import windowpng from '../../../../assets/images/map/windopng.jpg';

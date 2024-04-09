@@ -7,7 +7,7 @@
  * @LastEditTime: 2024-04-08 11:09:55
  */
 /* eslint-disable import/prefer-default-export */
-import * as THREE from '@/funcity/lib/three144';
+import * as THREE from '../../../lib/three144';
 
 export function MeshLineRaycast(raycaster, intersects) {
   const inverseMatrix = new THREE.Matrix4();

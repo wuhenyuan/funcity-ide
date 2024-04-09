@@ -2,16 +2,16 @@
 /*
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2024-03-25 14:52:03
- * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-04-08 14:13:27
+ * @LastEditors: cy
+ * @LastEditTime: 2024-04-09 14:41:11
  * @FilePath: \funcity-ide\src\funcity\core\entity\model\Model.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
-import * as THREE from '@/funcity/lib/three144';
 import { BaseObject } from 'maptalks.three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import { setMinioUrl } from '../../../config';
+import * as THREE from '../../../lib/three144';
 
 export default class Model extends BaseObject {
   constructor(viewer, options) {

@@ -2,7 +2,7 @@
 
 // import * as maptalks from 'maptalks';
 import * as maptalks from 'maptalks';
-import * as THREE from '@/funcity/lib/three144';
+import * as THREE from '../../../lib/three144';
 import { setMinioUrl } from '../../../config';
 import * as meshline from '../../../effects/meshline/main';
 import SpriteLine from '../../../effects/SpriteLine';

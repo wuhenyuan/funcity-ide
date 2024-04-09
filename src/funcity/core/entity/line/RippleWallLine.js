@@ -2,7 +2,7 @@
 /* eslint-disable sonarjs/no-identical-functions */
 import * as maptalks from 'maptalks';
 // import * as THREE from 'three';
-import * as THREE from '@/funcity/lib/three144';
+import * as THREE from '../../../lib/three144';
 import { setMinioUrl } from '../../../config';
 import RippleWall from '../../../effects/RippleWall';
 import SpriteLine from '../../../effects/SpriteLine';

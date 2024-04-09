@@ -6,18 +6,16 @@
  * @Autor: cy
  * @Date: 2024-01-10 17:49:13
  * @LastEditors: cy
- * @LastEditTime: 2024-03-01 17:38:45
+ * @LastEditTime: 2024-04-09 15:40:01
  */
 /* eslint-disable no-sequences */
 /* eslint-disable no-plusplus */
 /* eslint-disable no-unused-expressions */
-// import * as THREE from '@/funcity/lib/three144';
 
-import * as THREE from '@/funcity/lib/three144';
 import earcut from 'earcut';
 import * as maptalks from 'maptalks';
 import * as maptalksthree from 'maptalks.three';
-
+import * as THREE from '../../lib/three144';
 // import { BaseObject } from 'maptalks.three';
 // import { Static } from 'vue';
 // import { setMinioUrl } from '../config';
