@@ -1,5 +1,5 @@
 diff --git a/node_modules/maptalks/dist/maptalks.es-bundler.js b/node_modules/maptalks/dist/maptalks.es-bundler.js
-index e11840f..ca1e125 100644
+index e11840f..8226ecd 100644
 --- a/node_modules/maptalks/dist/maptalks.es-bundler.js
 +++ b/node_modules/maptalks/dist/maptalks.es-bundler.js
 @@ -4927,7 +4927,7 @@ var DragHandler = function (_Handler) {
@@ -46,8 +46,24 @@ index e11840f..ca1e125 100644
    };
    return Attribution;
  }(Control);
+@@ -27818,11 +27818,11 @@ var ImageGLRenderable = function ImageGLRenderable(Base) {
+       gl.bindTexture(gl.TEXTURE_2D, texture);
+       var genMipmap = this.layer.options['mipmapTexture'];
+       if (genMipmap) {
+-        if (map.isMoving() && map.getRenderer().isViewChanged()) {
++        // if (map.isMoving() && map.getRenderer().isViewChanged()) {
+           gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+-        } else {
+-          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+-        }
++        // } else {
++        //   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
++        // }
+       }
+       return texture;
+     };
 diff --git a/node_modules/maptalks/dist/maptalks.es.js b/node_modules/maptalks/dist/maptalks.es.js
-index 669f998..6d2e17f 100644
+index 669f998..a2b7777 100644
 --- a/node_modules/maptalks/dist/maptalks.es.js
 +++ b/node_modules/maptalks/dist/maptalks.es.js
 @@ -5540,7 +5540,7 @@ var DragHandler = function (_Handler) {
@@ -94,8 +110,24 @@ index 669f998..6d2e17f 100644
    };
    return Attribution;
  }(Control);
+@@ -28566,11 +28566,11 @@ var ImageGLRenderable = function ImageGLRenderable(Base) {
+       gl.bindTexture(gl.TEXTURE_2D, texture);
+       var genMipmap = this.layer.options['mipmapTexture'];
+       if (genMipmap) {
+-        if (map.isMoving() && map.getRenderer().isViewChanged()) {
++        // if (map.isMoving() && map.getRenderer().isViewChanged()) {
+           gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+-        } else {
+-          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+-        }
++        // } else {
++        //   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
++        // }
+       }
+       return texture;
+     };
 diff --git a/node_modules/maptalks/dist/maptalks.js b/node_modules/maptalks/dist/maptalks.js
-index d0189ec..8b31744 100644
+index d0189ec..abaf279 100644
 --- a/node_modules/maptalks/dist/maptalks.js
 +++ b/node_modules/maptalks/dist/maptalks.js
 @@ -5546,7 +5546,7 @@
@@ -142,3 +174,41 @@ index d0189ec..8b31744 100644
      };
      return Attribution;
    }(Control);
+@@ -28571,12 +28571,13 @@
+         }
+         gl.bindTexture(gl.TEXTURE_2D, texture);
+         var genMipmap = this.layer.options['mipmapTexture'];
++
+         if (genMipmap) {
+-          if (map.isMoving() && map.getRenderer().isViewChanged()) {
++          // if (map.isMoving() && map.getRenderer().isViewChanged()) {
+             gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+-          } else {
+-            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+-          }
++          // } else {
++          //   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
++          // }
+         }
+         return texture;
+       };
+diff --git a/node_modules/maptalks/src/renderer/layer/ImageGLRenderable.js b/node_modules/maptalks/src/renderer/layer/ImageGLRenderable.js
+index 9b2d905..1561827 100644
+--- a/node_modules/maptalks/src/renderer/layer/ImageGLRenderable.js
++++ b/node_modules/maptalks/src/renderer/layer/ImageGLRenderable.js
+@@ -405,11 +405,11 @@ const ImageGLRenderable = Base => {
+             gl.bindTexture(gl.TEXTURE_2D, texture);
+             const genMipmap = this.layer.options['mipmapTexture'];
+             if (genMipmap) {
+-                if (map.isMoving() && map.getRenderer().isViewChanged()) {
++                // if (map.isMoving() && map.getRenderer().isViewChanged()) {
+                     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+-                } else {
+-                    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+-                }
++                // } else {
++                //     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
++                // }
+             }
+             return texture;
+         }
