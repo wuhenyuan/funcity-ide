@@ -2,7 +2,7 @@
   "name": "vite-harp_template",
   "version": "0.0.0",
   "scripts": {
-    "dev": "vite --mode development --force",
+    "dev": "vite --force",
     "build:intranet": "vite build --mode intranet",
     "build:preproduction": "vite build --mode preproduction",
     "build:tencent": "vite build --mode tencent",
