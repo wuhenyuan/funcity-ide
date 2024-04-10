@@ -441,8 +441,8 @@ export const PolygonGeojsonRightOptions = {
     altitudeAddkey: '无', // 加上字段 跟拔高设置一样
     altitude: 0,
     opacity: 1, // 透明度
-    waterScale: 1, // 重复倍数，取值范围，0.1-10
-    waterSpeed: 0.1, // 水体速度，取值范围，0-1
+    waterScale: 1.5, // 重复倍数，取值范围，0.1-10
+    waterSpeed: 0.2, // 水体速度，取值范围，0-1
     waterDirection: 0, // 水体方向，取值范围，0-360，单位度
     // [可选] 默认为 [0.1451, 0.2588, 0.4863, 1]
     waterColor: 'rgb(40,180,233)', // 水体基础色，归一化的4位数组 颜色叠加
