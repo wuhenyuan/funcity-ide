@@ -3,7 +3,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-11-28 10:57:06
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-03-07 10:23:04
+ * @LastEditTime: 2024-04-10 11:55:08
  * @Description: 灯光组 初始化
  */
 /* eslint-disable class-methods-use-this */
@@ -73,12 +73,13 @@ export default class LightsGroup {
    * @param {number} options.color - 环境光颜色
    * @param {string} options.tabsName - BI环境光名称
    */
-  addAmientLight({ visible, intensity, color, tabsName, index }) {
+  addAmientLight(options) {
+    const { intensity, color, tabsName, index, show } = options;
     const ambientLight = new AmbientLight(color); // soft white light
     ambientLight.cid = index;
     ambientLight.name = 'ambientLight';
     ambientLight.intensity = intensity;
-    if (visible !== undefined) ambientLight.visible = visible;
+    ambientLight.visible = !!show;
     if (tabsName) ambientLight.name = tabsName;
     this.lightGroup.add(ambientLight);
     return ambientLight;
@@ -279,7 +280,7 @@ export default class LightsGroup {
    * @param {boolean} opts.isHelper - 是否开启灯光辅助
    */
   addDirectionalLight(config) {
-    const { tabsName, intensity, color, target, isCastShadow, isHelper, index } = config;
+    const { tabsName, intensity, color, target, isCastShadow, isHelper, index, show } = config;
     const directionalLight = new DirectionalLight(color, intensity);
     directionalLight.name = tabsName || 'directionalLight';
     directionalLight.cid = index;
@@ -299,6 +300,7 @@ export default class LightsGroup {
       directionalLightHelper.cid = `${index}-helper`;
       this.lightGroup.add(directionalLightHelper);
     }
+    this.lightGroup.visible = !!show;
     this.lightGroup.add(directionalLight);
     return directionalLight;
   }
