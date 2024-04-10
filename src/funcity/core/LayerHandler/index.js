@@ -3,7 +3,7 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-11-28 14:36:33
  * @LastEditors: cy
- * @LastEditTime: 2024-04-09 10:00:55
+ * @LastEditTime: 2024-04-10 17:23:01
  * @FilePath: \funcity-ide\src\funcity\core\LayerHandler\index.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -37,7 +37,9 @@ export default class LayerHandler {
   initLayers(layers = [], type = 'edit') {
     if (!Array.isArray(layers) || !layers[0]) return null;
     const lyrsdata = this.formatLayerData(layers, type);
-    this.handleProcess(lyrsdata[0].length, type);
+    if (lyrsdata[0].length > 0) {
+      this.handleProcess(lyrsdata[0].length, type);
+    }
     if (type !== 'reset') {
       lyrsdata[0].forEach((layer) => {
         this.loadLayerByType(layer);
@@ -393,7 +395,9 @@ export default class LayerHandler {
         let isfly = false;
         this.labor.geoPolygonLabor.entities.forEach((e) => {
           if (!isfly && type === 'edit') {
-            this.map.fitExtent(e.layer.getExtent());
+            if (e.layer.getExtent()) {
+              this.map.fitExtent(e.layer.getExtent());
+            }
             isfly = true;
           }
         });
