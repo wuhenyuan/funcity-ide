@@ -131,7 +131,11 @@ const submit = () => {
     });
     state.isLoading = !!state.isLoading;
     const formInfo = Encrypt(JSON.stringify(loginForm));
-    loginApi(loginForm).then((res) => {
+    const { username, password } = loginForm;
+    loginApi({
+      username,
+      password: Encrypt(password)
+    }).then((res) => {
       const { result, message } = res.data;
       if (state.rememberActive) setActive('formInfo', 'rememberActive');
       else deleteActive('formInfo');

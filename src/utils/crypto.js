@@ -83,16 +83,23 @@ import CryptoJS from 'crypto-js';
 //   }
 // }
 // import CryptoJS from 'crypto-js/crypto-js';
-const key = CryptoJS.enc.Utf8.parse('O2BEeIv399qHQNhD6aGW8R8DEj4bqHXm'); // 密钥 后端提供
-const iv = CryptoJS.enc.Utf8.parse(''); // 偏移量
+// const key = CryptoJS.enc.Utf8.parse('O2BEeIv399qHQNhD6aGW8R8DEj4bqHXm'); // 密钥 后端提供
+// const iv = CryptoJS.enc.Utf8.parse(''); // 偏移量
+
+// 使用AesUtil.genAesKey()生成,需和后端配置保持一致
+const aesKey = 'frontopFunToolBI';
+const aesIv = 'frontopDevelopBI';
+
 /**
  * AES加密 ：字符串 key iv  返回base64
  */
-export function Encrypt(word) {
-  const srcs = CryptoJS.enc.Utf8.parse(word);
-  const encrypted = CryptoJS.AES.encrypt(srcs, key, {
-    iv,
-    mode: CryptoJS.mode.ECB,
+export function Encrypt(data) {
+  const dataBytes = CryptoJS.enc.Utf8.parse(data);
+  const keyBytes = CryptoJS.enc.Utf8.parse(aesKey);
+  const ivBytes = CryptoJS.enc.Utf8.parse(aesIv);
+  const encrypted = CryptoJS.AES.encrypt(dataBytes, keyBytes, {
+    iv: ivBytes,
+    mode: CryptoJS.mode.CBC,
     padding: CryptoJS.pad.Pkcs7
   });
   return CryptoJS.enc.Base64.stringify(encrypted.ciphertext);
@@ -101,14 +108,13 @@ export function Encrypt(word) {
 /**
  * AES 解密 ：字符串 key iv  返回base64
  *  */
-export function Decrypt(word) {
-  const base64 = CryptoJS.enc.Base64.parse(word);
-  const src = CryptoJS.enc.Base64.stringify(base64);
-
-  const decrypt = CryptoJS.AES.decrypt(src, key, {
-    iv,
-    mode: CryptoJS.mode.ECB,
+export function Decrypt(data) {
+  const keyBytes = CryptoJS.enc.Utf8.parse(aesKey);
+  const ivBytes = CryptoJS.enc.Utf8.parse(aesIv);
+  const decrypted = CryptoJS.AES.decrypt(data, keyBytes, {
+    iv: ivBytes,
+    mode: CryptoJS.mode.CBC,
     padding: CryptoJS.pad.Pkcs7
   });
-  return CryptoJS.enc.Utf8.stringify(decrypt);
+  return CryptoJS.enc.Utf8.stringify(decrypted);
 }
