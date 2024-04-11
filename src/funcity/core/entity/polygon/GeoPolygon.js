@@ -21,6 +21,7 @@ import Tools from '../../../utils/Tools';
 // import windowpng from '../../../../assets/images/map/windopng.jpg';
 import Ocean from '../../../effects/Ocean';
 import request from '../../../utils/axios';
+import River from '../../../effects/river';
 // import texWaveNormal from '../../../data/waterTexture/texWaveNormal.png';
 // import texWavePerturbation from '../../../data/waterTexture/texWavePerturbation.png';
 
@@ -66,6 +67,26 @@ export default class GeoPolygon {
       let meshs = null;
       if (renderType === '水体效果') {
         meshs = this.createWater(this.jsondata, rightSideOptions, this.center);
+        // meshs = this.createRiver(
+        //   this.jsondata,
+        //   {
+        //     waterStyle: {
+        //       textureWidth: 512,
+        //       textureHeight: 512,
+        //       sunColor: 0xffffff,
+        //       betaVersion: 0,
+        //       waterNormals: null,
+        //       sunDirection: new THREE.Vector3(1, 1, 1),
+        //       waterColor: '#42a5f6',
+        //       distortionScale: 3.7,
+        //       interactive: false,
+        //       altitude: 0,
+        //       size: 10,
+        //       waterSpeed: 1
+        //     }
+        //   },
+        //   this.center
+        // );
       } else {
         this.createGeometryByopt(rightSideOptions);
         meshs = this.createBuilding();
@@ -155,6 +176,17 @@ export default class GeoPolygon {
     };
     const ocean = new Ocean(data, opts, this.viewer);
     meshes.push(ocean);
+    return meshes;
+  }
+
+  createRiver(data, rightSideOptions, center) {
+    const meshes = [];
+    const opts = {
+      options: rightSideOptions.waterStyle,
+      center
+    };
+    const river = new River(data, opts, this.viewer);
+    meshes.push(river);
     return meshes;
   }
 
@@ -673,6 +705,26 @@ export default class GeoPolygon {
     let meshs = null;
     if (renderType === '水体效果') {
       meshs = this.createWater(this.jsondata, rightOption, this.center);
+      // meshs = this.createRiver(
+      //   this.jsondata,
+      //   {
+      //     waterStyle: {
+      //       textureWidth: 512,
+      //       textureHeight: 512,
+      //       sunColor: 0xffffff,
+      //       betaVersion: 0,
+      //       waterNormals: null,
+      //       sunDirection: new THREE.Vector3(1, 1, 1),
+      //       waterColor: '#42a5f6',
+      //       distortionScale: 3.7,
+      //       interactive: false,
+      //       altitude: 0,
+      //       size: 10,
+      //       waterSpeed: 0.2
+      //     }
+      //   },
+      //   this.center
+      // );
     } else {
       this.createGeometryByopt(rightOption);
       meshs = this.createBuilding();

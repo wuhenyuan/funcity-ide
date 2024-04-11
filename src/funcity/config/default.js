@@ -451,6 +451,18 @@ export const PolygonGeojsonRightOptions = {
     reflectionMap: '', // 反射纹理 环境贴图
     refractionMap: '' // 折射纹理  环境贴图
     // flowMap: water // 流动贴图
+  },
+  oceanStyle: {
+    textureWidth: 512,
+    textureHeight: 512,
+    sunColor: 0xffffff, // 太阳折射颜色
+    waterNormals: null, // 反射法线纹理地址
+    sunDirection: null, // 太阳方向
+    waterColor: '#42a5f6', // 水面颜色
+    distortionScale: 3.7,
+    altitude: 0, // 离地高度
+    waterSpeed: 1, // 水体速度
+    alpha: 1 // 透明度
   }
 };
 
