@@ -2,7 +2,7 @@
 /*
  * @Author: your name
  * @Date: 2020-12-30 11:49:12
- * @LastEditTime: 2024-04-10 17:39:26
+ * @LastEditTime: 2024-04-11 16:53:28
  * @LastEditors: chris.c Chris.C@frontop.cn
  * @Description: In User Settings Edit
  * @FilePath: \3d_bigdata_visualization\src\mapeffects\flowGlowParabolaLine.js
@@ -254,9 +254,9 @@ class FlowODLine extends BaseObject {
 
   createLineGeometry(e, height) {
     const t = new THREE144.QuadraticBezierCurve3(
-      new THREE144.Vector3(e[0][0], e[0][1], 50),
-      new THREE144.Vector3((e[0][0] + e[1][0]) / 2, (e[0][1] + e[1][1]) / 2, height + 50),
-      new THREE144.Vector3(e[1][0], e[1][1], 50)
+      new THREE144.Vector3(e[0][0], e[0][1], 0),
+      new THREE144.Vector3((e[0][0] + e[1][0]) / 2, (e[0][1] + e[1][1]) / 2, height),
+      new THREE144.Vector3(e[1][0], e[1][1], 0)
     );
     const points = t.getPoints(50);
     const points2 = [];
