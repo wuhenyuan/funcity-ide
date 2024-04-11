@@ -13,7 +13,8 @@
     "commitsingle": "npx cz && yarn run genlog && git push",
     "genlog": "conventional-changelog -p angular -i CHANGELOG.md -s",
     "patch": "patch-package",
-    "rollup": "rollup -c"
+    "rollup": "rollup -c && yarn run output",
+    "output": "javascript-obfuscator public/vendor/funcityTools.js --output public/vendor --compact true --self-defending true --debug-protection false --disable-console-output true --string-array true"
   },
   "lint-staged": {
     "*.{vue,js,ts}": "eslint --fix"
@@ -40,6 +41,7 @@
     "element-plus": "2.3.14",
     "fast-deep-equal": "^2.0.1",
     "html2canvas": "^1.4.1",
+    "javascript-obfuscator": "^4.1.0",
     "lodash": "^4.17.21",
     "maptalks": "^1.0.0-rc.28",
     "maptalks.markercluster": "^0.8.8",

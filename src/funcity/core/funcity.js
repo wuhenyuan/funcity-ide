@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-11-29 15:54:21
  * @LastEditors: cy
- * @LastEditTime: 2024-04-09 09:57:59
+ * @LastEditTime: 2024-04-10 18:21:24
  * @Description:Funcity 根模块，用于挂载各个组件
  */
 /* eslint-disable class-methods-use-this */
@@ -13,7 +13,7 @@
 import * as maptalks from 'maptalks';
 import { GroupGLLayer } from '@maptalks/gl-layers';
 import { ThreeLayer } from 'maptalks.three';
-import { ACESFilmicToneMapping, PCFSoftShadowMap } from 'three';
+import { ACESFilmicToneMapping, PCFSoftShadowMap, Vector3 } from '../lib/three144';
 import { mapConfig, sceneConfig } from '../config/default';
 // import {
 //   darkenNonBloomed,
@@ -127,6 +127,9 @@ export class Funcity {
       renderer.shadowMap.type = PCFSoftShadowMap;
       renderer.toneMapping = ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1;
+
+      const scene = threeLayer.getScene();
+      scene.up = new Vector3(0, 0, 1);
 
       this.lightHandler = new LightHandler(viewer, threeConfig.lights);
       // this.animatiionThree(viewer, threeLayer);
