@@ -3,7 +3,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-17 09:57:06
  * @LastEditors: cy
- * @LastEditTime: 2024-04-10 17:37:51
+ * @LastEditTime: 2024-04-11 17:40:36
  * @Description: 环境效果管理器
  */
 /* eslint-disable prefer-destructuring */
@@ -205,7 +205,14 @@ export default class EnvManager {
         this.pmremGenerator.compileEquirectangularShader();
         const envMap = this.pmremGenerator.fromEquirectangular(texture).texture;
         // 应用HDR环境贴图到场景中的所有物体
-        scene.environment = envMap;
+        // scene.environment = envMap;
+        scene.envMap = envMap;
+        scene.traverse((mes) => {
+          if (mes.layertype === 'modellyaer') {
+            mes.material.envMap = envMap;
+            mes.material.envMapRotation = new THREE.Euler(Math.PI, 0, 0, 'XYZ');
+          }
+        });
       });
     } else {
       const jpgLoader = new HDRJPGLoader(lyr.getThreeRenderer()).load(
