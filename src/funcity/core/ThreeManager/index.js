@@ -1,11 +1,14 @@
 /*
  * @Author: 苏东鹏
  * @Date: 2023-11-29 17:11:03
- * @LastEditors: cy
- * @LastEditTime: 2023-12-22 11:18:31
+ * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2024-04-11 18:43:19
  * @Description:ThreeLayer 管理器集合
  */
 import LightsControl from './LightsControl';
 import LightsGroup from './LightsGroup';
+import Bar from './api/Bar';
+import PointLayer from './api/pointLayer';
+import ResourceTool from './api/Resource';
 
-export { LightsGroup, LightsControl };
+export { LightsGroup, LightsControl, Bar, PointLayer, ResourceTool };
