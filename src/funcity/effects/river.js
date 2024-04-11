@@ -1,8 +1,9 @@
+/* eslint-disable import/extensions */
 import { BaseObject } from 'maptalks.three';
 import * as maptalks from 'maptalks';
 import earcut from 'earcut';
-import * as BufferGeometryUtils from 'three/examples/jsm/utils/BufferGeometryUtils';
-import { Water } from 'three/examples/jsm/objects/Water';
+import * as BufferGeometryUtils from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { Water } from 'three/examples/jsm/objects/Water.js';
 import {
   TextureLoader,
   RepeatWrapping,
