@@ -4,7 +4,7 @@
  * @Autor: xjh
  * @Date: 2021-09-08 17:47:56
  * @LastEditors: cy
- * @LastEditTime: 2024-03-29 10:42:30
+ * @LastEditTime: 2024-04-11 18:52:59
  */
 import babel from 'rollup-plugin-babel';
 // // import { uglify } from 'rollup-plugin-uglify';
@@ -45,8 +45,8 @@ export default {
   ],
   output: {
     format: 'umd',
-    name: 'funcityTools',
-    file: 'public/vendor/funcityTools.js',
+    name: 'ftcity',
+    file: 'public/vendor/ftcity.js',
     plugins: [
       terser({
         compress: {

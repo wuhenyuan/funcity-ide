@@ -13,8 +13,9 @@
     "commitsingle": "npx cz && yarn run genlog && git push",
     "genlog": "conventional-changelog -p angular -i CHANGELOG.md -s",
     "patch": "patch-package",
+    "rollup1": "rollup -c",
     "rollup": "rollup -c && yarn run output",
-    "output": "javascript-obfuscator public/vendor/funcityTools.js --output public/vendor --compact true --self-defending true --debug-protection false --disable-console-output true --string-array true"
+    "output": "javascript-obfuscator public/vendor/funcityTools.js --output public/vendor --compact true --self-defending false --debug-protection false --disable-console-output true --string-array true"
   },
   "lint-staged": {
     "*.{vue,js,ts}": "eslint --fix"

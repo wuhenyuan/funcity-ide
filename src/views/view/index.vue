@@ -18,7 +18,7 @@ import { useRouter, useRoute } from 'vue-router';
 import { getAllCityLayers } from '@/api/build';
 import LoadingController from '@/utils/loading';
 
-const { funcityTools } = window;
+const { ftcity } = window;
 // const { VITE_APP_MINIO_BASE_URL } = process.env;
 
 const router = useRouter();
@@ -67,7 +67,7 @@ const setInitCity = (configData) => {
   maptalksCanvas.height = maptalksCanvas.offsetHeight;
   console.log(configData);
   // const map = new funcityTools.MapInit(maptalksCanvas, configData[0], VITE_APP_MINIO_BASE_URL);
-  const map = new funcityTools.Funcity(
+  const map = new ftcity.Funcity(
     maptalksCanvas,
     configData[0],
     process.env.VITE_APP_MINIO_BASE_URL,
