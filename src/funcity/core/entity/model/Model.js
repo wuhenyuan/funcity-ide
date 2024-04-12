@@ -4,7 +4,7 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2024-03-25 14:52:03
  * @LastEditors: cy
- * @LastEditTime: 2024-04-12 14:38:01
+ * @LastEditTime: 2024-04-12 15:39:43
  * @FilePath: \funcity-ide\src\funcity\core\entity\model\Model.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -106,6 +106,10 @@ export default class Model extends BaseObject {
     this.object3d.position.set(p.x, p.y, height);
   }
 
+  setRenderOrder(renderorder) {
+    this.object3d.renderOrder = renderorder;
+  }
+
   setScale(scale) {
     this.object3d.scale.set(...scale);
   }
@@ -130,6 +134,9 @@ export default class Model extends BaseObject {
         break;
       case 'isAnimationPlay':
         this.toggleAnimationPlay(val);
+        break;
+      case 'renderOrder':
+        this.setRenderOrder(val);
         break;
       default:
         break;
