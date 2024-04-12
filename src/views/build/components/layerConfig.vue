@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-11-27 16:39:39
- * @LastEditTime: 2024-04-12 15:18:00
+ * @LastEditTime: 2024-04-12 16:00:20
  * @LastEditors: su
  * @Description: 图层设置
  * @FilePath: \funcity-ide\src\views\build\components\layerConfig.vue
@@ -39,14 +39,11 @@
       v-model="state.layerActive"
       class="layer-collapse"
     >
-      <el-form-item
-        label="渲染层级"
-        v-if="state.data.rightSideOptions.hasOwnProperty('renderOrder')"
-      >
+      <el-form-item label="渲染层级">
         <ft-slider-input
           :min="0"
           :max="10"
-          :step="0.1"
+          :step="1"
           showInput
           v-model="state.data.rightSideOptions.renderOrder"
           @change="handleChange('renderOrder', state.data.rightSideOptions.renderOrder)"
@@ -1440,6 +1437,29 @@ const hanldeIcon = () => {
 onMounted(() => {
   window.funcity.saveConfig = handleChange;
 });
+const initPolygon = (n) => {
+  const { buildingStyle, planStyle } = n.rightSideOptions;
+  if (!buildingStyle.AOMap) {
+    const AOMap = {
+      enable: false, // 是否启用
+      AOMapUrl: '', // 贴图地址
+      intensity: 1 // AO强度
+    };
+    state.data.rightSideOptions.buildingStyle.AOMap = AOMap;
+    state.data.rightSideOptions.buildingStyle.windowFill.enable = false;
+    handleChange();
+  }
+  if (!planStyle.AOMap) {
+    const AOMap = {
+      enable: false, // 是否启用
+      AOMapUrl: '', // 贴图地址
+      intensity: 1 // AO强度
+    };
+    state.data.rightSideOptions.planStyle.AOMap = AOMap;
+    state.data.rightSideOptions.planStyle.windowFill.enable = false;
+    handleChange();
+  }
+};
 watch(
   () => store.state.active.layerActive,
   (n) => {
@@ -1463,40 +1483,17 @@ watch(
           }) || [];
       }
     }
-    // const hasEmptyValue =
-    //   n?.dropList?.some((value) => value === null || value === undefined || value === '') || true;
-    // if (!hasEmptyValue) {
-    //   const dropList = n?.dropList.slice(1, -1).split(', ');
-    //   heightKey.value =
-    //     dropList?.map((item) => {
-    //       return { label: item, value: item };
-    //     }) || [];
-    // }
     if (n.dataType === 'model') {
       state.layerActive = ['定位', '旋转', '缩放'];
+      const modelKeys = Object.keys(state.data.rightSideOptions);
+      if (!modelKeys.includes('renderOrder')) {
+        state.data.rightSideOptions.renderOrder = 1;
+      }
+    } else {
+      state.layerActive = ['基础设置', '效果设置'];
     }
     if (n.dataType === 'polygon') {
-      const { buildingStyle, planStyle } = n.rightSideOptions;
-      if (!buildingStyle.AOMap) {
-        const AOMap = {
-          enable: false, // 是否启用
-          AOMapUrl: '', // 贴图地址
-          intensity: 1 // AO强度
-        };
-        state.data.rightSideOptions.buildingStyle.AOMap = AOMap;
-        state.data.rightSideOptions.buildingStyle.windowFill.enable = false;
-        handleChange();
-      }
-      if (!planStyle.AOMap) {
-        const AOMap = {
-          enable: false, // 是否启用
-          AOMapUrl: '', // 贴图地址
-          intensity: 1 // AO强度
-        };
-        state.data.rightSideOptions.planStyle.AOMap = AOMap;
-        state.data.rightSideOptions.planStyle.windowFill.enable = false;
-        handleChange();
-      }
+      initPolygon(n);
     }
   },
   { deep: true, immediate: true }
