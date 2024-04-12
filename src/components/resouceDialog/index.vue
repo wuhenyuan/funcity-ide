@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2024-02-27 16:39:52
- * @LastEditTime: 2024-04-08 11:57:12
+ * @LastEditTime: 2024-04-12 15:00:55
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\resouceDialog\index.vue
@@ -263,33 +263,31 @@ const handleChoose = (res) => {
 const handleSetModel = (item) => {
   if (props.accept.toString().indexOf(getFileType(item.url)) >= 0) {
     const id = localStorage.getItem('sceneId');
-    copyFileToVector(
-      `moduleId=${id}&url=${state.chooseImg.url}&resourceType=${props.resourceType}`
-    ).then((res) => {
-      const { code, result, message } = res.data;
-      if (code !== 200) {
-        ElMessage.error(message);
-        return;
-      }
-      if (result.dropList) {
-        result.dropList = strToJson(result.dropList);
-      }
-      store.commit('updateActiveField', {
-        fields: ['uploadUpdate'],
-        values: [{ ...result }]
+    const params = { ...item, cover: '', coverName: item.name || item.label };
+    // 如果是压缩包 先解压获取压缩包内容
+    if (props.resourceType === 5) {
+      copyFileToVector(
+        `moduleId=${id}&url=${state.chooseImg.url}&resourceType=${props.resourceType}`
+      ).then((res) => {
+        const { code, result, message } = res.data;
+        if (code !== 200) {
+          ElMessage.error(message);
+          return;
+        }
+        params.dropList = strToJson(result.dropList);
+        params.cover = String(params.dropList[0]);
       });
-      emits('update:modelValue', getFileType(item.url) === 'zip' ? result.dropList[0] : result.url);
-
-      // 返回所选全部结果
-      if (state.chooseImg) {
-        emits('change', {
-          ...result,
-          cover: result.dropList[0],
-          coverName: item.name || item.label
-        });
-      }
-      handleClose();
+    }
+    store.commit('updateActiveField', {
+      fields: ['uploadUpdate'],
+      values: [{ ...params }]
     });
+    emits('update:modelValue', props.resourceType === 5 ? item.cover : item.url);
+    // 返回所选全部结果
+    if (state.chooseImg) {
+      emits('change', params);
+    }
+    handleClose();
   } else {
     ElMessage.error('文件格式错误');
   }
