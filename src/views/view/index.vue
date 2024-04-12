@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-12-06 15:03:11
- * @LastEditTime: 2024-04-01 17:50:43
- * @LastEditors: cy
+ * @LastEditTime: 2024-04-09 10:43:58
+ * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\view\index.vue
 -->
@@ -103,7 +103,7 @@ onMounted(() => {
   } else {
     initByEditorId(viewId);
   }
-  loadingController.showLoading();
+  loadingController.showLoading(90);
 });
 </script>
 

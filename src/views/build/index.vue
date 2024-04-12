@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2024-04-09 16:34:16
- * @LastEditors: cy
+ * @LastEditTime: 2024-04-12 10:40:20
+ * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
 -->
@@ -126,7 +126,7 @@ const dom = ref();
 const router = useRouter();
 const route = useRoute();
 const store = useStore();
-const loadingController = new LoadingController({ num: 90 });
+const loadingController = new LoadingController();
 const list = {
   我的数据: 0,
   fun城市: 0,
@@ -143,6 +143,7 @@ const menu = {
 const state = reactive({
   // 当前场景id
   id: null,
+  loadingProcess: 0,
   activeOption: null,
   layerActive: '地面',
   layerDrawer: true,
@@ -363,7 +364,7 @@ const getCityStyle = (val) => {
       });
     }
     state.cityStart = false;
-    loadingController.hideLoading();
+    // loadingController.hideLoading();
   });
 };
 // 切换城市模板
@@ -374,14 +375,12 @@ const handleEffect = (params) => {
     type: 'warning'
   })
     .then(() => {
-      // state.layers = [];
       getCityStyle(params);
       store.commit('updateActiveField', {
         fields: ['styleType'],
         values: [params.id]
       });
       state.cityTemplate.template[0].list = [params];
-      loadingController.showLoading(true, 90);
     })
     .catch((e) => {
       console.log('%c [ e ]-354', 'font-size:13px; background:#3113aa; color:#7557ee;', e);
@@ -501,16 +500,14 @@ const initScene = (params) => {
     state.cityResult,
     {
       onloadprocess: (num) => {
-        // eslint-disable-next-line no-restricted-globals
-        if (isNaN(num)) {
-          loadingController.hideLoading();
-          return;
-        }
-        loadingController.showLoading(true, num * 100);
-        if (num === 1) {
-          setTimeout(() => {
+        if (state.loadingProcess !== num) {
+          state.loadingProcess = num;
+          // eslint-disable-next-line no-restricted-globals
+          if (isNaN(num) || num === 1) {
             loadingController.hideLoading();
-          }, 500);
+            return;
+          }
+          loadingController.showLoading(num * 100);
         }
       }
     }
@@ -530,7 +527,7 @@ const initScene = (params) => {
   mapDom.addEventListener('mousemove', () => {
     state.mapCenter = funcity.map.getView();
   });
-  loadingController.hideLoading();
+  // loadingController.hideLoading();
 };
 
 const addCity = (params) => {
@@ -677,12 +674,8 @@ const handleRangeClick = (params) => {
     styleCode: Number(store.state.active.styleType),
     ...params
   };
-  // loadingController.showLoading(true, 90);
+  // loadingController.showLoading(10);
   initLayers(result, 'system');
-};
-const simulateProgress = () => {
-  // 使用示例
-  loadingController.showLoading();
 };
 /**
  * 监听获取新建图层数据
@@ -711,7 +704,8 @@ watch(
 );
 
 onMounted(() => {
-  simulateProgress();
+  // simulateProgress();
+  // loadingController.showLoading();
   nextTick(() => {
     // 保存当前场景id
     state.id = Number(route.params.id);
