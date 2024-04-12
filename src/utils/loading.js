@@ -1,7 +1,7 @@
 /*
  * @Author: Su
  * @Date: 2023-12-14 15:58:39
- * @LastEditTime: 2024-04-12 10:40:31
+ * @LastEditTime: 2024-04-12 18:02:47
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\utils\loading.js
@@ -36,13 +36,10 @@ export default class LoadingController {
     // loading结束
     this.endProcess = data?.end || 100;
     this.interval = null;
-    this.loadStyle();
-    this.loadTextStyle();
-    this.loadBoxStyle();
-    this.loadBarStyle();
+    this.initStyle();
   }
 
-  loadStyle() {
+  initStyle() {
     this.loadingElement.style.width = '100%';
     this.loadingElement.style.height = '100%';
     this.loadingElement.style.backgroundColor = 'rgba(0, 0, 0, 0.3)';
@@ -53,9 +50,7 @@ export default class LoadingController {
     this.loadingElement.style.top = '0';
     this.loadingElement.style.left = '0';
     this.loadingElement.style.zIndex = '1';
-  }
 
-  loadTextStyle() {
     this.progressElement.style.position = 'absolute';
     this.progressElement.style.top = '44%';
     this.progressElement.style.left = '50%';
@@ -64,9 +59,7 @@ export default class LoadingController {
     this.progressElement.style.fontSize = '24px';
     this.progressElement.style.color = '#fff';
     this.progressElement.style.fontFamily = '优设标题黑';
-  }
 
-  loadBoxStyle() {
     this.progressBarBoxElement.style.position = 'absolute';
     this.progressBarBoxElement.style.overflow = 'hidden';
     this.progressBarBoxElement.style.top = '73px';
@@ -75,9 +68,7 @@ export default class LoadingController {
     this.progressBarBoxElement.style.height = '14px';
     this.progressBarBoxElement.style.top = 'calc(50% - 14px / 2)';
     this.progressBarBoxElement.style.left = 'calc(50% - 365px / 2)';
-  }
 
-  loadBarStyle() {
     this.progressBarElement.style.width = '100%';
     this.progressBarElement.style.height = '100%';
     this.progressBarElement.style.backgroundImage = `url(${loadBarBg})`;
@@ -92,6 +83,11 @@ export default class LoadingController {
     this.loadingElement.style.display = 'block';
     if (showProgress) {
       this.startProgress();
+    }
+    if (progress >= 100) {
+      setTimeout(() => {
+        this.hideLoading();
+      }, 1000);
     }
   }
 
@@ -113,7 +109,7 @@ export default class LoadingController {
   }
 
   startProgress() {
-    this.progress = 0;
+    // this.progress = this.loadNum;
     this.interval = setInterval(() => {
       this.progress += this.loadStep;
       if (this.progress <= this.loadNum) {
@@ -123,6 +119,7 @@ export default class LoadingController {
   }
 
   stopProgress() {
-    this.updateProgress(this.loadNum);
+    this.updateProgress(100);
+    window.clearInterval(this.interval);
   }
 }

@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2024-04-12 10:40:20
+ * @LastEditTime: 2024-04-12 18:04:40
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -111,14 +111,12 @@ import {
   cityScenesQueryById
 } from '@/api/build';
 import { cityStyleList, cityStyleChat } from '@/api/style';
-// import { getAssetsGroup } from '@/api/asset';
 import { getDateTime, uuid } from '@/utils/util';
 import { downloadBase64Image, base64ToFile, exportFileJSON } from '@/utils/file';
 import { getActive, setActive } from '@/utils/auth';
 import useFrontToMap from '@/hooks/useFrontToMap';
 import LoadingController from '@/utils/loading';
 import { round } from 'lodash';
-// import { menuTag } from '@/option/config';
 import * as funcityIde from '../../funcity';
 
 // 全局代理的数据
@@ -503,11 +501,11 @@ const initScene = (params) => {
         if (state.loadingProcess !== num) {
           state.loadingProcess = num;
           // eslint-disable-next-line no-restricted-globals
-          if (isNaN(num) || num === 1) {
+          if (isNaN(num)) {
             loadingController.hideLoading();
             return;
           }
-          loadingController.showLoading(num * 100);
+          loadingController.showLoading(round(num * 100));
         }
       }
     }
@@ -674,7 +672,6 @@ const handleRangeClick = (params) => {
     styleCode: Number(store.state.active.styleType),
     ...params
   };
-  // loadingController.showLoading(10);
   initLayers(result, 'system');
 };
 /**
@@ -704,8 +701,6 @@ watch(
 );
 
 onMounted(() => {
-  // simulateProgress();
-  // loadingController.showLoading();
   nextTick(() => {
     // 保存当前场景id
     state.id = Number(route.params.id);
