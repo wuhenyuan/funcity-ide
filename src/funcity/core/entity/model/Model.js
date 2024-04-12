@@ -4,7 +4,7 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2024-03-25 14:52:03
  * @LastEditors: cy
- * @LastEditTime: 2024-04-11 17:45:51
+ * @LastEditTime: 2024-04-12 14:38:01
  * @FilePath: \funcity-ide\src\funcity\core\entity\model\Model.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -39,7 +39,7 @@ export default class Model extends BaseObject {
     loader.setDRACOLoader(dracoLoader);
 
     const { url, id, name, enable } = this.options;
-    const { position, scale, rotation, isAnimationPlay, isAnimationLoop } =
+    const { position, scale, rotation, isAnimationPlay, isAnimationLoop, renderOrder } =
       this.options.rightSideOptions;
     loader.load(setMinioUrl(url, this.viewer.baseUrl), (model) => {
       const child = model.scene;
@@ -48,6 +48,7 @@ export default class Model extends BaseObject {
       child.name = name;
       child.cid = id;
       const envmap = this.viewer.threeLayer.getScene().envMap;
+      child.renderOrder = typeof renderOrder === 'number' ? renderOrder : 1;
 
       child.traverse((v) => {
         if (v.isMesh) {
