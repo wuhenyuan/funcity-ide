@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-11-27 16:39:39
- * @LastEditTime: 2024-04-08 14:39:23
+ * @LastEditTime: 2024-04-12 15:18:00
  * @LastEditors: su
  * @Description: 图层设置
  * @FilePath: \funcity-ide\src\views\build\components\layerConfig.vue
@@ -39,6 +39,19 @@
       v-model="state.layerActive"
       class="layer-collapse"
     >
+      <el-form-item
+        label="渲染层级"
+        v-if="state.data.rightSideOptions.hasOwnProperty('renderOrder')"
+      >
+        <ft-slider-input
+          :min="0"
+          :max="10"
+          :step="0.1"
+          showInput
+          v-model="state.data.rightSideOptions.renderOrder"
+          @change="handleChange('renderOrder', state.data.rightSideOptions.renderOrder)"
+        />
+      </el-form-item>
       <el-collapse-item name="定位" title="定位">
         <el-form-item
           :label="state.positonLabel[i]"
@@ -1367,6 +1380,7 @@ import {
 } from '@/option/layerConfig';
 import { getDateTime } from '@/utils/util';
 import polygonConfig from '@/views/build/components/configuration/polygonConfig.vue';
+import { strToJson } from '../../../funcity/utils/util';
 
 const store = useStore();
 const state = reactive({
@@ -1440,15 +1454,24 @@ watch(
         state.data.rightSideOptions.maxZoom
       ];
     }
-    const hasEmptyValue =
-      n?.dropList?.some((value) => value === null || value === undefined || value === '') || true;
-    if (!hasEmptyValue) {
-      const dropList = n?.dropList.slice(1, -1).split(', ');
-      heightKey.value =
-        dropList?.map((item) => {
-          return { label: item, value: item };
-        }) || [];
+    if (n.dropList) {
+      const list = strToJson(n.dropList);
+      if (list.length > 0) {
+        heightKey.value =
+          list.map((item) => {
+            return { label: item, value: item };
+          }) || [];
+      }
     }
+    // const hasEmptyValue =
+    //   n?.dropList?.some((value) => value === null || value === undefined || value === '') || true;
+    // if (!hasEmptyValue) {
+    //   const dropList = n?.dropList.slice(1, -1).split(', ');
+    //   heightKey.value =
+    //     dropList?.map((item) => {
+    //       return { label: item, value: item };
+    //     }) || [];
+    // }
     if (n.dataType === 'model') {
       state.layerActive = ['定位', '旋转', '缩放'];
     }
