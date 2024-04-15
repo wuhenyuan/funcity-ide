@@ -1,7 +1,7 @@
 /* eslint-disable import/prefer-default-export */
 import * as THREE from '../../../lib/three144';
 
-THREE.ShaderChunk.meshline_vert = [
+THREE.ShaderChunk.meshline_vert1 = [
   '',
   '#include <common>',
   '',
@@ -86,7 +86,7 @@ THREE.ShaderChunk.meshline_vert = [
   '}'
 ].join('\n');
 
-THREE.ShaderChunk.meshline_frag = [
+THREE.ShaderChunk.meshline_frag1 = [
   '',
   THREE.ShaderChunk.fog_pars_fragment,
   THREE.ShaderChunk.logdepthbuf_pars_fragment,
@@ -150,9 +150,9 @@ export class MeshLineMaterial extends THREE.ShaderMaterial {
         offset: { value: new THREE.Vector2(1, 1) }
       },
 
-      vertexShader: THREE.ShaderChunk.meshline_vert,
+      vertexShader: THREE.ShaderChunk.meshline_vert1,
 
-      fragmentShader: THREE.ShaderChunk.meshline_frag
+      fragmentShader: THREE.ShaderChunk.meshline_frag1
     });
 
     this.type = 'MeshLineMaterial';
