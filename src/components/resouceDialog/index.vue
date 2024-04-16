@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2024-02-27 16:39:52
- * @LastEditTime: 2024-04-12 15:00:55
+ * @LastEditTime: 2024-04-16 15:02:05
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\resouceDialog\index.vue
@@ -248,7 +248,7 @@ const handleClickMenu = (item) => {
 };
 const handleChangeTab = (item) => {
   state.activeHeader = item.id;
-  state.pageQuery.pageSize = item.id === 0 ? 6 : 5;
+  state.pageQuery.pageSize = item.id === 0 ? 18 : 17;
   handleClickMenu(item.list[0]);
 };
 // 关闭
