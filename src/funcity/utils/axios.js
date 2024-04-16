@@ -1,10 +1,10 @@
 /*
  * @Author: your name
  * @Date: 2021-04-22 17:48:38
- * @LastEditTime: 2024-03-14 15:32:52
- * @LastEditors: cy
+ * @LastEditTime: 2024-04-16 09:25:53
+ * @LastEditors: su
  * @Description: In User Settings Edit
- * @FilePath: \funcity-ide\src\utils\axios.js
+ * @FilePath: \funcity-ide\src\funcity\utils\axios.js
  */
 import Axios from 'axios';
 import { throttle } from 'lodash';
@@ -23,9 +23,10 @@ const setRefreshToken = throttle(async (error, code, msg) => {
   }
 }, 200);
 
-const axios = Axios.create({
-  timeout: 1000 * 60 // 请求超时 一分钟
-});
+const axios = Axios.create({});
+// const axios = Axios.create({
+//   timeout: 1000 * 60 * 10000 // 请求超时 一分钟
+// });
 // 前置拦截器-发起请求之前的拦截
 axios.interceptors.request.use(
   (config) => {
