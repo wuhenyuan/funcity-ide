@@ -268,10 +268,13 @@ const handleDrop = (nodes, dropNode, type) => {
   // 不同级进行处理
   return false;
 };
-const layersSort = () => {
-  const listIdSort = state.list.map((item, index) => {
-    return { id: item.id, sortNo: index };
-  });
+const layersSort = (data) => {
+  const listIdSort =
+    data ||
+    state.list.map((item, index) => {
+      return { id: item.id, sortNo: index };
+    });
+
   getLayersSort(listIdSort).then((res) => {
     if (res.data.code !== 200) ElMessage.error('排序失败');
   });
@@ -326,6 +329,7 @@ const initTreeData = (list, i) => {
 };
 // 更新排序后数据---等待后台对接
 const updateTreeNode = (status) => {
+  const layerActive = cloneDeep(store.state.active.layerActive);
   // 当前选中的数据 、、 判断当前数据属于***(底图、我的数据、fun城市)
   const currentNode = cloneDeep(treeRef.value.getCurrentNode());
   const indexArr = String(currentNode.index)
@@ -350,6 +354,15 @@ const updateTreeNode = (status) => {
       fields: ['layerActive'],
       values: ['']
     });
+  }
+
+  if (layerActive.layers) {
+    const data = state.list
+      .filter((item) => item.name === 'fun城市')[0]
+      .layers.map((item, index) => {
+        return { id: item.id, sortNo: index };
+      });
+    getLayersSort(data);
   }
 };
 watch(

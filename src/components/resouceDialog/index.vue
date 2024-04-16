@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2024-02-27 16:39:52
- * @LastEditTime: 2024-04-16 15:02:05
+ * @LastEditTime: 2024-04-16 17:50:16
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\resouceDialog\index.vue
@@ -68,6 +68,7 @@
             :page-size="state.pageQuery.pageSize"
             @current-change="getAssetDetailList"
             :total="state.pageQuery.pageTotal"
+            :current-page="state.pageQuery.current"
           />
         </div>
       </div>
@@ -205,7 +206,7 @@ const getParamsAndBase = (current, type) => {
         : {
             size: state.pageQuery.pageSize,
             current,
-            type: [0, 4].includes(resourceType) ? 0 : 1,
+            type: [0, 4].includes(resourceType) ? null : 1,
             groupIds: [state.menuActive.ids || state.menuActive.id || state.menuActive || -2]
           };
     base = `${state.headerData[0].base}/publicResource`;
@@ -217,7 +218,7 @@ const getAssetDetailList = (current = 1) => {
   const { resourceType } = props;
   const { params, base } = getParamsAndBase(current, resourceType);
   state.menuData = [];
-
+  state.pageQuery.current = current;
   getVisualAssetDetailList(params, base)
     .then((res) => {
       const { success, result } = res.data;
@@ -244,6 +245,7 @@ const handleClickMenu = (item) => {
   formData.value.groupList = state.headerData[state.activeHeader].list.map((key) => {
     return { label: key.name, value: key.id };
   });
+  state.pageQuery.current = 1;
   getAssetDetailList();
 };
 const handleChangeTab = (item) => {
