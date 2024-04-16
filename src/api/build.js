@@ -1,7 +1,7 @@
 /*
  * @Author: Su
  * @Date: 2023-10-26 16:30:12
- * @LastEditTime: 2024-03-22 17:48:21
+ * @LastEditTime: 2024-04-16 15:17:18
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\api\build.js
@@ -93,7 +93,7 @@ export const getAllCityLayersCopy = (id) => {
   return request({
     url: `/bi-system/cityLayers/copy?id=${id}&historyName=复制图层`,
     method: 'post',
-    config: { showLoading: false }
+    config: { showLoading: true }
   });
 };
 // 城市编辑器图层历史-按时间倒序查询

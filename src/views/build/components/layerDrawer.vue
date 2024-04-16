@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-16 11:22:40
- * @LastEditTime: 2024-03-08 15:30:34
- * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2024-04-16 16:23:22
+ * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\components\layerDrawer.vue
 -->
@@ -128,6 +128,7 @@ watch(
 watch(
   () => [store.state.active.layerActive, store.state.active.isArea],
   ([n, isArea]) => {
+    // 城市节点(建筑、水系等)
     if (n.areaCode) {
       state.toolBag = state.toolBag.map((item) => {
         return {
@@ -135,7 +136,7 @@ watch(
           disabled: item.title !== '添加'
         };
       });
-    } else if (isArea && isArea.area) {
+    } else if ((isArea && isArea.area) || n?.layers) {
       state.toolBag = state.toolBag.map((item) => {
         return {
           ...item,
