@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2024-04-12 18:04:40
- * @LastEditors: su
+ * @LastEditTime: 2024-04-16 16:14:26
+ * @LastEditors: chris.c Chris.C@frontop.cn
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
 -->
@@ -179,7 +179,7 @@ const state = reactive({
   },
   cityResult: undefined,
   cityStart: true,
-  layersCity: ['建筑', '绿地', '水系', '区划', '高速公路', '国道', '省道'],
+  layersCity: ['建筑', '绿地', '水系', '高速公路', '国道', '省道'],
   mapCenter: null
 });
 useFrontToMap();

@@ -2,8 +2,8 @@
 /*
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-11-28 14:36:33
- * @LastEditors: cy
- * @LastEditTime: 2024-04-10 17:23:01
+ * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2024-04-16 17:42:06
  * @FilePath: \funcity-ide\src\funcity\core\LayerHandler\index.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -14,6 +14,7 @@ import FTTileLayer from '../tileLayer/tileLayer';
 import FTWmsTileLayer from '../tileLayer/wmsTileLayer';
 import TerrainLayer from './TerrainLayer';
 import ModelLayer from './ModelLayer';
+import { LineGeojsonRightOptions, PolygonGeojsonRightOptions } from '../../config/default';
 
 export default class LayerHandler {
   constructor(viewer, styleList, onLoadProcess) {
@@ -64,25 +65,28 @@ export default class LayerHandler {
               return st.type === curtype;
             })[0];
             let param = null;
+            const getDefaultParam = (options, filetype, rightSideOptions) => ({
+              ...options,
+              fileType: filetype,
+              rightSideOptions,
+              fileName: options.name,
+              url: `version-test/${options.minioUrl}`,
+              // styleParams.dataType === 'polygon'
+              //   ? `version-test/${v.minioUrl}`
+              //   : `${this.viewer.baseUrl}version-test/${v.minioUrl}`,
+              type: 'geojson',
+              id: options.id,
+              enable: options.enable,
+              dataType: LayerHandler.getdataType(options)
+            });
+
             if (!curstyle && v.rightSideOptions) {
               const copyvrightSideOptions =
                 typeof v.rightSideOptions === 'string'
                   ? JSON.parse(v.rightSideOptions)
                   : v.rightSideOptions;
-              param = {
-                ...v,
-                fileType: curtype,
-                rightSideOptions: copyvrightSideOptions,
-                fileName: v.name,
-                url: `version-test/${v.minioUrl}`,
-                // styleParams.dataType === 'polygon'
-                //   ? `version-test/${v.minioUrl}`
-                //   : `${this.viewer.baseUrl}version-test/${v.minioUrl}`,
-                type: 'geojson',
-                id: v.id,
-                enable: v.enable,
-                dataType: LayerHandler.getdataType(v)
-              };
+              param = getDefaultParam(v, curtype, copyvrightSideOptions);
+              param.enable = false;
             } else if (curstyle) {
               // const styleParams = LayerHandler.getDefaultParams(v);
               // const vrightOpt = v.rightSideOptions ?
@@ -94,20 +98,13 @@ export default class LayerHandler {
                     ? JSON.parse(v.rightSideOptions)
                     : v.rightSideOptions;
               }
-              param = {
-                ...v,
-                fileType: curtype,
-                rightSideOptions: currightopt,
-                fileName: v.name,
-                url: `version-test/${v.minioUrl}`,
-                // styleParams.dataType === 'polygon'
-                //   ? `version-test/${v.minioUrl}`
-                //   : `${this.viewer.baseUrl}version-test/${v.minioUrl}`,
-                type: 'geojson',
-                id: v.id,
-                enable: v.enable,
-                dataType: LayerHandler.getdataType(v)
-              };
+              param = getDefaultParam(v, curtype, currightopt);
+              param.enable = true;
+            } else if (!curstyle) {
+              const fileType = LayerHandler.getdataType(v);
+              const rightOpts = LayerHandler.getDefaultRightOptions(fileType);
+              param = getDefaultParam(v, curtype, rightOpts);
+              param.enable = false;
             }
             if (param) {
               if (!this.citys.includes(city.name)) {
@@ -147,6 +144,22 @@ export default class LayerHandler {
       }
     });
     return [data, layers];
+  }
+
+  static getDefaultRightOptions(type) {
+    if (!type) throw new Error('没有该类型');
+    let options = null;
+    switch (type) {
+      case 'line':
+        options = LineGeojsonRightOptions;
+        break;
+      case 'polygon':
+        options = PolygonGeojsonRightOptions;
+        break;
+      default:
+        break;
+    }
+    return options;
   }
 
   static getdataType(lyr) {
@@ -395,7 +408,7 @@ export default class LayerHandler {
         let isfly = false;
         this.labor.geoPolygonLabor.entities.forEach((e) => {
           if (!isfly && type === 'edit') {
-            if (e.layer.getExtent()) {
+            if (e.layer?.getExtent()) {
               this.map.fitExtent(e.layer.getExtent());
             }
             isfly = true;

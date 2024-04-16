@@ -282,8 +282,11 @@ class GeoPolygonLayer {
   }
 
   remove(id) {
-    this.entities.get(id).destroy();
-    this.entities.delete(id);
+    const entity = this.entities.get(id);
+    if (entity) {
+      entity.destroy();
+      this.entities.delete(id);
+    }
   }
 
   toggle(id, isBool) {
