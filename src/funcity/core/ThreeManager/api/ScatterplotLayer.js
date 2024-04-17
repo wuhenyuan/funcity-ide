@@ -2,7 +2,7 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2024-04-11 17:53:23
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-04-11 21:10:15
+ * @LastEditTime: 2024-04-17 11:36:17
  * @FilePath: \funcity-ide\src\funcity\core\ThreeManager\api\pointLayer.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -83,6 +83,7 @@ class ScatterplotLayer {
       callback();
     };
     threeLayer.addTo(this.viewer.map);
+    this.layer = threeLayer;
   }
 }
 
