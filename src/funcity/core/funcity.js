@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-11-29 15:54:21
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-04-16 17:31:26
+ * @LastEditTime: 2024-04-17 15:21:05
  * @Description:Funcity 根模块，用于挂载各个组件
  */
 /* eslint-disable class-methods-use-this */
@@ -269,8 +269,13 @@ export class Funcity {
     const viewer = config
       ? this.initByConfig(dom, config, threeConfig, baseUrl, threeLoadedHandler(this.styleList))
       : this.create(dom, baseUrl);
+
     window.viewer = viewer;
     const { map } = viewer;
+
+    const vectorLayer = new maptalks.VectorLayer('vectorLayer');
+    vectorLayer.addTo(map);
+
     if (map.isLoaded()) {
       // map.options.centerCross = true;
 

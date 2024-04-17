@@ -2,7 +2,7 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2024-03-25 15:22:49
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-03-26 15:57:14
+ * @LastEditTime: 2024-04-17 15:22:26
  * @FilePath: \funcity-ide\src\funcity\core\LayerHandler\ModelLayer.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -40,7 +40,11 @@ export default class ModelLayer {
   }
 
   toggle(id, isBool) {
-    this.resource[id].toggle(isBool);
+    if (isBool) {
+      this.viewer.threeLayer.addMesh(this.resource[id]);
+    } else {
+      this.viewer.threeLayer.removeMesh(this.resource[id]);
+    }
   }
 
   remove(id) {

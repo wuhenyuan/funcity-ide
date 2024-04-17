@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-11-09 14:24:12
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-01-23 16:01:35
+ * @LastEditTime: 2024-04-17 10:20:00
  * @Description: 视角控制器
  */
 
@@ -72,7 +72,7 @@ export default class ViewControl {
     const viewAnimation = (view) => {
       return new Promise((resolve) => {
         const { zoom, center, pitch, bearing, gap, duration } = view;
-        this._map.animateTo(
+        this.player = this._map.animateTo(
           {
             zoom,
             center,
