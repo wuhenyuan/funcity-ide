@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2024-02-27 16:39:52
- * @LastEditTime: 2024-04-16 17:50:16
+ * @LastEditTime: 2024-04-17 11:01:33
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\resouceDialog\index.vue
@@ -52,6 +52,7 @@
               :key="item"
               @click="handleChoose(item)"
               @dblclick="handleSetModel(item)"
+              :data="item"
               :url="getUrlKey(item)"
               :name="item.name || item.label"
               :fileName="item.fileName"
@@ -261,6 +262,18 @@ const handleClose = () => {
 const handleChoose = (res) => {
   state.chooseImg = res;
 };
+const setEmit = (params, item, chooseImg) => {
+  store.commit('updateActiveField', {
+    fields: ['uploadUpdate'],
+    values: [{ ...params }]
+  });
+  emits('update:modelValue', props.resourceType === 5 ? item.cover : item.url);
+  // 返回所选全部结果
+  if (chooseImg) {
+    emits('change', params);
+  }
+  handleClose();
+};
 // 双击确认--将资源复制
 const handleSetModel = (item) => {
   if (props.accept.toString().indexOf(getFileType(item.url)) >= 0) {
@@ -270,26 +283,22 @@ const handleSetModel = (item) => {
     if (props.resourceType === 5) {
       copyFileToVector(
         `moduleId=${id}&url=${state.chooseImg.url}&resourceType=${props.resourceType}`
-      ).then((res) => {
-        const { code, result, message } = res.data;
-        if (code !== 200) {
-          ElMessage.error(message);
-          return;
-        }
-        params.dropList = strToJson(result.dropList);
-        params.cover = String(params.dropList[0]);
-      });
+      )
+        .then((res) => {
+          const { code, result, message } = res.data;
+          if (code !== 200) {
+            ElMessage.error(message);
+            return;
+          }
+          params.dropList = strToJson(result.dropList);
+          params.cover = String(params.dropList[0]);
+        })
+        .then(() => {
+          setEmit(params, item, true);
+        });
+    } else {
+      setEmit(params, item, state.chooseImg);
     }
-    store.commit('updateActiveField', {
-      fields: ['uploadUpdate'],
-      values: [{ ...params }]
-    });
-    emits('update:modelValue', props.resourceType === 5 ? item.cover : item.url);
-    // 返回所选全部结果
-    if (state.chooseImg) {
-      emits('change', params);
-    }
-    handleClose();
   } else {
     ElMessage.error('文件格式错误');
   }
