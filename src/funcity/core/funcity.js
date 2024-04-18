@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-11-29 15:54:21
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-04-17 15:21:05
+ * @LastEditTime: 2024-04-18 17:55:52
  * @Description:Funcity 根模块，用于挂载各个组件
  */
 /* eslint-disable class-methods-use-this */
@@ -32,6 +32,7 @@ import LayerHandler from './LayerHandler';
 import SkyBox from './skybox';
 import LightHandler from './ThreeManager/LightHandler';
 import ExportUtil from '../utils/exportUtil';
+import TemplateControl from './template';
 
 export class Funcity {
   constructor(dom, config, baseUrl, styleList, options = {}) {
@@ -298,10 +299,12 @@ export class Funcity {
       if (config.viewpoint.isAutoRotate) {
         this.viewControl.autoRotate(config.viewpoint.isAutoRotate);
       }
+
+      this.templateControl = new TemplateControl(viewer);
     }
     this.map = map;
     this.viewer = viewer;
-
+    this.viewer.funcity = this;
     return this;
   }
 
@@ -332,6 +335,44 @@ export class Funcity {
 
   resetLayerThree(layers) {
     this.layersConfig = this.layerHandler.initLayers([layers], 'reset');
+  }
+
+  switchTemplate(name, layerList, callback = null) {
+    const layers = layerList || this.layersConfig;
+    const styleList = this.templateControl.getStyleByName(name);
+    this.styleList = styleList;
+    this.layerHandler.setStyleList(styleList);
+    const cityslayers = layers.filter((item) => {
+      return item.name === 'fun城市';
+    })[0];
+    const citys = cityslayers ? cityslayers.layers : null;
+    if (citys) {
+      citys.forEach((city) => {
+        this.layerHandler.removeLayer(city);
+      });
+
+      this.addCityLayers(cityslayers);
+    }
+    // 灯光
+    const lights = styleList.find((item) => item.type === 'lights').config;
+    if (lights) {
+      this.lightHandler.resetLights(lights);
+    }
+    // postProcess
+    const postProcess = styleList.find((item) => item.type === 'postProcess')?.config;
+    if (postProcess) {
+      this.postEffect.setSceneConfig(postProcess);
+    }
+    // skyBox
+    const skyBox = styleList.find((item) => item.type === 'skyBox')?.config;
+    if (skyBox) {
+      Object.keys(skyBox).forEach((v) => {
+        this.envManager.skyBox[v] = skyBox[v];
+      });
+    }
+    this.switchBaseMapStyle(styleList, layers).then(() => {
+      if (callback) callback();
+    });
   }
 
   switchStyle(state, layers, styleList, callback = null) {

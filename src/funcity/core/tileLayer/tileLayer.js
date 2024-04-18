@@ -2,8 +2,8 @@
  * @Description:
  * @Autor: cy
  * @Date: 2023-12-01 15:40:35
- * @LastEditors: cy
- * @LastEditTime: 2024-04-08 15:31:30
+ * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2024-04-18 17:19:56
  */
 /* eslint-disable sonarjs/no-identical-functions */
 import * as maptalks from 'maptalks';
@@ -180,10 +180,10 @@ export default class FTTileLayer {
 
   reload(data) {
     // eslint-disable-next-line no-case-declarations
-    const laborIndex = window.funcity.layerHandler.labor.tilelayers.findIndex(
+    const laborIndex = this.viewer.funcity.layerHandler.labor.tilelayers.findIndex(
       (v) => v.options.id === this.options.id
     );
-    window.funcity.layerHandler.labor.tilelayers.splice(laborIndex, 1);
+    this.viewer.funcity.layerHandler.labor.tilelayers.splice(laborIndex, 1);
     let tileData = data;
     if (!data.id) {
       this.options.rightSideOptions = JSON.parse(JSON.stringify(tileData));
@@ -191,7 +191,7 @@ export default class FTTileLayer {
     }
     this.tileLayer.on('remove', () => {
       this.tileLayer = null;
-      window.funcity.layerHandler.loadTiles(tileData);
+      this.viewer.funcity.layerHandler.loadTiles(tileData);
     });
     this.tileLayer.clear();
     this.remove();
