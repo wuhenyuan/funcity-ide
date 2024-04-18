@@ -6,7 +6,7 @@
 // import * as THREE from 'three';
 import * as maptalks from 'maptalks';
 import { BaseObject } from 'maptalks.three';
-import * as THREE from '../lib/three144';
+import * as THREE from 'three';
 import { setMinioUrl } from '../config';
 
 export default class RippleWall extends BaseObject {
