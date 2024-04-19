@@ -3,8 +3,8 @@
 /*
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2024-03-25 14:52:03
- * @LastEditors: cy
- * @LastEditTime: 2024-04-12 15:59:18
+ * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2024-04-19 17:05:17
  * @FilePath: \funcity-ide\src\funcity\core\entity\model\Model.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -38,13 +38,12 @@ export default class Model extends BaseObject {
     dracoLoader.setDecoderPath('three/examples/jsm/libs/draco/');
     loader.setDRACOLoader(dracoLoader);
 
-    const { url, id, name, enable } = this.options;
+    const { url, id, name } = this.options;
     const { position, scale, rotation, isAnimationPlay, isAnimationLoop, renderOrder } =
       this.options.rightSideOptions;
     loader.load(setMinioUrl(url, this.viewer.baseUrl), (model) => {
       const child = model.scene;
       child.up = new THREE.Vector3(0, 0, 1);
-      child.visible = !!enable;
       child.name = name;
       child.cid = id;
       const envmap = this.viewer.threeLayer.getScene().envMap;
