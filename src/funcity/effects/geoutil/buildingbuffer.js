@@ -6,7 +6,7 @@
  * @Autor: cy
  * @Date: 2024-01-10 17:49:13
  * @LastEditors: cy
- * @LastEditTime: 2024-04-02 15:50:45
+ * @LastEditTime: 2024-04-18 16:33:39
  */
 /* eslint-disable no-sequences */
 /* eslint-disable no-plusplus */
@@ -318,36 +318,36 @@ export default class BuildingBuffer {
     };
   }
 
-  static earcut(data, holeIndices, dim) {
-    dim = dim || 2;
-    var hasHoles = holeIndices && holeIndices.length,
-      outerLen = hasHoles ? holeIndices[0] * dim : data.length,
-      outerNode = linkedList(data, 0, outerLen, dim, true),
-      triangles = [];
-    if (!outerNode || outerNode.next === outerNode.prev) return triangles;
-    var minX, minY, maxX, maxY, x, y, invSize;
-    if (hasHoles) outerNode = eliminateHoles(data, holeIndices, outerNode, dim); // if the shape is not too simple, we'll use z-order curve hash later; calculate polygon bbox
+  // static earcut(data, holeIndices, dim) {
+  //   dim = dim || 2;
+  //   var hasHoles = holeIndices && holeIndices.length,
+  //     outerLen = hasHoles ? holeIndices[0] * dim : data.length,
+  //     outerNode = linkedList(data, 0, outerLen, dim, true),
+  //     triangles = [];
+  //   if (!outerNode || outerNode.next === outerNode.prev) return triangles;
+  //   var minX, minY, maxX, maxY, x, y, invSize;
+  //   if (hasHoles) outerNode = eliminateHoles(data, holeIndices, outerNode, dim); // if the shape is not too simple, we'll use z-order curve hash later; calculate polygon bbox
 
-    if (data.length > 80 * dim) {
-      minX = maxX = data[0];
-      minY = maxY = data[1];
+  //   if (data.length > 80 * dim) {
+  //     minX = maxX = data[0];
+  //     minY = maxY = data[1];
 
-      for (var i = dim; i < outerLen; i += dim) {
-        x = data[i];
-        y = data[i + 1];
-        if (x < minX) minX = x;
-        if (y < minY) minY = y;
-        if (x > maxX) maxX = x;
-        if (y > maxY) maxY = y;
-      } // minX, minY and invSize are later used to transform coords into integers for z-order calculation
+  //     for (var i = dim; i < outerLen; i += dim) {
+  //       x = data[i];
+  //       y = data[i + 1];
+  //       if (x < minX) minX = x;
+  //       if (y < minY) minY = y;
+  //       if (x > maxX) maxX = x;
+  //       if (y > maxY) maxY = y;
+  //     } // minX, minY and invSize are later used to transform coords into integers for z-order calculation
 
-      invSize = Math.max(maxX - minX, maxY - minY);
-      invSize = invSize !== 0 ? 32767 / invSize : 0;
-    }
+  //     invSize = Math.max(maxX - minX, maxY - minY);
+  //     invSize = invSize !== 0 ? 32767 / invSize : 0;
+  //   }
 
-    earcutLinked(outerNode, triangles, dim, minX, minY, invSize, 0);
-    return triangles;
-  } // create a circular doubly linked list from polygon points in the specified winding order
+  //   earcutLinked(outerNode, triangles, dim, minX, minY, invSize, 0);
+  //   return triangles;
+  // } // create a circular doubly linked list from polygon points in the specified winding order
 
   static validateRing(ring) {
     if (!BuildingBuffer.isClosedRing(ring)) {
@@ -711,5 +711,82 @@ export default class BuildingBuffer {
       offset += attributes[i].length;
     }
     return array;
+  }
+
+  static mergeBufferAttributes(attributes, arrayLength) {
+    const array = new Float32Array(arrayLength);
+    let offset = 0;
+    for (let i = 0; i < attributes.length; ++i) {
+      array.set(attributes[i], offset);
+      offset += attributes[i].length;
+    }
+    return array;
+  }
+
+  static getGeometriesByOptions(opts) {
+    const geometrys = {};
+    const { feaByOpts, layer, curstyle, centerPt } = opts;
+    const feakeys = Object.keys(feaByOpts);
+    feakeys.forEach((feakey) => {
+      const topgeometies = [];
+      const sidegeometies = [];
+      let realHeight = null;
+      feaByOpts[feakey].forEach((singleFea) => {
+        let polygon;
+        if (singleFea.geometry.type === 'Polygon') {
+          polygon = new maptalks.Polygon(singleFea.geometry.coordinates);
+        } else if (singleFea.geometry.type === 'MultiPolygon') {
+          polygon = new maptalks.MultiPolygon(singleFea.geometry.coordinates);
+        }
+        // const z = layer.distanceToVector3(options.altitude, options.altitude).x;
+        const buildingHeight =
+          curstyle.heightKey && singleFea.properties[curstyle.heightKey]
+            ? singleFea.properties[curstyle.heightKey] * curstyle.heightVal
+            : 0;
+        realHeight = singleFea.properties[curstyle.heightKey];
+        const buildingAlt =
+          curstyle.altitudeAddkey && singleFea.properties[curstyle.altitudeAddkey]
+            ? singleFea.properties[curstyle.altitudeAddkey] + curstyle.altitude
+            : curstyle.altitude;
+        const bufferGeo = BuildingBuffer.getExtrudeGeometryParams(
+          polygon,
+          layer.distanceToVector3(buildingHeight, buildingHeight).x,
+          layer.distanceToVector3(buildingAlt, buildingAlt).x,
+          layer,
+          centerPt
+        );
+        topgeometies.push({
+          position: bufferGeo.position,
+          indices: bufferGeo.indices,
+          uv: bufferGeo.uv,
+          normal: bufferGeo.normal
+        });
+        sidegeometies.push({
+          position: bufferGeo.position,
+          indices: bufferGeo.sideindices,
+          uv: bufferGeo.uv,
+          normal: bufferGeo.sidenormal
+        });
+      });
+      const topbuffers = BuildingBuffer.mergeBufferGeometriesAttribute(topgeometies);
+      const sidebuffers = BuildingBuffer.mergeBufferGeometriesAttribute(sidegeometies);
+      const topBufferGeometry = BuildingBuffer.getBufferGeomitry(
+        topbuffers.position,
+        topbuffers.normal,
+        topbuffers.uv,
+        topbuffers.indices
+      );
+      const sideBufferGeometry = BuildingBuffer.getBufferGeomitry(
+        topbuffers.position,
+        sidebuffers.normal,
+        topbuffers.uv,
+        sidebuffers.indices
+      );
+      if (sideBufferGeometry && realHeight) {
+        sideBufferGeometry.realHeight = realHeight;
+      }
+      geometrys[feakey] = [topBufferGeometry, sideBufferGeometry];
+    });
+    return geometrys;
   }
 }

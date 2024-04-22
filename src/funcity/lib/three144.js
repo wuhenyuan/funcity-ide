@@ -15029,8 +15029,13 @@ function _getCommonVertexShader() {
 				direction.z *= -1.0; // ( u, v, -1 ) neg z
 
 			}
+      mat3 uvtransform = mat3(
+        1, 0, 0,
+        0, 0, -1,
+        0, 1, 0);
 
-			return direction;
+      return uvtransform * direction;
+
 
 		}
 
