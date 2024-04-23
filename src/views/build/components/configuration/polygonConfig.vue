@@ -449,7 +449,7 @@
             :step="0.01"
             showInput
             v-model="polygonStyle.AOMap.intensity"
-            @change="handleChange('intensity', polygonStyle.AOMap.intensity)"
+            @change="handleChange('AOMap', polygonStyle.AOMap.intensity)"
           ></ft-slider-input>
         </el-form-item>
       </ft-collapse-item>
@@ -499,11 +499,12 @@ const handleChangeType = (index = '0', label = 'colorFilter') => {
   emits('change', 'fieldType', polygonStyle.value.fill[index][label].fieldType);
 };
 const handleChange = (name, params) => {
-  if (name === 'fillByKey' && !params) {
-    polygonStyle.value.fill['1'].uvFilter.fieldType = 'number';
-    handleChangeType('1', 'uvFilter');
-  }
+  // if (name === 'fillByKey' && !params) {
+  //   polygonStyle.value.fill['1'].uvFilter.fieldType = 'number';
+  //   handleChangeType('1', 'uvFilter');
+  // } else {
   emits('change', name, params);
+  // }
 };
 
 const getDropList = (n) => {
