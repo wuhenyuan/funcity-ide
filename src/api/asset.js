@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2022-01-11 18:00:03
- * @LastEditTime: 2024-03-26 10:10:12
+ * @LastEditTime: 2024-04-22 17:38:52
  * @LastEditors: su
  * @Description: 大屏应用相关接口
  * @FilePath: \funcity-ide\src\api\asset.js
@@ -179,4 +179,14 @@ export const getPublicResourcePage = (data, base = '/scene') =>
     data: {
       ...data
     }
+  });
+// 资产-拷贝--新增为场景资产
+export const getObjectSave = (data, loading = false) =>
+  request({
+    url: `/bi-system/city/object/save`,
+    method: 'post',
+    data: {
+      ...data
+    },
+    config: { showLoading: loading }
   });

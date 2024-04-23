@@ -195,3 +195,5 @@ export const acceptTypeList = [
   { id: 4, label: '矢量', value: 4 },
   { id: 3, label: 'zip压缩包', value: 5 }
 ];
+
+export const acceptName = ['modle', 'icon', 'video', 'hdr', 'geojson', 'zip'];

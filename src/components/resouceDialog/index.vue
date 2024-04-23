@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2024-02-27 16:39:52
- * @LastEditTime: 2024-04-17 11:01:33
+ * @LastEditTime: 2024-04-23 14:41:24
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\resouceDialog\index.vue
@@ -86,9 +86,9 @@
 
 <script setup>
 import { onMounted, reactive, defineEmits, defineProps, watch, ref } from 'vue';
-import { getAssetsGroup, getVisualAssetDetailList, copyFileToVector } from '@/api/asset';
+import { getAssetsGroup, getVisualAssetDetailList, getObjectSave } from '@/api/asset';
 import { getFileType, strToJson } from '@/utils/util';
-import { acceptList } from '@/option/config';
+import { acceptList, acceptName } from '@/option/config';
 import uploadResouce from '@/components/resouceDialog/uploadResouce.vue';
 import { ElMessage } from 'element-plus';
 import { useStore } from 'vuex';
@@ -262,43 +262,69 @@ const handleClose = () => {
 const handleChoose = (res) => {
   state.chooseImg = res;
 };
-const setEmit = (params, item, chooseImg) => {
+const setEmit = (params) => {
   store.commit('updateActiveField', {
     fields: ['uploadUpdate'],
     values: [{ ...params }]
   });
-  emits('update:modelValue', props.resourceType === 5 ? item.cover : item.url);
+  emits('update:modelValue', props.resourceType === 5 ? params.cover : params.url);
   // 返回所选全部结果
-  if (chooseImg) {
+  if (state.chooseImg) {
     emits('change', params);
   }
   handleClose();
+};
+
+const objectSave = (saveParams, item) => {
+  getObjectSave(saveParams)
+    .then((res) => {
+      const { code, result, message } = res.data;
+      if (code !== 200) {
+        ElMessage.error(message);
+        return false;
+      }
+      const order = { right: 0, left: 1, bottom: 2, top: 3, front: 4, back: 5 };
+      const dropList = strToJson(result.other);
+      const dropListOrder = dropList.sort((a, b) => {
+        const aOrder = order[a.split('/').pop().split('.')[0]];
+        const bOrder = order[b.split('/').pop().split('.')[0]];
+        return aOrder - bOrder;
+      });
+      const params = { ...item, cover: '', coverName: item.name || item.label, ...result };
+      if (result.other) {
+        params.dropList = dropListOrder;
+        params.cover = String(params.dropList[0]);
+      }
+
+      return params;
+    })
+    .then((res) => {
+      setEmit(res);
+    });
 };
 // 双击确认--将资源复制
 const handleSetModel = (item) => {
   if (props.accept.toString().indexOf(getFileType(item.url)) >= 0) {
     const id = localStorage.getItem('sceneId');
-    const params = { ...item, cover: '', coverName: item.name || item.label };
-    // 如果是压缩包 先解压获取压缩包内容
-    if (props.resourceType === 5) {
-      copyFileToVector(
-        `moduleId=${id}&url=${state.chooseImg.url}&resourceType=${props.resourceType}`
-      )
-        .then((res) => {
-          const { code, result, message } = res.data;
-          if (code !== 200) {
-            ElMessage.error(message);
-            return;
-          }
-          params.dropList = strToJson(result.dropList);
-          params.cover = String(params.dropList[0]);
-        })
-        .then(() => {
-          setEmit(params, item, true);
-        });
-    } else {
-      setEmit(params, item, state.chooseImg);
+    // const params = { ...item, cover: '', coverName: item.name || item.label };
+
+    let type = acceptName[item.resourceType];
+    if (state.activeHeader === 0) {
+      Object.values(acceptList).forEach((key, idx) => {
+        if (key.includes(`.${getFileType(item.url)}`)) {
+          type = acceptName[idx];
+        }
+      });
     }
+    const saveParams = {
+      cityId: id,
+      type,
+      name: item.name,
+      assetType: state.activeHeader ? 2 : 1,
+      assetId: item.id,
+      url: item.url
+    };
+    objectSave(saveParams, item);
   } else {
     ElMessage.error('文件格式错误');
   }
