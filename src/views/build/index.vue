@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2024-04-16 16:14:26
- * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2024-04-19 18:05:03
+ * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
 -->
@@ -561,11 +561,15 @@ const initLayers = (config, type = 'custom') => {
     dataType: 'custom'
   };
   const params = type === 'custom' ? custom : config;
-
+  // 新增图层 （0419 根据后台返回判断是否有数据是否需要刷新）
   getLayersAdd(params)
     .then((res) => {
       const { code, result } = res.data;
-      if (code !== 200) return;
+
+      if (code !== 200) {
+        ElMessage.error('此区域暂无数据');
+        return false;
+      }
       state.layerInfo = JSON.parse(result.config);
       initLeftTree(state.id, addCity);
       // 通知更新历史记录
@@ -573,10 +577,10 @@ const initLayers = (config, type = 'custom') => {
         fields: ['change'],
         values: [new Date().getTime()]
       });
-
-      // loadingController.hideLoading();
+      return code;
     })
-    .then(() => {
+    .then((code) => {
+      if (code !== 200) return;
       if (!state.layerInfo) return;
       handleLayerData(state.layerInfo);
       state.showLayerDialog = false;

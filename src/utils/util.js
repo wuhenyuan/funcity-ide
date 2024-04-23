@@ -285,3 +285,8 @@ export const isLastFourDigitsZero = (res) => {
   const regex = /^(\d+)0{4}$/;
   return regex.test(res);
 };
+// 获取文件名
+export const getFileName = (filePath) => {
+  const fileNameRegex = /[^\\/]*$/;
+  return filePath.match(fileNameRegex)[0];
+};
