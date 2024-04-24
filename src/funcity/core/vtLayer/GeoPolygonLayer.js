@@ -139,7 +139,7 @@ class GeoPolygonLayer {
       },
 
       rightSideOptions: () => {
-        this.entities.get(id).switchRenderType({ rightSideOptions: value });
+        this.entities.get(id).switchStyle({ rightSideOptions: value });
       },
 
       UVType: () => {
