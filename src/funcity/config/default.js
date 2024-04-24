@@ -408,8 +408,7 @@ export const PolygonGeojsonRightOptions = {
     windowFill: {
       enable: false, // 是否启用
       fillByKey: '', // 根据字段大小贴图
-      UVType: '环绕', // 贴图样式，分【环绕】和【随贴图】两种形式
-      UVSize: [10, 10], // 贴图大小  单位【米】
+      // UVType: '环绕', // 贴图样式，分【环绕】和【随贴图】两种形式
       windowColor: 'rgb(233,133,233)', // 窗体颜色
       lightIntensity: 10,
       uvFilter: {
