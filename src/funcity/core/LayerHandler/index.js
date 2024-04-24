@@ -107,7 +107,7 @@ export default class LayerHandler {
               param.enable = false;
             }
             if (param) {
-              if (!this.citys.includes(city.name)) {
+              if (!this.citys.includes(city.name) || type === 'update') {
                 data.push(param);
               }
               layerconfig.push(param);
@@ -374,6 +374,19 @@ export default class LayerHandler {
     } else {
       this.remove(lyr);
     }
+  }
+
+  updateLayerStyle(layers) {
+    if (!Array.isArray(layers) || !layers[0]) return null;
+    const lyrsdata = this.formatLayerData(layers, 'update');
+    lyrsdata[0].forEach((lyr) => {
+      if (lyr.dataType === 'polygon') {
+        this.getLaborByType(lyr).update(lyr.id, 'rightSideOptions', lyr.rightSideOptions);
+      } else if (lyr.dataType === 'line') {
+        this.getLaborByType(lyr).update(lyr.id, 'renderType', lyr);
+      }
+    });
+    return lyrsdata[1];
   }
 
   // 删除图层
