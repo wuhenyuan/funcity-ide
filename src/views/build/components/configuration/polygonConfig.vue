@@ -80,7 +80,7 @@
                     <ft-select
                       :dic="fillType"
                       v-model="polygonStyle.fill['0'].colorFilter.fieldType"
-                      @change="handleChangeType"
+                      @change="handleChangeType(polygonStyle.fill['0'], 'colorFilter')"
                     />&nbsp;&nbsp;
                     <ftFillList
                       v-model="polygonStyle.fill['0'].colorFilter.filterArr"
@@ -116,7 +116,7 @@
                     v-if="polygonStyle.fill['1'].fillByKey"
                     :dic="fillType"
                     v-model="polygonStyle.fill['1'].uvFilter.fieldType"
-                    @change="handleChangeType('1', 'uvFilter')"
+                    @change="handleChangeType(polygonStyle.fill['1'], 'uvFilter')"
                   />
                 </div>
               </el-form-item>
@@ -397,20 +397,59 @@
         switchShow
         @handleVisible="handleChange('enable', polygonStyle.windowFill.enable)"
       >
-        <el-form-item label="贴图">
-          <div class="upload-box">
-            <ft-upload
+        <el-form-item label="填充类型">
+          <div class="flex flex-100">
+            <ft-input
+              :style="{ marginRight: polygonStyle.windowFill.fillByKey ? '10px' : '0' }"
               v-model="polygonStyle.windowFill.fillByKey"
-              :multiple="false"
-              :accept="['.jpg', '.jpeg', '.png']"
-              :showFileList="true"
-              :resouceUpload="true"
-              resourceType="1"
               @change="handleChange('fillByKey', polygonStyle.windowFill.fillByKey)"
+            />
+            <ft-select
+              v-if="polygonStyle.windowFill.fillByKey"
+              :dic="fillType"
+              v-model="polygonStyle.windowFill.uvFilter.fieldType"
+              @change="handleChangeType(polygonStyle.windowFill, 'uvFilter', 'windowFill')"
             />
           </div>
         </el-form-item>
-        <el-form-item label="强度">
+        <el-form-item label="贴图">
+          <template v-if="!polygonStyle.windowFill.fillByKey">
+            <div class="flex flex-100 uvFilter-content">
+              <div class="upload-box upload-box-small flex-50">
+                <ft-upload
+                  v-model="polygonStyle.windowFill.uvFilter.filterArr[0].winodwUrl"
+                  :multiple="false"
+                  size="small"
+                  :accept="['.jpg', '.jpeg', '.png']"
+                  resourceType="1"
+                  :showFileList="false"
+                  :resouceUpload="true"
+                  @change="handleChange('filterArr', polygonStyle.windowFill.uvFilter.filterArr)"
+                />
+              </div>
+            </div>
+          </template>
+          <template v-else>
+            <ftFillList
+              v-model="polygonStyle.windowFill.uvFilter.filterArr"
+              markerType="img"
+              :width="214"
+              :type="polygonStyle.windowFill.uvFilter.fieldType"
+              :filterList="['winodwUrl']"
+              :nameList="{ 0: '窗户' }"
+              @change="handleChange('filterArr', polygonStyle.windowFill.uvFilter.filterArr)"
+            />
+          </template>
+        </el-form-item>
+        <el-form-item label="窗体颜色">
+          <ft-color-picker
+            v-model="polygonStyle.windowFill.windowColor"
+            format="rgb"
+            :showInput="true"
+            @change="handleChange('windowColor', polygonStyle.windowFill.windowColor)"
+          />
+        </el-form-item>
+        <el-form-item label="窗体亮度">
           <ft-slider-input
             :min="0"
             :max="10"
@@ -419,6 +458,72 @@
             v-model="polygonStyle.windowFill.lightIntensity"
             @change="handleChange('lightIntensity', polygonStyle.windowFill.lightIntensity)"
           ></ft-slider-input>
+        </el-form-item>
+        <el-form-item label="窗体偏移">
+          <div class="flex flex-100">
+            <ft-input
+              type="number"
+              bottomLabel="x"
+              :min="-1"
+              :max="1"
+              :step="0.01"
+              v-model="polygonStyle.windowFill.UVOffset[0]"
+              @change="handleChange('UVOffset', polygonStyle.windowFill.UVOffset)"
+            ></ft-input>
+            <ft-input
+              type="number"
+              bottomLabel="y"
+              :min="-1"
+              :max="1"
+              :step="0.01"
+              v-model="polygonStyle.windowFill.UVOffset[1]"
+              @change="handleChange('UVOffset', polygonStyle.windowFill.UVOffset)"
+            ></ft-input>
+          </div>
+        </el-form-item>
+        <el-form-item label="窗体重复">
+          <div class="flex flex-100">
+            <ft-input
+              type="number"
+              bottomLabel="x"
+              :min="-1"
+              :max="1"
+              :step="0.01"
+              v-model="polygonStyle.windowFill.UVscale[0]"
+              @change="handleChange('UVscale', polygonStyle.windowFill.UVscale)"
+            ></ft-input>
+            <ft-input
+              type="number"
+              bottomLabel="y"
+              :min="-1"
+              :max="1"
+              :step="0.01"
+              v-model="polygonStyle.windowFill.UVscale[1]"
+              @change="handleChange('UVscale', polygonStyle.windowFill.UVscale)"
+            ></ft-input>
+          </div>
+        </el-form-item>
+        <el-form-item label="窗体滚动">
+          <div class="flex flex-100">
+            <ft-input
+              type="number"
+              bottomLabel="x"
+              :min="-1"
+              :max="1"
+              :step="0.01"
+              v-model="polygonStyle.windowFill.UVroll[0]"
+              @change="handleChange('UVroll', polygonStyle.windowFill.UVroll)"
+            ></ft-input>
+            <ft-input
+              type="number"
+              bottomLabel="y"
+              :min="-1"
+              :max="1"
+              :step="0.01"
+              v-model="polygonStyle.windowFill.UVroll[1]"
+              @change="handleChange('UVroll', polygonStyle.windowFill.UVroll)"
+            ></ft-input>
+          </div>
         </el-form-item>
       </ft-collapse-item>
       <ft-collapse-item
@@ -489,22 +594,26 @@ const polygonStyle = computed(() => {
   };
   return state.data.rightSideOptions[style[state.data.rightSideOptions.renderType]];
 });
-const handleChangeType = (index = '0', label = 'colorFilter') => {
-  const value =
-    label === 'colorFilter' ? { color: 'rgb(233,133,233)' } : { topUrl: null, sideUrl: null };
+const handleChangeType = (key, label = 'colorFilter', type) => {
+  const params = key;
+  let value = {};
 
-  polygonStyle.value.fill[index][label].filterArr = {
-    [polygonStyle.value.fill[index][label].fieldType === 'number' ? 0 : 'other']: value
-  };
-  emits('change', 'fieldType', polygonStyle.value.fill[index][label].fieldType);
+  // 窗体效果另外处理
+  if (type === 'windowFill') {
+    value = { 0: { winodwUrl: '' } };
+    params[label].filterArr = value;
+  } else {
+    value =
+      label === 'colorFilter' ? { color: 'rgb(233,133,233)' } : { topUrl: null, sideUrl: null };
+    params[label].filterArr = {
+      [params[label].fieldType === 'number' ? 0 : 'other']: value
+    };
+  }
+
+  emits('change', 'fieldType', params[label].fieldType);
 };
 const handleChange = (name, params) => {
-  // if (name === 'fillByKey' && !params) {
-  //   polygonStyle.value.fill['1'].uvFilter.fieldType = 'number';
-  //   handleChangeType('1', 'uvFilter');
-  // } else {
   emits('change', name, params);
-  // }
 };
 
 const getDropList = (n) => {

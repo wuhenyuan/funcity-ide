@@ -339,12 +339,34 @@ export const PolygonGeojsonRightOptions = {
       }
     },
     windowFill: {
+      // enable: false, // 是否启用
+      // windowUrl: '', // 贴图地址
+      // windowColor: 'rgb(233,133,233)', // 窗体颜色
+      // intensity: 1, // 窗体亮度
+      // UVOffset: [0, 0], // 窗体偏移
+      // UVscale: [1, 1] // 窗体重复
       enable: false, // 是否启用
-      windowUrl: '', // 贴图地址
+      fillByKey: '', // 根据字段大小贴图
+      // UVType: '环绕', // 贴图样式，分【环绕】和【随贴图】两种形式
       windowColor: 'rgb(233,133,233)', // 窗体颜色
-      intensity: 1, // 窗体亮度
+      lightIntensity: 10,
+      uvFilter: {
+        fieldType: 'number',
+        filterArr: {
+          0: {
+            winodwUrl: ''
+          },
+          7: {
+            winodwUrl: ''
+          },
+          13: {
+            winodwUrl: ''
+          }
+        }
+      },
       UVOffset: [0, 0], // 窗体偏移
-      UVscale: [1, 1] // 窗体重复
+      UVscale: [1, 1], // 窗体重复
+      UVroll: [1, 1] // 窗体滚动
     },
     AOMap: {
       enable: false, // 是否启用

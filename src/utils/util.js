@@ -2,7 +2,7 @@
 /*
  * @Author: your name
  * @Date: 2021-05-13 16:35:26
- * @LastEditTime: 2024-04-08 10:14:32
+ * @LastEditTime: 2024-04-24 15:51:49
  * @LastEditors: su
  * @Description: In User Settings Edit
  * @FilePath: \funcity-ide\src\utils\util.js
@@ -289,4 +289,22 @@ export const isLastFourDigitsZero = (res) => {
 export const getFileName = (filePath) => {
   const fileNameRegex = /[^\\/]*$/;
   return filePath.match(fileNameRegex)[0];
+};
+export const mergeData = (data1, data2) => {
+  const result = JSON.parse(JSON.stringify(data1));
+
+  function deepMerge(obj1, obj2) {
+    // eslint-disable-next-line no-restricted-syntax
+    for (const key in obj2) {
+      if (typeof obj2[key] === 'object' && obj2[key] !== null && obj1[key]) {
+        deepMerge(obj1[key], obj2[key]);
+      } else {
+        // eslint-disable-next-line no-param-reassign
+        obj1[key] = obj2[key];
+      }
+    }
+  }
+
+  deepMerge(result, data2);
+  return result;
 };
