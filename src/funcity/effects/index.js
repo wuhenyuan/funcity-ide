@@ -8,6 +8,7 @@
 import RippleWall from './RippleWall';
 import GeoSpriteLine from './GeoSpriteLine';
 import FlowODLine from './flowODline';
+import Radar from './radar';
 import * as Meshline from './meshline/main';
 
-export { RippleWall, GeoSpriteLine, Meshline, FlowODLine };
+export { RippleWall, GeoSpriteLine, Meshline, FlowODLine, Radar };
