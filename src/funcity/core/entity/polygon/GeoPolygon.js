@@ -212,7 +212,7 @@ export default class GeoPolygon {
         });
       }
       this.geometrys[bkey].forEach((geo, index) => {
-        if (!geo) return;
+        if (!geo || !curMat) return;
         // console.log(geo);
         if (index === 0) {
           meshs.push(
