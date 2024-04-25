@@ -58,7 +58,7 @@ export default class GeoPolygon {
       url: setMinioUrl(url, this.viewer.baseUrl),
       method: 'get',
       config: { showLoading: false }
-    }).then((res) => {
+    }).then(async (res) => {
       if (!res) return undefined;
       const { features } = res.data;
       this.jsondata = res.data;
@@ -74,28 +74,8 @@ export default class GeoPolygon {
       let meshs = null;
       if (renderType === '水体效果') {
         meshs = this.createWater(this.jsondata, this.curOptions, this.center);
-        // meshs = this.createRiver(
-        //   this.jsondata,
-        //   {
-        //     waterStyle: {
-        //       textureWidth: 512,
-        //       textureHeight: 512,
-        //       sunColor: 0xffffff,
-        //       betaVersion: 0,
-        //       waterNormals: null,
-        //       sunDirection: new THREE.Vector3(1, 1, 1),
-        //       waterColor: '#42a5f6',
-        //       distortionScale: 3.7,
-        //       interactive: false,
-        //       altitude: 0,
-        //       size: 10,
-        //       waterSpeed: 1
-        //     }
-        //   },
-        //   this.center
-        // );
       } else {
-        this.createGeometryByopt(features);
+        this.geometrys = await this.createGeometryByopt(features);
         meshs = this.createBuilding();
       }
       viewer.threeLayer.addMesh(meshs);
@@ -264,8 +244,20 @@ export default class GeoPolygon {
   }
 
   createMaterialByopt() {
+    // 清除原先的材质资源
+    if (this.materials) {
+      const mkeys = Object.keys(this.materials);
+      mkeys.forEach((mk) => {
+        if (this.materials[mk][0]) {
+          GeoPolygon.disposeMat(this.materials[mk][0]);
+          GeoPolygon.disposeMat(this.materials[mk][1]);
+        } else {
+          GeoPolygon.disposeMat(this.materials[mk]);
+        }
+      });
+      this.materials = null;
+    }
     const { renderType } = this.curOptions;
-
     if (renderType === '区域面') {
       return this.setPlanStyleByOpts();
     }
@@ -273,9 +265,16 @@ export default class GeoPolygon {
       return this.setBuildingStyleByOpts();
     }
     if (renderType === '水体效果') {
-      return { water: null };
+      return null;
     }
     return null;
+  }
+
+  static disposeMat(mat) {
+    mat.aoMap && mat.aoMap.dispose();
+    mat.emissiveMap && mat.emissiveMap.dispose();
+    mat.alphaMap && mat.alphaMap.dispose();
+    mat.dispose();
   }
 
   createGeometryByopt(feas) {
@@ -329,11 +328,15 @@ export default class GeoPolygon {
       }
     });
 
-    this.geometrys = BuildingBuffer.getGeometriesByOptions({
-      feaByOpts,
-      layer,
-      curstyle,
-      centerPt: this.centerPt
+    return new Promise((resolve) => {
+      BuildingBuffer.getGeometriesByOptions({
+        feaByOpts,
+        layer,
+        curstyle,
+        centerPt: this.centerPt
+      }).then((res) => {
+        resolve(res);
+      });
     });
   }
 
@@ -659,7 +662,7 @@ export default class GeoPolygon {
   }
 
   // 效果设置
-  switchRenderType(value) {
+  async switchRenderType(value) {
     this.setCurStyle(value.rightSideOptions);
     const rightOption = this.curOptions;
     this.materials = this.createMaterialByopt();
@@ -672,7 +675,7 @@ export default class GeoPolygon {
     if (renderType === '水体效果') {
       meshs = this.createWater(this.jsondata, rightOption, this.center);
     } else {
-      this.createGeometryByopt(features);
+      this.geometrys = await this.createGeometryByopt(features);
       meshs = this.createBuilding();
     }
 
@@ -691,6 +694,8 @@ export default class GeoPolygon {
       if (renderType !== '水体效果') {
         this.materials = this.createMaterialByopt();
         const buildingkeys = Object.keys(this.materials);
+        const { curstyle } = this;
+
         this.layer.meshs.forEach((mesh) => {
           const bkey = mesh.options.options.buildingkey;
           let curMat = null;
@@ -715,6 +720,11 @@ export default class GeoPolygon {
           } else {
             mesh.getObject3d().material = curMat[1] ? curMat[1] : curMat;
             mesh.getObject3d().material.needsUpdate = true;
+          }
+          if (curstyle.fill && curstyle.fill[curstyle.fill.ftMarkerType].ColorAdd) {
+            mesh.options.bloom = true;
+          } else {
+            mesh.options.bloom = false;
           }
         });
       }
@@ -741,10 +751,11 @@ export default class GeoPolygon {
   }
 
   // 设置高度倍数
-  setGeometryByOpt(rightSideOptions) {
+  async setGeometryByOpt(rightSideOptions) {
     this.setCurStyle(rightSideOptions);
     this.curOptions = rightSideOptions;
-    this.createGeometryByopt(this.jsondata.features);
+    this.geometrys = await this.createGeometryByopt(this.jsondata.features);
+    // this.createGeometryByopt(this.jsondata.features);
     this.layer.meshs.forEach((mesh) => {
       const bkey = mesh.options.options.buildingkey;
 

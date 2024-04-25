@@ -15,7 +15,6 @@
 
 import earcut from 'earcut';
 import * as maptalks from 'maptalks';
-import * as maptalksthree from 'maptalks.three';
 import * as THREE from '../../lib/three144';
 // import { BaseObject } from 'maptalks.three';
 // import { Static } from 'vue';
@@ -23,139 +22,8 @@ import * as THREE from '../../lib/three144';
 
 export default class BuildingBuffer {
   constructor() {}
-
-  static getExtrudeGeometryParams(polygon, height, alt, layer, centerPt) {
-    const datas = BuildingBuffer.getPolygonPositions(polygon, layer, centerPt);
-    const shapes = datas;
-    //Possible later use of geojson
-    if (!shapes) return null;
-    //Reduce height and repeat calculation
-
-    const { position, normal, uv, indices, sideindices, sidenormal } =
-      BuildingBuffer.extrudePolygonsBuffer(shapes, {
-        depth: height,
-        altitude: alt
-      });
-    return {
-      position,
-      normal,
-      uv,
-      indices,
-      sideindices,
-      sidenormal
-    };
-  }
-
-  static extrudePolygonsBuffer(polygons, options) {
-    options = Object.assign(
-      {},
-      {
-        depth: 2,
-        altitude: 0
-      },
-      options
-    );
-    var results = polygons.map(function (polygon) {
-      for (var i = 0, len = polygon.length; i < len; i++) {
-        var ring = polygon[i];
-        BuildingBuffer.validateRing(ring);
-
-        if (i === 0) {
-          if (!BuildingBuffer.isClockwise(ring)) {
-            polygon[i] = ring.reverse();
-          }
-        } else if (BuildingBuffer.isClockwise(ring)) {
-          polygon[i] = ring.reverse();
-        }
-
-        if (BuildingBuffer.isClosedRing(ring)) {
-          ring.splice(ring.length - 1, 1);
-        }
-      }
-
-      var result = BuildingBuffer.flatVertices(polygon, options);
-      result.polygon = polygon;
-      var triangles = earcut(result.flatVertices, result.holes, 2);
-      BuildingBuffer.generateTopAndBottom(result, triangles);
-      BuildingBuffer.generateSides(result, options);
-      result.position = new Float32Array(result.points);
-      result.indices = new Uint32Array(result.index);
-      result.sideindices = new Uint32Array(result.sideindex);
-      result.uv = new Float32Array(result.uvs);
-      result.normal = BuildingBuffer.generateNormal(result.indices, result.position);
-      result.sidenormal = BuildingBuffer.generateNormal(result.sideindices, result.position);
-      return result;
-    });
-    var result = BuildingBuffer.merge(results);
-    result.polygons = polygons;
-    return result;
-  }
-
-  static generateTopAndBottom(result, triangles) {
-    var index = [];
-    var count = result.count;
-
-    for (var i = 0, len = triangles.length; i < len; i += 3) {
-      // top
-      var a = triangles[i],
-        b = triangles[i + 1],
-        c = triangles[i + 2];
-      index[i] = a;
-      index[i + 1] = b;
-      index[i + 2] = c; // bottom
-
-      var idx = len + i;
-      var a1 = count + a,
-        b1 = count + b,
-        c1 = count + c;
-      index[idx] = a1;
-      index[idx + 1] = b1;
-      index[idx + 2] = c1;
-    }
-
-    result.index = index;
-  }
-
-  static generateSides(result, options) {
-    const sideindex = [];
-    result.sideindex = sideindex;
-    var points = result.points,
-      polygon = result.polygon,
-      uvs = result.uvs;
-    var z = options.depth;
-    var alt = options.altitude;
-    for (var i = 0, len = polygon.length; i < len; i++) {
-      var ring = polygon[i];
-      var j = 0;
-      var len1 = ring.length;
-      var uvsum = 0;
-      while (j < len1) {
-        var v1 = ring[j];
-        var v2 = ring[j + 1];
-
-        if (j === len1 - 1) {
-          v2 = ring[0];
-        }
-
-        var idx = points.length / 3;
-        var x1 = v1[0],
-          y1 = v1[1],
-          x2 = v2[0],
-          y2 = v2[1];
-        points.push(x1, y1, z + alt, x2, y2, z + alt, x1, y1, alt, x2, y2, alt);
-        var a = idx + 2,
-          b = idx + 3,
-          c = idx,
-          d = idx + 1; // points.push(p3, p4, p1, p2);
-
-        sideindex.push(a, c, b, c, d, b); // index.push(c, d, b);
-
-        uvsum = BuildingBuffer.generateSideWallUV(uvs, points, a, b, c, d, uvsum);
-        j++;
-      }
-    }
-  }
-
+  
+ 
   static getPolygonPositions(polygon, layer, centerPt) {
     if (!polygon) {
       return null;
@@ -190,65 +58,8 @@ export default class BuildingBuffer {
     return data;
   }
 
-  static mergeBufferGeometries(geometries) {
-    const { position, normal, uv, indices } =
-      BuildingBuffer.mergeBufferGeometriesAttribute(geometries);
-    const bufferGeomertry = new THREE.BufferGeometry();
-    const color = new Float32Array(position.length);
-    color.fill(1, 0, position.length);
-    addAttribute(bufferGeomertry, 'color', new THREE.BufferAttribute(color, 3));
-    addAttribute(bufferGeomertry, 'normal', new THREE.BufferAttribute(normal, 3));
-    addAttribute(bufferGeomertry, 'position', new THREE.BufferAttribute(position, 3));
-    if (uv && uv.length) {
-      addAttribute(bufferGeomertry, 'uv', new THREE.BufferAttribute(uv, 2));
-    }
-    bufferGeomertry.setIndex(new THREE.BufferAttribute(indices, 1));
-    return bufferGeomertry;
-  }
 
-  static mergeBufferGeometriesAttribute(geometries) {
-    const attributes = {};
-    const attributesLen = {};
-    for (let i = 0; i < geometries.length; ++i) {
-      const geometry = geometries[i];
-      for (const name in geometry) {
-        if (attributes[name] === undefined) {
-          attributes[name] = [];
-          attributesLen[name] = 0;
-        }
-        attributes[name].push(geometry[name]);
-        attributesLen[name] += geometry[name].length;
-      }
-    }
-    // merge attributes
-    const mergedGeometry = {};
-    let indexOffset = 0;
-    const mergedIndex = new Uint32Array(attributesLen['indices']);
-    for (const name in attributes) {
-      if (name === 'indices') {
-        const indices = attributes[name];
-        let iIndex = 0;
-        for (let i = 0, len = indices.length; i < len; i++) {
-          const index = indices[i];
-          for (let j = 0, len1 = index.length; j < len1; j++) {
-            mergedIndex[iIndex] = index[j] + indexOffset;
-            iIndex++;
-            // mergedIndex.push(index[j] + indexOffset);
-          }
-          indexOffset += attributes['position'][i].length / 3;
-        }
-      } else {
-        const mergedAttribute = BuildingBuffer.mergeBufferAttributes(
-          attributes[name],
-          attributesLen[name]
-        );
-        if (!mergedAttribute) return null;
-        mergedGeometry[name] = mergedAttribute;
-      }
-    }
-    mergedGeometry['indices'] = mergedIndex;
-    return mergedGeometry;
-  }
+
 
   static mergeBufferAttributes(attributes, arrayLength) {
     const array = new Float32Array(arrayLength);
@@ -659,134 +470,92 @@ export default class BuildingBuffer {
     return bufferGeomertry;
   }
 
-  static mergeBufferGeometriesAttribute(geometries) {
-    const attributes = {},
-      attributesLen = {};
-    for (let i = 0; i < geometries.length; ++i) {
-      const geometry = geometries[i];
-      for (const name in geometry) {
-        if (attributes[name] === undefined) {
-          attributes[name] = [];
-          attributesLen[name] = 0;
-        }
-        attributes[name].push(geometry[name]);
-        attributesLen[name] += geometry[name].length;
-      }
-    }
-    // merge attributes
-    const mergedGeometry = {};
-    let indexOffset = 0;
-    const mergedIndex = new Uint32Array(attributesLen['indices']);
-    for (const name in attributes) {
-      if (name === 'indices') {
-        const indices = attributes[name];
-        let iIndex = 0;
-        for (let i = 0, len = indices.length; i < len; i++) {
-          const index = indices[i];
-          for (let j = 0, len1 = index.length; j < len1; j++) {
-            mergedIndex[iIndex] = index[j] + indexOffset;
-            iIndex++;
-            // mergedIndex.push(index[j] + indexOffset);
-          }
-          indexOffset += attributes['position'][i].length / 3;
-        }
-      } else {
-        const mergedAttribute = BuildingBuffer.mergeBufferAttributes(
-          attributes[name],
-          attributesLen[name]
-        );
-        if (!mergedAttribute) return null;
-        mergedGeometry[name] = mergedAttribute;
-      }
-    }
-    mergedGeometry['indices'] = mergedIndex;
-    return mergedGeometry;
-  }
-
-  static mergeBufferAttributes(attributes, arrayLength) {
-    const array = new Float32Array(arrayLength);
-    let offset = 0;
-    for (let i = 0; i < attributes.length; ++i) {
-      array.set(attributes[i], offset);
-      offset += attributes[i].length;
-    }
-    return array;
-  }
-
-  static mergeBufferAttributes(attributes, arrayLength) {
-    const array = new Float32Array(arrayLength);
-    let offset = 0;
-    for (let i = 0; i < attributes.length; ++i) {
-      array.set(attributes[i], offset);
-      offset += attributes[i].length;
-    }
-    return array;
-  }
-
-  static getGeometriesByOptions(opts) {
+  static getGeometriesByOptions(opts){
     const geometrys = {};
+    const { feaByOpts } = opts;
+    const feakeys = Object.keys(feaByOpts);
+    const feaobjs = this.getfeaOpts(opts)
+    return new Promise((resolve)=>{
+      this.getbuffers(feaobjs).then(buffers=>{
+        feakeys.forEach((feakey) => {
+          let realHeight = null;
+          const topbuffers = buffers[feakey][0]
+          const sidebuffers = buffers[feakey][1]
+          const topBufferGeometry = BuildingBuffer.getBufferGeomitry(
+            topbuffers.position,
+            topbuffers.normal,
+            topbuffers.uv,
+            topbuffers.indices
+          );
+          const sideBufferGeometry = BuildingBuffer.getBufferGeomitry(
+            topbuffers.position,
+            sidebuffers.normal,
+            topbuffers.uv,
+            sidebuffers.indices
+          );
+          if (sideBufferGeometry && realHeight) {
+            sideBufferGeometry.realHeight = realHeight;
+          }
+          geometrys[feakey] = [topBufferGeometry, sideBufferGeometry];
+        });
+        resolve(geometrys)
+      })
+    })
+  }
+
+  static getbuffers(feaobjs){
+    const isrollup = false 
+    return new Promise((resolve=>{
+      if(isrollup){
+        console.log(rollup);
+      }else{
+        const bworker = new Worker(new URL('../../workers/buildingBuffer.worker.js',import.meta.url))
+        const startdate = new Date()
+        // console.log('worker处理开始');
+        bworker.postMessage(feaobjs)
+        bworker.onmessage = (res)=>{
+          const end = new Date()
+          // console.log('worker处理耗时'+(end-startdate)/1000);
+          resolve(res.data)
+          bworker.terminate()
+        }
+      }
+    }))
+
+  }
+
+
+  static getfeaOpts(opts) {
     const { feaByOpts, layer, curstyle, centerPt } = opts;
     const feakeys = Object.keys(feaByOpts);
+    const feaobjs = {}
     feakeys.forEach((feakey) => {
-      const topgeometies = [];
-      const sidegeometies = [];
-      let realHeight = null;
-      feaByOpts[feakey].forEach((singleFea) => {
+      feaobjs[feakey] = feaByOpts[feakey].map((singleFea) => {
         let polygon;
         if (singleFea.geometry.type === 'Polygon') {
           polygon = new maptalks.Polygon(singleFea.geometry.coordinates);
         } else if (singleFea.geometry.type === 'MultiPolygon') {
           polygon = new maptalks.MultiPolygon(singleFea.geometry.coordinates);
         }
+        const datas = BuildingBuffer.getPolygonPositions(polygon, layer, centerPt);
         // const z = layer.distanceToVector3(options.altitude, options.altitude).x;
         const buildingHeight =
           curstyle.heightKey && singleFea.properties[curstyle.heightKey]
             ? singleFea.properties[curstyle.heightKey] * curstyle.heightVal
             : 0;
-        realHeight = singleFea.properties[curstyle.heightKey];
+        // realHeight = singleFea.properties[curstyle.heightKey];
         const buildingAlt =
           curstyle.altitudeAddkey && singleFea.properties[curstyle.altitudeAddkey]
             ? singleFea.properties[curstyle.altitudeAddkey] + curstyle.altitude
             : curstyle.altitude;
-        const bufferGeo = BuildingBuffer.getExtrudeGeometryParams(
-          polygon,
-          layer.distanceToVector3(buildingHeight, buildingHeight).x,
-          layer.distanceToVector3(buildingAlt, buildingAlt).x,
-          layer,
-          centerPt
-        );
-        topgeometies.push({
-          position: bufferGeo.position,
-          indices: bufferGeo.indices,
-          uv: bufferGeo.uv,
-          normal: bufferGeo.normal
-        });
-        sidegeometies.push({
-          position: bufferGeo.position,
-          indices: bufferGeo.sideindices,
-          uv: bufferGeo.uv,
-          normal: bufferGeo.sidenormal
-        });
+
+        return {
+          buildingHeight: layer.distanceToVector3(buildingHeight, buildingHeight).x,
+          buildingAlt: layer.distanceToVector3(buildingAlt, buildingAlt).x,
+          datas
+        }
       });
-      const topbuffers = BuildingBuffer.mergeBufferGeometriesAttribute(topgeometies);
-      const sidebuffers = BuildingBuffer.mergeBufferGeometriesAttribute(sidegeometies);
-      const topBufferGeometry = BuildingBuffer.getBufferGeomitry(
-        topbuffers.position,
-        topbuffers.normal,
-        topbuffers.uv,
-        topbuffers.indices
-      );
-      const sideBufferGeometry = BuildingBuffer.getBufferGeomitry(
-        topbuffers.position,
-        sidebuffers.normal,
-        topbuffers.uv,
-        sidebuffers.indices
-      );
-      if (sideBufferGeometry && realHeight) {
-        sideBufferGeometry.realHeight = realHeight;
-      }
-      geometrys[feakey] = [topBufferGeometry, sideBufferGeometry];
     });
-    return geometrys;
+    return feaobjs;
   }
 }
