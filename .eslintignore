@@ -4,8 +4,11 @@ index.html
 *.css
 ftthree.esm.js
 buildingbuffer.js
+buildingbuffer1.js
+buildingbuffer2.js
 planbuffer.js
 maptalks.es.js
 maptalks.three.es5.js
 unrealBloom.js
 three144.js
+buildingBuffer.worker.js
