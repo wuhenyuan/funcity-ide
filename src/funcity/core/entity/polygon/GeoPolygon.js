@@ -240,6 +240,7 @@ export default class GeoPolygon {
         mesh.options.bloom = true;
       });
     }
+    this.addWindowMat(meshs);
     return meshs;
   }
 
@@ -340,32 +341,6 @@ export default class GeoPolygon {
     });
   }
 
-  getMaterialByOpts(rightSideOptions, props) {
-    const curstyle = rightSideOptions[this.optionsField[rightSideOptions.renderType]];
-    const keys = Object.keys(this.materials);
-    const curfill = curstyle.fill[curstyle.fill.ftMarkerType];
-    const filter = curfill.colorFilter ? curfill.colorFilter : curfill.uvFilter;
-    if (!curfill.fillByKey) {
-      return this.materials[keys[0]];
-    }
-    if (filter.fieldType !== 'number') {
-      if (this.materials[props[curfill.fillByKey]]) {
-        return this.materials[props[curfill.fillByKey]];
-      }
-      return this.materials.other;
-    }
-    const curpropsValue = props[curfill.fillByKey];
-    let resultmat = null;
-    keys.forEach((key, index) => {
-      const formernum = index === 0 ? -Infinity : parseFloat(keys[index - 1], 10);
-      const curnum = index === keys.length - 1 ? Infinity : parseFloat(key, 10);
-      if (curpropsValue > formernum && curpropsValue <= curnum) {
-        resultmat = this.materials[key];
-      }
-    });
-    return resultmat;
-  }
-
   handleOptionStyle(rightSideOptions) {
     this.rightSideOptions = rightSideOptions;
     const { renderType } = rightSideOptions;
@@ -397,13 +372,13 @@ export default class GeoPolygon {
         setMinioUrl(curstyle.AOMap.AOMapUrl, this.viewer.baseUrl)
       );
     }
-    if (curstyle.windowFill && curstyle.windowFill.enable) {
-      windowtexture = new THREE.TextureLoader().load(
-        setMinioUrl(curstyle.windowFill.fillByKey, this.viewer.baseUrl)
-      );
-      windowtexture.wrapS = THREE.RepeatWrapping;
-      windowtexture.wrapT = THREE.RepeatWrapping;
-    }
+    // if (curstyle.windowFill && curstyle.windowFill.enable) {
+    //   windowtexture = new THREE.TextureLoader().load(
+    //     setMinioUrl(curstyle.windowFill.fillByKey, this.viewer.baseUrl)
+    //   );
+    //   windowtexture.wrapS = THREE.RepeatWrapping;
+    //   windowtexture.wrapT = THREE.RepeatWrapping;
+    // }
     const maps = {
       aotexture,
       windowtexture
@@ -424,12 +399,12 @@ export default class GeoPolygon {
           materials[filterArrKeys[0]].aoMapIntensity = curstyle.AOMap.intensity;
           materials[filterArrKeys[0]].needsUpdate = true;
         }
-        if (windowtexture) {
-          materials[filterArrKeys[0]].emissiveMap = windowtexture;
-          materials[filterArrKeys[0]].emissiveIntensity = curstyle.windowFill.lightIntensity;
-          materials[filterArrKeys[0]].emissive = new THREE.Color('#ffffff');
-          materials[filterArrKeys[0]].needsUpdate = true;
-        }
+        // if (windowtexture) {
+        //   materials[filterArrKeys[0]].emissiveMap = windowtexture;
+        //   materials[filterArrKeys[0]].emissiveIntensity = curstyle.windowFill.lightIntensity;
+        //   materials[filterArrKeys[0]].emissive = new THREE.Color('#ffffff');
+        //   materials[filterArrKeys[0]].needsUpdate = true;
+        // }
       } else {
         filterArrKeys.forEach((key) => {
           materials[key] = new THREE.MeshStandardMaterial({
@@ -443,12 +418,12 @@ export default class GeoPolygon {
             materials[key].aoMapIntensity = curstyle.AOMap.intensity;
             materials[key].needsUpdate = true;
           }
-          if (windowtexture) {
-            materials[key].emissiveMap = windowtexture;
-            materials[key].emissiveIntensity = curstyle.windowFill.lightIntensity;
-            materials[key].emissive = new THREE.Color('#ffffff');
-            materials[key].needsUpdate = true;
-          }
+          // if (windowtexture) {
+          //   materials[key].emissiveMap = windowtexture;
+          //   materials[key].emissiveIntensity = curstyle.windowFill.lightIntensity;
+          //   materials[key].emissive = new THREE.Color('#ffffff');
+          //   materials[key].needsUpdate = true;
+          // }
         });
       }
     } else {
@@ -527,12 +502,12 @@ export default class GeoPolygon {
       sideMaterial.aoMapIntensity = opt.AOMap.intensity;
       sideMaterial.needsUpdate = true;
     }
-    if (maps.windowtexture) {
-      sideMaterial.emissiveMap = maps.windowtexture;
-      sideMaterial.emissiveIntensity = opt.windowFill.lightIntensity;
-      sideMaterial.emissive = new THREE.Color('#ffffff');
-      sideMaterial.needsUpdate = true;
-    }
+    // if (maps.windowtexture) {
+    //   sideMaterial.emissiveMap = maps.windowtexture;
+    //   sideMaterial.emissiveIntensity = opt.windowFill.lightIntensity;
+    //   sideMaterial.emissive = new THREE.Color('#ffffff');
+    //   sideMaterial.needsUpdate = true;
+    // }
 
     // 临时汇报使用
 
@@ -558,13 +533,13 @@ export default class GeoPolygon {
         setMinioUrl(curstyle.AOMap.AOMapUrl, this.viewer.baseUrl)
       );
     }
-    if (curstyle.windowFill && curstyle.windowFill.enable) {
-      windowtexture = new THREE.TextureLoader().load(
-        setMinioUrl(curstyle.windowFill.fillByKey, this.viewer.baseUrl)
-      );
-      windowtexture.wrapS = THREE.RepeatWrapping;
-      windowtexture.wrapT = THREE.RepeatWrapping;
-    }
+    // if (curstyle.windowFill && curstyle.windowFill.enable) {
+    //   windowtexture = new THREE.TextureLoader().load(
+    //     setMinioUrl(curstyle.windowFill.fillByKey, this.viewer.baseUrl)
+    //   );
+    //   windowtexture.wrapS = THREE.RepeatWrapping;
+    //   windowtexture.wrapT = THREE.RepeatWrapping;
+    // }
     const maps = {
       aotexture,
       windowtexture
@@ -586,12 +561,12 @@ export default class GeoPolygon {
           materials[filterArrKeys[0]].aoMapIntensity = curstyle.AOMap.intensity;
           materials[filterArrKeys[0]].needsUpdate = true;
         }
-        if (windowtexture) {
-          materials[filterArrKeys[0]].emissiveMap = windowtexture;
-          materials[filterArrKeys[0]].emissiveIntensity = curstyle.windowFill.lightIntensity;
-          materials[filterArrKeys[0]].emissive = new THREE.Color('#ffffff');
-          materials[filterArrKeys[0]].needsUpdate = true;
-        }
+        // if (windowtexture) {
+        //   materials[filterArrKeys[0]].emissiveMap = windowtexture;
+        //   materials[filterArrKeys[0]].emissiveIntensity = curstyle.windowFill.lightIntensity;
+        //   materials[filterArrKeys[0]].emissive = new THREE.Color('#ffffff');
+        //   materials[filterArrKeys[0]].needsUpdate = true;
+        // }
       } else {
         // eslint-disable-next-line sonarjs/no-identical-functions
         filterArrKeys.forEach((key) => {
@@ -606,12 +581,12 @@ export default class GeoPolygon {
             materials[key].aoMapIntensity = curstyle.AOMap.intensity;
             materials[key].needsUpdate = true;
           }
-          if (windowtexture) {
-            materials[key].emissiveMap = windowtexture;
-            materials[key].emissiveIntensity = curstyle.windowFill.lightIntensity;
-            materials[key].emissive = new THREE.Color('#ffffff');
-            materials[key].needsUpdate = true;
-          }
+          // if (windowtexture) {
+          //   materials[key].emissiveMap = windowtexture;
+          //   materials[key].emissiveIntensity = curstyle.windowFill.lightIntensity;
+          //   materials[key].emissive = new THREE.Color('#ffffff');
+          //   materials[key].needsUpdate = true;
+          // }
         });
       }
     } else {
@@ -641,6 +616,72 @@ export default class GeoPolygon {
       }
     }
     return materials;
+  }
+
+  addWindowMat(meshs) {
+    const curfill = this.curstyle.windowFill;
+
+    const textures = {};
+    const filterArrKeys = Object.keys(curfill.uvFilter.filterArr);
+    if (!curfill.fillByKey) {
+      textures[filterArrKeys[0]] = this.createTextureByopts({
+        url: curfill.uvFilter.filterArr[filterArrKeys[0]].winodwUrl,
+        UVscale: curfill.UVscale,
+        UVOffset: curfill.UVOffset,
+        UVroll: curfill.UVroll
+      });
+    } else {
+      filterArrKeys.forEach((key) => {
+        textures[key] = this.createTextureByopts({
+          url: curfill.uvFilter.filterArr[key].winodwUrl,
+          UVscale: curfill.UVscale,
+          UVOffset: curfill.UVOffset,
+          UVroll: curfill.UVroll
+        });
+      });
+    }
+
+    const texturekeys = Object.keys(textures);
+    meshs.forEach((m) => {
+      const opt = m.options.options;
+      if (opt.meshType === 'side') {
+        const key = opt.buildingkey;
+        const curmat = m.getObject3d().material;
+        if (curfill.enable) {
+          let curtexture = null;
+          if (this.geometrys.other) {
+            curtexture = textures[key];
+          } else if (this.geometrys.def) {
+            curtexture = textures[texturekeys[0]];
+          } else {
+            texturekeys.forEach((tkey, index) => {
+              const formernum = index === 0 ? -Infinity : parseFloat(texturekeys[index - 1], 10);
+              const curnum = index === texturekeys.length - 1 ? Infinity : parseFloat(tkey, 10);
+              if (key > formernum && key <= curnum) {
+                curtexture = textures[tkey];
+              }
+            });
+          }
+          curmat.emissiveMap = curtexture;
+          curmat.emissiveIntensity = curfill.lightIntensity;
+          const ecolor = new THREE.Color(curfill.windowColor);
+          curmat.emissive = ecolor;
+        } else {
+          curmat.emissiveMap && curmat.emissiveMap.dispose();
+        }
+        curmat.needsUpdate = true;
+      }
+    });
+  }
+
+  createTextureByopts(opts) {
+    const newtexture = new THREE.TextureLoader().load(setMinioUrl(opts.url, this.viewer.baseUrl));
+    newtexture.wrapS = THREE.RepeatWrapping;
+    newtexture.wrapT = THREE.RepeatWrapping;
+    newtexture.repeat.set(...opts.UVscale);
+    newtexture.offset.set(...opts.UVOffset);
+    newtexture.roll = opts.UVroll;
+    return newtexture;
   }
 
   setResUrl(url) {
@@ -750,6 +791,13 @@ export default class GeoPolygon {
     return false;
   }
 
+  // 修改窗体参数
+  setWindowStyle(value) {
+    console.log(value);
+    this.setCurStyle(value);
+    this.addWindowMat(this.layer.meshs);
+  }
+
   // 设置高度倍数
   async setGeometryByOpt(rightSideOptions) {
     this.setCurStyle(rightSideOptions);
@@ -808,10 +856,9 @@ export default class GeoPolygon {
 
   // 贴图类型
   setSideUVtype(val) {
-    this.storeField.UVType = val;
-    const matkeys = Object.keys(this.materials);
-    matkeys.forEach((key) => {
-      const sidemat = this.materials[key][1];
+    this.layer.meshs.forEach((mesh) => {
+      if (mesh.options.options.meshType === 'top') return;
+      const sidemat = mesh.getObject3d().material;
       const curheight = sidemat.realHeight ? sidemat.realHeight : 50;
 
       // sidemat.map.wrapS = val === '拉伸' ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping;
@@ -834,27 +881,48 @@ export default class GeoPolygon {
       }
       sidemat.needsUpdate = true;
     });
+    this.storeField.UVType = val;
+  }
+
+  // 窗户贴图类型
+  setWindowSideUVtype(val) {
+    this.layer.meshs.forEach((mesh) => {
+      if (mesh.options.options.meshType === 'top') return;
+      const sidemat = mesh.getObject3d().material;
+      const curheight = sidemat.realHeight ? sidemat.realHeight : 50;
+      sidemat.emissiveMap.repeat = new THREE.Vector2(
+        1,
+        val === '拉伸' ? 1 : curheight / this.storeField.UVHeight
+      );
+      sidemat.emissiveMap.needsUpdate = true;
+      sidemat.needsUpdate = true;
+    });
   }
 
   // 贴图倍数
   setUVHeight(val) {
     this.storeField.UVHeight = val;
-    const matkeys = Object.keys(this.materials);
-    matkeys.forEach((key) => {
-      const sidemat = this.materials[key][1];
-      const curheight = sidemat.realHeight ? sidemat.realHeight : 50;
-
+    this.layer.meshs.forEach((mesh) => {
+      if (mesh.options.options.meshType === 'top') return;
+      const sidemat = mesh.getObject3d().material;
       sidemat.map.repeat = new THREE.Vector2(1, 50 / val);
       sidemat.map.needsUpdate = true;
       if (sidemat.alphaMap) {
         sidemat.alphaMap.repeat = new THREE.Vector2(1, 50 / val);
         sidemat.alphaMap.needsUpdate = true;
       }
-      if (sidemat.emissiveMap) {
-        sidemat.emissiveMap.repeat = new THREE.Vector2(1, curheight / val);
-        sidemat.emissiveMap.needsUpdate = true;
-      }
+      sidemat.needsUpdate = true;
+    });
+  }
 
+  // 窗户贴图倍数
+  setWindowUVHeight(val) {
+    this.layer.meshs.forEach((mesh) => {
+      if (mesh.options.options.meshType === 'top') return;
+      const sidemat = mesh.getObject3d().material;
+      const curheight = sidemat.realHeight ? sidemat.realHeight : 50;
+      sidemat.emissiveMap.repeat = new THREE.Vector2(1, curheight / val);
+      sidemat.emissiveMap.needsUpdate = true;
       sidemat.needsUpdate = true;
     });
   }
@@ -862,7 +930,7 @@ export default class GeoPolygon {
   // 贴图偏移
   setUVOffset(val) {
     this.layer.meshs.forEach((mesh) => {
-      mesh.options.options = val;
+      mesh.options.options = { ...mesh.options.options, ...val };
     });
   }
 
@@ -940,6 +1008,28 @@ export default class GeoPolygon {
       });
     }
     this.viewer.threeLayer.map.fire('zoomend');
+  }
+
+  setWindowIntensity(val) {
+    this.layer.meshs.forEach((mesh) => {
+      if (mesh.options.options.meshType === 'top') return;
+      const sidemat = mesh.getObject3d().material;
+      if (sidemat.emissiveMap) {
+        sidemat.emissiveIntensity = val;
+      }
+      sidemat.needsUpdate = true;
+    });
+  }
+
+  setWindowColor(val) {
+    this.layer.meshs.forEach((mesh) => {
+      if (mesh.options.options.meshType === 'top') return;
+      const sidemat = mesh.getObject3d().material;
+      if (sidemat.emissiveMap) {
+        sidemat.emissive = new THREE.Color(val);
+      }
+      sidemat.needsUpdate = true;
+    });
   }
 
   setintensity(val, type) {

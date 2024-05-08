@@ -154,6 +154,10 @@ class GeoPolygonLayer {
         this.entities.get(id).setUVOffset(value);
       },
 
+      UVroll: () => {
+        this.entities.get(id).setUVOffset(value);
+      },
+
       topUrl: () => {
         this.entities.get(id).setTopUrl(value);
       },
@@ -250,10 +254,21 @@ class GeoPolygonLayer {
         this.entities.get(id).setZoom(value, name);
       },
       fillByKey: () => {
-        this.entities.get(id).settexture(value, 'window');
+        this.entities.get(id).setWindowStyle(value);
       },
+      fieldType: () => {
+        this.entities.get(id).setWindowStyle(value);
+      },
+      filterArr: () => {
+        this.entities.get(id).setWindowStyle(value);
+      },
+
+      windowColor: () => {
+        this.entities.get(id).setWindowColor(value);
+      },
+
       lightIntensity: () => {
-        this.entities.get(id).setintensity(value, 'window');
+        this.entities.get(id).setWindowIntensity(value);
       },
       AOMapUrl: () => {
         this.entities.get(id).settexture(value, 'ao');

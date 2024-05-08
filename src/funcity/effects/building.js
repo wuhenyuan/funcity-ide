@@ -33,7 +33,7 @@ export default class Building extends BaseObject {
     this.centerPt = centerPT;
     this.options.minZoom = this.options.options.minZoom;
     this.options.maxZoom = this.options.options.maxZoom;
-    this.buildingMaterial = material;
+    this.buildingMaterial = material.clone();
     this.object3d = new THREE.Mesh(geometry, this.buildingMaterial);
     this.object3d.__parent = this;
     // console.log(this);
@@ -41,17 +41,25 @@ export default class Building extends BaseObject {
     this.getObject3d().position.copy(this.centerPt);
 
     this._animation = function () {
-      const { fill } = this.options.options.buildingStyle;
-      const uvoffset = fill[fill.ftMarkerType].UVOffset;
-      const building = this.getObject3d();
-      if (uvoffset && building.material.map) {
-        const curoffset = building.material.map.offset;
-        building.material.map.offset.set(curoffset.x + uvoffset[0], curoffset.y + uvoffset[1]);
-        if (building.material.alphaMap) {
-          building.material.alphaMap.offset.set(
-            curoffset.x + uvoffset[0],
-            curoffset.y + uvoffset[1]
-          );
+      if (this.options.options.meshType !== 'top') {
+        const { fill, windowFill } = this.options.options.buildingStyle;
+        const uvoffset = fill[fill.ftMarkerType].UVOffset;
+        const wuvoffset = windowFill.UVroll;
+        const building = this.getObject3d();
+        if (uvoffset && building.material.map) {
+          const curoffset = building.material.map.offset;
+          const ofx = uvoffset[0] / 1000;
+          const ofy = uvoffset[1] / 1000;
+          building.material.map.offset.set(curoffset.x + ofx, curoffset.y + ofy);
+          if (building.material.alphaMap) {
+            building.material.alphaMap.offset.set(curoffset.x + ofx, curoffset.y + ofy);
+          }
+        }
+        if (windowFill.enable && wuvoffset && building.material.emissiveMap) {
+          const curoffset = building.material.emissiveMap.offset;
+          const ofx = wuvoffset[0] / 1000;
+          const ofy = wuvoffset[1] / 1000;
+          building.material.emissiveMap.offset.set(curoffset.x + ofx, curoffset.y + ofy);
         }
       }
     };

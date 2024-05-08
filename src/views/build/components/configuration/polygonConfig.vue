@@ -402,7 +402,7 @@
             <ft-input
               :style="{ marginRight: polygonStyle.windowFill.fillByKey ? '10px' : '0' }"
               v-model="polygonStyle.windowFill.fillByKey"
-              @change="handleChange('fillByKey', polygonStyle.windowFill.fillByKey)"
+              @change="handleChange('fillByKey', state.data.rightSideOptions)"
             />
             <ft-select
               v-if="polygonStyle.windowFill.fillByKey"
@@ -424,7 +424,7 @@
                   resourceType="1"
                   :showFileList="false"
                   :resouceUpload="true"
-                  @change="handleChange('filterArr', polygonStyle.windowFill.uvFilter.filterArr)"
+                  @change="handleChange('filterArr', state.data.rightSideOptions)"
                 />
               </div>
             </div>
@@ -437,7 +437,7 @@
               :type="polygonStyle.windowFill.uvFilter.fieldType"
               :filterList="['winodwUrl']"
               :nameList="{ 0: '窗户' }"
-              @change="handleChange('filterArr', polygonStyle.windowFill.uvFilter.filterArr)"
+              @change="handleChange('filterArr', state.data.rightSideOptions)"
             />
           </template>
         </el-form-item>
@@ -512,7 +512,7 @@
               :max="1"
               :step="0.01"
               v-model="polygonStyle.windowFill.UVroll[0]"
-              @change="handleChange('UVroll', polygonStyle.windowFill.UVroll)"
+              @change="handleChange('UVroll', state.data.rightSideOptions)"
             ></ft-input>
             <ft-input
               type="number"
@@ -521,7 +521,7 @@
               :max="1"
               :step="0.01"
               v-model="polygonStyle.windowFill.UVroll[1]"
-              @change="handleChange('UVroll', polygonStyle.windowFill.UVroll)"
+              @change="handleChange('UVroll', state.data.rightSideOptions)"
             ></ft-input>
           </div>
         </el-form-item>
@@ -610,7 +610,7 @@ const handleChangeType = (key, label = 'colorFilter', type) => {
     };
   }
 
-  emits('change', 'fieldType', params[label].fieldType);
+  emits('change', 'fieldType', state.data.rightSideOptions);
 };
 const handleChange = (name, params) => {
   emits('change', name, params);
