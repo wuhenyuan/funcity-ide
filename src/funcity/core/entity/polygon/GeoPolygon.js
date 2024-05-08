@@ -473,14 +473,14 @@ export default class GeoPolygon {
     sidetexture.wrapS = THREE.RepeatWrapping;
     sidetexture.wrapT = THREE.RepeatWrapping;
     sidetexture.repeat = repeadV2;
-    sidetexture.needsUpdate = true;
+    // sidetexture.needsUpdate = true;
     let alphatexture;
     if (opt.alphaUrl) {
       alphatexture = new THREE.TextureLoader().load(setMinioUrl(opt.alphaUrl, this.viewer.baseUrl));
       alphatexture.wrapS = THREE.RepeatWrapping;
       alphatexture.wrapT = THREE.RepeatWrapping;
       alphatexture.repeat = repeadV2;
-      alphatexture.needsUpdate = true;
+      // alphatexture.needsUpdate = true;
     }
 
     const topMaterial = new THREE.MeshStandardMaterial({
@@ -864,20 +864,20 @@ export default class GeoPolygon {
       // sidemat.map.wrapS = val === '拉伸' ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping;
       // sidemat.map.wrapT = val === '拉伸' ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping;
       sidemat.map.repeat = new THREE.Vector2(1, val === '拉伸' ? 1 : 50 / this.storeField.UVHeight);
-      sidemat.map.needsUpdate = true;
+      // sidemat.map.needsUpdate = true;
       if (sidemat.alphaMap) {
         sidemat.alphaMap.repeat = new THREE.Vector2(
           1,
           val === '拉伸' ? 1 : 50 / this.storeField.UVHeight
         );
-        sidemat.alphaMap.needsUpdate = true;
+        // sidemat.alphaMap.needsUpdate = true;
       }
       if (sidemat.emissiveMap) {
         sidemat.emissiveMap.repeat = new THREE.Vector2(
           1,
           val === '拉伸' ? 1 : curheight / this.storeField.UVHeight
         );
-        sidemat.emissiveMap.needsUpdate = true;
+        // sidemat.emissiveMap.needsUpdate = true;
       }
       sidemat.needsUpdate = true;
     });
@@ -894,7 +894,7 @@ export default class GeoPolygon {
         1,
         val === '拉伸' ? 1 : curheight / this.storeField.UVHeight
       );
-      sidemat.emissiveMap.needsUpdate = true;
+      // sidemat.emissiveMap.needsUpdate = true;
       sidemat.needsUpdate = true;
     });
   }
@@ -906,10 +906,10 @@ export default class GeoPolygon {
       if (mesh.options.options.meshType === 'top') return;
       const sidemat = mesh.getObject3d().material;
       sidemat.map.repeat = new THREE.Vector2(1, 50 / val);
-      sidemat.map.needsUpdate = true;
+      // sidemat.map.needsUpdate = true;
       if (sidemat.alphaMap) {
         sidemat.alphaMap.repeat = new THREE.Vector2(1, 50 / val);
-        sidemat.alphaMap.needsUpdate = true;
+        // sidemat.alphaMap.needsUpdate = true;
       }
       sidemat.needsUpdate = true;
     });
@@ -922,7 +922,7 @@ export default class GeoPolygon {
       const sidemat = mesh.getObject3d().material;
       const curheight = sidemat.realHeight ? sidemat.realHeight : 50;
       sidemat.emissiveMap.repeat = new THREE.Vector2(1, curheight / val);
-      sidemat.emissiveMap.needsUpdate = true;
+      // sidemat.emissiveMap.needsUpdate = true;
       sidemat.needsUpdate = true;
     });
   }
@@ -1041,7 +1041,7 @@ export default class GeoPolygon {
         const mapfield = type === 'ao' ? 'aoMap' : 'emissiveMap';
         sidemat[field] = val;
         if (sidemat[mapfield]) {
-          sidemat[mapfield].needsUpdate = true;
+          // sidemat[mapfield].needsUpdate = true;
         }
         sidemat.needsUpdate = true;
       }
@@ -1063,7 +1063,7 @@ export default class GeoPolygon {
         if (type === 'window') {
           sidemat.emissive = new THREE.Color('#ffffff');
         }
-        sidemat[field].needsUpdate = true;
+        // sidemat[field].needsUpdate = true;
         sidemat.needsUpdate = true;
       }
     });
