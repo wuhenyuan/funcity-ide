@@ -395,7 +395,7 @@
         :isDisabled="true"
         v-model:disabled="polygonStyle.windowFill.enable"
         switchShow
-        @handleVisible="handleChange('enable', polygonStyle.windowFill.enable)"
+        @handleVisible="handleChange('enable', state.data.rightSideOptions)"
       >
         <el-form-item label="填充类型">
           <div class="flex flex-100">

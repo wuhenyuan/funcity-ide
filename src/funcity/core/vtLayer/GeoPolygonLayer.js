@@ -263,6 +263,11 @@ class GeoPolygonLayer {
         this.entities.get(id).setWindowStyle(value);
       },
 
+      enable: () => {
+        // 窗户
+        this.entities.get(id).setWindowStyle(value);
+      },
+
       windowColor: () => {
         this.entities.get(id).setWindowColor(value);
       },
