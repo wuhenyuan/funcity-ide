@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-11-27 16:39:39
- * @LastEditTime: 2024-04-12 16:23:42
+ * @LastEditTime: 2024-04-24 21:52:28
  * @LastEditors: su
  * @Description: 图层设置
  * @FilePath: \funcity-ide\src\views\build\components\layerConfig.vue
@@ -1375,9 +1375,10 @@ import {
   emitMultiplicative,
   direction
 } from '@/option/layerConfig';
-import { getDateTime } from '@/utils/util';
+import { getDateTime, mergeData } from '@/utils/util';
 import polygonConfig from '@/views/build/components/configuration/polygonConfig.vue';
-import { strToJson } from '../../../funcity/utils/util';
+import { strToJson } from '@/funcity/utils/util';
+import { PolygonGeojsonRightOptions } from '@/funcity/config/default';
 
 const store = useStore();
 const state = reactive({
@@ -1437,34 +1438,23 @@ const hanldeIcon = () => {
 onMounted(() => {
   window.funcity.saveConfig = handleChange;
 });
+// 由于面配置修改过于频繁，暂时将面单独处理进行旧数据更新，避免配置数据不兼容情况
 const initPolygon = (n) => {
-  const { buildingStyle, planStyle } = n.rightSideOptions;
-  if (!buildingStyle.AOMap) {
-    const AOMap = {
-      enable: false, // 是否启用
-      AOMapUrl: '', // 贴图地址
-      intensity: 1 // AO强度
-    };
-    state.data.rightSideOptions.buildingStyle.AOMap = AOMap;
-    state.data.rightSideOptions.buildingStyle.windowFill.enable = false;
-    handleChange();
-  }
-  if (!planStyle.AOMap) {
-    const AOMap = {
-      enable: false, // 是否启用
-      AOMapUrl: '', // 贴图地址
-      intensity: 1 // AO强度
-    };
-    state.data.rightSideOptions.planStyle.AOMap = AOMap;
-    state.data.rightSideOptions.planStyle.windowFill.enable = false;
-    handleChange();
-  }
+  const data1 = JSON.parse(JSON.stringify(n.rightSideOptions));
+  return mergeData(PolygonGeojsonRightOptions, data1);
 };
 watch(
   () => store.state.active.layerActive,
-  (n) => {
-    if (!n) return;
-    state.data = n;
+  (n, v) => {
+    if (!n && !v) return;
+    if (n.dataType === 'polygon') {
+      state.data = {
+        ...n,
+        rightSideOptions: initPolygon(n)
+      };
+    } else {
+      state.data = n;
+    }
     state.styleConfig = state.data.rightSideOptions?.style || null;
     state.showZoom = state.data.rightSideOptions?.maxZoom >= 0;
     if (state.showZoom) {
@@ -1492,9 +1482,6 @@ watch(
       }
     } else {
       state.layerActive = ['基础设置', '效果设置'];
-    }
-    if (n.dataType === 'polygon') {
-      initPolygon(n);
     }
   },
   { deep: true, immediate: true }

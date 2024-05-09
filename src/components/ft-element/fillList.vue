@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-12-29 15:37:18
- * @LastEditTime: 2024-04-08 14:34:46
+ * @LastEditTime: 2024-04-25 09:50:13
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\ft-element\fillList.vue
@@ -16,12 +16,7 @@
         :class="['fill-list-item', { 'fill-list-item-img': markerType === 'img' }]"
         v-for="item in state.data"
         :key="item"
-        :style="{
-          background:
-            markerType === 'color'
-              ? `${item[filterList[0]]}`
-              : `url(${setMinioUrl(item[filterList[1]])})`
-        }"
+        :style="{ background: listBgStyle(item) }"
       ></div>
       <i class="fs-12 iconfont iconfont-shangjiantou shangjiantou"></i>
     </div>
@@ -32,6 +27,7 @@
       width="290"
       :append-to-body="false"
       :before-close="dialogBeforeClose"
+      :close-on-click-modal="false"
     >
       <div class="content">
         <div class="dialog-fill-content">
@@ -137,7 +133,17 @@ const props = defineProps({
   type: { type: String, default: 'number' },
   filterList: { type: Array, default: () => ['color'] },
   // 列表类型/color/img
-  markerType: { type: String, default: 'color' }
+  markerType: { type: String, default: 'color' },
+  nameList: {
+    type: Object,
+    default: () => {
+      return {
+        0: '顶面',
+        1: '侧面',
+        2: '透明贴图'
+      };
+    }
+  }
 });
 const emits = defineEmits(['update:modelValue', 'change']);
 const defaultData = JSON.parse(JSON.stringify(props.modelValue));
@@ -149,20 +155,76 @@ const state = reactive({
   visibleAdd: false,
   addModel: null,
   modelData: cloneDeep(props.modelValue),
-  nameList: {
-    0: '顶面',
-    1: '侧面',
-    2: '透明贴图'
-  },
+  nameList: props.nameList,
   positionTop: 0
 });
 const fillContent = ref(null);
 const filterList = computed(() => {
-  return [...props.filterList, 'alphaUrl'];
+  return props.filterList.length > 1 ? [...props.filterList, 'alphaUrl'] : props.filterList;
 });
 const markerType = computed(() => {
   return props.markerType;
 });
+const listBgStyle = (item) => {
+  let style = item[filterList[0]];
+  if (markerType.value !== 'color') {
+    const url = filterList.value.length > 1 ? item[filterList.value[1]] : item[filterList.value[0]];
+    style = `url(${setMinioUrl(url)})`;
+  }
+  return style;
+};
+
+const processTwoOrLessKeys = (data, sortKeys, keys) => {
+  const min = parseFloat(sortKeys[0]);
+  const max = parseFloat(keys.length === 1 ? sortKeys[0] : sortKeys[1]);
+  const minName = `min(${min})`;
+  const maxName = `max(${max})`;
+  const urlInfo = data[sortKeys[keys.length - 1]];
+  const hasAlphaUrl = Object.keys(urlInfo).filter((item) => item === 'alphaUrl');
+  if (!hasAlphaUrl.toString() && filterList.value.length > 1) {
+    urlInfo.alphaUrl = '';
+  }
+
+  return [
+    {
+      label: sortKeys[0],
+      min,
+      minName,
+      max,
+      maxName,
+      ...urlInfo
+    }
+  ];
+};
+
+const processMoreThanTwoKeys = (data, sortKeys, keys) => {
+  return Object.entries(data)
+    .map((item, index) => {
+      const min = sortKeys[index];
+      const maxKey = sortKeys[index + 1];
+      if (!maxKey) {
+        return null; // 如果找不到大于min的键，则返回null
+      }
+      const max = parseFloat(maxKey);
+      const minName = index === 0 ? `min(${min})` : min;
+      const maxName = keys.length - 2 === index ? `max(${max})` : `${max}`;
+      const urlInfo = data[sortKeys[index + 1]];
+      const hasAlphaUrl = Object.keys(urlInfo).filter((key) => key === 'alphaUrl');
+      if (!hasAlphaUrl.toString() && filterList.value.length > 1) {
+        urlInfo.alphaUrl = '';
+      }
+
+      return {
+        label: sortKeys[index],
+        min,
+        minName,
+        max,
+        maxName,
+        ...urlInfo
+      };
+    })
+    .filter((item) => item !== null);
+};
 const convertDataString = (data) => {
   const otherKey = Object.keys(data).find((key) => key === 'other');
   const newData = Object.entries(data).map(([label, params]) => {
@@ -178,66 +240,80 @@ const convertDataString = (data) => {
   }
   return newData;
 };
-// 初始化数据解析 解析成数组对象格式
 const convertData = (data) => {
   if (state.type === 'string') {
     return convertDataString(data);
   }
   const sortKeys = aseSort(Object.keys(data));
   const keys = Object.keys(cloneDeep(data));
-  if (keys.length === 1 || keys.length === 2) {
-    const min = parseFloat(sortKeys[0]);
-    const max = parseFloat(keys.length === 1 ? sortKeys[0] : sortKeys[1]);
-    const minName = `min(${min})`;
-    const maxName = `max(${max})`;
-    const urlInfo = data[sortKeys[keys.length - 1]];
-    const hasAlphaUrl = Object.keys(urlInfo).filter((item) => item === 'alphaUrl');
-    if (!hasAlphaUrl.toString()) {
-      urlInfo.alphaUrl = '';
-    }
-    return [
-      {
-        label: sortKeys[0],
-        min,
-        minName,
-        max,
-        maxName,
-        ...urlInfo
-      }
-    ];
+
+  if (keys.length <= 2) {
+    return processTwoOrLessKeys(data, sortKeys, keys);
   }
 
-  return Object.entries(data)
-    .map((item, index) => {
-      const min = sortKeys[index];
-      const maxKey = sortKeys[index + 1];
-      if (!maxKey) {
-        return null; // 如果找不到大于min的键，则返回null
-      }
-      const max = parseFloat(maxKey);
-      const minName = index === 0 ? `min(${min})` : min;
-      const maxName = keys.length - 2 === index ? `max(${max})` : `${max}`;
-      const urlInfo = data[sortKeys[index + 1]];
-      const hasAlphaUrl = Object.keys(urlInfo).filter((key) => key === 'alphaUrl');
-      if (!hasAlphaUrl.toString()) {
-        urlInfo.alphaUrl = '';
-      }
-      return {
-        label: sortKeys[index],
-        min,
-        minName,
-        max,
-        maxName,
-        ...urlInfo
-      };
-    })
-    .filter((item) => item !== null); // 过滤掉为null的数据
+  return processMoreThanTwoKeys(data, sortKeys, keys);
 };
+// 初始化数据解析 解析成数组对象格式
+// const convertData = (data) => {
+//   if (state.type === 'string') {
+//     return convertDataString(data);
+//   }
+//   const sortKeys = aseSort(Object.keys(data));
+//   const keys = Object.keys(cloneDeep(data));
+
+//   if (keys.length <= 2) {
+//     const min = parseFloat(sortKeys[0]);
+//     const max = parseFloat(keys.length === 1 ? sortKeys[0] : sortKeys[1]);
+//     const minName = `min(${min})`;
+//     const maxName = `max(${max})`;
+//     const urlInfo = data[sortKeys[keys.length - 1]];
+//     const hasAlphaUrl = Object.keys(urlInfo).filter((item) => item === 'alphaUrl');
+//     if (!hasAlphaUrl.toString() && filterList.value.length > 1) {
+//       urlInfo.alphaUrl = '';
+//     }
+
+//     return [
+//       {
+//         label: sortKeys[0],
+//         min,
+//         minName,
+//         max,
+//         maxName,
+//         ...urlInfo
+//       }
+//     ];
+//   }
+
+//   return Object.entries(data)
+//     .map((item, index) => {
+//       const min = sortKeys[index];
+//       const maxKey = sortKeys[index + 1];
+//       if (!maxKey) {
+//         return null; // 如果找不到大于min的键，则返回null
+//       }
+//       const max = parseFloat(maxKey);
+//       const minName = index === 0 ? `min(${min})` : min;
+//       const maxName = keys.length - 2 === index ? `max(${max})` : `${max}`;
+//       const urlInfo = data[sortKeys[index + 1]];
+//       const hasAlphaUrl = Object.keys(urlInfo).filter((key) => key === 'alphaUrl');
+//       if (!hasAlphaUrl.toString() && filterList.value.length > 1) {
+//         urlInfo.alphaUrl = '';
+//       }
+
+//       return {
+//         label: sortKeys[index],
+//         min,
+//         minName,
+//         max,
+//         maxName,
+//         ...urlInfo
+//       };
+//     })
+//     .filter((item) => item !== null); // 过滤掉为null的数据
+// };
 
 const handleClick = () => {
   state.visible = !state.visible;
-
-  console.log('%c [  ]-227', 'font-size:13px; background:#a859ca; color:#ec9dff;', fillContent);
 };
 // 新增数据
 const handleAdd = () => {
@@ -287,6 +363,7 @@ const cancelAdd = () => {
 };
 // 删除当前条
 const removeList = (item, index) => {
+  const values = Object.keys(state.modelData);
   if (index === 0) {
     ElMessage.warning('最后一个不允许删除');
     return;
@@ -296,9 +373,16 @@ const removeList = (item, index) => {
     cancelButtonText: '取消',
     type: 'warning'
   }).then(() => {
-    delete state.modelData[item.label];
+    if (String(item.max) === String(values[values.length - 1])) delete state.modelData[item.label];
+    else delete state.modelData[String(item.max)];
+
     state.data = convertData(state.modelData);
   });
+};
+const dialogBeforeClose = () => {
+  state.visible = false;
+  state.modelData = defaultData;
+  state.data = convertData(state.modelData);
 };
 const handleAddControl = (params) => {
   switch (params) {
@@ -307,13 +391,13 @@ const handleAddControl = (params) => {
       state.visible = false;
       break;
     case '取消':
-      state.visible = false;
-      state.modelData = defaultData;
+      dialogBeforeClose();
       break;
     default:
       break;
   }
 };
+
 watch(
   () => props.type,
   (n) => {
@@ -420,8 +504,9 @@ onMounted(() => {
   right: 20px;
   margin-top: 10px;
   .dialog-fill-content {
-    // height: calc(100% - 51px);
     max-height: 200px;
+    min-height: 40px;
+    height: fit-content;
     overflow: auto;
   }
   .el-dialog__header {
@@ -486,9 +571,10 @@ onMounted(() => {
   }
 }
 .upload-box {
-  height: 30px !important;
-  line-height: 30px !important;
+  height: 26px !important;
+  line-height: 26px !important;
   margin-left: 5px;
+  box-sizing: border-box;
   :deep(.el-upload) {
     .iconfont {
       font-size: 12px;

@@ -139,7 +139,7 @@ class GeoPolygonLayer {
       },
 
       rightSideOptions: () => {
-        this.entities.get(id).switchRenderType({ rightSideOptions: value });
+        this.entities.get(id).switchStyle({ rightSideOptions: value });
       },
 
       UVType: () => {
@@ -151,6 +151,10 @@ class GeoPolygonLayer {
       },
 
       UVOffset: () => {
+        this.entities.get(id).setUVOffset(value);
+      },
+
+      UVroll: () => {
         this.entities.get(id).setUVOffset(value);
       },
 
@@ -250,10 +254,36 @@ class GeoPolygonLayer {
         this.entities.get(id).setZoom(value, name);
       },
       fillByKey: () => {
-        this.entities.get(id).settexture(value, 'window');
+        this.entities.get(id).setWindowStyle(value);
       },
+      fieldType: () => {
+        this.entities.get(id).setWindowStyle(value);
+      },
+      filterArr: () => {
+        this.entities.get(id).setWindowStyle(value);
+      },
+
+      windowenable: () => {
+        // 窗户
+        this.entities.get(id).setWindowStyle(value);
+      },
+
+      windowUVOffset: () => {
+        // 窗户
+        this.entities.get(id).setWindowUVOffset(value);
+      },
+
+      windowUVscale: () => {
+        // 窗户
+        this.entities.get(id).setWindowUVscale(value);
+      },
+
+      windowColor: () => {
+        this.entities.get(id).setWindowColor(value);
+      },
+
       lightIntensity: () => {
-        this.entities.get(id).setintensity(value, 'window');
+        this.entities.get(id).setWindowIntensity(value);
       },
       AOMapUrl: () => {
         this.entities.get(id).settexture(value, 'ao');
