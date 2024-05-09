@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-11-27 16:39:39
- * @LastEditTime: 2024-04-24 21:52:28
+ * @LastEditTime: 2024-05-09 12:00:23
  * @LastEditors: su
  * @Description: 图层设置
  * @FilePath: \funcity-ide\src\views\build\components\layerConfig.vue
@@ -1443,6 +1443,19 @@ const initPolygon = (n) => {
   const data1 = JSON.parse(JSON.stringify(n.rightSideOptions));
   return mergeData(PolygonGeojsonRightOptions, data1);
 };
+const initActive = (n) => {
+  if (n.type === 'TileLayer') {
+    state.layerActive = ['底图设置'];
+  } else if (n.dataType === 'model') {
+    state.layerActive = ['定位', '旋转', '缩放'];
+    const modelKeys = Object.keys(state.data.rightSideOptions);
+    if (!modelKeys.includes('renderOrder')) {
+      state.data.rightSideOptions.renderOrder = 1;
+    }
+  } else {
+    state.layerActive = ['基础设置', '效果设置'];
+  }
+};
 watch(
   () => store.state.active.layerActive,
   (n, v) => {
@@ -1463,7 +1476,7 @@ watch(
         state.data.rightSideOptions.maxZoom
       ];
     }
-    if (n.dropList) {
+    if (n.dropList && typeof n.dropList === 'string') {
       const list = strToJson(n.dropList);
       if (list.length > 0) {
         heightKey.value =
@@ -1472,17 +1485,7 @@ watch(
           }) || [];
       }
     }
-    if (n.type === 'TileLayer') {
-      state.layerActive = ['底图设置'];
-    } else if (n.dataType === 'model') {
-      state.layerActive = ['定位', '旋转', '缩放'];
-      const modelKeys = Object.keys(state.data.rightSideOptions);
-      if (!modelKeys.includes('renderOrder')) {
-        state.data.rightSideOptions.renderOrder = 1;
-      }
-    } else {
-      state.layerActive = ['基础设置', '效果设置'];
-    }
+    initActive(n);
   },
   { deep: true, immediate: true }
 );
