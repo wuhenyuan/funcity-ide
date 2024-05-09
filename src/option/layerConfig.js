@@ -85,6 +85,10 @@ export const UVType = [
   { id: 1, label: '平铺', value: '平铺', disabled: false },
   { id: 2, label: '拉伸', value: '拉伸', disabled: false }
 ];
+export const windowFillUVType = [
+  { id: 1, label: '环绕', value: '环绕', disabled: false },
+  { id: 2, label: '随贴图', value: '随贴图', disabled: false }
+];
 // 质量
 export const quality = [
   { id: 1, label: '高', value: 'high', disabled: false },

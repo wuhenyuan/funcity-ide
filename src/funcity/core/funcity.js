@@ -336,6 +336,10 @@ export class Funcity {
     return this.layerHandler.initLayers([citys]);
   }
 
+  updateCityStyle(citys) {
+    return this.layerHandler.updateLayerStyle([citys]);
+  }
+
   resetLayerThree(layers) {
     this.layersConfig = this.layerHandler.initLayers([layers], 'reset');
   }
@@ -386,11 +390,11 @@ export class Funcity {
     })[0];
     const citys = cityslayers ? cityslayers.layers : null;
     if (citys) {
-      citys.forEach((city) => {
-        this.layerHandler.removeLayer(city);
-      });
+      // citys.forEach((city) => {
+      //   this.layerHandler.removeLayer(city);
+      // });
 
-      this.addCityLayers(cityslayers);
+      this.updateCityStyle(cityslayers);
     }
     // 灯光
     const lights = styleList.find((item) => item.type === 'lights').config;

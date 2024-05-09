@@ -1,3 +1,4 @@
+/* eslint-disable no-param-reassign */
 /* eslint-disable no-new */
 /*
  * @Author: chris.c Chris.C@frontop.cn
@@ -14,6 +15,8 @@ import FTTileLayer from '../tileLayer/tileLayer';
 import FTWmsTileLayer from '../tileLayer/wmsTileLayer';
 import TerrainLayer from './TerrainLayer';
 import ModelLayer from './ModelLayer';
+import IndexDBCache from './indexDBCache';
+import { setMinioUrl } from '../../config';
 import { LineGeojsonRightOptions, PolygonGeojsonRightOptions } from '../../config/default';
 
 export default class LayerHandler {
@@ -38,15 +41,20 @@ export default class LayerHandler {
   initLayers(layers = [], type = 'edit') {
     if (!Array.isArray(layers) || !layers[0]) return null;
     const lyrsdata = this.formatLayerData(layers, type);
-    if (lyrsdata[0].length > 0) {
-      this.handleProcess(lyrsdata[0].length, type);
+    const lyrconfig = { layers: lyrsdata[0], type };
+    this.indexDB = new IndexDBCache(this.loadLayers.bind(this, lyrconfig));
+    return lyrsdata[1];
+  }
+
+  loadLayers(lyrsdata) {
+    if (lyrsdata.layers.length > 0) {
+      this.handleProcess(lyrsdata.layers.length, lyrsdata.type);
     }
-    if (type !== 'reset') {
-      lyrsdata[0].forEach((layer) => {
+    if (lyrsdata.type !== 'reset') {
+      lyrsdata.layers.forEach((layer) => {
         this.loadLayerByType(layer);
       });
     }
-    return lyrsdata[1];
   }
 
   formatLayerData(layers, type) {
@@ -107,7 +115,7 @@ export default class LayerHandler {
               param.enable = false;
             }
             if (param) {
-              if (!this.citys.includes(city.name)) {
+              if (!this.citys.includes(city.name) || type === 'update') {
                 data.push(param);
               }
               layerconfig.push(param);
@@ -189,7 +197,10 @@ export default class LayerHandler {
   loadLayerByType(config) {
     switch (config.type) {
       case 'geojson':
-        this.loadGeojson(config, { isinit: true });
+        this.indexDB.cacheData(setMinioUrl(config.url, this.viewer.baseUrl)).then((res) => {
+          config.url = res;
+          this.loadGeojson(config, { isinit: true });
+        });
         break;
       case 'TileLayer':
         this.loadTiles(config);
@@ -376,6 +387,19 @@ export default class LayerHandler {
     }
   }
 
+  updateLayerStyle(layers) {
+    if (!Array.isArray(layers) || !layers[0]) return null;
+    const lyrsdata = this.formatLayerData(layers, 'update');
+    lyrsdata[0].forEach((lyr) => {
+      if (lyr.dataType === 'polygon') {
+        this.getLaborByType(lyr).update(lyr.id, 'rightSideOptions', lyr.rightSideOptions);
+      } else if (lyr.dataType === 'line') {
+        this.getLaborByType(lyr).update(lyr.id, 'renderType', lyr);
+      }
+    });
+    return lyrsdata[1];
+  }
+
   // 删除图层
   remove(lyr) {
     switch (lyr.type) {
@@ -399,11 +423,14 @@ export default class LayerHandler {
 
   handleProcess(layerlength, type) {
     this.curproecess = 0;
+    const st = new Date();
     const processintercal = setInterval(() => {
       const curproecess = this.curproecess / layerlength;
       // eslint-disable-next-line no-unused-expressions
       this.onLoadProcess && this.onLoadProcess(curproecess);
       if (curproecess === 1) {
+        const et = new Date();
+        console.log((et - st) / 1000);
         clearInterval(processintercal);
         let isfly = false;
         this.labor.geoPolygonLabor.entities.forEach((e) => {

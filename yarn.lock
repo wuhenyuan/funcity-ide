@@ -810,6 +810,11 @@
   dependencies:
     gl-matrix "^2.6.1"
 
+"@maptalks/transcoders.draco@^0.97.4":
+  version "0.97.4"
+  resolved "https://registry.yarnpkg.com/@maptalks/transcoders.draco/-/transcoders.draco-0.97.4.tgz#6468085d39f04c348bf4e11ad4c1c4dd10b35def"
+  integrity sha512-x9v0dnkLl6GAuXbaTCDhUDyVfnhv4qr1HoJIDRdk4lggds3k/DfGP75jJ+UeevjRMZ8DHqf0wumO7xcr9Yqbsg==
+
 "@maptalks/transform-control@^0.97.1":
   version "0.97.1"
   resolved "https://registry.npmmirror.com/@maptalks/transform-control/-/transform-control-0.97.1.tgz#61a36c88294b910fb7042e1e78e720d4a66507d5"
