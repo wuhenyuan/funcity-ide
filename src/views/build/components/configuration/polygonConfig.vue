@@ -617,7 +617,7 @@ const handleChange = (name, params) => {
 };
 
 const getDropList = (n) => {
-  if (n.dropList) {
+  if (n.dropList && typeof n.dropList === 'string') {
     const dropList = n?.dropList.slice(1, -1).split(', ');
     state.heightKey =
       dropList?.map((item) => {
