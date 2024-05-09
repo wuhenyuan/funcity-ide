@@ -2,10 +2,8 @@
 /*
  * @Author: your name
  * @Date: 2020-12-30 11:49:12
- * @LastEditTime: 2024-04-25 15:07:28
- * @LastEditors: chris.c
-[0x7FFC5315A310] ANOMALY: meaningless REX prefix used Chris.C@frontop.cn
-[0x7FFC5315A310] ANOMALY: meaningless REX prefix used
+ * @LastEditTime: 2024-04-28 10:51:45
+ * @LastEditors: chris.c Chris.C@frontop.cn
  * @Description: In User Settings Edit
  * @FilePath: \3d_bigdata_visualization\src\mapeffects\flowGlowParabolaLine.js
  */
