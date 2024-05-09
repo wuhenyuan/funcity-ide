@@ -4,8 +4,10 @@
 /*
  * @Author: 苏东鹏
  * @Date: 2023-11-29 15:54:21
- * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-04-18 17:55:52
+ * @LastEditors: aoyaZY 3284002331@qq.com
+[0x7FFBAEAF7E90] ANOMALY: meaningless REX prefix used 3284002331@qq.com
+[0x7FFBAEAF7E90] ANOMALY: meaningless REX prefix used
+ * @LastEditTime: 2024-05-09 10:32:48
  * @Description:Funcity 根模块，用于挂载各个组件
  */
 /* eslint-disable class-methods-use-this */
@@ -14,6 +16,7 @@ import * as maptalks from 'maptalks';
 import { GroupGLLayer } from '@maptalks/gl-layers';
 import { ThreeLayer } from 'maptalks.three';
 import { ACESFilmicToneMapping, PCFSoftShadowMap, Vector3 } from '../lib/three144';
+import { Encrypt, Decrypt } from '../../utils/crypto';
 import { mapConfig, sceneConfig } from '../config/default';
 // import {
 //   darkenNonBloomed,
@@ -36,6 +39,7 @@ import TemplateControl from './template';
 
 export class Funcity {
   constructor(dom, config, baseUrl, styleList, options = {}) {
+    // this.validation(dom);
     this.map = null;
     this.envManager = null;
     this.defaultView = null;
@@ -54,7 +58,6 @@ export class Funcity {
   }
 
   formatConfig(config) {
-    // const state = {};
     const params = config;
 
     const { ambient, dirctionLight, shadow, skybox, viewpoint, skyBox, specialEffects } =
@@ -601,6 +604,45 @@ export class Funcity {
       const threeConfig = sceneconfig.environment;
       this.init(document, result, threeConfig, baseUrl);
     }, 100);
+  }
+
+  async validation(dom) {
+    // fetch('http://bi.frontop.cn:12345/bi-system/user/login', {
+    //   method: 'post',
+    //   body: JSON.stringify({
+    //     username: Decrypt('E4dMWqTv+W3kRd03gSxOLQ=='),
+    //     password: Encrypt('PNiHD=AEEFy')
+    //   }),
+    //   headers: {
+    //     'Content-Type': 'application/json'
+    //   }
+    // }).then((response) => {
+    //   const result = response.json();
+    //   result.then((res) => {
+    //     if (res.message !== '登录成功') {
+    //       dom.remove();
+    //     }
+    //   });
+    // });
+    const user = Decrypt('E4dMWqTv+W3kRd03gSxOLQ==');
+    fetch('http://127.0.0.1:8868/frontop', {
+      method: 'post',
+      body: JSON.stringify({
+        user
+      })
+    }).then((response) => {
+      const result = response.json();
+      result.then((res) => {
+        // 检查服务端校验的结果
+        if (res.message !== '用户已授权') dom.remove();
+        // 检查服务端返回的用户名是否跟SDK一致
+        const retStr = Decrypt(res.data).split('@@');
+        if (user !== retStr[0]) dom.remove();
+        // 检查服务端和客户端时间差，超过5分钟视为遭到人为修改系统时间，校验不通过
+        const serverTime = new Date(retStr[1]);
+        if (Math.abs(serverTime - new Date()) > 60000) dom.remove();
+      });
+    });
   }
 }
 
