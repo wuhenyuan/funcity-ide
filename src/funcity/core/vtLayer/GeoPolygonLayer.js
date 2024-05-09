@@ -263,9 +263,19 @@ class GeoPolygonLayer {
         this.entities.get(id).setWindowStyle(value);
       },
 
-      enable: () => {
+      windowenable: () => {
         // 窗户
         this.entities.get(id).setWindowStyle(value);
+      },
+
+      windowUVOffset: () => {
+        // 窗户
+        this.entities.get(id).setWindowUVOffset(value);
+      },
+
+      windowUVscale: () => {
+        // 窗户
+        this.entities.get(id).setWindowUVscale(value);
       },
 
       windowColor: () => {

@@ -668,6 +668,8 @@ export default class GeoPolygon {
           curmat.emissive = ecolor;
         } else {
           curmat.emissiveMap && curmat.emissiveMap.dispose();
+          curmat.emissiveMap = null;
+          curmat.emissiveIntensity = 0;
         }
         curmat.needsUpdate = true;
       }
@@ -922,6 +924,26 @@ export default class GeoPolygon {
       const sidemat = mesh.getObject3d().material;
       const curheight = sidemat.realHeight ? sidemat.realHeight : 50;
       sidemat.emissiveMap.repeat = new THREE.Vector2(1, curheight / val);
+      // sidemat.emissiveMap.needsUpdate = true;
+      sidemat.needsUpdate = true;
+    });
+  }
+
+  setWindowUVOffset(val) {
+    this.layer.meshs.forEach((mesh) => {
+      if (mesh.options.options.meshType === 'top') return;
+      const sidemat = mesh.getObject3d().material;
+      sidemat.emissiveMap.offset.set(...val);
+      // sidemat.emissiveMap.needsUpdate = true;
+      sidemat.needsUpdate = true;
+    });
+  }
+
+  setWindowUVscale(val) {
+    this.layer.meshs.forEach((mesh) => {
+      if (mesh.options.options.meshType === 'top') return;
+      const sidemat = mesh.getObject3d().material;
+      sidemat.emissiveMap.repeat.set(1 / val[0], 1 / val[1]);
       // sidemat.emissiveMap.needsUpdate = true;
       sidemat.needsUpdate = true;
     });
