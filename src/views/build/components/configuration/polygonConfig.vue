@@ -395,7 +395,7 @@
         :isDisabled="true"
         v-model:disabled="polygonStyle.windowFill.enable"
         switchShow
-        @handleVisible="handleChange('enable', state.data.rightSideOptions)"
+        @handleVisible="handleChange('windowenable', state.data.rightSideOptions)"
       >
         <el-form-item label="填充类型">
           <div class="flex flex-100">
@@ -468,7 +468,7 @@
               :max="1"
               :step="0.01"
               v-model="polygonStyle.windowFill.UVOffset[0]"
-              @change="handleChange('UVOffset', polygonStyle.windowFill.UVOffset)"
+              @change="handleChange('windowUVOffset', polygonStyle.windowFill.UVOffset)"
             ></ft-input>
             <ft-input
               type="number"
@@ -477,7 +477,7 @@
               :max="1"
               :step="0.01"
               v-model="polygonStyle.windowFill.UVOffset[1]"
-              @change="handleChange('UVOffset', polygonStyle.windowFill.UVOffset)"
+              @change="handleChange('windowUVOffset', polygonStyle.windowFill.UVOffset)"
             ></ft-input>
           </div>
         </el-form-item>
@@ -490,7 +490,7 @@
               :max="1"
               :step="0.01"
               v-model="polygonStyle.windowFill.UVscale[0]"
-              @change="handleChange('UVscale', polygonStyle.windowFill.UVscale)"
+              @change="handleChange('windowUVscale', polygonStyle.windowFill.UVscale)"
             ></ft-input>
             <ft-input
               type="number"
@@ -499,7 +499,7 @@
               :max="1"
               :step="0.01"
               v-model="polygonStyle.windowFill.UVscale[1]"
-              @change="handleChange('UVscale', polygonStyle.windowFill.UVscale)"
+              @change="handleChange('windowUVscale', polygonStyle.windowFill.UVscale)"
             ></ft-input>
           </div>
         </el-form-item>
