@@ -4,10 +4,10 @@
 /*
  * @Author: 苏东鹏
  * @Date: 2023-11-29 15:54:21
- * @LastEditors: aoyaZY 3284002331@qq.com
+ * @LastEditors: chris.c Chris.C@frontop.cn
 [0x7FFBAEAF7E90] ANOMALY: meaningless REX prefix used 3284002331@qq.com
 [0x7FFBAEAF7E90] ANOMALY: meaningless REX prefix used
- * @LastEditTime: 2024-05-09 10:32:48
+ * @LastEditTime: 2024-05-10 12:00:17
  * @Description:Funcity 根模块，用于挂载各个组件
  */
 /* eslint-disable class-methods-use-this */
@@ -35,7 +35,6 @@ import LayerHandler from './LayerHandler';
 import SkyBox from './skybox';
 import LightHandler from './ThreeManager/LightHandler';
 import ExportUtil from '../utils/exportUtil';
-import TemplateControl from './template';
 
 export class Funcity {
   constructor(dom, config, baseUrl, styleList, options = {}) {
@@ -302,8 +301,6 @@ export class Funcity {
       if (config.viewpoint.isAutoRotate) {
         this.viewControl.autoRotate(config.viewpoint.isAutoRotate);
       }
-
-      this.templateControl = new TemplateControl(viewer);
     }
     this.map = map;
     this.viewer = viewer;
@@ -344,9 +341,9 @@ export class Funcity {
     this.layersConfig = this.layerHandler.initLayers([layers], 'reset');
   }
 
-  switchTemplate(name, layerList, callback = null) {
+  switchTemplate(styleList, layerList, callback = null) {
     const layers = layerList || this.layersConfig;
-    const styleList = this.templateControl.getStyleByName(name);
+    // const styleList = this.templateControl.getStyleByName(name);
     this.styleList = styleList;
     this.layerHandler.setStyleList(styleList);
     const cityslayers = layers.filter((item) => {
