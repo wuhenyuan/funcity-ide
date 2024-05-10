@@ -7,7 +7,7 @@
  * @LastEditors: chris.c Chris.C@frontop.cn
 [0x7FFBAEAF7E90] ANOMALY: meaningless REX prefix used 3284002331@qq.com
 [0x7FFBAEAF7E90] ANOMALY: meaningless REX prefix used
- * @LastEditTime: 2024-05-10 12:00:17
+ * @LastEditTime: 2024-05-10 17:13:05
  * @Description:Funcity 根模块，用于挂载各个组件
  */
 /* eslint-disable class-methods-use-this */
@@ -307,27 +307,6 @@ export class Funcity {
     return this;
   }
 
-  // addZoomControl(viewer) {
-  //   const { threeLayer } = viewer;
-  //   const zoomHandle = () => {
-  //     const zoom = threeLayer.map.getZoom();
-  //     const meshes = threeLayer.getMeshes();
-  //     meshes.forEach((mesh) => {
-  //       if (mesh || mesh.minZoom === 0) {
-  //         const { maxZoom, minZoom } = mesh;
-  //         if (zoom <= maxZoom && zoom > minZoom) {
-  //           mesh.show();
-  //         } else if ((zoom > maxZoom || zoom < minZoom) && this.added && this.added) {
-  //           mesh.hide();
-  //         }
-  //       }
-  //     });
-  //   };
-  //   this.zoomHandle = zoomHandle;
-  //   threeLayer.map.on('zoomend', this.zoomHandle);
-  //   this.zoomHandle();
-  // }
-
   addCityLayers(citys) {
     return this.layerHandler.initLayers([citys]);
   }
@@ -407,7 +386,7 @@ export class Funcity {
     // skyBox
     const skyBox = styleList.find((item) => item.type === 'skyBox')?.config;
     if (skyBox) {
-      state.maptalksMap.options.skyBox = skyBox;
+      state.environment.skyBox = skyBox;
       Object.keys(skyBox).forEach((v) => {
         this.envManager.skyBox[v] = skyBox[v];
       });
