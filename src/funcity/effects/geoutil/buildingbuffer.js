@@ -16,14 +16,15 @@
 import earcut from 'earcut';
 import * as maptalks from 'maptalks';
 import * as THREE from '../../lib/three144';
+// import BuildingWorker from 'web-worker:../../workers/buildingBuffer.worker';
+// import BuildingWorker from '../../workers/buildingBuffer.worker';
 // import { BaseObject } from 'maptalks.three';
 // import { Static } from 'vue';
 // import { setMinioUrl } from '../config';
 
 export default class BuildingBuffer {
   constructor() {}
-  
- 
+
   static getPolygonPositions(polygon, layer, centerPt) {
     if (!polygon) {
       return null;
@@ -57,9 +58,6 @@ export default class BuildingBuffer {
     }
     return data;
   }
-
-
-
 
   static mergeBufferAttributes(attributes, arrayLength) {
     const array = new Float32Array(arrayLength);
@@ -470,17 +468,17 @@ export default class BuildingBuffer {
     return bufferGeomertry;
   }
 
-  static getGeometriesByOptions(opts){
+  static getGeometriesByOptions(opts) {
     const geometrys = {};
     const { feaByOpts } = opts;
     const feakeys = Object.keys(feaByOpts);
-    const feaobjs = this.getfeaOpts(opts)
-    return new Promise((resolve)=>{
-      this.getbuffers(feaobjs).then(buffers=>{
+    const feaobjs = this.getfeaOpts(opts);
+    return new Promise((resolve) => {
+      this.getbuffers(feaobjs).then((buffers) => {
         feakeys.forEach((feakey) => {
           let realHeight = null;
-          const topbuffers = buffers[feakey][0]
-          const sidebuffers = buffers[feakey][1]
+          const topbuffers = buffers[feakey][0];
+          const sidebuffers = buffers[feakey][1];
           const topBufferGeometry = BuildingBuffer.getBufferGeomitry(
             topbuffers.position,
             topbuffers.normal,
@@ -498,37 +496,38 @@ export default class BuildingBuffer {
           }
           geometrys[feakey] = [topBufferGeometry, sideBufferGeometry];
         });
-        resolve(geometrys)
-      })
-    })
+        resolve(geometrys);
+      });
+    });
   }
 
-  static getbuffers(feaobjs){
-    const isrollup = false 
-    return new Promise((resolve=>{
-      if(isrollup){
-        console.log(rollup);
-      }else{
-        const bworker = new Worker(new URL('../../workers/buildingBuffer.worker.js',import.meta.url))
-        const startdate = new Date()
-        // console.log('worker处理开始');
-        bworker.postMessage(feaobjs)
-        bworker.onmessage = (res)=>{
-          const end = new Date()
-          // console.log('worker处理耗时'+(end-startdate)/1000);
-          resolve(res.data)
-          bworker.terminate()
-        }
+  static getbuffers(feaobjs) {
+    const isrollup = false;
+    return new Promise((resolve) => {
+      let buildingWorker = null;
+      if (isrollup) {
+        // buildingWorker = new BuildingWorker();
+      } else {
+        buildingWorker = new Worker(
+          new URL('../../workers/buildingBuffer.worker.js', import.meta.url)
+        );
       }
-    }))
-
+      const startdate = new Date();
+      // console.log('worker处理开始');
+      buildingWorker.postMessage(feaobjs);
+      buildingWorker.onmessage = (res) => {
+        const end = new Date();
+        // console.log('worker处理耗时'+(end-startdate)/1000);
+        resolve(res.data);
+        buildingWorker.terminate();
+      };
+    });
   }
-
 
   static getfeaOpts(opts) {
     const { feaByOpts, layer, curstyle, centerPt } = opts;
     const feakeys = Object.keys(feaByOpts);
-    const feaobjs = {}
+    const feaobjs = {};
     feakeys.forEach((feakey) => {
       feaobjs[feakey] = feaByOpts[feakey].map((singleFea) => {
         let polygon;
@@ -553,7 +552,7 @@ export default class BuildingBuffer {
           buildingHeight: layer.distanceToVector3(buildingHeight, buildingHeight).x,
           buildingAlt: layer.distanceToVector3(buildingAlt, buildingAlt).x,
           datas
-        }
+        };
       });
     });
     return feaobjs;

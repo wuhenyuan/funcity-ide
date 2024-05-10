@@ -14,6 +14,8 @@ import terser from '@rollup/plugin-terser';
 import json from '@rollup/plugin-json';
 // eslint-disable-next-line import/no-extraneous-dependencies
 import resolve from '@rollup/plugin-node-resolve';
+// eslint-disable-next-line import/no-extraneous-dependencies
+import webWorkerLoader from 'rollup-plugin-web-worker-loader';
 // import builtins from 'rollup-plugin-node-builtins';
 // import globals from 'rollup-plugin-node-globals';
 
@@ -41,7 +43,8 @@ export default {
       plugins: [['@babel/plugin-transform-runtime']],
       extensions
     }),
-    images({ include: ['**/*.png', '**/*.jpg'] })
+    images({ include: ['**/*.png', '**/*.jpg'] }),
+    webWorkerLoader()
   ],
   output: {
     format: 'umd',
