@@ -224,6 +224,11 @@ export const toneMappingType = [
   { label: 'ACESFilmic', value: 4 },
   { label: 'Linear', value: 1 }
 ];
+// 色彩空间
+export const colorSpaceType = [
+  { label: 'LinearTransfer', value: 'srgb-linear' },
+  { label: 'SRGBTransfer', value: 'srgb' }
+];
 export const dofMaxblur = [
   { label: '天空盒', value: 'skyBox' },
   { label: '图片', value: 'image' },

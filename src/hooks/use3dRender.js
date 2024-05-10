@@ -6,7 +6,7 @@
  * @FilePath: \funcity-ide\src\hooks\use3dRender.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
-import VtLayerManager from '@/funcity/core/vtLayer';
+import { VtLayer3DManager, GeoVt3DManager } from '@/funcity/core/vtLayer';
 import { nextTick, watch } from 'vue';
 import { useStore } from 'vuex';
 import Tools from '../funcity/utils/Tools';
@@ -21,9 +21,9 @@ export default (state, props) => {
     if (vtManager) vtManager = null;
     const curLayer = window.map.getLayer('group').getLayer(currentChecked.parent);
     if (curLayer._jsonType === 'VectorTileLayer') {
-      vtManager = new VtLayerManager.VtLayer3DManager(curLayer);
+      vtManager = new VtLayer3DManager(curLayer);
     } else {
-      vtManager = new VtLayerManager.GeoVt3DManager(curLayer);
+      vtManager = new GeoVt3DManager(curLayer);
       const coord = Tools.getFCoordinate(curLayer.getData());
       if (coord) {
         window.map.setView({ center: coord });

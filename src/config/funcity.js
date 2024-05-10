@@ -57,23 +57,27 @@ export const baseConfig = [
 export const cityData = [
   {
     environment: {
+      lightsShow: true,
+      ambient: {
+        HDR: ''
+      },
       skyBox: {
-        skyType: 'sphere',
-        type: 'skyBox',
-        imageType: 'default',
-        texture: 'version-test/assets/scene/skyBox/lightsky.jpg',
-        image: '',
-        position: [0, 0, 0],
-        rotateY: 0,
-        radius: 6000,
-        distance: 10000,
-        cloudSpeed: 0.02,
-        cloudScale: 2.1,
-        cloudInt: 0.5,
-        skycolor1: '#336699',
-        skycolor2: '#66b2ff',
-        color: `rgba(210,210,210,1)`,
-        envSourceUrl: 'version-test/assets/scene/envmap'
+        enable: true,
+        skyboxData: {
+          img: [
+            'version-test/cityScene/1407967842/right_40f3d5af-4df0-4fc9-b56d-c3ecbfc94de6.jpg',
+            'version-test/cityScene/1407967842/left_82f6a6c8-0bca-4629-b3a7-1f60f93566d9.jpg',
+            'version-test/cityScene/1407967842/bottom_85f948b9-fa7d-49fb-81d3-575a3b696420.jpg',
+            'version-test/cityScene/1407967842/top_e4aa793a-282c-4255-b09a-a0bc2d51719b.jpg',
+            'version-test/cityScene/1407967842/front_94b023e8-92ec-4e16-89e3-ac4ccb5979e8.jpg',
+            'version-test/cityScene/1407967842/back_08e62aec-8a91-474b-b70a-d83b0ba51865.jpg'
+          ],
+          name: 'bd8fa364-cdec-4df5-9a43-1a4f78b73695.zip'
+        },
+        backgroundUrl:
+          'version-test/cityScene/1407967842/right_40f3d5af-4df0-4fc9-b56d-c3ecbfc94de6.jpg',
+        backgroundType: '天空盒',
+        backgroundColor: 'rgb(255, 138, 102)'
       },
       lights: [
         // {
@@ -164,8 +168,8 @@ export const cityData = [
         thickness: 0.8
       },
       renderer: {
-        envType: 'neutral',
-        envHdr: '',
+        toneMapping: 'Linear',
+        colorSpace: 'SRGBTransfer',
         shadowEnabled: true,
         exposure: 1
       },
@@ -183,13 +187,21 @@ export const cityData = [
         dofAperture: 0.025,
         dofMaxblur: 0.01,
         unrealBloomEnabled: false,
-        bloomStrength: 5,
-        bloomRadius: 0,
-        bloomThreshold: 0.3,
-        lutEnabled: false,
-        lutIntensity: 1,
-        lutType: 'Lenox 340',
-        lutUrl: 'version-test/assets/scene/lut',
+        bloomStrength: 0.6,
+        bloomRadius: 0.7,
+        bloomThreshold: 0.7,
+        // lutEnabled: false,
+        // lutIntensity: 1,
+        // lutType: 'Lenox 340',
+        // lutUrl: 'version-test/assets/scene/lut',
+        colorCorrectionEnbled: false,
+        colorExposure: 0,
+        colorBrightness: 0,
+        colorContrast: 0,
+        colorSaturation: 0,
+        coloTemperature: 0,
+        colorTint: 0,
+        colorHue: 0,
         smaaEnabled: true,
         outlineEnabled: true,
         gammaEnabled: false
@@ -232,41 +244,6 @@ export const cityData = [
           opacity: 1,
           color: 'rgb(0,0,0)',
           blurOffset: 1
-        },
-        ambient: {
-          HDR: '',
-          hue: 0,
-          saturability: 0,
-          brightness: 0,
-          exposure: 1,
-          orientation: 0,
-          quality: 512
-        },
-        skybox: {
-          enable: true,
-          mode: 0,
-          level: 0,
-          brightness: 0
-        },
-        // 重构天空盒 改为背景设置 类型(颜色、天空盒)
-        // 天空盒只能上传6张图zip
-        skyBox: {
-          enable: true,
-          skyboxData: {
-            img: [
-              'version-test/cityScene/1407967842/right_40f3d5af-4df0-4fc9-b56d-c3ecbfc94de6.jpg',
-              'version-test/cityScene/1407967842/left_82f6a6c8-0bca-4629-b3a7-1f60f93566d9.jpg',
-              'version-test/cityScene/1407967842/bottom_85f948b9-fa7d-49fb-81d3-575a3b696420.jpg',
-              'version-test/cityScene/1407967842/top_e4aa793a-282c-4255-b09a-a0bc2d51719b.jpg',
-              'version-test/cityScene/1407967842/front_94b023e8-92ec-4e16-89e3-ac4ccb5979e8.jpg',
-              'version-test/cityScene/1407967842/back_08e62aec-8a91-474b-b70a-d83b0ba51865.jpg'
-            ],
-            name: 'bd8fa364-cdec-4df5-9a43-1a4f78b73695.zip'
-          },
-          backgroundUrl:
-            'version-test/cityScene/1407967842/right_40f3d5af-4df0-4fc9-b56d-c3ecbfc94de6.jpg',
-          backgroundType: '天空盒',
-          backgroundColor: 'rgb(255, 138, 102)'
         },
         overviewControl: false,
         centerCross: true,

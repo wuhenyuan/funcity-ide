@@ -155,8 +155,8 @@ const state = reactive({
   activeMenu: 'scene',
   activeName: 'Environment',
   globalTabs: [
-    { id: 1, label: '全局设置', name: 'Environment', icon: 'iconfont-yemianshezhi' },
-    { id: 2, label: '场景效果', name: 'EnvironmentThree', icon: 'iconfont-overseas' }
+    { id: 1, label: '场景效果', name: 'EnvironmentThree', icon: 'iconfont-overseas' },
+    { id: 2, label: '全局设置', name: 'Environment', icon: 'iconfont-yemianshezhi' }
   ],
   layerTabs: [{ id: 1, label: '图层设置', name: 'Rendering', icon: 'iconfont-interactive_btn' }],
   tabsData: [],

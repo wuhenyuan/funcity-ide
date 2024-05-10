@@ -15,6 +15,12 @@
       :key="item.id"
     >
       <template v-if="state.sceneActiveTabs === '场景'">
+        <el-form-item label="灯光图标显隐">
+          <el-checkbox
+            v-model="state.lightsShow"
+            @change="handleChange('lightsShow', 'show', state.lightsShow, `场景-灯光图标显隐`)"
+          ></el-checkbox>
+        </el-form-item>
         <ft-collapse-item
           title="灯光"
           :isSeriesTabs="true"
@@ -305,6 +311,53 @@
             </div>
           </template>
         </ft-collapse-item>
+        <div v-for="subItem in sceneForm" :key="subItem.name">
+          <ft-collapse-item
+            v-if="subItem.type === 'collapse'"
+            :title="subItem.name"
+            :isDisabled="subItem.disabled"
+            v-model:disabled="state[subItem.model].enable"
+            switchShow
+            @handleVisible="handleSceneChange(subItem, { model: subItem.subModel })"
+          >
+            <div class="form-item-list" v-for="config in subItem.config" :key="config.name">
+              <el-form-item :label="config.name" v-if="getConcatResult(config, subItem)">
+                <ft-color-picker
+                  v-if="config.type === 'color'"
+                  v-model="state[subItem.model][config.model]"
+                  :format="config.format"
+                  showInput
+                  @change="handleSceneChange(subItem, config)"
+                />
+                <el-select
+                  v-model="state[subItem.model][config.model]"
+                  v-if="config.type === 'select'"
+                  @change="handleSceneChange(subItem, config)"
+                >
+                  <el-option
+                    v-for="optionKey in config.data"
+                    :key="optionKey.id"
+                    :label="optionKey.label"
+                    :value="optionKey.value"
+                  ></el-option>
+                </el-select>
+                <template v-if="config.type === 'hdr' || config.type === 'upload'">
+                  <div class="upload-box">
+                    <ft-upload
+                      v-model="state[subItem.model][config.model]"
+                      :multiple="false"
+                      :showFileList="config.showFileList || false"
+                      :accept="config.accept"
+                      :resourceType="config.resourceType"
+                      :resouceUpload="config.resouceUpload"
+                      @change="handleSceneChange(subItem, config)"
+                    />
+                  </div>
+                </template>
+              </el-form-item>
+            </div>
+          </ft-collapse-item>
+        </div>
       </template>
       <template v-if="state.sceneActiveTabs === '特效'">
         <div class="coordinate-tabs flex flex-center">
@@ -319,40 +372,17 @@
         </div>
         <template v-if="state.effectTabs === '画面特效'">
           <ft-collapse-item title="渲染器">
-            <el-form-item label="环境贴图">
-              <ft-select
-                v-model="state.renderer.envType"
-                :dic="environmentType"
-                @change="handleChange('renderer', `渲染器-环境贴图类型`)"
-              ></ft-select>
-              <template v-if="state.renderer.envType === 'hdr'">
-                <div class="upload-box">
-                  <ft-upload
-                    class="avatar-uploader"
-                    v-model="state.renderer.envHdr"
-                    :multiple="false"
-                    :accept="['.hdr']"
-                    resourceType="3"
-                    :showFileList="true"
-                    :resouceUpload="true"
-                    @change="handleChange('renderer', `渲染器-环境贴图`)"
-                  >
-                    <i class="iconfont-hdr fs-30"></i>
-                  </ft-upload>
-                </div>
-              </template>
-            </el-form-item>
             <el-form-item label="阴影">
               <el-checkbox
                 v-model="state.renderer.shadowEnabled"
-                @change="handleChange('renderer', `渲染器-阴影`)"
+                @change="handleChange('renderer', _, _, `渲染器-阴影`)"
               ></el-checkbox>
             </el-form-item>
             <el-form-item label="色调映射">
               <ft-select
                 v-model="state.renderer.toneMapping"
                 :dic="toneMappingType"
-                @change="handleChange('renderer', `渲染器-色调映射`)"
+                @change="handleChange('renderer', _, _, `渲染器-色调映射`)"
               ></ft-select>
             </el-form-item>
             <el-form-item label="曝光">
@@ -361,8 +391,15 @@
                 :max="20"
                 :step="0.1"
                 showInput
-                @change="handleChange('renderer', `渲染器-曝光`)"
+                @change="handleChange('renderer', _, _, `渲染器-曝光`)"
               />
+            </el-form-item>
+            <el-form-item label="色彩空间">
+              <ft-select
+                v-model="state.renderer.colorSpace"
+                :dic="colorSpaceType"
+                @change="handleChange('renderer', _, _, `渲染器-色彩空间`)"
+              ></ft-select>
             </el-form-item>
           </ft-collapse-item>
           <ft-collapse-item
@@ -377,7 +414,7 @@
                 :max="100"
                 :step="1"
                 showInput
-                @change="handleChange('postProcessing', `屏幕空间反射-最大值距离`)"
+                @change="handleChange('postProcessing', _, _, `屏幕空间反射-最大值距离`)"
               />
             </el-form-item>
             <el-form-item label="厚度">
@@ -386,7 +423,7 @@
                 :max="100"
                 :step="1"
                 showInput
-                @change="handleChange('postProcessing', `屏幕空间反射-厚度`)"
+                @change="handleChange('postProcessing', _, _, `屏幕空间反射-厚度`)"
               />
             </el-form-item>
           </ft-collapse-item>
@@ -402,7 +439,7 @@
                 :max="100"
                 :step="1"
                 showInput
-                @change="handleChange('postProcessing', `全局投影-半径`)"
+                @change="handleChange('postProcessing', _, _, `全局投影-半径`)"
               />
             </el-form-item>
             <el-form-item label="距离">
@@ -412,14 +449,14 @@
                   v-model="state.postProcessing.ssaoMinDistance"
                   bottomLabel="最小值"
                   :controls="false"
-                  @change="handleChange('postProcessing', `全局投影-最小值`)"
+                  @change="handleChange('postProcessing', _, _, `全局投影-最小值`)"
                 ></ft-input>
                 <ft-input
                   type="number"
                   v-model="state.postProcessing.ssaoMaxDistance"
                   bottomLabel="最大值"
                   :controls="false"
-                  @change="handleChange('postProcessing', `全局投影-最大值`)"
+                  @change="handleChange('postProcessing', _, _, `全局投影-最大值`)"
                 ></ft-input>
               </div>
             </el-form-item>
@@ -435,7 +472,7 @@
                 v-model="state.postProcessing.dofFocus"
                 :max="100"
                 showInput
-                @change="handleChange('postProcessing', `景深-焦距`)"
+                @change="handleChange('postProcessing', _, _, `景深-焦距`)"
               />
             </el-form-item>
             <el-form-item label="孔径">
@@ -444,14 +481,14 @@
                 :max="0.05"
                 :step="0.001"
                 showInput
-                @change="handleChange('postProcessing', `景深-孔径`)"
+                @change="handleChange('postProcessing', _, _, `景深-孔径`)"
               />
             </el-form-item>
             <el-form-item label="模糊程度">
               <ft-select
                 v-model="state.postProcessing.dofMaxblur"
                 :dic="dofMaxblur"
-                @change="handleChange('postProcessing', `景深-模糊程度`)"
+                @change="handleChange('postProcessing', _, _, `景深-模糊程度`)"
               ></ft-select>
             </el-form-item>
           </ft-collapse-item>
@@ -467,7 +504,7 @@
                 :max="10"
                 :step="0.1"
                 showInput
-                @change="handleChange('postProcessing', `景深-亮度`)"
+                @change="handleChange('postProcessing', _, _, `景深-亮度`)"
               />
             </el-form-item>
             <el-form-item label="半径">
@@ -476,7 +513,7 @@
                 :max="100"
                 :step="1"
                 showInput
-                @change="handleChange('postProcessing', `景深-半径`)"
+                @change="handleChange('postProcessing', _, _, `景深-半径`)"
               />
             </el-form-item>
             <el-form-item label="线性衰减">
@@ -485,33 +522,110 @@
                 :max="1"
                 :step="0.01"
                 showInput
-                @change="handleChange('postProcessing', `景深-线性衰减`)"
+                @change="handleChange('postProcessing', _, _, `景深-线性衰减`)"
               />
             </el-form-item>
           </ft-collapse-item>
           <ft-collapse-item
-            title="LUT"
+            title="颜色校正"
             :isDisabled="true"
-            v-model:disabled="state.postProcessing.lutEnabled"
+            v-model:disabled="state.postProcessing.colorCorrectionEnbled"
             switchShow
           >
-            <el-form-item label="强度">
+            <el-form-item label="曝光">
               <ft-slider-input
-                v-model="state.postProcessing.lutIntensity"
-                :max="10"
-                :step="0.1"
+                v-model="state.postProcessing.colorExposure"
+                :min="-1"
+                :max="1"
+                :step="0.01"
                 showInput
-                @change="handleChange('postProcessing', `LUT-强度`)"
+                @change="handleChange('postProcessing', _, _, `颜色校正-曝光`)"
               />
             </el-form-item>
-            <el-form-item label="预设">
-              <ft-select
-                v-model="state.postProcessing.lutType"
-                :dic="lutMap"
-                @change="handleChange('postProcessing', `LUT-预设`)"
-              ></ft-select>
+            <el-form-item label="亮度">
+              <ft-slider-input
+                v-model="state.postProcessing.colorBrightness"
+                :min="-1"
+                :max="1"
+                :step="0.01"
+                showInput
+                @change="handleChange('postProcessing', _, _, `颜色校正-亮度`)"
+              />
+            </el-form-item>
+            <el-form-item label="对比度">
+              <ft-slider-input
+                v-model="state.postProcessing.colorContrast"
+                :min="-1"
+                :max="1"
+                :step="0.01"
+                showInput
+                @change="handleChange('postProcessing', _, _, `颜色校正-对比度`)"
+              />
+            </el-form-item>
+            <el-form-item label="饱和度">
+              <ft-slider-input
+                v-model="state.postProcessing.colorSaturation"
+                :min="-1"
+                :max="1"
+                :step="0.01"
+                showInput
+                @change="handleChange('postProcessing', _, _, `颜色校正-饱和度`)"
+              />
+            </el-form-item>
+            <el-form-item label="色温">
+              <ft-slider-input
+                v-model="state.postProcessing.coloTemperature"
+                :min="-1"
+                :max="1"
+                :step="0.01"
+                showInput
+                @change="handleChange('postProcessing', _, _, `颜色校正-色温`)"
+              />
+            </el-form-item>
+            <el-form-item label="色偏">
+              <ft-slider-input
+                v-model="state.postProcessing.colorTint"
+                :min="-1"
+                :max="1"
+                :step="0.01"
+                showInput
+                @change="handleChange('postProcessing', _, _, `颜色校正-色偏`)"
+              />
+            </el-form-item>
+            <el-form-item label="色相">
+              <ft-slider-input
+                v-model="state.postProcessing.colorHue"
+                :min="-180"
+                :max="180"
+                :step="1"
+                showInput
+                @change="handleChange('postProcessing', _, _, `颜色校正-色相`)"
+              />
             </el-form-item>
           </ft-collapse-item>
+          <!--          <ft-collapse-item-->
+          <!--            title="LUT"-->
+          <!--            :isDisabled="true"-->
+          <!--            v-model:disabled="state.postProcessing.lutEnabled"-->
+          <!--            switchShow-->
+          <!--          >-->
+          <!--            <el-form-item label="强度">-->
+          <!--              <ft-slider-input-->
+          <!--                v-model="state.postProcessing.lutIntensity"-->
+          <!--                :max="10"-->
+          <!--                :step="0.1"-->
+          <!--                showInput-->
+          <!--                @change="handleChange('postProcessing', `LUT-强度`)"-->
+          <!--              />-->
+          <!--            </el-form-item>-->
+          <!--            <el-form-item label="预设">-->
+          <!--              <ft-select-->
+          <!--                v-model="state.postProcessing.lutType"-->
+          <!--                :dic="lutMap"-->
+          <!--                @change="handleChange('postProcessing', `LUT-预设`)"-->
+          <!--              ></ft-select>-->
+          <!--            </el-form-item>-->
+          <!--          </ft-collapse-item>-->
           <ft-collapse-item
             title="云"
             v-if="state.skyCloud"
@@ -523,7 +637,7 @@
               <ft-select
                 v-model="state.skyCloud.cloudType"
                 :dic="cloudType"
-                @change="handleChange('skyCloud', `云-云层类型`)"
+                @change="handleChange('skyCloud', _, _, `云-云层类型`)"
               ></ft-select>
             </el-form-item>
             <el-form-item label="云层密度">
@@ -533,14 +647,14 @@
                 :min="0"
                 :step="0.01"
                 showInput
-                @change="handleChange('skyCloud', `云-云层密度`)"
+                @change="handleChange('skyCloud', _, _, `云-云层密度`)"
               />
             </el-form-item>
             <el-form-item label="云层高度">
               <ft-input
                 type="number"
                 v-model="state.skyCloud.height"
-                @change="handleChange('skyCloud', `云-云层高度`)"
+                @change="handleChange('skyCloud', _, _, `云-云层高度`)"
               ></ft-input>
             </el-form-item>
             <el-form-item label="速度">
@@ -550,7 +664,7 @@
                 :min="0"
                 :step="0.01"
                 showInput
-                @change="handleChange('skyCloud', `云-速度`)"
+                @change="handleChange('skyCloud', _, _, `云-速度`)"
               />
             </el-form-item>
             <el-form-item label="风向角度">
@@ -560,7 +674,7 @@
                 :min="0"
                 :step="1"
                 showInput
-                @change="handleChange('skyCloud', `云-风向角度`)"
+                @change="handleChange('skyCloud', _, _, `云-风向角度`)"
               />
             </el-form-item>
             <el-form-item label="曝光等级">
@@ -569,13 +683,13 @@
                 :max="20"
                 :step="0.1"
                 showInput
-                @change="handleChange('skyCloud', `云-曝光等级`)"
+                @change="handleChange('skyCloud', _, _, `云-曝光等级`)"
               />
             </el-form-item>
             <el-form-item label="启用云效果">
               <el-switch
                 v-model="state.skyCloud.enableCloud"
-                @change="handleChange('skyCloud', `云-启用云效果`)"
+                @change="handleChange('skyCloud', _, _, `云-启用云效果`)"
               ></el-switch>
             </el-form-item>
             <el-form-item label="时间(单位时)">
@@ -586,13 +700,13 @@
                 :step="1"
                 type="input"
                 showInput
-                @change="handleChange('skyCloud', `云-时间`)"
+                @change="handleChange('skyCloud', _, _, `云-时间`)"
               />
             </el-form-item>
             <el-form-item label="启用太阳光">
               <el-switch
                 v-model="state.skyCloud.enableSunLight"
-                @change="handleChange('skyCloud', `云-启用太阳光`)"
+                @change="handleChange('skyCloud', _, _, `云-启用太阳光`)"
               ></el-switch>
             </el-form-item>
             <el-form-item label="云层厚度">
@@ -602,7 +716,7 @@
                 :min="0"
                 :step="0.01"
                 showInput
-                @change="handleChange('skyCloud', `云-云层厚度`)"
+                @change="handleChange('skyCloud', _, _, `云-云层厚度`)"
               />
             </el-form-item>
           </ft-collapse-item>
@@ -617,7 +731,7 @@
                 v-model="state.fog.color"
                 format="rgb"
                 showInput
-                @change="handleChange('fog', `雾-颜色`)"
+                @change="handleChange('fog', _, _, `雾-颜色`)"
               />
             </el-form-item>
             <el-form-item label="开始距离">
@@ -625,7 +739,7 @@
                 type="number"
                 v-model.number="state.fog.near"
                 :controls="false"
-                @change="handleChange('fog', `雾-开始距离`)"
+                @change="handleChange('fog', _, _, `雾-开始距离`)"
               ></ft-input>
             </el-form-item>
             <el-form-item label="结束距离">
@@ -633,7 +747,7 @@
                 type="number"
                 v-model.number="state.fog.far"
                 :controls="false"
-                @change="handleChange('fog', `雾-结束距离`)"
+                @change="handleChange('fog', _, _, `雾-结束距离`)"
               ></ft-input>
             </el-form-item>
           </ft-collapse-item>
@@ -641,7 +755,7 @@
             <el-form-item label="SMAA">
               <el-checkbox
                 v-model="state.postProcessing.smaaEnabled"
-                @change="handleChange('postProcessing', `抗锯齿-SMAA`)"
+                @change="handleChange('postProcessing', _, _, `抗锯齿-SMAA`)"
               ></el-checkbox>
             </el-form-item>
           </ft-collapse-item>
@@ -663,7 +777,7 @@
                 <el-form-item label="启用">
                   <el-checkbox
                     v-model="state.spaceEffect[index].show"
-                    @change="handleChange('spaceEffect', `空间特效-启用状态`)"
+                    @change="handleChange('spaceEffect', _, _, `空间特效-启用状态`)"
                   ></el-checkbox>
                 </el-form-item>
                 <el-form-item label="类型">
@@ -683,21 +797,21 @@
                         v-model.number="state.spaceEffect[index].center[0]"
                         unit="X"
                         :controls="false"
-                        @change="handleChange('spaceEffect', `空间特效-偏移X`)"
+                        @change="handleChange('spaceEffect', _, _, `空间特效-偏移X`)"
                       ></ft-input>
                       <ft-input
                         type="number"
                         v-model.number="state.spaceEffect[index].center[1]"
                         unit="Y"
                         :controls="false"
-                        @change="handleChange('spaceEffect', `空间特效-偏移Y`)"
+                        @change="handleChange('spaceEffect', _, _, `空间特效-偏移Y`)"
                       ></ft-input>
                       <ft-input
                         type="number"
                         v-model.number="state.spaceEffect[index].center[2]"
                         unit="Z"
                         :controls="false"
-                        @change="handleChange('spaceEffect', `空间特效-偏移Z`)"
+                        @change="handleChange('spaceEffect', _, _, `空间特效-偏移Z`)"
                       ></ft-input>
                     </div>
                   </el-form-item>
@@ -708,14 +822,14 @@
                         v-model.number="state.spaceEffect[index].bounds[0]"
                         bottomLabel="水平最小值"
                         :controls="false"
-                        @change="handleChange('spaceEffect', `空间特效-范围`)"
+                        @change="handleChange('spaceEffect', _, _, `空间特效-范围`)"
                       ></ft-input>
                       <ft-input
                         type="number"
                         v-model.number="state.spaceEffect[index].bounds[2]"
                         bottomLabel="水平最大值"
                         :controls="false"
-                        @change="handleChange('spaceEffect', `空间特效-范围`)"
+                        @change="handleChange('spaceEffect', _, _, `空间特效-范围`)"
                       ></ft-input>
                     </div>
                     <div class="flex flex-center-between">
@@ -724,14 +838,14 @@
                         v-model.number="state.spaceEffect[index].bounds[1]"
                         bottomLabel="垂直最小值"
                         :controls="false"
-                        @change="handleChange('spaceEffect', `空间特效-范围`)"
+                        @change="handleChange('spaceEffect', _, _, `空间特效-范围`)"
                       ></ft-input>
                       <ft-input
                         type="number"
                         v-model.number="state.spaceEffect[index].bounds[3]"
                         bottomLabel="垂直最大值"
                         :controls="false"
-                        @change="handleChange('spaceEffect', `空间特效-范围`)"
+                        @change="handleChange('spaceEffect', _, _, `空间特效-范围`)"
                       ></ft-input>
                     </div>
                   </el-form-item>
@@ -744,7 +858,7 @@
                         resourceType="1"
                         :showFileList="true"
                         :resouceUpload="true"
-                        @change="handleChange('spaceEffect', `空间特效-特效贴图`)"
+                        @change="handleChange('spaceEffect', _, _, `空间特效-特效贴图`)"
                       >
                       </ft-upload>
                     </div>
@@ -754,28 +868,28 @@
                       type="number"
                       v-model.number="state.spaceEffect[index].height"
                       :controls="false"
-                      @change="handleChange('spaceEffect', `空间特效-最小高度`)"
+                      @change="handleChange('spaceEffect', _, _, `空间特效-最小高度`)"
                     ></ft-input>
                   </el-form-item>
                   <el-form-item label="密度">
                     <ft-input
                       v-model.number="state.spaceEffect[index].lineNum"
                       :controls="false"
-                      @change="handleChange('spaceEffect', `空间特效-密度`)"
+                      @change="handleChange('spaceEffect', _, _, `空间特效-密度`)"
                     ></ft-input>
                   </el-form-item>
                   <el-form-item label="线长度">
                     <ft-input
                       v-model.number="state.spaceEffect[index].scale"
                       :controls="false"
-                      @change="handleChange('spaceEffect', `空间特效-线长度`)"
+                      @change="handleChange('spaceEffect', _, _, `空间特效-线长度`)"
                     ></ft-input>
                   </el-form-item>
                   <el-form-item label="速度">
                     <ft-input
                       v-model.number="state.spaceEffect[index].count"
                       :controls="false"
-                      @change="handleChange('spaceEffect', `空间特效-速度`)"
+                      @change="handleChange('spaceEffect', _, _, `空间特效-速度`)"
                     ></ft-input>
                   </el-form-item>
                 </template>
@@ -788,21 +902,21 @@
                         v-model.number="state.spaceEffect[index].position[0]"
                         unit="X"
                         :controls="false"
-                        @change="handleChange('spaceEffect', `空间特效-偏移`)"
+                        @change="handleChange('spaceEffect', _, _, `空间特效-偏移`)"
                       ></ft-input>
                       <ft-input
                         type="number"
                         v-model.number="state.spaceEffect[index].position[1]"
                         unit="Y"
                         :controls="false"
-                        @change="handleChange('spaceEffect', `空间特效-偏移`)"
+                        @change="handleChange('spaceEffect', _, _, `空间特效-偏移`)"
                       ></ft-input>
                       <ft-input
                         type="number"
                         v-model.number="state.spaceEffect[index].position[2]"
                         unit="Z"
                         :controls="false"
-                        @change="handleChange('spaceEffect', `空间特效-偏移`)"
+                        @change="handleChange('spaceEffect', _, _, `空间特效-偏移`)"
                       ></ft-input>
                     </div>
                   </el-form-item>
@@ -810,13 +924,13 @@
                     <el-form-item label="是否多云">
                       <el-switch
                         v-model="state.spaceEffect[index].isCloud"
-                        @change="handleChange('spaceEffect', `空间特效-是否多云`)"
+                        @change="handleChange('spaceEffect', _, _, `空间特效-是否多云`)"
                       ></el-switch>
                     </el-form-item>
                     <el-form-item label="是否打雷">
                       <el-switch
                         v-model="state.spaceEffect[index].isThunder"
-                        @change="handleChange('spaceEffect', `空间特效-是否打雷`)"
+                        @change="handleChange('spaceEffect', _, _, `空间特效-是否打雷`)"
                       ></el-switch>
                     </el-form-item>
                   </template>
@@ -825,7 +939,7 @@
                       type="number"
                       v-model.number="state.spaceEffect[index].size"
                       :controls="false"
-                      @change="handleChange('spaceEffect', `空间特效-尺寸`)"
+                      @change="handleChange('spaceEffect', _, _, `空间特效-尺寸`)"
                     ></ft-input>
                   </el-form-item>
                   <el-form-item label="密度">
@@ -833,21 +947,21 @@
                       type="number"
                       v-model.number="state.spaceEffect[index].count"
                       :controls="false"
-                      @change="handleChange('spaceEffect', `空间特效-密度`)"
+                      @change="handleChange('spaceEffect', _, _, `空间特效-密度`)"
                     ></ft-input>
                   </el-form-item>
                   <el-form-item label="速度">
                     <ft-input
                       v-model.number="state.spaceEffect[index].speed"
                       :controls="false"
-                      @change="handleChange('spaceEffect', `空间特效-速度`)"
+                      @change="handleChange('spaceEffect', _, _, `空间特效-速度`)"
                     ></ft-input>
                   </el-form-item>
                   <el-form-item label="范围">
                     <ft-input
                       v-model.number="state.spaceEffect[index].area"
                       :controls="false"
-                      @change="handleChange('spaceEffect', `空间特效-范围`)"
+                      @change="handleChange('spaceEffect', _, _, `空间特效-范围`)"
                     ></ft-input>
                   </el-form-item>
                 </template>
@@ -859,19 +973,19 @@
                         v-model.number="state.spaceEffect[index].offsetX"
                         unit="X"
                         :controls="false"
-                        @change="handleChange('spaceEffect', `空间特效-偏移`)"
+                        @change="handleChange('spaceEffect', _, _, `空间特效-偏移`)"
                       ></ft-input>
                       <ft-input
                         v-model.number="state.spaceEffect[index].offsetY"
                         unit="Y"
                         :controls="false"
-                        @change="handleChange('spaceEffect', `空间特效-偏移`)"
+                        @change="handleChange('spaceEffect', _, _, `空间特效-偏移`)"
                       ></ft-input>
                       <ft-input
                         v-model.number="state.spaceEffect[index].offsetZ"
                         unit="Z"
                         :controls="false"
-                        @change="handleChange('spaceEffect', `空间特效-偏移`)"
+                        @change="handleChange('spaceEffect', _, _, `空间特效-偏移`)"
                       ></ft-input>
                     </div>
                   </el-form-item>
@@ -879,7 +993,7 @@
                     <ft-input
                       v-model.number="state.spaceEffect[index].radius"
                       :controls="false"
-                      @change="handleChange('spaceEffect', `空间特效-半径`)"
+                      @change="handleChange('spaceEffect', _, _, `空间特效-半径`)"
                     ></ft-input>
                   </el-form-item>
                   <el-form-item label="高度">
@@ -888,13 +1002,13 @@
                         v-model.number="state.spaceEffect[index].minHeight"
                         bottomLabel="最小值"
                         :controls="false"
-                        @change="handleChange('spaceEffect', `空间特效-高度-最小值`)"
+                        @change="handleChange('spaceEffect', _, _, `空间特效-高度-最小值`)"
                       ></ft-input>
                       <ft-input
                         v-model.number="state.spaceEffect[index].maxHeight"
                         bottomLabel="最大值"
                         :controls="false"
-                        @change="handleChange('spaceEffect', `空间特效-高度-最大值`)"
+                        @change="handleChange('spaceEffect', _, _, `空间特效-高度-最大值`)"
                       ></ft-input>
                     </div>
                   </el-form-item>
@@ -902,7 +1016,7 @@
                     <ft-input
                       v-model.number="state.spaceEffect[index].density"
                       :controls="false"
-                      @change="handleChange('spaceEffect', `空间特效-密度`)"
+                      @change="handleChange('spaceEffect', _, _, `空间特效-密度`)"
                     ></ft-input>
                   </el-form-item>
                   <el-form-item label="颜色">
@@ -910,35 +1024,35 @@
                       v-model="state.spaceEffect[index].color"
                       :alpha="false"
                       format="rgb"
-                      @change="handleChange('spaceEffect', `空间特效-颜色`)"
+                      @change="handleChange('spaceEffect', _, _, `空间特效-颜色`)"
                     ></ft-color-picker>
                   </el-form-item>
                   <el-form-item label="亮度">
                     <ft-input
                       v-model.number="state.spaceEffect[index].brightness"
                       :controls="false"
-                      @change="handleChange('spaceEffect', `空间特效-亮度`)"
+                      @change="handleChange('spaceEffect', _, _, `空间特效-亮度`)"
                     ></ft-input>
                   </el-form-item>
                   <el-form-item label="线宽度">
                     <ft-input
                       v-model.number="state.spaceEffect[index].lineWidth"
                       :controls="false"
-                      @change="handleChange('spaceEffect', `空间特效-线宽度`)"
+                      @change="handleChange('spaceEffect', _, _, `空间特效-线宽度`)"
                     ></ft-input>
                   </el-form-item>
                   <el-form-item label="个体缩放">
                     <ft-input
                       v-model.number="state.spaceEffect[index].scale"
                       :controls="false"
-                      @change="handleChange('spaceEffect', `空间特效-个体缩放`)"
+                      @change="handleChange('spaceEffect', _, _, `空间特效-个体缩放`)"
                     ></ft-input>
                   </el-form-item>
                   <el-form-item label="速度">
                     <ft-input
                       v-model.number="state.spaceEffect[index].speed"
                       :controls="false"
-                      @change="handleChange('spaceEffect', `空间特效-速度`)"
+                      @change="handleChange('spaceEffect', _, _, `空间特效-速度`)"
                     ></ft-input>
                   </el-form-item>
                   <el-form-item label="可视距离">
@@ -947,13 +1061,13 @@
                         v-model.number="state.spaceEffect[index].minViewDistance"
                         bottomLabel="最小值"
                         :controls="false"
-                        @change="handleChange('spaceEffect', `空间特效-可视距离`)"
+                        @change="handleChange('spaceEffect', _, _, `空间特效-可视距离`)"
                       ></ft-input>
                       <ft-input
                         v-model.number="state.spaceEffect[index].maxViewDistance"
                         bottomLabel="最大值"
                         :controls="false"
-                        @change="handleChange('spaceEffect', `空间特效-可视距离`)"
+                        @change="handleChange('spaceEffect', _, _, `空间特效-可视距离`)"
                       ></ft-input>
                     </div>
                   </el-form-item>
@@ -1041,27 +1155,32 @@
 </template>
 
 <script setup>
-import { computed, reactive, defineProps, onMounted, nextTick, ref } from 'vue';
-// import EnvManager from '@/funcity/core/EnvManager';
+import { computed, defineProps, nextTick, onMounted, reactive, ref, watch } from 'vue';
+import EnvManager from '@/funcity/core/EnvManager';
+import { sceneForm } from '@/views/build/config/formConfig';
 import { getAllCityLayersEdit } from '@/api/build';
-import { uuid, getDateTime } from '@/utils/util';
+import { getDateTime, uuid } from '@/utils/util';
 import {
+  cloudType,
+  colorSpaceType,
+  dofMaxblur,
   lightType,
   mapSize,
-  environmentType,
-  toneMappingType,
-  dofMaxblur,
-  lutMap,
-  spaceEffectType
+  spaceEffectType,
+  toneMappingType
 } from '@/option/layerConfig';
-import { cloneDeep } from 'lodash';
 
+import { cloneDeep } from 'lodash';
+import FtSeriesTabs from '@/components/ft-element/series-tabs.vue';
+import { useStore } from 'vuex';
+
+const store = useStore();
 const props = defineProps({
-  // envData: {
-  //   type: EnvManager,
-  //   default: undefined,
-  //   required: true
-  // },
+  envData: {
+    type: EnvManager,
+    default: undefined,
+    required: true
+  },
   data: {
     type: [Array, Object],
     default: () => {}
@@ -1083,6 +1202,7 @@ const state = reactive({
     { id: 2, label: '特效', name: 'specialEffects' }
   ],
   lightActive: 0,
+  lightsShow: true,
   lightsTabs: '灯光1',
   lightsTabsName: ['灯光1', '灯光2', '灯光3'],
   ...sceneData.value,
@@ -1092,7 +1212,8 @@ const state = reactive({
   spaceEffectTabs: '特效1',
   camerasTabs: '视角1',
   lightIconType: ['spotLight', 'directionalLight', 'pointLight'],
-  lightIconPrefix: 'lightIcon-'
+  lightIconPrefix: 'lightIcon-',
+  envConfig: {}
 });
 
 // 默认灯光数据
@@ -1102,9 +1223,9 @@ const defaultLight = {
   show: true,
   type: 'spotLight',
   intensity: 1,
-  color: `rgba(255,255,255,1)`,
-  skyColor: `rgba(255,255,255,1)`,
-  groundColor: `rgba(255,255,255,1)`,
+  color: `rgba(255, 255, 255, 1)`,
+  skyColor: `rgba(255, 255, 255, 1)`,
+  groundColor: `rgba(255, 255, 255, 1)`,
   distance: 3000,
   rotateY: -180,
   rotateX: -50,
@@ -1200,6 +1321,70 @@ const handleLights = (type) => {
     handleChange('lights', '删除灯光', config);
   }
 };
+
+const getConcatResult = (config, subItem) => {
+  const isConcat = 'concat' in config;
+  const isConcatResult = 'concatResult' in config;
+  let result = true;
+  if (isConcat) {
+    result = state[subItem.model][config.concat];
+  }
+  if (isConcat && isConcatResult) {
+    // 如果设置了关联字段并且设置了关联字段结果
+    result = state[subItem.model][config.concat] === config.concatResult;
+  }
+  return result;
+};
+
+// 接口更新
+const handleUpdate = (name, historyName) => {
+  const params = {
+    name,
+    type: 'environment',
+    moduleId: moduleId.value,
+    config: JSON.stringify({
+      ...state[name],
+      updatedTime: getDateTime()
+    }),
+    historyName
+  };
+  return getAllCityLayersEdit(params);
+};
+
+// eslint-disable-next-line sonarjs/cognitive-complexity
+const handleSceneChange = (item, subItem) => {
+  const historyName = subItem.name
+    ? `修改${state.sceneActiveTabs}-${item.name}-${subItem?.name}`
+    : `修改${state.sceneActiveTabs}-${item?.name}`;
+
+  const envData = ref(props.envData);
+  const itemName = item?.model;
+  const subItemName = subItem?.model;
+  // 针对天空盒图片单独处理处理
+  if (itemName === 'skyBox' && subItemName === 'backgroundUrl') {
+    const skyUpload = store.state.active.uploadUpdate;
+
+    envData.value[itemName].skyboxData.name = skyUpload?.name || '';
+    envData.value[itemName].skyboxData.img = skyUpload?.dropList || [];
+    envData.value[itemName].skyboxData = {
+      name: skyUpload?.name || '',
+      img: skyUpload?.dropList || []
+    };
+    state.envConfig[itemName].skyboxData = envData.value[itemName].skyboxData;
+  }
+  // 请求接口保存数据
+  handleUpdate(itemName, historyName).then((res) => {
+    if (res.data.code !== 200) return;
+    envData.value[itemName][subItemName] = subItem
+      ? state[item.model][subItem.model]
+      : state[item.model];
+    // 通知更新历史记录
+    store.commit('updateActiveField', {
+      fields: ['change'],
+      values: [new Date().getTime()]
+    });
+  });
+};
 // 空间特效tabs
 const handleSpaceEffect = (val) => {
   const len = spaceEffectTabsName.value.length;
@@ -1233,8 +1418,18 @@ const handleChangeEffect = (type, index) => {
     }
   }
   handleChange('spaceEffect', '空间特效-类型切换');
-  console.log(type, option, '切换空间特效');
 };
+
+watch(
+  () => props.data,
+  (env) => {
+    if (Object.keys(env).length > 0) {
+      state.envConfig = env;
+    }
+  },
+  { deep: true, immediate: true }
+);
+
 onMounted(() => {
   nextTick(() => {
     state.lightsTabsName = state.lights.map((item) => {
