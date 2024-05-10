@@ -94,7 +94,7 @@ export default class LayerHandler {
                   ? JSON.parse(v.rightSideOptions)
                   : v.rightSideOptions;
               param = getDefaultParam(v, curtype, copyvrightSideOptions);
-              param.enable = false;
+              // param.enable = false;
             } else if (curstyle) {
               // const styleParams = LayerHandler.getDefaultParams(v);
               // const vrightOpt = v.rightSideOptions ?
@@ -107,7 +107,7 @@ export default class LayerHandler {
                     : v.rightSideOptions;
               }
               param = getDefaultParam(v, curtype, currightopt);
-              param.enable = true;
+              // param.enable = true;
             } else if (!curstyle) {
               const fileType = LayerHandler.getdataType(v);
               const rightOpts = LayerHandler.getDefaultRightOptions(fileType);
