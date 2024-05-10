@@ -611,6 +611,7 @@ const handleChangeType = (key, label = 'colorFilter', type) => {
   }
 
   emits('change', 'fieldType', state.data.rightSideOptions);
+  // emits('change', 'fieldType', params[label].fieldType);
 };
 const handleChange = (name, params) => {
   emits('change', name, params);

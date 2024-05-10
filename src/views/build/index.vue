@@ -70,10 +70,12 @@
             </template>
             <template v-if="state.activeName === 'Rendering'">
               <div class="layer-name fs-14">
-                {{ state.layerActive }}<br />
-                <div class="sub-label">v1.0.0 | {{ state.layerActive }}</div>
+                {{ state.layerConfig.name }}<br />
+                <div class="sub-label">
+                  v1.0.0 | {{ state.layerConfig.name }} | {{ state.layerConfig.id }}
+                </div>
               </div>
-              <layerConfig :name="state.layerActive"></layerConfig>
+              <layerConfig :name="state.layerConfig.name"></layerConfig>
             </template>
           </el-tab-pane>
         </el-tabs>
@@ -139,6 +141,7 @@ const menu = {
 };
 
 const state = reactive({
+  layerConfig: null,
   // 当前场景id
   id: null,
   loadingProcess: 0,
@@ -694,9 +697,9 @@ watch(
 watch(
   () => store.state.active.layerActive,
   (n) => {
+    state.layerConfig = n || null;
     state.tabsData = n ? state.layerTabs : state.globalTabs;
     state.activeName = state.tabsData[0].name;
-    state.layerActive = n ? n.name : '';
     if (n) {
       state.activeMenu = 'scene';
     }
