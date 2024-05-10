@@ -41,7 +41,7 @@ export default class EnvManager {
     this.dirctionLight = this.proxyDirctionLight();
     this.shadow = this.proxyShadow();
     this.ambient = this.proxyAmbientLight();
-    this.skybox = this.proxySkybox();
+    // this.skybox = this.proxySkybox();
     this.skyBox = this.proxyThreeSkybox();
   }
 

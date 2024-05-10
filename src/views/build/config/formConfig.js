@@ -1,59 +1,59 @@
-import { quality, qualityAll, backgroundType } from '@/option/layerConfig';
-import { acceptList } from '../../../option/config';
+import { backgroundType } from '@/option/layerConfig';
+import { acceptList } from '@/option/config';
 
 // 外部场景
 export const sceneForm = [
-  {
-    name: '有向光',
-    disabled: false,
-    model: 'dirctionLight',
-    type: 'collapse',
-    config: [
-      {
-        type: `slider-input`,
-        name: '方向 X',
-        model: 'dirctionX',
-        min: -1,
-        max: 1,
-        step: 0.01
-      },
-      {
-        type: `slider-input`,
-        name: 'Y',
-        model: 'dirctionY',
-        min: -1,
-        max: 1,
-        step: 0.01
-      },
-      {
-        type: `slider-input`,
-        name: 'Z',
-        model: 'dirctionZ',
-        min: -1,
-        max: 1,
-        step: 0.01
-      },
-      {
-        type: 'color',
-        name: '颜色',
-        model: 'color',
-        format: 'rgb'
-      }
-    ]
-  },
-  {
-    name: '阴影',
-    disabled: true,
-    model: 'shadow',
-    subModel: 'enable',
-    type: 'collapse',
-    config: [
-      { type: 'select', name: '质量', model: 'quality', data: quality },
-      { type: 'color', name: '颜色', model: 'color', format: 'rgb' },
-      { type: `slider-input`, name: '透明度', model: 'opacity', min: 0, max: 1, step: 0.01 },
-      { type: `slider-input`, name: '模糊偏移', model: 'blurOffset', min: 1, max: 3, step: 1 }
-    ]
-  },
+  // {
+  //   name: '有向光',
+  //   disabled: false,
+  //   model: 'dirctionLight',
+  //   type: 'collapse',
+  //   config: [
+  //     {
+  //       type: `slider-input`,
+  //       name: '方向 X',
+  //       model: 'dirctionX',
+  //       min: -1,
+  //       max: 1,
+  //       step: 0.01
+  //     },
+  //     {
+  //       type: `slider-input`,
+  //       name: 'Y',
+  //       model: 'dirctionY',
+  //       min: -1,
+  //       max: 1,
+  //       step: 0.01
+  //     },
+  //     {
+  //       type: `slider-input`,
+  //       name: 'Z',
+  //       model: 'dirctionZ',
+  //       min: -1,
+  //       max: 1,
+  //       step: 0.01
+  //     },
+  //     {
+  //       type: 'color',
+  //       name: '颜色',
+  //       model: 'color',
+  //       format: 'rgb'
+  //     }
+  //   ]
+  // },
+  // {
+  //   name: '阴影',
+  //   disabled: true,
+  //   model: 'shadow',
+  //   subModel: 'enable',
+  //   type: 'collapse',
+  //   config: [
+  //     { type: 'select', name: '质量', model: 'quality', data: quality },
+  //     { type: 'color', name: '颜色', model: 'color', format: 'rgb' },
+  //     { type: `slider-input`, name: '透明度', model: 'opacity', min: 0, max: 1, step: 0.01 },
+  //     { type: `slider-input`, name: '模糊偏移', model: 'blurOffset', min: 1, max: 3, step: 1 }
+  //   ]
+  // },
   {
     name: '环境光',
     disabled: false,
@@ -68,13 +68,7 @@ export const sceneForm = [
         resourceType: '3',
         resouceUpload: true,
         showFileList: true
-      },
-      { type: `slider-input`, name: '色相', model: 'hue', min: -1, max: 1, step: 0.01 },
-      { type: `slider-input`, name: '饱和度', model: 'saturability', min: -1, max: 1, step: 0.01 },
-      { type: `slider-input`, name: '明度', model: 'brightness', min: -1, max: 1, step: 0.01 },
-      { type: `slider-input`, name: '曝光', model: 'exposure', min: 0, max: 5, step: 0.001 },
-      { type: `slider-input`, name: '方向', model: 'orientation', min: 0, max: 360, step: 0.01 },
-      { type: 'select', name: '质量', model: 'quality', data: qualityAll }
+      }
     ]
   },
   {

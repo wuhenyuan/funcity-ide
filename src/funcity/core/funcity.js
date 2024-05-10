@@ -59,8 +59,8 @@ export class Funcity {
   formatConfig(config) {
     const params = config;
 
-    const { ambient, dirctionLight, shadow, skybox, viewpoint, skyBox, specialEffects } =
-      params.maptalksMap.options;
+    const { dirctionLight, shadow, viewpoint, specialEffects } = params.maptalksMap.options;
+    const { ambient, skyBox } = params.environment;
 
     const data = {
       defaultView: {
@@ -73,7 +73,6 @@ export class Funcity {
       ambient,
       dirctionLight,
       shadow,
-      skybox,
       skyBox,
       viewpoint,
       specialEffects

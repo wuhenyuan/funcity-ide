@@ -14,71 +14,71 @@
       v-for="item in state.sceneTabs"
       :key="item.id"
     >
-      <template v-if="state.sceneActiveTabs === '场景' && state.sceneConfig">
-        <div class="collapse-content" v-for="subItem in sceneForm" :key="subItem.name">
-          <ft-collapse-item
-            v-if="subItem.type === 'collapse'"
-            :title="subItem.name"
-            :isDisabled="subItem.disabled"
-            v-model:disabled="state.sceneConfig[subItem.model].enable"
-            switchShow
-            @handleVisible="handleChange(subItem, { model: subItem.subModel }, 'sceneConfig')"
-          >
-            <div class="form-item-list" v-for="config in subItem.config" :key="config.name">
-              <el-form-item :label="config.name" v-if="getConcatResult(config, subItem)">
-                <template v-if="config.type === `slider-input`">
-                  <ftSliderInput
-                    :min="config.min"
-                    :max="config.max"
-                    :step="config.step"
-                    showInput
-                    v-model="state.sceneConfig[subItem.model][config.model]"
-                    @change="handleChange(subItem, config, 'sceneConfig')"
-                  ></ftSliderInput>
-                </template>
-                <ft-color-picker
-                  v-if="config.type === 'color'"
-                  v-model="state.sceneConfig[subItem.model][config.model]"
-                  :format="config.format"
-                  showInput
-                  @change="handleChange(subItem, config, 'sceneConfig')"
-                />
-                <el-select
-                  v-model="state.sceneConfig[subItem.model][config.model]"
-                  v-if="config.type === 'select'"
-                  @change="handleChange(subItem, config, 'sceneConfig')"
-                >
-                  <el-option
-                    v-for="optionKey in config.data"
-                    :key="optionKey.id"
-                    :label="optionKey.label"
-                    :value="optionKey.value"
-                  ></el-option>
-                </el-select>
-                <el-switch
-                  v-if="config.type === 'switch'"
-                  v-model="state.sceneConfig[subItem.model][config.model]"
-                  :model-value="Boolean(state.sceneConfig[subItem.model][config.model])"
-                  @change="handleChange(subItem, config, 'sceneConfig')"
-                ></el-switch>
-                <template v-if="config.type === 'hdr' || config.type === 'upload'">
-                  <div class="upload-box">
-                    <ft-upload
-                      v-model="state.sceneConfig[subItem.model][config.model]"
-                      :multiple="false"
-                      :showFileList="config.showFileList || false"
-                      :accept="config.accept"
-                      :resourceType="config.resourceType"
-                      :resouceUpload="config.resouceUpload"
-                      @change="handleChange(subItem, config, 'sceneConfig')"
-                    />
-                  </div>
-                </template>
-              </el-form-item>
-            </div>
-          </ft-collapse-item>
-        </div>
-      </template>
+      <!--      <template v-if="state.sceneActiveTabs === '场景' && state.sceneConfig">-->
+      <!--        <div class="collapse-content" v-for="subItem in sceneForm" :key="subItem.name">-->
+      <!--          <ft-collapse-item-->
+      <!--            v-if="subItem.type === 'collapse'"-->
+      <!--            :title="subItem.name"-->
+      <!--            :isDisabled="subItem.disabled"-->
+      <!--            v-model:disabled="state.sceneConfig[subItem.model].enable"-->
+      <!--            switchShow-->
+      <!--            @handleVisible="handleChange(subItem, { model: subItem.subModel }, 'sceneConfig')"-->
+      <!--          >-->
+      <!--            <div class="form-item-list" v-for="config in subItem.config" :key="config.name">-->
+      <!--              <el-form-item :label="config.name" v-if="getConcatResult(config, subItem)">-->
+      <!--                <template v-if="config.type === `slider-input`">-->
+      <!--                  <ftSliderInput-->
+      <!--                    :min="config.min"-->
+      <!--                    :max="config.max"-->
+      <!--                    :step="config.step"-->
+      <!--                    showInput-->
+      <!--                    v-model="state.sceneConfig[subItem.model][config.model]"-->
+      <!--                    @change="handleChange(subItem, config, 'sceneConfig')"-->
+      <!--                  ></ftSliderInput>-->
+      <!--                </template>-->
+      <!--                <ft-color-picker-->
+      <!--                  v-if="config.type === 'color'"-->
+      <!--                  v-model="state.sceneConfig[subItem.model][config.model]"-->
+      <!--                  :format="config.format"-->
+      <!--                  showInput-->
+      <!--                  @change="handleChange(subItem, config, 'sceneConfig')"-->
+      <!--                />-->
+      <!--                <el-select-->
+      <!--                  v-model="state.sceneConfig[subItem.model][config.model]"-->
+      <!--                  v-if="config.type === 'select'"-->
+      <!--                  @change="handleChange(subItem, config, 'sceneConfig')"-->
+      <!--                >-->
+      <!--                  <el-option-->
+      <!--                    v-for="optionKey in config.data"-->
+      <!--                    :key="optionKey.id"-->
+      <!--                    :label="optionKey.label"-->
+      <!--                    :value="optionKey.value"-->
+      <!--                  ></el-option>-->
+      <!--                </el-select>-->
+      <!--                <el-switch-->
+      <!--                  v-if="config.type === 'switch'"-->
+      <!--                  v-model="state.sceneConfig[subItem.model][config.model]"-->
+      <!--                  :model-value="Boolean(state.sceneConfig[subItem.model][config.model])"-->
+      <!--                  @change="handleChange(subItem, config, 'sceneConfig')"-->
+      <!--                ></el-switch>-->
+      <!--                <template v-if="config.type === 'hdr' || config.type === 'upload'">-->
+      <!--                  <div class="upload-box">-->
+      <!--                    <ft-upload-->
+      <!--                      v-model="state.sceneConfig[subItem.model][config.model]"-->
+      <!--                      :multiple="false"-->
+      <!--                      :showFileList="config.showFileList || false"-->
+      <!--                      :accept="config.accept"-->
+      <!--                      :resourceType="config.resourceType"-->
+      <!--                      :resouceUpload="config.resouceUpload"-->
+      <!--                      @change="handleChange(subItem, config, 'sceneConfig')"-->
+      <!--                    />-->
+      <!--                  </div>-->
+      <!--                </template>-->
+      <!--              </el-form-item>-->
+      <!--            </div>-->
+      <!--          </ft-collapse-item>-->
+      <!--        </div>-->
+      <!--      </template>-->
       <template v-if="state.sceneActiveTabs === '特效'">
         <div class="collapse-content" v-for="subItem in specialEffectsForm" :key="subItem.name">
           <ft-collapse-item
@@ -298,22 +298,22 @@
 <script setup>
 import { reactive, defineProps, watch, computed, ref } from 'vue';
 import EnvManager from '@/funcity/core/EnvManager';
-import { sceneForm, specialEffectsForm } from '@/views/build/config/formConfig';
+import { specialEffectsForm } from '@/views/build/config/formConfig';
 import { getAllCityLayersEdit } from '@/api/build';
 import { getDateTime } from '@/utils/util';
 import { useStore } from 'vuex';
 import { ElMessage } from 'element-plus';
 
 const state = reactive({
-  sceneActiveTabs: '场景',
+  sceneActiveTabs: '特效',
   sceneActive: '有向光',
   romasTabs: '视角1',
   romasTabsIndex: 0,
   effectsActive: '开启后处理',
   sceneTabs: [
-    { id: 1, label: '场景' },
-    { id: 2, label: '特效' },
-    { id: 3, label: '视角' }
+    // { id: 1, label: '场景' },
+    { id: 1, label: '特效' },
+    { id: 2, label: '视角' }
   ],
   active: '',
   envConfig: {},
@@ -343,19 +343,6 @@ const romesTabsName = computed(() => {
 // const getConcatResult = (config, subItem) => {
 //   return config.hasOwnProperty('concat') ? state.sceneConfig[subItem.model][config.concat] : true;
 // };
-const getConcatResult = (config, subItem) => {
-  const isConcat = 'concat' in config;
-  const isConcatResult = 'concatResult' in config;
-  let result = true;
-  if (isConcat) {
-    result = state.sceneConfig[subItem.model][config.concat];
-  }
-  if (isConcat && isConcatResult) {
-    // 如果设置了关联字段并且设置了关联字段结果
-    result = state.sceneConfig[subItem.model][config.concat] === config.concatResult;
-  }
-  return result;
-};
 
 // 接口更新
 const handleUpdate = (name) => {
@@ -479,9 +466,8 @@ watch(
     if (Object.keys(env).length > 0) {
       state.envConfig = env;
       // state.envConfig = cloneDeep(env);
-      const { dirctionLight, shadow, ambient, skyBox, specialEffects, viewpoint } =
-        state.envConfig.options;
-      state.sceneConfig = { dirctionLight, shadow, ambient, skyBox };
+      const { dirctionLight, shadow, specialEffects, viewpoint } = state.envConfig.options;
+      state.sceneConfig = { dirctionLight, shadow };
       state.specialEffectsConfig = specialEffects;
       state.viewsConfig = viewpoint;
     }
