@@ -57,7 +57,7 @@ export const baseConfig = [
 export const cityData = [
   {
     environment: {
-      lightsShow: true,
+      lightsShow: false,
       ambient: {
         HDR: ''
       },

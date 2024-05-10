@@ -2,8 +2,8 @@
 /*
  * @Author: 苏东鹏
  * @Date: 2023-10-17 09:57:06
- * @LastEditors: cy
- * @LastEditTime: 2024-04-11 17:40:36
+ * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2024-05-10 16:55:59
  * @Description: 环境效果管理器
  */
 /* eslint-disable prefer-destructuring */
@@ -38,10 +38,13 @@ export default class EnvManager {
   }
 
   init() {
+    // 有向光
     this.dirctionLight = this.proxyDirctionLight();
+    // 阴影
     this.shadow = this.proxyShadow();
+    // Hdr
     this.ambient = this.proxyAmbientLight();
-    // this.skybox = this.proxySkybox();
+    // 天空盒
     this.skyBox = this.proxyThreeSkybox();
   }
 
@@ -228,43 +231,6 @@ export default class EnvManager {
       );
     }
   }
-
-  // _proxyAmbientLight() {
-  //   const { ambient } = this._map.options.lights;
-
-  //   const model = {
-  //     HDR: ambient.resource.url,
-  //     hue: ambient.hsv[0],
-  //     saturability: ambient.hsv[1],
-  //     brightness: ambient.hsv[2],
-  //     exposure: ambient.exposure,
-  //     orientation: ambient.orientation,
-  //     quality: ambient.resource.prefilterCubeSize
-  //   };
-  //   if (ambient) {
-  //     return new Proxy(model, {
-  //       get: (target, property) => target[property],
-  //       set: (target, property, value) => {
-  //         target[property] = value;
-  //         const cache = Object.assign(this._map.options.lights, {
-  //           ambient: {
-  //             exposure: target.exposure,
-  //             hsv: [target.hue, target.saturability, target.brightness],
-  //             orientation: target.orientation,
-  //             resource: {
-  //               url: target.HDR,
-  //               prefilterCubeSize: Number(target.quality)
-  //             },
-  //             prefilterCubeSize: Number(target.quality)
-  //           }
-  //         });
-  //         this._map.setLights(cache);
-  //         return true;
-  //       }
-  //     });
-  //   }
-  //   return undefined;
-  // }
 
   updateHSV(index, value) {
     const temp = this.ambient.hsv;
