@@ -138,6 +138,7 @@ const handleClick = (e, node) => {
 const handlePosition = (params, node) => {
   // eslint-disable-next-line no-unused-expressions
   params && window.funcity.layerHandler.fitExtentToLayer(params);
+  if (state.isMouseId === params.id) return;
   handleClick(params, node);
 };
 // 后台数据对接，控制图层显隐

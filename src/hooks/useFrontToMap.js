@@ -1,9 +1,9 @@
 /*
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-10-23 17:03:06
- * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-03-25 17:41:56
- * @FilePath: \funcity-ide\src\hooks\use3dRender.js
+ * @LastEditors: su
+ * @LastEditTime: 2024-05-11 17:29:50
+ * @FilePath: \funcity-ide\src\hooks\useFrontToMap.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
 import { watch } from 'vue';
@@ -15,7 +15,7 @@ export default () => {
   watch(
     () => store.state.active.layerActiveObj,
     (n) => {
-      const curLayer = store.state.active.layerActive;
+      const curLayer = n.config;
       console.log(curLayer, n);
 
       if (!curLayer) return;
