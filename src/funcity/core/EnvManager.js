@@ -178,6 +178,7 @@ export default class EnvManager {
   }
 
   setThreeHdr(config) {
+    if (config === undefined) return;
     const lyr = this._map.getLayer('group').getLayer('threeLayer');
     const { HDR } = config;
     if (!lyr) return;
