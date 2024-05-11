@@ -287,7 +287,9 @@ export class Funcity {
       this.envManager = new EnvManager(viewer);
       Object.keys(this.envManager).forEach((key) => {
         Object.keys(this.envManager[key]).forEach((subKey) => {
-          this.envManager[key][subKey] = config[key][subKey];
+          if (config[key]) {
+            this.envManager[key][subKey] = config[key][subKey];
+          }
         });
       });
       // 视角模块

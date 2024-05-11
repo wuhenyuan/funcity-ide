@@ -44,6 +44,7 @@ const getDataForParse = (data) => {
     return {
       layers,
       environment: {
+        ambient: parseJSON('ambient'),
         camera: parseJSON('camera'),
         fog: parseJSON('fog'),
         lights: parseArrayJSON('lights'),
