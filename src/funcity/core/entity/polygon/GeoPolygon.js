@@ -35,12 +35,68 @@ export default class GeoPolygon {
       建筑效果: 'buildingStyle',
       水体效果: 'waterStyle'
     };
+    const curopt = GeoPolygon.handleOldConfig(options);
+    this.curOptions = curopt.rightSideOptions;
 
-    this.curOptions = options.rightSideOptions;
-    this.curstyle =
-      options.rightSideOptions[this.optionsField[options.rightSideOptions.renderType]];
+    this.curstyle = curopt.rightSideOptions[this.optionsField[curopt.rightSideOptions.renderType]];
 
-    this.initLayerByOpt(viewer, options);
+    this.initLayerByOpt(viewer, curopt);
+  }
+
+  static handleOldConfig(options) {
+    if (!options.rightSideOptions.planStyle.windowFill.UVOffset) {
+      options.rightSideOptions.planStyle.windowFill = {
+        enable: false, // 是否启用
+        fillByKey: '', // 根据字段大小贴图
+        // UVType: '环绕', // 贴图样式，分【环绕】和【随贴图】两种形式
+        windowColor: 'rgb(233,133,233)', // 窗体颜色
+        lightIntensity: 10,
+        uvFilter: {
+          fieldType: 'number',
+          filterArr: {
+            0: {
+              winodwUrl: options.rightSideOptions.planStyle.windowFill.fillByKey
+            },
+            7: {
+              winodwUrl: ''
+            },
+            13: {
+              winodwUrl: ''
+            }
+          }
+        },
+        UVOffset: [0, 0], // 窗体偏移
+        UVscale: [1, 1], // 窗体重复
+        UVroll: [1, 1] // 窗体滚动
+      };
+    }
+    if (!options.rightSideOptions.buildingStyle.windowFill.UVOffset) {
+      options.rightSideOptions.buildingStyle.windowFill = {
+        enable: false, // 是否启用
+        fillByKey: '', // 根据字段大小贴图
+        // UVType: '环绕', // 贴图样式，分【环绕】和【随贴图】两种形式
+        windowColor: 'rgb(233,133,233)', // 窗体颜色
+        lightIntensity: 10,
+        uvFilter: {
+          fieldType: 'number',
+          filterArr: {
+            0: {
+              winodwUrl: options.rightSideOptions.buildingStyle.windowFill.fillByKey
+            },
+            7: {
+              winodwUrl: ''
+            },
+            13: {
+              winodwUrl: ''
+            }
+          }
+        },
+        UVOffset: [0, 0], // 窗体偏移
+        UVscale: [1, 1], // 窗体重复
+        UVroll: [1, 1] // 窗体滚动
+      };
+    }
+    return options;
   }
 
   setCurStyle(rightSideOptions) {
@@ -59,6 +115,7 @@ export default class GeoPolygon {
       method: 'get',
       config: { showLoading: false }
     }).then(async (res) => {
+      console.log(res);
       if (!res) return undefined;
       const { features } = res.data;
       this.jsondata = res.data;

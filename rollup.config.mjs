@@ -53,7 +53,7 @@ export default {
     plugins: [
       terser({
         compress: {
-          drop_console: true,
+          // drop_console: true,
           keep_classnames: /^WebGL2RenderingContext$/
         },
         mangle: {

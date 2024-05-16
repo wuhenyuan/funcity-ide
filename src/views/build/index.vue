@@ -467,6 +467,7 @@ const resetLayers = () => {
   }
   return state.layers;
 };
+// eslint-disable-next-line sonarjs/cognitive-complexity
 const initLeftTree = (moduleId, callback = () => {}) => {
   // console.log('initLeftTree=============================');
   if (!moduleId) return;
@@ -475,6 +476,19 @@ const initLeftTree = (moduleId, callback = () => {}) => {
     if (code !== 200) return;
     const params = result;
     Object.keys(params).forEach((item) => {
+      if (item === 'environment') {
+        const { options } = params.maptalksMap;
+        const curoptions = options ? JSON.parse(options) : {};
+        if (!params[item].ambient) {
+          // eslint-disable-next-line no-param-reassign
+          params[item].ambient = JSON.stringify({
+            HDR: curoptions.ambient.HDR
+          });
+          // eslint-disable-next-line no-param-reassign
+          params[item].skyBox = JSON.stringify(curoptions.skyBox);
+        }
+      }
+
       state[item] = params[item];
       try {
         Object.keys(params[item]).forEach((subItem) => {
