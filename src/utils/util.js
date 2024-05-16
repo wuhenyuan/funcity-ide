@@ -7,7 +7,7 @@
  * @Description: In User Settings Edit
  * @FilePath: \funcity-ide\src\utils\util.js
  */
-import { cloneDeep, ceil, round } from 'lodash';
+import { ceil, round } from 'lodash';
 
 export function getDateObj() {
   const timeStamp = new Date();
@@ -81,32 +81,7 @@ export function getAvgOfArray(arr) {
   });
   return ceil(sum / arr.length, 1);
 }
-// 获取数组最大值的索引
-export function getMaxIndex(arr) {
-  const newArr = arr.map((res) => Number(res));
-  const maxVal = Math.max(...newArr);
-  return newArr.indexOf(maxVal);
-}
-// 获取数组排行前三的索引
-export function getTop3Index(arr, val) {
-  const data = cloneDeep(arr);
-  const arrSort = data.sort((a, b) => {
-    return b[val] - a[val];
-  });
-  return arrSort.splice(0, 3);
-}
-// 获取数组最小值的索引
-export function getMinIndex(arr) {
-  let min = arr[0];
-  let index = 0;
-  for (let i = 0; i < arr.length; i += 1) {
-    if (min > arr[i]) {
-      min = arr[i];
-      index = i;
-    }
-  }
-  return index;
-}
+
 // 获取一个随机整数（含范围）
 export function getRandomNumber(max, min) {
   return Math.round(Math.random() * (max - min + 1)) + min;

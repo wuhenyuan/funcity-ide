@@ -1,18 +1,74 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-16 11:22:40
- * @LastEditTime: 2024-04-16 16:23:22
+ * @LastEditTime: 2024-05-16 16:33:30
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\components\layerDrawer.vue
 -->
 <template>
   <div class="layer-drawer">
+    <div
+      class="screenType"
+      v-if="state.typeVisible"
+      :style="{ height: state.typeDropDown ? '200px' : '30px' }"
+    >
+      <div class="screenType-header flex flex-center fs-14">
+        <span class="type-title">状态</span>
+        <div class="control-content">
+          <span class="iconfont iconAdd iconfont-jiahao" @click="handleClickType('add')"></span>
+          <span
+            class="iconfont iconOpen iconfont-shangjiantou"
+            @click="handleClickType('dropDown')"
+          ></span>
+        </div>
+      </div>
+      <div class="screenType-content" v-if="state.typeDropDown">
+        <draggable
+          :list="state.typeList"
+          item-key="name"
+          :chosen-class="isActive"
+          @end="handleNodeDrop"
+        >
+          <template #item="{ element }">
+            <div
+              :class="[`type-list flex`, { isActive: element.id === state.activeType.id }]"
+              @click="handleClickType('list', element)"
+              @contextmenu.prevent="handleContentMenu"
+            >
+              <span class="iconfont iconfont-yemian fs-12"></span>
+              <ft-input
+                :autofocus="true"
+                v-if="state.editableNode && state.editableNode.id === element.id"
+                class="node-label"
+                v-model="element.name"
+                @change="handleClickType('change', element)"
+                @blur="handleBlur"
+              ></ft-input>
+              <span
+                :id="element.id"
+                class="node-label fs-12"
+                @dblclick.stop="handleDblClick(element)"
+                v-else
+              >
+                {{ element.name }}
+              </span>
+            </div>
+          </template>
+        </draggable>
+      </div>
+    </div>
+    <contentMenu
+      v-if="state.showContentMenu"
+      :position="state.contentMenuPosition"
+      @click="handleClickMenu"
+    />
     <el-tabs
       type="border-card"
       v-model="state.active"
       class="tabs-container"
       @tab-change="handleChange"
+      :style="{ height: state.typeVisible ? 'calc(100% - 200px)' : 'calc(100% - 30px)' }"
     >
       <el-tab-pane name="图层" label="图层">
         <div class="drawer-header flex flex-justify-evenly flex-align-center">
@@ -50,7 +106,10 @@
 import { defineEmits, onMounted, reactive, watch, defineProps } from 'vue';
 import layerListCom from '@/views/build/components/layerList.vue';
 import { getQueryByTimeList } from '@/api/build';
-import { cloneDeep } from 'lodash';
+import { ElMessageBox } from 'element-plus';
+import { cloneDeep, remove } from 'lodash';
+import draggable from 'vuedraggable';
+import contentMenu from './contentMenu.vue';
 import store from '../../../store';
 
 const emits = defineEmits(['handleBtn']);
@@ -66,6 +125,14 @@ const topCofig = [
   { id: 5, title: '删除图层', icon: 'shanchu1', disabled: false }
 ];
 const state = reactive({
+  showContentMenu: false,
+  contentMenuPosition: { layerX: 0, layerY: 0 },
+  typeVisible: false,
+  typeList: [{ id: 0, name: '状态1' }],
+  activeType: {},
+  typeSort: [],
+  typeDropDown: true,
+  editableNode: null,
   active: '图层',
   toolBag: cloneDeep(topCofig),
   defaultLayer: [
@@ -110,6 +177,66 @@ const handleClick = (params) => {
   if (state.historyActive === params.id) return;
   state.historyActive = params.id;
 };
+const addType = () => {
+  let name = `状态${state.typeList.length + 1}`;
+  const repeatName = state.typeList.filter((item) => item.name.split('（')[0] === name);
+  if (repeatName.length > 0) {
+    name = `状态${state.typeList.length + 1}（${repeatName.length}）`;
+  }
+  return name;
+};
+// 状态点击
+const handleClickType = (name, params) => {
+  const { event } = window;
+  switch (name) {
+    case 'add':
+      state.typeList.push({
+        id: new Date().getTime(),
+        name: addType()
+      });
+      break;
+    case 'dropDown':
+      state.typeDropDown = !state.typeDropDown;
+      break;
+    case 'list':
+      if (state.activeType !== params) {
+        state.activeType = params;
+        store.commit('updateActiveField', {
+          fields: ['updateType'],
+          values: [params]
+        });
+      }
+
+      break;
+    case 'change':
+      // 禁止事件穿透
+      event.stopPropagation();
+      state.editableNode = null;
+      break;
+    default:
+      break;
+  }
+};
+// 双击状态-用于修改状态名称
+const handleDblClick = (params) => {
+  state.editableNode = params;
+};
+// 右键点击
+const handleClickMenu = (params) => {
+  const activeNode = cloneDeep(state.activeType);
+  if (params.label === '复制') {
+    const res = { id: new Date().getTime(), name: `${activeNode.name}-副本` };
+    state.typeList.push(res);
+  } else if (params.label === '删除') {
+    ElMessageBox.confirm('是否删除所选状态?', '提示', {
+      confirmButtonText: '确认',
+      cancelButtonText: '取消',
+      type: 'warning'
+    }).then(() => {
+      state.typeList = remove(state.typeList, (item) => item.id !== activeNode.id);
+    });
+  }
+};
 
 watch(
   () => props.data,
@@ -123,6 +250,13 @@ watch(
   () => {
     handleChange(state.active);
     state.historyActive = null;
+  }
+);
+watch(
+  () => store.state.active.menu,
+  (n) => {
+    state.activeType = { ...state.typeList[0] };
+    state.typeVisible = n?.label === '场景状态';
   }
 );
 watch(
@@ -148,7 +282,24 @@ watch(
     }
   }
 );
-onMounted(() => {});
+// 拖拽完成
+const handleNodeDrop = () => {
+  state.typeSort = state.typeList.map((item) => item.id);
+};
+// 显示右键面板
+const handleContentMenu = (e) => {
+  state.showContentMenu = true;
+  state.contentMenuPosition = { layerX: e.layerX, layerY: e.layerY };
+};
+onMounted(() => {
+  state.activeType = { ...state.typeList[0] };
+  window.addEventListener('click', (e) => {
+    if (state.editableNode && e.target.nodeName !== 'INPUT') {
+      state.editableNode = null;
+    }
+    state.showContentMenu = false;
+  });
+});
 </script>
 
 <style lang="scss" scoped>
@@ -253,6 +404,70 @@ onMounted(() => {});
         rgba(138, 88, 231, 0.5) 0%,
         rgba(100, 44, 255, 0.5) 100%
       ) !important;
+    }
+  }
+}
+// 状态
+.screenType {
+  .screenType-header {
+    height: 36px;
+    line-height: 0.36rem;
+    background: #3d404d;
+    color: #b4b7c1;
+    position: relative;
+    .control-content {
+      position: absolute;
+      right: 10px;
+      .iconfont {
+        padding-left: 10px;
+        cursor: pointer;
+      }
+    }
+  }
+  .screenType-content {
+    height: calc(100% - 36px);
+    overflow: auto;
+    .type-list {
+      width: 100%;
+      height: 30px;
+      line-height: 30px;
+      text-align: left;
+      padding: 0 6px 0 15px;
+      box-sizing: border-box;
+      color: #fff;
+      cursor: pointer;
+      .iconfont {
+        padding-right: 4px;
+      }
+      .node-label {
+        display: inline-block;
+        width: 100%;
+      }
+      &.isActive {
+        background: var(--system-linear-color);
+      }
+    }
+  }
+  :deep(.el-tree) {
+    .el-tree-node,
+    .el-tree-node__content {
+      height: 30px !important;
+    }
+    .node-label {
+      display: inline-block;
+      width: calc(100% - 20px);
+    }
+  }
+  .ft-input {
+    margin-left: 0;
+    :deep(.el-input) {
+      border: none !important;
+      height: 28px;
+      .el-input__wrapper {
+        height: 24px !important;
+        font-size: 12px;
+        padding: 0px 5px !important;
+      }
     }
   }
 }

@@ -400,6 +400,19 @@ watch(
     if (n && n.id) treeRef.value.remove(n);
   }
 );
+// 状态选中
+watch(
+  () => store.state.active.updateType,
+  (n) => {
+    if (n && n.id) {
+      treeRef.value.setCurrentKey(null);
+      store.commit('updateActiveField', {
+        fields: ['layerActive'],
+        values: ['']
+      });
+    }
+  }
+);
 
 watch(
   () => store.state.active.layerPosition,

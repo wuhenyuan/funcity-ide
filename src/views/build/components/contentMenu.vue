@@ -1,0 +1,68 @@
+<!--
+ * @Author: Su
+ * @Date: 2024-05-13 17:48:01
+ * @LastEditTime: 2024-05-14 11:43:46
+ * @LastEditors: su
+ * @Description: 
+ * @FilePath: \funcity-ide\src\views\build\components\contentMenu.vue
+-->
+<template>
+  <div class="content-menu" :style="menuStyle">
+    <div class="menu-list" v-for="item in state.menuList" :key="item.id" @click="handleClick(item)">
+      <span :class="`iconfont fs-12 ${item.icon}`" v-if="item.icon"></span>
+      {{ item.label }}
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { reactive, defineProps, defineEmits, computed } from 'vue';
+
+const emits = defineEmits(['click']);
+const props = defineProps({
+  position: {
+    type: Object,
+    default: () => {}
+  }
+});
+const menuStyle = computed(() => {
+  return {
+    left: `${props.position.layerX}px`,
+    top: `${props.position.layerY}px`
+  };
+});
+const state = reactive({
+  menuList: [
+    { id: 0, label: '复制', icon: 'iconfont-copy' },
+    { id: 1, label: '删除', icon: 'iconfont-shanchu' }
+  ]
+});
+const handleClick = (params) => {
+  emits('click', params);
+};
+</script>
+
+<style lang="scss" scoped>
+.content-menu {
+  min-width: 80px;
+  width: fit-content;
+  background: var(--panel-bg-color);
+  position: absolute;
+  color: #b4b7c1;
+  box-shadow: inset 0 0 20px 2px #343434;
+  .menu-list {
+    height: 20px;
+    line-height: 20px;
+    z-index: 10000;
+    list-style: none;
+    padding: 8px 12px;
+    cursor: pointer;
+    position: relative;
+    font-size: 12px;
+    text-align: center;
+    &:hover {
+      background: var(--system-linear-color);
+    }
+  }
+}
+</style>

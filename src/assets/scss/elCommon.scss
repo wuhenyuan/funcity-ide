@@ -533,8 +533,8 @@ textarea,
 .el-tree--highlight-current .el-tree-node.is-current > .el-tree-node__content {
   background: linear-gradient(
     180deg,
-    rgba(138, 88, 231, 0.3) 0%,
-    rgba(100, 44, 255, 0.3) 100%
+    rgba(138, 88, 231, 1) 0%,
+    rgba(100, 44, 255, 1) 100%
   ) !important;
 }
 .el-tree-node__content:hover,

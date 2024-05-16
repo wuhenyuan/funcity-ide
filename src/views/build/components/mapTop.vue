@@ -66,7 +66,7 @@
 </template>
 
 <script setup>
-import { reactive, defineProps, defineEmits, watch } from 'vue';
+import { reactive, defineProps, defineEmits, watch, onMounted } from 'vue';
 import { useStore } from 'vuex';
 
 const emits = defineEmits(['click']);
@@ -80,8 +80,6 @@ const state = reactive({
   activeHead: '',
   headData: {
     list: [
-      // { id: 1, label: '模型', enLabel: 'Model', icon: 'iconfont-model', disabled: true },
-      // { id: 2, label: '图标', enLabel: 'Icon', icon: 'iconfont-dingwei', disabled: true },
       {
         id: 3,
         label: '灯光相机',
@@ -132,7 +130,7 @@ const handleMenu = (e, type) => {
   emits('click', e);
   store.commit('updateActiveField', {
     fields: ['menu'],
-    values: [{ type, ...e }]
+    values: [state.activeHead ? { type, ...e } : null]
   });
 };
 watch(
@@ -156,6 +154,9 @@ watch(
     });
   }
 );
+onMounted(() => {
+  state.activeHead = '';
+});
 </script>
 
 <style lang="scss" scoped>

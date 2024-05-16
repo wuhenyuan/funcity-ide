@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2024-04-19 18:05:03
+ * @LastEditTime: 2024-05-14 15:49:23
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -21,7 +21,7 @@
         @click="handleRangeClick"
         :style="{ left: state.layerDrawer ? '320px' : '20px' }"
       />
-      <mapControl :targetMap="state.targetMap" :bearing="round(state.mapCenter?.bearing || 0, 2)" />
+      <mapControl :targetMap="state.targetMap" :bearing="bearing" />
       <div class="mapInfo flex flex-center" v-if="state.mapCenter">
         <div class="lot">经度：{{ state.mapCenter.center[0] }}</div>
         <div class="lat">纬度：{{ state.mapCenter.center[1] }}</div>
@@ -82,13 +82,12 @@
       </div>
     </div>
   </div>
-
   <layerDialog v-model="state.showLayerDialog" v-if="state.showLayerDialog" />
   <!-- <resouceDialog /> -->
 </template>
 
 <script setup>
-import { onMounted, reactive, watch, ref, onBeforeUnmount, nextTick } from 'vue';
+import { onMounted, reactive, watch, ref, onBeforeUnmount, nextTick, computed } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useStore } from 'vuex';
 import html2canvas from 'html2canvas';
@@ -184,6 +183,10 @@ const state = reactive({
   cityStart: true,
   layersCity: ['建筑', '绿地', '水系', '高速公路', '国道', '省道'],
   mapCenter: null
+});
+const bearing = computed(() => {
+  const val = state.mapCenter?.bearing || 0;
+  return round(val, 2);
 });
 useFrontToMap();
 
@@ -291,6 +294,8 @@ const handleMenu = (params) => {
         },
         `${state.id}.json`
       );
+      break;
+    case '场景状态':
       break;
     default:
       ElMessage.warning('正在开发中...');
