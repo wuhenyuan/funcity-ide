@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-11-13 15:20:53
- * @LastEditTime: 2024-02-19 14:43:37
+ * @LastEditTime: 2024-05-14 17:29:54
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\ft-element\input.vue
@@ -9,6 +9,7 @@
 <template>
   <div class="ft-input inputBox" :style="`${bottomLabel ? 'height: 48px' : ''}`">
     <el-input
+      ref="inputRef"
       v-if="type === 'text'"
       v-model="modelData"
       :type="type"
@@ -20,6 +21,7 @@
       :disabled="disabled"
       :prefixIcon="prefixIcon"
       :suffixIcon="suffixIcon"
+      :autofocus="autofocus"
     >
       <!-- 输入框头部内容 -->
       <template #prefix v-if="prefix">
@@ -40,7 +42,9 @@
       :clearable="isClearable"
       :placeholder="placeholder"
       @change="handleChange"
+      @blur="handleBlur"
       :disabled="disabled"
+      :autofocus="autofocus"
     >
     </el-input>
     <template v-else-if="type == 'number'">
@@ -62,6 +66,7 @@
         :controls="controls"
         :label="placeholder"
         :disabled="disabled"
+        :autofocus="autofocus"
       ></el-input-number>
       <div class="unit" style="right: 8%">
         {{ unit }}
@@ -87,6 +92,10 @@ const props = defineProps({
     default: 100
   },
   clearable: {
+    type: Boolean,
+    default: false
+  },
+  autofocus: {
     type: Boolean,
     default: false
   },
@@ -126,6 +135,7 @@ const props = defineProps({
   prefixIcon: { type: [String] },
   suffixIcon: { type: [String] }
 });
+const inputRef = ref(null);
 const isClearable = computed(() => props.clearable);
 
 const emits = defineEmits(['change', 'blur', 'update:modelValue']);

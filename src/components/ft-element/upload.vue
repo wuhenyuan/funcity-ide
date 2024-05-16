@@ -1,7 +1,7 @@
 <!--
  * @Author: your name
  * @Date: 2023-04-23 14:08:27
- * @LastEditTime: 2024-04-02 14:55:27
+ * @LastEditTime: 2024-05-16 20:19:29
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\components\ft-element\upload.vue
@@ -138,9 +138,7 @@ const acceptList = computed(() => {
   }
   return res;
 });
-const isHDR = computed(() => {
-  return modelData.value ? modelData.value.indexOf('.hdr') >= 0 : false;
-});
+const isHDR = ref(modelData.value ? modelData.value.indexOf('.hdr') >= 0 : false);
 const uploadSize = computed(() => {
   return props.size;
 });
@@ -193,13 +191,13 @@ const handleChangeResouce = (res) => {
 watch(
   () => props.modelValue,
   (n) => {
+    isHDR.value = modelData.value ? modelData.value.indexOf('.hdr') >= 0 : false;
     if (isHDR.value && n) {
       hdrPreviewImg(getFileUrl(n));
     } else {
       modelData.value = n;
     }
-  },
-  { immediate: true, deep: true }
+  }
 );
 </script>
 <style lang="scss" scoped>
