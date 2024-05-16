@@ -34,11 +34,21 @@ const viewId = computed(() => {
 const getDataForParse = (data) => {
   const resdata = [data];
   return resdata.map((item) => {
+    // 处理老旧数据
+    const { extent, options } = item.maptalksMap;
+    const curoptions = options ? JSON.parse(options) : {};
+    if (!item.environment.ambient) {
+      // eslint-disable-next-line no-param-reassign
+      item.environment.ambient = {
+        HDR: curoptions.ambient.HDR
+      };
+      // eslint-disable-next-line no-param-reassign
+      item.environment.skyBox = curoptions.skyBox;
+    }
     const parseJSON = (prop) => (item.environment[prop] ? JSON.parse(item.environment[prop]) : {});
     const parseArrayJSON = (prop) =>
       item.environment[prop] ? JSON.parse(item.environment[prop]) : [];
 
-    const { extent, options } = item.maptalksMap;
     const { layers } = item;
 
     return {

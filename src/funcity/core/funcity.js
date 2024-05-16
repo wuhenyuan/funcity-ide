@@ -178,7 +178,7 @@ export class Funcity {
     return new ThreeLayer('threeLayer', {
       forceRenderOnMoving: false,
       forceRenderOnRotating: false,
-      animation: true,
+      animation: false,
       geometryEvents: false,
       hitDetect: false,
       fps: 1,
@@ -487,7 +487,7 @@ export class Funcity {
       interactive: true,
       forceRenderOnMoving: true,
       forceRenderOnRotating: true,
-      animation: true
+      animation: false
     });
     // eslint-disable-next-line sonarjs/no-identical-functions
     threeLayer.prepareToDraw = () => {
