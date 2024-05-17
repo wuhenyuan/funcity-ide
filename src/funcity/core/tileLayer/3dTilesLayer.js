@@ -7,6 +7,8 @@
  */
 import { Geo3DTilesLayer } from '@maptalks/gl-layers';
 import '@maptalks/transcoders.draco';
+import '@maptalks/transcoders.crn';
+import '@maptalks/transcoders.ktx2';
 import { generateRandom } from '@/funcity/utils/common';
 
 export const formatColor = (rgb) => {
@@ -53,6 +55,7 @@ export default class FTGeo3DTilesLayer {
         this.opts[key] ? (this.opts[key] = value) : (this.opts.services[0][key] = value);
       }
     }
+    console.log(this.opts);
     this.layer = new Geo3DTilesLayer(
       this.options.id ? this.options.id : generateRandom(),
       this.opts
@@ -61,7 +64,7 @@ export default class FTGeo3DTilesLayer {
       options.onload();
     }
     this.layer.addTo(this.viewer.groupLayer);
-    this.layer.on('loadtileset', (e) => {
+    this.layer.once('loadtileset', (e) => {
       const extent = this.layer.getExtent(e.index);
       this.map.fitExtent(extent, 0, { animation: false });
     });
