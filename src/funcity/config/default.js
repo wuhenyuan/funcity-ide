@@ -523,6 +523,21 @@ export const Tiledefault = {
   }
 };
 
+export const Geo3DTilesDefault = {
+  type: 'TileLayer',
+  name: '倾斜摄影',
+  id: '3DLayer',
+  enable: true,
+  layerType: 'geo3dTiles',
+  rightSideOptions: {
+    maxGPUMemory: 512,
+    offset: [0, 0],
+    url: '',
+    heightOffset: 0,
+    ambientLight: [1, 1, 1]
+  }
+};
+
 // 模型配置
 export const ModelConfig = {
   type: 'ModelLayer',

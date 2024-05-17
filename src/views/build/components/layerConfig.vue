@@ -112,6 +112,72 @@
         </el-form-item>
       </ft-collapse-item>
     </el-collapse>
+    <el-collapse
+      v-else-if="state.data.layerType === 'geo3dTiles'"
+      v-model="state.layerActive"
+      class="layer-collapse"
+    >
+      <el-collapse-item name="参数设置" title="参数设置">
+        <el-form-item label="最大缓存数">
+          <ft-input
+            v-model="state.data.rightSideOptions.maxGPUMemory"
+            placeholder="请选择"
+            @change="handleChange('maxGPUMemory', state.data.rightSideOptions.maxGPUMemory, _)"
+          />
+        </el-form-item>
+        <el-form-item label="模型偏移">
+          <div class="flex flex-100">
+            <ft-input
+              type="number"
+              bottomLabel="x"
+              :step="0.01"
+              v-model="state.data.rightSideOptions.offset[0]"
+              @change="handleChange('offset[0]', state.data.rightSideOptions.offset[0], _)"
+            ></ft-input>
+            <ft-input
+              type="number"
+              bottomLabel="y"
+              :min="-1"
+              :max="1"
+              :step="0.01"
+              v-model="state.data.rightSideOptions.offset[1]"
+              @change="handleChange('offset[1]', state.data.rightSideOptions.offset[1], _)"
+            ></ft-input>
+          </div>
+        </el-form-item>
+        <el-form-item label="数据源地址">
+          <ft-input
+            type="textarea"
+            v-model="state.data.rightSideOptions.url"
+            placeholder="请输入数据源地址"
+            @change="handleChange('url', state.data.rightSideOptions.url, _)"
+          />
+        </el-form-item>
+        <el-form-item label="高度偏移">
+          <ft-input
+            type="number"
+            :step="1"
+            v-model="state.data.rightSideOptions.heightOffset"
+            @change="handleChange('heightOffset', state.data.rightSideOptions.heightOffset, _)"
+          ></ft-input>
+        </el-form-item>
+        <el-form-item label="环境光">
+          <ft-color-picker
+            v-model="state.ambientLight"
+            format="rgb"
+            :showInput="true"
+            @change="handleChange('ambientLight', state.ambientLight, _)"
+          />
+        </el-form-item>
+        <!-- <el-form-item label="设为底图">
+          <el-checkbox
+            :disabled="!isBaseLayer"
+            v-model="state.data.rightSideOptions.isBaseLayer"
+            @change="handleChange('isBaseLayer', state.data.rightSideOptions.isBaseLayer)"
+          />
+        </el-form-item> -->
+      </el-collapse-item>
+    </el-collapse>
     <el-collapse v-else v-model="state.layerActive" class="layer-collapse">
       <template v-if="state.data.type === 'TileLayer'">
         <el-collapse-item name="底图设置" title="底图设置">
@@ -167,8 +233,9 @@
           title="颜色校正"
           :isDisabled="true"
           switchShow
+          v-if="state.data.rightSideOptions.maskOptions"
           v-model:disabled="state.data.rightSideOptions.maskOptions.enable"
-          @handleVisible="handleChange('enable', state.data.rightSideOptions.maskOptions.enable)"
+          @handleVisible="handleChange('enable', state.data.rightSideOptions.maskOptions.enable, _)"
         >
           <el-form-item label="亮度">
             <ft-slider-input
@@ -178,7 +245,7 @@
               type="input"
               showInput
               v-model="state.data.rightSideOptions.maskOptions.brightness"
-              @change="handleChange('brightness', state.data.rightSideOptions.maskOptions)"
+              @change="handleChange('brightness', state.data.rightSideOptions.maskOptions, _)"
             />
           </el-form-item>
           <el-form-item label="对比度">
@@ -189,7 +256,7 @@
               type="input"
               showInput
               v-model="state.data.rightSideOptions.maskOptions.contrast"
-              @change="handleChange('contrast', state.data.rightSideOptions.maskOptions)"
+              @change="handleChange('contrast', state.data.rightSideOptions.maskOptions, _)"
             />
           </el-form-item>
           <el-form-item label="色调">
@@ -200,7 +267,7 @@
               type="input"
               showInput
               v-model="state.data.rightSideOptions.maskOptions['hue-rotate']"
-              @change="handleChange('hue-rotate', state.data.rightSideOptions.maskOptions)"
+              @change="handleChange('hue-rotate', state.data.rightSideOptions.maskOptions, _)"
             />
           </el-form-item>
           <el-form-item label="反转">
@@ -211,7 +278,7 @@
               type="input"
               showInput
               v-model="state.data.rightSideOptions.maskOptions.invert"
-              @change="handleChange('invert', state.data.rightSideOptions.maskOptions)"
+              @change="handleChange('invert', state.data.rightSideOptions.maskOptions, _)"
             />
           </el-form-item>
           <el-form-item label="饱和度">
@@ -222,7 +289,7 @@
               type="input"
               showInput
               v-model="state.data.rightSideOptions.maskOptions.saturate"
-              @change="handleChange('saturate', state.data.rightSideOptions.maskOptions)"
+              @change="handleChange('saturate', state.data.rightSideOptions.maskOptions, _)"
             />
           </el-form-item>
           <el-form-item label="深褐色">
@@ -233,7 +300,7 @@
               type="input"
               showInput
               v-model="state.data.rightSideOptions.maskOptions.sepia"
-              @change="handleChange('sepia', state.data.rightSideOptions.maskOptions)"
+              @change="handleChange('sepia', state.data.rightSideOptions.maskOptions, _)"
             />
           </el-form-item>
         </ft-collapse-item>
@@ -244,7 +311,7 @@
             v-model="state.data.rightSideOptions.renderType"
             :dic="dataTypeDic"
             placeholder="placeholder"
-            @change="handleChange('renderType', state.data)"
+            @change="handleChange('renderType', state.data, _)"
           >
           </ft-select>
         </el-form-item>
@@ -256,7 +323,7 @@
             :step="0.01"
             showInput
             v-model="lineStyle.opacity"
-            @change="handleChange('opacity', lineStyle.opacity)"
+            @change="handleChange('opacity', lineStyle.opacity, _)"
           />
 
           <ft-slider-input
@@ -267,7 +334,7 @@
             showInput
             v-model="state.data.rightSideOptions.markerFillOpacity"
             @change="
-              handleChange('markerFillOpacity', state.data.rightSideOptions.markerFillOpacity)
+              handleChange('markerFillOpacity', state.data.rightSideOptions.markerFillOpacity, _)
             "
           />
           <ft-slider-input
@@ -277,7 +344,7 @@
             :step="0.01"
             showInput
             v-model="state.data.rightSideOptions.opacity"
-            @change="handleChange('opacity', state.data.rightSideOptions.opacity)"
+            @change="handleChange('opacity', state.data.rightSideOptions.opacity, _)"
           />
         </el-form-item>
         <el-form-item v-if="state.data.dataType === 'line'" label="离地高度">
@@ -285,7 +352,7 @@
             type="number"
             :controls="false"
             v-model="lineStyle.altitude"
-            @change="handleChange('altitude', lineStyle.altitude)"
+            @change="handleChange('altitude', lineStyle.altitude, _)"
           ></ft-input>
         </el-form-item>
         <el-form-item
@@ -298,7 +365,7 @@
             type="number"
             :controls="false"
             v-model="lineStyle.height"
-            @change="handleChange('height', lineStyle.height)"
+            @change="handleChange('height', lineStyle.height, _)"
           ></ft-input>
         </el-form-item>
         <el-form-item v-if="state.data.dataType === 'point'" label="拔高倍数">
@@ -306,7 +373,7 @@
             type="number"
             :controls="false"
             v-model="state.data.rightSideOptions.altitude"
-            @change="handleChange('altitude', state.data.rightSideOptions.altitude)"
+            @change="handleChange('altitude', state.data.rightSideOptions.altitude, _)"
           ></ft-input>
         </el-form-item>
         <template v-if="state.data.dataType === 'polygon'">
@@ -315,7 +382,7 @@
               type="number"
               :controls="false"
               v-model="state.data.rightSideOptions.altitude"
-              @change="handleChange('altitude', state.data.rightSideOptions.altitude)"
+              @change="handleChange('altitude', state.data.rightSideOptions.altitude, _)"
             ></ft-input>
           </el-form-item>
           <el-form-item label="拔高设置">
@@ -323,12 +390,12 @@
               <ft-select
                 v-model="state.data.rightSideOptions.heightKey"
                 :dic="heightKey"
-                @change="handleChange('heightKey', state.data.rightSideOptions.heightKey)"
+                @change="handleChange('heightKey', state.data.rightSideOptions.heightKey, _)"
               />
               <ft-input
                 type="number"
                 v-model="state.data.rightSideOptions.heightVal"
-                @change="handleChange('heightVal', state.data.rightSideOptions.heightVal)"
+                @change="handleChange('heightVal', state.data.rightSideOptions.heightVal, _)"
               ></ft-input>
             </div>
           </el-form-item>
@@ -342,7 +409,7 @@
                 v-model="state.styleConfig.color"
                 format="rgb"
                 showInput
-                @change="handleChange('color', state.styleConfig.color)"
+                @change="handleChange('color', state.styleConfig.color, _)"
               />
             </el-form-item>
             <el-form-item label="图片填充">
@@ -355,7 +422,7 @@
                   :showFileList="true"
                   :resouceUpload="true"
                   resourceType="1"
-                  @change="handleChange('fill', state.styleConfig.fill)"
+                  @change="handleChange('fill', state.styleConfig.fill, _)"
                 />
               </div>
             </el-form-item>
@@ -367,7 +434,7 @@
                   :step="0.1"
                   showInput
                   v-model="state.styleConfig.repeatX"
-                  @change="handleChange('repeatX', state.styleConfig.repeatX)"
+                  @change="handleChange('repeatX', state.styleConfig.repeatX, _)"
                 ></ft-slider-input>
               </el-form-item>
               <el-form-item label="y轴缩放">
@@ -377,7 +444,7 @@
                   :step="0.1"
                   showInput
                   v-model="state.styleConfig.repeatY"
-                  @change="handleChange('repeatY', state.styleConfig.repeatY)"
+                  @change="handleChange('repeatY', state.styleConfig.repeatY, _)"
                 ></ft-slider-input>
               </el-form-item>
               <el-form-item label="速度">
@@ -387,7 +454,7 @@
                   :step="0.1"
                   showInput
                   v-model="state.styleConfig.speed"
-                  @change="handleChange('speed', state.styleConfig.speed)"
+                  @change="handleChange('speed', state.styleConfig.speed, _)"
                 ></ft-slider-input>
               </el-form-item>
             </template>
@@ -395,20 +462,20 @@
               <ft-input
                 v-model="state.styleConfig.lineWidth"
                 type="number"
-                @change="handleChange('lineWidth', state.styleConfig.lineWidth)"
+                @change="handleChange('lineWidth', state.styleConfig.lineWidth, _)"
               ></ft-input>
             </el-form-item>
             <el-form-item label="发光">
               <el-checkbox
                 v-model="state.styleConfig.bloom"
-                @change="handleChange('bloom', state.styleConfig.bloom)"
+                @change="handleChange('bloom', state.styleConfig.bloom, _)"
               ></el-checkbox>
             </el-form-item>
           </template>
           <template v-if="state.data.rightSideOptions.renderType === '3D围栏'">
             <el-tabs
               v-model="state.data.rightSideOptions.ftMaterialType"
-              @tab-change="handleChange('ftMaterialType', state.data.rightSideOptions)"
+              @tab-change="handleChange('ftMaterialType', state.data.rightSideOptions, _)"
             >
               <el-tab-pane label="矢量" name="ripple">
                 <el-form-item label="颜色">
@@ -417,7 +484,7 @@
                     format="rgb"
                     :alpha="true"
                     showInput
-                    @change="handleChange('color', lineStyle.ripple.color)"
+                    @change="handleChange('color', lineStyle.ripple.color, _)"
                   />
                 </el-form-item>
                 <el-form-item label="上升速度">
@@ -425,7 +492,7 @@
                     type="number"
                     :step="0.001"
                     v-model="lineStyle.ripple.speed"
-                    @change="handleChange('speed', lineStyle.ripple.speed)"
+                    @change="handleChange('speed', lineStyle.ripple.speed, _)"
                   />
                 </el-form-item>
                 <el-form-item label="间隔数">
@@ -433,7 +500,7 @@
                     type="number"
                     :step="0.1"
                     v-model="lineStyle.ripple.num"
-                    @change="handleChange('num', lineStyle.ripple.num)"
+                    @change="handleChange('num', lineStyle.ripple.num, _)"
                   />
                 </el-form-item>
                 <el-form-item label="延伸速度">
@@ -441,13 +508,13 @@
                     type="number"
                     :step="0.01"
                     v-model="lineStyle.ripple.hiz"
-                    @change="handleChange('hiz', lineStyle.ripple.hiz)"
+                    @change="handleChange('hiz', lineStyle.ripple.hiz, _)"
                   />
                 </el-form-item>
                 <el-form-item label="发光">
                   <el-switch
                     v-model="lineStyle.ripple.bloom"
-                    @change="handleChange('bloom', lineStyle.ripple.bloom)"
+                    @change="handleChange('bloom', lineStyle.ripple.bloom, _)"
                   ></el-switch>
                 </el-form-item>
               </el-tab-pane>
@@ -458,7 +525,7 @@
                     format="rgb"
                     :alpha="true"
                     showInput
-                    @change="handleChange('color', lineStyle.img.color)"
+                    @change="handleChange('color', lineStyle.img.color, _)"
                   />
                 </el-form-item>
                 <el-form-item label="贴图">
@@ -470,7 +537,7 @@
                       resourceType="1"
                       :showFileList="true"
                       :resouceUpload="true"
-                      @change="handleChange('fill', lineStyle.img)"
+                      @change="handleChange('fill', lineStyle.img, _)"
                     />
                   </div>
                 </el-form-item>
@@ -479,7 +546,7 @@
                     type="number"
                     :min="0"
                     v-model="lineStyle.img.speed"
-                    @change="handleChange('speed', lineStyle.img.speed)"
+                    @change="handleChange('speed', lineStyle.img.speed, _)"
                   />
                 </el-form-item>
                 <el-form-item label="平铺数量">
@@ -487,20 +554,20 @@
                     type="number"
                     :min="0"
                     v-model="lineStyle.img.repeatX"
-                    @change="handleChange('repeatX', lineStyle.img.repeatX)"
+                    @change="handleChange('repeatX', lineStyle.img.repeatX, _)"
                   />
                 </el-form-item>
                 <el-form-item label="运动方向">
                   <ft-select
                     v-model="lineStyle.img.direction"
                     :dic="direction"
-                    @change="handleChange('direction', lineStyle.img.direction)"
+                    @change="handleChange('direction', lineStyle.img.direction, _)"
                   />
                 </el-form-item>
                 <el-form-item label="发光">
                   <el-switch
                     v-model="lineStyle.img.bloom"
-                    @change="handleChange('bloom', lineStyle.img.bloom)"
+                    @change="handleChange('bloom', lineStyle.img.bloom, _)"
                   ></el-switch>
                 </el-form-item>
               </el-tab-pane>
@@ -510,7 +577,7 @@
         <template v-if="state.data.dataType === 'point'">
           <el-tabs
             v-model="state.data.rightSideOptions.ftMarkerType"
-            @tab-change="handleChange('ftMarkerType', store.state.active.layerActive)"
+            @tab-change="handleChange('ftMarkerType', store.state.active.layerActive, _)"
           >
             <el-tab-pane label="矢量" :name="0">
               <el-form-item label="图形">
@@ -518,7 +585,7 @@
                   v-model="state.styleConfig['0'].markerType"
                   :dic="markerType"
                   placeholder="placeholder"
-                  @change="handleChange('markerType', state.styleConfig['0'].markerType)"
+                  @change="handleChange('markerType', state.styleConfig['0'].markerType, _)"
                 >
                 </ft-select>
               </el-form-item>
@@ -528,7 +595,7 @@
                   format="rgb"
                   :alpha="true"
                   showInput
-                  @change="handleChange('markerFill', state.styleConfig['0'].markerFill)"
+                  @change="handleChange('markerFill', state.styleConfig['0'].markerFill, _)"
                 />
               </el-form-item>
               <el-form-item label="尺寸">
@@ -538,14 +605,14 @@
                     v-model="state.styleConfig['0'].markerWidth"
                     :min="0"
                     bottomLabel="宽度"
-                    @change="handleChange('markerWidth', state.styleConfig['0'].markerWidth)"
+                    @change="handleChange('markerWidth', state.styleConfig['0'].markerWidth, _)"
                   ></ft-input>
                   <ft-input
                     type="number"
                     v-model="state.styleConfig['0'].markerHeight"
                     :min="0"
                     bottomLabel="高度"
-                    @change="handleChange('markerHeight', state.styleConfig['0'].markerHeight)"
+                    @change="handleChange('markerHeight', state.styleConfig['0'].markerHeight, _)"
                   ></ft-input>
                 </div>
               </el-form-item>
@@ -554,7 +621,9 @@
                   type="number"
                   :min="0"
                   v-model="state.styleConfig['0'].markerLineWidth"
-                  @change="handleChange('markerLineWidth', state.styleConfig['0'].markerLineWidth)"
+                  @change="
+                    handleChange('markerLineWidth', state.styleConfig['0'].markerLineWidth, _)
+                  "
                 ></ft-input>
               </el-form-item>
               <el-form-item label="描边颜色">
@@ -563,25 +632,27 @@
                   format="rgb"
                   :alpha="true"
                   showInput
-                  @change="handleChange('markerLineColor', state.styleConfig['0'].markerLineColor)"
+                  @change="
+                    handleChange('markerLineColor', state.styleConfig['0'].markerLineColor, _)
+                  "
                 />
               </el-form-item>
               <el-form-item label="泛光">
                 <el-checkbox
                   v-model="state.styleConfig['0'].markerBloom"
-                  @change="handleChange('markerBloom', state.styleConfig['0'].markerBloom)"
+                  @change="handleChange('markerBloom', state.styleConfig['0'].markerBloom, _)"
                 ></el-checkbox>
               </el-form-item>
               <el-form-item label="随视图缩放">
                 <el-checkbox
                   v-model="state.styleConfig['0'].fitView"
-                  @change="handleChange('fitView', state.styleConfig['0'].fitView)"
+                  @change="handleChange('fitView', state.styleConfig['0'].fitView, _)"
                 ></el-checkbox>
               </el-form-item>
               <el-form-item label="总是在最前">
                 <el-checkbox
                   v-model="state.styleConfig['0'].bringToTop"
-                  @change="handleChange('bringToTop', state.styleConfig['0'].bringToTop)"
+                  @change="handleChange('bringToTop', state.styleConfig['0'].bringToTop, _)"
                 ></el-checkbox>
               </el-form-item>
             </el-tab-pane>
@@ -595,7 +666,7 @@
                     resourceType="1"
                     :showFileList="true"
                     :resouceUpload="true"
-                    @change="handleChange('markerFile', state.styleConfig['1'].markerFile)"
+                    @change="handleChange('markerFile', state.styleConfig['1'].markerFile, _)"
                   >
                     <template #newbtn>
                       <el-button class="purple" @click.stop="hanldeIcon">选择图标</el-button>
@@ -610,14 +681,14 @@
                     v-model="state.styleConfig['1'].markerWidth"
                     :min="0"
                     bottomLabel="宽度"
-                    @change="handleChange('markerWidth', state.styleConfig['1'].markerWidth)"
+                    @change="handleChange('markerWidth', state.styleConfig['1'].markerWidth, _)"
                   ></ft-input>
                   <ft-input
                     type="number"
                     v-model="state.styleConfig['1'].markerHeight"
                     :min="0"
                     bottomLabel="高度"
-                    @change="handleChange('markerHeight', state.styleConfig['1'].markerHeight)"
+                    @change="handleChange('markerHeight', state.styleConfig['1'].markerHeight, _)"
                   ></ft-input>
                 </div>
               </el-form-item>
@@ -627,25 +698,25 @@
                   format="rgb"
                   :alpha="true"
                   showInput
-                  @change="handleChange('markerFill', state.styleConfig['1'].markerFill)"
+                  @change="handleChange('markerFill', state.styleConfig['1'].markerFill, _)"
                 />
               </el-form-item>
               <el-form-item label="泛光">
                 <el-checkbox
                   v-model="state.styleConfig['1'].markerBloom"
-                  @change="handleChange('markerBloom', state.styleConfig['1'].markerBloom)"
+                  @change="handleChange('markerBloom', state.styleConfig['1'].markerBloom, _)"
                 ></el-checkbox>
               </el-form-item>
               <el-form-item label="随视图缩放">
                 <el-checkbox
                   v-model="state.styleConfig['1'].fitView"
-                  @change="handleChange('fitView', state.styleConfig['1'].fitView)"
+                  @change="handleChange('fitView', state.styleConfig['1'].fitView, _)"
                 ></el-checkbox>
               </el-form-item>
               <el-form-item label="总在最前面">
                 <el-checkbox
                   v-model="state.styleConfig['1'].bringToTop"
-                  @change="handleChange('bringToTop', state.styleConfig['1'].bringToTop)"
+                  @change="handleChange('bringToTop', state.styleConfig['1'].bringToTop, _)"
                 ></el-checkbox>
               </el-form-item>
             </el-tab-pane>
@@ -1378,6 +1449,7 @@ import {
 import { getDateTime } from '@/utils/util';
 import polygonConfig from '@/views/build/components/configuration/polygonConfig.vue';
 import { strToJson } from '@/funcity/utils/util';
+import { formatColor } from '@/funcity/core/tileLayer/3dTilesLayer';
 // import { PolygonGeojsonRightOptions } from '@/funcity/config/default';
 
 const store = useStore();
@@ -1387,7 +1459,8 @@ const state = reactive({
   showZoom: false,
   zoomInterval: [0, 22],
   layerActive: ['基础设置', '效果设置'],
-  positonLabel: ['X', 'Y', 'Z']
+  positonLabel: ['X', 'Y', 'Z'],
+  ambientLight: null
 });
 const dateTypeArr = {
   line: layerLinesDic,
@@ -1405,8 +1478,12 @@ const lineStyle = computed(() => {
   return style[state.data.rightSideOptions.renderType];
 });
 const heightKey = ref(null);
+
 const handleChange = (name, value, configName) => {
   const config = { ...state.data, updatedTime: getDateTime() };
+  if (name === 'ambientLight') {
+    config.rightSideOptions.ambientLight = formatColor(value);
+  }
   getAllCityLayersEdit({
     id: state.data.id,
     historyName: '图层编辑',
@@ -1445,7 +1522,7 @@ onMounted(() => {
 // };
 const initActive = (n) => {
   if (n.type === 'TileLayer') {
-    state.layerActive = ['底图设置'];
+    state.layerActive = ['底图设置', '参数设置'];
   } else if (n.dataType === 'model') {
     state.layerActive = ['定位', '旋转', '缩放'];
     const modelKeys = Object.keys(state.data.rightSideOptions);
@@ -1503,6 +1580,15 @@ watch(
     }
   }
 );
+
+watch(
+  () => state.data.rightSideOptions.ambientLight,
+  (n) => {
+    if (state.data.name === '倾斜摄影') state.ambientLight = formatColor(n);
+  },
+  { immediate: true }
+);
+
 watch(
   () => store.state.mutual.file,
   (n) => {
@@ -1510,7 +1596,6 @@ watch(
     handleChange('markerFile', n);
   }
 );
-onMounted(() => {});
 </script>
 <style lang="scss" scoped>
 @import './scss/index.scss';

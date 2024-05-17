@@ -12,6 +12,7 @@ import { useStore } from 'vuex';
 
 export default () => {
   const store = useStore();
+  let timer = null;
 
   watch(
     () => store.state.active.layerActiveObj,
@@ -29,10 +30,11 @@ export default () => {
         const labor = window.funcity.layerHandler.labor.tilelayers.find(
           (v) => v.options.id === curLayer.id
         );
-        if (labor) {
-          labor.update(n.name, n.value);
-        }
-        return;
+        // eslint-disable-next-line no-unused-expressions
+        labor && labor.options.layerType === 'geo3dTiles'
+          ? (timer && clearTimeout(timer),
+            (timer = setTimeout(() => labor.update(n.name, n.value), 500)))
+          : labor.update(n.name, n.value);
       }
       if (curLayer.type === 'ModelLayer') {
         const labor = window.funcity.layerHandler.getLaborByType(curLayer);

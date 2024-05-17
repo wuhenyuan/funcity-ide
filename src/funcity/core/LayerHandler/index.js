@@ -8,6 +8,7 @@
  * @FilePath: \funcity-ide\src\funcity\core\LayerHandler\index.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
+import FTGeo3DTilesLayer from '@/funcity/core/tileLayer/3dTilesLayer';
 import GeoLineLayer from '../vtLayer/geoLineLayer';
 import GeoPolygonLayer from '../vtLayer/GeoPolygonLayer';
 import GeoPointLayer from '../vtLayer/geoPointLayer';
@@ -268,7 +269,16 @@ export default class LayerHandler {
             }
           })
         );
-
+        break;
+      case 'geo3dTiles':
+        this.labor.tilelayers.push(
+          new FTGeo3DTilesLayer(this.viewer, {
+            ...data,
+            onload: () => {
+              _this.curproecess += 1;
+            }
+          })
+        );
         break;
       default:
         break;
@@ -327,6 +337,12 @@ export default class LayerHandler {
   fitExtentToLayer(layer) {
     if (!layer) return;
     switch (layer.type) {
+      case 'TileLayer':
+        if (layer.layerType === 'geo3dTiles') {
+          const extent = this.getTileByOpt(layer).layer.getExtent(0);
+          this.getTileByOpt(layer).map.fitExtent(extent);
+        }
+        break;
       case 'geojson':
         this.getLaborByType(layer).fitExtent(layer);
         break;

@@ -44,6 +44,7 @@
 <script setup>
 import { onMounted, reactive } from 'vue';
 import tileLayerCom from '@/components/layer/components/tileLayer.vue';
+import Geo3DTilesLayerCom from '@/components/layer/components/Geo3DTilesLayer.vue';
 import resouceDialog from '@/components/resouceDialog/index.vue';
 import { acceptList } from '@/option/config';
 import { getFileUrl } from '@/utils/file';
@@ -60,6 +61,13 @@ const state = reactive({
   active: {},
   menuList: [
     { id: 1, label: '瓦片图层', name: 'tilelayer', template: tileLayerCom, disabled: true },
+    {
+      id: 2,
+      label: '倾斜摄影',
+      name: '3DTilesLayer',
+      template: Geo3DTilesLayerCom,
+      disabled: true
+    },
     {
       id: 6,
       label: '矢量',
