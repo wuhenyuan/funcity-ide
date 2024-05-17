@@ -22,6 +22,8 @@ import Tools from '../../../utils/Tools';
 import Ocean from '../../../effects/Ocean';
 import request from '../../../utils/axios';
 import River from '../../../effects/river';
+import { getAllCityLayersEdit } from '../../../../api/build';
+import { getDateTime } from '../../../../utils/util';
 // import texWaveNormal from '../../../data/waterTexture/texWaveNormal.png';
 // import texWavePerturbation from '../../../data/waterTexture/texWavePerturbation.png';
 
@@ -44,6 +46,7 @@ export default class GeoPolygon {
   }
 
   static handleOldConfig(options) {
+    let ischange = false;
     if (!options.rightSideOptions.planStyle.windowFill.UVOffset) {
       options.rightSideOptions.planStyle.windowFill = {
         enable: false, // 是否启用
@@ -69,6 +72,7 @@ export default class GeoPolygon {
         UVscale: [1, 1], // 窗体重复
         UVroll: [1, 1] // 窗体滚动
       };
+      ischange = true;
     }
     if (!options.rightSideOptions.buildingStyle.windowFill.UVOffset) {
       options.rightSideOptions.buildingStyle.windowFill = {
@@ -95,7 +99,22 @@ export default class GeoPolygon {
         UVscale: [1, 1], // 窗体重复
         UVroll: [1, 1] // 窗体滚动
       };
+      ischange = true;
     }
+    if (ischange) {
+      const result = {
+        id: options.id,
+        historyName: '修改图层',
+        moduleId: localStorage.getItem('sceneId'),
+        config: JSON.stringify({ ...options, updatedTime: getDateTime() }),
+        activeStatus: true,
+        dataType: 'system',
+        enable: options.enable
+      };
+      // 更新后台数据
+      getAllCityLayersEdit(result);
+    }
+
     return options;
   }
 
