@@ -47,7 +47,10 @@ export default class GeoPolygon {
 
   static handleOldConfig(options) {
     let ischange = false;
-    if (!options.rightSideOptions.planStyle.windowFill.UVOffset) {
+    if (
+      !options.rightSideOptions.planStyle.windowFill.UVOffset ||
+      !options.rightSideOptions.planStyle.windowFill.uvFilter
+    ) {
       options.rightSideOptions.planStyle.windowFill = {
         enable: false, // 是否启用
         fillByKey: '', // 根据字段大小贴图
@@ -74,7 +77,10 @@ export default class GeoPolygon {
       };
       ischange = true;
     }
-    if (!options.rightSideOptions.buildingStyle.windowFill.UVOffset) {
+    if (
+      !options.rightSideOptions.buildingStyle.windowFill.UVOffset ||
+      !options.rightSideOptions.planStyle.windowFill.uvFilter
+    ) {
       options.rightSideOptions.buildingStyle.windowFill = {
         enable: false, // 是否启用
         fillByKey: '', // 根据字段大小贴图
