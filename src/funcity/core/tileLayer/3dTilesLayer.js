@@ -7,7 +7,9 @@
  */
 import { Geo3DTilesLayer } from '@maptalks/gl-layers';
 import '@maptalks/transcoders.draco';
+// eslint-disable-next-line import/no-extraneous-dependencies
 import '@maptalks/transcoders.crn';
+// eslint-disable-next-line import/no-extraneous-dependencies
 import '@maptalks/transcoders.ktx2';
 import { generateRandom } from '@/funcity/utils/common';
 
@@ -29,10 +31,11 @@ export default class FTGeo3DTilesLayer {
     this.options = JSON.parse(JSON.stringify(options));
     this.opts = null;
     this.layer = null;
+    this.initOpts();
     this.initLayer(options);
   }
 
-  initLayer(options, key, value) {
+  initOpts() {
     this.opts = {
       maxGPUMemory: this.options.rightSideOptions.maxGPUMemory,
       offset: this.options.rightSideOptions.offset,
@@ -44,8 +47,11 @@ export default class FTGeo3DTilesLayer {
         }
       ]
     };
+  }
+
+  initLayer(options, key, value) {
     // 用户手动更改数据
-    if (key) {
+    if (key && this.opts) {
       if (key.includes('offset')) {
         this.opts.offset[`${key.at(-2)}`] = value;
       } else if (key === 'ambientLight') {
@@ -55,18 +61,17 @@ export default class FTGeo3DTilesLayer {
         this.opts[key] ? (this.opts[key] = value) : (this.opts.services[0][key] = value);
       }
     }
-    this.layer = new Geo3DTilesLayer(
-      this.options.id ? this.options.id : generateRandom(),
-      this.opts
-    );
+    this.layer = new Geo3DTilesLayer(this.options.id || generateRandom(), this.opts);
     if (options.onload) {
       options.onload();
     }
     this.layer.addTo(this.viewer.groupLayer);
-    this.layer.once('loadtileset', (e) => {
-      const extent = this.layer.getExtent(e.index);
-      this.map.fitExtent(extent, 0, { animation: false });
-    });
+    if (!key) {
+      this.layer.once('loadtileset', (e) => {
+        const extent = this.layer.getExtent(e.index);
+        this.map.fitExtent(extent, 0, { animation: false });
+      });
+    }
   }
 
   switchVisible(isShow) {
@@ -95,22 +100,6 @@ export default class FTGeo3DTilesLayer {
       default:
         break;
     }
-  }
-
-  // eslint-disable-next-line class-methods-use-this
-  debounce(fn, delay) {
-    let timer;
-    // eslint-disable-next-line func-names
-    return function () {
-      const context = this;
-      // eslint-disable-next-line prefer-rest-params
-      const args = arguments;
-      clearTimeout(timer);
-      // eslint-disable-next-line func-names
-      timer = setTimeout(function () {
-        fn.apply(context, args);
-      }, delay);
-    };
   }
 
   // eslint-disable-next-line class-methods-use-this

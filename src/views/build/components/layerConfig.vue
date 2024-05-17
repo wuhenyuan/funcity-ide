@@ -137,8 +137,6 @@
             <ft-input
               type="number"
               bottomLabel="y"
-              :min="-1"
-              :max="1"
               :step="0.01"
               v-model="state.data.rightSideOptions.offset[1]"
               @change="handleChange('offset[1]', state.data.rightSideOptions.offset[1], _)"
