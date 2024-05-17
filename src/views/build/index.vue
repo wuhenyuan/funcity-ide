@@ -365,6 +365,7 @@ const getCityStyle = (val) => {
             moduleId: localStorage.getItem('sceneId'),
             config: JSON.stringify(state.environment[item]),
             updatedTime: getDateTime(),
+            // eslint-disable-next-line sonarjs/no-duplicate-string
             historyName: '更新environment'
           });
         });
@@ -487,11 +488,27 @@ const initLeftTree = (moduleId, callback = () => {}) => {
         const curoptions = options ? JSON.parse(options) : {};
         if (!params[item].ambient) {
           // eslint-disable-next-line no-param-reassign
+          getAllCityLayersEdit({
+            name: 'ambient',
+            type: 'environment',
+            moduleId: localStorage.getItem('sceneId'),
+            config: JSON.stringify({
+              HDR: curoptions.ambient.HDR
+            }),
+            updatedTime: getDateTime(),
+            historyName: '更新environment'
+          });
+          getAllCityLayersEdit({
+            name: 'skyBox',
+            type: 'environment',
+            moduleId: localStorage.getItem('sceneId'),
+            config: JSON.stringify(curoptions.skyBox),
+            updatedTime: getDateTime(),
+            historyName: '更新environment'
+          });
           params[item].ambient = JSON.stringify({
             HDR: curoptions.ambient.HDR
           });
-          // eslint-disable-next-line no-param-reassign
-          params[item].skyBox = JSON.stringify(curoptions.skyBox);
         }
       }
 
