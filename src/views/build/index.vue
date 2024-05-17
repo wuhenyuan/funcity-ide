@@ -135,6 +135,7 @@ const menu = {
   瓦片图层: 'tilelayer',
   矢量切片: '矢量切片',
   geojson: 'geojson',
+  倾斜摄影: '3Dtileslayer',
   地形服务: '地形服务',
   model: 'model'
 };

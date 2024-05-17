@@ -10,6 +10,7 @@
 import { cloneDeep } from 'lodash';
 import { GeoJSONUtil } from 'maptalks.three';
 import {
+  Geo3DTilesDefault,
   LineGeojsonRightOptions,
   PointGeojsonRightOptions,
   PolygonGeojsonRightOptions,
@@ -99,6 +100,12 @@ export default class DataGenerator {
     defaultdata.rightSideOptions.layerFormat = data.format;
     defaultdata.rightSideOptions.crs = data.crs;
     defaultdata.rightSideOptions.token = data.token;
+    return defaultdata;
+  }
+
+  static generate3DTilesDefault(data) {
+    const defaultdata = cloneDeep(Geo3DTilesDefault);
+    defaultdata.rightSideOptions.url = data.url;
     return defaultdata;
   }
 }
