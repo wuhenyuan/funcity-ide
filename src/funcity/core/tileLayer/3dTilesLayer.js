@@ -55,7 +55,6 @@ export default class FTGeo3DTilesLayer {
         this.opts[key] ? (this.opts[key] = value) : (this.opts.services[0][key] = value);
       }
     }
-    console.log(this.opts);
     this.layer = new Geo3DTilesLayer(
       this.options.id ? this.options.id : generateRandom(),
       this.opts
