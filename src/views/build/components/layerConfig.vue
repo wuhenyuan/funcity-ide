@@ -119,30 +119,51 @@
     >
       <el-collapse-item name="参数设置" title="参数设置">
         <el-form-item label="最大缓存数">
-          <ft-input
-            v-model="state.data.rightSideOptions.maxGPUMemory"
+          <ft-select
+            v-model="state.data.rightSideOptions.maximumScreenSpaceError"
+            :dic="maxGPUMemory"
             placeholder="请选择"
             @change="handleChange('maxGPUMemory', state.data.rightSideOptions.maxGPUMemory, _)"
           />
         </el-form-item>
-        <el-form-item label="模型偏移">
-          <div class="flex flex-100">
-            <ft-input
-              type="number"
-              bottomLabel="x"
-              :step="0.01"
-              v-model="state.data.rightSideOptions.offset[0]"
-              @change="handleChange('offset[0]', state.data.rightSideOptions.offset[0], _)"
-            ></ft-input>
-            <ft-input
-              type="number"
-              bottomLabel="y"
-              :step="0.01"
-              v-model="state.data.rightSideOptions.offset[1]"
-              @change="handleChange('offset[1]', state.data.rightSideOptions.offset[1], _)"
-            ></ft-input>
-          </div>
+        <el-form-item label="模型精度">
+          <ft-select
+            v-model="state.data.rightSideOptions.maxGPUMemory"
+            :dic="loadingAccuracy"
+            placeholder="请选择"
+            @change="
+              handleChange('maxGPUMemory', state.data.rightSideOptions.maximumScreenSpaceError, _)
+            "
+          />
         </el-form-item>
+        <div class="second_collapse">
+          <ft-collapse-item title="模型偏移" switchShow>
+            <el-form-item label="x">
+              <ft-input
+                type="number"
+                :step="0.1"
+                v-model="state.data.rightSideOptions.offset[0]"
+                @change="handleChange('offset[0]', state.data.rightSideOptions.offset[0], _)"
+              />
+            </el-form-item>
+            <el-form-item label="y">
+              <ft-input
+                type="number"
+                :step="0.1"
+                v-model="state.data.rightSideOptions.offset[1]"
+                @change="handleChange('offset[1]', state.data.rightSideOptions.offset[1], _)"
+              ></ft-input>
+            </el-form-item>
+            <el-form-item label="z">
+              <ft-input
+                type="number"
+                :step="0.1"
+                v-model="state.data.rightSideOptions.heightOffset"
+                @change="handleChange('heightOffset', state.data.rightSideOptions.heightOffset, _)"
+              />
+            </el-form-item>
+          </ft-collapse-item>
+        </div>
         <el-form-item label="数据源地址">
           <ft-input
             type="textarea"
@@ -150,14 +171,6 @@
             placeholder="请输入数据源地址"
             @change="handleChange('url', state.data.rightSideOptions.url, _)"
           />
-        </el-form-item>
-        <el-form-item label="高度偏移">
-          <ft-input
-            type="number"
-            :step="1"
-            v-model="state.data.rightSideOptions.heightOffset"
-            @change="handleChange('heightOffset', state.data.rightSideOptions.heightOffset, _)"
-          ></ft-input>
         </el-form-item>
         <el-form-item label="环境光">
           <ft-color-picker
@@ -1432,6 +1445,7 @@
 <script setup>
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useStore } from 'vuex';
+import _ from 'lodash';
 import { getAllCityLayersEdit } from '@/api/build';
 import {
   layerLinesDic,
@@ -1442,7 +1456,9 @@ import {
   imageType,
   polygonRenderType,
   emitMultiplicative,
-  direction
+  direction,
+  maxGPUMemory,
+  loadingAccuracy
 } from '@/option/layerConfig';
 import { getDateTime } from '@/utils/util';
 import polygonConfig from '@/views/build/components/configuration/polygonConfig.vue';

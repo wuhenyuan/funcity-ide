@@ -531,10 +531,11 @@ export const Geo3DTilesDefault = {
   layerType: 'geo3dTiles',
   rightSideOptions: {
     maxGPUMemory: 512,
+    maximumScreenSpaceError: 32,
     offset: [0, 0],
     url: '',
     heightOffset: 0,
-    ambientLight: [1, 1, 1]
+    ambientLight: [0.2, 0.2, 0.2]
   }
 };
 
