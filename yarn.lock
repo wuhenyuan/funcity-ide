@@ -810,10 +810,20 @@
   dependencies:
     gl-matrix "^2.6.1"
 
+"@maptalks/transcoders.crn@^0.97.4":
+  version "0.97.4"
+  resolved "https://registry.yarnpkg.com/@maptalks/transcoders.crn/-/transcoders.crn-0.97.4.tgz#61c417c60fd1964f3007330587dbf8ad1bc96bb8"
+  integrity sha512-JlbN0TmxuNy54RNWNXDAzEQGEjZiEnQ5hW4o1qDKvNGqKEubfGjKxtkOvZvljtnUWfuD4kx5u9chQ6LVYTWLlA==
+
 "@maptalks/transcoders.draco@^0.97.4":
   version "0.97.4"
   resolved "https://registry.yarnpkg.com/@maptalks/transcoders.draco/-/transcoders.draco-0.97.4.tgz#6468085d39f04c348bf4e11ad4c1c4dd10b35def"
   integrity sha512-x9v0dnkLl6GAuXbaTCDhUDyVfnhv4qr1HoJIDRdk4lggds3k/DfGP75jJ+UeevjRMZ8DHqf0wumO7xcr9Yqbsg==
+
+"@maptalks/transcoders.ktx2@^0.97.4":
+  version "0.97.4"
+  resolved "https://registry.yarnpkg.com/@maptalks/transcoders.ktx2/-/transcoders.ktx2-0.97.4.tgz#ccac0af136eb3bbcb1286c0d881ff3c8c96b3fe4"
+  integrity sha512-7XMX+g7Al+K4FFTIkWQmCmQX6NT2bjwM9oGpGNoo22w6iGdojPMvb5c3vBYKd06XAuX9bBp6TIxc3YIWbPaqpQ==
 
 "@maptalks/transform-control@^0.97.1":
   version "0.97.1"
