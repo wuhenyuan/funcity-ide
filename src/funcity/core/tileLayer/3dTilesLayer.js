@@ -39,12 +39,12 @@ export default class FTGeo3DTilesLayer {
     this.opts = {
       maxGPUMemory: this.options.rightSideOptions.maxGPUMemory,
       offset: this.options.rightSideOptions.offset,
+      maximumScreenSpaceError: this.options.rightSideOptions.maximumScreenSpaceError,
       services: [
         {
           url: this.options.rightSideOptions.url,
           heightOffset: this.options.rightSideOptions.heightOffset,
-          ambientLight: this.options.rightSideOptions.ambientLight,
-          maximumScreenSpaceError: this.options.rightSideOptions.maximumScreenSpaceError
+          ambientLight: this.options.rightSideOptions.ambientLight
         }
       ]
     };
