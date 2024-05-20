@@ -46,22 +46,74 @@ export class Funcity {
     this.postEffect = null;
     this.styleList = styleList;
     this.options = options;
+    this.configs = config;
     // this.bloomLayer = createLayer(2);
-
-    const result = this.formatConfig(config);
-    const threeConfig = config.environment;
-
-    // 导出模板配置
-    // const exportConfig = {
-    //   layers: config.layers,
-    //   environment: {
-    //     lights: threeConfig.lights
-    //   },
-    //   config
-    // };
-    // ExportUtil.exportConfig(exportConfig);
-
+    this.bloomStoreMateriels = {};
+    // if (options && options.defaultView) {
+    //   this.defaultView = Tools.copy(options.defaultView);
+    // }
+    let curconfig = null;
+    if (config.length) {
+      const defalutconf = config.filter((conf) => {
+        return conf.defalut;
+      })[0];
+      curconfig = defalutconf || config[0];
+    } else {
+      curconfig = config;
+    }
+    const result = this.formatConfig(curconfig);
+    const threeConfig = curconfig.environment;
     this.init(dom, result, threeConfig, baseUrl);
+  }
+
+  switchScene(config) {
+    const formatresult = this.formatConfig(config);
+    // 重置灯光
+    this.lightHandler.resetLights(config.environment.lights);
+    // 重置后处理
+    this.postEffect.setSceneConfig(formatresult.specialEffects);
+    // hdr
+    this.envManager.setThreeHdr(formatresult.ambient);
+
+    let data = [];
+    // eslint-disable-next-line sonarjs/cognitive-complexity
+    config.layers.forEach((lyr) => {
+      if (lyr.dataType === 'custom') {
+        data = [...data, ...lyr.layers.map((v) => JSON.parse(v))];
+      } else if (lyr?.dataType === 'system') {
+        lyr.layers.forEach((city) => {
+          city.layers.forEach((v) => {
+            const getDefaultParam = (options, filetype) => ({
+              ...options,
+              fileType: filetype,
+              fileName: options.name,
+              url: `version-test/${options.minioUrl}`,
+              type: 'geojson',
+              id: options.id,
+              enable: options.enable,
+              dataType: LayerHandler.getdataType(options)
+            });
+            const curtype = v.type === 'geojson' ? v.fileType : v.type;
+            data.push(getDefaultParam(v, curtype));
+          });
+        });
+      } else if (lyr?.dataType === 'base') {
+        data = [
+          ...data,
+          ...lyr.layers.map((basemap) => {
+            const curtilestyle = JSON.parse(basemap.rightSideOptions);
+            const curbm = basemap;
+            curbm.rightSideOptions = curtilestyle;
+            curbm.tileType = 'baseMap';
+            return curbm;
+          })
+        ];
+      }
+    });
+    data.forEach((lyr) => {
+      this.layerHandler.toggleLayer(lyr, lyr.enable);
+    });
+    this.viewer.map.setView(formatresult.defaultView);
   }
 
   formatConfig(config) {
