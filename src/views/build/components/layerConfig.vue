@@ -120,7 +120,7 @@
       <el-collapse-item name="参数设置" title="参数设置">
         <el-form-item label="最大缓存数">
           <ft-select
-            v-model="state.data.rightSideOptions.maximumScreenSpaceError"
+            v-model="state.data.rightSideOptions.maxGPUMemory"
             :dic="maxGPUMemory"
             placeholder="请选择"
             @change="handleChange('maxGPUMemory', state.data.rightSideOptions.maxGPUMemory, _)"
@@ -128,7 +128,7 @@
         </el-form-item>
         <el-form-item label="模型精度">
           <ft-select
-            v-model="state.data.rightSideOptions.maxGPUMemory"
+            v-model="state.data.rightSideOptions.maximumScreenSpaceError"
             :dic="loadingAccuracy"
             placeholder="请选择"
             @change="

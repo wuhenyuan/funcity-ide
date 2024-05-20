@@ -3,7 +3,7 @@
  * @Autor: Liu
  * @Date: 2024-05-11 15:40:35
  * @LastEditors: Liu
- * @LastEditTime: 2024-05-16 15:34:39
+ * @LastEditTime: 2024-05-20 14:33:39
  */
 import { Geo3DTilesLayer } from '@maptalks/gl-layers';
 import '@maptalks/transcoders.draco';
@@ -16,9 +16,7 @@ import { generateRandom } from '@/funcity/utils/common';
 export const formatColor = (rgb) => {
   if (typeof rgb === 'string') {
     const match = rgb.match(/^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/);
-    // eslint-disable-next-line no-unused-vars
-    const [_, r, g, b] = match;
-    return [Number(r) / 255, Number(g) / 255, Number(b) / 255];
+    return [Number(match[1]) / 255, Number(match[2]) / 255, Number(match[3]) / 255];
   }
   const [r, g, b] = rgb.map((colorPart) => Math.round(colorPart * 255));
   return `rgb(${r}, ${g}, ${b})`;
@@ -58,8 +56,7 @@ export default class FTGeo3DTilesLayer {
       } else if (key === 'ambientLight') {
         this.opts.services[0][key] = formatColor(value);
       } else {
-        // eslint-disable-next-line no-unused-expressions
-        this.opts[key] ? (this.opts[key] = value) : (this.opts.services[0][key] = value);
+        this.opts[key] = value ?? (this.opts.services[0][key] = value);
       }
     }
     this.layer = new Geo3DTilesLayer(this.options.id || generateRandom(), this.opts);
@@ -103,7 +100,6 @@ export default class FTGeo3DTilesLayer {
     }
   }
 
-  // eslint-disable-next-line class-methods-use-this
   resetConfig(key, value) {
     this.layer.updateService(0, {
       heightOffset: value
@@ -115,7 +111,6 @@ export default class FTGeo3DTilesLayer {
     this.initLayer(this.options, key, value);
   }
 
-  // eslint-disable-next-line class-methods-use-this
   reload(value) {
     const laborIndex = this.viewer.funcity.layerHandler.labor.tilelayers.findIndex(
       (v) => v.options.id === this.options.id

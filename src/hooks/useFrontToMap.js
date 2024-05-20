@@ -30,11 +30,12 @@ export default () => {
         const labor = window.funcity.layerHandler.labor.tilelayers.find(
           (v) => v.options.id === curLayer.id
         );
-        // eslint-disable-next-line no-unused-expressions
-        labor && labor.options.layerType === 'geo3dTiles'
-          ? (timer && clearTimeout(timer),
-            (timer = setTimeout(() => labor.update(n.name, n.value), 500)))
-          : labor.update(n.name, n.value);
+        if (labor && labor.options.layerType === 'geo3dTiles') {
+          if (timer) clearTimeout(timer);
+          timer = setTimeout(() => labor.update(n.name, n.value), 500);
+        } else {
+          labor.update(n.name, n.value);
+        }
       }
       if (curLayer.type === 'ModelLayer') {
         const labor = window.funcity.layerHandler.getLaborByType(curLayer);
