@@ -58,6 +58,23 @@ export const tileType = [
   { id: 3, label: 'arcgis', value: 'arcgis' }
 ];
 
+export const maxGPUMemory = [
+  { id: 1, label: '256', value: '256' },
+  { id: 2, label: '512', value: '512' },
+  { id: 3, label: '1024', value: '1024' },
+  { id: 4, label: '2048', value: '2048' },
+  { id: 5, label: '4096', value: '4096' }
+];
+
+export const loadingAccuracy = [
+  { id: 1, label: '2', value: '2' },
+  { id: 2, label: '4', value: '4' },
+  { id: 3, label: '8', value: '8' },
+  { id: 4, label: '16', value: '16' },
+  { id: 5, label: '32', value: '32' },
+  { id: 6, label: '64', value: '64' }
+];
+
 export const imageType = [
   { id: 1, label: 'png', value: 'png' },
   { id: 2, label: 'jpeg', value: 'jpeg' },

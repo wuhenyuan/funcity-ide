@@ -43,7 +43,8 @@ export default class FTGeo3DTilesLayer {
         {
           url: this.options.rightSideOptions.url,
           heightOffset: this.options.rightSideOptions.heightOffset,
-          ambientLight: this.options.rightSideOptions.ambientLight
+          ambientLight: this.options.rightSideOptions.ambientLight,
+          maximumScreenSpaceError: this.options.rightSideOptions.maximumScreenSpaceError
         }
       ]
     };
