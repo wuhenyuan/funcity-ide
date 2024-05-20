@@ -704,7 +704,7 @@ export default class GeoPolygon {
     const curfill = this.curstyle.windowFill;
 
     const textures = {};
-    const filterArrKeys = Object.keys(curfill.uvFilter.filterArr);
+    const filterArrKeys = Object.keys(curfill?.uvFilter?.filterArr);
     if (!curfill.fillByKey) {
       textures[filterArrKeys[0]] = this.createTextureByopts({
         url: curfill.uvFilter.filterArr[filterArrKeys[0]].winodwUrl,

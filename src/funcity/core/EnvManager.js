@@ -3,12 +3,13 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-17 09:57:06
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-05-10 16:55:59
+ * @LastEditTime: 2024-05-16 10:03:47
  * @Description: 环境效果管理器
  */
 /* eslint-disable prefer-destructuring */
 /* eslint-disable no-param-reassign */
 import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
+// eslint-disable-next-line import/no-extraneous-dependencies
 import { HDRJPGLoader } from '@monogrid/gainmap-js';
 import * as THREE from '../lib/three144';
 import { setMinioUrl } from '../config';
@@ -195,7 +196,12 @@ export default class EnvManager {
       this.pmremGenerator.dispose();
     }
     if (!HDR) {
-      scene.environment = null;
+      scene.envMap = null;
+      scene.traverse((mes) => {
+        if (mes.layertype === 'modellyaer') {
+          mes.material.envMap = null;
+        }
+      });
       return;
     }
     // 根据类型添加hdr
