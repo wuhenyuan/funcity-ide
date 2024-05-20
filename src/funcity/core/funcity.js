@@ -7,7 +7,7 @@
  * @LastEditors: chris.c Chris.C@frontop.cn
 [0x7FFBAEAF7E90] ANOMALY: meaningless REX prefix used 3284002331@qq.com
 [0x7FFBAEAF7E90] ANOMALY: meaningless REX prefix used
- * @LastEditTime: 2024-05-10 17:13:05
+ * @LastEditTime: 2024-05-20 10:04:33
  * @Description:Funcity 根模块，用于挂载各个组件
  */
 /* eslint-disable class-methods-use-this */
@@ -47,12 +47,20 @@ export class Funcity {
     this.styleList = styleList;
     this.options = options;
     // this.bloomLayer = createLayer(2);
-    this.bloomStoreMateriels = {};
-    // if (options && options.defaultView) {
-    //   this.defaultView = Tools.copy(options.defaultView);
-    // }
+
     const result = this.formatConfig(config);
     const threeConfig = config.environment;
+
+    // 导出模板配置
+    // const exportConfig = {
+    //   layers: config.layers,
+    //   environment: {
+    //     lights: threeConfig.lights
+    //   },
+    //   config
+    // };
+    // ExportUtil.exportConfig(exportConfig);
+
     this.init(dom, result, threeConfig, baseUrl);
   }
 
@@ -257,14 +265,6 @@ export class Funcity {
         // 初始化图层
         this.layerHandler = new LayerHandler(viewerObj, styleList, this.options.onloadprocess);
         this.layersConfig = this.layerHandler.initLayers(config.layers, 'init');
-        // const exportConfig = {
-        //   layers: this.layersConfig,
-        //   environment: {
-        //     lights: threeConfig.lights
-        //   },
-        //   config
-        // };
-        // ExportUtil.exportConfig(exportConfig);
       };
     };
 
@@ -367,31 +367,35 @@ export class Funcity {
     })[0];
     const citys = cityslayers ? cityslayers.layers : null;
     if (citys) {
-      // citys.forEach((city) => {
-      //   this.layerHandler.removeLayer(city);
-      // });
-
       this.updateCityStyle(cityslayers);
     }
+
+    const sceneEnv = styleList.find((v) => v.type === 'sceneEnv')?.config;
+    const globalEnv = styleList.find((v) => v.type === 'globalEnv')?.config;
+    const { lights } = sceneEnv;
+    const postProcess = globalEnv.specialEffects;
+    const { skyBox, ambient } = sceneEnv;
     // 灯光
-    const lights = styleList.find((item) => item.type === 'lights').config;
     if (lights) {
       state.environment.lights = lights;
       this.lightHandler.resetLights(lights);
     }
     // postProcess
-    const postProcess = styleList.find((item) => item.type === 'postProcess')?.config;
     if (postProcess) {
       state.maptalksMap.options.specialEffects = postProcess;
       this.postEffect.setSceneConfig(postProcess);
     }
     // skyBox
-    const skyBox = styleList.find((item) => item.type === 'skyBox')?.config;
     if (skyBox) {
       state.environment.skyBox = skyBox;
       Object.keys(skyBox).forEach((v) => {
         this.envManager.skyBox[v] = skyBox[v];
       });
+    }
+    // hdr
+    if (ambient) {
+      state.environment.ambient = ambient;
+      this.envManager.setThreeHdr(ambient);
     }
     this.switchBaseMapStyle(styleList, layers).then(() => {
       if (callback) callback();
@@ -431,15 +435,6 @@ export class Funcity {
                 curlayerconfig.enable = true;
                 tilelayer.options.rightSideOptions = rightopt;
                 tilelayer.reload(tilelayer.options);
-                // tilelayer.update('brightness', rightopt.maskOptions);
-                // if (typeof curlayerconfig.rightSideOptions === 'object') {
-                //   curlayerconfig.rightSideOptions = rightopt; // 更新前端面板
-                // } else {
-                //   let options = JSON.parse(curlayerconfig.rightSideOptions);
-                //   options.maskOptions = rightopt.maskOptions;
-                //   options = JSON.stringify(options);
-                //   curlayerconfig.rightSideOptions = options;
-                // }
                 curlayerconfig.rightSideOptions = rightopt;
                 resolve();
               }, 300);

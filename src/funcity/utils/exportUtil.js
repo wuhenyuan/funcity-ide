@@ -4,7 +4,7 @@
  * @Autor: cy
  * @Date: 2024-03-07 14:58:21
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-04-03 09:38:55
+ * @LastEditTime: 2024-05-16 15:48:02
  */
 class ExportUtil {
   static exportConfig(config) {
@@ -17,29 +17,7 @@ class ExportUtil {
       } else if (lyr.name === 'fun城市') {
         if (!lyr.layers[0]) return;
         lyr.layers[0].layers.forEach((l) => {
-          // if (l.dataType === 'polygon') {
-          //   l.rightSideOptions.buildingStyle.windowFill.enable = false;
-          //   l.rightSideOptions.buildingStyle.AOMap = {
-          //     enable: false, // 是否启用
-          //     AOMapUrl: '', // 贴图地址
-          //     intensity: 1 // A0强度
-          //   };
-          //   const filterarr = l.rightSideOptions.buildingStyle.fill[1].uvFilter.filterArr;
-          //   const obj = Object.keys(filterarr);
-          //   obj.forEach((element) => {
-          //     filterarr[element].alphaUrl = '';
-          //   });
-
-          //   l.rightSideOptions.planStyle.windowFill.enable = false;
-          //   l.rightSideOptions.planStyle.AOMap = {
-          //     enable: false, // 是否启用
-          //     AOMapUrl: '', // 贴图地址
-          //     intensity: 1 // A0强度
-          //   };
-          // }
           layers.push(l);
-
-          console.log(l);
         });
       }
     });
@@ -49,23 +27,39 @@ class ExportUtil {
       if (bb.name === '底图标注') {
         resultModule.push({
           type: 'baseMapFont',
-          rightSideOptions: bb.rightSideOptions
+          rightSideOptions: JSON.parse(bb.rightSideOptions)
         });
       } else if (bb.name === '底图') {
         resultModule.push({
           type: 'baseMap',
-          rightSideOptions: bb.rightSideOptions
+          rightSideOptions: JSON.parse(bb.rightSideOptions)
         });
       } else {
         resultModule.push({
-          type: bb.fileType,
-          rightSideOptions: bb.rightSideOptions
+          type: bb.type,
+          rightSideOptions: JSON.parse(bb.rightSideOptions)
         });
       }
     });
-    resultModule.push({ type: 'lights', config: config.environment.lights });
-    resultModule.push({ type: 'postProcess', config: config.config.specialEffects });
-    resultModule.push({ type: 'skyBox', config: config.config.skyBox });
+    resultModule.push({
+      type: 'sceneEnv',
+      config: {
+        lights: config.environment.lights,
+        skyBox: config.config.maptalksMap.options.skyBox,
+        ambient: {
+          HDR: config.config.maptalksMap.options.ambient.HDR
+        }
+      }
+    });
+    resultModule.push({
+      type: 'globalEnv',
+      config: {
+        specialEffects: config.config.maptalksMap.options.specialEffects
+      }
+    });
+    // resultModule.push({ type: 'lights', config: config.environment.lights });
+    // resultModule.push({ type: 'postProcess', config: config.config.specialEffects });
+    // resultModule.push({ type: 'skyBox', config: config.config.skyBox });
     console.log(resultModule);
   }
 }

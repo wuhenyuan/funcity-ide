@@ -3,7 +3,7 @@
  * @Autor: cy
  * @Date: 2023-12-01 15:40:35
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-04-18 17:19:56
+ * @LastEditTime: 2024-05-20 11:29:48
  */
 /* eslint-disable sonarjs/no-identical-functions */
 import * as maptalks from 'maptalks';
@@ -95,6 +95,7 @@ export default class FTTileLayer {
     gui.add(params, 'grayscale', 0, 500).onFinishChange(function () {
       resetLoad();
     });
+    // eslint-disable-next-line sonarjs/no-duplicate-string
     gui.add(params, 'hue-rotate', 0, 500).onFinishChange(function () {
       resetLoad();
     });
@@ -260,11 +261,15 @@ export default class FTTileLayer {
   }
 
   generateCssFilter(params) {
+    // if (params) {
+    //   this.cssFilter = Object.keys(params).reduce((prev, cur) => {
+    //     if (cur === 'enable') return prev;
+    //     return `${prev} ${cur}(${params[cur]}${wParams[cur]})`;
+    //   }, '');
+    // }
+    // 修改为固定的顺序；
     if (params) {
-      this.cssFilter = Object.keys(params).reduce((prev, cur) => {
-        if (cur === 'enable') return prev;
-        return `${prev} ${cur}(${params[cur]}${wParams[cur]})`;
-      }, '');
+      this.cssFilter = `sepia(${params.sepia}%) brightness(${params.brightness}%) invert(${params.invert}%) saturate(${params.saturate}%) hue-rotate(${params['hue-rotate']}deg) contrast(${params.contrast}%)`;
     }
   }
 
