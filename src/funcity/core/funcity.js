@@ -576,36 +576,6 @@ export class Funcity {
     return viewer;
   }
 
-  save() {
-    this.map.options.centerCross = false;
-    this.map.options.overviewControl = false;
-    this.map.options.scaleControl = false;
-    this.map.options.zoomControl = false;
-    return this.map.toJSON({
-      baseLayer: true,
-      layers: true
-    });
-  }
-
-  outputMaptalksEnv() {
-    const data = this.map.toJSON();
-    delete data.layers;
-    return data;
-  }
-
-  outputLayerGroup() {
-    const group = this.map.getLayer('group');
-    if (group) {
-      const { layers } = group.toJSON();
-      return { layers };
-    }
-    return undefined;
-  }
-
-  outputFile() {
-    FileManager.saveToFile(this.map);
-  }
-
   remove() {
     this.envManager = undefined;
     this.map.remove();
