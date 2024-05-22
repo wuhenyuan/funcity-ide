@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-31 14:20:50
- * @LastEditTime: 2024-03-26 15:47:17
- * @LastEditors: su
+ * @LastEditTime: 2024-05-22 16:36:19
+ * @LastEditors: chris.c Chris.C@frontop.cn
  * @Description: 场景设置
  * @FilePath: \funcity-ide\src\views\build\components\environment.vue
 -->
@@ -402,7 +402,10 @@ const handleChange = (item, subItem, name) => {
         }
         if (state.sceneActiveTabs === '特效') {
           const { postEffect } = window.funcity;
-          postEffect[item.model] = JSON.parse(JSON.stringify(state[name][item.model]));
+          postEffect.updateSceneConfig({
+            [item.model]: JSON.parse(JSON.stringify(state[name][item.model]))
+          });
+          // postEffect[item.model] = JSON.parse(JSON.stringify(state[name][item.model]));
         }
       }
       // 通知更新历史记录

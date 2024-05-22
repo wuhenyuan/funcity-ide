@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-11-24 15:30:56
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-03-11 11:28:00
+ * @LastEditTime: 2024-05-22 16:41:47
  * @Description: GroupGLLayer 特效管理
  */
 export default class PostEffect {
@@ -45,24 +45,31 @@ export default class PostEffect {
       writable: false,
       configurable: false
     });
-    return new Proxy(this, {
-      get: (target, property) => target[property],
-      set: (target, property, value) => {
-        const sceneConfig = this._layer.getSceneConfig();
-        if (property === 'enable') {
-          target[property] = value;
-        }
-        if (PostEffect.isEqualArr(Object.keys(value), Object.keys(target[property]))) {
-          target[property] = value;
-        }
-        this._layer.setSceneConfig(
-          Object.assign(sceneConfig, {
-            postProcess: target
-          })
-        );
-        return true;
-      }
-    });
+    // return new Proxy(this, {
+    //   get: (target, property) => target[property],
+    //   set: (target, property, value) => {
+    //     const sceneConfig = this._layer.getSceneConfig();
+    //     if (property === 'enable') {
+    //       target[property] = value;
+    //     }
+    //     if (PostEffect.isEqualArr(Object.keys(value), Object.keys(target[property]))) {
+    //       target[property] = value;
+    //     }
+    //     this._layer.setSceneConfig(
+    //       Object.assign(sceneConfig, {
+    //         postProcess: target
+    //       })
+    //     );
+    //     return true;
+    //   }
+    // });
+  }
+
+  updateSceneConfig(item) {
+    const sceneConfig = this._layer.getSceneConfig();
+    const { postProcess } = sceneConfig;
+    Object.assign(postProcess, item);
+    this._layer.setSceneConfig(sceneConfig);
   }
 
   setSceneConfig(config) {
