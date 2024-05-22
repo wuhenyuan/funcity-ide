@@ -2,7 +2,7 @@
 /*
  * @Author: your name
  * @Date: 2021-05-13 16:35:26
- * @LastEditTime: 2024-04-24 15:51:49
+ * @LastEditTime: 2024-05-22 15:10:26
  * @LastEditors: su
  * @Description: In User Settings Edit
  * @FilePath: \funcity-ide\src\utils\util.js
@@ -282,4 +282,7 @@ export const mergeData = (data1, data2) => {
 
   deepMerge(result, data2);
   return result;
+};
+export const hasOwn = (obj, keyName) => {
+  return Object.prototype.hasOwnProperty.call(obj, keyName);
 };
