@@ -1,9 +1,9 @@
 <!--
  * @Author: your name
  * @Date: 2023-04-23 14:08:27
- * @LastEditTime: 2024-05-16 20:19:29
+ * @LastEditTime: 2024-05-22 16:36:11
  * @LastEditors: su
- * @Description: 
+ * @Description:
  * @FilePath: \funcity-ide\src\components\ft-element\upload.vue
 -->
 <template>
@@ -197,7 +197,8 @@ watch(
     } else {
       modelData.value = n;
     }
-  }
+  },
+  { immediate: true }
 );
 </script>
 <style lang="scss" scoped>

@@ -3,57 +3,6 @@ import { acceptList } from '@/option/config';
 
 // 外部场景
 export const sceneForm = [
-  // {
-  //   name: '有向光',
-  //   disabled: false,
-  //   model: 'dirctionLight',
-  //   type: 'collapse',
-  //   config: [
-  //     {
-  //       type: `slider-input`,
-  //       name: '方向 X',
-  //       model: 'dirctionX',
-  //       min: -1,
-  //       max: 1,
-  //       step: 0.01
-  //     },
-  //     {
-  //       type: `slider-input`,
-  //       name: 'Y',
-  //       model: 'dirctionY',
-  //       min: -1,
-  //       max: 1,
-  //       step: 0.01
-  //     },
-  //     {
-  //       type: `slider-input`,
-  //       name: 'Z',
-  //       model: 'dirctionZ',
-  //       min: -1,
-  //       max: 1,
-  //       step: 0.01
-  //     },
-  //     {
-  //       type: 'color',
-  //       name: '颜色',
-  //       model: 'color',
-  //       format: 'rgb'
-  //     }
-  //   ]
-  // },
-  // {
-  //   name: '阴影',
-  //   disabled: true,
-  //   model: 'shadow',
-  //   subModel: 'enable',
-  //   type: 'collapse',
-  //   config: [
-  //     { type: 'select', name: '质量', model: 'quality', data: quality },
-  //     { type: 'color', name: '颜色', model: 'color', format: 'rgb' },
-  //     { type: `slider-input`, name: '透明度', model: 'opacity', min: 0, max: 1, step: 0.01 },
-  //     { type: `slider-input`, name: '模糊偏移', model: 'blurOffset', min: 1, max: 3, step: 1 }
-  //   ]
-  // },
   {
     name: '环境光',
     disabled: false,
@@ -61,7 +10,7 @@ export const sceneForm = [
     type: 'collapse',
     config: [
       {
-        type: 'hdr',
+        type: 'upload',
         name: 'HDR',
         model: 'HDR',
         accept: acceptList['3'],
