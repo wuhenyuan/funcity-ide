@@ -32,6 +32,7 @@ export default class LayerHandler {
     this.citys = [];
     this.initLabor();
     this.terrainLayer = new TerrainLayer(this.map.getLayer('group'));
+    this.curLayers = {};
   }
 
   setStyleList(styleList) {
@@ -44,6 +45,9 @@ export default class LayerHandler {
     const lyrsdata = this.formatLayerData(layers, type);
     const lyrconfig = { layers: lyrsdata[0], type };
     this.indexDB = new IndexDBCache(this.loadLayers.bind(this, lyrconfig));
+    lyrsdata[0].forEach((lyr) => {
+      this.curLayers[lyr.id] = lyr;
+    });
     return lyrsdata[1];
   }
 
@@ -435,6 +439,7 @@ export default class LayerHandler {
       default:
         break;
     }
+    delete this.curLayers[lyr.id];
   }
 
   handleProcess(layerlength, type) {
