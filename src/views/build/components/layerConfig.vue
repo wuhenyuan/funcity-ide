@@ -132,7 +132,11 @@
             :dic="loadingAccuracy"
             placeholder="请选择"
             @change="
-              handleChange('maxGPUMemory', state.data.rightSideOptions.maximumScreenSpaceError, _)
+              handleChange(
+                'maximumScreenSpaceError',
+                state.data.rightSideOptions.maximumScreenSpaceError,
+                _
+              )
             "
           />
         </el-form-item>
@@ -1596,7 +1600,7 @@ watch(
 );
 
 watch(
-  () => state.data.rightSideOptions.ambientLight,
+  () => state.data.rightSideOptions?.ambientLight,
   (n) => {
     if (state.data.name === '倾斜摄影') state.ambientLight = formatColor(n);
   },
