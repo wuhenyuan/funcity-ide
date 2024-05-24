@@ -4,7 +4,7 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2024-03-25 14:52:03
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-04-19 17:05:17
+ * @LastEditTime: 2024-05-24 10:41:37
  * @FilePath: \funcity-ide\src\funcity\core\entity\model\Model.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -38,8 +38,8 @@ export default class Model extends BaseObject {
     dracoLoader.setDecoderPath('three/examples/jsm/libs/draco/');
     loader.setDRACOLoader(dracoLoader);
 
-    const { url, id, name } = this.options;
-    const { position, scale, rotation, isAnimationPlay, isAnimationLoop, renderOrder } =
+    const { url, id, name, minZoom, maxZoom } = this.options;
+    const { position, scale, rotation, isAnimationPlay, isAnimationLoop, renderOrder, colorSpace } =
       this.options.rightSideOptions;
     loader.load(setMinioUrl(url, this.viewer.baseUrl), (model) => {
       const child = model.scene;
@@ -60,8 +60,10 @@ export default class Model extends BaseObject {
           v.material.needsUpdate = true;
         }
       });
+      this.options.minZoom = minZoom || 0;
+      this.options.maxZoom = maxZoom || 25;
       this.getObject3d().add(child);
-
+      this.setColorSpace(colorSpace);
       this.setScale(scale);
       this.setRotation(rotation);
       this.setPosition(position);
@@ -79,6 +81,11 @@ export default class Model extends BaseObject {
         options.onload();
       }
     });
+  }
+
+  setZoom(type, value) {
+    this.options[type] = value;
+    this.viewer.map.fire('zoomend');
   }
 
   setLoop(isBool) {
@@ -119,6 +126,38 @@ export default class Model extends BaseObject {
     this.object3d.rotation.set(...rotation.map((v) => THREE.MathUtils.degToRad(v)));
   }
 
+  setColorSpace(type) {
+    let ctype = THREE.SRGBColorSpace;
+    ctype = type === THREE.SRGBColorSpace ? type : THREE.LinearSRGBColorSpace;
+    const mapList = [
+      'map',
+      'lightMap',
+      'emmisiveMap',
+      'alphaMap',
+      'aoMap',
+      'roughnessMap',
+      'metalnessMap',
+      'normalMap'
+    ];
+    this.getObject3d().traverse((mesh) => {
+      if (mesh.isMesh) {
+        // eslint-disable-next-line no-shadow
+        mapList.forEach((v) => {
+          if (mesh.material[v]) {
+            mesh.material[v].colorSpace = ctype;
+            mesh.material[v].needsUpdate = true;
+          }
+        });
+        if (ctype === THREE.SRGBColorSpace) {
+          mesh.material.color.convertSRGBToLinear();
+        } else {
+          mesh.material.color.convertLinearToSRGB();
+        }
+        mesh.material.needsUpdate = true;
+      }
+    });
+  }
+
   update(key, val) {
     switch (key) {
       case 'position':
@@ -138,6 +177,13 @@ export default class Model extends BaseObject {
         break;
       case 'renderOrder':
         this.setRenderOrder(val);
+        break;
+      case 'colorSpace':
+        this.setColorSpace(val);
+        break;
+      case 'minZoom':
+      case 'maxZoom':
+        this.setZoom(key, val);
         break;
       default:
         break;
