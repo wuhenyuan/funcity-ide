@@ -13,6 +13,8 @@ import '@maptalks/transcoders.crn';
 import '@maptalks/transcoders.ktx2';
 import { generateRandom } from '@/funcity/utils/common';
 
+window.Geo3DTilesLayer = Geo3DTilesLayer;
+
 export const formatColor = (rgb) => {
   if (typeof rgb === 'string') {
     const match = rgb.match(/^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/);
@@ -37,12 +39,12 @@ export default class FTGeo3DTilesLayer {
     this.opts = {
       maxGPUMemory: this.options.rightSideOptions.maxGPUMemory,
       offset: this.options.rightSideOptions.offset,
-      maximumScreenSpaceError: this.options.rightSideOptions.maximumScreenSpaceError,
       services: [
         {
           url: this.options.rightSideOptions.url,
           heightOffset: this.options.rightSideOptions.heightOffset,
-          ambientLight: this.options.rightSideOptions.ambientLight
+          ambientLight: this.options.rightSideOptions.ambientLight,
+          maximumScreenSpaceError: this.options.rightSideOptions.maximumScreenSpaceError
         }
       ]
     };
@@ -55,10 +57,13 @@ export default class FTGeo3DTilesLayer {
         this.opts.offset[`${key.at(-2)}`] = value;
       } else if (key === 'ambientLight') {
         this.opts.services[0][key] = formatColor(value);
+      } else if (this.opts[key]) {
+        this.opts[key] = value;
       } else {
-        this.opts[key] = value ?? (this.opts.services[0][key] = value);
+        this.opts.services[0][key] = value;
       }
     }
+    console.log(this.opts);
     this.layer = new Geo3DTilesLayer(this.options.id || generateRandom(), this.opts);
     if (options.onload) {
       options.onload();
@@ -92,6 +97,7 @@ export default class FTGeo3DTilesLayer {
       case 'offset[1]':
       case 'url':
       case 'maxGPUMemory':
+      case 'maximumScreenSpaceError':
       case 'ambientLight':
         this.updateConfig(key, value);
         break;
