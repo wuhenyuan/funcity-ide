@@ -26,15 +26,15 @@ import { mapConfig, sceneConfig } from '../config/default';
 import LightsControl from './ThreeManager/LightsControl';
 import EnvManager from './EnvManager';
 import Tools from '../utils/Tools';
-import FileManager from './FileManager';
 import ViewControl from './ViewControl';
 import PostEffect from './PostEffect';
+import EventHandle from './eventHandle';
 // eslint-disable-next-line import/no-named-as-default
 import LayerHandler from './LayerHandler';
 // import Composer from './ThreeManager/composer/composer';
 import SkyBox from './skybox';
 import LightHandler from './ThreeManager/LightHandler';
-import ExportUtil from '../utils/exportUtil';
+// import ExportUtil from '../utils/exportUtil';
 
 export class Funcity {
   constructor(dom, config, baseUrl, styleList, options = {}) {
@@ -61,7 +61,7 @@ export class Funcity {
     } else {
       curconfig = config;
     }
-    const result = this.formatConfig(curconfig);
+    const result = EventHandle.formatConfig(curconfig);
     const threeConfig = curconfig.environment;
     this.init(dom, result, threeConfig, baseUrl);
   }
@@ -179,7 +179,15 @@ export class Funcity {
     });
     this.defaultView = config.defaultView;
 
-    const threeLayer = this.initThreeLayer(map);
+    const threeLayer = new ThreeLayer('threeLayer', {
+      forceRenderOnMoving: false,
+      forceRenderOnRotating: false,
+      animation: false,
+      geometryEvents: false,
+      hitDetect: false,
+      fps: 1,
+      zIndex: 1000
+    });
     threeLayer.prepareToDraw = () => {
       const renderer = threeLayer.getThreeRenderer();
       renderer.shadowMap.enabled = true;
@@ -232,18 +240,6 @@ export class Funcity {
       configurable: false
     });
     return viewer;
-  }
-
-  initThreeLayer() {
-    return new ThreeLayer('threeLayer', {
-      forceRenderOnMoving: false,
-      forceRenderOnRotating: false,
-      animation: false,
-      geometryEvents: false,
-      hitDetect: false,
-      fps: 1,
-      zIndex: 1000
-    });
   }
 
   animatiionThree(viewer, threeLayer) {
@@ -320,9 +316,13 @@ export class Funcity {
       };
     };
 
-    const viewer = config
-      ? this.initByConfig(dom, config, threeConfig, baseUrl, threeLoadedHandler(this.styleList))
-      : this.create(dom, baseUrl);
+    const viewer = this.initByConfig(
+      dom,
+      config,
+      threeConfig,
+      baseUrl,
+      threeLoadedHandler(this.styleList)
+    );
 
     window.viewer = viewer;
     const { map } = viewer;
@@ -506,74 +506,6 @@ export class Funcity {
 
   removeLayer(lyr) {
     this.layerHandler.removeLayer(lyr);
-  }
-
-  create(dom, baseUrl) {
-    const viewer = {};
-    Object.defineProperty(viewer, 'document', {
-      value: dom,
-      enumerable: false,
-      writable: false,
-      configurable: false
-    });
-    const map = new maptalks.Map(dom, { ...Tools.copy(mapConfig), seamlessZoom: false });
-    Object.defineProperty(viewer, 'map', {
-      value: map,
-      enumerable: false,
-      writable: false,
-      configurable: false
-    });
-    this.defaultView = {
-      center: [...mapConfig.center],
-      zoom: mapConfig.zoom,
-      pitch: mapConfig.pitch,
-      bearing: mapConfig.bearing
-    };
-    // 生成默认threeLayer图层
-    const threeLayer = new ThreeLayer('threeLayer', {
-      interactive: true,
-      forceRenderOnMoving: true,
-      forceRenderOnRotating: true,
-      animation: false
-    });
-    // eslint-disable-next-line sonarjs/no-identical-functions
-    threeLayer.prepareToDraw = () => {
-      this.lightsControl = new LightsControl(viewer);
-      this.animatiionThree(viewer, threeLayer);
-    };
-
-    // 根图层-必须
-    const groupLayer = new GroupGLLayer('group', [threeLayer], {
-      sceneConfig,
-      onlyWebGL1: false
-    });
-    groupLayer.on('postprocessstart', () => {
-      console.log('开始后处理。。。。。。。。。');
-    });
-
-    groupLayer.addTo(map);
-    map.groupLayer = groupLayer;
-    Object.defineProperty(viewer, 'groupLayer', {
-      value: groupLayer,
-      enumerable: false,
-      writable: false,
-      configurable: false
-    });
-
-    Object.defineProperty(viewer, 'threeLayer', {
-      value: threeLayer,
-      enumerable: false,
-      writable: false,
-      configurable: false
-    });
-
-    Object.defineProperty(viewer, 'baseUrl', {
-      value: baseUrl || process.env.VITE_APP_API_BASE_URL,
-      enumerable: false,
-      writable: false,
-      configurable: false
-    });
-    return viewer;
   }
 
   remove() {
