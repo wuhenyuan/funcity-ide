@@ -762,7 +762,7 @@ export default class GeoPolygon {
     const newtexture = new THREE.TextureLoader().load(setMinioUrl(opts.url, this.viewer.baseUrl));
     newtexture.wrapS = THREE.RepeatWrapping;
     newtexture.wrapT = THREE.RepeatWrapping;
-    newtexture.repeat.set(...opts.UVscale);
+    newtexture.repeat.set(1 / opts.UVscale[0], 1 / opts.UVscale[1]);
     newtexture.offset.set(...opts.UVOffset);
     newtexture.roll = opts.UVroll;
     return newtexture;
