@@ -852,6 +852,7 @@ export default class GeoPolygon {
             mesh.options.bloom = false;
           }
         });
+        this.addWindowMat(this.layer.meshs);
       }
     }
   }
