@@ -355,6 +355,12 @@ export class Funcity {
         this.viewControl.autoRotate(config.viewpoint.isAutoRotate);
       }
     }
+    this.eventHandle = new EventHandle(viewer, {
+      lightHandler: this.lightHandler,
+      postEffect: this.postEffect,
+      envManager: this.envManager,
+      layerHandler: this.layerHandler
+    });
     this.map = map;
     this.viewer = viewer;
     this.viewer.funcity = this;
