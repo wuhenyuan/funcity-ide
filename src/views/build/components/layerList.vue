@@ -302,7 +302,7 @@ const getListIds = (params) => {
 };
 // 双击改名 城市要素图层不允许重命名
 const handleEditable = (data, node) => {
-  if (node.level === 1 || data.areaCode) return;
+  if (node.level === 1 || data.areaCode || data.type === 'TileLayer') return;
   state.editableNode = data;
 };
 const handleChangeLabel = (params) => {
