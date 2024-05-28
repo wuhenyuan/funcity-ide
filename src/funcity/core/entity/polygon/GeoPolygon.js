@@ -22,8 +22,6 @@ import Tools from '../../../utils/Tools';
 import Ocean from '../../../effects/Ocean';
 import request from '../../../utils/axios';
 import River from '../../../effects/river';
-import { getAllCityLayersEdit } from '../../../../api/build';
-import { getDateTime } from '../../../../utils/util';
 // import texWaveNormal from '../../../data/waterTexture/texWaveNormal.png';
 // import texWavePerturbation from '../../../data/waterTexture/texWavePerturbation.png';
 
@@ -37,91 +35,12 @@ export default class GeoPolygon {
       建筑效果: 'buildingStyle',
       水体效果: 'waterStyle'
     };
-    const curopt = GeoPolygon.handleOldConfig(options);
-    this.curOptions = curopt.rightSideOptions;
+    this.curOptions = options.rightSideOptions;
 
-    this.curstyle = curopt.rightSideOptions[this.optionsField[curopt.rightSideOptions.renderType]];
+    this.curstyle =
+      options.rightSideOptions[this.optionsField[options.rightSideOptions.renderType]];
 
-    this.initLayerByOpt(viewer, curopt);
-  }
-
-  static handleOldConfig(options) {
-    let ischange = false;
-    if (
-      !options.rightSideOptions.planStyle.windowFill.UVOffset ||
-      !options.rightSideOptions.planStyle.windowFill.uvFilter
-    ) {
-      options.rightSideOptions.planStyle.windowFill = {
-        enable: false, // 是否启用
-        fillByKey: '', // 根据字段大小贴图
-        // UVType: '环绕', // 贴图样式，分【环绕】和【随贴图】两种形式
-        windowColor: 'rgb(233,133,233)', // 窗体颜色
-        lightIntensity: 10,
-        uvFilter: {
-          fieldType: 'number',
-          filterArr: {
-            0: {
-              winodwUrl: options.rightSideOptions.planStyle.windowFill.fillByKey
-            },
-            7: {
-              winodwUrl: ''
-            },
-            13: {
-              winodwUrl: ''
-            }
-          }
-        },
-        UVOffset: [0, 0], // 窗体偏移
-        UVscale: [1, 1], // 窗体重复
-        UVroll: [1, 1] // 窗体滚动
-      };
-      ischange = true;
-    }
-    if (
-      !options.rightSideOptions.buildingStyle.windowFill.UVOffset ||
-      !options.rightSideOptions.planStyle.windowFill.uvFilter
-    ) {
-      options.rightSideOptions.buildingStyle.windowFill = {
-        enable: false, // 是否启用
-        fillByKey: '', // 根据字段大小贴图
-        // UVType: '环绕', // 贴图样式，分【环绕】和【随贴图】两种形式
-        windowColor: 'rgb(233,133,233)', // 窗体颜色
-        lightIntensity: 10,
-        uvFilter: {
-          fieldType: 'number',
-          filterArr: {
-            0: {
-              winodwUrl: options.rightSideOptions.buildingStyle.windowFill.fillByKey
-            },
-            7: {
-              winodwUrl: ''
-            },
-            13: {
-              winodwUrl: ''
-            }
-          }
-        },
-        UVOffset: [0, 0], // 窗体偏移
-        UVscale: [1, 1], // 窗体重复
-        UVroll: [1, 1] // 窗体滚动
-      };
-      ischange = true;
-    }
-    if (ischange) {
-      const result = {
-        id: options.id,
-        historyName: '修改图层',
-        moduleId: localStorage.getItem('sceneId'),
-        config: JSON.stringify({ ...options, updatedTime: getDateTime() }),
-        activeStatus: true,
-        dataType: 'system',
-        enable: options.enable
-      };
-      // 更新后台数据
-      getAllCityLayersEdit(result);
-    }
-
-    return options;
+    this.initLayerByOpt(viewer, options);
   }
 
   setCurStyle(rightSideOptions) {
