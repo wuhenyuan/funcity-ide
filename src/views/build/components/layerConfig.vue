@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-11-27 16:39:39
- * @LastEditTime: 2024-05-13 14:54:13
+ * @LastEditTime: 2024-05-28 17:24:44
  * @LastEditors: su
  * @Description: 图层设置
  * @FilePath: \funcity-ide\src\views\build\components\layerConfig.vue
@@ -10,7 +10,7 @@
   <div class="layer-config">
     <el-form-item label="图层名称">
       <ft-input
-        :disabled="true"
+        :disabled="state.data.area || state.data.type === 'TileLayer'"
         v-model="state.data.name"
         @change="handleChange('name', state.data.name)"
       />
