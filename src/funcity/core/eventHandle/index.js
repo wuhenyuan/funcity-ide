@@ -1,5 +1,4 @@
 /* eslint-disable no-param-reassign */
-/* eslint-disable no-new */
 /*
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-11-28 14:36:33
@@ -12,7 +11,11 @@
 import LayerHandler from '../LayerHandler';
 
 export default class EventHandle {
-  constructor(viewer) {
+  constructor(viewer, handles) {
+    const handlekeys = Object.keys(handles);
+    handlekeys.forEach((k) => {
+      this[k] = handles[k];
+    });
     this.viewer = viewer;
     this.map = viewer.map;
   }
@@ -104,5 +107,11 @@ export default class EventHandle {
       layers: params.layers,
       ...data
     };
+  }
+
+  switchLayerVisible(list) {
+    list.forEach((lyr) => {
+      this.layerHandler.toggleLayer(lyr, lyr.enable);
+    });
   }
 }

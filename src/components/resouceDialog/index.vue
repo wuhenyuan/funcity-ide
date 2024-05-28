@@ -1,9 +1,9 @@
 <!--
  * @Author: Su
  * @Date: 2024-02-27 16:39:52
- * @LastEditTime: 2024-04-23 14:41:24
+ * @LastEditTime: 2024-05-28 10:06:06
  * @LastEditors: su
- * @Description: 
+ * @Description:
  * @FilePath: \funcity-ide\src\components\resouceDialog\index.vue
 -->
 <template>
@@ -284,14 +284,14 @@ const objectSave = (saveParams, item) => {
         return false;
       }
       const order = { right: 0, left: 1, bottom: 2, top: 3, front: 4, back: 5 };
-      const dropList = strToJson(result.other);
-      const dropListOrder = dropList.sort((a, b) => {
-        const aOrder = order[a.split('/').pop().split('.')[0]];
-        const bOrder = order[b.split('/').pop().split('.')[0]];
-        return aOrder - bOrder;
-      });
       const params = { ...item, cover: '', coverName: item.name || item.label, ...result };
       if (result.other) {
+        const dropList = strToJson(result.other);
+        const dropListOrder = dropList.sort((a, b) => {
+          const aOrder = order[a.split('/').pop().split('.')[0]];
+          const bOrder = order[b.split('/').pop().split('.')[0]];
+          return aOrder - bOrder;
+        });
         params.dropList = dropListOrder;
         params.cover = String(params.dropList[0]);
       }
