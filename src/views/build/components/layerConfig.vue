@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-11-27 16:39:39
- * @LastEditTime: 2024-05-28 17:24:44
- * @LastEditors: su
+ * @LastEditTime: 2024-05-29 17:28:14
+ * @LastEditors: chris.c Chris.C@frontop.cn
  * @Description: 图层设置
  * @FilePath: \funcity-ide\src\views\build\components\layerConfig.vue
 -->
@@ -713,7 +713,7 @@
                     :max="1"
                     :step="0.01"
                     v-model="lineStyle.symbol.uvScale[0]"
-                    @change="handleChange('UVOffset', lineStyle.symbol.uvScale, _)"
+                    @change="handleChange('uvScale', lineStyle.symbol.uvScale, _)"
                   ></ft-input>
                   <ft-input
                     type="number"
@@ -722,7 +722,7 @@
                     :max="1"
                     :step="0.01"
                     v-model="lineStyle.symbol.uvScale[1]"
-                    @change="handleChange('UVOffset', lineStyle.symbol.uvScale, _)"
+                    @change="handleChange('uvScale', lineStyle.symbol.uvScale, _)"
                   ></ft-input>
                 </div>
               </el-form-item>

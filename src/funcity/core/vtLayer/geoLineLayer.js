@@ -3,8 +3,8 @@
 /*
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-11-07 16:07:10
- * @LastEditors: cy
- * @LastEditTime: 2024-04-08 15:06:25
+ * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2024-05-29 17:32:04
  * @FilePath: \funcity-ide\src\funcity\core\vtLayer\geoPointLayer.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -14,6 +14,7 @@ import * as turf from '@turf/turf';
 import { setMinioUrl } from '../../config';
 import NormalLine from '../entity/line/NormalLine';
 import RippleWallLine from '../entity/line/RippleWallLine';
+import TubeLine from '../entity/line/TubeLine';
 
 class GeoLineLayer {
   constructor(viewer, lyr) {
@@ -27,25 +28,30 @@ class GeoLineLayer {
   async initLayerByConfig(config, options = {}) {
     const { map } = this;
     this.configs = config;
-    const { data, url } = config;
-    // 获取数据
-    let geojson = null;
-    if (data) {
-      geojson = data;
-    } else {
-      geojson = await fetch(setMinioUrl(url, this.viewer.baseUrl)).then((json) => json.json());
-    }
-    // 生成Line
-    const LineStrings = maptalks.GeoJSON.toGeometry(geojson);
-    if (LineStrings.length === 0) return;
-    this.curExtent = GeoLineLayer.computeLineExtent(LineStrings);
-    const center = turf.center(geojson);
-    config.center = center.geometry.coordinates;
-    if (!options.isinit) {
-      map.fitExtent(this.curExtent);
-    }
+    const { data, url, rightSideOptions } = config;
+    const { renderType } = rightSideOptions;
 
-    this.createLine(LineStrings, config, options.onload);
+    if (renderType === '地下管线') {
+      this.createTileLine(config, options);
+    } else {
+      // 获取数据
+      let geojson = null;
+      if (data) {
+        geojson = data;
+      } else {
+        geojson = await fetch(setMinioUrl(url, this.viewer.baseUrl)).then((json) => json.json());
+      }
+      // 生成Line
+      const LineStrings = maptalks.GeoJSON.toGeometry(geojson);
+      if (LineStrings.length === 0) return;
+      this.curExtent = GeoLineLayer.computeLineExtent(LineStrings);
+      const center = turf.center(geojson);
+      config.center = center.geometry.coordinates;
+      if (!options.isinit) {
+        map.fitExtent(this.curExtent);
+      }
+      this.createLine(LineStrings, config, options.onload);
+    }
   }
 
   static computeLineExtent(lineStrings) {
@@ -58,9 +64,26 @@ class GeoLineLayer {
 
   fitExtent(layer) {
     if (!this.resource[layer.id]) return;
+    if (this.resource[layer.id].fitExtent) {
+      this.resource[layer.id].fitExtent();
+      return;
+    }
     this.map.fitExtent(this.resource[layer.id].extent);
   }
 
+  // 创建 管线
+  createTileLine(config, options) {
+    const entity = new TubeLine(this.viewer, config);
+    if (!options.isinit) {
+      this.viewer.map.fitExtent(this.curExtent);
+    }
+    this.resource[config.id] = entity;
+    if (options.onload) {
+      options.onload();
+    }
+  }
+
+  // 创建 普通线/3D围栏
   createLine(LineStrings, config, callback) {
     const { renderType } = config.rightSideOptions;
     let entity = null;
