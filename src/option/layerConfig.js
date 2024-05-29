@@ -371,6 +371,11 @@ export const layerLinesDic = [
     label: '3D围栏',
     value: '3D围栏',
     disabled: false
+  },
+  {
+    label: '地下管线',
+    value: '地下管线',
+    disabled: false
   }
 ];
 export const layerPointsDic = [
@@ -439,6 +444,14 @@ export const heightKey = [
 export const polygonRenderType = [
   { label: '普通线', value: '普通线' },
   { label: '3d围栏', value: '3d围栏' }
+];
+export const tubeType = [
+  { label: '圆形管', value: 'round-tube' },
+  { label: '方形管', value: 'square-tube' }
+];
+export const metricType = [
+  { label: 'm', value: 'm' },
+  { label: 'cm', value: 'cm' }
 ];
 export const emitMultiplicative = [
   { label: '相加', value: 0 },
