@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-12-06 15:03:11
- * @LastEditTime: 2024-04-09 10:43:58
+ * @LastEditTime: 2024-05-29 11:49:20
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\view\index.vue
@@ -13,12 +13,13 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue';
+import { computed, nextTick, onMounted, ref } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { getAllCityLayers } from '@/api/build';
 import LoadingController from '@/utils/loading';
+import { registerJsList } from '@/utils/file';
 
-const { ftcity } = window;
+// const { ftcity } = window;
 // const { VITE_APP_MINIO_BASE_URL } = process.env;
 
 const router = useRouter();
@@ -71,25 +72,27 @@ const getDataForParse = (data) => {
     };
   });
 };
-
 const setInitCity = (configData) => {
   const maptalksCanvas = maptalkcanvas.value;
   maptalksCanvas.width = maptalksCanvas.offsetWidth;
   maptalksCanvas.height = maptalksCanvas.offsetHeight;
   console.log(configData);
-  // const map = new funcityTools.MapInit(maptalksCanvas, configData[0], VITE_APP_MINIO_BASE_URL);
-  const map = new ftcity.Funcity(
-    maptalksCanvas,
-    configData[0],
-    process.env.VITE_APP_MINIO_BASE_URL,
-    []
-  );
+  registerJsList(['/vendor/ftcity.js']).then(() => {
+    const { ftcity } = window;
+    const map = new ftcity.Funcity(
+      maptalksCanvas,
+      configData[0],
+      process.env.VITE_APP_MINIO_BASE_URL,
+      []
+    );
 
-  window.maptalksmap = map;
-  loadingController.hideLoading();
-  maptalksCanvas.addEventListener('resize', () => {
-    this.funcityMap.resizeMap();
+    window.maptalksmap = map;
+    loadingController.hideLoading();
+    maptalksCanvas.addEventListener('resize', () => {
+      this.funcityMap.resizeMap();
+    });
   });
+  // const map = new funcityTools.MapInit(maptalksCanvas, configData[0], VITE_APP_MINIO_BASE_URL);
 };
 const initByEditorId = (id) => {
   // 获取场景配置
@@ -109,11 +112,13 @@ const initByEditorId = (id) => {
   // }
 };
 onMounted(() => {
-  if (!viewId) {
-    router.push('/login');
-  } else {
-    initByEditorId(viewId);
-  }
+  nextTick(() => {
+    if (!viewId) {
+      router.push('/login');
+    } else {
+      initByEditorId(viewId);
+    }
+  });
   loadingController.showLoading(90);
 });
 </script>

@@ -2,7 +2,7 @@
 /*
  * @Author: Su
  * @Date: 2024-03-12 10:27:12
- * @LastEditTime: 2024-03-25 18:27:33
+ * @LastEditTime: 2024-05-29 11:43:44
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\utils\file.js
@@ -155,4 +155,39 @@ export function getVideoBase64(url, type = 'jpeg') {
       resolve(dataURL);
     });
   });
+}
+
+export function registerJs(url) {
+  return new Promise((resolve, reject) => {
+    const id = url.replace(/\/|\./g, '');
+    if (document.getElementById(id)) {
+      resolve(url);
+    } else {
+      const dom = document.createElement('script');
+      dom.id = id;
+      dom.defer = true;
+      dom.type = 'text/javascript';
+      dom.src = url;
+      document.head.appendChild(dom);
+
+      dom.onload = () => {
+        resolve(url);
+      };
+      dom.onerror = (err) => {
+        reject(err);
+      };
+    }
+  });
+}
+/**
+ * @method 按需加载多个文件
+ * @param list 文件路径
+ * */
+export async function registerJsList(list) {
+  try {
+    return await Promise.all(list.map((item) => registerJs(item)));
+  } catch (err) {
+    console.log(err);
+    throw err;
+  }
 }
