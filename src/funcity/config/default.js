@@ -225,6 +225,7 @@ export const LineGeojsonRightOptions = {
     }
   },
   style_tube: {
+    altitude: 0,
     dataConfig: {
       type: 'round-tube', // square-tube,round-tube
       radialSements: 8,
