@@ -160,7 +160,7 @@ export const LineGeojsonRightOptions = {
   maxZoom: 22,
   minZoom: 0,
   // 图层类型
-  renderType: '普通线', // 普通线、管状线
+  renderType: '普通线', // 普通线/3d围栏/管线
   ftMaterialType: 'ripple',
   style: {
     // 透明度
@@ -223,8 +223,27 @@ export const LineGeojsonRightOptions = {
       // 发光
       bloom: false
     }
+  },
+  style_tube: {
+    dataConfig: {
+      type: 'round-tube', // square-tube,round-tube
+      radialSements: 8,
+      metric: 'm' // cm, m
+    },
+    symbol: {
+      lineColor: '#ffffff',
+      lineWidth: 10,
+      lineHeight: 10,
+      linePatternFile: '',
+      uvScale: [1, 1],
+      linePatternAnimSpeed: 0,
+      linePatternGap: 0,
+      metallicFactor: 0,
+      roughnessFactor: 0
+    }
   }
 };
+
 export const PointGeojsonRightOptions = {
   // 多级设置 区间
   // zoomId: '0-22',
@@ -559,3 +578,5 @@ export const ModelConfig = {
     colorSpace: 'srgb' // 颜色空间 ['srgb', 'srgb-linear']
   }
 };
+
+export const TubeConfig = {};
