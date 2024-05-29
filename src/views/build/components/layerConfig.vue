@@ -330,9 +330,13 @@
           >
           </ft-select>
         </el-form-item>
-        <el-form-item label="透明度">
+        <el-form-item
+          label="透明度"
+          v-if="
+            state.data.dataType === 'line' && state.data.rightSideOptions.renderType !== '地下管线'
+          "
+        >
           <ft-slider-input
-            v-if="state.data.dataType === 'line'"
             :min="0"
             :max="1"
             :step="0.01"
@@ -362,7 +366,12 @@
             @change="handleChange('opacity', state.data.rightSideOptions.opacity, _)"
           />
         </el-form-item>
-        <el-form-item v-if="state.data.dataType === 'line'" label="离地高度">
+        <el-form-item
+          v-if="
+            state.data.dataType === 'line' && state.data.rightSideOptions.renderType !== '地下管线'
+          "
+          label="离地高度"
+        >
           <ft-input
             type="number"
             :controls="false"
@@ -382,6 +391,67 @@
             v-model="lineStyle.height"
             @change="handleChange('height', lineStyle.height, _)"
           ></ft-input>
+        </el-form-item>
+        <el-form-item
+          v-if="
+            state.data.dataType === 'line' && state.data.rightSideOptions.renderType === '地下管线'
+          "
+          label="管道类型"
+        >
+          <ft-select
+            v-model="state.data.rightSideOptions.style_tube.dataConfig.type"
+            :dic="tubeType"
+            @change="
+              handleChange('type', state.data.rightSideOptions.style_tube.dataConfig.type, _)
+            "
+          >
+          </ft-select>
+        </el-form-item>
+        <el-form-item
+          v-if="
+            state.data.rightSideOptions.style_tube.dataConfig.type === 'round-tube' &&
+            state.data.rightSideOptions.renderType === '地下管线'
+          "
+          label="分片数量"
+        >
+          <ft-input
+            v-model="state.data.rightSideOptions.style_tube.dataConfig.radialSements"
+            type="number"
+            @change="
+              handleChange(
+                'radialSements',
+                state.styleConfig.style_tube.dataConfig.radialSements,
+                _
+              )
+            "
+          />
+        </el-form-item>
+        <el-form-item
+          v-if="
+            state.data.dataType === 'line' && state.data.rightSideOptions.renderType === '地下管线'
+          "
+          label="尺寸单位"
+        >
+          <ft-select
+            v-model="state.data.rightSideOptions.style_tube.dataConfig.metric"
+            :dic="metricType"
+            @change="
+              handleChange('metric', state.data.rightSideOptions.style_tube.dataConfig.metric, _)
+            "
+          >
+          </ft-select>
+        </el-form-item>
+        <el-form-item
+          v-if="
+            state.data.dataType === 'line' && state.data.rightSideOptions.renderType === '地下管线'
+          "
+          label="海拔高度"
+        >
+          <ft-input
+            v-model="state.data.rightSideOptions.style_tube.altitude"
+            type="number"
+            @change="handleChange('altitude', state.data.rightSideOptions.style_tube.altitude, _)"
+          />
         </el-form-item>
         <el-form-item v-if="state.data.dataType === 'point'" label="拔高倍数">
           <ft-input
@@ -586,6 +656,118 @@
                   ></el-switch>
                 </el-form-item>
               </el-tab-pane>
+            </el-tabs>
+          </template>
+          <template v-if="state.data.rightSideOptions.renderType === '地下管线'">
+            <el-tabs
+              v-model="state.data.rightSideOptions.ftMaterialType"
+              @tab-change="handleChange('ftMaterialType', state.data.rightSideOptions, _)"
+            >
+              <el-form-item label="管线颜色">
+                <ft-color-picker
+                  v-model="lineStyle.symbol.lineColor"
+                  format="rgb"
+                  showInput
+                  @change="handleChange('lineColor', lineStyle.symbol.lineColor, _)"
+                />
+              </el-form-item>
+              <el-form-item label="管线尺寸">
+                <ft-input
+                  :min="0"
+                  :step="0.1"
+                  type="number"
+                  showInput
+                  v-model="lineStyle.symbol.lineWidth"
+                  @change="handleChange('lineWidth', lineStyle.symbol.lineWidth, _)"
+                />
+              </el-form-item>
+              <el-form-item label="管线高度">
+                <ft-input
+                  :min="0"
+                  :step="0.1"
+                  type="number"
+                  showInput
+                  v-model="lineStyle.symbol.lineHeight"
+                  @change="handleChange('lineHeight', lineStyle.symbol.lineHeight, _)"
+                />
+              </el-form-item>
+              <el-form-item label="填充图片">
+                <div class="upload-box">
+                  <ft-upload
+                    v-model="lineStyle.symbol.linePatternFile"
+                    :multiple="false"
+                    :accept="['.jpg', '.jpeg', '.png']"
+                    resourceType="1"
+                    :showFileList="true"
+                    :resouceUpload="true"
+                    @change="handleChange('linePatternFile', lineStyle.symbol.linePatternFile, _)"
+                  />
+                </div>
+              </el-form-item>
+              <el-form-item label="缩放比例">
+                <div class="flex flex-100">
+                  <ft-input
+                    type="number"
+                    bottomLabel="x"
+                    :min="-1"
+                    :max="1"
+                    :step="0.01"
+                    v-model="lineStyle.symbol.uvScale[0]"
+                    @change="handleChange('UVOffset', lineStyle.symbol.uvScale, _)"
+                  ></ft-input>
+                  <ft-input
+                    type="number"
+                    bottomLabel="y"
+                    :min="-1"
+                    :max="1"
+                    :step="0.01"
+                    v-model="lineStyle.symbol.uvScale[1]"
+                    @change="handleChange('UVOffset', lineStyle.symbol.uvScale, _)"
+                  ></ft-input>
+                </div>
+              </el-form-item>
+              <el-form-item label="填充动画">
+                <ft-input
+                  :min="0"
+                  :step="0.1"
+                  type="number"
+                  showInput
+                  v-model="lineStyle.symbol.linePatternAnimSpeed"
+                  @change="
+                    handleChange('linePatternAnimSpeed', lineStyle.symbol.linePatternAnimSpeed, _)
+                  "
+                />
+              </el-form-item>
+              <el-form-item label="纹理间隔">
+                <ft-input
+                  :min="0"
+                  :step="0.1"
+                  type="number"
+                  showInput
+                  v-model="lineStyle.symbol.linePatternGap"
+                  @change="handleChange('linePatternGap', lineStyle.symbol.linePatternGap, _)"
+                />
+              </el-form-item>
+              <el-form-item label="金属度">
+                <ft-slider-input
+                  :min="0"
+                  :max="1"
+                  :step="0.01"
+                  showInput
+                  v-model="lineStyle.symbol.metallicFactor"
+                  @change="handleChange('metallicFactor', lineStyle.symbol.metallicFactor, _)"
+                />
+              </el-form-item>
+              <el-form-item label="粗糙度">
+                <ft-slider-input
+                  :min="0"
+                  :max="1"
+                  :step="0.01"
+                  showInput
+                  v-model="lineStyle.symbol.roughnessFactor"
+                  @change="handleChange('roughnessFactor', lineStyle.symbol.roughnessFactor, _)"
+                />
+              </el-form-item>
             </el-tabs>
           </template>
         </template>
@@ -1462,7 +1644,9 @@ import {
   emitMultiplicative,
   direction,
   maxGPUMemory,
-  loadingAccuracy
+  loadingAccuracy,
+  tubeType,
+  metricType
 } from '@/option/layerConfig';
 import { getDateTime } from '@/utils/util';
 import polygonConfig from '@/views/build/components/configuration/polygonConfig.vue';
@@ -1491,7 +1675,8 @@ const dataTypeDic = computed(() => {
 const lineStyle = computed(() => {
   const style = {
     普通线: state.data.rightSideOptions.style,
-    '3D围栏': state.data.rightSideOptions.style_rippleWall
+    '3D围栏': state.data.rightSideOptions.style_rippleWall,
+    地下管线: state.data.rightSideOptions.style_tube
   };
   return style[state.data.rightSideOptions.renderType];
 });
