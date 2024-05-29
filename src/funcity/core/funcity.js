@@ -1,3 +1,4 @@
+/* eslint-disable no-unused-expressions */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-unused-vars */
 /* eslint-disable no-shadow */
@@ -5,9 +6,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-11-29 15:54:21
  * @LastEditors: chris.c Chris.C@frontop.cn
-[0x7FFBAEAF7E90] ANOMALY: meaningless REX prefix used 3284002331@qq.com
-[0x7FFBAEAF7E90] ANOMALY: meaningless REX prefix used
- * @LastEditTime: 2024-05-20 10:04:33
+ * @LastEditTime: 2024-05-28 18:04:40
  * @Description:Funcity 根模块，用于挂载各个组件
  */
 /* eslint-disable class-methods-use-this */
@@ -63,6 +62,17 @@ export class Funcity {
     }
     const result = EventHandle.formatConfig(curconfig);
     const threeConfig = curconfig.environment;
+
+    // 导出模板配置
+    // const exportConfig = {
+    //   layers: config.layers,
+    //   environment: {
+    //     lights: threeConfig.lights
+    //   },
+    //   config
+    // };
+    // ExportUtil.exportConfig(exportConfig);
+
     this.init(dom, result, threeConfig, baseUrl);
   }
 
@@ -182,7 +192,7 @@ export class Funcity {
     const threeLayer = new ThreeLayer('threeLayer', {
       forceRenderOnMoving: false,
       forceRenderOnRotating: false,
-      animation: false,
+      animation: true,
       geometryEvents: false,
       hitDetect: false,
       fps: 1,
@@ -240,6 +250,18 @@ export class Funcity {
       configurable: false
     });
     return viewer;
+  }
+
+  initThreeLayer() {
+    return new ThreeLayer('threeLayer', {
+      forceRenderOnMoving: false,
+      forceRenderOnRotating: false,
+      animation: false,
+      // geometryEvents: false,
+      // hitDetect: false,
+      fps: 1,
+      zIndex: 1000
+    });
   }
 
   animatiionThree(viewer, threeLayer) {
@@ -381,43 +403,6 @@ export class Funcity {
 
   switchTemplate(styleList, layerList, callback = null) {
     const layers = layerList || this.layersConfig;
-    // const styleList = this.templateControl.getStyleByName(name);
-    this.styleList = styleList;
-    this.layerHandler.setStyleList(styleList);
-    const cityslayers = layers.filter((item) => {
-      return item.name === 'fun城市';
-    })[0];
-    const citys = cityslayers ? cityslayers.layers : null;
-    if (citys) {
-      citys.forEach((city) => {
-        this.layerHandler.removeLayer(city);
-      });
-
-      this.addCityLayers(cityslayers);
-    }
-    // 灯光
-    const lights = styleList.find((item) => item.type === 'lights').config;
-    if (lights) {
-      this.lightHandler.resetLights(lights);
-    }
-    // postProcess
-    const postProcess = styleList.find((item) => item.type === 'postProcess')?.config;
-    if (postProcess) {
-      this.postEffect.setSceneConfig(postProcess);
-    }
-    // skyBox
-    const skyBox = styleList.find((item) => item.type === 'skyBox')?.config;
-    if (skyBox) {
-      Object.keys(skyBox).forEach((v) => {
-        this.envManager.skyBox[v] = skyBox[v];
-      });
-    }
-    this.switchBaseMapStyle(styleList, layers).then(() => {
-      if (callback) callback();
-    });
-  }
-
-  switchStyle(state, layers, styleList, callback = null) {
     this.styleList = styleList;
     this.layerHandler.setStyleList(styleList);
     const cityslayers = layers.filter((item) => {
@@ -435,24 +420,64 @@ export class Funcity {
     const { skyBox, ambient } = sceneEnv;
     // 灯光
     if (lights) {
-      state.environment.lights = lights;
       this.lightHandler.resetLights(lights);
     }
     // postProcess
     if (postProcess) {
-      state.maptalksMap.options.specialEffects = postProcess;
       this.postEffect.setSceneConfig(postProcess);
     }
     // skyBox
     if (skyBox) {
-      state.environment.skyBox = skyBox;
       Object.keys(skyBox).forEach((v) => {
         this.envManager.skyBox[v] = skyBox[v];
       });
     }
     // hdr
     if (ambient) {
-      state.environment.ambient = ambient;
+      this.envManager.setThreeHdr(ambient);
+    }
+    this.switchBaseMapStyle(styleList, layers).then(() => {
+      if (callback) callback();
+    });
+  }
+
+  switchStyle(state, layerList, styleList, callback = null) {
+    const layers = layerList || this.layersConfig;
+    this.styleList = styleList;
+    this.layerHandler.setStyleList(styleList);
+    const cityslayers = layers.filter((item) => {
+      return item.name === 'fun城市';
+    })[0];
+    const citys = cityslayers ? cityslayers.layers : null;
+    if (citys) {
+      this.updateCityStyle(cityslayers);
+    }
+
+    const sceneEnv = styleList.find((v) => v.type === 'sceneEnv')?.config;
+    const globalEnv = styleList.find((v) => v.type === 'globalEnv')?.config;
+    const { lights } = sceneEnv;
+    const postProcess = globalEnv.specialEffects;
+    const { skyBox, ambient } = sceneEnv;
+    // 灯光
+    if (lights) {
+      state && (state.environment.lights = lights);
+      this.lightHandler.resetLights(lights);
+    }
+    // postProcess
+    if (postProcess) {
+      state && (state.maptalksMap.options.specialEffects = postProcess);
+      this.postEffect.setSceneConfig(postProcess);
+    }
+    // skyBox
+    if (skyBox) {
+      state && (state.environment.skyBox = skyBox);
+      Object.keys(skyBox).forEach((v) => {
+        this.envManager.skyBox[v] = skyBox[v];
+      });
+    }
+    // hdr
+    if (ambient) {
+      state && (state.environment.ambient = ambient);
       this.envManager.setThreeHdr(ambient);
     }
     this.switchBaseMapStyle(styleList, layers).then(() => {
