@@ -39,7 +39,7 @@ export default class TubeLine {
       data: this.fixUrl(url),
       style,
       collision: false,
-      debug: true,
+      // debug: true,
       repatWorld: false,
       minZoom,
       maxZoom
