@@ -11,6 +11,7 @@ import * as maptalks from 'maptalks';
 import { PointLayer } from '@maptalks/gl-layers';
 import { setMinioUrl } from '../../config';
 import NormalPoint from '../entity/point/NormalPoint';
+import { get } from '../../../utils/http';
 
 class GeoPointLayer {
   constructor(viewer) {
@@ -140,7 +141,7 @@ class GeoPointLayer {
     if (data) {
       geojson = data;
     } else {
-      geojson = await fetch(setMinioUrl(url, this.viewer.baseUrl)).then((json) => json.json());
+      geojson = await get(setMinioUrl(url, this.viewer.baseUrl));
     }
     this.createPoint(geojson, config, options);
   }

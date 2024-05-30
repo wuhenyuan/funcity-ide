@@ -16,6 +16,7 @@ import { setMinioUrl } from '../../config';
 import NormalLine from '../entity/line/NormalLine';
 import RippleWallLine from '../entity/line/RippleWallLine';
 import TubeLine from '../entity/line/TubeLine';
+import { get } from '../../../utils/http';
 
 class GeoLineLayer {
   constructor(viewer, lyr) {
@@ -40,7 +41,7 @@ class GeoLineLayer {
       if (data) {
         geojson = data;
       } else {
-        geojson = await fetch(setMinioUrl(url, this.viewer.baseUrl)).then((json) => json.json());
+        geojson = await get(setMinioUrl(url, this.viewer.baseUrl));
         // geojson = await this.getGeojsonData(setMinioUrl(url, this.viewer.baseUrl));
       }
       // 生成Line
@@ -80,7 +81,7 @@ class GeoLineLayer {
         })
       );
     } else {
-      geojson = await fetch(setMinioUrl(url, this.viewer.baseUrl)).then((json) => json.json());
+      geojson = await get(setMinioUrl(url, this.viewer.baseUrl));
     }
     return geojson;
   }

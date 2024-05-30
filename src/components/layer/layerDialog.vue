@@ -51,6 +51,7 @@ import { getFileUrl } from '@/utils/file';
 import DataGenerator from '@/funcity/utils/DataGenerator';
 import { ModelConfig } from '@/funcity/config/default';
 import { useStore } from 'vuex';
+import { get } from '../../utils/http';
 
 const store = useStore();
 const state = reactive({
@@ -106,7 +107,7 @@ const handleClickMenu = (res) => {
   state.active = res;
 };
 const getJsonData = async (result, url) => {
-  const geojson = await fetch(url).then((json) => json.json());
+  const geojson = await get(url);
   const data = {
     ...DataGenerator.generateGeojson(geojson),
     fileName: result.name,
