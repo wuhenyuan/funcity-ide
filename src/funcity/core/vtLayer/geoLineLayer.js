@@ -4,13 +4,14 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-11-07 16:07:10
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-05-29 17:32:04
+ * @LastEditTime: 2024-05-30 09:38:52
  * @FilePath: \funcity-ide\src\funcity\core\vtLayer\geoPointLayer.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
 
 import * as maptalks from 'maptalks';
 import * as turf from '@turf/turf';
+import Axios from 'axios';
 import { setMinioUrl } from '../../config';
 import NormalLine from '../entity/line/NormalLine';
 import RippleWallLine from '../entity/line/RippleWallLine';
@@ -39,7 +40,8 @@ class GeoLineLayer {
       if (data) {
         geojson = data;
       } else {
-        geojson = await fetch(setMinioUrl(url, this.viewer.baseUrl)).then((json) => json.json());
+        // geojson = await fetch(setMinioUrl(url, this.viewer.baseUrl)).then((json) => json.json());
+        geojson = await this.getGeojsonData(setMinioUrl(url, this.viewer.baseUrl));
       }
       // 生成Line
       const LineStrings = maptalks.GeoJSON.toGeometry(geojson);
@@ -52,6 +54,35 @@ class GeoLineLayer {
       }
       this.createLine(LineStrings, config, options.onload);
     }
+  }
+
+  async getGeojsonData(url) {
+    let geojson = null;
+    if (url.indexOf('blob') > -1) {
+      geojson = await Axios({
+        method: 'get',
+        url: setMinioUrl(url, this.viewer.baseUrl),
+        responseType: 'blob'
+      });
+      geojson = await Promise.resolve(
+        new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = function (event) {
+            const blobData = event.target.result;
+            const jsonData = JSON.parse(blobData);
+            resolve(jsonData);
+          };
+          reader.onerror = function () {
+            // eslint-disable-next-line prefer-promise-reject-errors
+            reject('读取数据失败');
+          };
+          reader.readAsText(geojson.data);
+        })
+      );
+    } else {
+      geojson = await fetch(setMinioUrl(url, this.viewer.baseUrl)).then((json) => json.json());
+    }
+    return geojson;
   }
 
   static computeLineExtent(lineStrings) {
