@@ -13,8 +13,6 @@ import '@maptalks/transcoders.crn';
 import '@maptalks/transcoders.ktx2';
 import { generateRandom } from '@/funcity/utils/common';
 
-window.Geo3DTilesLayer = Geo3DTilesLayer;
-
 export const formatColor = (rgb) => {
   if (typeof rgb === 'string') {
     const match = rgb.match(/^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/);

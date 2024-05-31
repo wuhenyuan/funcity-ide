@@ -37,7 +37,7 @@
             @change="handleChangeLabel(state.editableNode)"
             @blur="handleBlur"
           ></ft-input>
-          <span class="node-label" v-else @dblclick="handleEditable(data, node)">
+          <span class="node-label" :id="node.data.id" v-else @dblclick="handleEditable(data, node)">
             {{ node.label }}
           </span>
         </div>

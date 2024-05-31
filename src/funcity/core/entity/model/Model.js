@@ -66,6 +66,7 @@ export default class Model extends BaseObject {
       if (colorSpace) {
         this.setColorSpace(colorSpace);
       }
+      this.getObject3d().name = '模型';
       this.setScale(scale);
       this.setRotation(rotation);
       this.setPosition(position);

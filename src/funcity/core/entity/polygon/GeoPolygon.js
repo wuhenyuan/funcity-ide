@@ -59,7 +59,6 @@ export default class GeoPolygon {
       method: 'get',
       config: { showLoading: false }
     }).then(async (res) => {
-      console.log(res);
       if (!res) return undefined;
       const { features } = res.data;
       this.jsondata = res.data;
@@ -202,7 +201,8 @@ export default class GeoPolygon {
               this.centerPt,
               curMat[index] ? curMat[index] : curMat,
               { buildingkey: bkey, meshType: 'top', ...this.curOptions },
-              this.viewer
+              this.viewer,
+              this.options.name
             )
           );
         } else {
@@ -229,7 +229,8 @@ export default class GeoPolygon {
               this.centerPt,
               formerMaterials,
               { buildingkey: bkey, meshType: 'side', ...this.curOptions },
-              this.viewer
+              this.viewer,
+              this.options.name
             )
           );
         }

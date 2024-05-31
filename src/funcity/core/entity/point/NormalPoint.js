@@ -15,11 +15,12 @@ import * as maptalks from 'maptalks';
 import { setMinioUrl } from '../../../config';
 
 export default class NormalPoint {
-  constructor(viewer, geojson, options) {
+  constructor(viewer, geojson, options, eventBus) {
     this.viewer = viewer;
     this.geojson = geojson;
     this.map = viewer.map;
-    this.lyr = this.create(options.config, options.options);
+    this.eventBus = eventBus;
+    this.lyr = this._create(options.config, options.options);
   }
 
   create(config, options) {
@@ -119,6 +120,9 @@ export default class NormalPoint {
           });
           // 单体自己有symbol，则显示自己的symbol，否则则显示图层style的symbol，所以需要删除；
           delete target._symbol;
+        })
+        .on('click', (e) => {
+          this.eventBus.layerChose(e.target);
         });
       marker.addTo(layer);
     });

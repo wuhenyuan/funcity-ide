@@ -19,8 +19,9 @@ import TubeLine from '../entity/line/TubeLine';
 import { get } from '../../../utils/http';
 
 class GeoLineLayer {
-  constructor(viewer, lyr) {
+  constructor(viewer, lyr, eventBus) {
     this.viewer = viewer;
+    this.eventBus = eventBus;
     this.map = viewer.map;
     // threelayer
     this.lyr = lyr;
@@ -123,6 +124,9 @@ class GeoLineLayer {
       entity = new NormalLine(this.lyr, {
         lineStrings: LineStrings,
         config
+      });
+      entity.on('click', (e) => {
+        this.eventBus.layerChose(e.target);
       });
     } else if (renderType === '3D围栏') {
       entity = new RippleWallLine(this.lyr, {
