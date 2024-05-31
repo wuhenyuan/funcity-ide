@@ -9,6 +9,8 @@
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
 import FTGeo3DTilesLayer from '@/funcity/core/tileLayer/3dTilesLayer';
+// eslint-disable-next-line import/no-cycle
+import EventBus from '@/funcity/core/LayerHandler/EventBus';
 import GeoLineLayer from '../vtLayer/geoLineLayer';
 import GeoPolygonLayer from '../vtLayer/GeoPolygonLayer';
 import GeoPointLayer from '../vtLayer/geoPointLayer';
@@ -30,6 +32,7 @@ export default class LayerHandler {
       tilelayers: []
     };
     this.citys = [];
+    this.eventBus = null;
     this.initLabor();
     this.terrainLayer = new TerrainLayer(this.map.getLayer('group'));
     this.curLayers = {};
@@ -306,11 +309,12 @@ export default class LayerHandler {
 
   // labor是不同图层的主管集合，有需要可以加
   initLabor() {
+    this.eventBus = new EventBus(this.viewer.threeLayer);
     const threeLayer = this.map.getLayer('group').getLayer('threeLayer');
-    this.labor.geoPolygonLabor = new GeoPolygonLayer(this.viewer);
-    this.labor.geoLineLabor = new GeoLineLayer(this.viewer, threeLayer);
-    this.labor.geoPointLabor = new GeoPointLayer(this.viewer);
-    this.labor.modelLabor = new ModelLayer(this.viewer);
+    this.labor.geoPolygonLabor = new GeoPolygonLayer(this.viewer, this.eventBus);
+    this.labor.geoLineLabor = new GeoLineLayer(this.viewer, threeLayer, this.eventBus);
+    this.labor.geoPointLabor = new GeoPointLayer(this.viewer, this.eventBus);
+    this.labor.modelLabor = new ModelLayer(this.viewer, this.eventBus);
   }
 
   // 根据数据类型获取主管labor

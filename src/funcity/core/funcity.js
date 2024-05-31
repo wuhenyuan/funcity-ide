@@ -1,4 +1,3 @@
-/* eslint-disable no-unused-expressions */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-unused-vars */
 /* eslint-disable no-shadow */
@@ -27,6 +26,7 @@ import EnvManager from './EnvManager';
 import Tools from '../utils/Tools';
 import ViewControl from './ViewControl';
 import PostEffect from './PostEffect';
+// eslint-disable-next-line import/no-cycle
 import EventHandle from './eventHandle';
 // eslint-disable-next-line import/no-named-as-default
 import LayerHandler from './LayerHandler';
@@ -193,8 +193,8 @@ export class Funcity {
       forceRenderOnMoving: false,
       forceRenderOnRotating: false,
       animation: true,
-      geometryEvents: false,
-      hitDetect: false,
+      // geometryEvents: false,
+      // hitDetect: false,
       fps: 1,
       zIndex: 1000
     });
@@ -460,16 +460,19 @@ export class Funcity {
     const { skyBox, ambient } = sceneEnv;
     // 灯光
     if (lights) {
+      // eslint-disable-next-line no-unused-expressions
       state && (state.environment.lights = lights);
       this.lightHandler.resetLights(lights);
     }
     // postProcess
     if (postProcess) {
+      // eslint-disable-next-line no-unused-expressions
       state && (state.maptalksMap.options.specialEffects = postProcess);
       this.postEffect.setSceneConfig(postProcess);
     }
     // skyBox
     if (skyBox) {
+      // eslint-disable-next-line no-unused-expressions
       state && (state.environment.skyBox = skyBox);
       Object.keys(skyBox).forEach((v) => {
         this.envManager.skyBox[v] = skyBox[v];
@@ -477,6 +480,7 @@ export class Funcity {
     }
     // hdr
     if (ambient) {
+      // eslint-disable-next-line no-unused-expressions
       state && (state.environment.ambient = ambient);
       this.envManager.setThreeHdr(ambient);
     }

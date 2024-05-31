@@ -8,8 +8,9 @@ import GeoPolygon from '../entity/polygon/GeoPolygon';
 // import { PolygonGeojsonRightOptions } from '../../config/default';
 
 class GeoPolygonLayer {
-  constructor(viewer) {
+  constructor(viewer, eventBus) {
     this.viewer = viewer;
+    this.eventBus = eventBus;
     this.map = viewer.map;
     this.entities = new Map();
     Object.defineProperty(this, 'effectList', {

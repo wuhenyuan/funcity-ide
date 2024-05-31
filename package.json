@@ -43,6 +43,7 @@
     "earcut": "^2.2.4",
     "echarts": "5.1.2",
     "element-plus": "2.3.14",
+    "events": "^3.3.0",
     "fast-deep-equal": "^2.0.1",
     "html2canvas": "^1.4.1",
     "javascript-obfuscator": "^4.1.0",

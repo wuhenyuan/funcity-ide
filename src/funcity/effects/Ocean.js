@@ -153,6 +153,7 @@ class Ocean extends BaseObject {
     const water = this.createWater(geometryMerged, options);
 
     this._createGroup();
+    water.name = '水系';
     this.water = water;
     this.getObject3d().name = 'ocean';
     this.getObject3d().add(water);

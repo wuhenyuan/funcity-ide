@@ -14,8 +14,9 @@ import NormalPoint from '../entity/point/NormalPoint';
 import { get } from '../../../utils/http';
 
 class GeoPointLayer {
-  constructor(viewer) {
+  constructor(viewer, eventBus) {
     this.viewer = viewer;
+    this.eventBus = eventBus;
     this.map = viewer.map;
     this.resource = {};
   }
@@ -163,7 +164,7 @@ class GeoPointLayer {
         config,
         options: optionsCopy
       };
-      const np = new NormalPoint(this.viewer, geojson, data);
+      const np = new NormalPoint(this.viewer, geojson, data, this.eventBus);
       this.resource[config.id] = np;
     } else if (renderType === '热力图') {
       console.log('热力图');

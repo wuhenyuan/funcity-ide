@@ -133,7 +133,7 @@ export default class GeoSpriteLine extends BaseObject {
     }
 
     // merge meshes
-    const meshLineGeometry = GeoSpriteLine.mergeLine(lineString, layer, center);
+    const meshLineGeometry = this.mergeLine(lineString, layer, center);
 
     // init material
     const map = layer.getMap();
@@ -156,12 +156,14 @@ export default class GeoSpriteLine extends BaseObject {
     this.getObject3d().position.copy(v);
   }
 
-  static mergeLine(lineString, layer, center) {
+  mergeLine(lineString, layer, center) {
     let meshes = [];
     const geoutil = new GeoUtil();
+    const positionArr = [];
 
     const createMeshline = (lines) => {
-      const { positionsV } = geoutil._getLinePosition(lines, layer);
+      const { positionsV, positions } = geoutil._getLinePosition(lines, layer);
+      positionArr.push(...positions);
       const positionsVTrans = positionsV.map((v) => {
         const centerPt = layer.coordinateToVector3(center, v.z);
         return v.sub(centerPt);
@@ -198,6 +200,7 @@ export default class GeoSpriteLine extends BaseObject {
       mesh = null;
     });
     meshes = null;
+    this.options.positions = positionArr;
     return bufferGeometry;
   }
 
@@ -226,28 +229,28 @@ export default class GeoSpriteLine extends BaseObject {
   }
 
   // test Baseobject customize its identity
-  // // eslint-disable-next-line consistent-return
-  // identify(coordinate) {
-  //   const layer = this.getLayer();
-  //   const size = this.getMap().getSize();
-  //   const camera = this.getLayer().getCamera();
-  //   const { positions } = this.getOptions();
-  //   const { altitude } = this.getOptions();
-  //   let canvas = layer._testCanvas;
-  //   if (!canvas) {
-  //     // eslint-disable-next-line no-multi-assign
-  //     canvas = layer._testCanvas = document.createElement('canvas');
-  //   }
-  //   canvas.width = size.width;
-  //   canvas.height = size.height;
-  //   const context = canvas.getContext('2d');
+  // eslint-disable-next-line consistent-return
+  identify(coordinate) {
+    const layer = this.getLayer();
+    const size = this.getMap().getSize();
+    const camera = this.getLayer().getCamera();
+    const { positions } = this.getOptions();
+    const { altitude } = this.getOptions();
+    let canvas = layer._testCanvas;
+    if (!canvas) {
+      // eslint-disable-next-line no-multi-assign
+      canvas = layer._testCanvas = document.createElement('canvas');
+    }
+    canvas.width = size.width;
+    canvas.height = size.height;
+    const context = canvas.getContext('2d');
 
-  //   const pixels = simplepath.vectors2Pixel(positions, size, camera, altitude, layer);
-  //   const lineWidth = this.getObject3d().children[0].material.linewidth + 3;
-  //   simplepath.draw(context, pixels, 'LineString', { lineWidth });
-  //   const pixel = this.getMap().coordToContainerPoint(coordinate);
-  //   if (context.isPointInStroke(pixel.x, pixel.y)) {
-  //     return true;
-  //   }
-  // }
+    const pixels = simplepath.vectors2Pixel(positions, size, camera, altitude, layer);
+    const lineWidth = this.getObject3d().children[0].material.linewidth + 3;
+    simplepath.draw(context, pixels, 'LineString', { lineWidth });
+    const pixel = this.getMap().coordToContainerPoint(coordinate);
+    if (context.isPointInStroke(pixel.x, pixel.y)) {
+      return true;
+    }
+  }
 }
