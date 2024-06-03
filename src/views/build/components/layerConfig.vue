@@ -46,8 +46,35 @@
           :step="1"
           showInput
           v-model="state.data.rightSideOptions.renderOrder"
-          @change="handleChange('renderOrder', state.data.rightSideOptions.renderOrder)"
+          @change="handleChange('renderOrder', state.data.rightSideOptions.renderOrder, _)"
         />
+      </el-form-item>
+      <el-form-item label="最小缩放层级">
+        <ft-slider-input
+          :min="0"
+          :max="25"
+          :step="1"
+          showInput
+          v-model="state.data.minZoom"
+          @change="handleChange('minZoom', state.data.minZoom, _)"
+        />
+      </el-form-item>
+      <el-form-item label="最大缩放层级">
+        <ft-slider-input
+          :min="0"
+          :max="25"
+          :step="1"
+          showInput
+          v-model="state.data.maxZoom"
+          @change="handleChange('maxZoom', state.data.maxZoom, _)"
+        />
+      </el-form-item>
+      <el-form-item label="色彩空间">
+        <ft-select
+          v-model="state.data.rightSideOptions.colorSpace"
+          :dic="colorSpaceType"
+          @change="handleChange('colorSpace', state.data.rightSideOptions.colorSpace, _)"
+        ></ft-select>
       </el-form-item>
       <el-collapse-item name="定位" title="定位">
         <el-form-item
@@ -1646,7 +1673,8 @@ import {
   maxGPUMemory,
   loadingAccuracy,
   tubeType,
-  metricType
+  metricType,
+  colorSpaceType
 } from '@/option/layerConfig';
 import { getDateTime } from '@/utils/util';
 import polygonConfig from '@/views/build/components/configuration/polygonConfig.vue';
