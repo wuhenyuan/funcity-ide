@@ -1295,7 +1295,8 @@ const handleChange = (name, key, config, historyName) => {
     moduleId: moduleId.value,
     config: JSON.stringify(result),
     updatedTime: getDateTime(),
-    historyName: `修改场景效果-${historyName}`
+    historyName: `修改场景效果-${historyName}`,
+    stateId: store.state.active.updateActiveState.tableId || 0
   };
   getAllCityLayersEdit(params);
   window.funcity.lightHandler.update(key, config);
@@ -1346,7 +1347,8 @@ const handleUpdate = (name, historyName) => {
       ...state[name],
       updatedTime: getDateTime()
     }),
-    historyName
+    historyName,
+    stateId: store.state.active.updateActiveState.tableId || 0
   };
   return getAllCityLayersEdit(params);
 };

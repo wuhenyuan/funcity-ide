@@ -74,6 +74,7 @@ const props = defineProps({
 });
 const treeRef = ref(null);
 const state = reactive({
+  activeState: null,
   treeVisible: false,
   defaultProps: {
     children: 'layers',
@@ -163,7 +164,10 @@ const setLayersEdit = (params, isModule = false, historyName) => {
     };
   }
   // 更新后台数据
-  getAllCityLayersEdit(result, false);
+  getAllCityLayersEdit(
+    { ...result, stateId: store.state.active.updateActiveState.tableId || 0 },
+    false
+  );
   window.funcity.layerHandler.toggleLayer(params, params.enable);
 };
 const handleMove = (params, status) => {
@@ -273,7 +277,11 @@ const layersSort = (data) => {
   const listIdSort =
     data ||
     state.list.map((item, index) => {
-      return { id: item.id, sortNo: index };
+      return {
+        id: item.id,
+        sortNo: index,
+        stateId: store.state.active.updateActiveState.tableId || 0
+      };
     });
 
   getLayersSort(listIdSort).then((res) => {
@@ -361,7 +369,11 @@ const updateTreeNode = (status) => {
     const data = state.list
       .filter((item) => item.name === 'fun城市')[0]
       .layers.map((item, index) => {
-        return { id: item.id, sortNo: index };
+        return {
+          id: item.id,
+          sortNo: index,
+          stateId: store.state.active.updateActiveState.tableId
+        };
       });
     getLayersSort(data);
   }
@@ -402,9 +414,10 @@ watch(
 );
 // 状态选中
 watch(
-  () => store.state.active.updateType,
+  () => store.state.active.updateActiveState,
   (n) => {
     if (n && n.id) {
+      state.activeState = n;
       treeRef.value.setCurrentKey(null);
       store.commit('updateActiveField', {
         fields: ['layerActive'],

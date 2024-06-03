@@ -354,7 +354,8 @@ const handleUpdate = (name) => {
       ...state.envConfig.options,
       updatedTime: getDateTime()
     }),
-    historyName: name
+    historyName: name,
+    stateId: store.state.active.updateActiveState.tableId || 0
   };
   return getAllCityLayersEdit(params);
 };

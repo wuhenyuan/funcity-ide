@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2024-05-14 15:49:23
+ * @LastEditTime: 2024-06-03 16:04:58
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -13,6 +13,7 @@
       <layerDrawer
         :class="`layerDrawer vivify ${state.layerDrawer ? 'fadeInLeft' : 'fadeOutLeft'}`"
         :data="state.layers"
+        :stateList="state.stateList"
         :moduleId="state.id"
         @handleBtn="layerDrawerFun"
       />
@@ -109,7 +110,8 @@ import {
   getAllCityLayersCopy,
   vectorUploadFile,
   getAllCityLayersEdit,
-  cityScenesQueryById
+  cityScenesQueryById,
+  getCityLayersRelationList
 } from '@/api/build';
 import { cityStyleList, cityStyleChat } from '@/api/style';
 import { getDateTime, uuid } from '@/utils/util';
@@ -144,6 +146,10 @@ const state = reactive({
   layerConfig: null,
   // 当前场景id
   id: null,
+  // 当前场景状态ID
+  activeState: null,
+  // 状态数组
+  stateList: [],
   loadingProcess: 0,
   activeOption: null,
   layerActive: '地面',
@@ -229,7 +235,8 @@ const saveSceneImage = (scale) => {
         updatedTime: getDateTime(),
         config: '{}',
         imgUrl: result.url,
-        thumbnailUrl: result.url
+        thumbnailUrl: result.url,
+        stateId: store.state.active.updateActiveState.tableId || 0
       }).then((save) => {
         if (save.data.code === 200) {
           ElMessage.success('封面保存成功');
@@ -318,7 +325,8 @@ const initFuncityStyle = (data, dataType) => {
           config: JSON.stringify({ ...item, updatedTime: getDateTime() }),
           activeStatus: true,
           dataType,
-          enable: item.enable
+          enable: item.enable,
+          stateId: store.state.active.updateActiveState.tableId || 0
         };
         // 更新后台数据
         getAllCityLayersEdit(result);
@@ -335,6 +343,7 @@ const getCityStyle = (val) => {
     state.cityResult = JSON.parse(result.mapJson);
     if (window.funcity && window.funcity.map) {
       window.funcity.switchStyle(state, state.layers, state.cityResult, () => {
+        const stateId = store.state.active.updateActiveState.tableId || 0;
         state.layers.forEach((item) => {
           if (item.name !== '我的数据' && item.layers.length > 0) {
             // 更新layers数据
@@ -344,7 +353,8 @@ const getCityStyle = (val) => {
               id: state.id,
               updatedTime: getDateTime(),
               config: '{}',
-              styleType: Number(store.state.active.styleType)
+              styleType: Number(store.state.active.styleType),
+              stateId: store.state.active.updateActiveState.tableId
             });
           }
         });
@@ -357,7 +367,8 @@ const getCityStyle = (val) => {
             ...state.maptalksMap.options,
             updatedTime: getDateTime()
           }),
-          historyName: '更新maptalksMap'
+          historyName: '更新maptalksMap',
+          stateId
         });
         Object.keys(state.environment).forEach((item) => {
           getAllCityLayersEdit({
@@ -367,7 +378,8 @@ const getCityStyle = (val) => {
             config: JSON.stringify(state.environment[item]),
             updatedTime: getDateTime(),
             // eslint-disable-next-line sonarjs/no-duplicate-string
-            historyName: '更新environment'
+            historyName: '更新environment',
+            stateId
           });
         });
       });
@@ -479,14 +491,16 @@ const resetLayers = () => {
 const initLeftTree = (moduleId, callback = () => {}) => {
   // console.log('initLeftTree=============================');
   if (!moduleId) return;
-  getAllCityLayers(moduleId).then((res) => {
+  getAllCityLayers(moduleId, state.activeState).then((res) => {
     const { code, result } = res.data;
     if (code !== 200) return;
     const params = result;
+    if (!result.environment && !result.maptalksMap) return;
     Object.keys(params).forEach((item) => {
       if (item === 'environment') {
         const { options } = params.maptalksMap;
         const curoptions = options ? JSON.parse(options) : {};
+        const { updateActiveState } = store.state.active;
         if (!params[item].ambient) {
           // eslint-disable-next-line no-param-reassign
           getAllCityLayersEdit({
@@ -497,7 +511,8 @@ const initLeftTree = (moduleId, callback = () => {}) => {
               HDR: curoptions.ambient.HDR
             }),
             updatedTime: getDateTime(),
-            historyName: '更新environment'
+            historyName: '更新environment',
+            stateId: updateActiveState?.tableId || 0
           });
           getAllCityLayersEdit({
             name: 'skyBox',
@@ -505,7 +520,8 @@ const initLeftTree = (moduleId, callback = () => {}) => {
             moduleId: localStorage.getItem('sceneId'),
             config: JSON.stringify(curoptions.skyBox),
             updatedTime: getDateTime(),
-            historyName: '更新environment'
+            historyName: '更新environment',
+            stateId: updateActiveState?.tableId || 0
           });
           params[item].ambient = JSON.stringify({
             HDR: curoptions.ambient.HDR
@@ -603,7 +619,7 @@ const initLayers = (config, type = 'custom') => {
   };
   const params = type === 'custom' ? custom : config;
   // 新增图层 （0419 根据后台返回判断是否有数据是否需要刷新）
-  getLayersAdd(params)
+  getLayersAdd({ ...params, stateId: store.state.active.updateActiveState.tableId || 0 })
     .then((res) => {
       const { code, result } = res.data;
 
@@ -636,7 +652,8 @@ const removeLayer = (selected) => {
     getLayersDelete({
       id: selected.id,
       historyName: '删除图层',
-      moduleId: state.id
+      moduleId: state.id,
+      stateId: store.state.active.updateActiveState.tableId || 0
     }).then((res) => {
       const { code } = res.data;
       if (code !== 200) return;
@@ -666,14 +683,16 @@ const layerDrawerFun = (params) => {
       } else if (layerActive.type === 'TileLayer') {
         ElMessage.warning('当前图层不可复制!');
       } else {
-        getAllCityLayersCopy(layerActive.id).then((res) => {
-          const { code } = res.data;
-          if (code !== 200) return;
+        getAllCityLayersCopy(layerActive.id, store.state.active.updateActiveState.tableId).then(
+          (res) => {
+            const { code } = res.data;
+            if (code !== 200) return;
 
-          initLeftTree(state.id, () => {
-            handleLayerData(JSON.parse(res.data.result.config));
-          });
-        });
+            initLeftTree(state.id, () => {
+              handleLayerData(JSON.parse(res.data.result.config));
+            });
+          }
+        );
       }
       break;
     case '添加':
@@ -730,6 +749,14 @@ watch(
   },
   { deep: true }
 );
+watch(
+  () => store.state.active.updateActiveState,
+  (n) => {
+    state.activeState = n.tableId;
+    initLeftTree(state.id, initScene);
+  },
+  { deep: true }
+);
 
 // 监听当前图层选中
 watch(
@@ -744,28 +771,47 @@ watch(
   },
   { immediate: true, deep: true }
 );
-
+const getSceneInfo = () => {
+  // 查询场景表
+  cityScenesQueryById(state.id)
+    .then((res) => {
+      const { code, result } = res.data;
+      if (code !== 200) return;
+      state.cloudData = result;
+      window.localStorage.setItem('historyCreatTime', result.createdTime);
+      store.commit('updateActiveField', {
+        fields: ['styleType'],
+        values: [result.styleType]
+      });
+    })
+    .then(() => {
+      // 获取效果模板列表
+      getEffectData().then(() => {
+        initLeftTree(state.id, initScene);
+      });
+    });
+};
 onMounted(() => {
   nextTick(() => {
     // 保存当前场景id
     state.id = Number(route.params.id);
     localStorage.setItem('sceneId', state.id);
-    cityScenesQueryById(state.id)
-      .then((res) => {
+    getCityLayersRelationList(state.id).then((res) => {
+      try {
         const { code, result } = res.data;
         if (code !== 200) return;
-        state.cloudData = result;
-        window.localStorage.setItem('historyCreatTime', result.createdTime);
         store.commit('updateActiveField', {
-          fields: ['styleType'],
-          values: [result.styleType]
+          fields: ['updateActiveState'],
+          values: [result[0]]
         });
-      })
-      .then(() => {
-        getEffectData().then(() => {
-          initLeftTree(state.id, initScene);
-        });
-      });
+
+        state.stateList = result;
+        state.activeState = result.length > 0 ? result[0].tableId : 0;
+        getSceneInfo();
+      } catch {
+        console.log('获取状态列表失败');
+      }
+    });
   });
 });
 

@@ -1,7 +1,7 @@
 /*
  * @Author: Su
  * @Date: 2023-10-26 16:30:12
- * @LastEditTime: 2024-04-16 15:17:18
+ * @LastEditTime: 2024-06-03 15:50:39
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\api\build.js
@@ -72,9 +72,9 @@ export const cityScenesQueryById = (params) => {
   });
 };
 // 城市编辑器图层-获取所有树列表
-export const getAllCityLayers = (moduleId = '65c33cd916eb443488832d0368813aac') => {
+export const getAllCityLayers = (moduleId = '65c33cd916eb443488832d0368813aac', stateId = 0) => {
   return request({
-    url: `/bi-system/cityLayers/getAllCityLayers?moduleId=${moduleId}`,
+    url: `/bi-system/cityLayers/getAllCityLayers?moduleId=${moduleId}&stateId=${stateId}`,
     method: 'get',
     config: { showLoading: false }
   });
@@ -89,9 +89,9 @@ export const getAllCityLayersEdit = (params, loading = false) => {
   });
 };
 // 城市编辑器图层-复制
-export const getAllCityLayersCopy = (id) => {
+export const getAllCityLayersCopy = (id, stateId = 0) => {
   return request({
-    url: `/bi-system/cityLayers/copy?id=${id}&historyName=复制图层`,
+    url: `/bi-system/cityLayers/copy?id=${id}&stateId=${stateId}&historyName=复制图层`,
     method: 'post',
     config: { showLoading: true }
   });
@@ -145,6 +145,56 @@ export const getHotCity = () => {
   return request({
     url: `/bi-system/cityCode/hotCity`,
     method: 'post',
+    config: { showLoading: false }
+  });
+};
+// 场景-查询状态列表
+export const getCityLayersRelationList = (moduleId) => {
+  return request({
+    url: `/bi-system/tCityLayersRelation/list?moduleId=${moduleId}`,
+    method: 'get',
+    config: { showLoading: false }
+  });
+};
+// 场景-状态改名
+export const getCityLayersRelationEdit = (data) => {
+  return request({
+    url: `/bi-system/tCityLayersRelation/list`,
+    data,
+    method: 'put',
+    config: { showLoading: false }
+  });
+};
+// 场景-新增状态
+export const getCityLayersRelationAdd = (data) => {
+  return request({
+    url: `/bi-system/cityLayers/copyStateInfo`,
+    method: 'post',
+    data,
+    config: { showLoading: false }
+  });
+};
+// export const getCityLayersRelationAdd = (data) => {
+//   return request({
+//     url: `/bi-system/tCityLayersRelation/add`,
+//     method: 'post',
+//     data,
+//     config: { showLoading: false }
+//   });
+// };
+// 场景-查询状态详情
+export const getCityLayersRelationSearch = (id) => {
+  return request({
+    url: `/bi-system/tCityLayersRelation/queryById?id=${id}`,
+    method: 'get',
+    config: { showLoading: false }
+  });
+};
+// 场景-删除状态及其内容
+export const getCityLayersRelationDelete = (id) => {
+  return request({
+    url: `/bi-system/tCityLayersRelation/delete?id=${id}`,
+    method: 'delete',
     config: { showLoading: false }
   });
 };
