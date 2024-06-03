@@ -752,6 +752,7 @@ watch(
 watch(
   () => store.state.active.updateActiveState,
   (n) => {
+    if (state.activeState === n.tableId) return;
     state.activeState = n.tableId;
     initLeftTree(state.id, initScene);
   },
