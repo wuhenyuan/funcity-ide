@@ -50,7 +50,7 @@ export const cityScenesDeleteBatch = (params) => {
 // 城市编辑器图层-初始化接口
 export const cityLayersinit = (moduleId, params) => {
   return request({
-    url: `/bi-system/cityLayers/init?moduleId=${moduleId}`,
+    url: `/bi-system/cityLayers/init?moduleId=${moduleId}&stateId=0`,
     method: 'post',
     data: { data: params },
     config: { showLoading: true }

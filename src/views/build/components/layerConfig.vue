@@ -1722,7 +1722,8 @@ const handleChange = (name, value, configName) => {
     config: JSON.stringify(config),
     activeStatus: true,
     dataType: store.state.active.dataType,
-    enable: state.data.enable
+    enable: state.data.enable,
+    stateId: store.state.active.updateActiveState.tableId || 0
   }).then((res) => {
     const { code } = res.data;
     if (code !== 200) return;
