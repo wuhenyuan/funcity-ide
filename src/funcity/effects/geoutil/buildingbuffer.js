@@ -16,7 +16,7 @@
 import earcut from 'earcut';
 import * as maptalks from 'maptalks';
 import * as THREE from '../../lib/three144';
-// import BuildingWorker from 'web-worker:../../workers/buildingBuffer.worker';
+import BuildingWorker from 'web-worker:../../workers/buildingBuffer.worker';
 // import BuildingWorker from '../../workers/buildingBuffer.worker';
 // import { BaseObject } from 'maptalks.three';
 // import { Static } from 'vue';
@@ -502,11 +502,11 @@ export default class BuildingBuffer {
   }
 
   static getbuffers(feaobjs) {
-    const isrollup = false;
+    const isrollup = true;
     return new Promise((resolve) => {
       let buildingWorker = null;
       if (isrollup) {
-        // buildingWorker = new BuildingWorker();
+        buildingWorker = new BuildingWorker();
       } else {
         buildingWorker = new Worker(
           new URL('../../workers/buildingBuffer.worker.js', import.meta.url)

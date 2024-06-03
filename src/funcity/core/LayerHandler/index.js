@@ -377,15 +377,19 @@ export default class LayerHandler {
         this.toggleLayer(lyr, lyr.enable);
       });
     } else {
-      switch (layer.type) {
+      let curlayer = layer;
+      if (!layer.type) {
+        curlayer = this.curLayers[layer.id];
+      }
+      switch (curlayer.type) {
         case 'geojson':
-          this.getLaborByType(layer).toggle(layer.id, isBool);
+          this.getLaborByType(curlayer).toggle(curlayer.id, isBool);
           break;
         case 'TileLayer':
-          this.getTileByOpt(layer).switchVisible(isBool);
+          this.getTileByOpt(curlayer).switchVisible(isBool);
           break;
         case 'ModelLayer':
-          this.getLaborByType(layer).toggle(layer.id, isBool);
+          this.getLaborByType(curlayer).toggle(curlayer.id, isBool);
           break;
         case '矢量切片':
           break;

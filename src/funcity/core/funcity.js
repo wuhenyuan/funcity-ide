@@ -28,7 +28,7 @@ import ViewControl from './ViewControl';
 import PostEffect from './PostEffect';
 // eslint-disable-next-line import/no-cycle
 import EventHandle from './eventHandle';
-// eslint-disable-next-line import/no-named-as-default
+// eslint-disable-next-line import/no-named-as-default, import/no-cycle
 import LayerHandler from './LayerHandler';
 // import Composer from './ThreeManager/composer/composer';
 import SkyBox from './skybox';
@@ -214,6 +214,12 @@ export class Funcity {
       this.lightHandler = new LightHandler(viewer, threeConfig.lights);
       // this.animatiionThree(viewer, threeLayer);
       if (handler) handler(viewer);
+      this.eventHandle = new EventHandle(viewer, {
+        lightHandler: this.lightHandler,
+        postEffect: this.postEffect,
+        envManager: this.envManager,
+        layerHandler: this.layerHandler
+      });
     };
 
     const sceneConfigClone = JSON.parse(JSON.stringify(sceneConfig));
@@ -377,16 +383,26 @@ export class Funcity {
         this.viewControl.autoRotate(config.viewpoint.isAutoRotate);
       }
     }
-    this.eventHandle = new EventHandle(viewer, {
-      lightHandler: this.lightHandler,
-      postEffect: this.postEffect,
-      envManager: this.envManager,
-      layerHandler: this.layerHandler
-    });
+
     this.map = map;
     this.viewer = viewer;
     this.viewer.funcity = this;
     return this;
+  }
+
+  communication(funcName, props, callBack) {
+    if (this.eventHandle) {
+      if (funcName === 'switchScene') {
+        const curconfig = this.configs.length ? this.configs[props] : this.configs;
+        this.eventHandle.emitEvent(funcName, curconfig, callBack);
+      } else {
+        this.eventHandle.emitEvent(funcName, props, callBack);
+      }
+    } else {
+      setTimeout(() => {
+        this.communication(funcName, props, callBack);
+      }, 500);
+    }
   }
 
   addCityLayers(citys) {

@@ -8,7 +8,6 @@
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
 // import { setMinioUrl } from '../../config';
-import LayerHandler from '../LayerHandler';
 
 export default class EventHandle {
   constructor(viewer, handles) {
@@ -20,19 +19,19 @@ export default class EventHandle {
     this.map = viewer.map;
   }
 
-  emitEvent(type, state) {
+  emitEvent(type, state, callback) {
     const eventList = {
       switchScene: (res) => {
-        this.switchScene(res);
+        this.switchScene(res, callback);
       },
       switchLayer: (res) => {
-        this.switchLayerVisible(res);
+        this.switchLayerVisible(res, callback);
       }
     };
     eventList[type](state);
   }
 
-  switchScene(config) {
+  switchScene(config, callback) {
     const formatresult = EventHandle.formatConfig(config);
     // 重置灯光
     this.lightHandler.resetLights(config.environment.lights);
@@ -49,37 +48,22 @@ export default class EventHandle {
       } else if (lyr?.dataType === 'system') {
         lyr.layers.forEach((city) => {
           city.layers.forEach((v) => {
-            const getDefaultParam = (options, filetype) => ({
-              ...options,
-              fileType: filetype,
-              fileName: options.name,
-              url: `version-test/${options.minioUrl}`,
-              type: 'geojson',
-              id: options.id,
-              enable: options.enable,
-              dataType: LayerHandler.getdataType(options)
-            });
-            const curtype = v.type === 'geojson' ? v.fileType : v.type;
-            data.push(getDefaultParam(v, curtype));
+            if (v.rightSideOptions) {
+              data.push({ id: v.id, enable: v.enable });
+            }
           });
         });
       } else if (lyr?.dataType === 'base') {
-        data = [
-          ...data,
-          ...lyr.layers.map((basemap) => {
-            const curtilestyle = JSON.parse(basemap.rightSideOptions);
-            const curbm = basemap;
-            curbm.rightSideOptions = curtilestyle;
-            curbm.tileType = 'baseMap';
-            return curbm;
-          })
-        ];
+        data = [...data, ...lyr.layers];
       }
     });
     data.forEach((lyr) => {
       this.layerHandler.toggleLayer(lyr, lyr.enable);
     });
-    this.viewer.map.setView(formatresult.defaultView);
+    this.viewer.map.animateTo(formatresult.defaultView);
+    if (callback) {
+      callback();
+    }
   }
 
   static formatConfig(config) {
@@ -109,9 +93,10 @@ export default class EventHandle {
     };
   }
 
-  switchLayerVisible(list) {
+  switchLayerVisible(list, callback) {
     list.forEach((lyr) => {
       this.layerHandler.toggleLayer(lyr, lyr.enable);
     });
+    if (callback) callback();
   }
 }
