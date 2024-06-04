@@ -17,7 +17,24 @@
       </div>
       <div class="menu flex flex-justify-between">
         <div class="control-list flex">
-          <div
+          <template v-for="item in state.headData.list">
+            <div
+              :class="[
+                `control-list-item flex flex-center`,
+                { active: item.label === state.activeHead }
+              ]"
+              v-if="item.disabled"
+              :key="item.id"
+              @click="handleMenu(item, 'headData')"
+            >
+              <i :class="`iconfont fs-24 ${item.icon}`"></i>
+              <div class="control-item-description">
+                <div class="list-name">{{ item.label }}</div>
+                <div class="list-name-en">{{ item.enLabel }}</div>
+              </div>
+            </div>
+          </template>
+          <!-- <div
             :class="[
               `control-list-item flex flex-center`,
               { active: item.label === state.activeHead }
@@ -26,12 +43,14 @@
             :key="item.id"
             @click="handleMenu(item, 'headData')"
           >
-            <i :class="`iconfont fs-24 ${item.icon}`"></i>
-            <div class="control-item-description">
-              <div class="list-name">{{ item.label }}</div>
-              <div class="list-name-en">{{ item.enLabel }}</div>
-            </div>
-          </div>
+            <template v-if="item.disabled">
+              <i :class="`iconfont fs-24 ${item.icon}`"></i>
+              <div class="control-item-description">
+                <div class="list-name">{{ item.label }}</div>
+                <div class="list-name-en">{{ item.enLabel }}</div>
+              </div>
+            </template>
+          </div> -->
         </div>
         <div class="menu-operation flex flex-center">
           <div
@@ -66,7 +85,7 @@
 </template>
 
 <script setup>
-import { reactive, defineProps, defineEmits, watch, onMounted } from 'vue';
+import { reactive, defineProps, defineEmits, watch, onMounted, onBeforeUnmount } from 'vue';
 import { useStore } from 'vuex';
 
 const emits = defineEmits(['click']);
@@ -126,12 +145,19 @@ const state = reactive({
 const handleMenu = (e, type) => {
   if (type === 'headData') {
     state.activeHead = state.activeHead === e.label ? '' : e.label;
+    e.active = Boolean(state.activeHead);
   } else if (e.disabled) e.active = !e?.active;
   emits('click', e);
   store.commit('updateActiveField', {
     fields: ['menu'],
     values: [state.activeHead ? { type, ...e } : null]
   });
+  // 场景状态中隐藏效果模板
+  if (e.label === '场景状态' && state.activeHead) {
+    state.headData.list[2].disabled = false;
+  } else if (!state.headData.list[2].disabled) {
+    state.headData.list[2].disabled = true;
+  }
 };
 watch(
   () => store.state.active.layerActive,
@@ -155,6 +181,9 @@ watch(
   }
 );
 onMounted(() => {
+  state.activeHead = '';
+});
+onBeforeUnmount(() => {
   state.activeHead = '';
 });
 </script>

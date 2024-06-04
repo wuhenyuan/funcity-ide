@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-16 11:22:40
- * @LastEditTime: 2024-06-03 16:24:25
+ * @LastEditTime: 2024-06-03 22:04:32
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\components\layerDrawer.vue
@@ -35,6 +35,7 @@
               :class="[`type-list flex`, { isActive: element.id === state.activeType.id }]"
               @click="handleClickType('list', element)"
               @contextmenu.prevent="handleContentMenu($event, element)"
+              v-if="element.tableId !== 0"
             >
               <span class="iconfont iconfont-yemian fs-12"></span>
               <ft-input
@@ -103,7 +104,7 @@
 </template>
 
 <script setup>
-import { defineEmits, onMounted, reactive, watch, defineProps } from 'vue';
+import { defineEmits, onMounted, reactive, watch, defineProps, onBeforeUnmount } from 'vue';
 import layerListCom from '@/views/build/components/layerList.vue';
 import {
   getQueryByTimeList,
@@ -184,10 +185,10 @@ const handleClick = (params) => {
   state.historyActive = params.id;
 };
 const addType = () => {
-  let name = `状态${state.typeList.length + 1}`;
+  let name = `状态${state.typeList.length}`;
   const repeatName = state.typeList.filter((item) => item.name.split('（')[0] === name);
   if (repeatName.length > 0) {
-    name = `状态${state.typeList.length + 1}（${repeatName.length}）`;
+    name = `状态${state.typeList.length}（${repeatName.length}）`;
   }
   // 新增默认以第一个状态数据为复制体
   getCityLayersRelationAdd({
@@ -246,8 +247,6 @@ const handleDblClick = (params) => {
 const handleClickMenu = (params) => {
   const activeNode = cloneDeep(state.activeType);
   if (params.label === '复制') {
-    const res = { id: new Date().getTime(), name: `${activeNode.name}-副本` };
-    state.typeList.push(res);
     getCityLayersRelationAdd({
       name: `${activeNode.name}-副本`,
       moduleId: props.moduleId,
@@ -262,13 +261,16 @@ const handleClickMenu = (params) => {
       }
     });
   } else if (params.label === '删除') {
+    if (state.typeList.length === 2) {
+      ElMessage.error('提示：场景状态不能为空!');
+      return;
+    }
     ElMessageBox.confirm(`是否删除所选状态【${state.contentMenuPosition.data.name}】?`, '提示', {
       confirmButtonText: '确认',
       cancelButtonText: '取消',
       type: 'warning'
     }).then(() => {
       getCityLayersRelationDelete(state.contentMenuPosition.data.id).then((res) => {
-        console.log('%c [ res ]-271', 'font-size:13px; background:#382f37; color:#7c737b;', res);
         const { code } = res.data;
         if (code !== 200) return;
         state.typeList = remove(
@@ -350,6 +352,9 @@ onMounted(() => {
     }
     state.showContentMenu = false;
   });
+});
+onBeforeUnmount(() => {
+  state.typeVisible = false;
 });
 </script>
 
