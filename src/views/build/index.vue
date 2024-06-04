@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2024-06-03 16:04:58
+ * @LastEditTime: 2024-06-03 21:53:31
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -76,7 +76,10 @@
                   v1.0.0 | {{ state.layerConfig.name }} | {{ state.layerConfig.id }}
                 </div>
               </div>
-              <layerConfig :name="state.layerConfig.name"></layerConfig>
+              <layerConfig
+                :disabled="state.isSceneStatus"
+                :name="state.layerConfig.name"
+              ></layerConfig>
             </template>
           </el-tab-pane>
         </el-tabs>
@@ -143,6 +146,7 @@ const menu = {
 };
 
 const state = reactive({
+  isSceneStatus: false,
   layerConfig: null,
   // 当前场景id
   id: null,
@@ -282,16 +286,12 @@ const handleMenu = (params) => {
       }
       break;
     case '预览':
-      // ElMessage.warning('正在开发中...');
       window.open(`#/cityView/${state.id}`, '_blank');
       break;
     case '效果模板':
       state.activeMenu = state.activeMenu === 'effect' ? 'scene' : 'effect';
       break;
     case '图标':
-      // subStatus.value = !subStatus.value;
-      // baseIndex.value = 1;
-      // if (subStatus.value) getIconData();
       break;
     case '导出场景':
       exportFileJSON(
@@ -304,6 +304,7 @@ const handleMenu = (params) => {
       );
       break;
     case '场景状态':
+      state.isSceneStatus = params.active;
       break;
     default:
       ElMessage.warning('正在开发中...');
@@ -603,7 +604,13 @@ const resetLayerThree = (params) => {
   })[0];
   window.funcity.resetLayerThree(curCityLayer);
 };
-
+const switchScene = () => {
+  window.funcity.eventHandle.switchScene({
+    environment: state.environment,
+    maptalksMap: state.maptalksMap,
+    layers: state.layers
+  });
+};
 const initLayers = (config, type = 'custom') => {
   const userInfo = getActive('userInfo');
   const custom = {
@@ -754,7 +761,7 @@ watch(
   (n) => {
     if (state.activeState === n.tableId) return;
     state.activeState = n.tableId;
-    initLeftTree(state.id, initScene);
+    initLeftTree(state.id, switchScene);
   },
   { deep: true }
 );
