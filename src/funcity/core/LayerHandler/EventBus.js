@@ -64,7 +64,11 @@ export default class EventBus extends EventEmitter {
       const pointer = new Vector2();
       pointer.x = (event.clientX / window.innerWidth) * 2 - 1;
       pointer.y = -(event.clientY / window.innerHeight) * 2 + 1;
-      if (this.downX === pointer.x && this.downY === pointer.y) {
+      if (
+        this.downX === pointer.x &&
+        this.downY === pointer.y &&
+        event.target.tagName === 'CANVAS'
+      ) {
         const objects = [];
         this.scene.children.forEach((child) => {
           if (child.isMesh) {
