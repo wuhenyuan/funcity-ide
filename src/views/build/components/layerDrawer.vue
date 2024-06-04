@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-16 11:22:40
- * @LastEditTime: 2024-06-04 16:13:12
+ * @LastEditTime: 2024-06-04 17:15:52
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\components\layerDrawer.vue
@@ -193,6 +193,10 @@ const handleClick = (params) => {
   state.historyActive = params.id;
 };
 const addType = () => {
+  if (state.typeList.length >= 15) {
+    ElMessage.error('提示：场景最多支持15个状态!');
+    return;
+  }
   let name = `状态${state.typeList.length}`;
   const repeatName = state.typeList.filter((item) => item.name.split('（')[0] === name);
   if (repeatName.length > 0) {
