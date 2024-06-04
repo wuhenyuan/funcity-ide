@@ -310,6 +310,7 @@ export default class LayerHandler {
   // labor是不同图层的主管集合，有需要可以加
   initLabor() {
     this.eventBus = new EventBus(this.viewer.threeLayer);
+    window.EventBus = this.eventBus;
     const threeLayer = this.map.getLayer('group').getLayer('threeLayer');
     this.labor.geoPolygonLabor = new GeoPolygonLayer(this.viewer, this.eventBus);
     this.labor.geoLineLabor = new GeoLineLayer(this.viewer, threeLayer, this.eventBus);

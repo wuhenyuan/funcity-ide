@@ -154,6 +154,7 @@ class Ocean extends BaseObject {
 
     this._createGroup();
     water.name = '水系';
+    water.userData = options;
     this.water = water;
     this.getObject3d().name = 'ocean';
     this.getObject3d().add(water);

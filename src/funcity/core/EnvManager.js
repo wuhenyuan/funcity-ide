@@ -198,7 +198,7 @@ export default class EnvManager {
     if (!HDR) {
       scene.envMap = null;
       scene.traverse((mes) => {
-        if (mes.layertype === 'modellyaer') {
+        if (mes.layertype === 'modelLayer') {
           mes.material.envMap = null;
         }
       });
@@ -218,7 +218,7 @@ export default class EnvManager {
         // scene.environment = envMap;
         scene.envMap = envMap;
         scene.traverse((mes) => {
-          if (mes.layertype === 'modellyaer') {
+          if (mes.layertype === 'modelLayer') {
             mes.material.envMap = envMap;
             mes.material.envMapRotation = new THREE.Euler(Math.PI, 0, 0, 'XYZ');
           }

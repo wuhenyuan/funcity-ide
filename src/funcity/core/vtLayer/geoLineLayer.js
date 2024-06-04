@@ -12,14 +12,16 @@
 import * as maptalks from 'maptalks';
 import * as turf from '@turf/turf';
 import Axios from 'axios';
+import { EventEmitter } from 'events';
+import { get } from '@/utils/http';
 import { setMinioUrl } from '../../config';
 import NormalLine from '../entity/line/NormalLine';
 import RippleWallLine from '../entity/line/RippleWallLine';
 import TubeLine from '../entity/line/TubeLine';
-import { get } from '../../../utils/http';
 
-class GeoLineLayer {
+class GeoLineLayer extends EventEmitter {
   constructor(viewer, lyr, eventBus) {
+    super();
     this.viewer = viewer;
     this.eventBus = eventBus;
     this.map = viewer.map;
@@ -126,7 +128,11 @@ class GeoLineLayer {
         config
       });
       entity.on('click', (e) => {
-        this.eventBus.layerChose(e.target);
+        this.eventBus.activeInfo = {
+          layer: e.target.layer,
+          name: e.target.name,
+          options: e.target.options
+        };
       });
     } else if (renderType === '3D围栏') {
       entity = new RippleWallLine(this.lyr, {

@@ -122,7 +122,11 @@ export default class NormalPoint {
           delete target._symbol;
         })
         .on('click', (e) => {
-          this.eventBus.layerChose(e.target);
+          this.eventBus.activeInfo = {
+            layer: e.target.layer,
+            type: e.target.type,
+            options: e.target.properties
+          };
         });
       marker.addTo(layer);
     });
