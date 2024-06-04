@@ -406,18 +406,13 @@ watch(
   }
 );
 
-watch(
-  () => store.state.active.layerRemove,
-  (n) => {
-    if (n && n.id) treeRef.value.remove(n);
-  }
-);
 // 状态选中
 watch(
   () => store.state.active.updateActiveState,
   (n) => {
     if (n && n.id) {
       state.activeState = n;
+      state.isActive = '';
       treeRef.value.setCurrentKey(null);
       store.commit('updateActiveField', {
         fields: ['layerActive'],
@@ -426,25 +421,25 @@ watch(
     }
   }
 );
-
 watch(
-  () => store.state.active.layerPosition,
-  (n) => {
-    updateTreeNode(n.title);
-  }
-);
-watch(
-  () => store.state.active.styleType,
-  (n) => {
-    if (n) {
+  [
+    () => store.state.active.layerPosition,
+    () => store.state.active.styleType,
+    () => store.state.active.layerRemove
+  ],
+  ([newLayer, newStyle, newRemove]) => {
+    if (newLayer && newLayer.title) updateTreeNode(newLayer.title);
+    if (newStyle) {
       state.isActive = '';
       store.commit('updateActiveField', {
         fields: ['layerActive'],
         values: ['']
       });
     }
+    if (newRemove && newRemove.id) treeRef.value.remove(newRemove);
   }
 );
+
 watch(
   () => store.state.active.layerActiveObj,
   (n) => {

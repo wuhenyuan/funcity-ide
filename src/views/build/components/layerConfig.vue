@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-11-27 16:39:39
- * @LastEditTime: 2024-06-04 09:27:27
+ * @LastEditTime: 2024-06-04 16:47:42
  * @LastEditors: su
  * @Description: 图层设置
  * @FilePath: \funcity-ide\src\views\build\components\layerConfig.vue
@@ -10,7 +10,7 @@
   <div class="layer-config">
     <el-form-item label="图层名称">
       <ft-input
-        :disabled="!state.isSceneStatus || state.data.area || state.data.type === 'TileLayer'"
+        :disabled="state.isSceneStatus || state.data.area || state.data.type === 'TileLayer'"
         v-model="state.data.name"
         @change="handleChange('name', state.data.name)"
       />
@@ -1771,6 +1771,7 @@ const hanldeIcon = () => {
 
 onMounted(() => {
   window.funcity.saveConfig = handleChange;
+  state.isSceneStatus = props.disabled;
 });
 // 由于面配置修改过于频繁，暂时将面单独处理进行旧数据更新，避免配置数据不兼容情况
 // const initPolygon = (n) => {
@@ -1791,8 +1792,9 @@ const initActive = (n) => {
   }
 };
 watch(
-  () => store.state.active.layerActive,
-  (n, v) => {
+  [() => store.state.active.layerActive, () => store.state.active.menu],
+  ([n, nm], [v]) => {
+    state.isSceneStatus = nm && nm.label === '场景状态';
     if (!n && !v) return;
     // if (n.dataType === 'polygon') {
     //   state.data = {
@@ -1803,6 +1805,11 @@ watch(
     //   state.data = n;
     // }
     state.data = n;
+    console.log(
+      '%c [ state.data ]-1808',
+      'font-size:13px; background:#0def01; color:#51ff45;',
+      state.data
+    );
     state.styleConfig = state.data.rightSideOptions?.style || null;
     state.showZoom = state.data.rightSideOptions?.maxZoom >= 0;
     if (state.showZoom) {
@@ -1824,6 +1831,7 @@ watch(
   },
   { immediate: true }
 );
+
 watch(
   () => state.zoomInterval,
   (n) => {
@@ -1851,12 +1859,6 @@ watch(
   (n) => {
     state.styleConfig['1'].markerFile = n;
     handleChange('markerFile', n);
-  }
-);
-watch(
-  () => props.disabled,
-  (n) => {
-    state.isSceneStatus = n;
   }
 );
 </script>

@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2024-06-03 21:53:31
+ * @LastEditTime: 2024-06-04 14:56:59
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -19,6 +19,7 @@
       />
       <div id="map-container" class="map-container" ref="dom"></div>
       <rangeSelect
+        v-if="!state.isSceneStatus"
         @click="handleRangeClick"
         :style="{ left: state.layerDrawer ? '320px' : '20px' }"
       />
@@ -252,6 +253,7 @@ const saveSceneImage = (scale) => {
   });
 };
 const handleMenu = (params) => {
+  if (state.isSceneStatus) state.isSceneStatus = false;
   switch (params.label) {
     case '左侧栏':
       state.layerDrawer = !state.layerDrawer;
