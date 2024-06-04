@@ -9,11 +9,13 @@ import { EventEmitter } from 'events';
 // eslint-disable-next-line import/no-cycle
 import { Raycaster, Vector2 } from '@/funcity';
 import { TransformControls } from 'three/examples/jsm/controls/TransformControls';
+import * as THREE from 'three';
 
 export default class EventBus extends EventEmitter {
-  constructor(threeLayer) {
+  constructor(threeLayer, onOnceClick) {
     super();
     this.layer = threeLayer;
+    this.onOnceClick = onOnceClick;
     this.renderer = threeLayer.getThreeRenderer();
     this.scene = this.layer.getScene();
     this.raycaster = new Raycaster();
@@ -30,23 +32,22 @@ export default class EventBus extends EventEmitter {
     this.scene.add(this.transformControls);
     this.initPointer();
     this.render();
+    // this.init();
+  }
+
+  init() {
+    const geometry = new THREE.BoxGeometry(1, 1, 1);
+    const material = new THREE.MeshBasicMaterial({ color: 0x00ff00 });
+    const cube = new THREE.Mesh(geometry, material);
+    cube.position.set(152065.86468852623, 58213.65610251853, 1.7078430346316762);
+    this.scene.add(cube);
+    this.transformControls.attach(cube);
+    this.scene.add(this.transformControls);
   }
 
   render() {
     requestAnimationFrame(this.render.bind(this));
     this.renderer.render(this.scene, this.camera);
-  }
-
-  emitEvent(type, callback) {
-    const eventList = {
-      switchMesh: () => {
-        this.activeMeshChose(callback);
-      },
-      switchPointLine: () => {
-        this.pointLineChose(callback);
-      }
-    };
-    eventList[type](callback);
   }
 
   initMeshes() {
@@ -77,6 +78,7 @@ export default class EventBus extends EventEmitter {
         this.downX === this.pointer.x &&
         this.downY === this.pointer.y &&
         event.target.tagName === 'CANVAS';
+      this.activeMeshChose();
     });
   }
 
@@ -85,7 +87,7 @@ export default class EventBus extends EventEmitter {
     this.raycaster.setFromCamera(this.pointer, this.camera);
   }
 
-  activeMeshChose(callback) {
+  activeMeshChose() {
     if (!this.canChose) return;
     this.updateRaycasterAndMeshes();
     const intersects = this.raycaster.intersectObjects(this.meshes);
@@ -99,13 +101,13 @@ export default class EventBus extends EventEmitter {
         name: layertype === 'modelLayer' ? intersects[0].object.parent.parent.name : name,
         options: userData
       };
+      this.onOnceClick(this.activeInfo);
     } else this.transformControls.detach();
-    if (callback) callback();
-    console.log(this.activeInfo);
+    // window.dispatchEvent(new Event('activeInfoChange'));
   }
 
-  pointLineChose(callback) {
-    if (callback) callback();
-    console.log(this.activeInfo);
+  pointLineChose() {
+    this.onOnceClick(this.activeInfo);
+    // window.dispatchEvent(new Event('activeInfoChange'));
   }
 }

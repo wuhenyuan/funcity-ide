@@ -23,10 +23,11 @@ import { setMinioUrl } from '../../config';
 import { LineGeojsonRightOptions, PolygonGeojsonRightOptions } from '../../config/default';
 
 export default class LayerHandler {
-  constructor(viewer, styleList, onLoadProcess) {
+  constructor(viewer, styleList, options) {
     this.styleList = styleList;
     this.viewer = viewer;
-    this.onLoadProcess = onLoadProcess;
+    this.onLoadProcess = options.onLoadProcess;
+    this.onOnceClick = options.onOnceClick;
     this.map = viewer.map;
     this.labor = {
       tilelayers: []
@@ -309,7 +310,7 @@ export default class LayerHandler {
 
   // labor是不同图层的主管集合，有需要可以加
   initLabor() {
-    this.eventBus = new EventBus(this.viewer.threeLayer);
+    this.eventBus = new EventBus(this.viewer.threeLayer, this.onOnceClick);
     window.EventBus = this.eventBus;
     const threeLayer = this.map.getLayer('group').getLayer('threeLayer');
     this.labor.geoPolygonLabor = new GeoPolygonLayer(this.viewer, this.eventBus);
