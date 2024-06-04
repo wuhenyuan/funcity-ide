@@ -1,3 +1,4 @@
+/* eslint-disable sonarjs/no-duplicate-string */
 // 默认底图配置
 export const baseConfig = [
   {
@@ -65,85 +66,89 @@ export const cityData = [
         enable: true,
         skyboxData: {
           img: [
-            'version-test/cityScene/1407967842/right_40f3d5af-4df0-4fc9-b56d-c3ecbfc94de6.jpg',
-            'version-test/cityScene/1407967842/left_82f6a6c8-0bca-4629-b3a7-1f60f93566d9.jpg',
-            'version-test/cityScene/1407967842/bottom_85f948b9-fa7d-49fb-81d3-575a3b696420.jpg',
-            'version-test/cityScene/1407967842/top_e4aa793a-282c-4255-b09a-a0bc2d51719b.jpg',
-            'version-test/cityScene/1407967842/front_94b023e8-92ec-4e16-89e3-ac4ccb5979e8.jpg',
-            'version-test/cityScene/1407967842/back_08e62aec-8a91-474b-b70a-d83b0ba51865.jpg'
+            'version-test/cityScene/1407968381/right_81e70256-20b9-4d44-bdc0-623db58d1ffe.jpg',
+            'version-test/cityScene/1407968381/left_5d7a5679-f3db-407d-b612-79632ef244d2.jpg',
+            'version-test/cityScene/1407968381/bottom_baf183f5-bdad-47e1-ae65-4b2c86523b7a.jpg',
+            'version-test/cityScene/1407968381/top_884e9986-6914-41de-a18f-4324202fa486.jpg',
+            'version-test/cityScene/1407968381/front_a9e4eac7-ac15-4827-9572-20e319e6ca82.jpg',
+            'version-test/cityScene/1407968381/back_278870ee-dc2c-494c-837c-b4c595556a6e.jpg'
           ],
-          name: 'bd8fa364-cdec-4df5-9a43-1a4f78b73695.zip'
+          name: 'skyImgFolder.zip'
         },
-        backgroundUrl:
-          'version-test/cityScene/1407967842/right_40f3d5af-4df0-4fc9-b56d-c3ecbfc94de6.jpg',
+        backgroundUrl: 'version-test/36729564-0662-47e1-8666-6550b7f9c0a3.jpg',
         backgroundType: '天空盒',
-        backgroundColor: 'rgb(255, 138, 102)'
+        backgroundColor: 'rgb(36, 49, 94)'
       },
       lights: [
-        // {
-        //   index: '4dd07431-99e4-4dd8-9393-073c52705685',
-        //   tabsName: '聚光灯',
-        //   show: true,
-        //   type: 'spotLight',
-        //   intensity: 1,
-        //   color: `rgba(255,255,255,1)`,
-        //   distance: 3000,
-        //   angle: 60,
-        //   position: [118.32456820033121, 17.984269504080686, 1000],
-        //   target: [111.87673217139923, 25.379466707036812, 0],
-        //   isCastShadow: false,
-        //   bias: 0.0001,
-        //   mapSize: '2048,2048',
-        //   radius: 100,
-        //   focus: 1,
-        //   isHelper: true
-        // },
         {
-          index: '43635eb4-3d1e-4023-8ab3-8a32f6dacdd1',
-          tabsName: '平行光',
+          bias: 0.0001,
           show: true,
           type: 'directionalLight',
-          intensity: 2,
-          color: `rgba(255,255,255,1)`,
-          skyColor: `rgba(255,255,255,1)`,
-          groundColor: `rgba(255,255,255,1)`,
-          distance: 50000,
-          rotateY: -45,
-          rotateX: -45,
           angle: 60,
-          position: [1000, 1000, 1000],
-          shadowArea: 25000,
-          target: [108.19, 30.42, 0],
-          isFllowCamera: false,
-          isCastShadow: false,
-          bias: 0.0001,
-          mapSize: '2048,2048',
-          radius: 100,
+          color: 'rgb(255, 255, 255)',
           focus: 1,
-          isHelper: false
+          index: '43635eb4-3d1e-4023-8ab3-8a32f6dacdd1',
+          radius: 100,
+          target: [0, 0, 0],
+          mapSize: '2048,2048',
+          rotateX: -69.2,
+          rotateY: 101.5,
+          distance: 5000,
+          isHelper: false,
+          position: [1000, 1000, 1000],
+          skyColor: 'rgba(255,255,255,1)',
+          tabsName: '平行光',
+          intensity: 2,
+          shadowArea: 25000,
+          groundColor: 'rgba(255,255,255,1)',
+          isCastShadow: false,
+          isFllowCamera: false
         },
         {
-          index: 'c895b298-bbb7-40a1-b7d0-5df166535e3f',
-          tabsName: '环境光',
+          bias: 0.0001,
           show: true,
           type: 'ambientLight',
-          intensity: 1.5,
-          color: `rgba(255,255,255,1)`,
-          skyColor: `rgba(255,255,255,1)`,
-          groundColor: `rgba(255,255,255,1)`,
-          distance: 1000,
-          rotateY: -180,
-          rotateX: -50,
           angle: 60,
-          position: [1000, 1000, 1000],
-          target: [0, 0, 0],
-          isFllowCamera: false,
-          isCastShadow: true,
-          bias: 0.0001,
-          mapSize: '2048,2048',
+          color: 'rgba(255,255,255,1)',
           focus: 1,
+          index: 'c895b298-bbb7-40a1-b7d0-5df166535e3f',
           radius: 100,
-          isHelper: true
+          target: [0, 0, 0],
+          mapSize: '2048,2048',
+          rotateX: -50,
+          rotateY: -180,
+          distance: 1000,
+          isHelper: false,
+          position: [1000, 1000, 1000],
+          skyColor: 'rgba(255,255,255,1)',
+          tabsName: '环境光',
+          intensity: 2.5,
+          groundColor: 'rgba(255,255,255,1)',
+          isCastShadow: true,
+          isFllowCamera: false
+        },
+        {
+          bias: 0.0001,
+          show: true,
+          type: 'directionalLight',
+          angle: 60,
+          color: 'rgb(31, 135, 232)',
+          focus: 1,
+          index: '9205d0310ab442549011a694e2140573',
+          radius: 100,
+          target: [0, 0, 0],
+          mapSize: '2048,2048',
+          rotateX: 90,
+          rotateY: 45.2,
+          distance: 30000,
+          isHelper: true,
+          position: [1000, 1000, 1000],
+          skyColor: 'rgba(255,255,255,1)',
+          tabsName: '灯光1',
+          intensity: 1,
+          groundColor: 'rgba(255,255,255,1)',
+          isCastShadow: true,
+          isFllowCamera: false
         }
       ],
       fog: {
@@ -273,37 +278,32 @@ export const cityData = [
           }
         },
         specialEffects: {
-          enable: true,
-          // 抗锯齿
-          antialias: {
-            enable: true,
-            taa: true
-          },
-          // 反射
           ssr: {
             enable: false
           },
-          // 环境光遮蔽阴影
           ssao: {
-            enable: false,
-            bias: 0.03,
-            radius: 0.08,
-            intensity: 1.5
+            bias: 0.5,
+            enable: true,
+            radius: 0.5,
+            intensity: 1
           },
-          // 锐化
-          sharpen: {
-            enable: false,
-            factor: 0.2
-          },
-          // 泛光
           bloom: {
             enable: true,
-            factor: 1,
-            threshold: 0,
-            radius: 1
+            factor: 0.5,
+            radius: 0.5,
+            threshold: 0.5
           },
+          enable: true,
           outline: {
             enable: false
+          },
+          sharpen: {
+            enable: false,
+            factor: 0
+          },
+          antialias: {
+            taa: true,
+            enable: true
           }
         },
         viewpoint: {
