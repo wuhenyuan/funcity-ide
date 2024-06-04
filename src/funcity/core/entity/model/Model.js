@@ -51,13 +51,14 @@ export default class Model extends BaseObject {
 
       child.traverse((v) => {
         if (v.isMesh) {
-          v.layertype = 'modellyaer';
+          v.layertype = 'modelLayer';
           if (envmap) {
             v.material.envMap = envmap;
             // v.material.envMapRotation.set(0, 0, Math.PI / 2, 'XYZ');
           }
           v.material.depthWrite = true;
           v.material.needsUpdate = true;
+          v.userData = options.rightSideOptions;
         }
       });
       this.options.minZoom = minZoom || 0;

@@ -2,6 +2,7 @@
 /* eslint-disable sonarjs/no-identical-functions */
 import * as maptalks from 'maptalks';
 // import * as THREE from 'three';
+import { EventEmitter } from 'events';
 import * as THREE from '../../../lib/three144';
 import { setMinioUrl } from '../../../config';
 import RippleWall from '../../../effects/RippleWall';
@@ -9,8 +10,9 @@ import SpriteLine from '../../../effects/SpriteLine';
 import * as meshline from '../../../effects/meshline/main';
 
 // const { THREE } = window;
-export default class RippleWallLine {
+export default class RippleWallLine extends EventEmitter {
   constructor(lyr, options) {
+    super();
     this.lyr = lyr;
     this.create(options.lineStrings, options.config);
     this.toggle(options.config.enable);

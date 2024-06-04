@@ -8,12 +8,7 @@
 import { EventEmitter } from 'events';
 // eslint-disable-next-line import/no-cycle
 import { Raycaster, Vector2 } from '@/funcity';
-// import { TransformControls } from 'three/examples/jsm/controls/TransformControls';
-import * as THREE from 'three';
-import * as maptalks from '@maptalks/gl-layers';
-import store from '../../../store/modules/active';
-
-window.mts = maptalks;
+import { TransformControls } from 'three/examples/jsm/controls/TransformControls';
 
 export default class EventBus extends EventEmitter {
   constructor(threeLayer) {
@@ -23,18 +18,17 @@ export default class EventBus extends EventEmitter {
     this.scene = this.layer.getScene();
     this.raycaster = new Raycaster();
     this.camera = threeLayer.getCamera();
-    this.prevName = null;
-    this.activeTag = null;
-    this.activeName = null;
-    // this.transformControls = new TransformControls(this.camera, this.renderer.domElement);
-    // this.transformControls.addEventListener('change', () => this.render());
-    // this.transformControls.addEventListener('dragging-changed', (event) => {
-    //   this.layer.map.configs.dragging = event.value;
-    //   // this.layer.map.configs.dragging = event.value;
-    //   // this.layer.map.configs.dragging = event.value;
-    // });
-    this.treeLayerArray = document.getElementsByClassName('node-label');
-    this.init();
+    this.activeInfo = null;
+    this.transformControls = new TransformControls(this.camera, this.renderer.domElement);
+    this.transformControls.addEventListener('change', () => this.render());
+    this.transformControls.addEventListener('dragging-changed', (event) => {
+      this.layer.map.configs.dragPitch = event.value;
+      this.layer.map.configs.dragRotate = event.value;
+      this.layer.map.configs.dragRotatePitch = event.value;
+    });
+    this.transformControls.setSize(50);
+    this.scene.add(this.transformControls);
+    this.initPointer();
     this.render();
   }
 
@@ -43,84 +37,75 @@ export default class EventBus extends EventEmitter {
     this.renderer.render(this.scene, this.camera);
   }
 
-  init() {
-    this.geometry = new THREE.BoxGeometry(1, 1, 1);
-    this.material = new THREE.MeshBasicMaterial({ color: 0xffff00 });
-    this.mesh = new THREE.Mesh(this.geometry, this.material);
-    this.mesh.position.set(152065.86468852623, 58213.65610251853, 1.7078430346316762);
-    this.scene.add(this.mesh);
-    // this.transformControls.attach(this.mesh);
-    // this.transformControls.setSize(50);
-    // this.scene.add(this.transformControls);
-    this.choseMeshes();
+  emitEvent(type, callback) {
+    const eventList = {
+      switchMesh: () => {
+        this.activeMeshChose(callback);
+      },
+      switchPointLine: () => {
+        this.pointLineChose(callback);
+      }
+    };
+    eventList[type](callback);
   }
 
-  choseMeshes() {
+  initMeshes() {
+    this.meshes = [];
+    this.scene.children.forEach((child) => {
+      if (child.isMesh && child.visible) {
+        this.meshes.push(child);
+      } else if (
+        child.isGroup &&
+        (child.name === 'ocean' || child.name === '模型') &&
+        child.visible
+      ) {
+        this.meshes.push(child.children[0]);
+      }
+    });
+  }
+
+  initPointer() {
     document.addEventListener('mousedown', (event) => {
       this.downX = (event.clientX / window.innerWidth) * 2 - 1;
       this.downY = -(event.clientY / window.innerHeight) * 2 + 1;
     });
     document.addEventListener('mouseup', (event) => {
-      const pointer = new Vector2();
-      pointer.x = (event.clientX / window.innerWidth) * 2 - 1;
-      pointer.y = -(event.clientY / window.innerHeight) * 2 + 1;
-      if (
-        this.downX === pointer.x &&
-        this.downY === pointer.y &&
-        event.target.tagName === 'CANVAS'
-      ) {
-        const objects = [];
-        this.scene.children.forEach((child) => {
-          if (child.isMesh) {
-            objects.push(child);
-          } else if (child.isGroup && (child.name === 'ocean' || child.name === '模型')) {
-            objects.push(child.children[0]);
-          }
-        });
-        this.raycaster.setFromCamera(pointer, this.camera);
-        const intersects = this.raycaster.intersectObjects(objects);
-        if (intersects[0]) this.meshChose(intersects[0].object);
-      }
+      this.pointer = new Vector2();
+      this.pointer.x = (event.clientX / window.innerWidth) * 2 - 1;
+      this.pointer.y = -(event.clientY / window.innerHeight) * 2 + 1;
+      this.canChose =
+        this.downX === this.pointer.x &&
+        this.downY === this.pointer.y &&
+        event.target.tagName === 'CANVAS';
     });
   }
 
-  meshChose(active) {
-    const arr = [...this.treeLayerArray];
-    this.prevName = store.state.layerActive.name;
-    if (active.type === 'Water' || active.name === '建筑' || active.name === '绿地') {
-      this.activeTag = arr.find((item) => item.innerText === active.name);
-    } else {
-      this.activeTag = arr.find((item) => Number(item.id) === active.parent.parent.cid);
-      // this.transformControls.attach(active);
-    }
-    this.activeName = this.activeTag.innerText;
-    if (this.prevName !== this.activeName) {
-      this.activeTag.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-    }
-    this.emitOptions(active);
+  updateRaycasterAndMeshes() {
+    this.initMeshes();
+    this.raycaster.setFromCamera(this.pointer, this.camera);
   }
 
-  layerChose(active) {
-    const arr = [...this.treeLayerArray];
-    this.prevName = store.state.layerActive.name;
-    if (active && active.name) {
-      this.activeTag = arr.find((item) => item.innerText === active.name);
-    } else {
-      this.activeTag = arr.find((item) => item.id === active.layer);
-    }
-    this.activeName = this.activeTag.innerText;
-    if (this.prevName !== this.activeName) {
-      this.activeTag.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-    }
-    this.emitOptions(active);
+  activeMeshChose(callback) {
+    if (!this.canChose) return;
+    this.updateRaycasterAndMeshes();
+    const intersects = this.raycaster.intersectObjects(this.meshes);
+    if (intersects[0]) {
+      const { id, layertype, name, userData } = intersects[0].object;
+      if (layertype === 'modelLayer') {
+        this.transformControls.attach(intersects[0].object);
+      }
+      this.activeInfo = {
+        id,
+        name: layertype === 'modelLayer' ? intersects[0].object.parent.parent.name : name,
+        options: userData
+      };
+    } else this.transformControls.detach();
+    if (callback) callback();
+    console.log(this.activeInfo);
   }
 
-  emitOptions(target) {
-    if (target) {
-      this.emit('click', {
-        model: target,
-        options: store.state.layerActive
-      });
-    }
+  pointLineChose(callback) {
+    if (callback) callback();
+    console.log(this.activeInfo);
   }
 }
