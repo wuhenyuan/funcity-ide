@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-16 11:22:40
- * @LastEditTime: 2024-06-03 22:04:32
+ * @LastEditTime: 2024-06-04 16:13:12
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\components\layerDrawer.vue
@@ -104,7 +104,15 @@
 </template>
 
 <script setup>
-import { defineEmits, onMounted, reactive, watch, defineProps, onBeforeUnmount } from 'vue';
+import {
+  defineEmits,
+  onMounted,
+  reactive,
+  watch,
+  defineProps,
+  onBeforeUnmount,
+  nextTick
+} from 'vue';
 import layerListCom from '@/views/build/components/layerList.vue';
 import {
   getQueryByTimeList,
@@ -294,6 +302,7 @@ watch(
   (n) => {
     if (n.length === 0) return;
     state.typeList = n;
+    if (n.length <= 1) addType();
   },
   { deep: true }
 );
@@ -307,13 +316,32 @@ watch(
 watch(
   () => store.state.active.menu,
   (n) => {
-    state.activeType = { ...state.typeList[0] };
+    state.activeType = { ...state.typeList[1] };
     state.typeVisible = n?.label === '场景状态';
+    if (state.typeVisible) {
+      state.toolBag = state.toolBag.map((item) => {
+        return { ...item, disabled: true };
+      });
+      // 将默认状态修改为第二条
+      store.commit('updateActiveField', {
+        fields: ['updateActiveState'],
+        values: [{ ...state.typeList[1] }]
+      });
+      state.activeType = { ...state.typeList[1] };
+    } else {
+      state.toolBag = cloneDeep(topCofig);
+      // 将默认状态修改为默认第一条
+      store.commit('updateActiveField', {
+        fields: ['updateActiveState'],
+        values: [{ ...state.typeList[0] }]
+      });
+    }
   }
 );
 watch(
   () => [store.state.active.layerActive, store.state.active.isArea],
   ([n, isArea]) => {
+    if (state.typeVisible) return;
     // 城市节点(建筑、水系等)
     if (n.areaCode) {
       state.toolBag = state.toolBag.map((item) => {
@@ -345,12 +373,13 @@ const handleContentMenu = (e, data) => {
   state.contentMenuPosition = { layerX: e.layerX, layerY: e.layerY, data };
 };
 onMounted(() => {
-  state.activeType = { ...state.typeList[0] };
-  window.addEventListener('click', (e) => {
-    if (state.editableNode && e.target.nodeName !== 'INPUT') {
-      state.editableNode = null;
-    }
-    state.showContentMenu = false;
+  nextTick(() => {
+    window.addEventListener('click', (e) => {
+      if (state.editableNode && e.target.nodeName !== 'INPUT') {
+        state.editableNode = null;
+      }
+      state.showContentMenu = false;
+    });
   });
 });
 onBeforeUnmount(() => {
