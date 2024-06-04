@@ -567,6 +567,9 @@ const initScene = (params) => {
           }
           loadingController.showLoading(round(num * 100));
         }
+      },
+      onOnceClick: (res) => {
+        console.log(res);
       }
     }
   );

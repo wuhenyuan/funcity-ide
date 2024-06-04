@@ -339,7 +339,7 @@ export class Funcity {
         // 设置hdr
         this.envManager.setThreeHdr(config.ambient);
         // 初始化图层
-        this.layerHandler = new LayerHandler(viewerObj, styleList, this.options.onloadprocess);
+        this.layerHandler = new LayerHandler(viewerObj, styleList, this.options);
         this.layersConfig = this.layerHandler.initLayers(config.layers, 'init');
       };
     };

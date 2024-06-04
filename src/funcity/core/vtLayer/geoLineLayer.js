@@ -133,6 +133,7 @@ class GeoLineLayer extends EventEmitter {
           name: e.target.name,
           options: e.target.options
         };
+        this.eventBus.pointLineChose();
       });
     } else if (renderType === '3D围栏') {
       entity = new RippleWallLine(this.lyr, {
