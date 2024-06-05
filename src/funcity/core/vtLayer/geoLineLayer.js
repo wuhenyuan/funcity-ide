@@ -158,7 +158,9 @@ class GeoLineLayer {
   }
 
   toggle(id, isBool) {
-    this.resource[id].toggle(isBool);
+    if (this.resource[id]) {
+      this.resource[id].toggle(isBool);
+    }
   }
 
   remove(id) {

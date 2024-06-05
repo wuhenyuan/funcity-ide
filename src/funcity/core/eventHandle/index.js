@@ -8,6 +8,7 @@
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
 // import { setMinioUrl } from '../../config';
+import LayerHandler from '../LayerHandler';
 
 export default class EventHandle {
   constructor(viewer, handles) {
@@ -31,6 +32,7 @@ export default class EventHandle {
     eventList[type](state);
   }
 
+  // eslint-disable-next-line sonarjs/cognitive-complexity
   switchScene(config, callback) {
     const formatresult = EventHandle.formatConfig(config);
     // 重置灯光
@@ -50,10 +52,52 @@ export default class EventHandle {
           city.layers.forEach((v) => {
             if (v.rightSideOptions) {
               data.push({ id: v.id, enable: v.enable });
+              const curtype = v.type === 'geojson' ? v.fileType : v.type;
+              const updateLyrConfig = {
+                ...v,
+                fileName: v.name,
+                url: `version-test/${v.minioUrl}`,
+                // styleParams.dataType === 'polygon'
+                //   ? `version-test/${v.minioUrl}`
+                //   : `${this.viewer.baseUrl}version-test/${v.minioUrl}`,
+                type: 'geojson',
+                id: v.id,
+                enable: v.enable,
+                dataType: LayerHandler.getdataType(v),
+
+                fileType: curtype,
+                rightSideOptions:
+                  typeof v.rightSideOptions === 'string'
+                    ? JSON.parse(v.rightSideOptions)
+                    : v.rightSideOptions
+              };
+              if (updateLyrConfig.dataType === 'polygon') {
+                this.layerHandler
+                  .getLaborByType(updateLyrConfig)
+                  .update(updateLyrConfig.id, 'rightSideOptions', updateLyrConfig.rightSideOptions);
+              } else if (updateLyrConfig.dataType === 'line') {
+                this.layerHandler
+                  .getLaborByType(updateLyrConfig)
+                  .update(updateLyrConfig.id, 'renderType', updateLyrConfig);
+              }
             }
           });
         });
       } else if (lyr?.dataType === 'base') {
+        lyr.layers.forEach((baselyr) => {
+          const curtilelyr = this.layerHandler.labor.tilelayers.filter((tl) => {
+            return tl.options.name === baselyr.name;
+          })[0];
+          if (
+            curtilelyr &&
+            EventHandle.isneedUptadeBaseMap(
+              curtilelyr.options.rightSideOptions,
+              baselyr.rightSideOptions
+            )
+          ) {
+            curtilelyr.reload(JSON.parse(baselyr.rightSideOptions));
+          }
+        });
         data = [...data, ...lyr.layers];
       }
     });
@@ -64,6 +108,17 @@ export default class EventHandle {
     if (callback) {
       callback();
     }
+  }
+
+  static isneedUptadeBaseMap(formerc, newc) {
+    const newjson = JSON.parse(newc);
+    if (JSON.stringify(formerc.maskOptions) !== JSON.stringify(newjson.maskOptions)) {
+      return true;
+    }
+    if (formerc.url !== newjson.url) {
+      return true;
+    }
+    return false;
   }
 
   static formatConfig(config) {
