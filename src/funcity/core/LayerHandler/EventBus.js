@@ -7,7 +7,6 @@
  */
 // eslint-disable-next-line import/no-cycle
 import { TransformControls } from 'three/examples/jsm/controls/TransformControls';
-import * as THREE from 'three';
 import { Raycaster, Vector2 } from '../../lib/three144';
 import { eventEmit } from '../eventHandle/eventHandle';
 
@@ -20,29 +19,26 @@ export default class EventBus {
     this.raycaster = new Raycaster();
     this.camera = threeLayer.getCamera();
     this.activeInfo = null;
-    this.transformControls = new TransformControls(this.camera, this.renderer.domElement);
+    this.transformControls = new TransformControls(
+      this.camera,
+      document.querySelector('.maptalks-canvas-layer')
+    );
     // this.transformControls = new TransformControls(this.camera, window.viewer.document);
+    this.transformControls.enabled = false;
     this.transformControls.addEventListener('change', () => this.render());
-    this.transformControls.addEventListener('dragging-changed', (event) => {
-      this.layer.map.configs.dragPitch = event.value;
-      this.layer.map.configs.dragRotate = event.value;
-      this.layer.map.configs.dragRotatePitch = event.value;
+    // this.transformControls.addEventListener('mouseOver-changed', () => {
+    //   this.transformControls.enabled = false;
+    // });
+    this.transformControls.addEventListener('mouseOn', () => {
+      this.transformControls.enabled = true;
+    });
+    this.transformControls.addEventListener('mouseUp', () => {
+      this.transformControls.enabled = false;
     });
     this.transformControls.setSize(50);
     this.scene.add(this.transformControls);
     this.initPointer();
     this.render();
-    // this.init();
-  }
-
-  init() {
-    const geometry = new THREE.BoxGeometry(1, 1, 1);
-    const material = new THREE.MeshBasicMaterial({ color: 0x00ff00 });
-    const cube = new THREE.Mesh(geometry, material);
-    cube.position.set(152065.86468852623, 58213.65610251853, 1.7078430346316762);
-    this.scene.add(cube);
-    this.transformControls.attach(cube);
-    this.scene.add(this.transformControls);
   }
 
   render() {
@@ -94,7 +90,7 @@ export default class EventBus {
     if (intersects[0]) {
       const { id, layertype, name, userData } = intersects[0].object;
       if (layertype === 'modelLayer') {
-        this.transformControls.attach(intersects[0].object);
+        this.transformControls.attach(intersects[0].object.parent.parent);
       }
       this.activeInfo = {
         id,
@@ -103,7 +99,9 @@ export default class EventBus {
       };
       eventEmit('sendInfo', this.activeInfo);
       this.onOnceClick(this.activeInfo);
-    } else this.transformControls.detach();
+    } else {
+      this.transformControls.detach();
+    }
   }
 
   pointLineChose() {

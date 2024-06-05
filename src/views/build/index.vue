@@ -572,7 +572,7 @@ const initScene = (params) => {
         // 左侧菜单栏响应
         const labels = [...document.getElementsByClassName('node-label')];
         labels.forEach((tag) => {
-          if (tag.innerText === res.name) {
+          if (tag.innerText === res.name && store.state.active.layerActive.name !== res.name) {
             tag.dispatchEvent(new MouseEvent('click', { bubbles: true }));
           }
         });
