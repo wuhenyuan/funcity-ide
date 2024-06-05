@@ -360,406 +360,406 @@
         </div>
       </template>
       <template v-if="state.sceneActiveTabs === '特效'">
-        <div class="coordinate-tabs flex flex-center">
-          <div
-            :class="[`tabs-list`, { active: state.effectTabs === item }]"
-            v-for="(item, index) in state.effectOption"
-            :key="index"
-            @click="state.effectTabs = item"
-          >
-            {{ item }}
-          </div>
-        </div>
-        <template v-if="state.effectTabs === '画面特效'">
-          <ft-collapse-item title="渲染器">
-            <el-form-item label="阴影">
-              <el-checkbox
-                v-model="state.renderer.shadowEnabled"
-                @change="handleChange('renderer', _, _, `渲染器-阴影`)"
-              ></el-checkbox>
-            </el-form-item>
-            <el-form-item label="色调映射">
-              <ft-select
-                v-model="state.renderer.toneMapping"
-                :dic="toneMappingType"
-                @change="handleChange('renderer', _, _, `渲染器-色调映射`)"
-              ></ft-select>
-            </el-form-item>
-            <el-form-item label="曝光">
-              <ft-slider-input
-                v-model="state.renderer.exposure"
-                :max="20"
-                :step="0.1"
-                showInput
-                @change="handleChange('renderer', _, _, `渲染器-曝光`)"
-              />
-            </el-form-item>
-            <el-form-item label="色彩空间">
-              <ft-select
-                v-model="state.renderer.colorSpace"
-                :dic="colorSpaceType"
-                @change="handleChange('renderer', _, _, `渲染器-色彩空间`)"
-              ></ft-select>
-            </el-form-item>
-          </ft-collapse-item>
-          <ft-collapse-item
-            title="屏幕空间反射"
-            :isDisabled="true"
-            v-model:disabled="state.postProcessing.ssrEnabled"
-            switchShow
-          >
-            <el-form-item label="最大值距离">
-              <ft-slider-input
-                v-model="state.postProcessing.ssrDistance"
-                :max="100"
-                :step="1"
-                showInput
-                @change="handleChange('postProcessing', _, _, `屏幕空间反射-最大值距离`)"
-              />
-            </el-form-item>
-            <el-form-item label="厚度">
-              <ft-slider-input
-                v-model="state.postProcessing.ssrThickness"
-                :max="100"
-                :step="1"
-                showInput
-                @change="handleChange('postProcessing', _, _, `屏幕空间反射-厚度`)"
-              />
-            </el-form-item>
-          </ft-collapse-item>
-          <ft-collapse-item
-            title="全局投影"
-            :isDisabled="true"
-            v-model:disabled="state.postProcessing.ssaoEnabled"
-            switchShow
-          >
-            <el-form-item label="半径">
-              <ft-slider-input
-                v-model="state.postProcessing.ssaoRadius"
-                :max="100"
-                :step="1"
-                showInput
-                @change="handleChange('postProcessing', _, _, `全局投影-半径`)"
-              />
-            </el-form-item>
-            <el-form-item label="距离">
-              <div class="flex flex-center-between">
-                <ft-input
-                  type="number"
-                  v-model="state.postProcessing.ssaoMinDistance"
-                  bottomLabel="最小值"
-                  :controls="false"
-                  @change="handleChange('postProcessing', _, _, `全局投影-最小值`)"
-                ></ft-input>
-                <ft-input
-                  type="number"
-                  v-model="state.postProcessing.ssaoMaxDistance"
-                  bottomLabel="最大值"
-                  :controls="false"
-                  @change="handleChange('postProcessing', _, _, `全局投影-最大值`)"
-                ></ft-input>
-              </div>
-            </el-form-item>
-          </ft-collapse-item>
-          <ft-collapse-item
-            title="景深"
-            :isDisabled="true"
-            v-model:disabled="state.postProcessing.dofEnabled"
-            switchShow
-          >
-            <el-form-item label="焦距">
-              <ft-slider-input
-                v-model="state.postProcessing.dofFocus"
-                :max="100"
-                showInput
-                @change="handleChange('postProcessing', _, _, `景深-焦距`)"
-              />
-            </el-form-item>
-            <el-form-item label="孔径">
-              <ft-slider-input
-                v-model="state.postProcessing.dofAperture"
-                :max="0.05"
-                :step="0.001"
-                showInput
-                @change="handleChange('postProcessing', _, _, `景深-孔径`)"
-              />
-            </el-form-item>
-            <el-form-item label="模糊程度">
-              <ft-select
-                v-model="state.postProcessing.dofMaxblur"
-                :dic="dofMaxblur"
-                @change="handleChange('postProcessing', _, _, `景深-模糊程度`)"
-              ></ft-select>
-            </el-form-item>
-          </ft-collapse-item>
-          <ft-collapse-item
-            title="辉光"
-            :isDisabled="true"
-            v-model:disabled="state.postProcessing.unrealBloomEnabled"
-            switchShow
-          >
-            <el-form-item label="亮度">
-              <ft-slider-input
-                v-model="state.postProcessing.bloomStrength"
-                :max="10"
-                :step="0.1"
-                showInput
-                @change="handleChange('postProcessing', _, _, `景深-亮度`)"
-              />
-            </el-form-item>
-            <el-form-item label="半径">
-              <ft-slider-input
-                v-model="state.postProcessing.bloomRadius"
-                :max="100"
-                :step="1"
-                showInput
-                @change="handleChange('postProcessing', _, _, `景深-半径`)"
-              />
-            </el-form-item>
-            <el-form-item label="线性衰减">
-              <ft-slider-input
-                v-model="state.postProcessing.bloomThreshold"
-                :max="1"
-                :step="0.01"
-                showInput
-                @change="handleChange('postProcessing', _, _, `景深-线性衰减`)"
-              />
-            </el-form-item>
-          </ft-collapse-item>
-          <ft-collapse-item
-            title="颜色校正"
-            :isDisabled="true"
-            v-model:disabled="state.postProcessing.colorCorrectionEnbled"
-            switchShow
-          >
-            <el-form-item label="曝光">
-              <ft-slider-input
-                v-model="state.postProcessing.colorExposure"
-                :min="-1"
-                :max="1"
-                :step="0.01"
-                showInput
-                @change="handleChange('postProcessing', _, _, `颜色校正-曝光`)"
-              />
-            </el-form-item>
-            <el-form-item label="亮度">
-              <ft-slider-input
-                v-model="state.postProcessing.colorBrightness"
-                :min="-1"
-                :max="1"
-                :step="0.01"
-                showInput
-                @change="handleChange('postProcessing', _, _, `颜色校正-亮度`)"
-              />
-            </el-form-item>
-            <el-form-item label="对比度">
-              <ft-slider-input
-                v-model="state.postProcessing.colorContrast"
-                :min="-1"
-                :max="1"
-                :step="0.01"
-                showInput
-                @change="handleChange('postProcessing', _, _, `颜色校正-对比度`)"
-              />
-            </el-form-item>
-            <el-form-item label="饱和度">
-              <ft-slider-input
-                v-model="state.postProcessing.colorSaturation"
-                :min="-1"
-                :max="1"
-                :step="0.01"
-                showInput
-                @change="handleChange('postProcessing', _, _, `颜色校正-饱和度`)"
-              />
-            </el-form-item>
-            <el-form-item label="色温">
-              <ft-slider-input
-                v-model="state.postProcessing.coloTemperature"
-                :min="-1"
-                :max="1"
-                :step="0.01"
-                showInput
-                @change="handleChange('postProcessing', _, _, `颜色校正-色温`)"
-              />
-            </el-form-item>
-            <el-form-item label="色偏">
-              <ft-slider-input
-                v-model="state.postProcessing.colorTint"
-                :min="-1"
-                :max="1"
-                :step="0.01"
-                showInput
-                @change="handleChange('postProcessing', _, _, `颜色校正-色偏`)"
-              />
-            </el-form-item>
-            <el-form-item label="色相">
-              <ft-slider-input
-                v-model="state.postProcessing.colorHue"
-                :min="-180"
-                :max="180"
-                :step="1"
-                showInput
-                @change="handleChange('postProcessing', _, _, `颜色校正-色相`)"
-              />
-            </el-form-item>
-          </ft-collapse-item>
-          <!--          <ft-collapse-item-->
-          <!--            title="LUT"-->
-          <!--            :isDisabled="true"-->
-          <!--            v-model:disabled="state.postProcessing.lutEnabled"-->
-          <!--            switchShow-->
-          <!--          >-->
-          <!--            <el-form-item label="强度">-->
-          <!--              <ft-slider-input-->
-          <!--                v-model="state.postProcessing.lutIntensity"-->
-          <!--                :max="10"-->
-          <!--                :step="0.1"-->
-          <!--                showInput-->
-          <!--                @change="handleChange('postProcessing', `LUT-强度`)"-->
-          <!--              />-->
-          <!--            </el-form-item>-->
-          <!--            <el-form-item label="预设">-->
-          <!--              <ft-select-->
-          <!--                v-model="state.postProcessing.lutType"-->
-          <!--                :dic="lutMap"-->
-          <!--                @change="handleChange('postProcessing', `LUT-预设`)"-->
-          <!--              ></ft-select>-->
-          <!--            </el-form-item>-->
-          <!--          </ft-collapse-item>-->
-          <ft-collapse-item
-            title="云"
-            v-if="state.skyCloud"
-            :isDisabled="true"
-            v-model:disabled="state.skyCloud.isOpen"
-            switchShow
-          >
-            <el-form-item label="云层类型">
-              <ft-select
-                v-model="state.skyCloud.cloudType"
-                :dic="cloudType"
-                @change="handleChange('skyCloud', _, _, `云-云层类型`)"
-              ></ft-select>
-            </el-form-item>
-            <el-form-item label="云层密度">
-              <ft-slider-input
-                v-model="state.skyCloud.cloudy"
-                :max="1"
-                :min="0"
-                :step="0.01"
-                showInput
-                @change="handleChange('skyCloud', _, _, `云-云层密度`)"
-              />
-            </el-form-item>
-            <el-form-item label="云层高度">
-              <ft-input
-                type="number"
-                v-model="state.skyCloud.height"
-                @change="handleChange('skyCloud', _, _, `云-云层高度`)"
-              ></ft-input>
-            </el-form-item>
-            <el-form-item label="速度">
-              <ft-slider-input
-                v-model="state.skyCloud.speed"
-                :max="1"
-                :min="0"
-                :step="0.01"
-                showInput
-                @change="handleChange('skyCloud', _, _, `云-速度`)"
-              />
-            </el-form-item>
-            <el-form-item label="风向角度">
-              <ft-slider-input
-                v-model="state.skyCloud.angle"
-                :max="360"
-                :min="0"
-                :step="1"
-                showInput
-                @change="handleChange('skyCloud', _, _, `云-风向角度`)"
-              />
-            </el-form-item>
-            <el-form-item label="曝光等级">
-              <ft-slider-input
-                v-model="state.skyCloud.exposure"
-                :max="20"
-                :step="0.1"
-                showInput
-                @change="handleChange('skyCloud', _, _, `云-曝光等级`)"
-              />
-            </el-form-item>
-            <el-form-item label="启用云效果">
-              <el-switch
-                v-model="state.skyCloud.enableCloud"
-                @change="handleChange('skyCloud', _, _, `云-启用云效果`)"
-              ></el-switch>
-            </el-form-item>
-            <el-form-item label="时间(单位时)">
-              <ft-slider-input
-                v-model="state.skyCloud.time"
-                :max="24"
-                :min="0"
-                :step="1"
-                type="input"
-                showInput
-                @change="handleChange('skyCloud', _, _, `云-时间`)"
-              />
-            </el-form-item>
-            <el-form-item label="启用太阳光">
-              <el-switch
-                v-model="state.skyCloud.enableSunLight"
-                @change="handleChange('skyCloud', _, _, `云-启用太阳光`)"
-              ></el-switch>
-            </el-form-item>
-            <el-form-item label="云层厚度">
-              <ft-slider-input
-                v-model="state.skyCloud.thickness"
-                :max="10"
-                :min="0"
-                :step="0.01"
-                showInput
-                @change="handleChange('skyCloud', _, _, `云-云层厚度`)"
-              />
-            </el-form-item>
-          </ft-collapse-item>
-          <ft-collapse-item
-            title="雾"
-            :isDisabled="true"
-            v-model:disabled="state.fog.isOpen"
-            switchShow
-          >
-            <el-form-item label="颜色">
-              <ft-color-picker
-                v-model="state.fog.color"
-                format="rgb"
-                showInput
-                @change="handleChange('fog', _, _, `雾-颜色`)"
-              />
-            </el-form-item>
-            <el-form-item label="开始距离">
-              <ft-input
-                type="number"
-                v-model.number="state.fog.near"
-                :controls="false"
-                @change="handleChange('fog', _, _, `雾-开始距离`)"
-              ></ft-input>
-            </el-form-item>
-            <el-form-item label="结束距离">
-              <ft-input
-                type="number"
-                v-model.number="state.fog.far"
-                :controls="false"
-                @change="handleChange('fog', _, _, `雾-结束距离`)"
-              ></ft-input>
-            </el-form-item>
-          </ft-collapse-item>
-          <ft-collapse-item title="抗锯齿">
-            <el-form-item label="SMAA">
-              <el-checkbox
-                v-model="state.postProcessing.smaaEnabled"
-                @change="handleChange('postProcessing', _, _, `抗锯齿-SMAA`)"
-              ></el-checkbox>
-            </el-form-item>
-          </ft-collapse-item>
-        </template>
+        <!--        <div class="coordinate-tabs flex flex-center">-->
+        <!--          <div-->
+        <!--            :class="[`tabs-list`, { active: state.effectTabs === item }]"-->
+        <!--            v-for="(item, index) in state.effectOption"-->
+        <!--            :key="index"-->
+        <!--            @click="state.effectTabs = item"-->
+        <!--          >-->
+        <!--            {{ item }}-->
+        <!--          </div>-->
+        <!--        </div>-->
+        <!--        <template v-if="state.effectTabs === '画面特效'">-->
+        <!--          <ft-collapse-item title="渲染器">-->
+        <!--            <el-form-item label="阴影">-->
+        <!--              <el-checkbox-->
+        <!--                v-model="state.renderer.shadowEnabled"-->
+        <!--                @change="handleChange('renderer', _, _, `渲染器-阴影`)"-->
+        <!--              ></el-checkbox>-->
+        <!--            </el-form-item>-->
+        <!--            <el-form-item label="色调映射">-->
+        <!--              <ft-select-->
+        <!--                v-model="state.renderer.toneMapping"-->
+        <!--                :dic="toneMappingType"-->
+        <!--                @change="handleChange('renderer', _, _, `渲染器-色调映射`)"-->
+        <!--              ></ft-select>-->
+        <!--            </el-form-item>-->
+        <!--            <el-form-item label="曝光">-->
+        <!--              <ft-slider-input-->
+        <!--                v-model="state.renderer.exposure"-->
+        <!--                :max="20"-->
+        <!--                :step="0.1"-->
+        <!--                showInput-->
+        <!--                @change="handleChange('renderer', _, _, `渲染器-曝光`)"-->
+        <!--              />-->
+        <!--            </el-form-item>-->
+        <!--            <el-form-item label="色彩空间">-->
+        <!--              <ft-select-->
+        <!--                v-model="state.renderer.colorSpace"-->
+        <!--                :dic="colorSpaceType"-->
+        <!--                @change="handleChange('renderer', _, _, `渲染器-色彩空间`)"-->
+        <!--              ></ft-select>-->
+        <!--            </el-form-item>-->
+        <!--          </ft-collapse-item>-->
+        <!--          <ft-collapse-item-->
+        <!--            title="屏幕空间反射"-->
+        <!--            :isDisabled="true"-->
+        <!--            v-model:disabled="state.postProcessing.ssrEnabled"-->
+        <!--            switchShow-->
+        <!--          >-->
+        <!--            <el-form-item label="最大值距离">-->
+        <!--              <ft-slider-input-->
+        <!--                v-model="state.postProcessing.ssrDistance"-->
+        <!--                :max="100"-->
+        <!--                :step="1"-->
+        <!--                showInput-->
+        <!--                @change="handleChange('postProcessing', _, _, `屏幕空间反射-最大值距离`)"-->
+        <!--              />-->
+        <!--            </el-form-item>-->
+        <!--            <el-form-item label="厚度">-->
+        <!--              <ft-slider-input-->
+        <!--                v-model="state.postProcessing.ssrThickness"-->
+        <!--                :max="100"-->
+        <!--                :step="1"-->
+        <!--                showInput-->
+        <!--                @change="handleChange('postProcessing', _, _, `屏幕空间反射-厚度`)"-->
+        <!--              />-->
+        <!--            </el-form-item>-->
+        <!--          </ft-collapse-item>-->
+        <!--          <ft-collapse-item-->
+        <!--            title="全局投影"-->
+        <!--            :isDisabled="true"-->
+        <!--            v-model:disabled="state.postProcessing.ssaoEnabled"-->
+        <!--            switchShow-->
+        <!--          >-->
+        <!--            <el-form-item label="半径">-->
+        <!--              <ft-slider-input-->
+        <!--                v-model="state.postProcessing.ssaoRadius"-->
+        <!--                :max="100"-->
+        <!--                :step="1"-->
+        <!--                showInput-->
+        <!--                @change="handleChange('postProcessing', _, _, `全局投影-半径`)"-->
+        <!--              />-->
+        <!--            </el-form-item>-->
+        <!--            <el-form-item label="距离">-->
+        <!--              <div class="flex flex-center-between">-->
+        <!--                <ft-input-->
+        <!--                  type="number"-->
+        <!--                  v-model="state.postProcessing.ssaoMinDistance"-->
+        <!--                  bottomLabel="最小值"-->
+        <!--                  :controls="false"-->
+        <!--                  @change="handleChange('postProcessing', _, _, `全局投影-最小值`)"-->
+        <!--                ></ft-input>-->
+        <!--                <ft-input-->
+        <!--                  type="number"-->
+        <!--                  v-model="state.postProcessing.ssaoMaxDistance"-->
+        <!--                  bottomLabel="最大值"-->
+        <!--                  :controls="false"-->
+        <!--                  @change="handleChange('postProcessing', _, _, `全局投影-最大值`)"-->
+        <!--                ></ft-input>-->
+        <!--              </div>-->
+        <!--            </el-form-item>-->
+        <!--          </ft-collapse-item>-->
+        <!--          <ft-collapse-item-->
+        <!--            title="景深"-->
+        <!--            :isDisabled="true"-->
+        <!--            v-model:disabled="state.postProcessing.dofEnabled"-->
+        <!--            switchShow-->
+        <!--          >-->
+        <!--            <el-form-item label="焦距">-->
+        <!--              <ft-slider-input-->
+        <!--                v-model="state.postProcessing.dofFocus"-->
+        <!--                :max="100"-->
+        <!--                showInput-->
+        <!--                @change="handleChange('postProcessing', _, _, `景深-焦距`)"-->
+        <!--              />-->
+        <!--            </el-form-item>-->
+        <!--            <el-form-item label="孔径">-->
+        <!--              <ft-slider-input-->
+        <!--                v-model="state.postProcessing.dofAperture"-->
+        <!--                :max="0.05"-->
+        <!--                :step="0.001"-->
+        <!--                showInput-->
+        <!--                @change="handleChange('postProcessing', _, _, `景深-孔径`)"-->
+        <!--              />-->
+        <!--            </el-form-item>-->
+        <!--            <el-form-item label="模糊程度">-->
+        <!--              <ft-select-->
+        <!--                v-model="state.postProcessing.dofMaxblur"-->
+        <!--                :dic="dofMaxblur"-->
+        <!--                @change="handleChange('postProcessing', _, _, `景深-模糊程度`)"-->
+        <!--              ></ft-select>-->
+        <!--            </el-form-item>-->
+        <!--          </ft-collapse-item>-->
+        <!--          <ft-collapse-item-->
+        <!--            title="辉光"-->
+        <!--            :isDisabled="true"-->
+        <!--            v-model:disabled="state.postProcessing.unrealBloomEnabled"-->
+        <!--            switchShow-->
+        <!--          >-->
+        <!--            <el-form-item label="亮度">-->
+        <!--              <ft-slider-input-->
+        <!--                v-model="state.postProcessing.bloomStrength"-->
+        <!--                :max="10"-->
+        <!--                :step="0.1"-->
+        <!--                showInput-->
+        <!--                @change="handleChange('postProcessing', _, _, `景深-亮度`)"-->
+        <!--              />-->
+        <!--            </el-form-item>-->
+        <!--            <el-form-item label="半径">-->
+        <!--              <ft-slider-input-->
+        <!--                v-model="state.postProcessing.bloomRadius"-->
+        <!--                :max="100"-->
+        <!--                :step="1"-->
+        <!--                showInput-->
+        <!--                @change="handleChange('postProcessing', _, _, `景深-半径`)"-->
+        <!--              />-->
+        <!--            </el-form-item>-->
+        <!--            <el-form-item label="线性衰减">-->
+        <!--              <ft-slider-input-->
+        <!--                v-model="state.postProcessing.bloomThreshold"-->
+        <!--                :max="1"-->
+        <!--                :step="0.01"-->
+        <!--                showInput-->
+        <!--                @change="handleChange('postProcessing', _, _, `景深-线性衰减`)"-->
+        <!--              />-->
+        <!--            </el-form-item>-->
+        <!--          </ft-collapse-item>-->
+        <!--          <ft-collapse-item-->
+        <!--            title="颜色校正"-->
+        <!--            :isDisabled="true"-->
+        <!--            v-model:disabled="state.postProcessing.colorCorrectionEnbled"-->
+        <!--            switchShow-->
+        <!--          >-->
+        <!--            <el-form-item label="曝光">-->
+        <!--              <ft-slider-input-->
+        <!--                v-model="state.postProcessing.colorExposure"-->
+        <!--                :min="-1"-->
+        <!--                :max="1"-->
+        <!--                :step="0.01"-->
+        <!--                showInput-->
+        <!--                @change="handleChange('postProcessing', _, _, `颜色校正-曝光`)"-->
+        <!--              />-->
+        <!--            </el-form-item>-->
+        <!--            <el-form-item label="亮度">-->
+        <!--              <ft-slider-input-->
+        <!--                v-model="state.postProcessing.colorBrightness"-->
+        <!--                :min="-1"-->
+        <!--                :max="1"-->
+        <!--                :step="0.01"-->
+        <!--                showInput-->
+        <!--                @change="handleChange('postProcessing', _, _, `颜色校正-亮度`)"-->
+        <!--              />-->
+        <!--            </el-form-item>-->
+        <!--            <el-form-item label="对比度">-->
+        <!--              <ft-slider-input-->
+        <!--                v-model="state.postProcessing.colorContrast"-->
+        <!--                :min="-1"-->
+        <!--                :max="1"-->
+        <!--                :step="0.01"-->
+        <!--                showInput-->
+        <!--                @change="handleChange('postProcessing', _, _, `颜色校正-对比度`)"-->
+        <!--              />-->
+        <!--            </el-form-item>-->
+        <!--            <el-form-item label="饱和度">-->
+        <!--              <ft-slider-input-->
+        <!--                v-model="state.postProcessing.colorSaturation"-->
+        <!--                :min="-1"-->
+        <!--                :max="1"-->
+        <!--                :step="0.01"-->
+        <!--                showInput-->
+        <!--                @change="handleChange('postProcessing', _, _, `颜色校正-饱和度`)"-->
+        <!--              />-->
+        <!--            </el-form-item>-->
+        <!--            <el-form-item label="色温">-->
+        <!--              <ft-slider-input-->
+        <!--                v-model="state.postProcessing.coloTemperature"-->
+        <!--                :min="-1"-->
+        <!--                :max="1"-->
+        <!--                :step="0.01"-->
+        <!--                showInput-->
+        <!--                @change="handleChange('postProcessing', _, _, `颜色校正-色温`)"-->
+        <!--              />-->
+        <!--            </el-form-item>-->
+        <!--            <el-form-item label="色偏">-->
+        <!--              <ft-slider-input-->
+        <!--                v-model="state.postProcessing.colorTint"-->
+        <!--                :min="-1"-->
+        <!--                :max="1"-->
+        <!--                :step="0.01"-->
+        <!--                showInput-->
+        <!--                @change="handleChange('postProcessing', _, _, `颜色校正-色偏`)"-->
+        <!--              />-->
+        <!--            </el-form-item>-->
+        <!--            <el-form-item label="色相">-->
+        <!--              <ft-slider-input-->
+        <!--                v-model="state.postProcessing.colorHue"-->
+        <!--                :min="-180"-->
+        <!--                :max="180"-->
+        <!--                :step="1"-->
+        <!--                showInput-->
+        <!--                @change="handleChange('postProcessing', _, _, `颜色校正-色相`)"-->
+        <!--              />-->
+        <!--            </el-form-item>-->
+        <!--          </ft-collapse-item>-->
+        <!--          &lt;!&ndash;          <ft-collapse-item&ndash;&gt;-->
+        <!--          &lt;!&ndash;            title="LUT"&ndash;&gt;-->
+        <!--          &lt;!&ndash;            :isDisabled="true"&ndash;&gt;-->
+        <!--          &lt;!&ndash;            v-model:disabled="state.postProcessing.lutEnabled"&ndash;&gt;-->
+        <!--          &lt;!&ndash;            switchShow&ndash;&gt;-->
+        <!--          &lt;!&ndash;          >&ndash;&gt;-->
+        <!--          &lt;!&ndash;            <el-form-item label="强度">&ndash;&gt;-->
+        <!--          &lt;!&ndash;              <ft-slider-input&ndash;&gt;-->
+        <!--          &lt;!&ndash;                v-model="state.postProcessing.lutIntensity"&ndash;&gt;-->
+        <!--          &lt;!&ndash;                :max="10"&ndash;&gt;-->
+        <!--          &lt;!&ndash;                :step="0.1"&ndash;&gt;-->
+        <!--          &lt;!&ndash;                showInput&ndash;&gt;-->
+        <!--          &lt;!&ndash;                @change="handleChange('postProcessing', `LUT-强度`)"&ndash;&gt;-->
+        <!--          &lt;!&ndash;              />&ndash;&gt;-->
+        <!--          &lt;!&ndash;            </el-form-item>&ndash;&gt;-->
+        <!--          &lt;!&ndash;            <el-form-item label="预设">&ndash;&gt;-->
+        <!--          &lt;!&ndash;              <ft-select&ndash;&gt;-->
+        <!--          &lt;!&ndash;                v-model="state.postProcessing.lutType"&ndash;&gt;-->
+        <!--          &lt;!&ndash;                :dic="lutMap"&ndash;&gt;-->
+        <!--          &lt;!&ndash;                @change="handleChange('postProcessing', `LUT-预设`)"&ndash;&gt;-->
+        <!--          &lt;!&ndash;              ></ft-select>&ndash;&gt;-->
+        <!--          &lt;!&ndash;            </el-form-item>&ndash;&gt;-->
+        <!--          &lt;!&ndash;          </ft-collapse-item>&ndash;&gt;-->
+        <!--          <ft-collapse-item-->
+        <!--            title="云"-->
+        <!--            v-if="state.skyCloud"-->
+        <!--            :isDisabled="true"-->
+        <!--            v-model:disabled="state.skyCloud.isOpen"-->
+        <!--            switchShow-->
+        <!--          >-->
+        <!--            <el-form-item label="云层类型">-->
+        <!--              <ft-select-->
+        <!--                v-model="state.skyCloud.cloudType"-->
+        <!--                :dic="cloudType"-->
+        <!--                @change="handleChange('skyCloud', _, _, `云-云层类型`)"-->
+        <!--              ></ft-select>-->
+        <!--            </el-form-item>-->
+        <!--            <el-form-item label="云层密度">-->
+        <!--              <ft-slider-input-->
+        <!--                v-model="state.skyCloud.cloudy"-->
+        <!--                :max="1"-->
+        <!--                :min="0"-->
+        <!--                :step="0.01"-->
+        <!--                showInput-->
+        <!--                @change="handleChange('skyCloud', _, _, `云-云层密度`)"-->
+        <!--              />-->
+        <!--            </el-form-item>-->
+        <!--            <el-form-item label="云层高度">-->
+        <!--              <ft-input-->
+        <!--                type="number"-->
+        <!--                v-model="state.skyCloud.height"-->
+        <!--                @change="handleChange('skyCloud', _, _, `云-云层高度`)"-->
+        <!--              ></ft-input>-->
+        <!--            </el-form-item>-->
+        <!--            <el-form-item label="速度">-->
+        <!--              <ft-slider-input-->
+        <!--                v-model="state.skyCloud.speed"-->
+        <!--                :max="1"-->
+        <!--                :min="0"-->
+        <!--                :step="0.01"-->
+        <!--                showInput-->
+        <!--                @change="handleChange('skyCloud', _, _, `云-速度`)"-->
+        <!--              />-->
+        <!--            </el-form-item>-->
+        <!--            <el-form-item label="风向角度">-->
+        <!--              <ft-slider-input-->
+        <!--                v-model="state.skyCloud.angle"-->
+        <!--                :max="360"-->
+        <!--                :min="0"-->
+        <!--                :step="1"-->
+        <!--                showInput-->
+        <!--                @change="handleChange('skyCloud', _, _, `云-风向角度`)"-->
+        <!--              />-->
+        <!--            </el-form-item>-->
+        <!--            <el-form-item label="曝光等级">-->
+        <!--              <ft-slider-input-->
+        <!--                v-model="state.skyCloud.exposure"-->
+        <!--                :max="20"-->
+        <!--                :step="0.1"-->
+        <!--                showInput-->
+        <!--                @change="handleChange('skyCloud', _, _, `云-曝光等级`)"-->
+        <!--              />-->
+        <!--            </el-form-item>-->
+        <!--            <el-form-item label="启用云效果">-->
+        <!--              <el-switch-->
+        <!--                v-model="state.skyCloud.enableCloud"-->
+        <!--                @change="handleChange('skyCloud', _, _, `云-启用云效果`)"-->
+        <!--              ></el-switch>-->
+        <!--            </el-form-item>-->
+        <!--            <el-form-item label="时间(单位时)">-->
+        <!--              <ft-slider-input-->
+        <!--                v-model="state.skyCloud.time"-->
+        <!--                :max="24"-->
+        <!--                :min="0"-->
+        <!--                :step="1"-->
+        <!--                type="input"-->
+        <!--                showInput-->
+        <!--                @change="handleChange('skyCloud', _, _, `云-时间`)"-->
+        <!--              />-->
+        <!--            </el-form-item>-->
+        <!--            <el-form-item label="启用太阳光">-->
+        <!--              <el-switch-->
+        <!--                v-model="state.skyCloud.enableSunLight"-->
+        <!--                @change="handleChange('skyCloud', _, _, `云-启用太阳光`)"-->
+        <!--              ></el-switch>-->
+        <!--            </el-form-item>-->
+        <!--            <el-form-item label="云层厚度">-->
+        <!--              <ft-slider-input-->
+        <!--                v-model="state.skyCloud.thickness"-->
+        <!--                :max="10"-->
+        <!--                :min="0"-->
+        <!--                :step="0.01"-->
+        <!--                showInput-->
+        <!--                @change="handleChange('skyCloud', _, _, `云-云层厚度`)"-->
+        <!--              />-->
+        <!--            </el-form-item>-->
+        <!--          </ft-collapse-item>-->
+        <!--          <ft-collapse-item-->
+        <!--            title="雾"-->
+        <!--            :isDisabled="true"-->
+        <!--            v-model:disabled="state.fog.isOpen"-->
+        <!--            switchShow-->
+        <!--          >-->
+        <!--            <el-form-item label="颜色">-->
+        <!--              <ft-color-picker-->
+        <!--                v-model="state.fog.color"-->
+        <!--                format="rgb"-->
+        <!--                showInput-->
+        <!--                @change="handleChange('fog', _, _, `雾-颜色`)"-->
+        <!--              />-->
+        <!--            </el-form-item>-->
+        <!--            <el-form-item label="开始距离">-->
+        <!--              <ft-input-->
+        <!--                type="number"-->
+        <!--                v-model.number="state.fog.near"-->
+        <!--                :controls="false"-->
+        <!--                @change="handleChange('fog', _, _, `雾-开始距离`)"-->
+        <!--              ></ft-input>-->
+        <!--            </el-form-item>-->
+        <!--            <el-form-item label="结束距离">-->
+        <!--              <ft-input-->
+        <!--                type="number"-->
+        <!--                v-model.number="state.fog.far"-->
+        <!--                :controls="false"-->
+        <!--                @change="handleChange('fog', _, _, `雾-结束距离`)"-->
+        <!--              ></ft-input>-->
+        <!--            </el-form-item>-->
+        <!--          </ft-collapse-item>-->
+        <!--          <ft-collapse-item title="抗锯齿">-->
+        <!--            <el-form-item label="SMAA">-->
+        <!--              <el-checkbox-->
+        <!--                v-model="state.postProcessing.smaaEnabled"-->
+        <!--                @change="handleChange('postProcessing', _, _, `抗锯齿-SMAA`)"-->
+        <!--              ></el-checkbox>-->
+        <!--            </el-form-item>-->
+        <!--          </ft-collapse-item>-->
+        <!--        </template>-->
         <template v-if="state.effectTabs === '空间特效'">
           <ft-collapse-item
             title="空间特效"
@@ -1161,13 +1161,13 @@ import { sceneForm } from '@/views/build/config/formConfig';
 import { getAllCityLayersEdit } from '@/api/build';
 import { getDateTime, uuid } from '@/utils/util';
 import {
-  cloudType,
-  colorSpaceType,
-  dofMaxblur,
+  // cloudType,
+  // colorSpaceType,
+  // dofMaxblur,
   lightType,
   mapSize,
-  spaceEffectType,
-  toneMappingType
+  spaceEffectType
+  // toneMappingType
 } from '@/option/layerConfig';
 
 import { cloneDeep } from 'lodash';
