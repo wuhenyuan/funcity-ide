@@ -576,7 +576,6 @@ const initScene = (params) => {
             tag.dispatchEvent(new MouseEvent('click', { bubbles: true }));
           }
         });
-        console.log(res);
       }
     }
   );

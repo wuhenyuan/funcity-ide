@@ -2,17 +2,16 @@
 
 // import * as maptalks from 'maptalks';
 import * as maptalks from 'maptalks';
-import { EventEmitter } from 'events';
 import * as THREE from '../../../lib/three144';
 import { setMinioUrl } from '../../../config';
 import * as meshline from '../../../effects/meshline/main';
 import SpriteLine from '../../../effects/SpriteLine';
 import GeoSpriteLine from '../../../effects/GeoSpriteLine';
 
-export default class NormalLine extends EventEmitter {
-  constructor(lyr, options) {
-    super();
+export default class NormalLine {
+  constructor(lyr, options, eventBus) {
     this.lyr = lyr;
+    this.eventBus = eventBus;
     this.configs = {
       maxZoom: options.config.rightSideOptions.maxZoom,
       minZoom: options.config.rightSideOptions.minZoom
@@ -87,7 +86,12 @@ export default class NormalLine extends EventEmitter {
     // const fixMesh = this.fixVisible(LineStrings);
     geoLine.name = configs.name;
     geoLine.on('click', (e) => {
-      this.emit('click', e);
+      this.eventBus.activeInfo = {
+        layer: e.target.layer,
+        name: e.target.name,
+        options: e.target.options
+      };
+      this.eventBus.pointLineChose();
     });
     this.meshes.push(geoLine);
     this.lyr.addMesh(this.meshes);

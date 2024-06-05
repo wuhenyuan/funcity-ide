@@ -4,26 +4,24 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-11-07 16:07:10
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-06-05 10:38:26
+ * @LastEditTime: 2024-05-30 11:17:29
  * @FilePath: \funcity-ide\src\funcity\core\vtLayer\geoPointLayer.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
 
 import * as maptalks from 'maptalks';
 import * as turf from '@turf/turf';
-import { EventEmitter } from 'events';
 import { get } from '../../utils/axios';
 import { setMinioUrl } from '../../config';
 import NormalLine from '../entity/line/NormalLine';
 import RippleWallLine from '../entity/line/RippleWallLine';
 import TubeLine from '../entity/line/TubeLine';
 
-class GeoLineLayer extends EventEmitter {
+class GeoLineLayer {
   constructor(viewer, lyr, eventBus) {
-    super();
     this.viewer = viewer;
-    this.eventBus = eventBus;
     this.map = viewer.map;
+    this.eventBus = eventBus;
     // threelayer
     this.lyr = lyr;
     this.resource = {};
@@ -122,18 +120,14 @@ class GeoLineLayer extends EventEmitter {
     const { renderType } = config.rightSideOptions;
     let entity = null;
     if (renderType === '普通线') {
-      entity = new NormalLine(this.lyr, {
-        lineStrings: LineStrings,
-        config
-      });
-      entity.on('click', (e) => {
-        this.eventBus.activeInfo = {
-          layer: e.target.layer,
-          name: e.target.name,
-          options: e.target.options
-        };
-        this.eventBus.pointLineChose();
-      });
+      entity = new NormalLine(
+        this.lyr,
+        {
+          lineStrings: LineStrings,
+          config
+        },
+        this.eventBus
+      );
     } else if (renderType === '3D围栏') {
       entity = new RippleWallLine(this.lyr, {
         lineStrings: LineStrings,

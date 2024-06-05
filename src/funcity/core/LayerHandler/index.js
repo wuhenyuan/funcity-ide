@@ -313,10 +313,10 @@ export default class LayerHandler {
     this.eventBus = new EventBus(this.viewer.threeLayer, this.onOnceClick);
     window.EventBus = this.eventBus;
     const threeLayer = this.map.getLayer('group').getLayer('threeLayer');
-    this.labor.geoPolygonLabor = new GeoPolygonLayer(this.viewer, this.eventBus);
+    this.labor.geoPolygonLabor = new GeoPolygonLayer(this.viewer);
     this.labor.geoLineLabor = new GeoLineLayer(this.viewer, threeLayer, this.eventBus);
     this.labor.geoPointLabor = new GeoPointLayer(this.viewer, this.eventBus);
-    this.labor.modelLabor = new ModelLayer(this.viewer, this.eventBus);
+    this.labor.modelLabor = new ModelLayer(this.viewer);
   }
 
   // 根据数据类型获取主管labor

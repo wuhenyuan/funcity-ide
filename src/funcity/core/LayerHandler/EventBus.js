@@ -5,15 +5,14 @@
  * @LastEditors: Liu
  * @LastEditTime: 2024-05-28 17:37:49
  */
-import { EventEmitter } from 'events';
 // eslint-disable-next-line import/no-cycle
-import { Raycaster, Vector2 } from '@/funcity';
 import { TransformControls } from 'three/examples/jsm/controls/TransformControls';
 import * as THREE from 'three';
+import { Raycaster, Vector2 } from '../../lib/three144';
+import { eventEmit } from '../eventHandle/eventHandle';
 
-export default class EventBus extends EventEmitter {
+export default class EventBus {
   constructor(threeLayer, onOnceClick) {
-    super();
     this.layer = threeLayer;
     this.onOnceClick = onOnceClick;
     this.renderer = threeLayer.getThreeRenderer();
@@ -22,6 +21,7 @@ export default class EventBus extends EventEmitter {
     this.camera = threeLayer.getCamera();
     this.activeInfo = null;
     this.transformControls = new TransformControls(this.camera, this.renderer.domElement);
+    // this.transformControls = new TransformControls(this.camera, window.viewer.document);
     this.transformControls.addEventListener('change', () => this.render());
     this.transformControls.addEventListener('dragging-changed', (event) => {
       this.layer.map.configs.dragPitch = event.value;
@@ -101,13 +101,13 @@ export default class EventBus extends EventEmitter {
         name: layertype === 'modelLayer' ? intersects[0].object.parent.parent.name : name,
         options: userData
       };
+      eventEmit('sendInfo', this.activeInfo);
       this.onOnceClick(this.activeInfo);
     } else this.transformControls.detach();
-    // window.dispatchEvent(new Event('activeInfoChange'));
   }
 
   pointLineChose() {
+    eventEmit('sendInfo', this.activeInfo);
     this.onOnceClick(this.activeInfo);
-    // window.dispatchEvent(new Event('activeInfoChange'));
   }
 }

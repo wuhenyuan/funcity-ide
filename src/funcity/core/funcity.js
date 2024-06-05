@@ -13,6 +13,7 @@
 import * as maptalks from 'maptalks';
 import { GroupGLLayer } from '@maptalks/gl-layers';
 import { ThreeLayer } from 'maptalks.three';
+import { addEventListener } from './eventHandle/eventHandle';
 import { ACESFilmicToneMapping, PCFSoftShadowMap, Vector3 } from '../lib/three144';
 import { Encrypt, Decrypt } from '../../utils/crypto';
 import { mapConfig, sceneConfig } from '../config/default';
@@ -188,6 +189,16 @@ export class Funcity {
       configurable: false
     });
     this.defaultView = config.defaultView;
+
+    Object.defineProperty(this, 'onLayerClick', {
+      value: (callback) => {
+        addEventListener('sendInfo', (payload) => {
+          return callback(payload);
+        });
+      },
+      enumerable: false,
+      configurable: false
+    });
 
     const threeLayer = new ThreeLayer('threeLayer', {
       forceRenderOnMoving: false,
