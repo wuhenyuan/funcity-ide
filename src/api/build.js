@@ -159,7 +159,7 @@ export const getCityLayersRelationList = (moduleId) => {
 // 场景-状态改名
 export const getCityLayersRelationEdit = (data) => {
   return request({
-    url: `/bi-system/tCityLayersRelation/list`,
+    url: `/bi-system/tCityLayersRelation/edit`,
     data,
     method: 'put',
     config: { showLoading: false }

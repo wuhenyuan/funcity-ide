@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-16 11:22:40
- * @LastEditTime: 2024-06-04 17:15:52
+ * @LastEditTime: 2024-06-05 14:42:34
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\components\layerDrawer.vue
@@ -212,6 +212,7 @@ const addType = () => {
     const { result } = res.data;
     try {
       state.typeList.push(result);
+      // state.activeType = { ...state.typeList[state.typeList.length - 1] };
     } catch {
       ElMessage.warning('新增状态失败');
     }
@@ -244,7 +245,8 @@ const handleClickType = (name, params) => {
       getCityLayersRelationEdit({
         id: params.tableId,
         name: params.name,
-        moduleId: props.moduleId
+        moduleId: props.moduleId,
+        styleType: Number(state.activeType.styleType)
       });
       break;
     default:
@@ -282,14 +284,20 @@ const handleClickMenu = (params) => {
       cancelButtonText: '取消',
       type: 'warning'
     }).then(() => {
-      getCityLayersRelationDelete(state.contentMenuPosition.data.id).then((res) => {
-        const { code } = res.data;
-        if (code !== 200) return;
-        state.typeList = remove(
-          state.typeList,
-          (item) => item.id === state.contentMenuPosition.data.id
-        );
-      });
+      getCityLayersRelationDelete(state.contentMenuPosition.data.id)
+        .then((res) => {
+          const { code } = res.data;
+          if (code !== 200) return false;
+          return remove(state.typeList, (item) => item.id !== state.contentMenuPosition.data.id);
+        })
+        .then((res) => {
+          try {
+            state.typeList = res;
+            handleClickType('list', state.typeList[1]);
+          } catch {
+            ElMessage.warning(`删除状态失败`);
+          }
+        });
     });
   }
 };
@@ -306,7 +314,6 @@ watch(
   (n) => {
     if (n.length === 0) return;
     state.typeList = n;
-    if (n.length <= 1) addType();
   },
   { deep: true }
 );
@@ -320,7 +327,12 @@ watch(
 watch(
   () => store.state.active.menu,
   (n) => {
-    state.activeType = { ...state.typeList[1] };
+    if (state.typeList.length <= 1) {
+      state.activeType = { ...state.typeList[0] };
+      addType();
+    } else {
+      state.activeType = { ...state.typeList[1] };
+    }
     state.typeVisible = n?.label === '场景状态';
     if (state.typeVisible) {
       state.toolBag = state.toolBag.map((item) => {
@@ -331,7 +343,6 @@ watch(
         fields: ['updateActiveState'],
         values: [{ ...state.typeList[1] }]
       });
-      state.activeType = { ...state.typeList[1] };
     } else {
       state.toolBag = cloneDeep(topCofig);
       // 将默认状态修改为默认第一条
