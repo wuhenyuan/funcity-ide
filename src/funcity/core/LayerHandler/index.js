@@ -379,10 +379,10 @@ export default class LayerHandler {
         this.toggleLayer(lyr, lyr.enable);
       });
     } else {
-      let curlayer = layer;
-      if (!layer.type) {
-        curlayer = this.curLayers[layer.id];
-      }
+      // let curlayer = layer;
+      // if (!layer.type) {
+      const curlayer = this.curLayers[layer.id];
+      // }
       switch (curlayer.type) {
         case 'geojson':
           this.getLaborByType(curlayer).toggle(curlayer.id, isBool);
