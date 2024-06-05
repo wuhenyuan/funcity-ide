@@ -569,6 +569,13 @@ const initScene = (params) => {
         }
       },
       onOnceClick: (res) => {
+        // 左侧菜单栏响应
+        const labels = [...document.getElementsByClassName('node-label')];
+        labels.forEach((tag) => {
+          if (tag.innerText === res.name) {
+            tag.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+          }
+        });
         console.log(res);
       }
     }

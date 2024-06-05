@@ -26,7 +26,7 @@ export default class LayerHandler {
   constructor(viewer, styleList, options) {
     this.styleList = styleList;
     this.viewer = viewer;
-    this.onLoadProcess = options.onLoadProcess;
+    this.onLoadProcess = options.onloadprocess;
     this.onOnceClick = options.onOnceClick;
     this.map = viewer.map;
     this.labor = {
