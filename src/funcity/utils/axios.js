@@ -46,13 +46,6 @@ axios.interceptors.request.use(
 axios.interceptors.response.use(
   (response) => {
     // eslint-disable-next-line no-unused-expressions
-    // 链接失效
-    if ([946].includes(response.data.code)) {
-      // eslint-disable-next-line no-undef
-      router.replace({
-        path: `/linkLoseEfficacy`
-      });
-    }
     response.headers['Access-Control-Allow-Origin'] = true;
     // 响应头'X-Access-Token'更新本地
     const xAccessToken =
@@ -74,5 +67,56 @@ axios.interceptors.response.use(
     return Promise.reject(error);
   }
 );
+
+export function get(url, params = {}) {
+  return new Promise((resolve, reject) => {
+    axios
+      .get(`${url}`, {
+        ...params
+      })
+      .then((res) => {
+        resolve(res.data);
+      })
+      .catch((err) => {
+        reject(err.data);
+      });
+  });
+}
+
+/**
+ * post方法，对应post请求
+ * @param {String} url [请求的url地址]
+ * @param {Object} params [请求时携带的参数]
+ * @param {Object} headers [请求头]
+ */
+export function post(url, params, headers) {
+  return new Promise((resolve, reject) => {
+    axios
+      .post(`${url}`, params, headers)
+      .then((res) => {
+        resolve(res.data || res);
+      })
+      .catch((err) => {
+        reject(err.data || err.Data);
+      });
+  });
+}
+/**
+ * put方法，对应put请求
+ * @param {String} url [请求的url地址]
+ * @param {Object} params [请求时携带的参数]
+ */
+export function put(url, params) {
+  return new Promise((resolve, reject) => {
+    axios
+      .put(url, params)
+      .then((res) => {
+        resolve(res.data || res);
+      })
+      .catch((err) => {
+        reject(err.data || err.Data);
+      });
+  });
+}
 
 export default axios;
