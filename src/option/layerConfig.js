@@ -1,7 +1,7 @@
 /*
  * @Author: Su
  * @Date: 2024-01-08 09:33:12
- * @LastEditTime: 2024-03-05 15:04:00
+ * @LastEditTime: 2024-06-05 16:36:50
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\option\layerConfig.js
@@ -387,22 +387,22 @@ export const layerPointsDic = [
   {
     label: '热力图',
     value: '热力图',
-    disabled: false
+    disabled: true
   },
   {
     label: '海量点',
     value: '海量点',
-    disabled: false
+    disabled: true
   },
   {
     label: '点聚合',
     value: '点聚合',
-    disabled: false
+    disabled: true
   },
   {
     label: '网格聚合',
     value: '网格聚合',
-    disabled: false
+    disabled: true
   }
 ];
 export const layerPolygonsDic = [
