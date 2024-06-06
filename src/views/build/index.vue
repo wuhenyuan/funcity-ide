@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2024-06-06 16:04:26
+ * @LastEditTime: 2024-06-06 16:20:16
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -152,6 +152,7 @@ const state = reactive({
   layerConfig: null,
   // 当前是否新增为城市数据
   isAddCity: false,
+  isAddCustom: false,
   // 添加图层状态-用于判断图层添加结束同步状态图层数量
   addLayersState: [],
   // 当前场景id
@@ -566,8 +567,9 @@ const initLeftTree = (moduleId, callback = () => {}) => {
        * @param sourceTableId 被复制的状态ID
        * @param targetTableId Array 粘贴的状态ID集合
        * */
-      if (state.isAddCity) {
+      if (state.isAddCity || state.isAddCustom) {
         state.isAddCity = false;
+        state.isAddCustom = false;
         const targetTableId = state.stateList
           .map((item) => item.tableId)
           .filter((item) => item !== 0);
@@ -680,6 +682,7 @@ const initLayers = (config, type = 'custom') => {
       // 由于fun城市节点ID会随着新增城市而销毁重建，新增的城市ID为该ID+1，所以要查新增城市数据时，ID自增1
       state.addLayersState = result.config ? [result.id] : [Number(result.id + 1)];
       state.isAddCity = !result.config;
+      state.isAddCustom = result.config;
       state.layerInfo = JSON.parse(result.config);
       initLeftTree(state.id, addCity);
       // 通知更新历史记录
