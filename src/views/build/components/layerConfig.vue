@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-11-27 16:39:39
- * @LastEditTime: 2024-06-05 10:26:37
- * @LastEditors: su
+ * @LastEditTime: 2024-06-06 18:15:51
+ * @LastEditors: chris.c Chris.C@frontop.cn
  * @Description: 图层设置
  * @FilePath: \funcity-ide\src\views\build\components\layerConfig.vue
 -->
@@ -873,12 +873,12 @@
                     "
                   />
                 </el-form-item>
-                <el-form-item label="泛光">
+                <!-- <el-form-item label="泛光">
                   <el-checkbox
                     v-model="state.styleConfig['0'].markerBloom"
                     @change="handleChange('markerBloom', state.styleConfig['0'].markerBloom, _)"
                   ></el-checkbox>
-                </el-form-item>
+                </el-form-item> -->
                 <el-form-item label="随视图缩放">
                   <el-checkbox
                     v-model="state.styleConfig['0'].fitView"
@@ -937,12 +937,12 @@
                     @change="handleChange('markerFill', state.styleConfig['1'].markerFill, _)"
                   />
                 </el-form-item>
-                <el-form-item label="泛光">
+                <!-- <el-form-item label="泛光">
                   <el-checkbox
                     v-model="state.styleConfig['1'].markerBloom"
                     @change="handleChange('markerBloom', state.styleConfig['1'].markerBloom, _)"
                   ></el-checkbox>
-                </el-form-item>
+                </el-form-item> -->
                 <el-form-item label="随视图缩放">
                   <el-checkbox
                     v-model="state.styleConfig['1'].fitView"

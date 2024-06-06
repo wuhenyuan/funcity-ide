@@ -1,8 +1,8 @@
 /*
  * @Author: Su
  * @Date: 2024-01-08 09:33:12
- * @LastEditTime: 2024-06-05 16:36:50
- * @LastEditors: su
+ * @LastEditTime: 2024-06-06 18:20:13
+ * @LastEditors: chris.c Chris.C@frontop.cn
  * @Description:
  * @FilePath: \funcity-ide\src\option\layerConfig.js
  */
@@ -53,9 +53,9 @@ export const rules = {
   ]
 };
 export const tileType = [
-  { id: 1, label: 'wmts', value: 'wmts' },
-  { id: 2, label: 'wms', value: 'wms' },
-  { id: 3, label: 'arcgis', value: 'arcgis' }
+  { id: 1, label: 'wmts', value: 'wmts' }
+  // { id: 2, label: 'wms', value: 'wms' },
+  // { id: 3, label: 'arcgis', value: 'arcgis' }
 ];
 
 export const maxGPUMemory = [
