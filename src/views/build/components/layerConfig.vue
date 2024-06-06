@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-11-27 16:39:39
- * @LastEditTime: 2024-06-04 16:47:42
+ * @LastEditTime: 2024-06-05 10:26:37
  * @LastEditors: su
  * @Description: 图层设置
  * @FilePath: \funcity-ide\src\views\build\components\layerConfig.vue
@@ -15,7 +15,8 @@
         @change="handleChange('name', state.data.name)"
       />
     </el-form-item>
-    <template v-if="!state.isSceneStatus">
+    <template v-if="state.data.name">
+      <!-- <template v-if="!state.isSceneStatus"> -->
       <el-form-item label="层级设置" v-if="state.showZoom">
         <ftSliderInput
           v-model="state.zoomInterval"

@@ -384,13 +384,6 @@ const handleSearch = () => {
     state.allCityData = allCityDataClone;
   }
 };
-// watch(
-//   () => store.state.active.selectCityCode,
-//   (n) => {
-//     state.selectCityCode = Number(n);
-//   },
-//   { immediate: true }
-// );
 onMounted(() => {
   state.allCityData = cloneDeep(allCityData);
   nextTick(() => {

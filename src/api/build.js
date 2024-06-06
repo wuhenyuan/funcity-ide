@@ -174,14 +174,14 @@ export const getCityLayersRelationAdd = (data) => {
     config: { showLoading: false }
   });
 };
-// export const getCityLayersRelationAdd = (data) => {
-//   return request({
-//     url: `/bi-system/tCityLayersRelation/add`,
-//     method: 'post',
-//     data,
-//     config: { showLoading: false }
-//   });
-// };
+export const getCopyLayers2StateTable = (data) => {
+  return request({
+    url: `/bi-system/cityLayers/copyLayers2StateTable`,
+    method: 'post',
+    data,
+    config: { showLoading: false }
+  });
+};
 // 场景-查询状态详情
 export const getCityLayersRelationSearch = (id) => {
   return request({

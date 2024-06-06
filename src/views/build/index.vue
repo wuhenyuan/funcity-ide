@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2024-06-04 14:56:59
+ * @LastEditTime: 2024-06-06 10:25:58
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -115,7 +115,8 @@ import {
   vectorUploadFile,
   getAllCityLayersEdit,
   cityScenesQueryById,
-  getCityLayersRelationList
+  getCityLayersRelationList,
+  getCopyLayers2StateTable
 } from '@/api/build';
 import { cityStyleList, cityStyleChat } from '@/api/style';
 import { getDateTime, uuid } from '@/utils/util';
@@ -149,6 +150,10 @@ const menu = {
 const state = reactive({
   isSceneStatus: false,
   layerConfig: null,
+  // 当前是否新增为城市数据
+  isAddCity: false,
+  // 添加图层状态-用于判断图层添加结束同步状态图层数量
+  addLayersState: [],
   // 当前场景id
   id: null,
   // 当前场景状态ID
@@ -254,6 +259,7 @@ const saveSceneImage = (scale) => {
 };
 const handleMenu = (params) => {
   if (state.isSceneStatus) state.isSceneStatus = false;
+  state.activeMenu = params.label === '效果模板' ? 'effect' : 'scene';
   switch (params.label) {
     case '左侧栏':
       state.layerDrawer = !state.layerDrawer;
@@ -290,10 +296,8 @@ const handleMenu = (params) => {
     case '预览':
       window.open(`#/cityView/${state.id}`, '_blank');
       break;
-    case '效果模板':
-      state.activeMenu = state.activeMenu === 'effect' ? 'scene' : 'effect';
-      break;
     case '图标':
+    case '效果模板':
       break;
     case '导出场景':
       exportFileJSON(
@@ -460,10 +464,8 @@ const handleLayerData = (layerInfo) => {
   return type;
 };
 const resetLayers = () => {
-  const nameArr = [];
   state.layers = state.layers.map((item) => {
     const layerItem = item;
-    nameArr.push(item.name);
     if (item.name === 'fun城市') {
       store.commit('updateActiveField', {
         fields: ['selectCityCode'],
@@ -471,9 +473,13 @@ const resetLayers = () => {
       });
       layerItem.layers = item.layers.map((layer) => {
         if (layer.layers) {
+          const layerData = layer.layers.filter((data) => state.layersCity.includes(data.name));
+          if (state.isAddCity && layer.id === state.addLayersState[0]) {
+            state.addLayersState.push(...layerData.map((ly) => ly.id));
+          }
           return {
             ...layer,
-            layers: layer.layers.filter((data) => state.layersCity.includes(data.name))
+            layers: layerData
           };
         }
         return layer;
@@ -481,72 +487,85 @@ const resetLayers = () => {
     }
     return { ...layerItem, code: list[item.name] };
   });
-
-  if (String(nameArr).indexOf('fun城市') === -1) {
-    store.commit('updateActiveField', {
-      fields: ['selectCityCode'],
-      values: [null]
-    });
-  }
   return state.layers;
 };
 // eslint-disable-next-line sonarjs/cognitive-complexity
 const initLeftTree = (moduleId, callback = () => {}) => {
   // console.log('initLeftTree=============================');
   if (!moduleId) return;
-  getAllCityLayers(moduleId, state.activeState).then((res) => {
-    const { code, result } = res.data;
-    if (code !== 200) return;
-    const params = result;
-    if (!result.environment && !result.maptalksMap) return;
-    Object.keys(params).forEach((item) => {
-      if (item === 'environment') {
-        const { options } = params.maptalksMap;
-        const curoptions = options ? JSON.parse(options) : {};
-        const { updateActiveState } = store.state.active;
-        if (!params[item].ambient) {
-          // eslint-disable-next-line no-param-reassign
-          getAllCityLayersEdit({
-            name: 'ambient',
-            type: 'environment',
-            moduleId: localStorage.getItem('sceneId'),
-            config: JSON.stringify({
+  getAllCityLayers(moduleId, state.activeState)
+    .then((res) => {
+      const { code, result } = res.data;
+      if (code !== 200) return;
+      const params = result;
+      if (!result.environment && !result.maptalksMap) return;
+      Object.keys(params).forEach((item) => {
+        if (item === 'environment') {
+          const { options } = params.maptalksMap;
+          const curoptions = options ? JSON.parse(options) : {};
+          const { updateActiveState } = store.state.active;
+          if (!params[item].ambient) {
+            // eslint-disable-next-line no-param-reassign
+            getAllCityLayersEdit({
+              name: 'ambient',
+              type: 'environment',
+              moduleId: localStorage.getItem('sceneId'),
+              config: JSON.stringify({
+                HDR: curoptions.ambient.HDR
+              }),
+              updatedTime: getDateTime(),
+              historyName: '更新environment',
+              stateId: updateActiveState?.tableId || 0
+            });
+            getAllCityLayersEdit({
+              name: 'skyBox',
+              type: 'environment',
+              moduleId: localStorage.getItem('sceneId'),
+              config: JSON.stringify(curoptions.skyBox),
+              updatedTime: getDateTime(),
+              historyName: '更新environment',
+              stateId: updateActiveState?.tableId || 0
+            });
+            params[item].ambient = JSON.stringify({
               HDR: curoptions.ambient.HDR
-            }),
-            updatedTime: getDateTime(),
-            historyName: '更新environment',
-            stateId: updateActiveState?.tableId || 0
-          });
-          getAllCityLayersEdit({
-            name: 'skyBox',
-            type: 'environment',
-            moduleId: localStorage.getItem('sceneId'),
-            config: JSON.stringify(curoptions.skyBox),
-            updatedTime: getDateTime(),
-            historyName: '更新environment',
-            stateId: updateActiveState?.tableId || 0
-          });
-          params[item].ambient = JSON.stringify({
-            HDR: curoptions.ambient.HDR
-          });
+            });
+          }
         }
-      }
 
-      state[item] = params[item];
-      try {
-        Object.keys(params[item]).forEach((subItem) => {
-          params[item][subItem] = JSON.parse(params[item][subItem]);
-        });
-      } catch (err) {
-        params[item] = [];
-      }
+        state[item] = params[item];
+        try {
+          Object.keys(params[item]).forEach((subItem) => {
+            params[item][subItem] = JSON.parse(params[item][subItem]);
+          });
+        } catch (err) {
+          params[item] = [];
+        }
+      });
+      // 是否导出配置
+
+      params.layers = resetLayers();
+      callback(params);
+    })
+    .then(() => {
+      // state.addLayersState = false;
+      /**
+       * @method 处理状态新增
+       * @param sourceId Array 被复制的图层ID集合
+       * @param sourceTableId 被复制的状态ID
+       * @param targetTableId Array 粘贴的状态ID集合
+       * */
+      state.isAddCity = false;
+      const targetTableId = state.stateList
+        .map((item) => item.tableId)
+        .filter((item) => item !== 0);
+      getCopyLayers2StateTable({
+        sourceId: state.addLayersState,
+        sourceTableId: 0,
+        targetTableId
+      }).then((res) => {
+        console.log('%c [ res ]-575', 'font-size:13px; background:#77ea8f; color:#bbffd3;', res);
+      });
     });
-    // 是否导出配置
-
-    params.layers = resetLayers();
-
-    callback(params);
-  });
 };
 
 // 获取获取所有树列表
@@ -640,11 +659,13 @@ const initLayers = (config, type = 'custom') => {
   getLayersAdd({ ...params, stateId: store.state.active.updateActiveState.tableId || 0 })
     .then((res) => {
       const { code, result } = res.data;
-
       if (code !== 200) {
         ElMessage.error('此区域暂无数据');
         return false;
       }
+      // 由于fun城市节点ID会随着新增城市而销毁重建，新增的城市ID为该ID+1，所以要查新增城市数据时，ID自增1
+      state.addLayersState = result.config ? [result.id] : [Number(result.id + 1)];
+      state.isAddCity = !result.config;
       state.layerInfo = JSON.parse(result.config);
       initLeftTree(state.id, addCity);
       // 通知更新历史记录
