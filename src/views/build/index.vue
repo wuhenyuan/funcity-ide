@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2024-06-06 10:36:55
+ * @LastEditTime: 2024-06-06 16:04:26
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -259,7 +259,14 @@ const saveSceneImage = (scale) => {
 };
 const handleMenu = (params) => {
   if (state.isSceneStatus) state.isSceneStatus = false;
-  state.activeMenu = params.label === '效果模板' ? 'effect' : 'scene';
+  if (
+    (params.label === '效果模板' && state.activeMenu === 'sceneeffect') ||
+    params.label !== '效果模板'
+  ) {
+    state.activeMenu = 'scene';
+  } else {
+    state.activeMenu = 'effect';
+  }
   switch (params.label) {
     case '左侧栏':
       state.layerDrawer = !state.layerDrawer;

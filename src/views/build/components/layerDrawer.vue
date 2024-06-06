@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-16 11:22:40
- * @LastEditTime: 2024-06-06 15:47:20
+ * @LastEditTime: 2024-06-06 15:55:17
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\components\layerDrawer.vue
@@ -192,7 +192,7 @@ const handleClick = (params) => {
   if (state.historyActive === params.id) return;
   state.historyActive = params.id;
 };
-const addType = () => {
+const addType = (type) => {
   if (state.typeList.length >= 15) {
     ElMessage.error('提示：场景最多支持15个状态!');
     return;
@@ -213,6 +213,14 @@ const addType = () => {
     try {
       state.typeList.push(result);
       // state.activeType = { ...state.typeList[state.typeList.length - 1] };
+      if (type === 'init') {
+        state.activeType = { ...state.typeList[1] };
+        // 将默认状态修改为默认第2条
+        store.commit('updateActiveField', {
+          fields: ['updateActiveState'],
+          values: [{ ...state.typeList[1] }]
+        });
+      }
     } catch {
       ElMessage.warning('新增状态失败');
     }
@@ -330,25 +338,28 @@ watch(
     state.activeType = { ...state.typeList[1] };
     state.typeVisible = n?.label === '场景状态';
     if (state.typeVisible) {
+      state.toolBag = state.toolBag.map((item) => {
+        return { ...item, disabled: true };
+      });
+      // 状态列表长度为1 新增状态
       if (state.typeList.length <= 1) {
         state.activeType = { ...state.typeList[0] };
-        addType();
-        state.toolBag = state.toolBag.map((item) => {
-          return { ...item, disabled: true };
-        });
-        // 将默认状态修改为第二条
+        addType('init');
+      } else {
+        state.activeType = { ...state.typeList[1] };
+        // 将默认状态修改为默认第2条
         store.commit('updateActiveField', {
           fields: ['updateActiveState'],
           values: [{ ...state.typeList[1] }]
         });
-      } else {
-        state.toolBag = cloneDeep(topCofig);
-        // 将默认状态修改为默认第一条
-        store.commit('updateActiveField', {
-          fields: ['updateActiveState'],
-          values: [{ ...state.typeList[0] }]
-        });
       }
+    } else if (store.state.active.updateActiveState.tableId !== 0) {
+      state.toolBag = cloneDeep(topCofig);
+      // 将默认状态修改为默认第一条
+      store.commit('updateActiveField', {
+        fields: ['updateActiveState'],
+        values: [{ ...state.typeList[0] }]
+      });
     }
   }
 );
