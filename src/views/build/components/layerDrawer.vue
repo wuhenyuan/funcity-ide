@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-16 11:22:40
- * @LastEditTime: 2024-06-05 14:42:34
+ * @LastEditTime: 2024-06-06 15:36:19
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\components\layerDrawer.vue
@@ -327,6 +327,7 @@ watch(
 watch(
   () => store.state.active.menu,
   (n) => {
+    if (n.label !== '场景状态') return;
     if (state.typeList.length <= 1) {
       state.activeType = { ...state.typeList[0] };
       addType();
