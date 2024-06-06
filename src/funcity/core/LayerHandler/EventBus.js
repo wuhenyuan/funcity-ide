@@ -23,17 +23,10 @@ export default class EventBus {
       this.camera,
       document.querySelector('.maptalks-canvas-layer')
     );
-    // this.transformControls = new TransformControls(this.camera, window.viewer.document);
     this.transformControls.enabled = false;
     this.transformControls.addEventListener('change', () => this.render());
-    // this.transformControls.addEventListener('mouseOver-changed', () => {
-    //   this.transformControls.enabled = false;
-    // });
-    this.transformControls.addEventListener('mouseOn', () => {
-      this.transformControls.enabled = true;
-    });
-    this.transformControls.addEventListener('mouseUp', () => {
-      this.transformControls.enabled = false;
+    this.transformControls.addEventListener('dragging-changed', (event) => {
+      window.viewer.map.options.draggable = !event.value;
     });
     this.transformControls.setSize(50);
     this.scene.add(this.transformControls);
@@ -91,6 +84,7 @@ export default class EventBus {
       const { id, layertype, name, userData } = intersects[0].object;
       if (layertype === 'modelLayer') {
         this.transformControls.attach(intersects[0].object.parent.parent);
+        this.transformControls.enabled = true;
       }
       this.activeInfo = {
         id,
