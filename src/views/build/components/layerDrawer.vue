@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-16 11:22:40
- * @LastEditTime: 2024-06-06 15:36:19
+ * @LastEditTime: 2024-06-06 15:47:20
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\components\layerDrawer.vue
@@ -327,30 +327,28 @@ watch(
 watch(
   () => store.state.active.menu,
   (n) => {
-    if (n.label !== '场景状态') return;
-    if (state.typeList.length <= 1) {
-      state.activeType = { ...state.typeList[0] };
-      addType();
-    } else {
-      state.activeType = { ...state.typeList[1] };
-    }
+    state.activeType = { ...state.typeList[1] };
     state.typeVisible = n?.label === '场景状态';
     if (state.typeVisible) {
-      state.toolBag = state.toolBag.map((item) => {
-        return { ...item, disabled: true };
-      });
-      // 将默认状态修改为第二条
-      store.commit('updateActiveField', {
-        fields: ['updateActiveState'],
-        values: [{ ...state.typeList[1] }]
-      });
-    } else {
-      state.toolBag = cloneDeep(topCofig);
-      // 将默认状态修改为默认第一条
-      store.commit('updateActiveField', {
-        fields: ['updateActiveState'],
-        values: [{ ...state.typeList[0] }]
-      });
+      if (state.typeList.length <= 1) {
+        state.activeType = { ...state.typeList[0] };
+        addType();
+        state.toolBag = state.toolBag.map((item) => {
+          return { ...item, disabled: true };
+        });
+        // 将默认状态修改为第二条
+        store.commit('updateActiveField', {
+          fields: ['updateActiveState'],
+          values: [{ ...state.typeList[1] }]
+        });
+      } else {
+        state.toolBag = cloneDeep(topCofig);
+        // 将默认状态修改为默认第一条
+        store.commit('updateActiveField', {
+          fields: ['updateActiveState'],
+          values: [{ ...state.typeList[0] }]
+        });
+      }
     }
   }
 );
