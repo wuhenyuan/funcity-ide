@@ -259,8 +259,13 @@ const saveSceneImage = (scale) => {
 };
 const handleMenu = (params) => {
   if (state.isSceneStatus) state.isSceneStatus = false;
+  /**
+   * 1.点击效果模板 当前是true 切换scene
+   * 2.点击效果模板 当前是false 切换effect
+   * 3.点击其他 切换scene
+   * */
   if (
-    (params.label === '效果模板' && state.activeMenu === 'sceneeffect') ||
+    (params.label === '效果模板' && state.activeMenu === 'effect') ||
     params.label !== '效果模板'
   ) {
     state.activeMenu = 'scene';
