@@ -95,7 +95,11 @@ export default class EventHandle {
               baselyr.rightSideOptions
             )
           ) {
-            curtilelyr.reload(JSON.parse(baselyr.rightSideOptions));
+            const currop =
+              typeof baselyr.rightSideOptions === 'string'
+                ? JSON.parse(baselyr.rightSideOptions)
+                : baselyr.rightSideOptions;
+            curtilelyr.reload(currop);
           }
         });
         data = [...data, ...lyr.layers];
@@ -111,7 +115,7 @@ export default class EventHandle {
   }
 
   static isneedUptadeBaseMap(formerc, newc) {
-    const newjson = JSON.parse(newc);
+    const newjson = typeof newc === 'string' ? JSON.parse(newc) : newc;
     if (JSON.stringify(formerc.maskOptions) !== JSON.stringify(newjson.maskOptions)) {
       return true;
     }
