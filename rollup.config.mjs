@@ -25,6 +25,7 @@ export default {
   input: './src/funcity/index.js',
   plugins: [
     resolve(),
+
     commonjs({
       runtimeHelpers: false,
       include: ['node_modules', 'node_modules/**', 'node_modules/**/*', 'src/funcity/lib/*'],
@@ -33,8 +34,7 @@ export default {
       transformMixedEsModules: true,
       extensions
     }),
-    // globals(),
-    // builtins(),
+
     json(),
     babel({
       runtimeHelpers: true,
@@ -45,6 +45,8 @@ export default {
     }),
     images({ include: ['**/*.png', '**/*.jpg'] }),
     webWorkerLoader()
+    // globals(),
+    // builtins()
   ],
   output: {
     format: 'umd',

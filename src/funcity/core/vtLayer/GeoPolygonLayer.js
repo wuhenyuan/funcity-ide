@@ -320,7 +320,9 @@ class GeoPolygonLayer {
   }
 
   toggle(id, isBool) {
-    this.entities.get(id).toggle(isBool);
+    if (this.entities.get(id)) {
+      this.entities.get(id).toggle(isBool);
+    }
   }
 }
 
