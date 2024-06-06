@@ -347,27 +347,38 @@ export default class LayerHandler {
   // 跳转到图层范围
   fitExtentToLayer(layer) {
     if (!layer) return;
-    switch (layer.type) {
-      case 'TileLayer':
-        if (layer.layerType === 'geo3dTiles') {
-          const extent = this.getTileByOpt(layer).layer.getExtent(0);
-          this.getTileByOpt(layer).map.fitExtent(extent);
-        }
-        break;
-      case 'geojson':
-        this.getLaborByType(layer).fitExtent(layer);
-        break;
-      case 'ModelLayer':
-        this.getLaborByType(layer).fitExtent(layer);
-        break;
-      case '瓦片图层':
-        break;
-      case '矢量切片':
-        break;
-      case '地形服务':
-        break;
-      default:
-        break;
+
+    if (layer.layers) {
+      layer.layers.forEach((lyr) => {
+        this.toggleLayer(lyr, lyr.enable);
+      });
+    } else {
+      // let curlayer = layer;
+      // if (!layer.type) {
+      const curlayer = this.curLayers[layer.id];
+      // }
+      switch (curlayer.type) {
+        case 'TileLayer':
+          if (layer.layerType === 'geo3dTiles') {
+            const extent = this.getTileByOpt(curlayer).curlayer.getExtent(0);
+            this.getTileByOpt(curlayer).map.fitExtent(extent);
+          }
+          break;
+        case 'geojson':
+          this.getLaborByType(curlayer).fitExtent(curlayer);
+          break;
+        case 'ModelLayer':
+          this.getLaborByType(curlayer).fitExtent(curlayer);
+          break;
+        case '瓦片图层':
+          break;
+        case '矢量切片':
+          break;
+        case '地形服务':
+          break;
+        default:
+          break;
+      }
     }
   }
 
