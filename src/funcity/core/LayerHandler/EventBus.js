@@ -6,9 +6,9 @@
  * @LastEditTime: 2024-05-28 17:37:49
  */
 // eslint-disable-next-line import/no-cycle, import/extensions
-import { TransformControls } from 'three/examples/jsm/controls/TransformControls.js';
 import { Raycaster, Vector2 } from '../../lib/three144';
 import { eventEmit } from '../eventHandle/eventHandle';
+import TransformControl from '../../effects/transformControls';
 
 export default class EventBus {
   constructor(threeLayer, onOnceClick) {
@@ -19,17 +19,18 @@ export default class EventBus {
     this.raycaster = new Raycaster();
     this.camera = threeLayer.getCamera();
     this.activeInfo = null;
-    this.transformControls = new TransformControls(
+    this.transformControls = new TransformControl(
       this.camera,
+      this.layer,
       document.querySelector('.maptalks-canvas-layer')
     );
-    this.transformControls.enabled = false;
-    this.transformControls.addEventListener('change', () => this.render());
-    this.transformControls.addEventListener('dragging-changed', (event) => {
+    this.transformControls.controls.enabled = false;
+    this.transformControls.controls.addEventListener('change', () => this.render());
+    this.transformControls.controls.addEventListener('dragging-changed', (event) => {
       window.viewer.map.options.draggable = !event.value;
     });
     this.transformControls.setSize(50);
-    this.scene.add(this.transformControls);
+    this.layer.addMesh(this.transformControls);
     this.initPointer();
     this.render();
   }
@@ -66,7 +67,7 @@ export default class EventBus {
       this.canChose =
         this.downX === this.pointer.x &&
         this.downY === this.pointer.y &&
-        event.target.tagName === 'CANVAS';
+        (event.target.tagName === 'CANVAS' || event.target.className === 'maptalks-canvas-layer');
       this.activeMeshChose();
     });
   }
@@ -83,8 +84,8 @@ export default class EventBus {
     if (intersects[0]) {
       const { id, layertype, name, userData } = intersects[0].object;
       if (layertype === 'modelLayer') {
-        this.transformControls.attach(intersects[0].object.parent.parent);
-        this.transformControls.enabled = true;
+        this.transformControls.controls.attach(intersects[0].object.parent.parent);
+        this.transformControls.controls.enabled = true;
       }
       this.activeInfo = {
         id,
@@ -93,7 +94,7 @@ export default class EventBus {
       };
       eventEmit('sendInfo', this.activeInfo);
       // this.onOnceClick(this.activeInfo);
-    } else this.transformControls.detach();
+    } else this.transformControls.controls.detach();
   }
 
   pointLineChose() {

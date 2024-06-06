@@ -190,14 +190,16 @@ export class Funcity {
     });
     this.defaultView = config.defaultView;
 
+    this.lyrValue = null;
     Object.defineProperty(this, 'onLayerClick', {
-      value: (callback) => {
-        addEventListener('sendInfo', (payload) => {
-          return callback(payload);
-        });
+      get() {
+        return this.lyrValue;
       },
-      enumerable: false,
-      configurable: false
+      set(callback) {
+        addEventListener('sendInfo', (payload) => {
+          this.lyrValue = callback(payload);
+        });
+      }
     });
 
     const threeLayer = new ThreeLayer('threeLayer', {

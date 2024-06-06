@@ -10,6 +10,7 @@ import GeoSpriteLine from './GeoSpriteLine';
 import FlowODLine from './flowODline';
 import Radar from './radar';
 import Weather from './weather';
+import TransformControl from './transformControls';
 import * as Meshline from './meshline/main';
 
-export { RippleWall, GeoSpriteLine, Meshline, FlowODLine, Radar, Weather };
+export { RippleWall, GeoSpriteLine, Meshline, FlowODLine, Radar, Weather, TransformControl };
