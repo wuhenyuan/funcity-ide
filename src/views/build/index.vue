@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2024-06-06 10:25:58
+ * @LastEditTime: 2024-06-06 10:36:55
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -554,17 +554,19 @@ const initLeftTree = (moduleId, callback = () => {}) => {
        * @param sourceTableId 被复制的状态ID
        * @param targetTableId Array 粘贴的状态ID集合
        * */
-      state.isAddCity = false;
-      const targetTableId = state.stateList
-        .map((item) => item.tableId)
-        .filter((item) => item !== 0);
-      getCopyLayers2StateTable({
-        sourceId: state.addLayersState,
-        sourceTableId: 0,
-        targetTableId
-      }).then((res) => {
-        console.log('%c [ res ]-575', 'font-size:13px; background:#77ea8f; color:#bbffd3;', res);
-      });
+      if (state.isAddCity) {
+        state.isAddCity = false;
+        const targetTableId = state.stateList
+          .map((item) => item.tableId)
+          .filter((item) => item !== 0);
+        getCopyLayers2StateTable({
+          sourceId: state.addLayersState,
+          sourceTableId: 0,
+          targetTableId
+        }).then((res) => {
+          console.log('%c [ res ]-575', 'font-size:13px; background:#77ea8f; color:#bbffd3;', res);
+        });
+      }
     });
 };
 
