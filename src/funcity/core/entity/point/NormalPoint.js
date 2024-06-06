@@ -128,6 +128,9 @@ export default class NormalPoint {
             options: e.target.properties
           };
           this.eventBus.pointLineChose();
+        })
+        .setProperties({
+          ...config
         });
       marker.addTo(layer);
     });

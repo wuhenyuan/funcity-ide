@@ -1,6 +1,8 @@
-import { EventEmitter } from 'events';
+// import { EventEmitter } from 'events';
+import mitt from 'mitt';
 
-const event = new EventEmitter();
+// eslint-disable-next-line new-cap
+const event = new mitt();
 
 export const addEventListener = (eventName, callBack) => event.on(eventName, callBack);
 

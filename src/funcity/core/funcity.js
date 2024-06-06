@@ -91,7 +91,7 @@ export class Funcity {
     config.layers.forEach((lyr) => {
       if (lyr.dataType === 'custom') {
         data = [...data, ...lyr.layers.map((v) => JSON.parse(v))];
-      } else if (lyr?.dataType === 'system') {
+      } else if (lyr.dataType === 'system') {
         lyr.layers.forEach((city) => {
           city.layers.forEach((v) => {
             const getDefaultParam = (options, filetype) => ({
@@ -108,7 +108,7 @@ export class Funcity {
             data.push(getDefaultParam(v, curtype));
           });
         });
-      } else if (lyr?.dataType === 'base') {
+      } else if (lyr.dataType === 'base') {
         data = [
           ...data,
           ...lyr.layers.map((basemap) => {
@@ -440,8 +440,8 @@ export class Funcity {
       this.updateCityStyle(cityslayers);
     }
 
-    const sceneEnv = styleList.find((v) => v.type === 'sceneEnv')?.config;
-    const globalEnv = styleList.find((v) => v.type === 'globalEnv')?.config;
+    const sceneEnv = styleList.find((v) => v.type === 'sceneEnv').config;
+    const globalEnv = styleList.find((v) => v.type === 'globalEnv').config;
     const { lights } = sceneEnv;
     const postProcess = globalEnv.specialEffects;
     const { skyBox, ambient } = sceneEnv;
@@ -480,8 +480,8 @@ export class Funcity {
       this.updateCityStyle(cityslayers);
     }
 
-    const sceneEnv = styleList.find((v) => v.type === 'sceneEnv')?.config;
-    const globalEnv = styleList.find((v) => v.type === 'globalEnv')?.config;
+    const sceneEnv = styleList.find((v) => v.type === 'sceneEnv').config;
+    const globalEnv = styleList.find((v) => v.type === 'globalEnv').config;
     const { lights } = sceneEnv;
     const postProcess = globalEnv.specialEffects;
     const { skyBox, ambient } = sceneEnv;

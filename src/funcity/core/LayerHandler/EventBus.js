@@ -5,8 +5,8 @@
  * @LastEditors: Liu
  * @LastEditTime: 2024-05-28 17:37:49
  */
-// eslint-disable-next-line import/no-cycle
-import { TransformControls } from 'three/examples/jsm/controls/TransformControls';
+// eslint-disable-next-line import/no-cycle, import/extensions
+import { TransformControls } from 'three/examples/jsm/controls/TransformControls.js';
 import { Raycaster, Vector2 } from '../../lib/three144';
 import { eventEmit } from '../eventHandle/eventHandle';
 
@@ -92,14 +92,12 @@ export default class EventBus {
         options: userData
       };
       eventEmit('sendInfo', this.activeInfo);
-      this.onOnceClick(this.activeInfo);
-    } else {
-      this.transformControls.detach();
-    }
+      // this.onOnceClick(this.activeInfo);
+    } else this.transformControls.detach();
   }
 
   pointLineChose() {
     eventEmit('sendInfo', this.activeInfo);
-    this.onOnceClick(this.activeInfo);
+    // this.onOnceClick(this.activeInfo);
   }
 }
