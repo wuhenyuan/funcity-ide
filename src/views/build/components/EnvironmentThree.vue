@@ -13,14 +13,15 @@
       :name="item.label"
       v-for="item in state.sceneTabs"
       :key="item.id"
+      :disabled="item.isDisabled"
     >
       <template v-if="state.sceneActiveTabs === '场景'">
-        <el-form-item label="灯光图标显隐">
-          <el-checkbox
-            v-model="state.lightsShow"
-            @change="handleChange('lightsShow', 'show', state.lightsShow, `场景-灯光图标显隐`)"
-          ></el-checkbox>
-        </el-form-item>
+        <!--        <el-form-item label="灯光图标显隐">-->
+        <!--          <el-checkbox-->
+        <!--            v-model="state.lightsShow"-->
+        <!--            @change="handleChange('lightsShow', 'show', state.lightsShow, `场景-灯光图标显隐`)"-->
+        <!--          ></el-checkbox>-->
+        <!--        </el-form-item>-->
         <ft-collapse-item
           title="灯光"
           :isSeriesTabs="true"
@@ -311,7 +312,7 @@
             </div>
           </template>
         </ft-collapse-item>
-        <div v-for="subItem in sceneForm" :key="subItem.name">
+        <div v-for="subItem in sneForm" :key="subItem.name">
           <ft-collapse-item
             v-if="subItem.type === 'collapse'"
             :title="subItem.name"
@@ -1157,7 +1158,7 @@
 <script setup>
 import { computed, defineProps, nextTick, onMounted, reactive, ref, watch } from 'vue';
 import EnvManager from '@/funcity/core/EnvManager';
-import { sceneForm } from '@/views/build/config/formConfig';
+// import { sceneForm } from '@/views/build/config/formConfig';
 import { getAllCityLayersEdit } from '@/api/build';
 import { getDateTime, uuid } from '@/utils/util';
 import {
@@ -1198,8 +1199,8 @@ const state = reactive({
   sceneActiveTabs: '场景',
   effectsActive: '渲染器',
   sceneTabs: [
-    { id: 1, label: '场景', name: 'scene' },
-    { id: 2, label: '特效', name: 'specialEffects' }
+    { id: 1, label: '场景', name: 'scene', isDisabled: false },
+    { id: 2, label: '特效', name: 'specialEffects', isDisabled: true }
   ],
   lightActive: 0,
   lightsShow: true,
@@ -1444,20 +1445,25 @@ onMounted(() => {
 
 <style lang="scss" scoped>
 @import './scss/index.scss';
+
 .light-list {
   width: 100%;
 }
+
 .upload-box {
   margin-top: 15px;
   box-sizing: border-box;
+
   .avatar-uploader {
     width: 100%;
     height: 100%;
   }
 }
+
 :deep(.el-upload) {
   width: 100%;
   height: 100%;
+
   .el-upload-dragger {
     height: 100px;
     padding: 0;
@@ -1466,6 +1472,7 @@ onMounted(() => {
     box-sizing: border-box;
   }
 }
+
 :deep(.cameraView) {
   border-radius: 5px !important;
   padding: 0 20px;
@@ -1474,6 +1481,7 @@ onMounted(() => {
   font-size: 14px;
   margin-left: 160px;
 }
+
 .form-img {
   width: 100px;
   height: 100px;
@@ -1485,6 +1493,7 @@ onMounted(() => {
   border-radius: 5px 5px 0px 0px !important;
   border-bottom: 2px solid #642cff;
 }
+
 :deep(.el-tabs__content) {
   height: calc(100% - 110px) !important;
   overflow: auto;

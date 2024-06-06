@@ -219,10 +219,10 @@ export const layerStatus = [
 // 灯光类型
 export const lightType = [
   { label: '环境光', value: 'ambientLight' },
-  { label: '平行光', value: 'directionalLight' },
-  { label: '点光源', value: 'pointLight' },
-  { label: '聚光灯', value: 'spotLight' },
-  { label: '半球光', value: 'hemiLight' }
+  { label: '平行光', value: 'directionalLight' }
+  // { label: '点光源', value: 'pointLight' },
+  // { label: '聚光灯', value: 'spotLight' },
+  // { label: '半球光', value: 'hemiLight' }
 ];
 // 灯光阴影质量
 export const mapSize = [
