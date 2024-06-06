@@ -41,7 +41,12 @@ export default class EventHandle {
     this.postEffect.setSceneConfig(formatresult.specialEffects);
     // hdr
     this.envManager.setThreeHdr(formatresult.ambient);
-
+    // 天空盒
+    if (formatresult.skyBox) {
+      Object.keys(formatresult.skyBox).forEach((v) => {
+        this.envManager.skyBox[v] = formatresult.skyBox[v];
+      });
+    }
     let data = [];
     // eslint-disable-next-line sonarjs/cognitive-complexity
     config.layers.forEach((lyr) => {
