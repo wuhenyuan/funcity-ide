@@ -228,7 +228,7 @@ export const LineGeojsonRightOptions = {
     altitude: 1,
     dataConfig: {
       type: 'round-tube', // square-tube,round-tube
-      radialSements: 8,
+      radialSegments: 8,
       metric: 'm' // cm, m
     },
     symbol: {
