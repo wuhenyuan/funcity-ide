@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-11-29 15:54:21
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-05-28 18:04:40
+ * @LastEditTime: 2024-06-07 15:43:08
  * @Description:Funcity 根模块，用于挂载各个组件
  */
 /* eslint-disable class-methods-use-this */
@@ -36,6 +36,7 @@ import SkyBox from './skybox';
 import LightHandler from './ThreeManager/LightHandler';
 // import ExportUtil from '../utils/exportUtil';
 
+window.maptalks = maptalks;
 export class Funcity {
   constructor(dom, config, baseUrl, styleList, options = {}) {
     // this.validation(dom);
@@ -525,43 +526,45 @@ export class Funcity {
         return l.name === '底图';
       })[0];
       // eslint-disable-next-line sonarjs/cognitive-complexity
-      const promiselist = this.layerHandler.labor.tilelayers.map((tilelayer) => {
-        return new Promise((resolve, reject) => {
-          const curlayerconfig = basemaps.layers.filter((lc) => {
-            return lc.name === tilelayer.options.name;
-          })[0];
-          if (tilelayer.options.tileType === 'baseMap') {
-            let rightopt = null;
-            if (tilelayer.options.name === '底图') {
-              const filterstyle = styleList.filter((st) => {
-                return st.type === 'baseMap';
-              })[0];
-              tilelayer.options.zIndex = 0;
-              if (filterstyle) rightopt = filterstyle.rightSideOptions;
-            } else if (tilelayer.options.name === '底图标注') {
-              const filterstyle = styleList.filter((st) => {
-                return st.type === 'baseMapFont';
-              })[0];
-              tilelayer.options.zIndex = 1;
-              if (filterstyle) rightopt = filterstyle.rightSideOptions;
-            }
-            if (rightopt) {
-              setTimeout(() => {
-                tilelayer.options.enable = true;
-                curlayerconfig.enable = true;
-                tilelayer.options.rightSideOptions = rightopt;
-                tilelayer.reload(tilelayer.options);
-                curlayerconfig.rightSideOptions = rightopt;
+      const promiselist = this.layerHandler.labor.tilelayers
+        .filter((v) => v.options.layerType === 'wmts')
+        .map((tilelayer) => {
+          return new Promise((resolve, reject) => {
+            const curlayerconfig = basemaps.layers.filter((lc) => {
+              return lc.name === tilelayer.options.name;
+            })[0];
+            if (tilelayer.options.tileType === 'baseMap') {
+              let rightopt = null;
+              if (tilelayer.options.name === '底图') {
+                const filterstyle = styleList.filter((st) => {
+                  return st.type === 'baseMap';
+                })[0];
+                tilelayer.options.zIndex = 0;
+                if (filterstyle) rightopt = filterstyle.rightSideOptions;
+              } else if (tilelayer.options.name === '底图标注') {
+                const filterstyle = styleList.filter((st) => {
+                  return st.type === 'baseMapFont';
+                })[0];
+                tilelayer.options.zIndex = 1;
+                if (filterstyle) rightopt = filterstyle.rightSideOptions;
+              }
+              if (rightopt) {
+                setTimeout(() => {
+                  tilelayer.options.enable = true;
+                  curlayerconfig.enable = true;
+                  tilelayer.options.rightSideOptions = rightopt;
+                  tilelayer.reload(tilelayer.options);
+                  curlayerconfig.rightSideOptions = rightopt;
+                  resolve();
+                }, 300);
+              } else {
+                tilelayer.tileLayer.hide();
+                curlayerconfig.enable = false;
                 resolve();
-              }, 300);
-            } else {
-              tilelayer.tileLayer.hide();
-              curlayerconfig.enable = false;
-              resolve();
+              }
             }
-          }
+          });
         });
-      });
       Promise.all(promiselist).then(() => {
         resolveall();
       });
