@@ -2,8 +2,8 @@
  * @Description: 事件总线
  * @Author: Liu
  * @Date: 2024-05-21 16:57:26
- * @LastEditors: Liu
- * @LastEditTime: 2024-05-28 17:37:49
+ * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2024-06-07 18:30:41
  */
 // eslint-disable-next-line import/no-cycle, import/extensions
 import { Raycaster, Vector2 } from '../../lib/three144';
@@ -22,7 +22,8 @@ export default class EventBus {
     this.transformControls = new TransformControl(
       this.camera,
       this.layer,
-      document.querySelector('.maptalks-canvas-layer')
+      document.querySelector('.maptalks-canvas-layer') ||
+        document.querySelector('.ftcity-canvas-layer')
     );
     this.transformControls.controls.enabled = false;
     this.transformControls.controls.addEventListener('change', () => this.render());
