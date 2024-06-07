@@ -4,7 +4,7 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-11-07 16:07:10
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-05-30 11:17:29
+ * @LastEditTime: 2024-06-07 16:27:29
  * @FilePath: \funcity-ide\src\funcity\core\vtLayer\geoPointLayer.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -33,17 +33,18 @@ class GeoLineLayer {
     const { data, url, rightSideOptions } = config;
     const { renderType } = rightSideOptions;
 
-    if (renderType === '地下管线') {
-      this.createTileLine(config, options);
+    // 获取数据
+    let geojson = null;
+    if (data) {
+      geojson = data;
     } else {
-      // 获取数据
-      let geojson = null;
-      if (data) {
-        geojson = data;
-      } else {
-        geojson = await get(setMinioUrl(url, this.viewer.baseUrl));
-        // geojson = await this.getGeojsonData(setMinioUrl(url, this.viewer.baseUrl));
-      }
+      geojson = await get(setMinioUrl(url, this.viewer.baseUrl));
+      // geojson = await this.getGeojsonData(setMinioUrl(url, this.viewer.baseUrl));
+    }
+
+    if (renderType === '地下管线') {
+      this.createTileLine(config, options, geojson);
+    } else {
       // 生成Line
       const LineStrings = maptalks.GeoJSON.toGeometry(geojson);
       if (LineStrings.length === 0) return;
@@ -104,8 +105,8 @@ class GeoLineLayer {
   }
 
   // 创建 管线
-  createTileLine(config, options) {
-    const entity = new TubeLine(this.viewer, config);
+  createTileLine(config, options, data) {
+    const entity = new TubeLine(this.viewer, config, data);
     if (!options.isinit) {
       this.viewer.map.fitExtent(this.curExtent);
     }

@@ -4,9 +4,9 @@ import { GeoJSONVectorTileLayer } from '@maptalks/gl-layers';
 import { setMinioUrl } from '../../../config';
 
 export default class TubeLine {
-  constructor(viewer, options) {
+  constructor(viewer, options, data) {
     this.viewer = viewer;
-    this.create(options);
+    this.create(options, data);
   }
 
   fixUrl(url) {
@@ -17,8 +17,8 @@ export default class TubeLine {
   }
 
   // 创建普通线
-  create(options) {
-    const { id, rightSideOptions, url } = options;
+  create(options, data) {
+    const { id, rightSideOptions } = options;
     // eslint-disable-next-line camelcase
     const { style_tube } = JSON.parse(JSON.stringify(rightSideOptions));
     if (style_tube.symbol.linePatternFile)
@@ -36,7 +36,7 @@ export default class TubeLine {
     ];
     const { minZoom, maxZoom } = rightSideOptions;
     this.lyr = new GeoJSONVectorTileLayer(id, {
-      data: this.fixUrl(url),
+      data,
       style,
       collision: false,
       // debug: true,
