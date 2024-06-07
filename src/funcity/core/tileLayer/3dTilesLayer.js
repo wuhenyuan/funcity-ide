@@ -2,8 +2,8 @@
  * @Description:
  * @Autor: Liu
  * @Date: 2024-05-11 15:40:35
- * @LastEditors: Liu
- * @LastEditTime: 2024-05-20 14:33:39
+ * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2024-06-07 16:31:43
  */
 import { Geo3DTilesLayer } from '@maptalks/gl-layers';
 import '@maptalks/transcoders.draco';
@@ -67,6 +67,7 @@ export default class FTGeo3DTilesLayer {
       options.onload();
     }
     this.layer.addTo(this.viewer.groupLayer);
+    this.switchVisible(options.enable);
     if (!key) {
       this.layer.once('loadtileset', (e) => {
         const extent = this.layer.getExtent(e.index);
