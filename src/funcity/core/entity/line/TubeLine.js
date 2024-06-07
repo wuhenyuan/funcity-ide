@@ -90,7 +90,7 @@ export default class TubeLine {
         this.setAltitude(val);
         break;
       case 'type':
-      case 'radialSements':
+      case 'radialSegments':
       case 'metric':
         this.updateDataConfig(key, val);
         break;
