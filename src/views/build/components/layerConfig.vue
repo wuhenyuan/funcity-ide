@@ -452,12 +452,12 @@
             label="分片数量"
           >
             <ft-input
-              v-model="state.data.rightSideOptions.style_tube.dataConfig.radialSements"
+              v-model="state.data.rightSideOptions.style_tube.dataConfig.radialSegments"
               type="number"
               @change="
                 handleChange(
-                  'radialSements',
-                  state.styleConfig.style_tube.dataConfig.radialSements,
+                  'radialSegments',
+                  state.data.rightSideOptions.style_tube.dataConfig.radialSegments,
                   _
                 )
               "
@@ -720,16 +720,16 @@
                     @change="handleChange('lineWidth', lineStyle.symbol.lineWidth, _)"
                   />
                 </el-form-item>
-                <el-form-item label="管线高度">
-                  <ft-input
-                    :min="0"
-                    :step="0.1"
-                    type="number"
-                    showInput
-                    v-model="lineStyle.symbol.lineHeight"
-                    @change="handleChange('lineHeight', lineStyle.symbol.lineHeight, _)"
-                  />
-                </el-form-item>
+                <!--                <el-form-item label="管线高度">-->
+                <!--                  <ft-input-->
+                <!--                    :min="0"-->
+                <!--                    :step="0.1"-->
+                <!--                    type="number"-->
+                <!--                    showInput-->
+                <!--                    v-model="lineStyle.symbol.lineHeight"-->
+                <!--                    @change="handleChange('lineHeight', lineStyle.symbol.lineHeight, _)"-->
+                <!--                  />-->
+                <!--                </el-form-item>-->
                 <el-form-item label="填充图片">
                   <div class="upload-box">
                     <ft-upload

@@ -446,8 +446,8 @@ export const polygonRenderType = [
   { label: '3d围栏', value: '3d围栏' }
 ];
 export const tubeType = [
-  { label: '圆形管', value: 'round-tube' },
-  { label: '方形管', value: 'square-tube' }
+  { label: '圆形管', value: 'round-tube' }
+  // { label: '方形管', value: 'square-tube' }
 ];
 export const metricType = [
   { label: 'm', value: 'm' },
