@@ -2,13 +2,14 @@
  * @Description:
  * @Author: Liu
  * @Date: 2024-06-06 10:57:13
- * @LastEditors: Liu
- * @LastEditTime: 2024-06-06 15:17:23
+ * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2024-06-07 17:28:07
  */
 
 import * as maptalks from 'maptalks';
 import { BaseObject } from 'maptalks.three';
-import { TransformControls } from 'three/examples/jsm/controls/TransformControls';
+import { TransformControls } from './ftTransformControls';
+// import { TransformControls } from 'three/examples/jsm/controls/TransformControls';
 
 class TransformControl extends BaseObject {
   constructor(camera, layer, domElement) {
