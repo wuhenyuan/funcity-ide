@@ -3,7 +3,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-17 09:57:06
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-05-16 10:03:47
+ * @LastEditTime: 2024-06-11 14:41:34
  * @Description: 环境效果管理器
  */
 /* eslint-disable prefer-destructuring */
@@ -178,9 +178,12 @@ export default class EnvManager {
     return undefined;
   }
 
+  // eslint-disable-next-line sonarjs/cognitive-complexity
   setThreeHdr(config) {
     if (config === undefined) return;
-    const lyr = this._map.getLayer('group').getLayer('threeLayer');
+    const groupLayer = this._map.getLayer('group');
+    if (!groupLayer) return;
+    const lyr = groupLayer.getLayer('threeLayer');
     const { HDR } = config;
     if (!lyr) return;
 
