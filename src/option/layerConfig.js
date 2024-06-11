@@ -1,19 +1,72 @@
 /*
  * @Author: Su
- * @Date: 2024-01-08 09:33:12
- * @LastEditTime: 2024-06-06 18:20:13
- * @LastEditors: chris.c Chris.C@frontop.cn
- * @Description:
- * @FilePath: \funcity-ide\src\option\layerConfig.js
- */
-/*
- * @Author: Su
  * @Date: 2023-10-17 16:38:02
- * @LastEditTime: 2024-03-04 14:49:54
+ * @LastEditTime: 2024-06-11 16:55:27
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\option\layerConfig.js
  */
+import { uuid } from '@/utils/util';
+
+// 默认灯光数据
+export const defaultLight = {
+  index: uuid(),
+  tabsName: '聚光灯',
+  show: true,
+  type: 'spotLight',
+  intensity: 1,
+  color: `rgba(255, 255, 255, 1)`,
+  skyColor: `rgba(255, 255, 255, 1)`,
+  groundColor: `rgba(255, 255, 255, 1)`,
+  distance: 3000,
+  rotateY: -180,
+  rotateX: -50,
+  angle: 60,
+  position: [1000, 1000, 1000],
+  target: [0, 0, 0],
+  isFllowCamera: false,
+  isCastShadow: true,
+  bias: 0.0001,
+  mapSize: '2048,2048',
+  radius: 100,
+  focus: 1,
+  isHelper: true
+};
+// 默认空间特效json
+export const defaultSpaceEffect = {
+  index: uuid(), // uuid
+  tabsName: '特效1', // tab名称
+  show: false, // 启用
+  type: '', // 类型
+  offsetX: 0, // 偏移X
+  offsetY: 0, // 偏移Y
+  offsetZ: 0, // 偏移Z
+  radius: 100, // 半径
+  minHeight: 0, // 最小高度
+  maxHeight: 500, // 最大高度
+  size: 10, // 尺寸
+  density: 50, // 密度
+  direction: 0, // 方向
+  color: 'rgba(255, 255, 255, 1)', // 颜色
+  brightness: 1, // 亮度
+  lineWidth: 0.5, // 线宽
+  scale: 1, // 个体缩放
+  speed: 2, // 速度
+  interval: 2, // 间隔
+  minViewDistance: 0, // 最小可视距离
+  maxViewDistance: 2000, // 最大可视距离
+  center: [0, 0, 0], // 偏移
+  bounds: [0, 0, 0, 0], // 范围-水平最小值/最大值 垂直最小值/最大值
+  imgurl: '', // 特效贴图
+  height: 0, // 最小高度
+  lineNum: 600, // 密度
+  count: 2, // 速度
+  position: [0, 1500, 0], // 雨、雪偏移
+  isCloud: true, // 是否多云
+  isThunder: false, // 是否打雷
+  // count: 20000, // 密度
+  area: 3000 //  范围
+};
 // 校验规则：正整数和0
 export const validateNonnegative = () => (rule, value, callback) => {
   if (/^([0]|[1-9][0-9]*)$/.test(value) === false) {
