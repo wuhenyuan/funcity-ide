@@ -49,9 +49,6 @@ export default class LayerHandler {
     const lyrsdata = this.formatLayerData(layers, type);
     const lyrconfig = { layers: lyrsdata[0], type };
     this.indexDB = new IndexDBCache(this.loadLayers.bind(this, lyrconfig));
-    lyrsdata[0].forEach((lyr) => {
-      this.curLayers[lyr.id] = lyr;
-    });
     return lyrsdata[1];
   }
 
@@ -228,6 +225,8 @@ export default class LayerHandler {
 
   // 加载geojson数据
   loadGeojson(data, options) {
+    this.curLayers[data.id] = data;
+
     const _this = this;
     if (data.dataType === 'line') {
       this.labor.geoLineLabor.initLayerByConfig(data, {
@@ -256,6 +255,7 @@ export default class LayerHandler {
 
   // 加载tiles数据
   loadTiles(data) {
+    this.curLayers[data.id] = data;
     const _this = this;
     switch (data.layerType) {
       case 'wmts':
@@ -294,6 +294,7 @@ export default class LayerHandler {
   }
 
   loadModel(data) {
+    this.curLayers[data.id] = data;
     const _this = this;
     this.labor.modelLabor.initLayerByConfig({
       ...data,
