@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-11-29 15:54:21
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-06-07 15:43:08
+ * @LastEditTime: 2024-06-11 14:38:31
  * @Description:Funcity 根模块，用于挂载各个组件
  */
 /* eslint-disable class-methods-use-this */
@@ -24,7 +24,6 @@ import { mapConfig, sceneConfig } from '../config/default';
 // } from './ThreeManager/composer/unrealBloom';
 import LightsControl from './ThreeManager/LightsControl';
 import EnvManager from './EnvManager';
-import Tools from '../utils/Tools';
 import ViewControl from './ViewControl';
 import PostEffect from './PostEffect';
 // eslint-disable-next-line import/no-cycle
@@ -212,6 +211,7 @@ export class Funcity {
       fps: 1,
       zIndex: 1000
     });
+    this.addThree2Coord(threeLayer);
     threeLayer.prepareToDraw = () => {
       const renderer = threeLayer.getThreeRenderer();
       renderer.shadowMap.enabled = true;
@@ -270,18 +270,6 @@ export class Funcity {
       configurable: false
     });
     return viewer;
-  }
-
-  initThreeLayer() {
-    return new ThreeLayer('threeLayer', {
-      forceRenderOnMoving: false,
-      forceRenderOnRotating: false,
-      animation: false,
-      // geometryEvents: false,
-      // hitDetect: false,
-      fps: 1,
-      zIndex: 1000
-    });
   }
 
   animatiionThree(viewer, threeLayer) {
@@ -429,6 +417,39 @@ export class Funcity {
 
   resetLayerThree(layers) {
     this.layersConfig = this.layerHandler.initLayers([layers], 'reset');
+  }
+
+  addThree2Coord(threeLayer) {
+    threeLayer.vector3ToCoordinate = function (coordinate, z, out) {
+      const map = this.getMap();
+      if (!map) {
+        return null;
+      }
+      const TEMP_COORD = new maptalks.Coordinate(0, 0);
+      const TEMP_POINT = new maptalks.Point(0, 0);
+      const isArray = Array.isArray(coordinate);
+      if (isArray) {
+        // eslint-disable-next-line prefer-destructuring
+        TEMP_COORD.x = coordinate[0];
+        // eslint-disable-next-line prefer-destructuring
+        TEMP_COORD.y = coordinate[1];
+      } else if (!(coordinate instanceof maptalks.Coordinate)) {
+        coordinate = new maptalks.Coordinate(coordinate);
+      }
+      const res = map.getGLRes ? map.getGLRes() : map.getGLZoom();
+      let p = null;
+      if (map.coordToPointAtRes) {
+        p = map.pointAtResToCoordinate(isArray ? TEMP_COORD : coordinate, res, TEMP_POINT);
+      } else {
+        p = map.pointToCoordinate(isArray ? TEMP_COORD : coordinate, res, TEMP_POINT);
+      }
+      if (out) {
+        out.x = p.x;
+        out.y = p.y;
+        out.z = z;
+      }
+      return { x: p.x, y: p.y, z };
+    };
   }
 
   switchTemplate(styleList, layerList, callback = null) {
