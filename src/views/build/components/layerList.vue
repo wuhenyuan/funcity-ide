@@ -28,14 +28,14 @@
             :class="`iconfont ${node.data.enable ? 'iconfont-yanjing' : 'iconfont-biyanjing'}`"
             @click.stop="handleVisible(node)"
           ></span>
-          <span :class="`node-icon iconfont ${getNodeIcon(data)}`"></span>
+          <span :class="`node-icon iconfont ${layers.getNodeIcon(data)}`"></span>
           <!-- 名称修改 -->
           <ft-input
             v-if="state.editableNode && state.editableNode.id === data.id"
             class="node-label"
             v-model="state.editableNode.name"
             @change="handleChangeLabel(state.editableNode)"
-            @blur="handleBlur"
+            @blur="state.editableNode = null"
           ></ft-input>
           <span class="node-label" :id="node.data.id" v-else @dblclick="handleEditable(data, node)">
             {{ node.label }}
@@ -88,20 +88,158 @@ const state = reactive({
   list: [],
   allNodes: []
 });
-// 获取dataType
-const getDataType = (node) => {
-  let dataType = null;
-  if (node.level === 1) dataType = node.data.dataType;
-  else if (node.level === 2) {
-    dataType = node.parent.data.dataType;
-  } else if (node.level === 3) {
-    dataType = node.parent.parent.data.dataType;
+
+const layers = {
+  // 初始化数据
+  initData: (res) => {
+    state.treeVisible = true;
+    state.list = layers.initTreeData(res);
+  },
+  // 初始化数据使tree可用
+  initTreeData: (res, i) => {
+    return res.map((item, index) => {
+      const list = item.layers
+        ? item.layers.map((subItem) => {
+            return typeof subItem === 'string' ? JSON.parse(subItem) : subItem;
+          })
+        : [];
+      const newIndex = i >= 0 ? `${i}-${index}` : index;
+      const result = { ...item, index: newIndex, id: item.id || (list ? newIndex : index) };
+      if (item.layers) {
+        result.layers = layers.initTreeData(list, index);
+      }
+      return result;
+    });
+  },
+  // 更新store
+  updateActiveField: (name, res) => {
+    store.commit('updateActiveField', {
+      fields: [name],
+      values: [res]
+    });
+  },
+  clearLayerActive: () => {
+    state.isActive = '';
+    layers.updateActiveField('layerActive', '');
+  },
+  updateLayers: (res) => {
+    state.activeState = res;
+    treeRef.value.setCurrentKey(null);
+    layers.clearLayerActive();
+  },
+  sortLayers: () => {
+    return state.list.map((item, index) => {
+      return {
+        id: item.id,
+        sortNo: index,
+        stateId: store.state.active.updateActiveState.tableId || 0
+      };
+    });
+  },
+  // 获取dataType
+  getDataType: (node) => {
+    let dataType = null;
+    if (node.level === 1) dataType = node.data.dataType;
+    else if (node.level === 2) {
+      dataType = node.parent.data.dataType;
+    } else if (node.level === 3) {
+      dataType = node.parent.parent.data.dataType;
+    }
+    layers.updateActiveField('dataType', dataType);
+  },
+  // 后台数据对接，控制图层显隐
+  setLayersEdit: (params, isModule = false, historyName) => {
+    let result = {};
+    // 如果是根节点/// 底图、fun城市、我的数据为根节点
+    if (isModule) {
+      result = {
+        moduleId: localStorage.getItem('sceneId'),
+        enable: params.enable,
+        dataType: params.dataType
+      };
+    } else {
+      result = {
+        id: params.id,
+        historyName: historyName || `${params.enable ? '显示' : '隐藏'}${params.name}图层`,
+        moduleId: localStorage.getItem('sceneId'),
+        config: JSON.stringify({ ...params, updatedTime: getDateTime() }),
+        activeStatus: true,
+        dataType: store.state.active.dataType,
+        enable: params.enable
+      };
+    }
+    // 更新后台数据
+    getAllCityLayersEdit(
+      { ...result, stateId: store.state.active.updateActiveState.tableId || 0 },
+      false
+    );
+    window.funcity.layerHandler.toggleLayer(params, params.enable);
+  },
+  mapLayers: (e) => {
+    return e.data.layers.map((item) => {
+      let params = { ...item, enable: e.data.enable };
+      if (item.layers) {
+        params = {
+          ...item,
+          enable: e.data.enable,
+          layers: item.layers.map((subItem) => {
+            const subData = { ...subItem, enable: e.data.enable };
+            if (e.data.enable !== subItem.enable) layers.setLayersEdit(subData);
+            return subData;
+          })
+        };
+      }
+      if (e.data.enable !== item.enable) layers.setLayersEdit(params);
+      return params;
+    });
+  },
+  setParentLayersEdit: (e, enable) => {
+    if (!e || !e.data || !e.data.layers) return;
+    const child = e.data.layers;
+    const isChange = child.filter((item) => item.enable !== enable);
+    // 如果子节点全部改变 则改变父节点
+    if (isChange.length === 0) {
+      e.data.enable = enable;
+      layers.setLayersEdit(e.data, e.level === 1);
+      if (e.parent) {
+        layers.setParentLayersEdit(e.parent, enable);
+      }
+    }
+    // 如果父节点为false 子节点全为true 则改变父节点
+    if (!e.data.enable && enable) {
+      e.data.enable = true;
+      layers.setLayersEdit(e.data, e.level === 1);
+    }
+  },
+  getNodeIcon: (res) => {
+    const { type, dataType } = res;
+    let params = null;
+    // 底图
+    if (type === 'TileLayer') {
+      params = 'iconfont-exportPic';
+    } else if (type === 'geojson') {
+      switch (dataType) {
+        case 'polygon':
+          params = 'iconfont-miantuceng';
+          break;
+        case 'line':
+          params = 'iconfont-straight';
+          break;
+        case 'point':
+          params = 'iconfont-dingwei';
+          break;
+        default:
+          break;
+      }
+    } else if (type === 'ModelLayer') {
+      params = 'iconfont-model';
+    } else if (res.layers) {
+      params = 'iconfont-folder-close';
+    }
+    return params;
   }
-  store.commit('updateActiveField', {
-    fields: ['dataType'],
-    values: [dataType]
-  });
 };
+
 // 监听点击
 const handleClick = (e, node) => {
   if (state.editableNode && state.editableNode.id === e.id) return;
@@ -109,14 +247,13 @@ const handleClick = (e, node) => {
   state.isMouseId = e.data ? e.data.id : e.id;
   // 点击父节点右侧属性面板切换
   if (e.layers && e.code === 0) {
-    store.commit('updateActiveField', {
-      fields: ['layerActive'],
-      values: ['']
+    layers.updateActiveField('layerActive', '');
+    layers.updateActiveField('isArea', {
+      area: true,
+      data: cloneDeep(state.activeNode),
+      time: new Date().getTime()
     });
-    store.commit('updateActiveField', {
-      fields: ['isArea'],
-      values: [{ area: true, data: cloneDeep(state.activeNode), time: new Date().getTime() }]
-    });
+
     return;
   }
   state.isActive = e.id !== state.isActive && e?.id ? e.id : null;
@@ -124,16 +261,9 @@ const handleClick = (e, node) => {
   if (state.activeNode.rightSideOptions && typeof state.activeNode.rightSideOptions === 'string') {
     state.activeNode.rightSideOptions = JSON.parse(state.activeNode.rightSideOptions);
   }
-  getDataType(node);
-  store.commit('updateActiveField', {
-    fields: ['layerActive'],
-    values: [state.activeNode]
-    // values: [cloneDeep(state.activeNode)]
-  });
-  store.commit('updateActiveField', {
-    fields: ['isArea'],
-    values: [{ area: false, time: new Date().getTime() }]
-  });
+  layers.getDataType(node);
+  layers.updateActiveField('layerActive', state.activeNode);
+  layers.updateActiveField('isArea', { area: false, time: new Date().getTime() });
 };
 // 点击定位
 const handlePosition = (params, node) => {
@@ -142,75 +272,10 @@ const handlePosition = (params, node) => {
   if (state.isMouseId === params.id) return;
   handleClick(params, node);
 };
-// 后台数据对接，控制图层显隐
-const setLayersEdit = (params, isModule = false, historyName) => {
-  let result = {};
-  // 如果是根节点/// 底图、fun城市、我的数据为根节点
-  if (isModule) {
-    result = {
-      moduleId: localStorage.getItem('sceneId'),
-      enable: params.enable,
-      dataType: params.dataType
-    };
-  } else {
-    result = {
-      id: params.id,
-      historyName: historyName || `${params.enable ? '显示' : '隐藏'}${params.name}图层`,
-      moduleId: localStorage.getItem('sceneId'),
-      config: JSON.stringify({ ...params, updatedTime: getDateTime() }),
-      activeStatus: true,
-      dataType: store.state.active.dataType,
-      enable: params.enable
-    };
-  }
-  // 更新后台数据
-  getAllCityLayersEdit(
-    { ...result, stateId: store.state.active.updateActiveState.tableId || 0 },
-    false
-  );
-  window.funcity.layerHandler.toggleLayer(params, params.enable);
-};
 const handleMove = (params, status) => {
   const e = window.event;
   e.stopPropagation();
   state.isMouseId = status === 'over' ? params.id : null;
-};
-
-const mapLayers = (e) => {
-  return e.data.layers.map((item) => {
-    let params = { ...item, enable: e.data.enable };
-    if (item.layers) {
-      params = {
-        ...item,
-        enable: e.data.enable,
-        layers: item.layers.map((subItem) => {
-          const subData = { ...subItem, enable: e.data.enable };
-          if (e.data.enable !== subItem.enable) setLayersEdit(subData);
-          return subData;
-        })
-      };
-    }
-    if (e.data.enable !== item.enable) setLayersEdit(params);
-    return params;
-  });
-};
-const setParentLayersEdit = (e, enable) => {
-  if (!e || !e.data || !e.data.layers) return;
-  const child = e.data.layers;
-  const isChange = child.filter((item) => item.enable !== enable);
-  // 如果子节点全部改变 则改变父节点
-  if (isChange.length === 0) {
-    e.data.enable = enable;
-    setLayersEdit(e.data, e.level === 1);
-    if (e.parent) {
-      setParentLayersEdit(e.parent, enable);
-    }
-  }
-  // 如果父节点为false 子节点全为true 则改变父节点
-  if (!e.data.enable && enable) {
-    e.data.enable = true;
-    setLayersEdit(e.data, e.level === 1);
-  }
 };
 
 // 控制显隐
@@ -218,48 +283,20 @@ const handleVisible = (e) => {
   // 禁止事件穿透
   const { event } = window;
   event.stopPropagation();
-  getDataType(e);
+  layers.getDataType(e);
   const enable = !e.data.enable;
   e.data.enable = enable;
   // 有子节点---重置所有子节点
   if (e.data.layers) {
-    e.data.layers = mapLayers(e);
-    setLayersEdit(e.data, e.level === 1);
+    e.data.layers = layers.mapLayers(e);
+    layers.setLayersEdit(e.data, e.level === 1);
   } else {
-    setLayersEdit(e.data);
+    layers.setLayersEdit(e.data);
   }
   // 有父节点--判断是否父节点下所有子节点都改变
   if (e.parent) {
-    setParentLayersEdit(e.parent, enable);
+    layers.setParentLayersEdit(e.parent, enable);
   }
-};
-
-const getNodeIcon = (res) => {
-  const { type, dataType } = res;
-  let params = null;
-  // 底图
-  if (type === 'TileLayer') {
-    params = 'iconfont-exportPic';
-  } else if (type === 'geojson') {
-    switch (dataType) {
-      case 'polygon':
-        params = 'iconfont-miantuceng';
-        break;
-      case 'line':
-        params = 'iconfont-straight';
-        break;
-      case 'point':
-        params = 'iconfont-dingwei';
-        break;
-      default:
-        break;
-    }
-  } else if (type === 'ModelLayer') {
-    params = 'iconfont-model';
-  } else if (res.layers) {
-    params = 'iconfont-folder-close';
-  }
-  return params;
 };
 
 const handleDrag = (nodes) => {
@@ -273,41 +310,15 @@ const handleDrop = (nodes, dropNode, type) => {
   // 不同级进行处理
   return false;
 };
-const layersSort = (data) => {
-  const listIdSort =
-    data ||
-    state.list.map((item, index) => {
-      return {
-        id: item.id,
-        sortNo: index,
-        stateId: store.state.active.updateActiveState.tableId || 0
-      };
-    });
-
-  getLayersSort(listIdSort).then((res) => {
-    if (res.data.code !== 200) ElMessage.error('排序失败');
-  });
-};
 // 拖拽结束
 const handleNodeDrop = (params) => {
   if (params.data.level === 1) return;
-  store.commit('updateActiveField', {
-    fields: ['layerActive'],
-    values: ['']
-  });
-  layersSort();
-};
-const getListIds = (params) => {
-  return params.map((item) => {
-    return item.layers
-      ? item.layers.map((subItem) => {
-          const layer =
-            typeof subItem === 'string' ? JSON.parse(subItem) : subItem.layers || subItem;
-          return layer?.id;
-        })
-      : [];
+  layers.updateActiveField('layerActive', '');
+  getLayersSort(layers.sortLayers()).then((res) => {
+    if (res.data.code !== 200) ElMessage.error('排序失败');
   });
 };
+
 // 双击改名 城市要素图层不允许重命名
 const handleEditable = (data, node) => {
   if (node.level === 1 || data.areaCode || data.type === 'TileLayer') return;
@@ -318,28 +329,14 @@ const handleChangeLabel = (params) => {
   const { event } = window;
   event.stopPropagation();
   treeRef.value.updateKeyChildren(params.id, cloneDeep(params));
-  setLayersEdit(state.editableNode, false, '修改图层名称');
+  layers.setLayersEdit(state.editableNode, false, '修改图层名称');
   state.editableNode = null;
 };
-const initTreeData = (list, i) => {
-  return list.map((item, index) => {
-    const newIndex = i >= 0 ? `${i}-${index}` : index;
-    let result = { ...item, index: newIndex, id: item.id || index };
-    if (item.layers) {
-      result = {
-        ...item,
-        index: newIndex,
-        id: item.id || newIndex,
-        layers: initTreeData(item.layers, index)
-      };
-    }
-    return result;
-  });
-};
+
 // 更新排序后数据---等待后台对接
 const updateTreeNode = (status) => {
   const layerActive = cloneDeep(store.state.active.layerActive);
-  // 当前选中的数据 、、 判断当前数据属于***(底图、我的数据、fun城市)
+  // 当前选中的数据判断当前数据属于***(底图、我的数据、fun城市)
   const currentNode = cloneDeep(treeRef.value.getCurrentNode());
   const indexArr = String(currentNode.index)
     .split('-')
@@ -356,13 +353,10 @@ const updateTreeNode = (status) => {
   } else {
     state.list[indexArr[0]].layers.push(currentNode);
   }
-  state.list[indexArr[0]].layers = initTreeData(state.list[indexArr[0]].layers, indexArr[0]);
+  state.list[indexArr[0]].layers = layers.initTreeData(state.list[indexArr[0]].layers, indexArr[0]);
   // 重置选中图层
   if (store.state.active.layerActive) {
-    store.commit('updateActiveField', {
-      fields: ['layerActive'],
-      values: ['']
-    });
+    layers.updateActiveField('layerActive', '');
   }
 
   if (layerActive.layers) {
@@ -384,21 +378,7 @@ watch(
     if (!n) return;
     state.treeVisible = false;
     const data = cloneDeep(n);
-    setTimeout(() => {
-      state.list = data.map((item) => {
-        return {
-          ...item,
-          layers: item.layers
-            ? item.layers.map((subItem) => {
-                return typeof subItem === 'string' ? JSON.parse(subItem) : subItem;
-              })
-            : []
-        };
-      });
-      state.treeVisible = true;
-      localStorage.setItem('treeListIds', getListIds(state.list));
-      state.list = initTreeData(state.list);
-    }, 10);
+    layers.initData(data);
   },
   {
     immediate: true,
@@ -410,14 +390,11 @@ watch(
 watch(
   () => store.state.active.updateActiveState,
   (n) => {
-    if (n && n.id) {
+    if (n && n.id && state.data) {
       state.activeState = n;
       state.isActive = '';
       treeRef.value.setCurrentKey(null);
-      store.commit('updateActiveField', {
-        fields: ['layerActive'],
-        values: ['']
-      });
+      layers.updateActiveField('layerActive', '');
     }
   }
 );
@@ -431,10 +408,7 @@ watch(
     if (newLayer && newLayer.title) updateTreeNode(newLayer.title);
     if (newStyle) {
       state.isActive = '';
-      store.commit('updateActiveField', {
-        fields: ['layerActive'],
-        values: ['']
-      });
+      layers.updateActiveField('layerActive', '');
     }
     if (newRemove && newRemove.id) treeRef.value.remove(newRemove);
   }
@@ -449,9 +423,6 @@ watch(
     });
   }
 );
-const handleBlur = () => {
-  state.editableNode = null;
-};
 </script>
 
 <style lang="scss" scoped>

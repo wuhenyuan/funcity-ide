@@ -1,7 +1,7 @@
 /*
  * @Author: Su
  * @Date: 2023-10-26 16:30:12
- * @LastEditTime: 2024-06-03 15:50:39
+ * @LastEditTime: 2024-06-06 16:24:30
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\api\build.js
@@ -179,7 +179,7 @@ export const getCopyLayers2StateTable = (data) => {
     url: `/bi-system/cityLayers/copyLayers2StateTable`,
     method: 'post',
     data,
-    config: { showLoading: false }
+    config: { showLoading: true }
   });
 };
 // 场景-查询状态详情
