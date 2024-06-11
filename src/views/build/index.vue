@@ -125,6 +125,7 @@ import { getActive, setActive } from '@/utils/auth';
 import useFrontToMap from '@/hooks/useFrontToMap';
 import LoadingController from '@/utils/loading';
 import { round } from 'lodash';
+import { addEventListener } from '@/funcity/core/eventHandle/eventHandle';
 import * as funcityIde from '../../funcity';
 
 // 全局代理的数据
@@ -602,18 +603,19 @@ const initScene = (params) => {
           }
           loadingController.showLoading(round(num * 100));
         }
-      },
-      onOnceClick: (res) => {
-        // 左侧菜单栏响应
-        const labels = [...document.getElementsByClassName('node-label')];
-        labels.forEach((tag) => {
-          if (tag.innerText === res.name && store.state.active.layerActive.name !== res.name) {
-            tag.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-          }
-        });
       }
     }
   );
+  addEventListener('sendInfo', (res) => {
+    const labels = [...document.getElementsByClassName('node-label')];
+    if (labels) {
+      labels.forEach((tag) => {
+        if (tag.innerText === res.name && store.state.active.layerActive.name !== res.name) {
+          tag.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        }
+      });
+    }
+  });
   const { map, envManager } = funcity;
   // 传值
   state.envData = envManager;

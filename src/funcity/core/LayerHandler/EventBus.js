@@ -3,17 +3,15 @@
  * @Author: Liu
  * @Date: 2024-05-21 16:57:26
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-06-07 18:30:41
+ * @LastEditTime: 2024-06-11 17:05:41
  */
-// eslint-disable-next-line import/no-cycle, import/extensions
-import { Raycaster, Vector2 } from '../../lib/three144';
+import { Raycaster, Vector2, Vector3 } from '../../lib/three144';
 import { eventEmit } from '../eventHandle/eventHandle';
 import TransformControl from '../../effects/transformControls';
 
 export default class EventBus {
-  constructor(threeLayer, onOnceClick) {
+  constructor(threeLayer) {
     this.layer = threeLayer;
-    this.onOnceClick = onOnceClick;
     this.renderer = threeLayer.getThreeRenderer();
     this.scene = this.layer.getScene();
     this.raycaster = new Raycaster();
@@ -29,6 +27,16 @@ export default class EventBus {
     this.transformControls.controls.addEventListener('change', () => this.render());
     this.transformControls.controls.addEventListener('dragging-changed', (event) => {
       window.viewer.map.options.draggable = !event.value;
+    });
+    this.transformControls.controls.addEventListener('mouseUp', () => {
+      const position = new Vector3();
+      position.copy(
+        window.viewer.threeLayer.vector3ToCoordinate(
+          this.transformControls.controls.object.position
+        )
+      );
+      position.z = this.transformControls.controls.object.position.z;
+      eventEmit('modelMove', position);
     });
     this.transformControls.setSize(50);
     this.layer.addMesh(this.transformControls);
@@ -85,7 +93,7 @@ export default class EventBus {
     if (intersects[0]) {
       const { id, layertype, name, userData } = intersects[0].object;
       if (layertype === 'modelLayer') {
-        this.transformControls.controls.attach(intersects[0].object.parent.parent);
+        this.transformControls.controls.attach(intersects[0].object.parent.parent.parent);
         this.transformControls.controls.enabled = true;
       }
       this.activeInfo = {
@@ -94,12 +102,10 @@ export default class EventBus {
         options: userData
       };
       eventEmit('sendInfo', this.activeInfo);
-      // this.onOnceClick(this.activeInfo);
     } else this.transformControls.controls.detach();
   }
 
   pointLineChose() {
     eventEmit('sendInfo', this.activeInfo);
-    // this.onOnceClick(this.activeInfo);
   }
 }

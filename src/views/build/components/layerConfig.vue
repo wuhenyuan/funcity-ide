@@ -1699,6 +1699,7 @@ import { getDateTime } from '@/utils/util';
 import polygonConfig from '@/views/build/components/configuration/polygonConfig.vue';
 import { strToJson } from '@/funcity/utils/util';
 import { formatColor } from '@/funcity/core/tileLayer/3dTilesLayer';
+import { addEventListener } from '@/funcity/core/eventHandle/eventHandle';
 // import { PolygonGeojsonRightOptions } from '@/funcity/config/default';
 
 const store = useStore();
@@ -1773,6 +1774,10 @@ const hanldeIcon = () => {
 onMounted(() => {
   window.funcity.saveConfig = handleChange;
   state.isSceneStatus = props.disabled;
+  addEventListener('modelMove', (res) => {
+    state.data.rightSideOptions.position = [...res];
+    handleChange('position', state.data.rightSideOptions.position);
+  });
 });
 // 由于面配置修改过于频繁，暂时将面单独处理进行旧数据更新，避免配置数据不兼容情况
 // const initPolygon = (n) => {

@@ -111,9 +111,9 @@ export default class Model extends BaseObject {
   }
 
   setPosition(position) {
-    const height = this.viewer.threeLayer.altitudeToVector3(position[2], position[2]).x;
+    // const height = this.viewer.threeLayer.altitudeToVector3(position[2], position[2]).x;
     const p = this.viewer.threeLayer.coordinateToVector3([position[0], position[1]]);
-    this.object3d.position.set(p.x, p.y, height);
+    this.object3d.position.set(p.x, p.y, position[2]);
   }
 
   setRenderOrder(renderorder) {
