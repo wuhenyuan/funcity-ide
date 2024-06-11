@@ -1,4 +1,3 @@
-// import { EventEmitter } from 'events';
 import mitt from 'mitt';
 
 // eslint-disable-next-line new-cap

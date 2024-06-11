@@ -571,7 +571,7 @@ export const ModelConfig = {
   maxZoom: 25, // 最大缩放层级显示
   rightSideOptions: {
     renderOrder: 1, // 渲染层级，用来解决一些显示方面的问题
-    position: [114.54522188, 26.79936353, 100], // 位置 x-y-z x:-180~180 y:-90~90
+    position: [114.54522188, 26.79936353, 0], // 位置 x-y-z x:-180~180 y:-90~90
     scale: [1, 1, 1], // 缩放 x-y-z
     rotation: [90, 0, 0], // 旋转 x-y-z
     isAnimationPlay: false, // 开启动画
