@@ -249,7 +249,8 @@ const state = reactive({
     current: 1,
     total: 1,
     name: '',
-    sortType: 2
+    sortType: 2,
+    groupId: -2
   },
   activeMenu: 0,
   checkedArr: '',
