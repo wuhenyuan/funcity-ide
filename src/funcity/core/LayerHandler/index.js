@@ -368,7 +368,7 @@ export default class LayerHandler {
           this.getLaborByType(curlayer).fitExtent(curlayer);
           break;
         case 'ModelLayer':
-          this.getLaborByType(curlayer).fitExtent(curlayer);
+          this.getLaborByType(curlayer).fitExtent(layer);
           break;
         case '瓦片图层':
           break;
