@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2024-06-06 16:20:16
+ * @LastEditTime: 2024-06-12 15:20:22
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -54,22 +54,21 @@
                 {{ item.label }}
               </div>
             </template>
-            <template v-if="state.activeName === 'Environment'">
-              <environmentCom
-                v-if="state.envData"
-                :moduleId="state.id"
-                :envData="state.envData"
-                :data="state.maptalksMap"
-              ></environmentCom>
-            </template>
-            <template v-if="state.activeName === 'EnvironmentThree'">
-              <EnvironmentThree
-                v-if="state.envData"
-                :moduleId="state.id"
-                :envData="state.envData"
-                :data="state.environment"
-              ></EnvironmentThree>
-            </template>
+            <!-- 场景效果 -->
+            <EnvironmentThree
+              v-if="state.activeName === 'EnvironmentThree' && state.envData"
+              :moduleId="state.id"
+              :envData="state.envData"
+              :data="state.environment"
+            ></EnvironmentThree>
+            <!-- 全局设置 -->
+            <environmentCom
+              v-if="state.activeName === 'Environment' && state.envData"
+              :moduleId="state.id"
+              :envData="state.envData"
+              :data="state.maptalksMap"
+            ></environmentCom>
+            <!-- 图层设置 -->
             <template v-if="state.activeName === 'Rendering'">
               <div class="layer-name fs-14">
                 {{ state.layerConfig.name }}<br />
@@ -88,7 +87,6 @@
     </div>
   </div>
   <layerDialog v-model="state.showLayerDialog" v-if="state.showLayerDialog" />
-  <!-- <resouceDialog /> -->
 </template>
 
 <script setup>
@@ -203,62 +201,437 @@ const state = reactive({
   layersCity: ['建筑', '绿地', '水系', '高速公路', '国道', '省道'],
   mapCenter: null
 });
+// 指北针角度
 const bearing = computed(() => {
   const val = state.mapCenter?.bearing || 0;
   return round(val, 2);
 });
 useFrontToMap();
 
-// 保存当前场景截图
-const saveScenePic = (scale = 1) => {
-  const el = document.getElementById(`map-container`);
-  const options = {
-    width: 1920,
-    height: document.getElementById('map-container').clientHeight,
-    useCORS: true, // 是否尝试使用 CORS 从服务器加载图像
-    allowTaint: false, // 是否允许跨源图像污染画布
-    scale
-  };
-  return html2canvas(el, options).then((canvas) => {
-    // 保存当前地图图像 用于列表页渲染
-    return canvas.toDataURL('image/jpg'); // 转base64
-  });
-};
-
-const saveSceneImage = (scale) => {
-  saveScenePic(scale).then((dataURL) => {
-    const file = base64ToFile(dataURL);
-    const formdata = new FormData();
-    const fileParams = {
-      file,
-      id: state.id,
-      resourceType: '1'
-    };
-    Object.keys(fileParams).forEach((item) => {
-      formdata.append(item, fileParams[item]);
+// funcity方法
+const funcityMethod = {
+  resetLayerThree: (params) => {
+    if (!window.funcity) return;
+    const curCityLayer = params.layers.filter((item) => {
+      return item.name === 'fun城市';
+    })[0];
+    window.funcity.resetLayerThree(curCityLayer);
+  },
+  switchScene: () => {
+    window.funcity.eventHandle.switchScene({
+      environment: state.environment,
+      maptalksMap: state.maptalksMap,
+      layers: state.layers
     });
-    vectorUploadFile(formdata).then((res) => {
-      const { code, result } = res.data;
-      if (code !== 200) return;
-      // 封面地址缓存
-      setActive('thumbnail_url', result.url);
-      cityScenesSave({
+  }
+};
+const buildMethod = {
+  saveScenePic: (scale = 1) => {
+    const el = document.getElementById(`map-container`);
+    const options = {
+      width: 1920,
+      height: document.getElementById('map-container').clientHeight,
+      useCORS: true, // 是否尝试使用 CORS 从服务器加载图像
+      allowTaint: false, // 是否允许跨源图像污染画布
+      scale
+    };
+    return html2canvas(el, options).then((canvas) => {
+      // 保存当前地图图像 用于列表页渲染
+      return canvas.toDataURL('image/jpg'); // 转base64
+    });
+  },
+  // 保存封面
+  saveSceneImage: (scale) => {
+    buildMethod.saveScenePic(scale).then((dataURL) => {
+      const file = base64ToFile(dataURL);
+      const formdata = new FormData();
+      const fileParams = {
+        file,
         id: state.id,
-        updatedTime: getDateTime(),
-        config: '{}',
-        imgUrl: result.url,
-        thumbnailUrl: result.url,
-        stateId: store.state.active.updateActiveState.tableId || 0
-      }).then((save) => {
-        if (save.data.code === 200) {
-          ElMessage.success('封面保存成功');
-        } else {
-          ElMessage.error('封面保存失败');
-        }
+        resourceType: '1'
+      };
+      Object.keys(fileParams).forEach((item) => {
+        formdata.append(item, fileParams[item]);
+      });
+      vectorUploadFile(formdata).then((res) => {
+        const { code, result } = res.data;
+        if (code !== 200) return;
+        // 封面地址缓存
+        setActive('thumbnail_url', result.url);
+        cityScenesSave({
+          id: state.id,
+          updatedTime: getDateTime(),
+          config: '{}',
+          imgUrl: result.url,
+          thumbnailUrl: result.url,
+          stateId: store.state.active.updateActiveState.tableId || 0
+        }).then((save) => {
+          if (save.data.code === 200) {
+            ElMessage.success('封面保存成功');
+          } else {
+            ElMessage.error('封面保存失败');
+          }
+        });
       });
     });
-  });
+  },
+  // 获取geojson图层配置数据
+  getLayerConfig: (layerInfo) => {
+    const { map, layerHandler } = window.funcity;
+    const type = layerInfo?.data?.type || layerInfo?.type || layerInfo?.name;
+    if (!map) return '地图未初始化';
+    const handle = {
+      TileLayer: () => {
+        layerHandler.loadTiles(layerInfo);
+      },
+      矢量切片: () => {
+        layerHandler.loadVectorTileLayer(layerInfo);
+      },
+      geojson: () => {
+        layerHandler.loadGeojson(JSON.parse(JSON.stringify(layerInfo)), { isinit: false });
+      },
+      地形服务: () => {
+        layerHandler.loadTerrain(layerInfo);
+      },
+      ModelLayer: () => {
+        layerHandler.loadModel(layerInfo);
+      }
+    };
+    handle[type]();
+    return type;
+  },
+  // 获取获取所有树列表
+  initScene: (params) => {
+    const funcity = new funcityIde.Funcity(
+      dom.value,
+      params,
+      process.env.VITE_APP_MINIO_BASE_URL,
+      state.cityResult,
+      {
+        onloadprocess: (num) => {
+          if (state.loadingProcess !== num) {
+            state.loadingProcess = num;
+            // eslint-disable-next-line no-restricted-globals
+            if (isNaN(num)) {
+              loadingController.hideLoading();
+              return;
+            }
+            loadingController.showLoading(round(num * 100));
+          }
+        }
+      }
+    );
+    addEventListener('sendInfo', (res) => {
+      const labels = [...document.getElementsByClassName('node-label')];
+      if (labels) {
+        labels.forEach((tag) => {
+          if (tag.innerText === res.name && store.state.active.layerActive.name !== res.name) {
+            tag.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+          }
+        });
+      }
+    });
+    const { map, envManager } = funcity;
+    // 传值
+    state.envData = envManager;
+    state.targetMap = map;
+
+    window.funcity = funcity;
+    // 开发环境挂载
+    if (import.meta.env.DEV) {
+      window.map = funcity.map;
+    }
+    state.mapCenter = funcity.map.getView();
+    const mapDom = document.getElementById('map-container');
+    mapDom.addEventListener('mousemove', () => {
+      state.mapCenter = funcity.map.getView();
+    });
+  },
+  // 重置fun城市效果数据
+  initFuncityStyle: (data, dataType) => {
+    data.forEach((item) => {
+      (() => {
+        if (item.layers && item.layers.length) {
+          buildMethod.initFuncityStyle(item.layers);
+        } else if (item.rightSideOptions) {
+          const result = {
+            id: item.id,
+            historyName: '修改图层',
+            moduleId: localStorage.getItem('sceneId'),
+            config: JSON.stringify({ ...item, updatedTime: getDateTime() }),
+            activeStatus: true,
+            dataType,
+            enable: item.enable,
+            stateId: store.state.active.updateActiveState.tableId || 0
+          };
+          // 更新后台数据
+          getAllCityLayersEdit(result);
+        }
+      })();
+    });
+  },
+  // 重置layers数据
+  resetLayers: () => {
+    state.layers = state.layers.map((item) => {
+      const layerItem = item;
+      if (item.name === 'fun城市') {
+        store.commit('updateActiveField', {
+          fields: ['selectCityCode'],
+          values: [item.layers.length > 0 ? item.areaCode || null : null]
+        });
+        layerItem.layers = item.layers.map((layer) => {
+          if (layer.layers) {
+            const layerData = layer.layers.filter((data) => state.layersCity.includes(data.name));
+            if (state.isAddCity && layer.id === state.addLayersState[0]) {
+              state.addLayersState.push(...layerData.map((ly) => ly.id));
+            }
+            return {
+              ...layer,
+              layers: layerData
+            };
+          }
+          return layer;
+        });
+      }
+      return { ...layerItem, code: list[item.name] };
+    });
+    return state.layers;
+  },
+  /**
+   * @method 处理状态新增
+   * @param sourceId Array 被复制的图层ID集合
+   * @param sourceTableId 被复制的状态ID
+   * @param targetTableId Array 粘贴的状态ID集合
+   * */
+  initStateLayers: () => {
+    if (state.isAddCity || state.isAddCustom) {
+      state.isAddCity = false;
+      state.isAddCustom = false;
+      const targetTableId = state.stateList
+        .map((item) => item.tableId)
+        .filter((item) => item !== 0);
+      getCopyLayers2StateTable({
+        sourceId: state.addLayersState,
+        sourceTableId: 0,
+        targetTableId
+      }).then((res) => {
+        console.log('%c [ res ]-575', 'font-size:13px; background:#77ea8f; color:#bbffd3;', res);
+      });
+    }
+  },
+  // 初始化左侧树数据
+  initLeftTree: (moduleId, callback = () => {}) => {
+    if (!moduleId) return;
+    getAllCityLayers(moduleId, state.activeState)
+      .then((res) => {
+        const { code, result } = res.data;
+        if (code !== 200) return;
+        const params = result;
+        if (!result.environment && !result.maptalksMap) return;
+        const { options } = params.maptalksMap;
+        const curoptions = options ? JSON.parse(options) : {};
+
+        Object.keys(params).forEach((item) => {
+          if (item === 'environment' && !params[item].ambient) {
+            const updateLayers = [
+              {
+                name: 'ambient',
+                type: 'environment',
+                historyName: '更新environment-ambient',
+                config: { HDR: curoptions.ambient.HDR }
+              },
+              {
+                name: 'skyBox',
+                type: 'environment',
+                historyName: '更新environment-skyBox',
+                config: curoptions.skyBox
+              }
+            ];
+            updateLayers.forEach((updateItem) => {
+              buildMethod.cityLayersEdit(updateItem);
+            });
+            params[item].ambient = JSON.stringify({
+              HDR: curoptions.ambient.HDR
+            });
+          }
+          state[item] = params[item];
+          try {
+            Object.keys(params[item]).forEach((subItem) => {
+              params[item][subItem] = JSON.parse(params[item][subItem]);
+            });
+          } catch (err) {
+            params[item] = [];
+          }
+        });
+        // 是否导出配置
+        params.layers = buildMethod.resetLayers();
+        callback(params);
+      })
+      .then(() => {
+        buildMethod.initStateLayers();
+      });
+  },
+  initLayers: (config, type = 'custom') => {
+    const userInfo = getActive('userInfo');
+    const custom = {
+      name: menu[config.name],
+      historyName: '新增图层',
+      type: 'layers',
+      userId: userInfo.id,
+      moduleId: state.id,
+      config: JSON.stringify({ ...config.data, id: uuid() }),
+      versionCode: 1,
+      activeStatus: true,
+      dataType: 'custom'
+    };
+    const params = type === 'custom' ? custom : config;
+    // 新增图层 （0419 根据后台返回判断是否有数据是否需要刷新）
+    getLayersAdd({ ...params, stateId: store.state.active.updateActiveState.tableId || 0 })
+      .then((res) => {
+        const { code, result } = res.data;
+        if (code !== 200) {
+          ElMessage.error('此区域暂无数据');
+          return false;
+        }
+        // 由于fun城市节点ID会随着新增城市而销毁重建，新增的城市ID为该ID+1，所以要查新增城市数据时，ID自增1
+        state.addLayersState = result.config ? [result.id] : [Number(result.id + 1)];
+        state.isAddCity = !result.config;
+        state.isAddCustom = result.config;
+        state.layerInfo = JSON.parse(result.config);
+        buildMethod.initLeftTree(state.id, buildMethod.addCityLayers);
+        // 通知更新历史记录
+        store.commit('updateActiveField', {
+          fields: ['change'],
+          values: [new Date().getTime()]
+        });
+        return code;
+      })
+      .then((code) => {
+        if (code !== 200) return;
+        if (!state.layerInfo) return;
+        buildMethod.getLayerConfig(state.layerInfo);
+        state.showLayerDialog = false;
+      });
+  },
+  // 删除图层
+  removeLayer: (selected) => {
+    ElMessageBox.confirm(`确认删除【${selected.name}】图层？`, '提示', {
+      cancelButtonText: '返回',
+      confirmButtonText: '删除',
+      type: 'warning'
+    }).then(() => {
+      getLayersDelete({
+        id: selected.id,
+        historyName: '删除图层',
+        moduleId: state.id,
+        stateId: store.state.active.updateActiveState.tableId || 0
+      }).then((res) => {
+        const { code } = res.data;
+        if (code !== 200) return;
+        // 重置清空当前选中图层
+        store.commit('updateActiveField', {
+          fields: ['layerActive'],
+          values: ['']
+        });
+        // 删除图层数据---图层列表更新数据使用
+        store.commit('updateActiveField', {
+          fields: ['layerRemove'],
+          values: [selected]
+        });
+        window.funcity.removeLayer(selected);
+        buildMethod.initLeftTree(state.id, funcityMethod.resetLayerThree);
+      });
+    });
+  },
+  cityLayersEdit: (params) => {
+    const { updateActiveState } = store.state.active;
+    getAllCityLayersEdit({
+      name: params.name,
+      type: params.type,
+      moduleId: localStorage.getItem('sceneId'),
+      config: JSON.stringify(params.config),
+      updatedTime: getDateTime(),
+      historyName: params.historyName,
+      stateId: updateActiveState?.tableId || 0
+    });
+  },
+  // 获取效果模板列表
+  getEffectList: (callback) => {
+    const params = {
+      size: 100,
+      current: 1
+    };
+    return cityStyleList(params).then((res) => {
+      const { code, result } = res.data;
+      if (code !== 200) return;
+      const styleList = result.records.map((v) => {
+        return {
+          ...v,
+          isDefault: String(v.id) === store.state.active.styleType,
+          needRole: 'free'
+        };
+      });
+      state.cityTemplate.template[0].list = styleList.filter((item) => item.isDefault);
+      state.cityTemplate.template[1].list = styleList;
+
+      if (state.cityStart) callback(state.cityTemplate.template[0].list[0]);
+    });
+  },
+  // 新增城市图层
+  addCityLayers: (params) => {
+    if (!window.funcity) return;
+    const curCityLayer = params.layers.filter((item) => {
+      return item.name === 'fun城市';
+    })[0];
+    if (!curCityLayer) return;
+    const layers = window.funcity.addCityLayers(curCityLayer);
+    // 更新layers数据
+    buildMethod.initFuncityStyle(layers, 'system');
+  },
+  // 获取城市效果模板数据、更新图层配置数据
+  getCityStyle: (val) => {
+    cityStyleChat(val?.id || 1).then((res) => {
+      const { code, result } = res.data;
+      if (code !== 200 || !result) return;
+      state.cityResult = JSON.parse(result.mapJson);
+      if (window.funcity && window.funcity.map) {
+        window.funcity.switchStyle(state, state.layers, state.cityResult, () => {
+          state.layers.forEach((item) => {
+            if (item.name !== '我的数据' && item.layers.length > 0) {
+              // 更新layers数据
+              buildMethod.initFuncityStyle(item.layers, item.name === '底图' ? 'base' : 'system');
+              // 更新后台模板选中id
+              cityScenesSave({
+                id: state.id,
+                updatedTime: getDateTime(),
+                config: '{}',
+                styleType: Number(store.state.active.styleType),
+                stateId: store.state.active.updateActiveState.tableId
+              });
+            }
+          });
+          // TODO 更新 全局设置
+          buildMethod.cityLayersEdit({
+            name: 'options',
+            type: 'maptalksMap',
+            config: state.maptalksMap.options,
+            historyName: '更新maptalksMap'
+          });
+          Object.keys(state.environment).forEach((item) => {
+            buildMethod.cityLayersEdit({
+              name: item,
+              type: 'environment',
+              config: state.environment[item],
+              historyName: '更新environment'
+            });
+          });
+        });
+      }
+      state.cityStart = false;
+    });
+  }
 };
+
 const handleMenu = (params) => {
   if (state.isSceneStatus) state.isSceneStatus = false;
   /**
@@ -282,12 +655,12 @@ const handleMenu = (params) => {
       state.propertyDrawer = !state.propertyDrawer;
       break;
     case '导出图片':
-      saveScenePic().then((res) => {
+      buildMethod.saveScenePic().then((res) => {
         downloadBase64Image(res, `${state.id}.jpg`);
       });
       break;
     case '保存封面':
-      saveSceneImage(0.2);
+      buildMethod.saveSceneImage(0.2);
       break;
     case '导入场景':
       break;
@@ -332,83 +705,6 @@ const handleMenu = (params) => {
   }
 };
 
-// 重置fun城市效果数据
-const initFuncityStyle = (data, dataType) => {
-  data.forEach((item) => {
-    (() => {
-      if (item.layers && item.layers.length) {
-        initFuncityStyle(item.layers);
-      } else if (item.rightSideOptions) {
-        const result = {
-          id: item.id,
-          historyName: '修改图层',
-          moduleId: localStorage.getItem('sceneId'),
-          config: JSON.stringify({ ...item, updatedTime: getDateTime() }),
-          activeStatus: true,
-          dataType,
-          enable: item.enable,
-          stateId: store.state.active.updateActiveState.tableId || 0
-        };
-        // 更新后台数据
-        getAllCityLayersEdit(result);
-      }
-    })();
-  });
-};
-
-// 获取城市效果模板数据
-const getCityStyle = (val) => {
-  cityStyleChat(val?.id || 1).then((res) => {
-    const { code, result } = res.data;
-    if (code !== 200 || !result) return;
-    state.cityResult = JSON.parse(result.mapJson);
-    if (window.funcity && window.funcity.map) {
-      window.funcity.switchStyle(state, state.layers, state.cityResult, () => {
-        const stateId = store.state.active.updateActiveState.tableId || 0;
-        state.layers.forEach((item) => {
-          if (item.name !== '我的数据' && item.layers.length > 0) {
-            // 更新layers数据
-            initFuncityStyle(item.layers, item.name === '底图' ? 'base' : 'system');
-            // 更新后台模板选中id
-            cityScenesSave({
-              id: state.id,
-              updatedTime: getDateTime(),
-              config: '{}',
-              styleType: Number(store.state.active.styleType),
-              stateId: store.state.active.updateActiveState.tableId
-            });
-          }
-        });
-        // TODO 更新 全局设置
-        getAllCityLayersEdit({
-          name: 'options',
-          type: 'maptalksMap',
-          moduleId: localStorage.getItem('sceneId'),
-          config: JSON.stringify({
-            ...state.maptalksMap.options,
-            updatedTime: getDateTime()
-          }),
-          historyName: '更新maptalksMap',
-          stateId
-        });
-        Object.keys(state.environment).forEach((item) => {
-          getAllCityLayersEdit({
-            name: item,
-            type: 'environment',
-            moduleId: localStorage.getItem('sceneId'),
-            config: JSON.stringify(state.environment[item]),
-            updatedTime: getDateTime(),
-            // eslint-disable-next-line sonarjs/no-duplicate-string
-            historyName: '更新environment',
-            stateId
-          });
-        });
-      });
-    }
-    state.cityStart = false;
-    // loadingController.hideLoading();
-  });
-};
 // 切换城市模板
 const handleEffect = (params) => {
   ElMessageBox.confirm('当前城市场景中，部分图层效果、全局效果将被替换，是否继续？', '提示', {
@@ -417,7 +713,7 @@ const handleEffect = (params) => {
     type: 'warning'
   })
     .then(() => {
-      getCityStyle(params);
+      buildMethod.getCityStyle(params);
       store.commit('updateActiveField', {
         fields: ['styleType'],
         values: [params.id]
@@ -429,310 +725,8 @@ const handleEffect = (params) => {
     });
 };
 
-// 获取效果模板列表
-const getEffectData = () => {
-  const params = {
-    size: 100,
-    current: 1
-  };
-  return cityStyleList(params).then((res) => {
-    const { code, result } = res.data;
-    if (code !== 200) return;
-    const styleList = result.records.map((v) => {
-      return {
-        ...v,
-        isDefault: String(v.id) === store.state.active.styleType,
-        needRole: 'free'
-      };
-    });
-    state.cityTemplate.template[0].list = styleList.filter((item) => item.isDefault);
-    state.cityTemplate.template[1].list = styleList;
-
-    if (state.cityStart) getCityStyle(state.cityTemplate.template[0].list[0]);
-    // return result;
-  });
-};
-
-const handleLayerData = (layerInfo) => {
-  const { map, layerHandler } = window.funcity;
-  const type = layerInfo?.data?.type || layerInfo?.type || layerInfo?.name;
-  if (!map) return '地图未初始化';
-  const handle = {
-    TileLayer: () => {
-      layerHandler.loadTiles(layerInfo);
-    },
-    矢量切片: () => {
-      layerHandler.loadVectorTileLayer(layerInfo);
-    },
-    geojson: () => {
-      layerHandler.loadGeojson(JSON.parse(JSON.stringify(layerInfo)), { isinit: false });
-    },
-    地形服务: () => {
-      layerHandler.loadTerrain(layerInfo);
-    },
-    ModelLayer: () => {
-      layerHandler.loadModel(layerInfo);
-    }
-  };
-  handle[type]();
-  return type;
-};
-const resetLayers = () => {
-  state.layers = state.layers.map((item) => {
-    const layerItem = item;
-    if (item.name === 'fun城市') {
-      store.commit('updateActiveField', {
-        fields: ['selectCityCode'],
-        values: [item.layers.length > 0 ? item.areaCode || null : null]
-      });
-      layerItem.layers = item.layers.map((layer) => {
-        if (layer.layers) {
-          const layerData = layer.layers.filter((data) => state.layersCity.includes(data.name));
-          if (state.isAddCity && layer.id === state.addLayersState[0]) {
-            state.addLayersState.push(...layerData.map((ly) => ly.id));
-          }
-          return {
-            ...layer,
-            layers: layerData
-          };
-        }
-        return layer;
-      });
-    }
-    return { ...layerItem, code: list[item.name] };
-  });
-  return state.layers;
-};
-// eslint-disable-next-line sonarjs/cognitive-complexity
-const initLeftTree = (moduleId, callback = () => {}) => {
-  // console.log('initLeftTree=============================');
-  if (!moduleId) return;
-  getAllCityLayers(moduleId, state.activeState)
-    .then((res) => {
-      const { code, result } = res.data;
-      if (code !== 200) return;
-      const params = result;
-      if (!result.environment && !result.maptalksMap) return;
-      Object.keys(params).forEach((item) => {
-        if (item === 'environment') {
-          const { options } = params.maptalksMap;
-          const curoptions = options ? JSON.parse(options) : {};
-          const { updateActiveState } = store.state.active;
-          if (!params[item].ambient) {
-            // eslint-disable-next-line no-param-reassign
-            getAllCityLayersEdit({
-              name: 'ambient',
-              type: 'environment',
-              moduleId: localStorage.getItem('sceneId'),
-              config: JSON.stringify({
-                HDR: curoptions.ambient.HDR
-              }),
-              updatedTime: getDateTime(),
-              historyName: '更新environment',
-              stateId: updateActiveState?.tableId || 0
-            });
-            getAllCityLayersEdit({
-              name: 'skyBox',
-              type: 'environment',
-              moduleId: localStorage.getItem('sceneId'),
-              config: JSON.stringify(curoptions.skyBox),
-              updatedTime: getDateTime(),
-              historyName: '更新environment',
-              stateId: updateActiveState?.tableId || 0
-            });
-            params[item].ambient = JSON.stringify({
-              HDR: curoptions.ambient.HDR
-            });
-          }
-        }
-
-        state[item] = params[item];
-        try {
-          Object.keys(params[item]).forEach((subItem) => {
-            params[item][subItem] = JSON.parse(params[item][subItem]);
-          });
-        } catch (err) {
-          params[item] = [];
-        }
-      });
-      // 是否导出配置
-
-      params.layers = resetLayers();
-      callback(params);
-    })
-    .then(() => {
-      // state.addLayersState = false;
-      /**
-       * @method 处理状态新增
-       * @param sourceId Array 被复制的图层ID集合
-       * @param sourceTableId 被复制的状态ID
-       * @param targetTableId Array 粘贴的状态ID集合
-       * */
-      if (state.isAddCity || state.isAddCustom) {
-        state.isAddCity = false;
-        state.isAddCustom = false;
-        const targetTableId = state.stateList
-          .map((item) => item.tableId)
-          .filter((item) => item !== 0);
-        getCopyLayers2StateTable({
-          sourceId: state.addLayersState,
-          sourceTableId: 0,
-          targetTableId
-        }).then((res) => {
-          console.log('%c [ res ]-575', 'font-size:13px; background:#77ea8f; color:#bbffd3;', res);
-        });
-      }
-    });
-};
-
-// 获取获取所有树列表
-const initScene = (params) => {
-  const funcity = new funcityIde.Funcity(
-    dom.value,
-    params,
-    process.env.VITE_APP_MINIO_BASE_URL,
-    state.cityResult,
-    {
-      onloadprocess: (num) => {
-        if (state.loadingProcess !== num) {
-          state.loadingProcess = num;
-          // eslint-disable-next-line no-restricted-globals
-          if (isNaN(num)) {
-            loadingController.hideLoading();
-            return;
-          }
-          loadingController.showLoading(round(num * 100));
-        }
-      }
-    }
-  );
-  addEventListener('sendInfo', (res) => {
-    const labels = [...document.getElementsByClassName('node-label')];
-    if (labels) {
-      labels.forEach((tag) => {
-        if (tag.innerText === res.name && store.state.active.layerActive.name !== res.name) {
-          tag.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-        }
-      });
-    }
-  });
-  const { map, envManager } = funcity;
-  // 传值
-  state.envData = envManager;
-  state.targetMap = map;
-
-  window.funcity = funcity;
-  // 开发环境挂载
-  if (import.meta.env.DEV) {
-    window.map = funcity.map;
-  }
-  state.mapCenter = funcity.map.getView();
-  const mapDom = document.getElementById('map-container');
-  mapDom.addEventListener('mousemove', () => {
-    state.mapCenter = funcity.map.getView();
-  });
-  // loadingController.hideLoading();
-};
-
-const addCity = (params) => {
-  if (!window.funcity) return;
-  const curCityLayer = params.layers.filter((item) => {
-    return item.name === 'fun城市';
-  })[0];
-  if (!curCityLayer) return;
-  const layers = window.funcity.addCityLayers(curCityLayer);
-  // 更新layers数据
-  initFuncityStyle(layers, 'system');
-};
-
-const resetLayerThree = (params) => {
-  if (!window.funcity) return;
-  const curCityLayer = params.layers.filter((item) => {
-    return item.name === 'fun城市';
-  })[0];
-  window.funcity.resetLayerThree(curCityLayer);
-};
-const switchScene = () => {
-  window.funcity.eventHandle.switchScene({
-    environment: state.environment,
-    maptalksMap: state.maptalksMap,
-    layers: state.layers
-  });
-};
-const initLayers = (config, type = 'custom') => {
-  const userInfo = getActive('userInfo');
-  const custom = {
-    name: menu[config.name],
-    historyName: '新增图层',
-    type: 'layers',
-    userId: userInfo.id,
-    moduleId: state.id,
-    config: JSON.stringify({ ...config.data, id: uuid() }),
-    versionCode: 1,
-    activeStatus: true,
-    dataType: 'custom'
-  };
-  const params = type === 'custom' ? custom : config;
-  // 新增图层 （0419 根据后台返回判断是否有数据是否需要刷新）
-  getLayersAdd({ ...params, stateId: store.state.active.updateActiveState.tableId || 0 })
-    .then((res) => {
-      const { code, result } = res.data;
-      if (code !== 200) {
-        ElMessage.error('此区域暂无数据');
-        return false;
-      }
-      // 由于fun城市节点ID会随着新增城市而销毁重建，新增的城市ID为该ID+1，所以要查新增城市数据时，ID自增1
-      state.addLayersState = result.config ? [result.id] : [Number(result.id + 1)];
-      state.isAddCity = !result.config;
-      state.isAddCustom = result.config;
-      state.layerInfo = JSON.parse(result.config);
-      initLeftTree(state.id, addCity);
-      // 通知更新历史记录
-      store.commit('updateActiveField', {
-        fields: ['change'],
-        values: [new Date().getTime()]
-      });
-      return code;
-    })
-    .then((code) => {
-      if (code !== 200) return;
-      if (!state.layerInfo) return;
-      handleLayerData(state.layerInfo);
-      state.showLayerDialog = false;
-    });
-};
-const removeLayer = (selected) => {
-  ElMessageBox.confirm(`确认删除【${selected.name}】图层？`, '提示', {
-    cancelButtonText: '返回',
-    confirmButtonText: '删除',
-    type: 'warning'
-  }).then(() => {
-    getLayersDelete({
-      id: selected.id,
-      historyName: '删除图层',
-      moduleId: state.id,
-      stateId: store.state.active.updateActiveState.tableId || 0
-    }).then((res) => {
-      const { code } = res.data;
-      if (code !== 200) return;
-      // 重置清空当前选中图层
-      store.commit('updateActiveField', {
-        fields: ['layerActive'],
-        values: ['']
-      });
-      // 删除图层数据---图层列表更新数据使用
-      store.commit('updateActiveField', {
-        fields: ['layerRemove'],
-        values: [selected]
-      });
-      window.funcity.removeLayer(selected);
-      initLeftTree(state.id, resetLayerThree);
-    });
-  });
-};
 const layerDrawerFun = (params) => {
   const { layerActive } = store.state.active;
-
   // if (!selected && params.title === '删除图层') return;
   switch (params.title) {
     case '复制':
@@ -745,9 +739,8 @@ const layerDrawerFun = (params) => {
           (res) => {
             const { code } = res.data;
             if (code !== 200) return;
-
-            initLeftTree(state.id, () => {
-              handleLayerData(JSON.parse(res.data.result.config));
+            buildMethod.initLeftTree(state.id, () => {
+              buildMethod.getLayerConfig(JSON.parse(res.data.result.config));
             });
           }
         );
@@ -773,7 +766,7 @@ const layerDrawerFun = (params) => {
         ElMessage.warning('请选中需要删除的图层!');
         return;
       }
-      removeLayer(layerActive);
+      buildMethod.removeLayer(layerActive);
       break;
     default:
       break;
@@ -794,7 +787,7 @@ const handleRangeClick = (params) => {
     styleCode: Number(store.state.active.styleType),
     ...params
   };
-  initLayers(result, 'system');
+  buildMethod.initLayers(result, 'system');
 };
 /**
  * 监听获取新建图层数据
@@ -803,7 +796,7 @@ watch(
   () => store.state.active.layerInfo,
   (n) => {
     state.layerInfo = n;
-    initLayers(n);
+    buildMethod.initLayers(n);
   },
   { deep: true }
 );
@@ -812,7 +805,9 @@ watch(
   (n) => {
     if (state.activeState === n.tableId) return;
     state.activeState = n.tableId;
-    initLeftTree(state.id, switchScene);
+    // 切换状态 初始化场景tabs
+    state.activeName = 'EnvironmentThree';
+    buildMethod.initLeftTree(state.id, funcityMethod.switchScene);
   },
   { deep: true }
 );
@@ -845,8 +840,8 @@ const getSceneInfo = () => {
     })
     .then(() => {
       // 获取效果模板列表
-      getEffectData().then(() => {
-        initLeftTree(state.id, initScene);
+      buildMethod.getEffectList(buildMethod.getCityStyle).then(() => {
+        buildMethod.initLeftTree(state.id, buildMethod.initScene);
       });
     });
 };
