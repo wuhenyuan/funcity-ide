@@ -251,7 +251,8 @@ const handleClickType = (name, params) => {
       event.stopPropagation();
       state.editableNode = null;
       getCityLayersRelationEdit({
-        id: params.tableId,
+        id: params.id,
+        tableId: params.tableId,
         name: params.name,
         moduleId: props.moduleId,
         styleType: Number(state.activeType.styleType)
