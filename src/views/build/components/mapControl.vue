@@ -40,9 +40,19 @@ const state = reactive({
   bearing
 });
 
+const ErrorInfo = 'funcity is not found;';
+
+const bearingChange = (val) => {
+  const { funcity } = window;
+  if (!funcity) return new Error(ErrorInfo);
+  const { map } = funcity;
+  map.animateTo({ bearing: val });
+  return true;
+};
+
 const zoom = (val) => {
   const { funcity } = window;
-  if (!funcity) return new Error('funcity is not found;');
+  if (!funcity) return new Error(ErrorInfo);
   const { map } = funcity;
   map.setZoom(map.getZoom() + val);
   return true;
@@ -84,7 +94,7 @@ const zoom = (val) => {
 // }
 const defaultScene = () => {
   const { funcity } = window;
-  if (!funcity) return new Error('funcity is not found;');
+  if (!funcity) return new Error(ErrorInfo);
   const { map, defaultView } = funcity;
   if (map && defaultView) {
     map.animateTo(funcity.defaultView, {
@@ -95,6 +105,9 @@ const defaultScene = () => {
 };
 const handleClick = (params, index) => {
   switch (params.name) {
+    case '指北针':
+      bearingChange(0);
+      break;
     case '放大':
       zoom(1);
       break;
@@ -173,16 +186,20 @@ onUnmounted(() => {
   // padding-left: 12px;
   padding: 0 12px;
   transition: all 0.5s ease;
+
   .list-item {
     cursor: pointer;
     color: #b4b7c1;
+
     &:hover {
       color: #06ffff;
     }
   }
+
   .control-list {
     width: 30px;
   }
+
   .control-list[title='指北针'] {
     transform: v-bind(bearing);
   }
