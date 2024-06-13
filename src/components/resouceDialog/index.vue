@@ -225,6 +225,9 @@ const getAssetDetailList = (current = 1) => {
       const { success, result } = res.data;
       if (!success) return;
       state.menuData = result.records;
+      if (resourceType === '3') {
+        state.menuData = result.records.filter((item) => item.url.slice(-3) === 'hdr');
+      } else state.menuData = result.records;
       state.pageQuery.pageTotal = result.total;
       state.pageQuery.pages = result.pages;
     })
