@@ -306,7 +306,7 @@
             </div>
           </template>
         </ft-collapse-item>
-        <div v-for="subItem in sneForm" :key="subItem.name">
+        <div v-for="subItem in sceneForm" :key="subItem.name">
           <ft-collapse-item
             v-if="subItem.type === 'collapse'"
             :title="subItem.name"
@@ -765,6 +765,7 @@ import {
 import { cloneDeep } from 'lodash';
 import FtSeriesTabs from '@/components/ft-element/series-tabs.vue';
 import { useStore } from 'vuex';
+import { sceneForm } from '@/views/build/config/formConfig';
 
 const store = useStore();
 const props = defineProps({
