@@ -150,18 +150,21 @@ const formData = ref({
 });
 const getUrlKey = (item) => {
   let key = '';
+  let type = '';
   switch (getFileType(item.url)) {
     case 'zip':
       key = item.cover;
       break;
     case 'glb':
       key = item.img;
+      type = item.url;
       break;
     default:
       key = item.url;
       break;
   }
-  return key;
+  if (!type) return key;
+  return { key, type };
 };
 // 获取图标资源
 const getIconData = async () => {
@@ -222,10 +225,11 @@ const getAssetDetailList = (current = 1) => {
   state.pageQuery.current = current;
   getVisualAssetDetailList(params, base)
     .then((res) => {
+      console.log(res.data);
       const { success, result } = res.data;
       if (!success) return;
       state.menuData = result.records;
-      if (resourceType === '3') {
+      if (Number(resourceType) === 3) {
         state.menuData = result.records.filter((item) => item.url.slice(-3) === 'hdr');
       } else state.menuData = result.records;
       state.pageQuery.pageTotal = result.total;
