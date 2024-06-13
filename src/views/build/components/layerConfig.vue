@@ -15,8 +15,8 @@
         @change="handleChange('name', state.data.name)"
       />
     </el-form-item>
-    <template v-if="state.data.name">
-      <!-- <template v-if="!state.isSceneStatus"> -->
+    <!-- <template v-if="state.data.name"> -->
+    <template v-if="!state.isSceneStatus">
       <el-form-item label="层级设置" v-if="state.showZoom">
         <ftSliderInput
           v-model="state.zoomInterval"
