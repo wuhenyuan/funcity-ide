@@ -360,7 +360,7 @@ export default class LayerHandler {
       switch (curlayer.type) {
         case 'TileLayer':
           if (layer.layerType === 'geo3dTiles') {
-            const extent = this.getTileByOpt(curlayer).curlayer.getExtent(0);
+            const extent = this.getTileByOpt(curlayer).layer.getExtent(0);
             this.getTileByOpt(curlayer).map.fitExtent(extent);
           }
           break;
