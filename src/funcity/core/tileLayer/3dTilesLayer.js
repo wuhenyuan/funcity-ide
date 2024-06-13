@@ -61,19 +61,12 @@ export default class FTGeo3DTilesLayer {
         this.opts.services[0][key] = value;
       }
     }
-    console.log(this.opts);
     this.layer = new Geo3DTilesLayer(this.options.id || generateRandom(), this.opts);
     if (options.onload) {
       options.onload();
     }
     this.layer.addTo(this.viewer.groupLayer);
     this.switchVisible(options.enable);
-    if (!key) {
-      this.layer.once('loadtileset', (e) => {
-        const extent = this.layer.getExtent(e.index);
-        this.map.fitExtent(extent, 0, { animation: false });
-      });
-    }
   }
 
   switchVisible(isShow) {
