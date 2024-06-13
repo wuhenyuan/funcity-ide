@@ -190,7 +190,7 @@ onMounted(() => {});
       height: 100%;
       overflow: auto;
       color: #ffffff;
-      padding: 5px 0px;
+      //padding: 5px 0px;
       // background-color: #181a24;
       box-sizing: border-box;
     }

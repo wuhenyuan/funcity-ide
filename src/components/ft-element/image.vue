@@ -3,7 +3,7 @@
  * @Date: 2024-03-20 14:52:23
  * @LastEditTime: 2024-04-01 14:47:34
  * @LastEditors: su
- * @Description: 
+ * @Description:
  * @FilePath: \funcity-ide\src\components\ft-element\image.vue
 -->
 <template>
@@ -85,19 +85,19 @@ const init = (url) => {
   state.imgUrl = '';
   state.videoUrl = '';
   state.jsonUrl = '';
-  const type = getFileType(url);
+  const type = getFileType(url.key || url);
   switch (type) {
     case 'png':
     case 'jpg':
     case 'gif':
-      state.imgUrl = getFileUrl(url);
+      state.imgUrl = getFileUrl(url.key || url);
       break;
     case 'mp4':
     case 'webm':
-      state.imgUrl = getFileUrl(url);
+      state.imgUrl = getFileUrl(url.key || url);
       break;
     case 'hdr':
-      getImageFromHdr(getFileUrl(url)).then((res) => {
+      getImageFromHdr(getFileUrl(url.key || url)).then((res) => {
         state.imgUrl = res;
       });
       break;
@@ -118,7 +118,7 @@ watch(
   () => props.url,
   (n) => {
     init(n);
-    state.tipIcon = getTipInfo(props.fileName || props.url);
+    state.tipIcon = getTipInfo(props.fileName || (props.url.type ?? props.url));
   },
   {
     immediate: true
