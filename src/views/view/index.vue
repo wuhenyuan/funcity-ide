@@ -15,7 +15,7 @@
 <script setup>
 import { computed, nextTick, onMounted, ref } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
-import { getAllCityLayers } from '@/api/build';
+import { getAllCityLayers, getCityLayersRelationList } from '@/api/build';
 import LoadingController from '@/utils/loading';
 import { registerJsList } from '@/utils/file';
 
@@ -33,8 +33,7 @@ const viewId = computed(() => {
 
 // JSON.stringify to JSON.parse
 const getDataForParse = (data) => {
-  const resdata = [data];
-  return resdata.map((item) => {
+  return data.map((item) => {
     // 处理老旧数据
     const { extent, options } = item.maptalksMap;
     const curoptions = options ? JSON.parse(options) : {};
@@ -73,7 +72,7 @@ const getDataForParse = (data) => {
   });
 };
 const setInitCity = (configData) => {
-  const maptalksCanvas = maptalkcanvas.value;
+  const maptalksCanvas = cityView.value;
   maptalksCanvas.width = maptalksCanvas.offsetWidth;
   maptalksCanvas.height = maptalksCanvas.offsetHeight;
   console.log(configData);
@@ -99,12 +98,38 @@ const initByEditorId = (id) => {
   // const isOpen = !this.main.isBuild && this.main.visua.status;
   // const isLoadScene = !this.main.isBuild || this.option.isInitLoading;
   // const largeScreenId = this.main.visual.id; // 用于多人协作其他子用户拥有权限访问
-  // 获取城市配置信息
-  getAllCityLayers(id.value).then((res) => {
-    const { result } = res.data;
-    const resultArr = getDataForParse(result);
+  const resultpromise = new Promise((reslove) => {
+    getCityLayersRelationList(id.value).then((res) => {
+      const statelist = res.data.result;
+      const promiselist = [];
+
+      statelist.forEach((staten) => {
+        promiselist.push(getAllCityLayers(id.value, staten.tableId));
+      });
+      Promise.all(promiselist).then((reslist) => {
+        reslove(
+          reslist.map((re, index) => {
+            return { ...statelist[index], ...re.data.result };
+          })
+        );
+      });
+    });
+  });
+  resultpromise.then((result) => {
+    const showstate = result.filter((st) => {
+      return st.name !== '默认状态';
+    });
+    const resultArr = getDataForParse(showstate.length > 0 ? showstate : result);
+
     setInitCity(resultArr);
   });
+
+  // 获取城市配置信息
+  // getAllCityLayers(id.value).then((res) => {
+  //   const { result } = res.data;
+  //   const resultArr = getDataForParse(result);
+  //   setInitCity(resultArr);
+  // });
   // if (resultArr && resultArr.length) this.main.cityList = cloneDeep(resultArr);
   // if (this.funcityMap) {
   //   FunCity.reLoad(this.funcityMap, resultArr);
