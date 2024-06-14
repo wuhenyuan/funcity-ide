@@ -157,7 +157,7 @@ watch(
 );
 onMounted(() => {
   window.addEventListener('keydown', (e) => {
-    if (e.code === 'Escape' && state.list[4].disabled) {
+    if (e.code === 'Escape' && state.list[5].disabled) {
       state.list.forEach((item, index) => {
         if (item.name === '退出全屏') handleClick(item, index);
       });
