@@ -51,7 +51,14 @@ export default class EventHandle {
     // eslint-disable-next-line sonarjs/cognitive-complexity
     config.layers.forEach((lyr) => {
       if (lyr.dataType === 'custom') {
-        data = [...data, ...lyr.layers.map((v) => JSON.parse(v))];
+        data = [
+          ...data,
+          ...lyr.layers.map((v) => {
+            const res = JSON.parse(v);
+            this.layerHandler.updateLayerStyle(res);
+            return res;
+          })
+        ];
       } else if (lyr?.dataType === 'system') {
         lyr.layers.forEach((city) => {
           city.layers.forEach((v) => {
@@ -76,15 +83,16 @@ export default class EventHandle {
                     ? JSON.parse(v.rightSideOptions)
                     : v.rightSideOptions
               };
-              if (updateLyrConfig.dataType === 'polygon') {
-                this.layerHandler
-                  .getLaborByType(updateLyrConfig)
-                  .update(updateLyrConfig.id, 'rightSideOptions', updateLyrConfig.rightSideOptions);
-              } else if (updateLyrConfig.dataType === 'line') {
-                this.layerHandler
-                  .getLaborByType(updateLyrConfig)
-                  .update(updateLyrConfig.id, 'renderType', updateLyrConfig);
-              }
+              this.layerHandler.updateLayerStyle(updateLyrConfig);
+              // if (updateLyrConfig.dataType === 'polygon') {
+              //   this.layerHandler
+              //     .getLaborByType(updateLyrConfig)
+              //     .update(updateLyrConfig.id, 'rightSideOptions', updateLyrConfig.rightSideOptions);
+              // } else if (updateLyrConfig.dataType === 'line') {
+              //   this.layerHandler
+              //     .getLaborByType(updateLyrConfig)
+              //     .update(updateLyrConfig.id, 'renderType', updateLyrConfig);
+              // }
             }
           });
         });
