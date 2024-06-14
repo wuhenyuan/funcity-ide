@@ -76,7 +76,15 @@ const setInitCity = (configData) => {
   maptalksCanvas.width = maptalksCanvas.offsetWidth;
   maptalksCanvas.height = maptalksCanvas.offsetHeight;
   console.log(configData);
-  registerJsList(['/vendor/ftcity.js']).then(() => {
+  let fileList = ['/vendor/ftcity.js'];
+  // 非开发环境
+  if (process.env.VITE_APP_PUBLIC_PATH !== '/') {
+    fileList = fileList.map((item) => {
+      return `${process.env.VITE_APP_FUNCITY_BASE_URL}/funCity${item}`;
+    });
+  }
+
+  registerJsList(fileList).then(() => {
     const { ftcity } = window;
     const map = new ftcity.Funcity(
       maptalksCanvas,
