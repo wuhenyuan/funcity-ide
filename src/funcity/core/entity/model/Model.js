@@ -4,7 +4,7 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2024-03-25 14:52:03
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-05-29 10:03:29
+ * @LastEditTime: 2024-06-14 15:42:36
  * @FilePath: \funcity-ide\src\funcity\core\entity\model\Model.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -87,6 +87,46 @@ export default class Model extends BaseObject {
     });
   }
 
+  // 更新rightSideOptions
+  reset(options) {
+    if (this.getObject3d().children.length === 0) return;
+    const { position, scale, rotation, isAnimationPlay, isAnimationLoop, renderOrder, colorSpace } =
+      options;
+    const child = this.getObject3d().children[0];
+    const envmap = this.viewer.threeLayer.getScene().envMap;
+    child.renderOrder = typeof renderOrder === 'number' ? renderOrder : 1;
+
+    child.traverse((v) => {
+      if (v.isMesh) {
+        v.layertype = 'modelLayer';
+        if (envmap) {
+          v.material.envMap = envmap;
+          // v.material.envMapRotation.set(0, 0, Math.PI / 2, 'XYZ');
+        }
+        v.material.depthWrite = true;
+        v.material.needsUpdate = true;
+        v.userData = options;
+      }
+    });
+    if (colorSpace) {
+      this.setColorSpace(colorSpace);
+    }
+    if (scale) {
+      this.setScale(scale);
+    }
+    if (rotation) {
+      this.setRotation(rotation);
+    }
+    if (position) {
+      this.setPosition(position);
+    }
+
+    if (this.animationPlayer) {
+      this.animationPlayer.loop = isAnimationLoop ? THREE.LoopRepeat : THREE.LoopOnce;
+      this.toggleAnimationPlay(isAnimationPlay);
+    }
+  }
+
   setZoom(type, value) {
     this.options[type] = value;
     this.viewer.map.fire('zoomend');
@@ -164,6 +204,9 @@ export default class Model extends BaseObject {
 
   update(key, val) {
     switch (key) {
+      case 'rightSideOptions':
+        this.reset(val);
+        break;
       case 'position':
         this.setPosition(val);
         break;
