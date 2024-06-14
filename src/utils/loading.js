@@ -1,7 +1,7 @@
 /*
  * @Author: Su
  * @Date: 2023-12-14 15:58:39
- * @LastEditTime: 2024-04-12 18:02:47
+ * @LastEditTime: 2024-06-14 14:36:30
  * @LastEditors: su
  * @Description:
  * @FilePath: \funcity-ide\src\utils\loading.js
@@ -14,6 +14,9 @@ export default class LoadingController {
     const removeNode = document.getElementById(`custom-loading`);
     if (removeNode) {
       document.getElementsByTagName('body')[0].removeChild(removeNode);
+    }
+    if (this.interval) {
+      window.clearInterval(this.interval);
     }
     this.loadingElement = document.createElement('div');
     this.progressElement = document.createElement('div');
@@ -81,7 +84,7 @@ export default class LoadingController {
   showLoading(progress, showProgress = true) {
     this.loadNum = progress || this.loadNum;
     this.loadingElement.style.display = 'block';
-    if (showProgress) {
+    if (showProgress && progress <= 100) {
       this.startProgress();
     }
     if (progress >= 100) {
@@ -94,6 +97,9 @@ export default class LoadingController {
   hideLoading() {
     this.stopProgress();
     setTimeout(() => {
+      this.interval = null;
+      this.loadNum = 0;
+      this.progress = 0;
       clearInterval(this.interval);
       this.loadingElement.style.display = 'none';
       const removeNode = document.getElementById(`custom-loading`);
@@ -109,11 +115,14 @@ export default class LoadingController {
   }
 
   startProgress() {
-    // this.progress = this.loadNum;
     this.interval = setInterval(() => {
-      this.progress += this.loadStep;
-      if (this.progress <= this.loadNum) {
-        this.updateProgress(this.progress);
+      try {
+        if (this.progress < this.loadNum) {
+          this.progress += this.loadStep;
+          this.updateProgress(this.progress);
+        }
+      } catch {
+        console.error('loading失败');
       }
     }, 10);
   }

@@ -69,7 +69,7 @@
       v-model="state.active"
       class="tabs-container"
       @tab-change="handleChange"
-      :style="{ height: state.typeVisible ? 'calc(100% - 200px)' : 'calc(100% - 30px)' }"
+      :style="{ height: state.typeVisible ? 'calc(100% - 240px)' : 'calc(100% - 30px)' }"
     >
       <el-tab-pane name="图层" label="图层">
         <div class="drawer-header flex flex-justify-evenly flex-align-center">
