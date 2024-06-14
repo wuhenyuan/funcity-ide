@@ -3,7 +3,7 @@
  * @Autor: Liu
  * @Date: 2024-05-11 15:40:35
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-06-07 16:31:43
+ * @LastEditTime: 2024-06-14 17:29:43
  */
 import { Geo3DTilesLayer } from '@maptalks/gl-layers';
 import '@maptalks/transcoders.draco';
@@ -33,19 +33,25 @@ export default class FTGeo3DTilesLayer {
     this.initLayer(options);
   }
 
-  initOpts() {
+  initOpts(options) {
+    const { maxGPUMemory, offset, url, heightOffset, ambientLight, maximumScreenSpaceError } =
+      options ?? this.options.rightSideOptions;
     this.opts = {
-      maxGPUMemory: this.options.rightSideOptions.maxGPUMemory,
-      offset: this.options.rightSideOptions.offset,
+      maxGPUMemory,
+      offset,
       services: [
         {
-          url: this.options.rightSideOptions.url,
-          heightOffset: this.options.rightSideOptions.heightOffset,
-          ambientLight: this.options.rightSideOptions.ambientLight,
-          maximumScreenSpaceError: this.options.rightSideOptions.maximumScreenSpaceError
+          url,
+          heightOffset,
+          ambientLight,
+          maximumScreenSpaceError
         }
       ]
     };
+    if (options) {
+      this.remove();
+      this.initLayer(this.opts);
+    }
   }
 
   initLayer(options, key, value) {
@@ -82,6 +88,9 @@ export default class FTGeo3DTilesLayer {
 
   update(key, value) {
     switch (key) {
+      case 'rightSideOptions':
+        this.initOpts(value);
+        break;
       case 'heightOffset':
         this.resetConfig(key, value);
         break;
