@@ -127,7 +127,7 @@ const handleChange = (result) => {
     // 模型// 更新模型位置-position
     const mapCenter = window.funcity.map.getCenter();
     const modelConfigClone = JSON.parse(JSON.stringify(ModelConfig));
-    modelConfigClone.rightSideOptions.position = [mapCenter.x, mapCenter.y, 100];
+    modelConfigClone.rightSideOptions.position = [mapCenter.x, mapCenter.y, 0];
     const data = {
       ...modelConfigClone,
       fileName: result.name,
