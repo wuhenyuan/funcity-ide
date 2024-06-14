@@ -429,15 +429,35 @@ export default class LayerHandler {
     }
   }
 
-  updateLayerStyle(layers) {
+  updateLayerStyle(config) {
+    if (config.type === 'geojson') {
+      switch (config.dataType) {
+        case 'polygon':
+          this.getLaborByType(config).update(
+            config.id,
+            'rightSideOptions',
+            config.rightSideOptions
+          );
+          break;
+        case 'line':
+          this.getLaborByType(config).update(config.id, 'renderType', config);
+          break;
+        case 'point':
+          this.getLaborByType(config).update(config.id, 'ftMarkerType', config);
+          break;
+        default:
+          break;
+      }
+    } else if (config.type === 'ModelLayer') {
+      this.getLaborByType(config).update(config.id, 'rightSideOptions', config.rightSideOptions);
+    }
+  }
+
+  updateLayersStyle(layers) {
     if (!Array.isArray(layers) || !layers[0]) return null;
     const lyrsdata = this.formatLayerData(layers, 'update');
     lyrsdata[0].forEach((lyr) => {
-      if (lyr.dataType === 'polygon') {
-        this.getLaborByType(lyr).update(lyr.id, 'rightSideOptions', lyr.rightSideOptions);
-      } else if (lyr.dataType === 'line') {
-        this.getLaborByType(lyr).update(lyr.id, 'renderType', lyr);
-      }
+      this.updateLayerStyle(lyr);
     });
     return lyrsdata[1];
   }
