@@ -404,7 +404,7 @@ const buildMethod = {
    * @param targetTableId Array 粘贴的状态ID集合
    * */
   initStateLayers: () => {
-    if (state.isAddCity || state.isAddCustom) {
+    if ((state.isAddCity || state.isAddCustom) && state.stateList.length > 0) {
       state.isAddCity = false;
       state.isAddCustom = false;
       const targetTableId = state.stateList
@@ -672,13 +672,24 @@ const handleMenu = (params) => {
         fields: ['layerActive'],
         values: ['']
       });
-      // 2024/02/22 修改 默认跳转回city列表页
-      // router.push({ path: '/display' });
-      if (process.env.VITE_APP_PUBLIC_PATH === '/') {
-        router.push({ path: '/display' });
-      } else {
-        window.open(`${process.env.VITE_APP_FUNCITY_BASE_URL}/cityMap`, '_self');
-      }
+      // 退出场景时更新时间
+      cityScenesSave({
+        id: state.id,
+        updatedTime: getDateTime(),
+        config: '{}',
+        styleType: Number(store.state.active.styleType),
+        stateId: store.state.active.updateActiveState.tableId
+      }).then((res) => {
+        if (res.data.code === 200) {
+          // 2024/02/22 修改 默认跳转回city列表页
+          // router.push({ path: '/display' });
+          if (process.env.VITE_APP_PUBLIC_PATH === '/') {
+            router.push({ path: '/display' });
+          } else {
+            window.open(`${process.env.VITE_APP_FUNCITY_BASE_URL}/cityMap`, '_self');
+          }
+        }
+      });
       break;
     case '预览':
       window.open(`#/cityView/${state.id}`, '_blank');
@@ -846,6 +857,7 @@ const getSceneInfo = () => {
     });
 };
 onMounted(() => {
+  loadingController.showLoading(1);
   nextTick(() => {
     // 保存当前场景id
     state.id = Number(route.params.id);

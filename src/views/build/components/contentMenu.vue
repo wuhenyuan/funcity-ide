@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2024-05-13 17:48:01
- * @LastEditTime: 2024-05-14 11:43:46
+ * @LastEditTime: 2024-06-13 16:09:39
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\views\build\components\contentMenu.vue
@@ -50,6 +50,8 @@ const handleClick = (params) => {
   position: absolute;
   color: #b4b7c1;
   box-shadow: inset 0 0 20px 2px #343434;
+  z-index: 10;
+  border: 1px solid #343434;
   .menu-list {
     height: 20px;
     line-height: 20px;
