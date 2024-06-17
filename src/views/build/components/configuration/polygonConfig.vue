@@ -532,7 +532,7 @@
         :isDisabled="true"
         v-model:disabled="polygonStyle.AOMap.enable"
         switchShow
-        @handleVisible="handleChange('enable', polygonStyle.AOMap.enable)"
+        @handleVisible="handleChange('AOMapEnable', polygonStyle.AOMap.enable)"
       >
         <el-form-item label="贴图">
           <div class="upload-box">
@@ -554,7 +554,7 @@
             :step="0.01"
             showInput
             v-model="polygonStyle.AOMap.intensity"
-            @change="handleChange('AOMap', polygonStyle.AOMap.intensity)"
+            @change="handleChange('AOMapIntensity', polygonStyle.AOMap.intensity)"
           ></ft-slider-input>
         </el-form-item>
       </ft-collapse-item>

@@ -1073,6 +1073,15 @@ export default class GeoPolygon {
     });
   }
 
+  setAoMapIntensity(val) {
+    this.layer.meshs.forEach((mesh) => {
+      if (mesh.options.options.meshType === 'top') return;
+      const sidemat = mesh.getObject3d().material;
+      sidemat.aoMapIntensity = val;
+      sidemat.needsUpdate = true;
+    });
+  }
+
   settexture(val, type) {
     const matkeys = Object.keys(this.materials);
     matkeys.forEach((key) => {
