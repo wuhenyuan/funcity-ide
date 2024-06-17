@@ -288,6 +288,12 @@ class GeoPolygonLayer {
       AOMapUrl: () => {
         this.entities.get(id).settexture(value, 'ao');
       },
+      AOMapIntensity: () => {
+        this.entities.get(id).setAoMapIntensity(value);
+      },
+      AOMapEnable: () => {
+        this.entities.get(id).settexture('', 'ao');
+      },
       intensity: () => {
         this.entities.get(id).setintensity(value, 'ao');
       }
