@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-31 14:20:50
- * @LastEditTime: 2024-06-13 10:00:40
- * @LastEditors: su
+ * @LastEditTime: 2024-06-17 09:59:35
+ * @LastEditors: chris.c Chris.C@frontop.cn
  * @Description: 场景设置
  * @FilePath: \funcity-ide\src\views\build\components\EnvironmentThree.vue
 -->
@@ -37,6 +37,17 @@
                     @change="handleChange('lights', 'show', state.lights[index], `灯光-启用状态`)"
                   ></el-checkbox>
                 </el-form-item>
+                <el-form-item
+                  label="开启辅助"
+                  v-if="['spotLight', 'directionalLight'].includes(state.lights[index].type)"
+                >
+                  <el-checkbox
+                    v-model="state.lights[index].isHelper"
+                    @change="
+                      handleChange('lights', 'isHelper', state.lights[index], `灯光-开启辅助`)
+                    "
+                  ></el-checkbox>
+                </el-form-item>
                 <el-form-item label="类型">
                   <ft-select
                     v-model="state.lights[index].type"
@@ -48,7 +59,7 @@
                   <ft-slider-input
                     v-model="state.lights[index].intensity"
                     :min="0"
-                    :max="50"
+                    :max="state.lights[index].type === 'spotLight' ? 5000000 : 50"
                     :step="0.1"
                     type="input"
                     showInput

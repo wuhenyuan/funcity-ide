@@ -111,7 +111,7 @@ export const environment = {
       mapSize: '2048,2048', // 质量
       radius: 100, // 半径
       focus: 1, // 聚焦
-      isHelper: true // 默认添加辅助线
+      isHelper: false // 默认添加辅助线
     },
     {
       index: '43635eb4-3d1e-4023-8ab3-8a32f6dacdd1', // uuid
@@ -135,7 +135,7 @@ export const environment = {
       mapSize: '2048,2048', // 质量
       radius: 100, // 半径
       focus: 1, // 聚焦
-      isHelper: true // 默认添加辅助线
+      isHelper: false // 默认添加辅助线
     },
     {
       index: 'c895b298-bbb7-40a1-b7d0-5df166535e3f',
@@ -158,7 +158,7 @@ export const environment = {
       mapSize: '2048,2048', // 质量
       focus: 1, // 聚焦
       radius: 100, // 半径
-      isHelper: true // 默认添加辅助线
+      isHelper: false // 默认添加辅助线
     }
   ],
   // 雾化

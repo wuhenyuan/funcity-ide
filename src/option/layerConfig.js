@@ -1,8 +1,8 @@
 /*
  * @Author: Su
  * @Date: 2023-10-17 16:38:02
- * @LastEditTime: 2024-06-11 16:55:27
- * @LastEditors: su
+ * @LastEditTime: 2024-06-14 11:32:17
+ * @LastEditors: chris.c Chris.C@frontop.cn
  * @Description:
  * @FilePath: \funcity-ide\src\option\layerConfig.js
  */
@@ -30,7 +30,7 @@ export const defaultLight = {
   mapSize: '2048,2048',
   radius: 100,
   focus: 1,
-  isHelper: true
+  isHelper: false
 };
 // 默认空间特效json
 export const defaultSpaceEffect = {
@@ -272,9 +272,9 @@ export const layerStatus = [
 // 灯光类型
 export const lightType = [
   { label: '环境光', value: 'ambientLight' },
-  { label: '平行光', value: 'directionalLight' }
+  { label: '平行光', value: 'directionalLight' },
   // { label: '点光源', value: 'pointLight' },
-  // { label: '聚光灯', value: 'spotLight' },
+  { label: '聚光灯', value: 'spotLight' }
   // { label: '半球光', value: 'hemiLight' }
 ];
 // 灯光阴影质量

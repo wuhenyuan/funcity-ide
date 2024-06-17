@@ -141,7 +141,7 @@ export const cityData = [
           rotateX: 90,
           rotateY: 45.2,
           distance: 30000,
-          isHelper: true,
+          isHelper: false,
           position: [1000, 1000, 1000],
           skyColor: 'rgba(255,255,255,1)',
           tabsName: '灯光1',
