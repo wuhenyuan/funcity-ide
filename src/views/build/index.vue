@@ -310,6 +310,8 @@ const buildMethod = {
       {
         onloadprocess: (num) => {
           if (state.loadingProcess !== num) {
+            console.log(state.loadingProcess, round(num * 100));
+
             state.loadingProcess = num;
             // eslint-disable-next-line no-restricted-globals
             if (isNaN(num)) {
