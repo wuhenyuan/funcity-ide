@@ -3,7 +3,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-11-28 10:57:06
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-04-10 11:55:08
+ * @LastEditTime: 2024-06-13 18:25:10
  * @Description: 灯光组 初始化
  */
 /* eslint-disable class-methods-use-this */
@@ -181,6 +181,47 @@ export default class LightsGroup {
     }
     this.lightGroup.add(spotLight);
     return spotLight;
+  }
+
+  switchLightHelper(options) {
+    const { index, isHelper, type } = options;
+    const helper = this.lightGroup.children.find((v) => v.cid === `${index}-helper`);
+    if (helper) {
+      helper.visible = isHelper;
+    } else {
+      this.createLightHelper(type, index, isHelper);
+    }
+  }
+
+  createLightHelper(type, index, isBool) {
+    const light = this.lightGroup.children.find((v) => v.cid === index);
+    if (!light) {
+      console.warn('该灯光不存在，无法创建辅助');
+      return;
+    }
+    let helper = null;
+    switch (type) {
+      case 'spotLight':
+        helper = new SpotLightHelper(light);
+        helper.name = 'spotLightHelper';
+        helper.cid = `${index}-helper`;
+        this.lightGroup.add(helper);
+        break;
+      case 'directionalLight':
+        helper = new DirectionalLightHelper(light, 1000);
+        helper.name = 'directionalLightHelper';
+        helper.cid = `${index}-helper`;
+        this.lightGroup.add(helper);
+        break;
+      default:
+        break;
+    }
+    helper.visible = !!isBool;
+    setTimeout(() => {
+      helper.update();
+    }, 200);
+    // eslint-disable-next-line consistent-return
+    return helper;
   }
 
   /**
