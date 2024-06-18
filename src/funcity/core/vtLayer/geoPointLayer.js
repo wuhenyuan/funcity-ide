@@ -179,6 +179,13 @@ class GeoPointLayer {
     curLayer.updateFtSymbol(key, val);
   }
 
+  changeRenderType(id, changeObj) {
+    const entity = this.resource[id];
+    if (!entity) return;
+    this.remove(id);
+    this.initLayerByConfig(changeObj, { isinit: true });
+  }
+
   toggle(id, isBool) {
     this.resource[id].toggle(isBool);
   }
