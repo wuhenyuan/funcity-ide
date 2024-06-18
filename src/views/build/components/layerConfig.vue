@@ -200,11 +200,11 @@
               </el-form-item>
             </ft-collapse-item>
           </div>
-          <el-form-item label="数据源地址">
+          <el-form-item label="url">
             <ft-input
               type="textarea"
               v-model="state.data.rightSideOptions.url"
-              placeholder="请输入数据源地址"
+              placeholder="请输入url"
               @change="handleChange('url', state.data.rightSideOptions.url, _)"
             />
           </el-form-item>
@@ -237,11 +237,11 @@
               />
             </el-form-item>
             <template v-if="state.data.layerType === 'wmts'">
-              <el-form-item label="数据源地址">
+              <el-form-item label="url">
                 <ft-input
                   type="textarea"
                   v-model="state.data.rightSideOptions.url"
-                  placeholder="请输入数据源地址"
+                  placeholder="请输入url"
                   @change="handleChange('url', state.data)"
                 />
               </el-form-item>
@@ -270,6 +270,14 @@
               </el-form-item>
             </template>
             <template v-if="state.data.layerType === 'wms'">
+              <el-form-item label="url">
+                <el-input
+                  type="textarea"
+                  v-model="state.data.rightSideOptions.urlTemplate"
+                  placeholder="请输入url"
+                  @change="handleChange('urlTemplate', state.data.rightSideOptions.urlTemplate, _)"
+                ></el-input>
+              </el-form-item>
               <el-form-item label="图层名称">
                 <el-input
                   v-model="state.data.rightSideOptions.layers"
@@ -282,13 +290,6 @@
                   v-model="state.data.rightSideOptions.crs"
                   placeholder="请输入坐标系"
                   @change="handleChange('crs', state.data.rightSideOptions.crs, _)"
-                ></el-input>
-              </el-form-item>
-              <el-form-item label="数据源地址">
-                <el-input
-                  v-model="state.data.rightSideOptions.urlTemplate"
-                  placeholder="请输入数据源地址"
-                  @change="handleChange('urlTemplate', state.data.rightSideOptions.urlTemplate, _)"
                 ></el-input>
               </el-form-item>
               <el-form-item label="样式">

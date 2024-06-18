@@ -19,11 +19,11 @@
       </el-select>
     </el-form-item>
     <template v-if="tileLayerType === 'wmts'">
+      <el-form-item label="url" :rules="rules.isRequired">
+        <el-input v-model="tileLayer.url" placeholder="请输入url"></el-input>
+      </el-form-item>
       <el-form-item label="图层名称" :rules="rules.isRequired">
         <el-input v-model="tileLayer.layer" placeholder="请输入图层名称"></el-input>
-      </el-form-item>
-      <el-form-item label="数据源地址" :rules="rules.isRequired">
-        <el-input v-model="tileLayer.url" placeholder="请输入数据源地址"></el-input>
       </el-form-item>
       <el-form-item label="数据格式" :rules="rules.isRequired">
         <el-select v-model="tileLayer.format" placeholder="">
@@ -43,14 +43,14 @@
       </el-form-item>
     </template>
     <template v-if="tileLayerType === 'wms'">
+      <el-form-item label="url" :rules="rules.isRequired">
+        <el-input v-model="wmsTileLayer.urlTemplate" placeholder="请输入url"></el-input>
+      </el-form-item>
       <el-form-item label="图层名称" :rules="rules.isRequired">
         <el-input v-model="wmsTileLayer.layers" placeholder="请输入图层名称"></el-input>
       </el-form-item>
       <el-form-item label="坐标系" :rules="rules.isRequired">
         <el-input v-model="wmsTileLayer.crs" placeholder="请输入坐标系"></el-input>
-      </el-form-item>
-      <el-form-item label="数据源地址" :rules="rules.isRequired">
-        <el-input v-model="wmsTileLayer.urlTemplate" placeholder="请输入数据源地址"></el-input>
       </el-form-item>
       <el-form-item label="样式" :rules="rules.isRequired">
         <el-input v-model="wmsTileLayer.style" placeholder="请输入样式"></el-input>

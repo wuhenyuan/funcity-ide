@@ -16,7 +16,7 @@ const tempCanvas = document.createElement('canvas');
 const getCanvas = () => {
   return tempCanvas;
 };
-const getBase64Image = (img, filterString) => {
+export const getBase64Image = (img, filterString) => {
   const canvas = getCanvas();
   canvas.width = img.width;
   canvas.height = img.height;

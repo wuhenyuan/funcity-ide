@@ -225,7 +225,6 @@ const getAssetDetailList = (current = 1) => {
   state.pageQuery.current = current;
   getVisualAssetDetailList(params, base)
     .then((res) => {
-      console.log(res.data);
       const { success, result } = res.data;
       if (!success) return;
       state.menuData = result.records;
