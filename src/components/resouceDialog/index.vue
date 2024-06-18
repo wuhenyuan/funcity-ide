@@ -390,6 +390,7 @@ onMounted(() => {
     color: rgba(255, 255, 255, 0.4) !important;
     text-align: center;
     padding: 0 20px !important;
+    width: 56px;
     cursor: pointer;
     &.active {
       color: #ffffff !important;
@@ -411,11 +412,11 @@ onMounted(() => {
 .resouce-body {
   height: calc(100% - 50px);
   box-sizing: border-box;
-  padding-top: 4px;
+  //padding-top: 4px;
   // background: #181a24;
   // padding: 10px 0;
   .menu {
-    width: 115px;
+    width: 96px;
     height: 100%;
     overflow: auto;
     text-align: center;
@@ -441,7 +442,7 @@ onMounted(() => {
     }
   }
   .content {
-    width: calc(100% - 115px);
+    width: calc(100% - 96px);
     // background: #181a24;
     .content-card {
       height: calc(100% - 40px);
