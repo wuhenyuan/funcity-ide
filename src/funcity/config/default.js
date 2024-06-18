@@ -571,6 +571,23 @@ export const Tiledefault = {
   }
 };
 
+export const WmsTilesDefault = {
+  type: 'TileLayer',
+  name: '底图',
+  id: 'base',
+  enable: true,
+  layerType: 'wms',
+  rightSideOptions: {
+    urlTemplate: 'https://ows.terrestris.de/osm/service',
+    layers: 'OSM-WMS',
+    format: 'image/png',
+    crs: 'EPSG:4326',
+    style: '',
+    version: '1.1.0',
+    transparent: true
+  }
+};
+
 export const Geo3DTilesDefault = {
   type: 'TileLayer',
   name: '倾斜摄影',
