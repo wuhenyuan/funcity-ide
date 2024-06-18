@@ -297,6 +297,34 @@ export const PointGeojsonRightOptions = {
       // 总是在最前面
       bringToTop: false
     }
+  },
+  // 聚合点配置
+  clusterStyle: {
+    // 基础纹理
+    baseMarkerFile: 'version-test/ddb80328-78a2-408b-913e-14981e8ad13b.png',
+    // 基础纹理宽度
+    baseMarkerWidth: 40,
+    // 基础纹理高度
+    baseMarkerHeight: 40,
+    // 最大聚合层级
+    maxClusterZoom: 18,
+    // 聚合纹理
+    markerFile: 'version-test/ddb80328-78a2-408b-913e-14981e8ad13b.png',
+
+    // 宽度
+    markerWidth: 40,
+    // 高度
+    markerHeight: 40,
+    // 文字水平偏移
+    textDx: 0,
+    // 文字垂直偏移
+    textDy: 0,
+    // 字体大小
+    textSize: 12,
+    // 字体粗细
+    textWeight: 500,
+    // 字体颜色
+    textFill: '#fff'
   }
 };
 // 面
@@ -579,5 +607,3 @@ export const ModelConfig = {
     colorSpace: 'srgb' // 颜色空间 ['srgb', 'srgb-linear']
   }
 };
-
-export const TubeConfig = {};
