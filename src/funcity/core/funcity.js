@@ -363,7 +363,7 @@ export class Funcity {
   }
 
   updateCityStyle(citys) {
-    return this.layerHandler.updateLayerStyle([citys]);
+    return this.layerHandler.updateLayersStyle([citys]);
   }
 
   resetLayerThree(layers) {
