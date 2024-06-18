@@ -584,7 +584,26 @@ export const WmsTilesDefault = {
     crs: 'EPSG:4326',
     style: '',
     version: '1.1.0',
-    transparent: true
+    transparent: true,
+    attribution:
+      '&copy; <a href="http://osm.org">OpenStreetMap</a> contributors, &copy; <a href="https://carto.com/">CARTO</a>',
+    isBaseLayer: false,
+    maskOptions: {
+      // 是否开启
+      enable: false,
+      // 亮度 0-800
+      brightness: 100,
+      // 对比度 0-200
+      contrast: 100,
+      // 色调 0-360
+      'hue-rotate': 0,
+      // 反转 0-100
+      invert: 0,
+      // 饱和度 0-600
+      saturate: 100,
+      // 深褐色 0-100
+      sepia: 0
+    }
   }
 };
 
