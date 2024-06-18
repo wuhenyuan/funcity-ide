@@ -1,0 +1,185 @@
+/* eslint-disable class-methods-use-this */
+/* eslint-disable guard-for-in */
+/* eslint-disable no-undef */
+/* eslint-disable no-restricted-syntax */
+/* eslint-disable no-continue */
+/*
+ * @Author: chris.c Chris.C@frontop.cn
+ * @Date: 2023-11-29 17:29:33
+ * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2024-06-04 11:38:01
+ * @FilePath: \funcity-ide\src\funcity\core\entity\point\NormalPoint.js
+ * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
+ */
+// import { HeatLayer } from 'maptalks.heatmap';
+import * as maptalks from 'maptalks';
+import { setMinioUrl } from '../../../config';
+
+export default class FtHeatmap {
+  constructor(viewer, geojson, options, eventBus) {
+    this.viewer = viewer;
+    this.geojson = geojson;
+    this.map = viewer.map;
+    this.eventBus = eventBus;
+    this.lyr = this.create(options.config, options.options);
+  }
+
+  // PointLayer实现
+  create(config, options) {
+    const { rightSideOptions } = config;
+    const layer = new PointLayer(config.id, {
+      minZoom: rightSideOptions.minZoom,
+      maxZoom: rightSideOptions.maxZoom,
+      visible: config.enabled
+    });
+    // const style = rightSideOptions.style[rightSideOptions.ftMarkerType];
+    symbol.markerFillOpacity = rightSideOptions.markerFillOpacity;
+    layer.setStyle([
+      {
+        filter: true,
+        renderPlugin: {
+          dataConfig: {
+            type: 'point'
+          },
+          sceneConfig: {
+            collision: true,
+            fading: false,
+            depthFunc: 'always'
+          },
+          type: 'icon'
+        },
+        symbol
+      }
+    ]);
+    layer.config({ altitude: rightSideOptions.altitude });
+    maptalks.GeoJSON.toGeometry(options.data).forEach((marker) => {
+      marker
+        .on('mouseenter', (e) => {
+          const { target } = e;
+          target.updateSymbol({
+            markerHeight: target._sizeSymbol.markerHeight * 1.5,
+            markerWidth: target._sizeSymbol.markerWidth * 1.5
+          });
+        })
+        .on('mouseout', (e) => {
+          const { target } = e;
+          target.updateSymbol({
+            markerHeight: target._sizeSymbol.markerHeight / 1.5,
+            markerWidth: target._sizeSymbol.markerWidth / 1.5
+          });
+          // 单体自己有symbol，则显示自己的symbol，否则则显示图层style的symbol，所以需要删除；
+          delete target._symbol;
+        })
+        .on('click', (e) => {
+          this.eventBus.activeInfo = {
+            layer: e.target.layer,
+            type: e.target.type,
+            options: e.target.properties
+          };
+          this.eventBus.pointLineChose();
+        })
+        .setProperties({
+          ...config
+        });
+      marker.addTo(layer);
+    });
+    // eslint-disable-next-line sonarjs/no-identical-functions
+    layer.on('renderercreate', () => {
+      if (!options.isinit) {
+        this.map.fitExtent(layer.getExtent());
+      }
+    });
+    layer.addTo(this.map.getLayer('group'));
+    return layer;
+  }
+
+  setBlur(blur) {
+    console.log(blur);
+  }
+
+  setColors(colors) {
+    console.log(colors);
+  }
+
+  // 更新normalPoint的样式
+  updateFtSymbol(k, value) {
+    console.log(k, value);
+    // let val = value;
+    // let key = k;
+    // if (key === 'blur') {
+    //   val = this.setBlur(value);
+    // }
+    // if (key === 'markerFillOpacity') {
+    //     val = this.setBlur(value);
+    // }
+    // if (key === 'markerWidth') {
+    //   this.markerWidth = val;
+    // }
+    // if (key === 'markerHeight') {
+    //   this.markerHeight = val;
+    // }
+    // switch (key) {
+    //   case 'maxZoom':
+    //   case 'minZoom':
+    //     this.lyr.setOptions({ [key]: val });
+    //     break;
+    //   case 'altitude':
+    //     this.setAltitude(val);
+    //     break;
+    //   case 'bringToTop':
+    //     this.lyr.bringToFront();
+    //     break;
+    //   case 'fitView':
+    //     this.fitView(this.lyr, val);
+    //     break;
+    //   case 'ftMarkerType':
+    //     this.changeFtMarkerType(val);
+    //     break;
+    //   default:
+    //     this.setStyle(key, val);
+    //     break;
+    // }
+  }
+
+  fitView(layer, isBool) {
+    const style = layer.getStyle();
+    const target = Array.isArray(style) ? style[0] : style;
+    if (isBool) {
+      const widthList = new Array(9).fill(1).map((v, i) => (i + 1) * 0.1);
+
+      target.symbol.markerHeight = {
+        stops: widthList.map((v) => [v * 22, this.markerHeight * v])
+      };
+      target.symbol.markerWidth = {
+        stops: widthList.map((v) => [v * 22, this.markerWidth * (v + 0.1)])
+      };
+    } else {
+      target.symbol.markerHeight = this.markerHeight;
+      target.symbol.markerWidth = this.markerWidth;
+    }
+    layer.setStyle([target]);
+  }
+
+  changeFtMarkerType(layer) {
+    const { rightSideOptions } = layer;
+    const symbols = rightSideOptions.style[rightSideOptions.ftMarkerType];
+    const symbol = this.setFtSymbol(symbols);
+    symbol.markerOpacity = rightSideOptions.markerFillOpacity;
+    const styles = this.lyr.getStyle();
+    const target = Array.isArray(styles) ? styles[0] : styles;
+    target.symbol = symbol;
+    this.lyr.setStyle([target]);
+  }
+
+  toggle(isBool) {
+    this.lyr[isBool ? 'show' : 'hide']();
+  }
+
+  destroy() {
+    this.lyr.remove();
+  }
+
+  setResUrl(url) {
+    return this.viewer.baseUrl ? this.viewer.baseUrl + url : setMinioUrl(url, this.viewer.baseUrl);
+  }
+}

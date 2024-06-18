@@ -326,6 +326,15 @@ export const PointGeojsonRightOptions = {
     textWeight: 500,
     // 字体颜色
     textFill: '#fff'
+  },
+  // 热力图配置
+  heatmapStyle: {
+    // 热力半径
+    radius: 15,
+    // 色带
+    colors: { 0.4: 'blue', 0.6: 'cyan', 0.7: 'lime', 0.8: 'yellow', 1.0: 'red' },
+    // 权重字段
+    valuefield: ''
   }
 };
 // 面
@@ -335,7 +344,7 @@ export const PolygonGeojsonRightOptions = {
   maxZoom: 22,
   minZoom: 0,
   // 图层类型
-  renderType: '区域面', // 区域面 || 建筑效果 || 水体效果
+  renderType: '区域面', // 区域面 || 建筑效果 || 水体效果22222
   planStyle: {
     // 离地高度(defaultAltitude)
     altitudeAddkey: 'height', // 加上字段 跟拔高设置一样
