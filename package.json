@@ -49,6 +49,7 @@
     "javascript-obfuscator": "^4.1.0",
     "lodash": "^4.17.21",
     "maptalks": "^1.0.0-rc.28",
+    "maptalks.heatmap": "^0.6.2",
     "maptalks.markercluster": "^0.8.8",
     "maptalks.three": "^0.38.1",
     "mitt": "^3.0.1",
