@@ -106,9 +106,15 @@ export const rules = {
   ]
 };
 export const tileType = [
-  { id: 1, label: 'wmts', value: 'wmts' }
-  // { id: 2, label: 'wms', value: 'wms' },
+  { id: 1, label: 'wmts', value: 'wmts' },
+  { id: 2, label: 'wms', value: 'wms' }
   // { id: 3, label: 'arcgis', value: 'arcgis' }
+];
+
+export const versionType = [
+  { id: 1, label: '1.1.0', value: '1.1.0' },
+  { id: 1, label: '1.1.1', value: '1.1.1' },
+  { id: 1, label: '1.3.0', value: '1.3.0' }
 ];
 
 export const maxGPUMemory = [
@@ -133,6 +139,16 @@ export const imageType = [
   { id: 2, label: 'jpeg', value: 'jpeg' },
   { id: 3, label: 'gif', value: 'gif' },
   { id: 4, label: 'tiles', value: 'tiles' }
+];
+
+export const wmsFormatType = [
+  { id: 1, label: 'image/png', value: 'image/png' },
+  { id: 2, label: 'image/jpg', value: 'image/jpg' }
+];
+
+export const wmsIsTransparent = [
+  { id: 1, label: 'true', value: true },
+  { id: 2, label: 'false', value: false }
 ];
 
 // 数据源

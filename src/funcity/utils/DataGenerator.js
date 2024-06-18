@@ -14,7 +14,8 @@ import {
   LineGeojsonRightOptions,
   PointGeojsonRightOptions,
   PolygonGeojsonRightOptions,
-  Tiledefault
+  Tiledefault,
+  WmsTilesDefault
 } from '../config/default';
 
 export default class DataGenerator {
@@ -93,19 +94,37 @@ export default class DataGenerator {
   }
 
   static generateTileDefault(data) {
-    const defaultdata = cloneDeep(Tiledefault);
-    defaultdata.layerType = data.type;
-    defaultdata.rightSideOptions.url = data.url;
-    defaultdata.rightSideOptions.layerName = data.layer;
-    defaultdata.rightSideOptions.layerFormat = data.format;
-    defaultdata.rightSideOptions.crs = data.crs;
-    defaultdata.rightSideOptions.token = data.token;
-    return defaultdata;
+    let defaultData;
+    switch (data.type) {
+      case 'wmts':
+        defaultData = cloneDeep(Tiledefault);
+        defaultData.layerType = data.type;
+        defaultData.rightSideOptions.url = data.url;
+        defaultData.rightSideOptions.layerName = data.layer;
+        defaultData.rightSideOptions.layerFormat = data.format;
+        defaultData.rightSideOptions.crs = data.crs;
+        defaultData.rightSideOptions.token = data.token;
+        break;
+      case 'wms':
+        defaultData = cloneDeep(WmsTilesDefault);
+        defaultData.layerType = data.type;
+        defaultData.rightSideOptions.urlTemplate = data.urlTemplate;
+        defaultData.rightSideOptions.layers = data.layers;
+        defaultData.rightSideOptions.format = data.format;
+        defaultData.rightSideOptions.crs = data.crs;
+        defaultData.rightSideOptions.style = data.style;
+        defaultData.rightSideOptions.version = data.version;
+        defaultData.rightSideOptions.transparent = data.transparent;
+        break;
+      default:
+        break;
+    }
+    return defaultData;
   }
 
   static generate3DTilesDefault(data) {
-    const defaultdata = cloneDeep(Geo3DTilesDefault);
-    defaultdata.rightSideOptions.url = data.url;
-    return defaultdata;
+    const defaultData = cloneDeep(Geo3DTilesDefault);
+    defaultData.rightSideOptions.url = data.url;
+    return defaultData;
   }
 }

@@ -236,37 +236,93 @@
                 @change="handleChange('layerType', state.data)"
               />
             </el-form-item>
-            <el-form-item label="数据源地址">
-              <ft-input
-                type="textarea"
-                v-model="state.data.rightSideOptions.url"
-                placeholder="请输入数据源地址"
-                @change="handleChange('url', state.data)"
-              />
-            </el-form-item>
-            <el-form-item label="数据格式">
-              <ft-select
-                v-model="state.data.rightSideOptions.layerFormat"
-                :dic="imageType"
-                placeholder="请选择"
-                @change="handleChange('layerFormat', state.data.rightSideOptions.layerFormat)"
-              />
-            </el-form-item>
-            <el-form-item label="坐标系">
-              <ft-input
-                v-model="state.data.rightSideOptions.crs"
-                placeholder="请输入坐标系"
-                @change="handleChange('crs', state.data)"
-              />
-            </el-form-item>
-            <el-form-item label="token">
-              <ft-input
-                type="textarea"
-                v-model="state.data.rightSideOptions.token"
-                placeholder="请输入token"
-                @change="handleChange('token', state.data.rightSideOptions.token)"
-              />
-            </el-form-item>
+            <template v-if="state.data.layerType === 'wmts'">
+              <el-form-item label="数据源地址">
+                <ft-input
+                  type="textarea"
+                  v-model="state.data.rightSideOptions.url"
+                  placeholder="请输入数据源地址"
+                  @change="handleChange('url', state.data)"
+                />
+              </el-form-item>
+              <el-form-item label="数据格式">
+                <ft-select
+                  v-model="state.data.rightSideOptions.layerFormat"
+                  :dic="imageType"
+                  placeholder="请选择"
+                  @change="handleChange('layerFormat', state.data.rightSideOptions.layerFormat)"
+                />
+              </el-form-item>
+              <el-form-item label="坐标系">
+                <ft-input
+                  v-model="state.data.rightSideOptions.crs"
+                  placeholder="请输入坐标系"
+                  @change="handleChange('crs', state.data)"
+                />
+              </el-form-item>
+              <el-form-item label="token">
+                <ft-input
+                  type="textarea"
+                  v-model="state.data.rightSideOptions.token"
+                  placeholder="请输入token"
+                  @change="handleChange('token', state.data.rightSideOptions.token)"
+                />
+              </el-form-item>
+            </template>
+            <template v-if="state.data.layerType === 'wms'">
+              <el-form-item label="图层名称">
+                <el-input
+                  v-model="state.data.rightSideOptions.layers"
+                  placeholder="请输入图层名称"
+                  @change="handleChange('layers', state.data.rightSideOptions.layers, _)"
+                ></el-input>
+              </el-form-item>
+              <el-form-item label="坐标系">
+                <el-input
+                  v-model="state.data.rightSideOptions.crs"
+                  placeholder="请输入坐标系"
+                  @change="handleChange('crs', state.data.rightSideOptions.crs, _)"
+                ></el-input>
+              </el-form-item>
+              <el-form-item label="数据源地址">
+                <el-input
+                  v-model="state.data.rightSideOptions.urlTemplate"
+                  placeholder="请输入数据源地址"
+                  @change="handleChange('urlTemplate', state.data.rightSideOptions.urlTemplate, _)"
+                ></el-input>
+              </el-form-item>
+              <el-form-item label="样式">
+                <el-input
+                  v-model="state.data.rightSideOptions.style"
+                  placeholder="请输入样式"
+                  @change="handleChange('style', state.data.rightSideOptions.style, _)"
+                ></el-input>
+              </el-form-item>
+              <el-form-item label="版本">
+                <ft-select
+                  v-model="state.data.rightSideOptions.version"
+                  :dic="state.options.versionData"
+                  placeholder="请选择"
+                  @change="handleChange('version', state.data.rightSideOptions.version, _)"
+                />
+              </el-form-item>
+              <el-form-item label="数据格式">
+                <ft-select
+                  v-model="state.data.rightSideOptions.format"
+                  :dic="state.options.wmsFormatData"
+                  placeholder="请选择"
+                  @change="handleChange('format', state.data.rightSideOptions.format, _)"
+                />
+              </el-form-item>
+              <el-form-item label="是否透明">
+                <ft-select
+                  v-model="state.data.rightSideOptions.transparent"
+                  :dic="state.options.isTransparent"
+                  placeholder="请选择"
+                  @change="handleChange('transparent', state.data.rightSideOptions.transparent, _)"
+                />
+              </el-form-item>
+            </template>
             <!-- <el-form-item label="设为底图">
             <el-checkbox
               :disabled="!isBaseLayer"
@@ -1693,7 +1749,10 @@ import {
   loadingAccuracy,
   tubeType,
   metricType,
-  colorSpaceType
+  colorSpaceType,
+  versionType,
+  wmsFormatType,
+  wmsIsTransparent
 } from '@/option/layerConfig';
 import { getDateTime } from '@/utils/util';
 import polygonConfig from '@/views/build/components/configuration/polygonConfig.vue';
@@ -1712,6 +1771,11 @@ const props = defineProps({
 const state = reactive({
   isSceneStatus: false,
   data: {},
+  options: {
+    versionData: versionType,
+    wmsFormatData: wmsFormatType,
+    isTransparent: wmsIsTransparent
+  },
   styleConfig: null,
   showZoom: false,
   zoomInterval: [0, 22],

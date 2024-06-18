@@ -2,46 +2,57 @@
  * @Description:
  * @Autor: cy
  * @Date: 2023-12-01 15:40:35
- * @LastEditors: cy
- * @LastEditTime: 2024-04-08 15:34:39
+ * @LastEditors: Liu
+ * @LastEditTime: 2024-06-18 10:54:23
  */
 /* eslint-disable sonarjs/no-identical-functions */
 import * as maptalks from 'maptalks';
 import { generateRandom } from '../../utils/common';
-import FTTileLayer from './tileLayer';
 
-export default class FTWmsTileLayer extends FTTileLayer {
+export default class FTWmsTileLayer {
   constructor(viewer, options) {
-    super(viewer, options);
     this.viewer = viewer;
     this.map = viewer.map;
     this.options = options;
     this.layer = null;
-    this.initlayer(options);
+    this.initOpts();
+    this.initLayer();
   }
 
-  initlayer(options) {
-    const opts = {
-      urlTemplate: this.options.rightSideOptions.url,
-      layers: this.options.rightSideOptions.layerName,
-      styles: '',
-      version: '1.3.0',
-      format: this.options.rightSideOptions.layerFormat,
-      transparent: true,
-      uppercase: true,
-      ...this.options.rightSideOptions
+  initOpts(options) {
+    const { crs, format, layers, style, transparent, urlTemplate, version } =
+      options ?? this.options.rightSideOptions;
+    this.opts = {
+      crs,
+      format,
+      layers,
+      style,
+      transparent,
+      urlTemplate,
+      version,
+      onload: this.options.onload
     };
+    if (options) {
+      this.remove();
+      this.initLayer();
+    }
+  }
+
+  initLayer(key, value) {
+    if (key) {
+      this.opts[key] = value;
+    }
     this.layer = new maptalks.WMSTileLayer(
       this.options.id ? this.options.id : generateRandom(),
-      opts
+      this.opts
     );
     if (this.options.rightSideOptions.isBaseLayer) {
       this.map.setBaseLayer(this.layer);
     } else {
       this.layer.addTo(this.viewer.groupLayer);
     }
-    if (options.onload) {
-      options.onload();
+    if (this.opts.onload) {
+      this.opts.onload();
     }
   }
 
@@ -49,6 +60,26 @@ export default class FTWmsTileLayer extends FTTileLayer {
     this.layer.setOptions({
       visible: isShow
     });
+  }
+
+  update(key, value) {
+    switch (key) {
+      case 'rightSideOptions':
+        this.initOpts(value);
+        break;
+      case 'crs':
+      case 'format':
+      case 'layers':
+      case 'style':
+      case 'transparent':
+      case 'urlTemplate':
+      case 'version':
+        this.remove();
+        this.initLayer(key, value);
+        break;
+      default:
+        break;
+    }
   }
 
   remove() {
