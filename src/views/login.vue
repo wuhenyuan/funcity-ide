@@ -6,7 +6,7 @@
       <span class="logo-name"> {{ state.systemName }} </span>
     </div>
     <div class="login-layout" ref="loginBox">
-      <div class="login-container enter-x-animation">
+      <div class="login-container enter-x-animation" v-if="!state.btnState">
         <el-form
           :model="loginForm"
           :rules="rules"
@@ -49,14 +49,23 @@
               </template> -->
             </el-input>
           </el-form-item>
-          <el-checkbox v-model="state.rememberActive">记住密码</el-checkbox>
+          <div class="flex flex-justify-between">
+            <el-checkbox v-model="state.rememberActive">记住密码</el-checkbox>
+            <span class="forget" @click="state.btnState = 'forget'">忘记密码</span>
+          </div>
           <el-form-item class="login-body-button login-button">
-            <el-button class="login-submit" type="primary" :loading="isLoading" @click="submit"
-              >登 录</el-button
-            >
+            <el-button class="login-submit" type="primary" :loading="isLoading" @click="submit">
+              登 录
+            </el-button>
+            <el-button class="register-submit login-submit" @click="register"> 注 册 </el-button>
           </el-form-item>
         </el-form>
       </div>
+      <registerVue @change="state.btnState = ''" v-if="state.btnState === 'register'"></registerVue>
+      <forgetPassword
+        @change="state.btnState = ''"
+        v-if="state.btnState === 'forget'"
+      ></forgetPassword>
     </div>
     <div class="login-footer">
       <span>{{ state.footerMsg }}</span>
@@ -72,6 +81,8 @@ import { Encrypt, Decrypt } from '@/utils/crypto';
 import { setToken, setActive, getActive, deleteActive, deleteSession } from '@/utils/auth';
 import { ElLoading, ElMessage } from 'element-plus';
 import LoadingController from '@/utils/loading';
+import registerVue from '@/views/register.vue';
+import forgetPassword from '@/views/forgetPassword.vue';
 
 const store = useStore();
 const route = useRoute();
@@ -84,7 +95,8 @@ const state = reactive({
   passIcon: 'iconfont-biyanjing',
   rememberActive: false,
   isLoading: false,
-  loadingInstance: null
+  loadingInstance: null,
+  btnState: ''
 });
 const validateForm = ref(null);
 const loginForm = reactive({
@@ -122,6 +134,7 @@ const changeActive = (info) => {
 //   }
 // };
 const submit = () => {
+  state.btnState = 'submit';
   validateForm.value.validate((flag) => {
     if (!flag) return;
     state.loadingInstance = ElLoading.service({
@@ -159,6 +172,9 @@ const submit = () => {
       }
     });
   });
+};
+const register = () => {
+  state.btnState = 'register';
 };
 onMounted(() => {
   nextTick(() => {
@@ -323,5 +339,21 @@ $assets: '@img';
     border-color: #454343;
     background: transparent;
   }
+}
+.forget {
+  color: rgb(96, 98, 102);
+  font-weight: 500;
+  font-size: 14px;
+  cursor: pointer;
+  &:hover {
+    color: #f0eaff;
+  }
+}
+.register-submit {
+  width: 100%;
+  height: 50px;
+  margin: 10px 0 0 0 !important;
+  background: transparent !important;
+  border-color: #454343 !important;
 }
 </style>

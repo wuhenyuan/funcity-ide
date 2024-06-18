@@ -280,6 +280,8 @@ export const allCityData = [
     name: '北京市',
     pinyin: 'beijing',
     adcode: '110000',
+    // 是否直辖市
+    isMunicipality: true,
     children: [
       {
         name: '北京市',
@@ -471,6 +473,7 @@ export const allCityData = [
     name: '天津市',
     pinyin: 'tianjin',
     adcode: '120000',
+    isMunicipality: true,
     children: [
       {
         name: '天津市',
@@ -661,6 +664,7 @@ export const allCityData = [
     name: '上海市',
     pinyin: 'shanghai',
     adcode: '310000',
+    isMunicipality: true,
     children: [
       {
         name: '上海市',
@@ -862,6 +866,7 @@ export const allCityData = [
     name: '重庆市',
     pinyin: 'chongqing',
     adcode: '500000',
+    isMunicipality: true,
     children: [
       {
         name: '重庆市',
