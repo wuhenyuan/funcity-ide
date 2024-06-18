@@ -301,20 +301,21 @@ export const PointGeojsonRightOptions = {
   // 聚合点配置
   clusterStyle: {
     // 基础纹理
-    baseMarkerFile: 'version-test/ddb80328-78a2-408b-913e-14981e8ad13b.png',
+    baseMarkerFile: 'version-test/assets/public…erial/20/8a985656-a1f3-41c4-9ab8-7a456b720a73.png',
     // 基础纹理宽度
     baseMarkerWidth: 40,
     // 基础纹理高度
     baseMarkerHeight: 40,
+
     // 最大聚合层级
     maxClusterZoom: 18,
     // 聚合纹理
-    markerFile: 'version-test/ddb80328-78a2-408b-913e-14981e8ad13b.png',
-
+    markerFile: 'version-test/assets/public…erial/20/8a985656-a1f3-41c4-9ab8-7a456b720a73.png',
     // 宽度
     markerWidth: 40,
     // 高度
     markerHeight: 40,
+
     // 文字水平偏移
     textDx: 0,
     // 文字垂直偏移
