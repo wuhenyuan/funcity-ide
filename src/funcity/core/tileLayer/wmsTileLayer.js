@@ -5,8 +5,8 @@
  * @LastEditors: Liu
  * @LastEditTime: 2024-06-18 10:54:23
  */
-/* eslint-disable sonarjs/no-identical-functions */
 import * as maptalks from 'maptalks';
+import { getBase64Image } from '@/funcity/core/tileLayer/tileLayer';
 import { generateRandom } from '../../utils/common';
 
 export default class FTWmsTileLayer {
@@ -20,7 +20,7 @@ export default class FTWmsTileLayer {
   }
 
   initOpts(options) {
-    const { crs, format, layers, style, transparent, urlTemplate, version } =
+    const { crs, format, layers, style, transparent, urlTemplate, version, maskOptions } =
       options ?? this.options.rightSideOptions;
     this.opts = {
       crs,
@@ -30,6 +30,7 @@ export default class FTWmsTileLayer {
       transparent,
       urlTemplate,
       version,
+      maskOptions,
       onload: this.options.onload
     };
     if (options) {
@@ -46,20 +47,61 @@ export default class FTWmsTileLayer {
       this.options.id ? this.options.id : generateRandom(),
       this.opts
     );
-    if (this.options.rightSideOptions.isBaseLayer) {
-      this.map.setBaseLayer(this.layer);
-    } else {
-      this.layer.addTo(this.viewer.groupLayer);
+    this.generateCssFilter(this.options.rightSideOptions.maskOptions);
+    this.loadImage = (csf) => {
+      return (img, url) => {
+        const remoteImage = new Image();
+        remoteImage.crossOrigin = 'anonymous';
+        remoteImage.onload = function () {
+          const base64 = getBase64Image(remoteImage, csf);
+          // eslint-disable-next-line no-param-reassign
+          img.src = base64;
+        };
+        remoteImage.src = url;
+      };
+    };
+    this.layer.on('renderercreate', (e) => {
+      this.originLoadTileImage = e.renderer.loadTileImage;
+      if (this.options.rightSideOptions.maskOptions.enable && !this.added) {
+        e.renderer.loadTileImage = this.loadImage(this.cssFilter);
+      }
+      if (this.opts.onload) {
+        this.opts.onload();
+      }
+      this.added = true;
+    });
+    this.layer.addTo(this.viewer.groupLayer);
+  }
+
+  reload(data) {
+    // eslint-disable-next-line no-case-declarations
+    const laborIndex = this.viewer.funcity.layerHandler.labor.tilelayers.findIndex(
+      (v) => v.options.id === this.options.id
+    );
+    this.viewer.funcity.layerHandler.labor.tilelayers.splice(laborIndex, 1);
+    let tileData = data;
+    if (!data.id) {
+      this.options.rightSideOptions = JSON.parse(JSON.stringify(tileData));
+      tileData = this.options;
     }
-    if (this.opts.onload) {
-      this.opts.onload();
-    }
+    this.layer.on('remove', () => {
+      this.layer = null;
+      this.viewer.funcity.layerHandler.loadTiles(tileData);
+    });
+    this.layer.clear();
+    this.remove();
   }
 
   switchVisible(isShow) {
     this.layer.setOptions({
       visible: isShow
     });
+  }
+
+  resetMaskOptions(params) {
+    this.generateCssFilter(params);
+    this.layer.clear();
+    this.layer._renderer.loadTileImage = this.loadImage(this.cssFilter);
   }
 
   update(key, value) {
@@ -77,8 +119,30 @@ export default class FTWmsTileLayer {
         this.remove();
         this.initLayer(key, value);
         break;
+      case 'brightness':
+      case 'contrast':
+      case 'hue-rotate':
+      case 'invert':
+      case 'saturate':
+      case 'sepia':
+        this.resetMaskOptions(value);
+        break;
+      case 'enable':
+        if (value) {
+          this.layer._renderer.loadTileImage = this.loadImage(this.cssFilter);
+        } else {
+          this.layer._renderer.loadTileImage = this.originLoadTileImage;
+        }
+        this.layer.clear();
+        break;
       default:
         break;
+    }
+  }
+
+  generateCssFilter(params) {
+    if (params) {
+      this.cssFilter = `sepia(${params.sepia}%) brightness(${params.brightness}%) invert(${params.invert}%) saturate(${params.saturate}%) hue-rotate(${params['hue-rotate']}deg) contrast(${params.contrast}%)`;
     }
   }
 
