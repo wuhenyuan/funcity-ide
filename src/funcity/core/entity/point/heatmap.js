@@ -44,8 +44,8 @@ export default class FtHeatmap {
       forceRenderOnRotating: true,
       forceRenderOnMoving: true,
       forceRenderOnZooming: true,
-      gradient: style.colors
-        ? style.colors
+      gradient: style.colors1
+        ? style.colors1
         : { 0.4: 'blue', 0.6: 'cyan', 0.7: 'lime', 0.8: 'yellow', 1.0: 'red' },
       radius: style.radius ? style.radius : 15,
       blur: style.blur ? style.blur : 20,
@@ -60,40 +60,43 @@ export default class FtHeatmap {
       return [fea.geometry.coordinates[0], fea.geometry.coordinates[1], value];
     });
     this.lyr.setData(points);
-    heatLayer.config({
-      gradient: style.colors
-        ? style.colors
+    this.lyr.config({
+      gradient: style.colors1
+        ? style.colors1
         : { 0.4: 'blue', 0.6: 'cyan', 0.7: 'lime', 0.8: 'yellow', 1.0: 'red' },
       radius: style.radius ? style.radius : 15,
       blur: style.blur ? style.blur : 20
     });
-    heatLayer.setOpacity(value);
+    this.lyr.setOpacity(value);
   }
 
   // 更新heatmap的样式
-  updateFtSymbol(k, value) {
+  updateFtSymbol(key, value) {
     switch (key) {
       case 'maxZoom':
       case 'minZoom':
         this.lyr.setOptions({ [key]: val });
         break;
-      case 'radius':
-        heatLayer.config({
+      case 'heatmapradius':
+        this.lyr.config({
           radius: value
         });
         break;
-      case 'gradient':
-        heatLayer.config({
+      case 'heatmapgradient':
+        this.lyr.config({
           gradient: value
         });
         break;
-      case 'blur':
-        heatLayer.config({
+      case 'heatmapblur':
+        this.lyr.config({
           blur: value
         });
         break;
-      case 'opacity':
-        heatLayer.setOpacity(value);
+      case 'heatmapvaluefield':
+        this.resetHeatmap(val);
+        break;
+      case 'heatmapopacity':
+        this.lyr.setOpacity(value);
         break;
       // 更新整个热力图
       case 'ftMarkerType':
