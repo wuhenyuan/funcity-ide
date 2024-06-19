@@ -6,7 +6,7 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-11-29 17:29:33
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-06-19 11:03:04
+ * @LastEditTime: 2024-06-19 15:48:17
  * @FilePath: \funcity-ide\src\funcity\core\entity\point\NormalPoint.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -89,7 +89,7 @@ export default class ClusterPoint {
         textDy: clusterStyle?.textDy || 0,
         textDx: clusterStyle?.textDx || 0,
         textSize: clusterStyle?.textSize || 12,
-        textWeight: clusterStyle?.textWeight || 500,
+        textWeight: ClusterPoint.getTextWeight(clusterStyle?.textWeight || 500),
         textFaceName: 'AlibabaPuHuiTiR,Microsoft YaHei,sans-serif',
         textFill: clusterStyle?.textFill || '#fff'
       },
@@ -186,6 +186,9 @@ export default class ClusterPoint {
     }
     symbol[key] = val;
     this.lyr.config({ textSymbol: symbol });
+    // 刷新lyr cache, 让字体效果和初始化一样回归中心;
+    this.lyr.getRenderer()._clusterNeedRedraw = true;
+    this.lyr.getRenderer().draw();
   }
 
   static getTextWeight(val) {
