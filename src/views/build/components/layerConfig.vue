@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-11-27 16:39:39
- * @LastEditTime: 2024-06-12 16:09:19
- * @LastEditors: su
+ * @LastEditTime: 2024-06-19 11:14:29
+ * @LastEditors: chris.c Chris.C@frontop.cn
  * @Description: 图层设置
  * @FilePath: \funcity-ide\src\views\build\components\layerConfig.vue
 -->
@@ -549,7 +549,13 @@
               @change="handleChange('altitude', state.data.rightSideOptions.style_tube.altitude, _)"
             />
           </el-form-item>
-          <el-form-item v-if="state.data.dataType === 'point'" label="拔高倍数">
+          <el-form-item
+            v-if="
+              state.data.dataType === 'point' &&
+              ['常规点'].includes(state.data.rightSideOptions.renderType)
+            "
+            label="拔高倍数"
+          >
             <ft-input
               type="number"
               :controls="false"
@@ -1164,6 +1170,7 @@
                         type="number"
                         v-model="state.data.rightSideOptions.clusterStyle.textWeight"
                         :min="0"
+                        :step="100"
                         bottomLabel="粗细"
                         @change="
                           handleChange(

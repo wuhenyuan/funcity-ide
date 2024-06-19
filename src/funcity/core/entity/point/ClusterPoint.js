@@ -6,7 +6,7 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-11-29 17:29:33
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-06-17 18:28:26
+ * @LastEditTime: 2024-06-19 11:03:04
  * @FilePath: \funcity-ide\src\funcity\core\entity\point\NormalPoint.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -21,7 +21,6 @@ export default class ClusterPoint {
     this.map = viewer.map;
     this.eventBus = eventBus;
     this.lyr = this._create(options.config, options.options);
-    window.clulayer = this;
   }
 
   createMarkers(config, options) {
@@ -33,14 +32,15 @@ export default class ClusterPoint {
         markerFile: this.setResUrl(
           clusterStyle?.baseMarkerFile || 'version-test/ddb80328-78a2-408b-913e-14981e8ad13b.png'
         ),
-        markerWidth: clusterStyle?.markerWidth || 40,
-        markerHeight: clusterStyle?.markerHeight || 40,
+        markerWidth: clusterStyle?.baseMarkerWidth || 40,
+        markerHeight: clusterStyle?.baseMarkerHeight || 40,
         markerOpacity: 1
       });
       marker
         .on('click', (e) => {
           this.eventBus.activeInfo = {
-            layer: e.target.layer,
+            name: e.target.properties?.name,
+            layer: e.target._layer,
             type: e.target.type,
             options: e.target.properties
           };
@@ -127,20 +127,18 @@ export default class ClusterPoint {
       case 'altitude':
         this.setAltitude(val);
         break;
-      case 'ftMarkerType':
-        // this.changeFtMarkerType(val);
-        break;
-      case 'baseMarkerFile':
-        this.updateBaseMarker('baseMarkerFile', val);
-        break;
       case 'markerFile':
         this.setMarkerStyle(key, val);
+        break;
+      case 'baseMarkerFile':
+      case 'baseMarkerHeight':
+      case 'baseMarkerWidth':
+        this.updateBaseMarker(key, val);
         break;
       case 'markerOpacity':
       case 'markerWidth':
       case 'markerHeight':
         this.setMarkerStyle(key, val);
-        this.updateBaseMarker(key, val);
         break;
       case 'textDx':
       case 'textDy':
@@ -162,6 +160,10 @@ export default class ClusterPoint {
     let key = k;
     if (k === 'baseMarkerFile') {
       key = 'markerFile';
+    } else if (key === 'baseMarkerWidth') {
+      key = 'markerWidth';
+    } else if (key === 'baseMarkerHeight') {
+      key = 'markerHeight';
     }
     this.markers.forEach((marker) => {
       marker.updateSymbol({
@@ -179,8 +181,20 @@ export default class ClusterPoint {
       console.warn('no textSymbol params');
       return;
     }
+    if (key === 'textWeight') {
+      // eslint-disable-next-line no-param-reassign
+      val = ClusterPoint.getTextWeight(val);
+    }
     symbol[key] = val;
     this.lyr.config({ textSymbol: symbol });
+  }
+
+  static getTextWeight(val) {
+    // eslint-disable-next-line radix
+    const a = parseInt(val / 100) * 100;
+    // eslint-disable-next-line no-param-reassign, prettier/prettier, no-nested-ternary
+    val = a < 100 ? 100 : (a > 900 ? 900 : a);
+    return val;
   }
 
   /**
