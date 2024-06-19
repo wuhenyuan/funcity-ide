@@ -65,7 +65,7 @@ export default class ClusterPoint {
     const layer = new ClusterLayer(config.id, this.markers, {
       minZoom: rightSideOptions.minZoom,
       maxZoom: rightSideOptions.maxZoom,
-      visible: config.enabled,
+      visible: config.enable,
 
       maxClusterZoom: clusterStyle?.maxClusterZoom || 18,
       symbol: {
@@ -100,7 +100,6 @@ export default class ClusterPoint {
     });
 
     // layer.config({ altitude: rightSideOptions.altitude });
-
     layer.on('renderercreate', () => {
       if (!options.isinit) {
         this.map.fitExtent(layer.getExtent());
@@ -229,6 +228,10 @@ export default class ClusterPoint {
     const target = Array.isArray(styles) ? styles[0] : styles;
     target.symbol = symbol;
     this.lyr.setStyle([target]);
+  }
+
+  fitExtent() {
+    this.map.fitExtent(this.lyr.getExtent());
   }
 
   setAltitude(alt) {
