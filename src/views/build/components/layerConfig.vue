@@ -324,6 +324,16 @@
                 />
               </el-form-item>
             </template>
+            <template v-if="state.data.layerType === 'arcgis'">
+              <el-form-item label="url">
+                <el-input
+                  type="textarea"
+                  v-model="state.data.rightSideOptions.urlTemplate"
+                  placeholder="请输入url"
+                  @change="handleChange('urlTemplate', state.data.rightSideOptions.urlTemplate, _)"
+                />
+              </el-form-item>
+            </template>
             <!-- <el-form-item label="设为底图">
             <el-checkbox
               :disabled="!isBaseLayer"

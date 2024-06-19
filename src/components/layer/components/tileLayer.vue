@@ -86,6 +86,11 @@
         </el-select>
       </el-form-item>
     </template>
+    <template v-if="tileLayerType === 'arcgis'">
+      <el-form-item label="url" :rules="rules.isRequired">
+        <el-input v-model="arcgisTileLayer.url" placeholder="请输入url"></el-input>
+      </el-form-item>
+    </template>
   </el-form>
   <div class="form-footer">
     <el-button type="primary" @click="handleSubmit(tileLayerType)">确认</el-button>
@@ -129,6 +134,10 @@ const wmsTileLayer = reactive({
   crs: 'EPSG:3857',
   transparent: true
 });
+const arcgisTileLayer = reactive({
+  type: 'arcgis',
+  url: 'https://server.arcgisonline.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
+});
 const handleSubmit = (type) => {
   tileLayerForm.value.validate((flag) => {
     if (!flag) return;
@@ -144,6 +153,12 @@ const handleSubmit = (type) => {
         store.commit('updateActiveField', {
           fields: ['layerInfo'],
           values: [{ name: '瓦片图层', data: DataGenerator.generateTileDefault(wmsTileLayer) }]
+        });
+        break;
+      case 'arcgis':
+        store.commit('updateActiveField', {
+          fields: ['layerInfo'],
+          values: [{ name: '瓦片图层', data: DataGenerator.generateTileDefault(arcgisTileLayer) }]
         });
         break;
       default:
