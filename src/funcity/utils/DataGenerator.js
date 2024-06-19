@@ -10,6 +10,7 @@
 import { cloneDeep } from 'lodash';
 import { GeoJSONUtil } from 'maptalks.three';
 import {
+  ArcTilesDefault,
   Geo3DTilesDefault,
   LineGeojsonRightOptions,
   PointGeojsonRightOptions,
@@ -115,6 +116,11 @@ export default class DataGenerator {
         defaultData.rightSideOptions.style = data.style;
         defaultData.rightSideOptions.version = data.version;
         defaultData.rightSideOptions.transparent = data.transparent;
+        break;
+      case 'arcgis':
+        defaultData = cloneDeep(ArcTilesDefault);
+        defaultData.layerType = data.type;
+        defaultData.rightSideOptions.urlTemplate = data.url;
         break;
       default:
         break;

@@ -6,7 +6,7 @@
  * @LastEditTime: 2024-06-18 10:54:23
  */
 import * as maptalks from 'maptalks';
-import { getBase64Image } from '@/funcity/core/tileLayer/tileLayer';
+import { getBase64Image } from './tileLayer';
 import { generateRandom } from '../../utils/common';
 
 export default class FTWmsTileLayer {
