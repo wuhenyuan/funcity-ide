@@ -2,7 +2,7 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-11-07 16:07:10
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-06-05 10:26:09
+ * @LastEditTime: 2024-06-19 10:42:58
  * @FilePath: \funcity-ide\src\funcity\core\vtLayer\geoPointLayer.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -11,6 +11,7 @@ import * as maptalks from 'maptalks';
 import { PointLayer } from '@maptalks/gl-layers';
 import { setMinioUrl } from '../../config';
 import NormalPoint from '../entity/point/NormalPoint';
+import ClusterPoint from '../entity/point/ClusterPoint';
 import { get } from '../../utils/axios';
 
 class GeoPointLayer {
@@ -168,6 +169,15 @@ class GeoPointLayer {
       this.resource[config.id] = np;
     } else if (renderType === '热力图') {
       console.log('热力图');
+    } else if (renderType === '点聚合') {
+      const optionsCopy = options;
+      optionsCopy.data = geojson;
+      const data = {
+        config,
+        options: optionsCopy
+      };
+      const np = new ClusterPoint(this.viewer, geojson, data, this.eventBus);
+      this.resource[config.id] = np;
     }
     if (options.onload) {
       options.onload();
@@ -176,6 +186,14 @@ class GeoPointLayer {
 
   update(id, key, val) {
     const curLayer = this.resource[id];
+    if (!curLayer) {
+      console.warn('没有该点图层');
+      return;
+    }
+    if (key === 'renderType') {
+      this.changeRenderType(id, val);
+      return;
+    }
     curLayer.updateFtSymbol(key, val);
   }
 
