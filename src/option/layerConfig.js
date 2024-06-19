@@ -107,8 +107,8 @@ export const rules = {
 };
 export const tileType = [
   { id: 1, label: 'wmts', value: 'wmts' },
-  { id: 2, label: 'wms', value: 'wms' }
-  // { id: 3, label: 'arcgis', value: 'arcgis' }
+  { id: 2, label: 'wms', value: 'wms' },
+  { id: 3, label: 'arcgis', value: 'arcgis' }
 ];
 
 export const versionType = [
@@ -466,7 +466,7 @@ export const layerPointsDic = [
   {
     label: '点聚合',
     value: '点聚合',
-    disabled: true
+    disabled: false
   },
   {
     label: '网格聚合',
