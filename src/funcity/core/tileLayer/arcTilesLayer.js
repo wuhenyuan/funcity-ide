@@ -15,7 +15,7 @@ export default class FTArcGISLayer {
   initOpts(options) {
     const { urlTemplate, maskOptions } = options ?? this.options.rightSideOptions;
     this.opts = {
-      urlTemplate,
+      urlTemplate: `${urlTemplate}/tile/{z}/{y}/{x}`,
       maskOptions,
       onload: this.options.onload
     };
@@ -97,7 +97,7 @@ export default class FTArcGISLayer {
         break;
       case 'urlTemplate':
         this.remove();
-        this.initLayer(key, value);
+        this.initLayer(key, `${value}/tile/{z}/{y}/{x}`);
         break;
       case 'brightness':
       case 'contrast':
