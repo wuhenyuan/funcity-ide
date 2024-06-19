@@ -12,133 +12,97 @@
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
 // import { HeatLayer } from 'maptalks.heatmap';
+import * as turf from '@turf/turf';
 import * as maptalks from 'maptalks';
+import { HeatLayer } from 'maptalks.heatmap';
 import { setMinioUrl } from '../../../config';
 
 export default class FtHeatmap {
   constructor(viewer, geojson, options, eventBus) {
     this.viewer = viewer;
     this.geojson = geojson;
+    this.extent = turf.bbox(geojson);
     this.map = viewer.map;
     this.eventBus = eventBus;
     this.lyr = this.create(options.config, options.options);
+    this.getExtent = () => {
+      return new maptalks.Extent(...this.extent);
+    };
   }
 
   // PointLayer实现
   create(config, options) {
+    console.log(options);
     const { rightSideOptions } = config;
-    const layer = new PointLayer(config.id, {
-      minZoom: rightSideOptions.minZoom,
-      maxZoom: rightSideOptions.maxZoom,
-      visible: config.enabled
+    const style = rightSideOptions.heatmapStyle;
+    const points = this.geojson.features.map((fea) => {
+      const value = fea.properties[style.valuefield] ? fea.properties[style.valuefield] : 1;
+      return [fea.geometry.coordinates[0], fea.geometry.coordinates[1], value];
     });
-    // const style = rightSideOptions.style[rightSideOptions.ftMarkerType];
-    symbol.markerFillOpacity = rightSideOptions.markerFillOpacity;
-    layer.setStyle([
-      {
-        filter: true,
-        renderPlugin: {
-          dataConfig: {
-            type: 'point'
-          },
-          sceneConfig: {
-            collision: true,
-            fading: false,
-            depthFunc: 'always'
-          },
-          type: 'icon'
-        },
-        symbol
-      }
-    ]);
-    layer.config({ altitude: rightSideOptions.altitude });
-    maptalks.GeoJSON.toGeometry(options.data).forEach((marker) => {
-      marker
-        .on('mouseenter', (e) => {
-          const { target } = e;
-          target.updateSymbol({
-            markerHeight: target._sizeSymbol.markerHeight * 1.5,
-            markerWidth: target._sizeSymbol.markerWidth * 1.5
-          });
-        })
-        .on('mouseout', (e) => {
-          const { target } = e;
-          target.updateSymbol({
-            markerHeight: target._sizeSymbol.markerHeight / 1.5,
-            markerWidth: target._sizeSymbol.markerWidth / 1.5
-          });
-          // 单体自己有symbol，则显示自己的symbol，否则则显示图层style的symbol，所以需要删除；
-          delete target._symbol;
-        })
-        .on('click', (e) => {
-          this.eventBus.activeInfo = {
-            layer: e.target.layer,
-            type: e.target.type,
-            options: e.target.properties
-          };
-          this.eventBus.pointLineChose();
-        })
-        .setProperties({
-          ...config
-        });
-      marker.addTo(layer);
-    });
-    // eslint-disable-next-line sonarjs/no-identical-functions
-    layer.on('renderercreate', () => {
-      if (!options.isinit) {
-        this.map.fitExtent(layer.getExtent());
-      }
-    });
-    layer.addTo(this.map.getLayer('group'));
-    return layer;
+    return new HeatLayer(config.id, points, {
+      heatValueScale: 1,
+      forceRenderOnRotating: true,
+      forceRenderOnMoving: true,
+      forceRenderOnZooming: true,
+      gradient: style.colors
+        ? style.colors
+        : { 0.4: 'blue', 0.6: 'cyan', 0.7: 'lime', 0.8: 'yellow', 1.0: 'red' },
+      radius: style.radius ? style.radius : 15,
+      blur: style.blur ? style.blur : 20,
+      opacity: style.opacity ? style.opacity : 0.5
+    }).addTo(this.map);
   }
 
-  setBlur(blur) {
-    console.log(blur);
+  resetHeatmap(rigthopt) {
+    const style = rigthopt.heatmapStyle;
+    const points = this.geojson.features.map((fea) => {
+      const value = fea.properties[style.valuefield] ? fea.properties[style.valuefield] : 1;
+      return [fea.geometry.coordinates[0], fea.geometry.coordinates[1], value];
+    });
+    this.lyr.setData(points);
+    heatLayer.config({
+      gradient: style.colors
+        ? style.colors
+        : { 0.4: 'blue', 0.6: 'cyan', 0.7: 'lime', 0.8: 'yellow', 1.0: 'red' },
+      radius: style.radius ? style.radius : 15,
+      blur: style.blur ? style.blur : 20
+    });
+    heatLayer.setOpacity(value);
   }
 
-  setColors(colors) {
-    console.log(colors);
-  }
-
-  // 更新normalPoint的样式
+  // 更新heatmap的样式
   updateFtSymbol(k, value) {
-    console.log(k, value);
-    // let val = value;
-    // let key = k;
-    // if (key === 'blur') {
-    //   val = this.setBlur(value);
-    // }
-    // if (key === 'markerFillOpacity') {
-    //     val = this.setBlur(value);
-    // }
-    // if (key === 'markerWidth') {
-    //   this.markerWidth = val;
-    // }
-    // if (key === 'markerHeight') {
-    //   this.markerHeight = val;
-    // }
-    // switch (key) {
-    //   case 'maxZoom':
-    //   case 'minZoom':
-    //     this.lyr.setOptions({ [key]: val });
-    //     break;
-    //   case 'altitude':
-    //     this.setAltitude(val);
-    //     break;
-    //   case 'bringToTop':
-    //     this.lyr.bringToFront();
-    //     break;
-    //   case 'fitView':
-    //     this.fitView(this.lyr, val);
-    //     break;
-    //   case 'ftMarkerType':
-    //     this.changeFtMarkerType(val);
-    //     break;
-    //   default:
-    //     this.setStyle(key, val);
-    //     break;
-    // }
+    switch (key) {
+      case 'maxZoom':
+      case 'minZoom':
+        this.lyr.setOptions({ [key]: val });
+        break;
+      case 'radius':
+        heatLayer.config({
+          radius: value
+        });
+        break;
+      case 'gradient':
+        heatLayer.config({
+          gradient: value
+        });
+        break;
+      case 'blur':
+        heatLayer.config({
+          blur: value
+        });
+        break;
+      case 'opacity':
+        heatLayer.setOpacity(value);
+        break;
+      // 更新整个热力图
+      case 'ftMarkerType':
+        this.resetHeatmap(val);
+        break;
+
+      default:
+        break;
+    }
   }
 
   fitView(layer, isBool) {

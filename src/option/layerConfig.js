@@ -456,7 +456,7 @@ export const layerPointsDic = [
   {
     label: '热力图',
     value: '热力图',
-    disabled: true
+    disabled: false
   },
   {
     label: '海量点',

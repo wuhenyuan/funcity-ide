@@ -12,6 +12,8 @@ import { PointLayer } from '@maptalks/gl-layers';
 import { setMinioUrl } from '../../config';
 import NormalPoint from '../entity/point/NormalPoint';
 import ClusterPoint from '../entity/point/ClusterPoint';
+// import NormalPoint from '../entity/point/NormalPoint';
+import FtHeatmap from '../entity/point/heatmap';
 import { get } from '../../utils/axios';
 
 class GeoPointLayer {
@@ -154,12 +156,16 @@ class GeoPointLayer {
     if (!layer3d || !layer3d.fitExtent) {
       return;
     }
-    layer3d.fitExtent();
+    if (this.resource[layer.id].getExtent) {
+      this.map.fitExtent(this.resource[layer.id].getExtent());
+    } else {
+      layer3d.fitExtent();
+    }
   }
 
   createPoint(geojson, config, options) {
     const { renderType } = config.rightSideOptions;
-    if (renderType === '常规点' || renderType === '点聚合') {
+    if (renderType === '常规点' || renderType === '点聚合' || renderType === '热力图') {
       const optionsCopy = options;
       optionsCopy.data = geojson;
       const data = {
@@ -170,12 +176,12 @@ class GeoPointLayer {
       let np = null;
       if (renderType === '常规点') {
         np = new NormalPoint(this.viewer, geojson, data, this.eventBus);
-      } else {
+      } else if (renderType === '点聚合') {
         np = new ClusterPoint(this.viewer, geojson, data, this.eventBus);
+      } else if (renderType === '热力图') {
+        np = new FtHeatmap(this.viewer, geojson, data, this.eventBus);
       }
       this.resource[config.id] = np;
-    } else if (renderType === '热力图') {
-      console.log('热力图');
     }
     if (options.onload) {
       options.onload();

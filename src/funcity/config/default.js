@@ -307,7 +307,6 @@ export const PointGeojsonRightOptions = {
     baseMarkerWidth: 40,
     // 基础纹理高度
     baseMarkerHeight: 40,
-
     // 最大聚合层级
     maxClusterZoom: 18,
     // 聚合纹理
@@ -317,7 +316,6 @@ export const PointGeojsonRightOptions = {
     markerWidth: 40,
     // 高度
     markerHeight: 40,
-
     // 文字水平偏移
     textDx: 0,
     // 文字垂直偏移
@@ -336,7 +334,10 @@ export const PointGeojsonRightOptions = {
     // 色带
     colors: { 0.4: 'blue', 0.6: 'cyan', 0.7: 'lime', 0.8: 'yellow', 1.0: 'red' },
     // 权重字段
-    valuefield: ''
+    valuefield: '',
+    blur: 30,
+    // 透明度
+    opacity: 1
   }
 };
 // 面
@@ -346,7 +347,7 @@ export const PolygonGeojsonRightOptions = {
   maxZoom: 22,
   minZoom: 0,
   // 图层类型
-  renderType: '区域面', // 区域面 || 建筑效果 || 水体效果22222
+  renderType: '区域面', // 区域面 || 建筑效果 || 水体效果
   planStyle: {
     // 离地高度(defaultAltitude)
     altitudeAddkey: 'height', // 加上字段 跟拔高设置一样
@@ -596,26 +597,7 @@ export const WmsTilesDefault = {
     crs: 'EPSG:4326',
     style: '',
     version: '1.1.0',
-    transparent: true,
-    attribution:
-      '&copy; <a href="http://osm.org">OpenStreetMap</a> contributors, &copy; <a href="https://carto.com/">CARTO</a>',
-    isBaseLayer: false,
-    maskOptions: {
-      // 是否开启
-      enable: false,
-      // 亮度 0-800
-      brightness: 100,
-      // 对比度 0-200
-      contrast: 100,
-      // 色调 0-360
-      'hue-rotate': 0,
-      // 反转 0-100
-      invert: 0,
-      // 饱和度 0-600
-      saturate: 100,
-      // 深褐色 0-100
-      sepia: 0
-    }
+    transparent: true
   }
 };
 
