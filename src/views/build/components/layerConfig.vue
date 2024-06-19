@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-11-27 16:39:39
- * @LastEditTime: 2024-06-19 11:14:29
+ * @LastEditTime: 2024-06-19 15:56:03
  * @LastEditors: chris.c Chris.C@frontop.cn
  * @Description: 图层设置
  * @FilePath: \funcity-ide\src\views\build\components\layerConfig.vue
@@ -1075,7 +1075,7 @@
                   @change="handleChange('heatmapvaluefield', state.data.rightSideOptions, _)"
                 />
               </el-form-item>
-              <el-form-item label="热度色带">
+              <!-- <el-form-item label="热度色带">
                 <ft-color-picker
                   v-model="state.data.rightSideOptions.heatmapStyle.colors"
                   type="gradientColor"
@@ -1088,7 +1088,7 @@
                     )
                   "
                 />
-              </el-form-item>
+              </el-form-item> -->
             </template>
             <template v-if="state.data.rightSideOptions.renderType === '点聚合'">
               <el-form-item label="最大聚合等级">
