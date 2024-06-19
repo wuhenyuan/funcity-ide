@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-31 14:20:50
- * @LastEditTime: 2024-05-22 16:36:19
+ * @LastEditTime: 2024-06-19 10:20:46
  * @LastEditors: chris.c Chris.C@frontop.cn
  * @Description: 场景设置
  * @FilePath: \funcity-ide\src\views\build\components\environment.vue
@@ -451,6 +451,9 @@ const handleRomas = (params) => {
       if (romesTabsName.value.length === 1) {
         ElMessage.warning('不可删除!');
         return;
+      }
+      if (state.romasTabsIndex === state.viewsConfig.roams.length - 1) {
+        state.romasTabsIndex = state.viewsConfig.roams.length - 2;
       }
       romesTabsName.value.pop();
       state.viewsConfig.roams.pop();
