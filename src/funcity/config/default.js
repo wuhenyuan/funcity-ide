@@ -627,8 +627,7 @@ export const ArcTilesDefault = {
   enable: true,
   layerType: 'arcgis',
   rightSideOptions: {
-    urlTemplate:
-      'https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+    urlTemplate: 'https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer',
     attribution:
       '&copy; <a href="http://osm.org">OpenStreetMap</a> contributors, &copy; <a href="https://carto.com/">ArcGIS</a>',
     isBaseLayer: false,

@@ -136,7 +136,7 @@ const wmsTileLayer = reactive({
 });
 const arcgisTileLayer = reactive({
   type: 'arcgis',
-  url: 'https://server.arcgisonline.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
+  url: 'https://server.arcgisonline.com/arcgis/rest/services/World_Imagery/MapServer'
 });
 const handleSubmit = (type) => {
   tileLayerForm.value.validate((flag) => {
