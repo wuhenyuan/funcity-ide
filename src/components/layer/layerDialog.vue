@@ -74,13 +74,21 @@ const state = reactive({
       label: '矢量',
       name: '矢量',
       type: 0,
-      resourceType: 4,
+      resourceType: [4, 6],
       mode: 'systemCityGroups',
       base: '/city',
       template: resouceDialog,
       disabled: true,
       accept: acceptList[4],
-      typeList: [{ id: 1, label: '矢量', value: 4 }]
+      typeList: [
+        { id: 1, label: 'json/geojson', value: 4 },
+        {
+          id: 2,
+          label: 'zip',
+          value: 6,
+          tip: '*.shp文件打包压缩成*.zip后上传,单个文件不可超过100M'
+        }
+      ]
     },
     {
       id: 5,

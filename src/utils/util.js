@@ -241,7 +241,7 @@ export const trim = (str) => {
 };
 // 获取文件格式
 export const getFileType = (res) => {
-  if (!res) return null;
+  if (!res || typeof res !== 'string') return null;
   const regex = /\.(\w+)$/;
   const match = res.match(regex);
   return match ? match[1] : null;

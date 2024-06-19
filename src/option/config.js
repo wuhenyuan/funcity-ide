@@ -185,15 +185,22 @@ export const acceptList = {
   2: ['.mp4', '.webm'],
   3: ['.hdr', '.png', '.jpg'],
   4: ['.geojson', '.json'],
-  5: ['.zip']
+  5: ['.zip'],
+  6: ['.zip']
 };
 export const acceptTypeList = [
   { id: 0, label: '模型', value: 0 },
   { id: 1, label: '图片', value: 1 },
   { id: 2, label: '视频', value: 2 },
   { id: 2, label: 'hdr', value: 3 },
-  { id: 4, label: '矢量', value: 4 },
-  { id: 3, label: 'zip压缩包', value: 5 }
+  { id: 4, label: '矢量(json/geojson)', value: 4 },
+  { id: 3, label: 'zip压缩包', value: 5 },
+  {
+    id: 5,
+    label: 'Shapefile',
+    value: 6,
+    tip: '*.shp文件打包压缩成*.zip后上传,单个文件不可超过100M'
+  }
 ];
 
 export const acceptName = ['modle', 'icon', 'video', 'hdr', 'geojson', 'zip'];

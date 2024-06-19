@@ -10,15 +10,15 @@
       <div class="form-title">忘记密码</div>
       <el-form-item prop="email">
         <div class="flex canSendCaptchaContent">
-          <el-input v-model="forgotForm.email" placeholder="邮箱，用于接收验证码"> </el-input>
+          <ft-input v-model="forgotForm.email" placeholder="邮箱，用于接收验证码"> </ft-input>
           <div
             class="canSendCaptcha"
             v-if="state.canSendCaptcha"
-            slot="append"
             icon="el-icon-s-promotion"
             @click="handleSendCaptcha"
             :disabled="sendingCaptcha"
           >
+            <span class="iconfont iconfont-fabu1"></span>
             发送验证码
           </div>
           <div
@@ -31,7 +31,7 @@
         </div>
       </el-form-item>
       <el-form-item prop="captcha">
-        <el-input v-model="forgotForm.captcha" placeholder="验证码"></el-input>
+        <ft-input v-model="forgotForm.captcha" placeholder="验证码"></ft-input>
       </el-form-item>
       <el-form-item prop="newPassword">
         <el-input
@@ -224,7 +224,7 @@ $assets: '@img';
   height: 42px;
 }
 .canSendCaptcha {
-  width: 100px;
+  width: 130px;
   height: 42px;
   line-height: 42px;
   text-align: center;
