@@ -1032,7 +1032,7 @@
                   v-model="state.data.rightSideOptions.heatmapStyle.radius"
                   @change="
                     handleChange(
-                      'maxClusterZoom',
+                      'heatmapradius',
                       state.data.rightSideOptions.heatmapStyle.radius,
                       _
                     )
@@ -1047,7 +1047,9 @@
                   type="input"
                   showInput
                   v-model="state.data.rightSideOptions.heatmapStyle.blur"
-                  @change="handleChange('blur', state.data.rightSideOptions.heatmapStyle.blur, _)"
+                  @change="
+                    handleChange('heatmapblur', state.data.rightSideOptions.heatmapStyle.blur, _)
+                  "
                 />
               </el-form-item>
               <el-form-item label="透明度">
@@ -1059,20 +1061,18 @@
                   showInput
                   v-model="state.data.rightSideOptions.heatmapStyle.opacity"
                   @change="
-                    handleChange('opacity', state.data.rightSideOptions.heatmapStyle.opacity, _)
+                    handleChange(
+                      'heatmapopacity',
+                      state.data.rightSideOptions.heatmapStyle.opacity,
+                      _
+                    )
                   "
                 />
               </el-form-item>
               <el-form-item label="权重字段">
                 <ft-input
                   v-model="state.data.rightSideOptions.heatmapStyle.valuefield"
-                  @change="
-                    handleChange(
-                      'valuefield',
-                      state.data.rightSideOptions.heatmapStyle.valuefield,
-                      _
-                    )
-                  "
+                  @change="handleChange('heatmapvaluefield', state.data.rightSideOptions, _)"
                 />
               </el-form-item>
               <el-form-item label="热度色带">
@@ -1081,7 +1081,11 @@
                   type="gradientColor"
                   showInput
                   @change="
-                    handleChange('colors', state.data.rightSideOptions.heatmapStyle.colors, _)
+                    handleChange(
+                      'heatmapgradient',
+                      state.data.rightSideOptions.heatmapStyle.colors,
+                      _
+                    )
                   "
                 />
               </el-form-item>
