@@ -1021,6 +1021,71 @@
                 </el-form-item>
               </el-tab-pane>
             </el-tabs>
+            <template v-if="state.data.rightSideOptions.renderType === '热力图'">
+              <el-form-item label="半径">
+                <ft-slider-input
+                  :min="0"
+                  :max="100"
+                  :step="1"
+                  type="input"
+                  showInput
+                  v-model="state.data.rightSideOptions.heatmapStyle.radius"
+                  @change="
+                    handleChange(
+                      'maxClusterZoom',
+                      state.data.rightSideOptions.heatmapStyle.radius,
+                      _
+                    )
+                  "
+                />
+              </el-form-item>
+              <el-form-item label="模糊度">
+                <ft-slider-input
+                  :min="0"
+                  :max="100"
+                  :step="1"
+                  type="input"
+                  showInput
+                  v-model="state.data.rightSideOptions.heatmapStyle.blur"
+                  @change="handleChange('blur', state.data.rightSideOptions.heatmapStyle.blur, _)"
+                />
+              </el-form-item>
+              <el-form-item label="透明度">
+                <ft-slider-input
+                  :min="0"
+                  :max="1"
+                  :step="0.01"
+                  type="input"
+                  showInput
+                  v-model="state.data.rightSideOptions.heatmapStyle.opacity"
+                  @change="
+                    handleChange('opacity', state.data.rightSideOptions.heatmapStyle.opacity, _)
+                  "
+                />
+              </el-form-item>
+              <el-form-item label="权重字段">
+                <ft-input
+                  v-model="state.data.rightSideOptions.heatmapStyle.valuefield"
+                  @change="
+                    handleChange(
+                      'valuefield',
+                      state.data.rightSideOptions.heatmapStyle.valuefield,
+                      _
+                    )
+                  "
+                />
+              </el-form-item>
+              <el-form-item label="热度色带">
+                <ft-color-picker
+                  v-model="state.data.rightSideOptions.heatmapStyle.colors"
+                  type="gradientColor"
+                  showInput
+                  @change="
+                    handleChange('colors', state.data.rightSideOptions.heatmapStyle.colors, _)
+                  "
+                />
+              </el-form-item>
+            </template>
             <template v-if="state.data.rightSideOptions.renderType === '点聚合'">
               <el-form-item label="最大聚合等级">
                 <ft-slider-input
