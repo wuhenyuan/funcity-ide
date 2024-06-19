@@ -871,6 +871,7 @@
             <el-tabs
               v-model="state.data.rightSideOptions.ftMarkerType"
               @tab-change="handleChange('ftMarkerType', store.state.active.layerActive, _)"
+              v-if="state.data.rightSideOptions.renderType === '常规点'"
             >
               <el-tab-pane label="矢量" :name="0">
                 <el-form-item label="图形">
@@ -1014,6 +1015,205 @@
                 </el-form-item>
               </el-tab-pane>
             </el-tabs>
+            <template v-if="state.data.rightSideOptions.renderType === '点聚合'">
+              <el-form-item label="最大聚合等级">
+                <ft-slider-input
+                  :min="0"
+                  :max="22"
+                  :step="1"
+                  type="input"
+                  showInput
+                  v-model="state.data.rightSideOptions.clusterStyle.maxClusterZoom"
+                  @change="
+                    handleChange(
+                      'maxClusterZoom',
+                      state.data.rightSideOptions.clusterStyle.maxClusterZoom,
+                      _
+                    )
+                  "
+                />
+              </el-form-item>
+              <div class="second_collapse">
+                <ft-collapse-item title="图片">
+                  <el-form-item label="基础图片">
+                    <div class="upload-box">
+                      <ft-upload
+                        v-model="state.data.rightSideOptions.clusterStyle.baseMarkerFile"
+                        :multiple="false"
+                        :accept="['.jpg', '.jpeg', '.png']"
+                        resourceType="1"
+                        :showFileList="true"
+                        :resouceUpload="true"
+                        @change="
+                          handleChange(
+                            'baseMarkerFile',
+                            state.data.rightSideOptions.clusterStyle.baseMarkerFile,
+                            _
+                          )
+                        "
+                      >
+                        <template #newbtn>
+                          <el-button class="purple" @click.stop="hanldeIcon">选择图标</el-button>
+                        </template>
+                      </ft-upload>
+                    </div>
+                  </el-form-item>
+                  <el-form-item label="尺寸">
+                    <div class="flex">
+                      <ft-input
+                        type="number"
+                        v-model="state.data.rightSideOptions.clusterStyle.baseMarkerWidth"
+                        :min="0"
+                        bottomLabel="宽度"
+                        @change="
+                          handleChange(
+                            'baseMarkerWidth',
+                            state.data.rightSideOptions.clusterStyle.baseMarkerWidth,
+                            _
+                          )
+                        "
+                      />
+                      <ft-input
+                        type="number"
+                        v-model="state.data.rightSideOptions.clusterStyle.baseMarkerHeight"
+                        :min="0"
+                        bottomLabel="高度"
+                        @change="
+                          handleChange(
+                            'baseMarkerHeight',
+                            state.data.rightSideOptions.clusterStyle.baseMarkerHeight,
+                            _
+                          )
+                        "
+                      />
+                    </div>
+                  </el-form-item>
+                  <el-form-item label="聚合图片">
+                    <div class="upload-box">
+                      <ft-upload
+                        v-model="state.data.rightSideOptions.clusterStyle.markerFile"
+                        :multiple="false"
+                        :accept="['.jpg', '.jpeg', '.png']"
+                        resourceType="1"
+                        :showFileList="true"
+                        :resouceUpload="true"
+                        @change="
+                          handleChange(
+                            'markerFile',
+                            state.data.rightSideOptions.clusterStyle.markerFile,
+                            _
+                          )
+                        "
+                      >
+                        <template #newbtn>
+                          <el-button class="purple" @click.stop="hanldeIcon">选择图标</el-button>
+                        </template>
+                      </ft-upload>
+                    </div>
+                  </el-form-item>
+                  <el-form-item label="尺寸">
+                    <div class="flex">
+                      <ft-input
+                        type="number"
+                        v-model="state.data.rightSideOptions.clusterStyle.markerWidth"
+                        :min="0"
+                        bottomLabel="宽度"
+                        @change="
+                          handleChange(
+                            'markerWidth',
+                            state.data.rightSideOptions.clusterStyle.markerWidth,
+                            _
+                          )
+                        "
+                      />
+                      <ft-input
+                        type="number"
+                        v-model="state.data.rightSideOptions.clusterStyle.markerHeight"
+                        :min="0"
+                        bottomLabel="高度"
+                        @change="
+                          handleChange(
+                            'markerHeight',
+                            state.data.rightSideOptions.clusterStyle.markerHeight,
+                            _
+                          )
+                        "
+                      />
+                    </div>
+                  </el-form-item>
+                </ft-collapse-item>
+              </div>
+              <div class="second_collapse">
+                <ft-collapse-item title="文字">
+                  <el-form-item label="字体">
+                    <div class="flex">
+                      <ft-input
+                        type="number"
+                        v-model="state.data.rightSideOptions.clusterStyle.textSize"
+                        :min="0"
+                        bottomLabel="大小"
+                        @change="
+                          handleChange(
+                            'textSize',
+                            state.data.rightSideOptions.clusterStyle.textSize,
+                            _
+                          )
+                        "
+                      />
+                      <ft-input
+                        type="number"
+                        v-model="state.data.rightSideOptions.clusterStyle.textWeight"
+                        :min="0"
+                        bottomLabel="粗细"
+                        @change="
+                          handleChange(
+                            'textWeight',
+                            state.data.rightSideOptions.clusterStyle.textWeight,
+                            _
+                          )
+                        "
+                      />
+                    </div>
+                  </el-form-item>
+                  <el-form-item label="偏移">
+                    <div class="flex">
+                      <ft-input
+                        type="number"
+                        v-model="state.data.rightSideOptions.clusterStyle.textDx"
+                        :min="0"
+                        bottomLabel="水平"
+                        @change="
+                          handleChange('textDx', state.data.rightSideOptions.clusterStyle.textDx, _)
+                        "
+                      />
+                      <ft-input
+                        type="number"
+                        v-model="state.data.rightSideOptions.clusterStyle.textDy"
+                        :min="0"
+                        bottomLabel="垂直"
+                        @change="
+                          handleChange('textDy', state.data.rightSideOptions.clusterStyle.textDy, _)
+                        "
+                      />
+                    </div>
+                  </el-form-item>
+                  <el-form-item label="颜色">
+                    <ft-color-picker
+                      v-model="state.data.rightSideOptions.clusterStyle.textFill"
+                      format="rgb"
+                      showInput
+                      @change="
+                        handleChange(
+                          'textFill',
+                          state.data.rightSideOptions.clusterStyle.textFill,
+                          _
+                        )
+                      "
+                    />
+                  </el-form-item>
+                </ft-collapse-item>
+              </div>
+            </template>
           </template>
           <template v-if="state.data.dataType === 'polygon'">
             <ft-collapse-item
