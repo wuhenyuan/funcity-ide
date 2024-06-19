@@ -31,7 +31,7 @@ export default class NormalPoint {
       data: options.data,
       collision: false,
       maxAvailableZoom: 20,
-      visible: config.enabled,
+      visible: config.enable,
       zIndex: 200
     });
     const style = rightSideOptions.style[rightSideOptions.ftMarkerType];
@@ -80,7 +80,7 @@ export default class NormalPoint {
     const layer = new PointLayer(config.id, {
       minZoom: rightSideOptions.minZoom,
       maxZoom: rightSideOptions.maxZoom,
-      visible: config.enabled
+      visible: config.enable
     });
     const style = rightSideOptions.style[rightSideOptions.ftMarkerType];
     const symbol = this.setFtSymbol(style);
@@ -233,6 +233,10 @@ export default class NormalPoint {
     const target = Array.isArray(styles) ? styles[0] : styles;
     target.symbol = symbol;
     this.lyr.setStyle([target]);
+  }
+
+  fitExtent() {
+    this.map.fitExtent(this.lyr.getExtent());
   }
 
   setAltitude(alt) {

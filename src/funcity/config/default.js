@@ -301,7 +301,8 @@ export const PointGeojsonRightOptions = {
   // 聚合点配置
   clusterStyle: {
     // 基础纹理
-    baseMarkerFile: 'version-test/assets/public…erial/20/8a985656-a1f3-41c4-9ab8-7a456b720a73.png',
+    baseMarkerFile:
+      'version-test/assets/publicResource/publicCity/material/20/8a985656-a1f3-41c4-9ab8-7a456b720a73.png',
     // 基础纹理宽度
     baseMarkerWidth: 40,
     // 基础纹理高度
@@ -310,7 +311,8 @@ export const PointGeojsonRightOptions = {
     // 最大聚合层级
     maxClusterZoom: 18,
     // 聚合纹理
-    markerFile: 'version-test/assets/public…erial/20/8a985656-a1f3-41c4-9ab8-7a456b720a73.png',
+    markerFile:
+      'version-test/assets/publicResource/publicCity/material/20/8a985656-a1f3-41c4-9ab8-7a456b720a73.png',
     // 宽度
     markerWidth: 40,
     // 高度

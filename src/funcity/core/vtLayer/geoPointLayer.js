@@ -2,7 +2,7 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-11-07 16:07:10
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-06-19 10:42:58
+ * @LastEditTime: 2024-06-19 11:18:30
  * @FilePath: \funcity-ide\src\funcity\core\vtLayer\geoPointLayer.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -150,34 +150,32 @@ class GeoPointLayer {
 
   fitExtent(layer) {
     if (!(this.map && this.map.getLayer('group'))) return;
-    const layer3d = this.map.getLayer('group').getLayer(layer.id);
-    if (layer3d) {
-      this.map.fitExtent(layer3d.getExtent());
+    const layer3d = this.resource[layer.id];
+    if (!layer3d || !layer3d.fitExtent) {
+      return;
     }
+    layer3d.fitExtent();
   }
 
   createPoint(geojson, config, options) {
     const { renderType } = config.rightSideOptions;
-    if (renderType === '常规点') {
+    if (renderType === '常规点' || renderType === '点聚合') {
       const optionsCopy = options;
       optionsCopy.data = geojson;
       const data = {
         config,
         options: optionsCopy
       };
-      const np = new NormalPoint(this.viewer, geojson, data, this.eventBus);
+
+      let np = null;
+      if (renderType === '常规点') {
+        np = new NormalPoint(this.viewer, geojson, data, this.eventBus);
+      } else {
+        np = new ClusterPoint(this.viewer, geojson, data, this.eventBus);
+      }
       this.resource[config.id] = np;
     } else if (renderType === '热力图') {
       console.log('热力图');
-    } else if (renderType === '点聚合') {
-      const optionsCopy = options;
-      optionsCopy.data = geojson;
-      const data = {
-        config,
-        options: optionsCopy
-      };
-      const np = new ClusterPoint(this.viewer, geojson, data, this.eventBus);
-      this.resource[config.id] = np;
     }
     if (options.onload) {
       options.onload();
