@@ -122,6 +122,14 @@ export const copyFileToVector = (data, base = '/vector-data') =>
     method: 'post',
     config: { showLoading: true }
   });
+// 解析文件-返回GeoJson格式
+export const analysisFile = (data, base = '/vector-data') =>
+  request({
+    url: `/bi-system${base}/analysisFile`,
+    method: 'post',
+    data,
+    config: { showLoading: true }
+  });
 
 // 大屏系统资产-系统资产分组列表
 export const getMinioLargeSystemGroupList = (data, base = '/minioLargeSystem') =>

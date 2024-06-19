@@ -54,7 +54,10 @@
               </template>
               <div v-else class="el-upload__text flex flex-center flex-wrap">
                 <img src="@/assets/images/assets-upload.png" />
-                <span class="upload-tip flex-100">单击或拖放文件至此处进行上传</span>
+                <span class="upload-tip flex-100"
+                  >单击或拖放文件至此处进行上传 <br />
+                  <span class="tip" v-if="state.tip">{{ state.tip }}</span>
+                </span>
               </div>
             </div>
           </el-form-item>
@@ -149,6 +152,7 @@
 import { computed, defineEmits, defineProps, reactive, watch } from 'vue';
 import { fileToBase64, getFileUrl, getVideoBase64 } from '@/utils/file';
 import { minioUploadFile } from '@/api/build';
+import { analysisFile } from '@/api/asset';
 import modelImg from '@/assets/images/assets-icon-modal.png';
 import { acceptList, acceptTypeList } from '@/option/config';
 import { ElMessage } from 'element-plus';
@@ -168,7 +172,8 @@ const state = reactive({
   uploadList: [],
   uploadFile: '',
   videoCover: '',
-  typeList: []
+  typeList: [],
+  tip: ''
 });
 const formData = reactive({
   resourceType: null,
@@ -183,6 +188,8 @@ const accept = computed(() => {
 const handleRadio = () => {
   formData.file = '';
   formData.fileName = '';
+  const data = state.typeList.filter((item) => item.value === formData.resourceType);
+  state.tip = data && data[0].tip ? data[0].tip : '';
 };
 // 关闭
 const handleClose = () => {
@@ -191,12 +198,13 @@ const handleClose = () => {
 const uploadFile = async (options) => {
   if (formData.resourceType < 0) return;
   const { file } = options;
-  // const loading = file.size / 1024 / 1024 > 100;
-  // if (formData.resourceType === 0 && file.size / 1024 / 1024 > 100) {
-  //   formData.file = null;
-  //   ElMessage.error('模型文件必须小于100M');
-  //   return;
-  // }
+  // shape文件不得超过100M
+  const maxSize = file.size / 1024 / 1024 > 100;
+  if (formData.resourceType === 6 && maxSize) {
+    formData.file = null;
+    ElMessage.error('shape文件必须小于100M');
+    return;
+  }
   if (formData.resourceType === 1) {
     const base64file = await fileToBase64(file);
     formData.file = base64file;
@@ -211,7 +219,36 @@ const uploadFile = async (options) => {
   formData.fileName = file.name;
   state.uploadFile = file;
 };
+// 上传shape文件
+const shapeFileUpload = () => {
+  const formdata = new FormData();
+  const params = {
+    zipFile: state.uploadFile,
+    // 分组id 全部数据时分组id传空不可传-2
+    groupId: Number(formData.uploadSrc) >= 0 ? formData.uploadSrc : ''
+  };
+
+  Object.keys(params).forEach((item) => {
+    formdata.append(item, params[item]);
+  });
+  analysisFile(formdata).then((res) => {
+    const { result } = res.data;
+    try {
+      result.forEach((item) => {
+        emits('change', emits(`update:modelValue`, item.url));
+      });
+
+      emits('close');
+    } catch {
+      ElMessage.error(res.data.message);
+    }
+  });
+};
 const handleSubmit = () => {
+  if (formData.resourceType === 6) {
+    shapeFileUpload();
+    return;
+  }
   const formdata = new FormData();
   const params = {
     name: formData.fileName,
@@ -313,6 +350,7 @@ watch(
 .upload-box {
   width: 100%;
   height: 202px;
+  line-height: normal !important;
   font-size: 12px;
   box-sizing: border-box;
   position: relative;
@@ -406,5 +444,10 @@ watch(
   color: var(--system-color);
   font-weight: 600;
   font-size: 14px;
+}
+:deep(.el-radio) {
+  min-width: 80px !important;
+  // padding-right: 20px;
+  width: fit-content !important;
 }
 </style>
