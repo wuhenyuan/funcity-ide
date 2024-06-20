@@ -515,10 +515,10 @@ export default class BuildingBuffer {
       const startdate = new Date();
       // console.log('worker处理开始');
       buildingWorker.postMessage(feaobjs);
-      buildingWorker.onmessage = (res) => {
+      buildingWorker.onmessage = ({ data }) => {
         const end = new Date();
         // console.log('worker处理耗时'+(end-startdate)/1000);
-        resolve(res.data);
+        resolve(data);
         buildingWorker.terminate();
       };
     });
