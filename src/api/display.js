@@ -17,6 +17,15 @@ export const cityScenesAdd = (params) => {
     config: { showLoading: true }
   });
 };
+// 场景-复制
+export const cityScenesCopy = (params) => {
+  return request({
+    url: '/bi-system/tCityScenes/copy',
+    method: 'post',
+    data: params,
+    config: { showLoading: true }
+  });
+};
 
 // 场景表-分页列表查询,排序sortType：（操作时间升序：1；操作时间降序：2；创建时间升序：3；创建时间降序：4）
 export const cityScenesList = (params) => {
