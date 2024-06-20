@@ -108,12 +108,12 @@
                         @click="handleTransmit(item, index)"
                       ></span>
                     </el-tooltip> -->
-                    <!-- <el-tooltip content="复制" v-if="userId == item.userId">
+                    <el-tooltip content="复制">
                       <span
                         class="iconfont iconfont-copy fs-14"
                         @click="handleCopy(item, index)"
                       ></span>
-                    </el-tooltip> -->
+                    </el-tooltip>
                     <!-- <el-tooltip content="导出" v-if="userId == item.userId && item.type !== 3"> -->
                     <el-tooltip content="导出">
                       <span
@@ -220,8 +220,14 @@ import { useStore } from 'vuex';
 // import { getActive } from '@/utils/auth';
 import addScene from '@/components/addScene.vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
-import { cityScenesList, cityScenesDelete, cityScenesDeleteBatch } from '@/api/display';
+import {
+  cityScenesCopy,
+  cityScenesList,
+  cityScenesDelete,
+  cityScenesDeleteBatch
+} from '@/api/display';
 import { exportFileJSON } from '@/utils/file';
+import { getDateTime } from '@/utils/util';
 import { setMinioUrl } from '@/config';
 import UserInfoVue from './components/UserInfo.vue';
 
@@ -338,6 +344,22 @@ const handleDeleteBatch = () => {
     .catch(() => {
       ElMessage.warning('已取消');
     });
+};
+const handleCopy = (params) => {
+  const data = {
+    ...params,
+    createdTime: getDateTime(),
+    updatedTime: getDateTime()
+  };
+  cityScenesCopy(data).then((res) => {
+    try {
+      ElMessage.success(res.data.message);
+      state.page.current = 1;
+      getList();
+    } catch {
+      ElMessage.error('复制场景失败！');
+    }
+  });
 };
 // 导出
 const handleExport = (params) => {
