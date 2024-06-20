@@ -292,7 +292,7 @@ class GeoPolygonLayer {
         this.entities.get(id).setAoMapIntensity(value);
       },
       AOMapEnable: () => {
-        this.entities.get(id).settexture('', 'ao');
+        this.entities.get(id).setAOenable(value);
       },
       intensity: () => {
         this.entities.get(id).setintensity(value, 'ao');

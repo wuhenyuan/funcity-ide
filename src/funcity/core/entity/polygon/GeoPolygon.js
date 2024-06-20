@@ -1078,14 +1078,27 @@ export default class GeoPolygon {
       if (mesh.options.options.meshType === 'top') return;
       const sidemat = mesh.getObject3d().material;
       sidemat.aoMapIntensity = val;
+      sidemat.formerao = val;
+      sidemat.needsUpdate = true;
+    });
+  }
+
+  setAOenable(bool) {
+    this.layer.meshs.forEach((mesh) => {
+      if (mesh.options.options.meshType === 'top') return;
+      const sidemat = mesh.getObject3d().material;
+      if (!sidemat.formerao) {
+        sidemat.formerao = sidemat.aoMapIntensity;
+      }
+      sidemat.aoMapIntensity = bool ? sidemat.formerao : 0;
       sidemat.needsUpdate = true;
     });
   }
 
   settexture(val, type) {
-    const matkeys = Object.keys(this.materials);
-    matkeys.forEach((key) => {
-      const sidemat = this.materials[key][1] ? this.materials[key][1] : this.materials[key];
+    this.layer.meshs.forEach((mesh) => {
+      if (mesh.options.options.meshType === 'top') return;
+      const sidemat = mesh.getObject3d().material;
       if (sidemat) {
         const field = type === 'ao' ? 'aoMap' : 'emissiveMap';
         const valtexture = new THREE.TextureLoader().load(setMinioUrl(val, this.viewer.baseUrl));

@@ -34,6 +34,7 @@ import LayerHandler from './LayerHandler';
 import SkyBox from './skybox';
 import LightHandler from './ThreeManager/LightHandler';
 // import ExportUtil from '../utils/exportUtil';
+console.clear();
 
 window.maptalks = maptalks;
 export class Funcity {
