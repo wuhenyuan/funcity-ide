@@ -278,10 +278,17 @@
                   @change="handleChange('urlTemplate', state.data.rightSideOptions.urlTemplate, _)"
                 ></el-input>
               </el-form-item>
-              <el-form-item label="图层名称">
+              <el-form-item label="底图层级">
+                <el-input
+                  v-model="state.data.rightSideOptions.zIndex"
+                  placeholder="请输入底图层级"
+                  @change="handleChange('zIndex', state.data.rightSideOptions.zIndex, _)"
+                ></el-input>
+              </el-form-item>
+              <el-form-item label="图层类型">
                 <el-input
                   v-model="state.data.rightSideOptions.layers"
-                  placeholder="请输入图层名称"
+                  placeholder="请输入图层类型"
                   @change="handleChange('layers', state.data.rightSideOptions.layers, _)"
                 ></el-input>
               </el-form-item>
@@ -332,6 +339,13 @@
                   placeholder="请输入url"
                   @change="handleChange('urlTemplate', state.data.rightSideOptions.urlTemplate, _)"
                 />
+              </el-form-item>
+              <el-form-item label="底图层级">
+                <el-input
+                  v-model="state.data.rightSideOptions.zIndex"
+                  placeholder="请输入底图层级"
+                  @change="handleChange('zIndex', state.data.rightSideOptions.zIndex, _)"
+                ></el-input>
               </el-form-item>
             </template>
             <!-- <el-form-item label="设为底图">

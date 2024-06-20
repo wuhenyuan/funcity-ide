@@ -99,7 +99,7 @@
 
 <script setup>
 import { useStore } from 'vuex';
-import { reactive, ref } from 'vue';
+import { onMounted, reactive, ref } from 'vue';
 import DataGenerator from '@/funcity/utils/DataGenerator';
 // eslint-disable-next-line import/named
 import { tileType, imageType, rules, versionType, wmsFormatType } from '@/option/layerConfig';
@@ -138,6 +138,13 @@ const arcgisTileLayer = reactive({
   type: 'arcgis',
   url: 'https://server.arcgisonline.com/arcgis/rest/services/World_Imagery/MapServer'
 });
+const currentLevel = ref(0);
+onMounted(() => {
+  const layers = window.viewer.groupLayer.layers.filter(
+    (item) => item.type !== 'ThreeLayer' && item._zIndex > 1
+  );
+  currentLevel.value = layers.length + 2;
+});
 const handleSubmit = (type) => {
   tileLayerForm.value.validate((flag) => {
     if (!flag) return;
@@ -152,13 +159,23 @@ const handleSubmit = (type) => {
       case 'wms':
         store.commit('updateActiveField', {
           fields: ['layerInfo'],
-          values: [{ name: '瓦片图层', data: DataGenerator.generateTileDefault(wmsTileLayer) }]
+          values: [
+            {
+              name: '瓦片图层',
+              data: DataGenerator.generateTileDefault({ ...wmsTileLayer, zIndex: currentLevel })
+            }
+          ]
         });
         break;
       case 'arcgis':
         store.commit('updateActiveField', {
           fields: ['layerInfo'],
-          values: [{ name: '瓦片图层', data: DataGenerator.generateTileDefault(arcgisTileLayer) }]
+          values: [
+            {
+              name: '瓦片图层',
+              data: DataGenerator.generateTileDefault({ ...arcgisTileLayer, zIndex: currentLevel })
+            }
+          ]
         });
         break;
       default:

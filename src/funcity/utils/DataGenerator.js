@@ -109,6 +109,7 @@ export default class DataGenerator {
       case 'wms':
         defaultData = cloneDeep(WmsTilesDefault);
         defaultData.layerType = data.type;
+        defaultData.rightSideOptions.zIndex = data.zIndex;
         defaultData.rightSideOptions.urlTemplate = data.urlTemplate;
         defaultData.rightSideOptions.layers = data.layers;
         defaultData.rightSideOptions.format = data.format;
@@ -119,6 +120,7 @@ export default class DataGenerator {
         break;
       case 'arcgis':
         defaultData = cloneDeep(ArcTilesDefault);
+        defaultData.rightSideOptions.zIndex = data.zIndex;
         defaultData.layerType = data.type;
         defaultData.rightSideOptions.urlTemplate = data.url;
         break;

@@ -31,7 +31,8 @@ export default class FTWmsTileLayer {
       urlTemplate,
       version,
       maskOptions,
-      onload: this.options.onload
+      onload: this.options.onload,
+      zIndex: this.options.rightSideOptions.zIndex || 2
     };
     if (options) {
       this.remove();
@@ -110,6 +111,7 @@ export default class FTWmsTileLayer {
         this.initOpts(value);
         break;
       case 'crs':
+      case 'zIndex':
       case 'format':
       case 'layers':
       case 'style':

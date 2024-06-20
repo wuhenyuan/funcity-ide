@@ -17,7 +17,8 @@ export default class FTArcGISLayer {
     this.opts = {
       urlTemplate: `${urlTemplate}/tile/{z}/{y}/{x}`,
       maskOptions,
-      onload: this.options.onload
+      onload: this.options.onload,
+      zIndex: this.options.rightSideOptions.zIndex || 2
     };
     if (options) {
       this.remove();
@@ -95,6 +96,7 @@ export default class FTArcGISLayer {
       case 'rightSideOptions':
         this.initOpts(value);
         break;
+      case 'zIndex':
       case 'urlTemplate':
         this.remove();
         this.initLayer(key, `${value}/tile/{z}/{y}/{x}`);
