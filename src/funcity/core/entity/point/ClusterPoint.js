@@ -6,7 +6,7 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-11-29 17:29:33
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-06-19 15:48:17
+ * @LastEditTime: 2024-06-21 16:41:51
  * @FilePath: \funcity-ide\src\funcity\core\entity\point\NormalPoint.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -195,7 +195,7 @@ export default class ClusterPoint {
     // eslint-disable-next-line radix
     const a = parseInt(val / 100) * 100;
     // eslint-disable-next-line no-param-reassign, prettier/prettier, no-nested-ternary
-    val = a < 100 ? 100 : (a > 900 ? 900 : a);
+    val = a < 100 ? 100 : a > 900 ? 900 : a;
     return val;
   }
 
@@ -204,11 +204,15 @@ export default class ClusterPoint {
    */
   setMarkerStyle(key, val) {
     const { symbol } = this.lyr.options;
+    this.lyr.getRenderer()._symbolResourceChecked = JSON.parse(
+      JSON.stringify(this.lyr.getRenderer()._symbolResourceChecked)
+    );
     if (!symbol) {
       console.warn('no symbol params');
       return;
     }
     symbol[key] = val;
+
     this.lyr.config({ symbol });
   }
 
