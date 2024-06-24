@@ -158,16 +158,14 @@
           ></el-checkbox>
         </el-form-item>
         <el-form-item label="最大俯仰角">
-          <div class="inputBox">
-            <ft-input
-              type="number"
-              v-model="state.viewsConfig.maxPitch"
-              controlsPosition="right"
-              :max="89.5"
-              :min="1"
-              @change="handleChange('maxPitch', '视角-最大俯仰角', 'viewsConfig')"
-            ></ft-input>
-          </div>
+          <ft-input
+            type="number"
+            v-model="state.viewsConfig.maxPitch"
+            controlsPosition="right"
+            :max="89.5"
+            :min="1"
+            @change="handleChange('maxPitch', '视角-最大俯仰角', 'viewsConfig')"
+          ></ft-input>
         </el-form-item>
         <el-form-item label="最小坐标">
           <div class="flex flex-center-between">
