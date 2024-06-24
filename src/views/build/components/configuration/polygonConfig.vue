@@ -214,18 +214,18 @@
                   @change="handleChange('opacity', polygonStyle.fill['1'].opacity)"
                 />
               </el-form-item>
-              <el-form-item label="颜色叠加">
+              <el-form-item label="泛光">
                 <el-switch
                   v-model="polygonStyle.fill['1'].ColorAdd"
                   @change="handleChange('ColorAdd', polygonStyle.fill['1'].ColorAdd)"
                 ></el-switch>
               </el-form-item>
-              <el-form-item label="亮度叠加">
+              <!-- <el-form-item label="亮度叠加">
                 <el-switch
                   v-model="polygonStyle.fill['1'].lightAdd"
                   @change="handleChange('lightAdd', polygonStyle.fill['1'].lightAdd)"
                 ></el-switch>
-              </el-form-item>
+              </el-form-item> -->
             </template>
           </el-tab-pane>
         </el-tabs>
