@@ -227,7 +227,7 @@ const submit = () => {
   });
 };
 </script>
-<style lang="scss">
+<style lang="scss" scoped>
 $assets: '@img';
 .login-layout {
   position: absolute;

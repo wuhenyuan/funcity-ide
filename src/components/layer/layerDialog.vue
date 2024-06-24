@@ -82,12 +82,7 @@ const state = reactive({
       accept: acceptList[4],
       typeList: [
         { id: 1, label: 'json/geojson', value: 4 },
-        {
-          id: 2,
-          label: 'zip',
-          value: 6,
-          tip: '*.shp文件打包压缩成*.zip后上传,单个文件不可超过100M'
-        }
+        { id: 2, label: 'zip', value: 6 }
       ]
     },
     {

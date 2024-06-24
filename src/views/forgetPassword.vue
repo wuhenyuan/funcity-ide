@@ -216,7 +216,7 @@ onMounted(() => {
   Object.assign(forgotForm, cloneDeep(defaultForm));
 });
 </script>
-<style lang="scss">
+<style lang="scss" scoped>
 $assets: '@img';
 
 .canSendCaptchaContent {
