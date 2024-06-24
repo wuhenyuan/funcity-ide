@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-31 14:20:50
- * @LastEditTime: 2024-06-19 10:20:46
+ * @LastEditTime: 2024-06-24 11:32:25
  * @LastEditors: chris.c Chris.C@frontop.cn
  * @Description: 场景设置
  * @FilePath: \funcity-ide\src\views\build\components\environment.vue
@@ -163,6 +163,8 @@
               type="number"
               v-model="state.viewsConfig.maxPitch"
               controlsPosition="right"
+              :max="89.5"
+              :min="1"
               @change="handleChange('maxPitch', '视角-最大俯仰角', 'viewsConfig')"
             ></ft-input>
           </div>
