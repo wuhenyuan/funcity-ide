@@ -244,6 +244,8 @@ export default class Model extends BaseObject {
   destroy() {
     // 从场景中移除模型
     // this.viewer.threeLayer.getScene().remove(this.object3d);
+    // 将模型从模型编辑器中移除
+    window.viewer.funcity.layerHandler.eventBus.transformControls.controls.detach();
     this.object3d.remove();
     // 清除材质和纹理
     this.object3d.traverse((child) => {
