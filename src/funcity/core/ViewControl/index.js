@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-11-09 14:24:12
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-04-17 10:20:00
+ * @LastEditTime: 2024-06-24 11:35:22
  * @Description: 视角控制器
  */
 
@@ -162,9 +162,11 @@ export default class ViewControl {
    */
   setMaxPitch(value) {
     if (typeof value !== 'number') return new Error(`非法值：${value}`);
+    // eslint-disable-next-line no-nested-ternary
+    const val = value > 89 ? 89 : value < 1 ? 1 : value;
     this._map.setOptions(
       Object.assign(this._map.options, {
-        maxPitch: value
+        maxPitch: val
       })
     );
     return this._map.options.maxPitch;
