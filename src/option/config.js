@@ -184,15 +184,14 @@ export const acceptList = {
   1: ['.png', '.jpg', '.gif'],
   2: ['.mp4', '.webm'],
   3: ['.hdr', '.png', '.jpg'],
-  4: ['.geojson', '.json'],
-  5: ['.zip'],
-  6: ['.zip']
+  4: ['.geojson', '.json', '.shp'],
+  5: ['.zip']
 };
 export const acceptTypeList = [
   { id: 0, label: '模型', value: 0 },
   { id: 1, label: '图片', value: 1 },
   { id: 2, label: '视频', value: 2 },
-  { id: 2, label: 'hdr', value: 3 },
+  { id: 6, label: 'hdr', value: 3 },
   { id: 4, label: '矢量(json/geojson)', value: 4 },
   { id: 3, label: 'zip压缩包', value: 5 },
   {

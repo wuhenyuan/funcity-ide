@@ -187,7 +187,7 @@ onMounted(() => {
   });
 });
 </script>
-<style lang="scss">
+<style lang="scss" scoped>
 $assets: '@img';
 .login {
   height: 100%;
