@@ -26,7 +26,7 @@
 
 <script setup>
 import { defineProps, reactive, watch } from 'vue';
-import { getFileUrl } from '@/utils/file';
+import { getFileUrl, getVideoBase64 } from '@/utils/file';
 import { getFileType } from '@/utils/util';
 import { acceptList } from '@/option/config';
 import { getImageFromHdr } from '@/utils/hdrToImage';
@@ -48,87 +48,101 @@ const state = reactive({
   tipIcon: ''
 });
 
-const getTipInfo = (res) => {
-  let iconName = '';
-  const type = getFileType(res);
-  switch (type) {
-    case 'png':
-    case 'jpg':
-    case 'gif':
-      iconName = 'picture-icon';
-      break;
-    case 'mp4':
-    case 'webm':
-      iconName = 'video-icon';
-      break;
-    case 'hdr':
-      iconName = 'iconfont iconfont-hdr';
-      break;
-    case 'geojson':
-    case 'json':
-      iconName = 'json-icon';
-      break;
-    case 'glb':
-      iconName = 'model-icon';
-      break;
-    case 'zip':
-      iconName = 'zip-icon';
-      break;
-    default:
-      break;
-  }
-  return iconName;
-};
-const setHdrImage = (url) => {
-  const { hdrToImageMap } = store.state.active;
-
-  // 获取store中存储的hdr转换后的地址
-  const target = hdrToImageMap.get(url);
-  if (target) {
-    state.imgUrl = target;
-  } else {
-    getImageFromHdr(getFileUrl(url.key || url)).then((res) => {
-      state.imgUrl = res;
-      store.commit('updateHdrImageMap', { hdrUrl: url, imageUrl: res });
-    });
-  }
-};
-const init = (url) => {
-  state.imgUrl = '';
-  state.videoUrl = '';
-  state.jsonUrl = '';
-  const type = getFileType(url.key || url);
-  switch (type) {
-    case 'png':
-    case 'jpg':
-    case 'gif':
-      state.imgUrl = getFileUrl(url.key || url);
-      break;
-    case 'mp4':
-    case 'webm':
-      state.imgUrl = getFileUrl(url.key || url);
-      break;
-    case 'hdr':
-      setHdrImage(url);
-      break;
-    case 'geojson':
-    case 'json':
-      state.jsonUrl = '@/assets/images/json.png';
-      break;
-    case 'glb':
-      break;
-    case 'zip':
-      break;
-    default:
-      break;
+const imageMethod = {
+  setHdrImage(url) {
+    const { hdrToImageMap } = store.state.active;
+    // 获取store中存储的hdr转换后的地址
+    const target = hdrToImageMap.get(url);
+    if (target) {
+      state.imgUrl = target;
+    } else {
+      getImageFromHdr(getFileUrl(url.key || url)).then((res) => {
+        state.imgUrl = res;
+        store.commit('updateHdrImageMap', { hdrUrl: url, imageUrl: res });
+      });
+    }
+  },
+  setVideoImage(url) {
+    const { videoToImageMap } = store.state.active;
+    // 获取store中存储的hdr转换后的地址
+    const target = videoToImageMap.get(url);
+    if (target) {
+      state.imgUrl = target;
+    } else {
+      getVideoBase64(getFileUrl(url.key || url)).then((res) => {
+        state.imgUrl = res;
+        store.commit('updateVideoToImageMap', { videoUrl: url, imageUrl: res });
+      });
+    }
+  },
+  init(url) {
+    state.imgUrl = '';
+    state.videoUrl = '';
+    state.jsonUrl = '';
+    const type = getFileType(url.key || url);
+    switch (type) {
+      case 'png':
+      case 'jpg':
+      case 'gif':
+        state.imgUrl = getFileUrl(url.key || url);
+        break;
+      case 'mp4':
+      case 'webm':
+        imageMethod.setVideoImage(url);
+        break;
+      case 'hdr':
+        imageMethod.setHdrImage(url);
+        break;
+      case 'geojson':
+      case 'json':
+        state.jsonUrl = '@/assets/images/json.png';
+        break;
+      case 'glb':
+        break;
+      case 'zip':
+        break;
+      default:
+        break;
+    }
+  },
+  getTipInfo(res) {
+    let iconName = '';
+    const type = getFileType(res);
+    switch (type) {
+      case 'png':
+      case 'jpg':
+      case 'gif':
+        iconName = 'picture-icon';
+        break;
+      case 'mp4':
+      case 'webm':
+        iconName = 'video-icon';
+        break;
+      case 'hdr':
+        iconName = 'iconfont iconfont-hdr';
+        break;
+      case 'geojson':
+      case 'json':
+        iconName = 'json-icon';
+        break;
+      case 'glb':
+        iconName = 'model-icon';
+        break;
+      case 'zip':
+        iconName = 'zip-icon';
+        break;
+      default:
+        break;
+    }
+    return iconName;
   }
 };
 
 watch(
   () => props.url,
   (n) => {
-    init(n);
-    state.tipIcon = getTipInfo(props.fileName || (props.url.type ?? props.url));
+    imageMethod.init(n);
+    state.tipIcon = imageMethod.getTipInfo(props.fileName || (props.url.type ?? props.url));
   },
   {
     immediate: true

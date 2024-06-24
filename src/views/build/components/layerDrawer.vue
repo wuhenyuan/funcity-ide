@@ -336,7 +336,6 @@ watch(
 watch(
   () => store.state.active.menu,
   (n) => {
-    state.activeType = { ...state.typeList[1] };
     state.typeVisible = n?.label === '场景状态';
     if (state.typeVisible) {
       state.toolBag = state.toolBag.map((item) => {
