@@ -2140,8 +2140,8 @@ onMounted(() => {
   window.funcity.saveConfig = handleChange;
   state.isSceneStatus = props.disabled;
   addEventListener('modelMove', (res) => {
-    state.data.rightSideOptions.position = [...res];
-    handleChange('position', state.data.rightSideOptions.position);
+    store.state.active.layerActive.rightSideOptions.position = [...res];
+    handleChange('position', store.state.active.layerActive.rightSideOptions.position);
   });
 });
 // 由于面配置修改过于频繁，暂时将面单独处理进行旧数据更新，避免配置数据不兼容情况
@@ -2176,11 +2176,11 @@ watch(
     //   state.data = n;
     // }
     state.data = n;
-    // console.log(
-    //   '%c [ state.data ]-1808',
-    //   'font-size:13px; background:#0def01; color:#51ff45;',
-    //   state.data
-    // );
+    console.log(
+      '%c [ state.data ]-1808',
+      'font-size:13px; background:#0def01; color:#51ff45;',
+      state.data
+    );
     state.styleConfig = state.data.rightSideOptions?.style || null;
     state.showZoom = state.data.rightSideOptions?.maxZoom >= 0;
     if (state.showZoom) {

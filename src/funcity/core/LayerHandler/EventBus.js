@@ -6,7 +6,7 @@
  * @LastEditTime: 2024-06-11 17:05:41
  */
 import { Raycaster, Vector2, Vector3 } from '../../lib/three144';
-import { eventEmit } from '../eventHandle/eventHandle';
+import { eventEmit, addEventListener } from '../eventHandle/eventHandle';
 import TransformControl from '../../effects/transformControls';
 
 export default class EventBus {
@@ -42,6 +42,7 @@ export default class EventBus {
     this.layer.addMesh(this.transformControls);
     this.initPointer();
     this.render();
+    this.initListener();
   }
 
   render() {
@@ -77,18 +78,27 @@ export default class EventBus {
         this.downX === this.pointer.x &&
         this.downY === this.pointer.y &&
         (event.target.tagName === 'CANVAS' || event.target.className === 'maptalks-canvas-layer');
+      this.initMeshes();
       this.activeMeshChose();
     });
   }
 
-  updateRaycasterAndMeshes() {
-    this.initMeshes();
-    this.raycaster.setFromCamera(this.pointer, this.camera);
+  initListener() {
+    // 左侧菜单点击事件
+    addEventListener('layerClick', (res) => {
+      this.meshes.forEach((mesh) => {
+        if (res.id === mesh.cid && res.type === 'ModelLayer') {
+          this.transformControls.controls.enabled = true;
+        } else {
+          this.transformControls.controls.detach();
+        }
+      });
+    });
   }
 
   activeMeshChose() {
     if (!this.canChose) return;
-    this.updateRaycasterAndMeshes();
+    this.raycaster.setFromCamera(this.pointer, this.camera);
     const intersects = this.raycaster.intersectObjects(this.meshes);
     if (intersects[0]) {
       const { id, layertype, name, userData } = intersects[0].object;

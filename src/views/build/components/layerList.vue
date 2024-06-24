@@ -60,6 +60,7 @@ import { getAllCityLayersEdit, getLayersSort } from '@/api/build';
 import { getDateTime } from '@/utils/util';
 import { ElMessage } from 'element-plus';
 import { cloneDeep } from 'lodash';
+import { eventEmit } from '@/funcity/core/eventHandle/eventHandle';
 
 const store = useStore();
 const props = defineProps({
@@ -245,6 +246,7 @@ const handleClick = (e, node) => {
   if (state.editableNode && state.editableNode.id === e.id) return;
   state.editableNode = null;
   state.isMouseId = e.data ? e.data.id : e.id;
+  eventEmit('layerClick', e);
   // 点击父节点右侧属性面板切换
   if (e.layers && e.code === 0) {
     layers.updateActiveField('layerActive', '');
