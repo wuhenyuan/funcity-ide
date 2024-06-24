@@ -118,7 +118,8 @@ import {
   getQueryByTimeList,
   getCityLayersRelationAdd,
   getCityLayersRelationDelete,
-  getCityLayersRelationEdit
+  getCityLayersRelationEdit,
+  getCityLayersRelationSort
 } from '@/api/build';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { cloneDeep, remove } from 'lodash';
@@ -126,7 +127,7 @@ import draggable from 'vuedraggable';
 import contentMenu from './contentMenu.vue';
 import store from '../../../store';
 
-const emits = defineEmits(['handleBtn']);
+const emits = defineEmits(['handleBtn', 'handleSort']);
 const props = defineProps({
   moduleId: { type: Number },
   data: { type: Array },
@@ -389,7 +390,16 @@ watch(
 );
 // 拖拽完成
 const handleNodeDrop = () => {
-  state.typeSort = state.typeList.map((item) => item.id);
+  state.typeSort = state.typeList.map((item, index) => {
+    return { id: item.id, sortNo: index };
+  });
+  getCityLayersRelationSort(state.typeSort).then(() => {
+    try {
+      emits('handleSort');
+    } catch {
+      ElMessage.error('排序失败');
+    }
+  });
 };
 // 显示右键面板
 const handleContentMenu = (e, data) => {

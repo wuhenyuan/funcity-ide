@@ -15,6 +15,7 @@
         :data="state.layers"
         :stateList="state.stateList"
         :moduleId="state.id"
+        @handleSort="buildMethod.getLayersRelationList()"
         @handleBtn="layerDrawerFun"
       />
       <div id="map-container" class="map-container" ref="dom"></div>

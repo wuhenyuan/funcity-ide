@@ -174,6 +174,15 @@ export const getCityLayersRelationAdd = (data) => {
     config: { showLoading: false }
   });
 };
+// 场景-状态排序
+export const getCityLayersRelationSort = (data) => {
+  return request({
+    url: `/bi-system/tCityLayersRelation/sort`,
+    method: 'post',
+    data,
+    config: { showLoading: false }
+  });
+};
 export const getCopyLayers2StateTable = (data) => {
   return request({
     url: `/bi-system/cityLayers/copyLayers2StateTable`,
