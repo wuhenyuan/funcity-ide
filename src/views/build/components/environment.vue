@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-31 14:20:50
- * @LastEditTime: 2024-06-24 11:32:25
+ * @LastEditTime: 2024-06-24 17:37:23
  * @LastEditors: chris.c Chris.C@frontop.cn
  * @Description: 场景设置
  * @FilePath: \funcity-ide\src\views\build\components\environment.vue
@@ -134,10 +134,12 @@
           ></el-checkbox>
         </el-form-item>
         <el-form-item label="缩放">
-          <div class="flex flex-center-between">
+          <div class="flex flex-center-between flex-100">
             <ft-input
               type="number"
               :controls="false"
+              :min="0"
+              :max="22"
               v-model="state.viewsConfig.zoom[0]"
               bottomLabel="最小值"
               @change="handleChange('zoom', '视角-缩放最小值', 'viewsConfig')"
@@ -145,6 +147,8 @@
             <ft-input
               type="number"
               :controls="false"
+              :min="0"
+              :max="22"
               v-model="state.viewsConfig.zoom[1]"
               bottomLabel="最大值"
               @change="handleChange('zoom', '视角-缩放最大值', 'viewsConfig')"
@@ -168,10 +172,12 @@
           ></ft-input>
         </el-form-item>
         <el-form-item label="最小坐标">
-          <div class="flex flex-center-between">
+          <div class="flex flex-center-between flex-100">
             <ft-input
               type="number"
               :controls="false"
+              :max="180"
+              :min="-180"
               v-model="state.viewsConfig.minExtent[0]"
               unit="X"
               @change="handleChange('minExtent', '视角-最小坐标-X', 'viewsConfig')"
@@ -179,6 +185,8 @@
             <ft-input
               type="number"
               :controls="false"
+              :max="90"
+              :min="-90"
               v-model="state.viewsConfig.minExtent[1]"
               unit="Y"
               @change="handleChange('minExtent', '视角-最小坐标-Y', 'viewsConfig')"
@@ -236,10 +244,12 @@
                 ></ft-input>
               </el-form-item>
               <el-form-item label="坐标">
-                <div class="flex flex-center-between">
+                <div class="flex flex-center-between flex-100">
                   <ft-input
                     type="number"
                     :controls="false"
+                    :min="-180"
+                    :max="180"
                     v-model="state.viewsConfig.roams[index].center[0]"
                     bottomLabel="X"
                     @change="handleChange('roams', '视角-视角漫游-坐标X', 'viewsConfig')"
@@ -247,6 +257,8 @@
                   <ft-input
                     type="number"
                     :controls="false"
+                    :min="-90"
+                    :max="90"
                     v-model="state.viewsConfig.roams[index].center[1]"
                     bottomLabel="Y"
                     @change="handleChange('roams', '视角-视角漫游-坐标Y', 'viewsConfig')"
