@@ -30,7 +30,9 @@ import { getFileUrl } from '@/utils/file';
 import { getFileType } from '@/utils/util';
 import { acceptList } from '@/option/config';
 import { getImageFromHdr } from '@/utils/hdrToImage';
+import { useStore } from 'vuex';
 
+const store = useStore();
 const props = defineProps({
   url: { type: String, default: '' },
   name: { type: String, default: '' },
@@ -45,9 +47,6 @@ const state = reactive({
   jsonUrl: '',
   tipIcon: ''
 });
-// const cardUrl = computed(() => {
-//   return getFileUrl(props.url);
-// });
 
 const getTipInfo = (res) => {
   let iconName = '';
@@ -80,7 +79,20 @@ const getTipInfo = (res) => {
   }
   return iconName;
 };
+const setHdrImage = (url) => {
+  const { hdrToImageMap } = store.state.active;
 
+  // 获取store中存储的hdr转换后的地址
+  const target = hdrToImageMap.get(url);
+  if (target) {
+    state.imgUrl = target;
+  } else {
+    getImageFromHdr(getFileUrl(url.key || url)).then((res) => {
+      state.imgUrl = res;
+      store.commit('updateHdrImageMap', { hdrUrl: url, imageUrl: res });
+    });
+  }
+};
 const init = (url) => {
   state.imgUrl = '';
   state.videoUrl = '';
@@ -97,9 +109,7 @@ const init = (url) => {
       state.imgUrl = getFileUrl(url.key || url);
       break;
     case 'hdr':
-      getImageFromHdr(getFileUrl(url.key || url)).then((res) => {
-        state.imgUrl = res;
-      });
+      setHdrImage(url);
       break;
     case 'geojson':
     case 'json':

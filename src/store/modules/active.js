@@ -12,6 +12,13 @@ const handleStateChange = {
       // eslint-disable-next-line no-param-reassign
       state[field] = Array.isArray(values) ? values[i] : null;
     });
+  },
+  updateHdrImageMap(state, { hdrUrl, imageUrl }) {
+    if (!hdrUrl) {
+      state.hdrToImageMap.clear();
+    } else {
+      state.hdrToImageMap.set(hdrUrl, imageUrl);
+    }
   }
 };
 
@@ -21,6 +28,7 @@ export default {
     layerInfo: {},
     displayList: [],
     menu: null,
+    hdrToImageMap: new Map(),
     // 当前访问场景数据
     activeOption: {
       id: 1,

@@ -276,6 +276,7 @@ $assets: '@img';
       padding: 0 0;
     }
     .el-input__inner {
+      height: 40px;
       padding-left: 10px !important;
     }
   }
@@ -315,7 +316,7 @@ $assets: '@img';
     background-color: transparent; //设置input输入框的背景颜色为透明
   }
 
-  .el-input {
+  :deep(.el-input) {
     .el-input__inner {
       height: 40px;
     }
