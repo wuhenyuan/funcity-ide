@@ -19,6 +19,13 @@ const handleStateChange = {
     } else {
       state.hdrToImageMap.set(hdrUrl, imageUrl);
     }
+  },
+  updateVideoToImageMap(state, { videoUrl, imageUrl }) {
+    if (!videoUrl) {
+      state.videoToImageMap.clear();
+    } else {
+      state.videoToImageMap.set(videoUrl, imageUrl);
+    }
   }
 };
 
@@ -29,6 +36,7 @@ export default {
     displayList: [],
     menu: null,
     hdrToImageMap: new Map(),
+    videoToImageMap: new Map(),
     // 当前访问场景数据
     activeOption: {
       id: 1,

@@ -609,6 +609,8 @@ const buildMethod = {
                 config: '{}',
                 styleType: Number(store.state.active.styleType),
                 stateId: store.state.active.updateActiveState.tableId
+              }).then(() => {
+                buildMethod.getLayersRelationList();
               });
             }
           });
@@ -630,6 +632,44 @@ const buildMethod = {
         });
       }
       state.cityStart = false;
+    });
+  },
+  // 查询场景表
+  getSceneInfo() {
+    cityScenesQueryById(state.id)
+      .then((res) => {
+        const { code, result } = res.data;
+        if (code !== 200) return;
+        state.cloudData = result;
+        window.localStorage.setItem('historyCreatTime', result.createdTime);
+        store.commit('updateActiveField', {
+          fields: ['styleType'],
+          values: [result.styleType]
+        });
+      })
+      .then(() => {
+        // 获取效果模板列表
+        buildMethod.getEffectList(buildMethod.getCityStyle).then(() => {
+          buildMethod.initLeftTree(state.id, buildMethod.initScene);
+        });
+      });
+  },
+  getLayersRelationList() {
+    getCityLayersRelationList(state.id).then((res) => {
+      try {
+        const { code, result } = res.data;
+        if (code !== 200) return;
+        store.commit('updateActiveField', {
+          fields: ['updateActiveState'],
+          values: [result[0]]
+        });
+
+        state.stateList = result;
+        state.activeState = result.length > 0 ? result[0].tableId : 0;
+        buildMethod.getSceneInfo();
+      } catch {
+        console.log('获取状态列表失败');
+      }
     });
   }
 };
@@ -838,48 +878,13 @@ watch(
   },
   { immediate: true, deep: true }
 );
-const getSceneInfo = () => {
-  // 查询场景表
-  cityScenesQueryById(state.id)
-    .then((res) => {
-      const { code, result } = res.data;
-      if (code !== 200) return;
-      state.cloudData = result;
-      window.localStorage.setItem('historyCreatTime', result.createdTime);
-      store.commit('updateActiveField', {
-        fields: ['styleType'],
-        values: [result.styleType]
-      });
-    })
-    .then(() => {
-      // 获取效果模板列表
-      buildMethod.getEffectList(buildMethod.getCityStyle).then(() => {
-        buildMethod.initLeftTree(state.id, buildMethod.initScene);
-      });
-    });
-};
 onMounted(() => {
   loadingController.showLoading(1);
   nextTick(() => {
     // 保存当前场景id
     state.id = Number(route.params.id);
     localStorage.setItem('sceneId', state.id);
-    getCityLayersRelationList(state.id).then((res) => {
-      try {
-        const { code, result } = res.data;
-        if (code !== 200) return;
-        store.commit('updateActiveField', {
-          fields: ['updateActiveState'],
-          values: [result[0]]
-        });
-
-        state.stateList = result;
-        state.activeState = result.length > 0 ? result[0].tableId : 0;
-        getSceneInfo();
-      } catch {
-        console.log('获取状态列表失败');
-      }
-    });
+    buildMethod.getLayersRelationList();
   });
 });
 
