@@ -87,7 +87,9 @@ const state = reactive({
   isMouseId: null,
   editableNode: null,
   list: [],
-  allNodes: []
+  allNodes: [],
+  // 当前是否是场景状态
+  isSceneState: false
 });
 
 const layers = {
@@ -323,7 +325,10 @@ const handleNodeDrop = (params) => {
 
 // 双击改名 城市要素图层不允许重命名
 const handleEditable = (data, node) => {
-  if (node.level === 1 || data.areaCode || data.type === 'TileLayer') return;
+  // 禁止事件穿透
+  const { event } = window;
+  event.stopPropagation();
+  if (state.isSceneState || node.level === 1 || data.areaCode || data.type === 'TileLayer') return;
   state.editableNode = data;
 };
 const handleChangeLabel = (params) => {
@@ -423,6 +428,12 @@ watch(
     nextTick(() => {
       treeRef.value.updateKeyChildren(config.id, cloneDeep(config));
     });
+  }
+);
+watch(
+  () => store.state.active.menu,
+  (n) => {
+    state.isSceneState = n?.label === '场景状态';
   }
 );
 </script>
