@@ -346,6 +346,7 @@ const buildMethod = {
     }
     state.mapCenter = funcity.map.getView();
     const mapDom = document.getElementById('map-container');
+    // 实时更新经纬度以及指北针角度
     mapDom.addEventListener('mousemove', () => {
       state.mapCenter = funcity.map.getView();
     });
@@ -592,7 +593,7 @@ const buildMethod = {
     buildMethod.initFuncityStyle(layers, 'system');
   },
   // 获取城市效果模板数据、更新图层配置数据
-  getCityStyle: (val) => {
+  getCityStyle: (val, type) => {
     cityStyleChat(val?.id || 1).then((res) => {
       const { code, result } = res.data;
       if (code !== 200 || !result) return;
@@ -611,7 +612,7 @@ const buildMethod = {
                 styleType: Number(store.state.active.styleType),
                 stateId: store.state.active.updateActiveState.tableId
               }).then(() => {
-                buildMethod.getLayersRelationList();
+                buildMethod.getLayersRelationList(type);
               });
             }
           });
@@ -655,7 +656,9 @@ const buildMethod = {
         });
       });
   },
-  getLayersRelationList() {
+  // 获取状态列表
+  getLayersRelationList(type = true) {
+    if (!type) return;
     getCityLayersRelationList(state.id).then((res) => {
       try {
         const { code, result } = res.data;
@@ -667,7 +670,9 @@ const buildMethod = {
 
         state.stateList = result;
         state.activeState = result.length > 0 ? result[0].tableId : 0;
-        buildMethod.getSceneInfo();
+        if (type) {
+          buildMethod.getSceneInfo(type);
+        }
       } catch {
         console.log('获取状态列表失败');
       }
@@ -767,7 +772,7 @@ const handleEffect = (params) => {
     type: 'warning'
   })
     .then(() => {
-      buildMethod.getCityStyle(params);
+      buildMethod.getCityStyle(params, false);
       store.commit('updateActiveField', {
         fields: ['styleType'],
         values: [params.id]

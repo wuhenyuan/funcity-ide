@@ -395,7 +395,6 @@ watch(
     layers.initData(data);
   },
   {
-    immediate: true,
     deep: true
   }
 );
