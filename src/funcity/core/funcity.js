@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-11-29 15:54:21
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-06-11 14:38:31
+ * @LastEditTime: 2024-06-25 15:50:13
  * @Description:Funcity 根模块，用于挂载各个组件
  */
 /* eslint-disable class-methods-use-this */
@@ -130,6 +130,7 @@ export class Funcity {
       maxPitch: viewpoint.maxPitch,
       dragRotate: viewpoint.isRotate,
       touchRotate: viewpoint.isRotate,
+      dragPitch: viewpoint.isRotate,
       seamlessZoom: false,
       panAnimation: false
     });
