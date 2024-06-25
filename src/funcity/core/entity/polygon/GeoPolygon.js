@@ -775,6 +775,8 @@ export default class GeoPolygon {
         this.addWindowMat(this.layer.meshs);
       }
     }
+    // 同步偏移配置
+    this.setUVOffset(value.rightSideOptions);
   }
 
   // 比对两次参数，判断是否
