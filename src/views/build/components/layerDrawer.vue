@@ -84,7 +84,7 @@
         </div>
         <layerListCom :list="state.layerList"></layerListCom>
       </el-tab-pane>
-      <el-tab-pane name="历史记录" label="历史记录">
+      <!-- <el-tab-pane name="历史记录" label="历史记录">
         <div class="history-content">
           <template v-if="state.historyList.length === 0"> 暂无操作纪录 </template>
           <template v-else>
@@ -98,7 +98,7 @@
             </div>
           </template>
         </div>
-      </el-tab-pane>
+      </el-tab-pane> -->
     </el-tabs>
   </div>
 </template>
@@ -189,10 +189,10 @@ const handleChange = (params) => {
   }
 };
 
-const handleClick = (params) => {
-  if (state.historyActive === params.id) return;
-  state.historyActive = params.id;
-};
+// const handleClick = (params) => {
+//   if (state.historyActive === params.id) return;
+//   state.historyActive = params.id;
+// };
 const addType = (type) => {
   if (state.typeList.length >= 15) {
     ElMessage.error('提示：场景最多支持15个状态!');
@@ -463,7 +463,7 @@ onBeforeUnmount(() => {
     height: 100%;
   }
   .el-tabs__item {
-    width: 50% !important;
+    width: 100% !important;
   }
 
   .el-tabs__content {
