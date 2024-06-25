@@ -604,16 +604,6 @@ const buildMethod = {
             if (item.name !== '我的数据' && item.layers.length > 0) {
               // 更新layers数据
               buildMethod.initFuncityStyle(item.layers, item.name === '底图' ? 'base' : 'system');
-              // 更新后台模板选中id
-              cityScenesSave({
-                id: state.id,
-                updatedTime: getDateTime(),
-                config: '{}',
-                styleType: Number(store.state.active.styleType),
-                stateId: store.state.active.updateActiveState.tableId
-              }).then(() => {
-                buildMethod.getLayersRelationList(type);
-              });
             }
           });
           // TODO 更新 全局设置
@@ -630,6 +620,16 @@ const buildMethod = {
               config: state.environment[item],
               historyName: '更新environment'
             });
+          });
+          // 更新后台模板选中id
+          cityScenesSave({
+            id: state.id,
+            updatedTime: getDateTime(),
+            name: state.cloudData.name,
+            styleType: Number(store.state.active.styleType),
+            stateId: store.state.active.updateActiveState.tableId
+          }).then(() => {
+            buildMethod.getLayersRelationList(type);
           });
         });
       }
