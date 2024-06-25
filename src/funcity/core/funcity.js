@@ -130,7 +130,6 @@ export class Funcity {
       maxPitch: viewpoint.maxPitch,
       dragRotate: viewpoint.isRotate,
       touchRotate: viewpoint.isRotate,
-      dragPitch: viewpoint.isRotate,
       seamlessZoom: false,
       panAnimation: false
     });
