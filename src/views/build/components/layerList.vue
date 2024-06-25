@@ -89,7 +89,8 @@ const state = reactive({
   list: [],
   allNodes: [],
   // 当前是否是场景状态
-  isSceneState: false
+  isSceneState: false,
+  activeName: ''
 });
 
 const layers = {
@@ -330,14 +331,20 @@ const handleEditable = (data, node) => {
   event.stopPropagation();
   if (state.isSceneState || node.level === 1 || data.areaCode || data.type === 'TileLayer') return;
   state.editableNode = data;
+  state.activeName = cloneDeep(data.name);
 };
-const handleChangeLabel = (params) => {
+const handleChangeLabel = (e) => {
   // 禁止事件穿透
   const { event } = window;
   event.stopPropagation();
-  treeRef.value.updateKeyChildren(params.id, cloneDeep(params));
-  layers.setLayersEdit(state.editableNode, false, '修改图层名称');
-  state.editableNode = null;
+  if (!e.name) {
+    ElMessage.error('名称不能为空');
+    e.name = state.activeName;
+  } else {
+    treeRef.value.updateKeyChildren(e.id, cloneDeep(e));
+    layers.setLayersEdit(state.editableNode, false, '修改图层名称');
+    state.editableNode = null;
+  }
 };
 
 // 更新排序后数据---等待后台对接
