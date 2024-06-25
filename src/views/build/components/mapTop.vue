@@ -67,9 +67,9 @@
     </div>
     <div class="header-right control-list flex flex-center">
       <div
+        v-if="state.activeHead !== '场景状态'"
         @click="handleMenu({ label: '预览' })"
         class="save-btn flex flex-center control-list-item"
-        title=""
       >
         <i class="iconfont fs-24 iconfont-preview"></i>
         <div class="control-item-description">
@@ -77,7 +77,7 @@
           <div class="list-name-en">preview</div>
         </div>
       </div>
-      <div @click="handleMenu({ label: '退出场景' })" class="close-btn right-item" title="退出">
+      <div @click="callbackScene" class="close-btn right-item" title="退出">
         <i class="iconfont iconfont-closeToHomepage fs-18"></i>
       </div>
     </div>
@@ -157,6 +157,14 @@ const handleMenu = (e, type) => {
     state.headData.list[2].disabled = false;
   } else if (!state.headData.list[2].disabled) {
     state.headData.list[2].disabled = true;
+  }
+};
+// 退出场景/状态
+const callbackScene = () => {
+  if (state.activeHead === '场景状态') {
+    handleMenu(state.headData.list[1], 'headData');
+  } else {
+    handleMenu({ label: '退出场景' });
   }
 };
 watch(
