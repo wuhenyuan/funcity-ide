@@ -2176,11 +2176,6 @@ watch(
     //   state.data = n;
     // }
     state.data = n;
-    console.log(
-      '%c [ state.data ]-1808',
-      'font-size:13px; background:#0def01; color:#51ff45;',
-      state.data
-    );
     state.styleConfig = state.data.rightSideOptions?.style || null;
     state.showZoom = state.data.rightSideOptions?.maxZoom >= 0;
     if (state.showZoom) {
