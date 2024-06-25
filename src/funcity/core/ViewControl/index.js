@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-11-09 14:24:12
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-06-25 15:48:42
+ * @LastEditTime: 2024-06-25 16:15:48
  * @Description: 视角控制器
  */
 
@@ -114,7 +114,6 @@ export default class ViewControl {
       );
     }
     this.originRotate = this._map.options.dragRotate;
-    // this.lockRotate(this.originRotate);
     this.rotatePlayer.play();
   }
 
@@ -122,7 +121,6 @@ export default class ViewControl {
     if (this.rotatePlayer) {
       this.rotatePlayer.pause();
     }
-    // this.lockRotate(this.originRotate);
   }
 
   // 控制自动旋转
@@ -154,7 +152,6 @@ export default class ViewControl {
     this._map.setOptions(
       Object.assign(this._map.options, {
         dragRotate: Boolean(isLock),
-        dragPitch: Boolean(isLock),
         touchRotate: Boolean(isLock)
       })
     );
