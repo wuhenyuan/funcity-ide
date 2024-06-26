@@ -3,7 +3,7 @@
  * @Author: Liu
  * @Date: 2024-05-21 16:57:26
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-06-11 17:05:41
+ * @LastEditTime: 2024-06-26 16:28:24
  */
 import { Raycaster, Vector2, Vector3 } from '../../lib/three144';
 import { eventEmit, addEventListener } from '../eventHandle/eventHandle';
@@ -24,7 +24,7 @@ export default class EventBus {
         document.querySelector('.ftcity-canvas-layer')
     );
     this.transformControls.controls.enabled = false;
-    this.transformControls.controls.addEventListener('change', () => this.render());
+    // this.transformControls.controls.addEventListener('change', () => this.render());
     this.transformControls.controls.addEventListener('dragging-changed', (event) => {
       window.viewer.map.options.draggable = !event.value;
     });
@@ -46,7 +46,7 @@ export default class EventBus {
   }
 
   render() {
-    requestAnimationFrame(this.render.bind(this));
+    // requestAnimationFrame(this.render.bind(this));
     this.renderer.render(this.scene, this.camera);
   }
 
@@ -96,19 +96,32 @@ export default class EventBus {
     });
   }
 
+  static getParentObject(mesh) {
+    // eslint-disable-next-line consistent-return
+    const find = (m) => {
+      if (!m.parent) return m;
+      if (m.parent && m.parent.type === 'Scene') {
+        return m;
+      }
+      return find(m.parent);
+    };
+    return find(mesh);
+  }
+
   activeMeshChose() {
     if (!this.canChose) return;
     this.raycaster.setFromCamera(this.pointer, this.camera);
     const intersects = this.raycaster.intersectObjects(this.meshes);
     if (intersects[0]) {
+      const parentMesh = EventBus.getParentObject(intersects[0].object);
       const { id, layertype, name, userData } = intersects[0].object;
       if (layertype === 'modelLayer') {
-        this.transformControls.controls.attach(intersects[0].object.parent.parent.parent);
+        this.transformControls.controls.attach(parentMesh);
         this.transformControls.controls.enabled = true;
       }
       this.activeInfo = {
         id,
-        name: layertype === 'modelLayer' ? intersects[0].object.parent.parent.name : name,
+        name: layertype === 'modelLayer' ? parentMesh.name : name,
         options: userData
       };
       eventEmit('sendInfo', this.activeInfo);
