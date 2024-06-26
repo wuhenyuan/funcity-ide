@@ -99,10 +99,11 @@ export default class RippleWallLine {
       window.viewer ? window.viewer.baseUrl : window.funcity.viewer.baseUrl
     );
     image.onload = () => {
-      const mesh = this.meshes[0].getObject3d();
-      const oheight = this.lyr.distanceToVector3(height, height).x;
-      this.material.uniforms.repeatX.value =
-        mesh.geometry.trailLength / ((oheight / image.height) * image.width);
+      // const mesh = this.meshes[0].getObject3d();
+      // const oheight = this.lyr.distanceToVector3(height, height).x;
+      // this.material.uniforms.repeatX.value =
+      //   mesh.geometry.trailLength / ((oheight / image.height) * image.width);
+      this.material.uniforms.repeatX.value = 1;
       // 保存repeatX
       // eslint-disable-next-line no-param-reassign
       val.repeatX = this.material.uniforms.repeatX.value;

@@ -11,7 +11,7 @@ import '@maptalks/transcoders.draco';
 import '@maptalks/transcoders.crn';
 // eslint-disable-next-line import/no-extraneous-dependencies
 import '@maptalks/transcoders.ktx2';
-import { generateRandom } from '@/funcity/utils/common';
+import { generateRandom } from '../../utils/common';
 
 export const formatColor = (rgb) => {
   if (typeof rgb === 'string') {

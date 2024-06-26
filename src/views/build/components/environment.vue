@@ -308,7 +308,7 @@
 </template>
 
 <script setup>
-import { reactive, defineProps, watch, computed, ref } from 'vue';
+import { reactive, defineProps, watch, computed, ref, onMounted } from 'vue';
 import EnvManager from '@/funcity/core/EnvManager';
 import { specialEffectsForm } from '@/views/build/config/formConfig';
 import { getAllCityLayersEdit } from '@/api/build';
@@ -323,7 +323,6 @@ const state = reactive({
   romasTabsIndex: 0,
   effectsActive: '开启后处理',
   sceneTabs: [
-    // { id: 1, label: '场景' },
     { id: 1, label: '特效' },
     { id: 2, label: '视角' }
   ],
@@ -349,8 +348,14 @@ const props = defineProps({
 const moduleId = computed(() => {
   return props.moduleId;
 });
-const romesTabsName = computed(() => {
-  return state.viewsConfig.roams.map((item, index) => `视角${index + 1}`);
+// const romesTabsName = computed(() => {
+//   return state.viewsConfig.roams.map((item, index) => `视角${index + 1}`);
+// });
+const romesTabsName = ref([]);
+onMounted(() => {
+  state.viewsConfig.roams.forEach((item, index) => {
+    romesTabsName.value.push(`视角${index + 1}`);
+  });
 });
 // const getConcatResult = (config, subItem) => {
 //   return config.hasOwnProperty('concat') ? state.sceneConfig[subItem.model][config.concat] : true;
@@ -439,7 +444,9 @@ const getCameraView = (type) => {
       cache.duration = 1.5;
       // 视角漫游数新增
       state.viewsConfig.roams.push(cache);
-      state.romasTabsIndex = state.viewsConfig.roams.length - 1;
+      romesTabsName.value.push(
+        `视角${Number(romesTabsName.value[romesTabsName.value.length - 1].slice(2)) + 1}`
+      );
     } else if (type === 'reset') {
       state.viewsConfig.roams[state.romasTabsIndex] = {
         ...state.viewsConfig.roams[state.romasTabsIndex],
@@ -464,11 +471,12 @@ const handleRomas = (params) => {
         ElMessage.warning('不可删除!');
         return;
       }
-      if (state.romasTabsIndex === state.viewsConfig.roams.length - 1) {
-        state.romasTabsIndex = state.viewsConfig.roams.length - 2;
+      romesTabsName.value.splice(state.romasTabsIndex, 1);
+      state.viewsConfig.roams.splice(state.romasTabsIndex, 1);
+      if (state.romasTabsIndex === state.viewsConfig.roams.length) {
+        state.romasTabsIndex -= 1;
       }
-      romesTabsName.value.pop();
-      state.viewsConfig.roams.pop();
+      state.romasTabs = romesTabsName.value[state.romasTabsIndex];
       handleUpdate();
       break;
     default:

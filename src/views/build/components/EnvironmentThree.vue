@@ -860,9 +860,13 @@ const handleLights = (type) => {
     if (state.lights.length === 1) state.lightsTabs = state.lights[0].tabsName;
     handleChange('lights', '新增灯光', config);
   } else if (type === 'delete') {
-    const config = cloneDeep(state.lights[state.lights.length - 1]);
-    state.lightsTabsName.pop();
-    state.lights.pop();
+    const config = cloneDeep(state.lights[state.lightActive]);
+    state.lightsTabsName.splice(state.lightActive, 1);
+    state.lights.splice(state.lightActive, 1);
+    state.lightsTabs = state.lights[state.lightActive]?.tabsName ?? '';
+    if (state.lightActive === state.lights.length) {
+      state.lightActive -= 1;
+    }
     handleChange('lights', '删除灯光', config);
   }
 };
