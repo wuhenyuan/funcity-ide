@@ -361,7 +361,7 @@ const buildMethod = {
           const result = {
             id: item.id,
             historyName: '修改图层',
-            moduleId: localStorage.getItem('sceneId'),
+            moduleId: store.state.active.sceneId,
             config: JSON.stringify({ ...item, updatedTime: getDateTime() }),
             activeStatus: true,
             dataType,
@@ -552,7 +552,7 @@ const buildMethod = {
     getAllCityLayersEdit({
       name: params.name,
       type: params.type,
-      moduleId: localStorage.getItem('sceneId'),
+      moduleId: store.state.active.sceneId,
       config: JSON.stringify(params.config),
       updatedTime: getDateTime(),
       historyName: params.historyName,
@@ -677,6 +677,32 @@ const buildMethod = {
         console.log('获取状态列表失败');
       }
     });
+  },
+  // 退出场景
+  callbackScene() {
+    // 如果通过BI页面进入 限制仅能访问编辑页
+    store.commit('updateActiveField', {
+      fields: ['layerActive'],
+      values: ['']
+    });
+    // 退出场景时更新时间
+    cityScenesSave({
+      id: state.id,
+      updatedTime: getDateTime(),
+      name: state.cloudData.name,
+      styleType: Number(store.state.active.styleType),
+      stateId: store.state.active.updateActiveState.tableId
+    }).then((res) => {
+      if (res.data.code === 200) {
+        // 2024/02/22 修改 默认跳转回city列表页
+        // router.push({ path: '/display' });
+        if (process.env.VITE_APP_PUBLIC_PATH === '/') {
+          router.push({ path: '/display' });
+        } else {
+          window.open(`${process.env.VITE_APP_FUNCITY_BASE_URL}/cityMap`, '_self');
+        }
+      }
+    });
   }
 };
 
@@ -715,31 +741,14 @@ const handleMenu = (params) => {
     case '返回场景':
       break;
     case '退出场景':
-      // 如果通过BI页面进入 限制仅能访问编辑页
-      store.commit('updateActiveField', {
-        fields: ['layerActive'],
-        values: ['']
-      });
-      // 退出场景时更新时间
-      cityScenesSave({
-        id: state.id,
-        updatedTime: getDateTime(),
-        name: state.cloudData.name,
-        styleType: Number(store.state.active.styleType),
-        stateId: store.state.active.updateActiveState.tableId
-      }).then((res) => {
-        if (res.data.code === 200) {
-          // 2024/02/22 修改 默认跳转回city列表页
-          // router.push({ path: '/display' });
-          if (process.env.VITE_APP_PUBLIC_PATH === '/') {
-            router.push({ path: '/display' });
-          } else {
-            window.open(`${process.env.VITE_APP_FUNCITY_BASE_URL}/cityMap`, '_self');
-          }
-        }
-      });
+      buildMethod.callbackScene();
       break;
     case '预览':
+      // if (window.opener && window.opener.location.href.includes(`#/cityView/${state.id}`)) {
+      //   // 如果是，直接将用户重定向到已打开的窗口
+      //   window.opener.location.href = `#/cityView/${state.id}`;
+      //   window.close(); // 关闭当前窗口
+      // } else
       window.open(`#/cityView/${state.id}`, '_blank');
       break;
     case '图标':
@@ -889,8 +898,11 @@ onMounted(() => {
   nextTick(() => {
     // 保存当前场景id
     state.id = Number(route.params.id);
-    localStorage.setItem('sceneId', state.id);
     buildMethod.getLayersRelationList();
+    store.commit('updateActiveField', {
+      fields: ['sceneId'],
+      values: state.id
+    });
   });
 });
 
@@ -899,7 +911,6 @@ onBeforeUnmount(() => {
   state.cloudData = null;
   if (window.funcity) {
     window.funcity.remove();
-    localStorage.removeItem('sceneId');
     localStorage.removeItem('thumbnail_url');
   }
   loadingController.hideLoading();

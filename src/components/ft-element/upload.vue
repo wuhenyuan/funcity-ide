@@ -104,8 +104,10 @@ import { setMinioUrl } from '@/config';
 import { getImageFromHdr } from '@/utils/hdrToImage';
 import resouceDialog from '@/components/resouceDialog/index.vue';
 import { getFileType } from '@/utils/util';
+import { useStore } from 'vuex';
 // import { cloneDeep } from 'lodash';
 
+const store = useStore();
 const props = defineProps({
   modelValue: { type: [String, Number] },
   accept: { type: [Array, String] },
@@ -158,7 +160,7 @@ const uploadFile = (options) => {
   const formdata = new FormData();
   const params = {
     file,
-    id: localStorage.getItem('sceneId'),
+    id: store.state.active.sceneId,
     // 资源类型 0.三维模型,1.图片,2.视频，3.材质贴图，4.GEOJSON
     resourceType: props.resourceType
   };

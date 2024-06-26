@@ -154,10 +154,11 @@ const layers = {
   // 后台数据对接，控制图层显隐
   setLayersEdit: (params, isModule = false, historyName) => {
     let result = {};
+    const { sceneId } = store.state.active;
     // 如果是根节点/// 底图、fun城市、我的数据为根节点
     if (isModule) {
       result = {
-        moduleId: localStorage.getItem('sceneId'),
+        moduleId: sceneId,
         enable: params.enable,
         dataType: params.dataType
       };
@@ -165,7 +166,7 @@ const layers = {
       result = {
         id: params.id,
         historyName: historyName || `${params.enable ? '显示' : '隐藏'}${params.name}图层`,
-        moduleId: localStorage.getItem('sceneId'),
+        moduleId: sceneId,
         config: JSON.stringify({ ...params, updatedTime: getDateTime() }),
         activeStatus: true,
         dataType: store.state.active.dataType,
@@ -329,7 +330,14 @@ const handleEditable = (data, node) => {
   // 禁止事件穿透
   const { event } = window;
   event.stopPropagation();
-  if (state.isSceneState || node.level === 1 || data.areaCode || data.type === 'TileLayer') return;
+  if (
+    state.isSceneState ||
+    node.level === 1 ||
+    data.areaCode ||
+    data.type === 'TileLayer' ||
+    data.layers
+  )
+    return;
   state.editableNode = data;
   state.activeName = cloneDeep(data.name);
 };

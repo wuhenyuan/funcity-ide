@@ -10,7 +10,12 @@
   <div class="layer-config">
     <el-form-item label="图层名称">
       <ft-input
-        :disabled="state.isSceneStatus || state.data.area || state.data.type === 'TileLayer'"
+        :disabled="
+          state.isSceneStatus ||
+          state.data.area ||
+          state.data.type === 'TileLayer' ||
+          state.data.layers
+        "
         v-model="state.data.name"
         @change="handleChange('name', state.data.name)"
       />
@@ -2110,7 +2115,7 @@ const handleChange = (name, value, configName) => {
   getAllCityLayersEdit({
     id: state.data.id,
     historyName: '图层编辑',
-    moduleId: localStorage.getItem('sceneId'),
+    moduleId: store.state.active.sceneId,
     config: JSON.stringify(config),
     activeStatus: true,
     dataType: store.state.active.dataType,

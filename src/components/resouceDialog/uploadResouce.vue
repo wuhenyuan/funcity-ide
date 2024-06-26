@@ -255,7 +255,6 @@ const handleSubmit = () => {
     file: state.uploadFile,
     // 分组id 全部数据时分组id传空不可传-2
     groupId: Number(formData.uploadSrc) >= 0 ? formData.uploadSrc : '',
-    // id: localStorage.getItem('sceneId'),
     // 资源类型 0.三维模型,1.图片,2.视频，3.材质贴图，4.GEOJSON
     resourceType: String(formData.resourceType),
     fileType: '4' // 4 城市编辑器
