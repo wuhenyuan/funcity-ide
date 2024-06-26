@@ -786,7 +786,8 @@ export default class GeoPolygon {
     if (renderType !== currendertype) return true;
     const style = rightSideOptions[this.optionsField[rightSideOptions.renderType]];
     const { curstyle } = this;
-    if (!style.fill || !curstyle.fill) return true;
+    if (!style.fill || !curstyle.fill || style.fill.ftMarkerType !== curstyle.fill.ftMarkerType)
+      return true;
     const ftMarkerType = style.fill[style.fill.ftMarkerType];
     const curftMarkerType = curstyle.fill[curstyle.fill.ftMarkerType];
     if (ftMarkerType.fillByKey !== curftMarkerType.fillByKey) return true;
