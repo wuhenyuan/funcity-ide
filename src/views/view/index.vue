@@ -19,17 +19,19 @@ import { getAllCityLayers, getCityLayersRelationList } from '@/api/build';
 import LoadingController from '@/utils/loading';
 import { round } from 'lodash';
 import { registerJsList } from '@/utils/file';
+import { useStore } from 'vuex';
 
 // const { ftcity } = window;
 // const { VITE_APP_MINIO_BASE_URL } = process.env;
 
 const router = useRouter();
 const route = useRoute();
+const store = useStore();
 const cityView = ref(null);
 const maptalkcanvas = ref(null);
 const loadingController = new LoadingController();
 const viewId = computed(() => {
-  return Number(route.params.id) || window.localStorage.getItem('sceneId');
+  return Number(route.params.id) || store.state.active.sceneId;
 });
 
 const state = reactive({

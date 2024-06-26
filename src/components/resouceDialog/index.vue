@@ -310,29 +310,30 @@ const objectSave = (saveParams, item) => {
 };
 // 双击确认--将资源复制
 const handleSetModel = (item) => {
-  if (props.accept.toString().indexOf(getFileType(item.url)) >= 0) {
-    const id = localStorage.getItem('sceneId');
-    // const params = { ...item, cover: '', coverName: item.name || item.label };
-
-    let type = acceptName[item.resourceType];
-    if (state.activeHeader === 0) {
-      Object.values(acceptList).forEach((key, idx) => {
-        if (key.includes(`.${getFileType(item.url)}`)) {
-          type = acceptName[idx];
-        }
-      });
+  try {
+    if (props.accept.toString().indexOf(getFileType(item.url)) >= 0) {
+      let type = acceptName[item.resourceType];
+      if (state.activeHeader === 0) {
+        Object.values(acceptList).forEach((key, idx) => {
+          if (key.includes(`.${getFileType(item.url)}`)) {
+            type = acceptName[idx];
+          }
+        });
+      }
+      const saveParams = {
+        cityId: store.state.active.sceneId,
+        type,
+        name: item.name || item.label,
+        assetType: state.activeHeader ? 2 : 1,
+        assetId: item.id,
+        url: item.url
+      };
+      objectSave(saveParams, item);
+    } else {
+      ElMessage.error('文件格式错误');
     }
-    const saveParams = {
-      cityId: id,
-      type,
-      name: item.name,
-      assetType: state.activeHeader ? 2 : 1,
-      assetId: item.id,
-      url: item.url
-    };
-    objectSave(saveParams, item);
-  } else {
-    ElMessage.error('文件格式错误');
+  } catch (error) {
+    ElMessage.error('操作失败');
   }
 };
 watch(

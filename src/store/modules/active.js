@@ -10,7 +10,7 @@ const handleStateChange = {
   updateActiveField(state, { fields, values }) {
     fields.forEach((field, i) => {
       // eslint-disable-next-line no-param-reassign
-      state[field] = Array.isArray(values) ? values[i] : null;
+      state[field] = Array.isArray(values) ? values[i] : values;
     });
   },
   updateHdrImageMap(state, { hdrUrl, imageUrl }) {
@@ -35,6 +35,7 @@ export default {
     layerInfo: {},
     displayList: [],
     menu: null,
+    sceneId: null, // 当前场景ID
     hdrToImageMap: new Map(),
     videoToImageMap: new Map(),
     // 当前访问场景数据

@@ -135,7 +135,7 @@ const uploadFile = (options) => {
   const formdata = new FormData();
   const params = {
     file,
-    id: localStorage.getItem('sceneId'),
+    id: store.state.active.sceneId,
     resourceType: '4'
   };
   Object.keys(params).forEach((item) => {
