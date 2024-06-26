@@ -28,6 +28,7 @@
       <div class="mapInfo flex flex-center" v-if="state.mapCenter">
         <div class="lot">经度：{{ state.mapCenter.center[0] }}</div>
         <div class="lat">纬度：{{ state.mapCenter.center[1] }}</div>
+        <div class="pitch">俯仰角：{{ state.mapCenter.pitch.toFixed(2) }}</div>
         <div class="bearing">指北针角度：{{ round(state.mapCenter.bearing, 2) }}</div>
       </div>
       <div

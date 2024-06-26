@@ -531,8 +531,10 @@ export class Funcity {
                   resolve();
                 }, 300);
               } else {
-                tilelayer.tileLayer.hide();
-                curlayerconfig.enable = false;
+                // tilelayer.tileLayer.hide();
+                curlayerconfig.enable = true;
+                tilelayer.options.enable = true;
+                tilelayer.reload(tilelayer.options);
                 resolve();
               }
             }
