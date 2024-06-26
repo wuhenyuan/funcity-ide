@@ -360,9 +360,7 @@ export default class LayerHandler {
     if (!layer) return;
 
     if (layer.layers) {
-      layer.layers.forEach((lyr) => {
-        this.toggleLayer(lyr, lyr.enable);
-      });
+      this.fitExtentToLayer(layer.layers[0]);
     } else {
       // let curlayer = layer;
       // if (!layer.type) {
