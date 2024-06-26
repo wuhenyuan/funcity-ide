@@ -262,7 +262,7 @@ const buildMethod = {
         cityScenesSave({
           id: state.id,
           updatedTime: getDateTime(),
-          config: '{}',
+          name: state.cloudData.name,
           imgUrl: result.url,
           thumbnailUrl: result.url,
           stateId: store.state.active.updateActiveState.tableId || 0
@@ -724,7 +724,7 @@ const handleMenu = (params) => {
       cityScenesSave({
         id: state.id,
         updatedTime: getDateTime(),
-        config: '{}',
+        name: state.cloudData.name,
         styleType: Number(store.state.active.styleType),
         stateId: store.state.active.updateActiveState.tableId
       }).then((res) => {

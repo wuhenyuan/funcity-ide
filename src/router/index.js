@@ -54,12 +54,12 @@ router.beforeEach((to, from, next) => {
     }
     next();
   } else {
-    const isCityBuild = /cityBuild/.test(to.path);
+    // const isCityBuild = /cityBuild/.test(to.path);
     // const isCityView = /cityView/.test(to.path);
     const baseurl = process.env.VITE_APP_FUNCITY_BASE_URL;
     // 获取大屏id
-    const path = isCityBuild ? to.path.split('/cityBuild/')[1] : null;
-    localStorage.setItem('sceneId', path);
+    // const path = isCityBuild ? to.path.split('/cityBuild/')[1] : null;
+    // localStorage.setItem('sceneId', path);
     // // 从BI进入-未登录-回到登录页
     if (!userName) {
       window.open(`${baseurl}/login`, '_self');
