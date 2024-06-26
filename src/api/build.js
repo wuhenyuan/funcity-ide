@@ -171,7 +171,7 @@ export const getCityLayersRelationAdd = (data) => {
     url: `/bi-system/cityLayers/copyStateInfo`,
     method: 'post',
     data,
-    config: { showLoading: false }
+    config: { showLoading: true }
   });
 };
 // 场景-状态排序
