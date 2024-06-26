@@ -5,12 +5,11 @@
  * @Author: 苏东鹏
  * @Date: 2023-11-09 14:24:12
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-06-25 16:15:48
+ * @LastEditTime: 2024-06-26 11:41:51
  * @Description: 视角控制器
  */
 
 import * as maptalks from 'maptalks';
-import Viewpoint from './Viewpoint';
 
 const FirstView = {
   center: [112.46549843, 26.18689581],
@@ -27,11 +26,7 @@ export default class ViewControl {
     this.maxPitch = map.options.maxPitch || NaN; // 俯仰角
     this.minExtent = [110, 20]; // 最小坐标
     this.maxExtend = [114, 23]; // 最大坐标
-    // 漫游相关参数
-    this.counter = 0;
-    this.roamGap = 5; // 漫游间隔
-    this.flyTime = 1; // 飞行时间
-    this.roams = []; // 视角漫游列表
+
     Object.defineProperty(this, '_map', {
       value: map,
       enumerable: false,
@@ -49,8 +44,7 @@ export default class ViewControl {
           isRotate: () => this.lockRotate(value),
           maxPitch: () => this.setMaxPitch(value),
           minExtent: () => this.setMinLonlat(...value),
-          maxExtend: () => this.setMaxLonlat(...value),
-          roamGap: () => this.setRoamGap(value)
+          maxExtend: () => this.setMaxLonlat(...value)
         };
         try {
           handle[property] && handle[property]();
@@ -62,6 +56,10 @@ export default class ViewControl {
     });
   }
 
+  /**
+   * 视角漫游
+   *  @param {array} views 视角数组
+   */
   async flyViews(views) {
     if (views.length === 0) return;
     if (views.length === 1) {
@@ -100,6 +98,9 @@ export default class ViewControl {
     }
   }
 
+  /**
+   * 开启自动旋转
+   */
   rotatePlay() {
     if (!this.rotatePlayer) {
       this.rotatePlayer = this._map.animateTo(
@@ -117,18 +118,28 @@ export default class ViewControl {
     this.rotatePlayer.play();
   }
 
+  /**
+   * 停止自动旋转
+   */
   rotatePause() {
     if (this.rotatePlayer) {
       this.rotatePlayer.pause();
     }
   }
 
-  // 控制自动旋转
+  /**
+   * 控制自动旋转
+   * @param {boolean} isAutoRotate
+   */
   autoRotate(isAutoRotate) {
     isAutoRotate ? this.rotatePlay() : this.rotatePause();
   }
 
-  // 设置最大最小缩放
+  /**
+   * 设置最大最小缩放
+   * @param {number} min 最小值
+   * @param {number} max 最大值
+   */
   setZoom(min, max) {
     if (max < min) return new Error('最大值比最小值小');
     // 判断当前Zoom，缩到区间内
@@ -159,6 +170,7 @@ export default class ViewControl {
 
   /**
    * 最大仰角
+   * @param {number} value
    */
   setMaxPitch(value) {
     if (typeof value !== 'number') return new Error(`非法值：${value}`);
@@ -198,102 +210,5 @@ export default class ViewControl {
     const newExtent = new maptalks.Extent(currentExtent.xmin, currentExtent.ymin, xmax, ymax);
     this._map.setMaxExtent(newExtent);
     return newExtent;
-  }
-
-  /**
-   * 设置漫游间隔
-   * @param {*} second
-   */
-  setRoamGap(second) {
-    this.roamGap = typeof second === 'number' ? second : 5;
-  }
-
-  /**
-   * 设置视点列表
-   * @param {Array} viewPointArray
-   */
-  setViewpoints(viewPointArray) {
-    if (viewPointArray instanceof Array) {
-      this.roams = viewPointArray.map((viewPoint) => {
-        return new Viewpoint(viewPoint);
-      });
-      return this.roams;
-    }
-    return new Error('viewPointArray 不是有效值');
-  }
-
-  /**
-   * 增加漫游点
-   * @param {*} args
-   */
-  pushViewpoint(
-    args = {
-      center: [116.39022241, 39.91593771], // 坐标
-      zoom: 10, // 缩放
-      pitch: 45, // 俯仰角
-      bearing: 45 // 偏转角
-    }
-  ) {
-    const vp = new Viewpoint(args);
-    if (vp) this.roams.push(vp);
-  }
-
-  // 根据下标删除漫游点
-  delViewpoint(index) {
-    if (!this.roams[index]) {
-      return new Error('index不合法');
-    }
-    this.roams.splice(index, 1);
-    return this.roams;
-  }
-
-  // 设置飞行时间
-  setFlytime(second) {
-    this.flyTime = typeof second === 'number' ? second : 1;
-  }
-
-  /**
-   * 漫游
-   */
-  roamPlay(callback) {
-    const playTime = (this.roamGap + this.flyTime) * 1000;
-    const animation = () => {
-      if (this.counter === this.roams.length) {
-        this.roamStop();
-        if (callback && callback instanceof Function) callback();
-        return 'finish';
-      }
-      this._map.animateTo(
-        { ...this.roams[this.counter] },
-        {
-          duration: this.flyTime * 1000
-        }
-      );
-      this.counter += 1;
-      return animation;
-    };
-    this.roamTimer = setInterval(animation(), playTime);
-    return 'no play';
-  }
-
-  roamPause() {
-    if (this.roamTimer) clearInterval(this.roamTimer);
-    // 因为循环多了1
-    this.counter -= 1;
-  }
-
-  roamStop() {
-    if (this.roamTimer) clearInterval(this.roamTimer);
-    this.counter = 0;
-  }
-
-  clearRoams() {
-    this.roams = [];
-  }
-
-  destory() {
-    this.rotatePause();
-    this.rotatePlayer = null;
-    this.roams = [];
   }
 }
