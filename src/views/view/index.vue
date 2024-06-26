@@ -13,10 +13,11 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onMounted, ref } from 'vue';
+import { computed, nextTick, onMounted, ref, reactive } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { getAllCityLayers, getCityLayersRelationList } from '@/api/build';
 import LoadingController from '@/utils/loading';
+import { round } from 'lodash';
 import { registerJsList } from '@/utils/file';
 
 // const { ftcity } = window;
@@ -26,9 +27,13 @@ const router = useRouter();
 const route = useRoute();
 const cityView = ref(null);
 const maptalkcanvas = ref(null);
-const loadingController = new LoadingController({ num: 90 });
+const loadingController = new LoadingController();
 const viewId = computed(() => {
   return Number(route.params.id) || window.localStorage.getItem('sceneId');
+});
+
+const state = reactive({
+  loadingProcess: 0
 });
 
 // JSON.stringify to JSON.parse
@@ -90,11 +95,25 @@ const setInitCity = (configData) => {
       maptalksCanvas,
       configData[0],
       process.env.VITE_APP_MINIO_BASE_URL,
-      []
+      [],
+      {
+        onloadprocess: (num) => {
+          if (state.loadingProcess !== num) {
+            console.log(state.loadingProcess, round(num * 100));
+
+            state.loadingProcess = num;
+            // eslint-disable-next-line no-restricted-globals
+            if (isNaN(num)) {
+              loadingController.hideLoading();
+              return;
+            }
+            loadingController.showLoading(round(num * 100));
+          }
+        }
+      }
     );
 
     window.maptalksmap = map;
-    loadingController.hideLoading();
     maptalksCanvas.addEventListener('resize', () => {
       this.funcityMap.resizeMap();
     });
@@ -145,6 +164,7 @@ const initByEditorId = (id) => {
   // }
 };
 onMounted(() => {
+  loadingController.showLoading(1);
   nextTick(() => {
     if (!viewId) {
       router.push('/login');
@@ -152,7 +172,6 @@ onMounted(() => {
       initByEditorId(viewId);
     }
   });
-  loadingController.showLoading(90);
 });
 </script>
 
