@@ -581,7 +581,7 @@
           <el-form-item
             v-if="
               state.data.dataType === 'point' &&
-              ['常规点'].includes(state.data.rightSideOptions.renderType)
+              ['海量点'].includes(state.data.rightSideOptions.renderType)
             "
             label="拔高倍数"
           >
@@ -903,10 +903,81 @@
             </template>
           </template>
           <template v-if="state.data.dataType === 'point'">
+            <template v-if="state.data.rightSideOptions.renderType === '常规点'">
+              <el-form-item label="图片填充">
+                <div class="upload-box">
+                  <ft-upload
+                    v-model="state.data.rightSideOptions.normalStyle.markerFile"
+                    :multiple="false"
+                    :accept="['.jpg', '.jpeg', '.png']"
+                    resourceType="1"
+                    :showFileList="true"
+                    :resouceUpload="true"
+                    @change="
+                      handleChange(
+                        'markerFile',
+                        state.data.rightSideOptions.normalStyle.markerFile,
+                        _
+                      )
+                    "
+                  >
+                    <template #newbtn>
+                      <el-button class="purple" @click.stop="hanldeIcon">选择图标</el-button>
+                    </template>
+                  </ft-upload>
+                </div>
+              </el-form-item>
+              <el-form-item label="尺寸">
+                <div class="flex">
+                  <ft-input
+                    type="number"
+                    v-model="state.data.rightSideOptions.normalStyle.markerWidth"
+                    :min="0"
+                    bottomLabel="宽度"
+                    @change="
+                      handleChange(
+                        'markerWidth',
+                        state.data.rightSideOptions.normalStyle.markerWidth,
+                        _
+                      )
+                    "
+                  />
+                  <ft-input
+                    type="number"
+                    v-model="state.data.rightSideOptions.normalStyle.markerHeight"
+                    :min="0"
+                    bottomLabel="高度"
+                    @change="
+                      handleChange(
+                        'markerHeight',
+                        state.data.rightSideOptions.normalStyle.markerHeight,
+                        _
+                      )
+                    "
+                  />
+                </div>
+              </el-form-item>
+              <el-form-item label="碰撞检测">
+                <el-checkbox
+                  v-model="state.data.rightSideOptions.normalStyle.collision"
+                  @change="
+                    handleChange('collision', state.data.rightSideOptions.normalStyle.collision, _)
+                  "
+                ></el-checkbox>
+              </el-form-item>
+              <el-form-item label="随视图缩放">
+                <el-checkbox
+                  v-model="state.data.rightSideOptions.normalStyle.fitView"
+                  @change="
+                    handleChange('fitView', state.data.rightSideOptions.normalStyle.fitView, _)
+                  "
+                ></el-checkbox>
+              </el-form-item>
+            </template>
             <el-tabs
               v-model="state.data.rightSideOptions.ftMarkerType"
               @tab-change="handleChange('ftMarkerType', store.state.active.layerActive, _)"
-              v-if="state.data.rightSideOptions.renderType === '常规点'"
+              v-if="state.data.rightSideOptions.renderType === '海量点'"
             >
               <el-tab-pane label="矢量" :name="0">
                 <el-form-item label="图形">
