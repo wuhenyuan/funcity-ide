@@ -461,7 +461,7 @@ export const layerPointsDic = [
   {
     label: '海量点',
     value: '海量点',
-    disabled: true
+    disabled: false
   },
   {
     label: '点聚合',
