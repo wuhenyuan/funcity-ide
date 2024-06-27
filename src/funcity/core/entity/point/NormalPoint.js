@@ -6,7 +6,7 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-11-29 17:29:33
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-06-19 11:49:48
+ * @LastEditTime: 2024-06-27 10:17:37
  * @FilePath: \funcity-ide\src\funcity\core\entity\point\NormalPoint.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -99,9 +99,12 @@ export default class NormalPoint {
           },
           type: 'icon'
         },
+        cursor: 'pointer',
         symbol
       }
     ]);
+    this.markerWidth = symbol.markerWidth;
+    this.markerHeight = symbol.markerHeight;
     layer.config({ altitude: rightSideOptions.altitude });
     maptalks.GeoJSON.toGeometry(options.data).forEach((marker) => {
       marker
@@ -141,6 +144,9 @@ export default class NormalPoint {
         this.map.fitExtent(layer.getExtent());
       }
     });
+    if (style.fitView) {
+      this.fitView(layer, style.fitView);
+    }
     layer.addTo(this.map.getLayer('group'));
     return layer;
   }
@@ -253,6 +259,7 @@ export default class NormalPoint {
   }
 
   setResUrl(url) {
+    if (!url) return '';
     return this.viewer.baseUrl ? this.viewer.baseUrl + url : setMinioUrl(url, this.viewer.baseUrl);
   }
 }
