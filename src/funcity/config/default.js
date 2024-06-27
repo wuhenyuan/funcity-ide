@@ -245,6 +245,8 @@ export const LineGeojsonRightOptions = {
   }
 };
 
+const pointImageUrl =
+  'version-test/assets/publicResource/publicCity/material/20/8a985656-a1f3-41c4-9ab8-7a456b720a73.png';
 export const PointGeojsonRightOptions = {
   // 多级设置 区间
   // zoomId: '0-22',
@@ -258,6 +260,7 @@ export const PointGeojsonRightOptions = {
   altitude: 0,
   // 效果设置
   ftMarkerType: 0, // 0矢量/1图片/2模型
+  // 海量点
   style: {
     0: {
       // 矢量
@@ -298,11 +301,23 @@ export const PointGeojsonRightOptions = {
       bringToTop: false
     }
   },
+  // 常规点
+  normalStyle: {
+    // 填充
+    markerFile: pointImageUrl,
+    // 宽度
+    markerWidth: 20,
+    // 高度
+    markerHeight: 20,
+    // 碰撞监测
+    collision: false,
+    // 随视图缩放
+    fitView: false
+  },
   // 聚合点配置
   clusterStyle: {
     // 基础纹理
-    baseMarkerFile:
-      'version-test/assets/publicResource/publicCity/material/20/8a985656-a1f3-41c4-9ab8-7a456b720a73.png',
+    baseMarkerFile: pointImageUrl,
     // 基础纹理宽度
     baseMarkerWidth: 40,
     // 基础纹理高度
@@ -310,8 +325,7 @@ export const PointGeojsonRightOptions = {
     // 最大聚合层级
     maxClusterZoom: 18,
     // 聚合纹理
-    markerFile:
-      'version-test/assets/publicResource/publicCity/material/20/8a985656-a1f3-41c4-9ab8-7a456b720a73.png',
+    markerFile: pointImageUrl,
     // 宽度
     markerWidth: 40,
     // 高度
