@@ -2,7 +2,7 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-11-07 16:07:10
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-06-19 11:18:30
+ * @LastEditTime: 2024-06-27 11:24:03
  * @FilePath: \funcity-ide\src\funcity\core\vtLayer\geoPointLayer.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -12,7 +12,7 @@ import { PointLayer } from '@maptalks/gl-layers';
 import { setMinioUrl } from '../../config';
 import NormalPoint from '../entity/point/NormalPoint';
 import ClusterPoint from '../entity/point/ClusterPoint';
-// import NormalPoint from '../entity/point/NormalPoint';
+import UIPoint from '../entity/point/UIPoint';
 import FtHeatmap from '../entity/point/heatmap';
 import { get } from '../../utils/axios';
 
@@ -165,7 +165,7 @@ class GeoPointLayer {
 
   createPoint(geojson, config, options) {
     const { renderType } = config.rightSideOptions;
-    if (renderType === '常规点' || renderType === '点聚合' || renderType === '热力图') {
+    if (['常规点', '点聚合', '热力图', '海量点'].includes(renderType)) {
       const optionsCopy = options;
       optionsCopy.data = geojson;
       const data = {
@@ -175,11 +175,13 @@ class GeoPointLayer {
 
       let np = null;
       if (renderType === '常规点') {
-        np = new NormalPoint(this.viewer, geojson, data, this.eventBus);
+        np = new UIPoint(this.viewer, geojson, data, this.eventBus);
       } else if (renderType === '点聚合') {
         np = new ClusterPoint(this.viewer, geojson, data, this.eventBus);
       } else if (renderType === '热力图') {
         np = new FtHeatmap(this.viewer, geojson, data, this.eventBus);
+      } else if (renderType === '海量点') {
+        np = new NormalPoint(this.viewer, geojson, data, this.eventBus);
       }
       this.resource[config.id] = np;
     }
