@@ -21,7 +21,6 @@ export default class UIPoint {
     this.eventBus = eventBus;
     this.markers = [];
     this._create(options.config, options.options);
-    window.pp = this;
   }
 
   /**
@@ -65,7 +64,6 @@ export default class UIPoint {
       });
       uiMarker.properties = config;
       uiMarker.on('click', (e) => {
-        console.log(e);
         this.eventBus.activeInfo = {
           name: e.target.properties?.name,
           layer: e.target.layer,
@@ -79,6 +77,10 @@ export default class UIPoint {
     });
   }
 
+  /**
+   * @description 计算范围
+   * @param {Array} markers markers
+   */
   computeExtent(markers) {
     if (markers.length === 0) return;
     let extent = new maptalks.Extent(markers[0].getCoordinates(), markers[0].getCoordinates());
@@ -159,23 +161,37 @@ export default class UIPoint {
     });
   }
 
+  /**
+   * @description 点位
+   */
   fitExtent() {
     if (!this.extent) return;
     this.map.fitExtent(this.extent);
   }
 
+  /**
+   * @description 设置离地高度
+   * @param {number} alt 高度值
+   */
   setAltitude(alt) {
     this.markers.forEach((marker) => {
       marker.setAltitude(alt);
     });
   }
 
+  /**
+   * @description 设置图层显隐
+   * @param {Boolean} isBool
+   */
   toggle(isBool) {
     this.markers.forEach((marker) => {
       marker[isBool ? 'show' : 'hide']();
     });
   }
 
+  /**
+   * @description 销毁图层
+   */
   destroy() {
     for (let i = this.markers.length - 1; i >= 0; i -= 1) {
       this.markers[i].remove();
