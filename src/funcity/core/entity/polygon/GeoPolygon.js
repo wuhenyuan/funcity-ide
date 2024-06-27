@@ -310,6 +310,9 @@ export default class GeoPolygon {
         }
         if (filter.fieldType !== 'number') {
           if (this.materials[props[curfill.fillByKey]]) {
+            if (!feaByOpts[props[curfill.fillByKey]]) {
+              feaByOpts[props[curfill.fillByKey]] = [];
+            }
             feaByOpts[props[curfill.fillByKey]].push(fea);
             return;
           }
@@ -760,10 +763,10 @@ export default class GeoPolygon {
           }
           const { meshType } = mesh.options.options;
           if (meshType === 'top') {
-            mesh.getObject3d().material = curMat[0] ? curMat[0] : curMat;
+            mesh.getObject3d().material = curMat[0] ?? curMat;
             mesh.getObject3d().material.needsUpdate = true;
           } else {
-            mesh.getObject3d().material = curMat[1] ? curMat[1] : curMat;
+            mesh.getObject3d().material = curMat[1] ?? curMat;
             mesh.getObject3d().material.needsUpdate = true;
           }
           if (curstyle.fill && curstyle.fill[curstyle.fill.ftMarkerType].ColorAdd) {
@@ -801,7 +804,6 @@ export default class GeoPolygon {
 
   // 修改窗体参数
   setWindowStyle(value) {
-    console.log(value);
     this.setCurStyle(value);
     this.addWindowMat(this.layer.meshs);
   }
