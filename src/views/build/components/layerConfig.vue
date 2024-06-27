@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-11-27 16:39:39
- * @LastEditTime: 2024-06-25 16:04:39
+ * @LastEditTime: 2024-06-27 16:07:23
  * @LastEditors: chris.c Chris.C@frontop.cn
  * @Description: 图层设置
  * @FilePath: \funcity-ide\src\views\build\components\layerConfig.vue
@@ -581,9 +581,9 @@
           <el-form-item
             v-if="
               state.data.dataType === 'point' &&
-              ['海量点'].includes(state.data.rightSideOptions.renderType)
+              ['海量点', '常规点', '点聚合'].includes(state.data.rightSideOptions.renderType)
             "
-            label="拔高倍数"
+            label="离地高度"
           >
             <ft-input
               type="number"
@@ -913,13 +913,7 @@
                     resourceType="1"
                     :showFileList="true"
                     :resouceUpload="true"
-                    @change="
-                      handleChange(
-                        'markerFile',
-                        state.data.rightSideOptions.normalStyle.markerFile,
-                        _
-                      )
-                    "
+                    @change="handleChange('markerFile', state.data.rightSideOptions.normalStyle, _)"
                   >
                     <template #newbtn>
                       <el-button class="purple" @click.stop="hanldeIcon">选择图标</el-button>
@@ -935,11 +929,7 @@
                     :min="0"
                     bottomLabel="宽度"
                     @change="
-                      handleChange(
-                        'markerWidth',
-                        state.data.rightSideOptions.normalStyle.markerWidth,
-                        _
-                      )
+                      handleChange('markerWidth', state.data.rightSideOptions.normalStyle, _)
                     "
                   />
                   <ft-input
@@ -948,11 +938,7 @@
                     :min="0"
                     bottomLabel="高度"
                     @change="
-                      handleChange(
-                        'markerHeight',
-                        state.data.rightSideOptions.normalStyle.markerHeight,
-                        _
-                      )
+                      handleChange('markerHeight', state.data.rightSideOptions.normalStyle, _)
                     "
                   />
                 </div>
@@ -965,14 +951,14 @@
                   "
                 ></el-checkbox>
               </el-form-item>
-              <el-form-item label="随视图缩放">
+              <!-- <el-form-item label="随视图缩放">
                 <el-checkbox
                   v-model="state.data.rightSideOptions.normalStyle.fitView"
                   @change="
                     handleChange('fitView', state.data.rightSideOptions.normalStyle.fitView, _)
                   "
                 ></el-checkbox>
-              </el-form-item>
+              </el-form-item> -->
             </template>
             <el-tabs
               v-model="state.data.rightSideOptions.ftMarkerType"
