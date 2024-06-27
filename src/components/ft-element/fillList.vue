@@ -3,7 +3,7 @@
  * @Date: 2023-12-29 15:37:18
  * @LastEditTime: 2024-04-25 09:50:13
  * @LastEditors: su
- * @Description: 
+ * @Description:
  * @FilePath: \funcity-ide\src\components\ft-element\fillList.vue
 -->
 <template>
@@ -373,8 +373,9 @@ const removeList = (item, index) => {
     cancelButtonText: '取消',
     type: 'warning'
   }).then(() => {
-    if (String(item.max) === String(values[values.length - 1])) delete state.modelData[item.label];
-    else delete state.modelData[String(item.max)];
+    if (String(item.max || item.historyName) === String(values[values.length - 1]))
+      delete state.modelData[item.label];
+    else delete state.modelData[String(item.max || item.historyName)];
 
     state.data = convertData(state.modelData);
   });
