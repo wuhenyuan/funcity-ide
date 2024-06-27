@@ -2,8 +2,8 @@
  * @Description: 事件总线
  * @Author: Liu
  * @Date: 2024-05-21 16:57:26
- * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-06-26 16:36:17
+ * @LastEditors: Liu
+ * @LastEditTime: 2024-06-27 17:09:17
  */
 import { Raycaster, Vector2, Vector3 } from '../../lib/three144';
 import { eventEmit, addEventListener } from '../eventHandle/eventHandle';
@@ -24,7 +24,6 @@ export default class EventBus {
         document.querySelector('.ftcity-canvas-layer')
     );
     this.transformControls.controls.enabled = false;
-    // this.transformControls.controls.addEventListener('change', () => this.render());
     this.transformControls.controls.addEventListener('dragging-changed', (event) => {
       window.viewer.map.options.draggable = !event.value;
     });
@@ -41,15 +40,10 @@ export default class EventBus {
     this.transformControls.setSize(50);
     this.layer.addMesh(this.transformControls);
     this.initPointer();
-    // this.render();
     this.initListener();
   }
 
-  render() {
-    // requestAnimationFrame(this.render.bind(this));
-    this.renderer.render(this.scene, this.camera);
-  }
-
+  // 遍历场景模型
   initMeshes() {
     this.meshes = [];
     this.scene.children.forEach((child) => {
@@ -65,6 +59,7 @@ export default class EventBus {
     });
   }
 
+  // 注册鼠标点击事件
   initPointer() {
     document.addEventListener('mousedown', (event) => {
       this.downX = (event.clientX / window.innerWidth) * 2 - 1;
@@ -96,6 +91,10 @@ export default class EventBus {
     });
   }
 
+  /**
+   * @description 获取mesh父级
+   * @param mesh markers
+   */
   static getParentObject(mesh) {
     // eslint-disable-next-line consistent-return
     const find = (m) => {
@@ -108,6 +107,7 @@ export default class EventBus {
     return find(mesh);
   }
 
+  // 射线拾取模型
   activeMeshChose() {
     if (!this.canChose) return;
     this.raycaster.setFromCamera(this.pointer, this.camera);
@@ -128,6 +128,7 @@ export default class EventBus {
     } else this.transformControls.controls.detach();
   }
 
+  // 拾取线
   pointLineChose() {
     eventEmit('sendInfo', this.activeInfo);
   }
