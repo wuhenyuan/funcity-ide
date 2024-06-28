@@ -54,7 +54,7 @@ export default class FtHeatmap {
   }
 
   resetHeatmap(rigthopt) {
-    const style = rigthopt.heatmapStyle;
+    const style = rigthopt.rightSideOptions.heatmapStyle;
     const points = this.geojson.features.map((fea) => {
       const value = fea.properties[style.valuefield] ? fea.properties[style.valuefield] : 1;
       return [fea.geometry.coordinates[0], fea.geometry.coordinates[1], value];
@@ -67,7 +67,7 @@ export default class FtHeatmap {
       radius: style.radius ? style.radius : 15,
       blur: style.blur ? style.blur : 20
     });
-    this.lyr.setOpacity(value);
+    this.lyr.setOpacity(style.opacity);
   }
 
   // 更新heatmap的样式
@@ -75,7 +75,7 @@ export default class FtHeatmap {
     switch (key) {
       case 'maxZoom':
       case 'minZoom':
-        this.lyr.setOptions({ [key]: val });
+        this.lyr.setOptions({ [key]: value });
         break;
       case 'heatmapradius':
         this.lyr.config({
@@ -93,14 +93,14 @@ export default class FtHeatmap {
         });
         break;
       case 'heatmapvaluefield':
-        this.resetHeatmap(val);
+        this.resetHeatmap(value);
         break;
       case 'heatmapopacity':
         this.lyr.setOpacity(value);
         break;
       // 更新整个热力图
       case 'ftMarkerType':
-        this.resetHeatmap(val);
+        this.resetHeatmap(value);
         break;
 
       default:

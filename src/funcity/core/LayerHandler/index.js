@@ -460,7 +460,8 @@ export default class LayerHandler {
     } else if (config.type === 'ModelLayer') {
       this.getLaborByType(config).update(config.id, 'rightSideOptions', config.rightSideOptions);
     } else if (config.type === 'TileLayer' && config.layerType === 'geo3dTiles') {
-      this.getLaborByType(config).update(config.id, 'rightSideOptions', config.rightSideOptions);
+      this.getTileByOpt(config).update(config.id, 'rightSideOptions', config.rightSideOptions);
+      // this.getLaborByType(config).update(config.id, 'rightSideOptions', config.rightSideOptions);
     }
   }
 
