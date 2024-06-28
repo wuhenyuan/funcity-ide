@@ -23,7 +23,6 @@
       :http-request="uploadFile"
       :accept="acceptList"
       :drag="drag"
-      @change="handleChange"
     >
       <!-- <template v-if="!modelData || state.showTip"> -->
       <template v-if="uploadSize === 'large'">
@@ -105,6 +104,7 @@ import { getImageFromHdr } from '@/utils/hdrToImage';
 import resouceDialog from '@/components/resouceDialog/index.vue';
 import { getFileType } from '@/utils/util';
 import { useStore } from 'vuex';
+import { ElMessage } from 'element-plus';
 // import { cloneDeep } from 'lodash';
 
 const store = useStore();
@@ -155,6 +155,10 @@ const hdrPreviewImg = (url) => {
   });
 };
 const uploadFile = (options) => {
+  if (!props.accept.includes(getFileType(options.file.name))) {
+    ElMessage.error('请检查上传文件格式！');
+    return;
+  }
   if (props.resourceType < 0) return;
   const { file } = options;
   const formdata = new FormData();
