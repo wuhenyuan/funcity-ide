@@ -179,7 +179,16 @@ const getIconData = async () => {
           (key) => key.type === props.type
         )[0].list;
       } else if (result[mode].list.length > 0) {
-        state.headerData[index].list = result[mode].list;
+        state.headerData[index].list = [
+          ...result[mode].list,
+          {
+            id: -2,
+            pid: 6, // 对应场景资产的groupId
+            label: '未分组',
+            name: '未分组',
+            outsider: true
+          }
+        ];
       }
     });
     return state.headerData;

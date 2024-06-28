@@ -56,7 +56,7 @@ const imageMethod = {
     if (target) {
       state.imgUrl = target;
     } else {
-      getImageFromHdr(getFileUrl(url.key || url)).then((res) => {
+      getImageFromHdr(getFileUrl(url?.key || url)).then((res) => {
         state.imgUrl = res;
         store.commit('updateHdrImageMap', { hdrUrl: url, imageUrl: res });
       });
@@ -69,7 +69,7 @@ const imageMethod = {
     if (target) {
       state.imgUrl = target;
     } else {
-      getVideoBase64(getFileUrl(url.key || url)).then((res) => {
+      getVideoBase64(getFileUrl(url?.key || url)).then((res) => {
         state.imgUrl = res;
         store.commit('updateVideoToImageMap', { videoUrl: url, imageUrl: res });
       });
@@ -79,12 +79,12 @@ const imageMethod = {
     state.imgUrl = '';
     state.videoUrl = '';
     state.jsonUrl = '';
-    const type = getFileType(url.key || url);
+    const type = getFileType(url?.key || url);
     switch (type) {
       case 'png':
       case 'jpg':
       case 'gif':
-        state.imgUrl = getFileUrl(url.key || url);
+        state.imgUrl = getFileUrl(url?.key || url);
         break;
       case 'mp4':
       case 'webm':
