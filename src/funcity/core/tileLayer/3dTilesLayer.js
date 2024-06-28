@@ -2,8 +2,8 @@
  * @Description:
  * @Author: Liu
  * @Date: 2024-05-11 15:40:35
- * @LastEditors: Liu
- * @LastEditTime: 2024-06-28 10:39:41
+ * @LastEditors: aoyaZY 3284002331@qq.com
+ * @LastEditTime: 2024-06-28 19:13:18
  */
 import { Geo3DTilesLayer } from '@maptalks/gl-layers';
 import '@maptalks/transcoders.draco';
@@ -26,7 +26,7 @@ export default class FTGeo3DTilesLayer {
   constructor(viewer, options) {
     this.viewer = viewer;
     this.map = viewer.map;
-    this.options = { ...JSON.parse(JSON.stringify(options)), onload: options.onload };
+    this.options = JSON.parse(JSON.stringify(options));
     this.opts = null;
     this.layer = null;
     this.initOpts();
@@ -39,7 +39,7 @@ export default class FTGeo3DTilesLayer {
     this.opts = {
       maxGPUMemory,
       offset,
-      onload: this.options.onload,
+      // onload: this.options.onload,
       services: [
         {
           url,
