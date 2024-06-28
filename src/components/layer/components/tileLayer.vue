@@ -153,7 +153,12 @@ const handleSubmit = (type) => {
       case 'wmts':
         store.commit('updateActiveField', {
           fields: ['layerInfo'],
-          values: [{ name: '瓦片图层', data: DataGenerator.generateTileDefault(tileLayer) }]
+          values: [
+            {
+              name: '瓦片图层',
+              data: DataGenerator.generateTileDefault({ ...tileLayer, zIndex: currentLevel })
+            }
+          ]
         });
         break;
       case 'wms':

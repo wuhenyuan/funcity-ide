@@ -100,6 +100,7 @@ export default class DataGenerator {
       case 'wmts':
         defaultData = cloneDeep(Tiledefault);
         defaultData.layerType = data.type;
+        defaultData.rightSideOptions.zIndex = data.zIndex;
         defaultData.rightSideOptions.url = data.url;
         defaultData.rightSideOptions.layerName = data.layer;
         defaultData.rightSideOptions.layerFormat = data.format;

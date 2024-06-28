@@ -154,6 +154,7 @@ export default class FTTileLayer {
       case 'crs':
       case 'layerType':
       case 'url':
+      case 'zIndex':
         this.reload(value);
         break;
       case 'token':
@@ -210,7 +211,7 @@ export default class FTTileLayer {
       maxAvailableZoom: 16,
       // // 解决透明图像隐藏threeLayer的bug
       // depthMask: false,
-      zIndex: this.options.zIndex || 0,
+      zIndex: (this.options.zIndex ?? this.options.rightSideOptions.zIndex) || 0,
       visible: this.options.enable
     };
     this.tileLayer = new maptalks.TileLayer(
