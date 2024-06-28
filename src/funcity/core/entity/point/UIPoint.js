@@ -6,7 +6,7 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-11-29 17:29:33
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-06-28 11:37:55
+ * @LastEditTime: 2024-06-28 12:08:15
  * @FilePath: \funcity-ide\src\funcity\core\entity\point\NormalPoint.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -21,6 +21,7 @@ export default class UIPoint {
     this.eventBus = eventBus;
     this.markers = [];
     this._create(options.config, options.options);
+    window.pp = this;
   }
 
   /**
@@ -49,13 +50,13 @@ export default class UIPoint {
 
     const markeFile = this.setResUrl(style.markerFile);
     const markerWidth = style.markerWidth || 40;
-    // const markerHeight = style.markerHeight || 40;
+    const markerHeight = style.markerHeight || 40;
     markerList.forEach((marker) => {
       const uiMarker = new maptalks.ui.UIMarker(marker.getCoordinates(), {
         minZoom: rightSideOptions.minZoom || 0,
         maxZoom: rightSideOptions.maxZoom || 22,
         altitude: rightSideOptions.altitude || 0,
-        content: `<div style='background: url(${markeFile}); width: ${markerWidth}px; height: ${markerWidth}px; background-size: 100% auto;'/>`,
+        content: `<div style='background: url(${markeFile}); width: ${markerWidth}px; height: ${markerHeight}px; background-size: 100% 100%; background-repeat: no-repeat; background-position: center;' />`,
         // content: `<img src=${markeFile} style='width: ${markerWidth}px; height: ${markerHeight}px;'/>`,
         verticalAlignment: 'middle',
         horizontalAlignment: 'middle',
@@ -144,9 +145,9 @@ export default class UIPoint {
    */
   setContent(val) {
     const markeFile = this.setResUrl(val.markerFile);
-    const { markerWidth } = val;
+    const { markerWidth, markerHeight } = val;
 
-    const content = `<div style='background: url(${markeFile}); width: ${markerWidth}px; height: ${markerWidth}px; background-size: 100% auto;'/>`;
+    const content = `<div style='background: url(${markeFile}); width: ${markerWidth}px; height: ${markerHeight}px; background-size: 100% 100%; background-repeat: no-repeat; background-position: center;' />`;
     // const content = `<img src=${markeFile} style='width: ${markerWidth}px; height: ${markerHeight}px;'/>`;
     this.markers.forEach((marker) => {
       marker.setContent(content);
