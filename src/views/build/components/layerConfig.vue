@@ -1168,9 +1168,9 @@
                   @change="handleChange('heatmapvaluefield', state.data.rightSideOptions, _)"
                 />
               </el-form-item>
-              <el-form-item label="热度色带">
+              <!--<el-form-item label="热度色带">
                 <color-ribbon> </color-ribbon>
-                <!--<ft-color-picker
+                <ft-color-picker
                   v-model="state.data.rightSideOptions.heatmapStyle.colors"
                   type="gradientColor"
                   showInput
@@ -1181,8 +1181,8 @@
                       _
                     )
                   "
-                />-->
-              </el-form-item>
+                />
+              </el-form-item>-->
             </template>
             <template v-if="state.data.rightSideOptions.renderType === '点聚合'">
               <el-form-item label="最大聚合等级">
@@ -2130,7 +2130,7 @@ import polygonConfig from '@/views/build/components/configuration/polygonConfig.
 import { strToJson } from '@/funcity/utils/util';
 import { formatColor } from '@/funcity/core/tileLayer/3dTilesLayer';
 import { addEventListener } from '@/funcity/core/eventHandle/eventHandle';
-import ColorRibbon from '@/components/ft-element/color-ribbon.vue';
+// import ColorRibbon from '@/components/ft-element/color-ribbon.vue';
 // import { PolygonGeojsonRightOptions } from '@/funcity/config/default';
 
 const store = useStore();
