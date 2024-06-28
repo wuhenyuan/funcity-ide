@@ -305,10 +305,10 @@ export const PointGeojsonRightOptions = {
   normalStyle: {
     // 填充
     markerFile: pointImageUrl,
-    // 宽度
-    markerWidth: 20,
+    // 尺寸
+    markerWidth: 40,
     // 高度
-    markerHeight: 20,
+    // markerHeight: 40,
     // 碰撞监测
     collision: false,
     // 随视图缩放
