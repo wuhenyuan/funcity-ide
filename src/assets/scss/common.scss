@@ -413,6 +413,8 @@ textarea,
 .el-input-number__decrease,
 .el-input-number__increase {
   border-color: #333 !important;
+  bottom: 0;
+  top: 0;
   i {
     color: #aaadb7 !important;
   }
