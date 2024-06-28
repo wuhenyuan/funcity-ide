@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-11-27 16:39:39
- * @LastEditTime: 2024-06-27 16:07:23
+ * @LastEditTime: 2024-06-28 12:10:53
  * @LastEditors: chris.c Chris.C@frontop.cn
  * @Description: 图层设置
  * @FilePath: \funcity-ide\src\views\build\components\layerConfig.vue
@@ -927,6 +927,7 @@
                     type="number"
                     v-model="state.data.rightSideOptions.normalStyle.markerWidth"
                     :min="0"
+                    bottomLabel="宽度"
                     @change="
                       handleChange('markerWidth', state.data.rightSideOptions.normalStyle, _)
                     "
