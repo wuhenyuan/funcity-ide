@@ -151,6 +151,7 @@
 <script setup>
 import { computed, defineEmits, defineProps, reactive, watch } from 'vue';
 import { fileToBase64, getFileUrl, getVideoBase64 } from '@/utils/file';
+import { getFileType } from '@/utils/util';
 import { minioUploadFile } from '@/api/build';
 import { analysisFile } from '@/api/asset';
 import modelImg from '@/assets/images/assets-icon-modal.png';
@@ -196,6 +197,10 @@ const handleClose = () => {
   emits('close', true);
 };
 const uploadFile = async (options) => {
+  if (!accept.value.includes(getFileType(options.file.name))) {
+    ElMessage.error('请检查上传文件格式！');
+    return;
+  }
   if (formData.resourceType < 0) return;
   const { file } = options;
   // shape文件不得超过100M

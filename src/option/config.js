@@ -185,7 +185,8 @@ export const acceptList = {
   2: ['.mp4', '.webm'],
   3: ['.hdr', '.png', '.jpg'],
   4: ['.geojson', '.json', '.shp'],
-  5: ['.zip']
+  5: ['.zip'],
+  6: ['.zip'] // Shapefile
 };
 export const acceptTypeList = [
   { id: 0, label: '模型', value: 0 },
