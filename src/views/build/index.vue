@@ -750,6 +750,7 @@ const handleMenu = (params) => {
       //   window.opener.location.href = `#/cityView/${state.id}`;
       //   window.close(); // 关闭当前窗口
       // } else
+      handleMenu({ label: '效果模板' });
       window.open(`#/cityView/${state.id}`, '_blank');
       break;
     case '图标':
