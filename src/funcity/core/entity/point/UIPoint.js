@@ -73,7 +73,7 @@ export default class UIPoint {
         this.eventBus.pointLineChose();
       });
       this.markers.push(uiMarker);
-      uiMarker.addTo(map);
+      uiMarker.addTo(this.map);
     });
   }
 
