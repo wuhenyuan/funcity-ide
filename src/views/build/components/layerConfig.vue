@@ -931,7 +931,7 @@
                       handleChange('markerWidth', state.data.rightSideOptions.normalStyle, _)
                     "
                   />
-                  <!-- <ft-input
+                  <ft-input
                     type="number"
                     v-model="state.data.rightSideOptions.normalStyle.markerHeight"
                     :min="0"
@@ -939,7 +939,7 @@
                     @change="
                       handleChange('markerHeight', state.data.rightSideOptions.normalStyle, _)
                     "
-                  /> -->
+                  />
                 </div>
               </el-form-item>
               <el-form-item label="碰撞检测">
