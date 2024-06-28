@@ -242,6 +242,13 @@
               />
             </el-form-item>
             <template v-if="state.data.layerType === 'wmts'">
+              <el-form-item label="底图层级" v-if="state.data.rightSideOptions.zIndex">
+                <el-input
+                  v-model="state.data.rightSideOptions.zIndex"
+                  placeholder="请输入底图层级"
+                  @change="handleChange('zIndex', state.data.rightSideOptions.zIndex, _)"
+                ></el-input>
+              </el-form-item>
               <el-form-item label="url">
                 <ft-input
                   type="textarea"
@@ -1161,8 +1168,9 @@
                   @change="handleChange('heatmapvaluefield', state.data.rightSideOptions, _)"
                 />
               </el-form-item>
-              <!-- <el-form-item label="热度色带">
-                <ft-color-picker
+              <el-form-item label="热度色带">
+                <color-ribbon> </color-ribbon>
+                <!--<ft-color-picker
                   v-model="state.data.rightSideOptions.heatmapStyle.colors"
                   type="gradientColor"
                   showInput
@@ -1173,8 +1181,8 @@
                       _
                     )
                   "
-                />
-              </el-form-item> -->
+                />-->
+              </el-form-item>
             </template>
             <template v-if="state.data.rightSideOptions.renderType === '点聚合'">
               <el-form-item label="最大聚合等级">
@@ -2122,6 +2130,7 @@ import polygonConfig from '@/views/build/components/configuration/polygonConfig.
 import { strToJson } from '@/funcity/utils/util';
 import { formatColor } from '@/funcity/core/tileLayer/3dTilesLayer';
 import { addEventListener } from '@/funcity/core/eventHandle/eventHandle';
+import ColorRibbon from '@/components/ft-element/color-ribbon.vue';
 // import { PolygonGeojsonRightOptions } from '@/funcity/config/default';
 
 const store = useStore();
