@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-11-29 15:54:21
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-06-25 15:50:13
+ * @LastEditTime: 2024-06-28 16:48:37
  * @Description:Funcity 根模块，用于挂载各个组件
  */
 /* eslint-disable class-methods-use-this */
@@ -290,6 +290,12 @@ export class Funcity {
     // 初始化完threeLayer，初始化图层；
     const threeLoadedHandler = (styleList) => {
       return (viewerObj) => {
+        this.map.addEventListener('resourceRendered', () => {
+          this.viewControl.flyViews(config.viewpoint.roams);
+          if (config.viewpoint.isAutoRotate) {
+            this.viewControl.autoRotate(config.viewpoint.isAutoRotate);
+          }
+        });
         // 设置hdr
         this.envManager.setThreeHdr(config.ambient);
         // 初始化图层
@@ -332,10 +338,10 @@ export class Funcity {
       this.postEffect = new PostEffect(map);
 
       // 初始化视角
-      this.viewControl.flyViews(config.viewpoint.roams);
-      if (config.viewpoint.isAutoRotate) {
-        this.viewControl.autoRotate(config.viewpoint.isAutoRotate);
-      }
+      // this.viewControl.flyViews(config.viewpoint.roams);
+      // if (config.viewpoint.isAutoRotate) {
+      //   this.viewControl.autoRotate(config.viewpoint.isAutoRotate);
+      // }
     }
 
     this.map = map;
