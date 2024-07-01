@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-11-29 15:54:21
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-06-28 16:48:37
+ * @LastEditTime: 2024-07-01 10:08:20
  * @Description:Funcity 根模块，用于挂载各个组件
  */
 /* eslint-disable class-methods-use-this */
@@ -537,9 +537,9 @@ export class Funcity {
                   resolve();
                 }, 300);
               } else {
-                // tilelayer.tileLayer.hide();
-                curlayerconfig.enable = true;
-                tilelayer.options.enable = true;
+                tilelayer.tileLayer.hide();
+                curlayerconfig.enable = false;
+                tilelayer.options.enable = false;
                 tilelayer.reload(tilelayer.options);
                 resolve();
               }
