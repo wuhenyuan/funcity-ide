@@ -452,7 +452,7 @@ export default class LayerHandler {
           this.getLaborByType(config).update(config.id, 'renderType', config);
           break;
         case 'point':
-          this.getLaborByType(config).update(config.id, 'ftMarkerType', config);
+          this.getLaborByType(config).update(config.id, 'renderType', config);
           break;
         default:
           break;
