@@ -194,7 +194,7 @@ export const acceptTypeList = [
   { id: 2, label: '视频', value: 2 },
   { id: 6, label: 'hdr', value: 3 },
   { id: 4, label: '矢量(json/geojson)', value: 4 },
-  { id: 3, label: 'zip压缩包', value: 5 },
+  { id: 3, label: '天空盒(zip)', value: 5 },
   {
     id: 5,
     label: 'Shapefile',
