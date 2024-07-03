@@ -35,6 +35,7 @@ export default class LoadingController {
     this.loadNum = data?.num || 0;
     // loading 步数
     this.loadStep = data?.step || 1;
+    // 进度
     this.progress = 0;
     // loading结束
     this.endProcess = data?.end || 100;

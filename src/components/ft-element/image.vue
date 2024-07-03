@@ -164,7 +164,7 @@ watch(
     object-fit: contain;
   }
   .card-content {
-    height: calc(100% - 36px);
+    height: calc(100% - 40px);
     background: #292b38;
   }
   .card-info {

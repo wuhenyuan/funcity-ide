@@ -9,6 +9,7 @@
  */
 import { getImageFromHdr } from '@/utils/hdrToImage';
 import { setMinioUrl } from '@/config';
+import JSZip from 'jszip';
 
 export const downloadBase64Image = (base64, fileName) => {
   const a = document.createElement('a');
@@ -191,3 +192,19 @@ export async function registerJsList(list) {
     throw err;
   }
 }
+
+// zip解压
+export const readAndUnzip = (file) => {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.readAsArrayBuffer(file);
+    reader.onload = async (event) => {
+      try {
+        const zip = await JSZip.loadAsync(event.target.result);
+        resolve(zip);
+      } catch (error) {
+        reject(error);
+      }
+    };
+  });
+};

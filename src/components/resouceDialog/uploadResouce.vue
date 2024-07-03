@@ -39,18 +39,36 @@
                 :http-request="uploadFile"
               />
               <template v-if="formData.file">
-                <img class="upload-view" v-if="formData.resourceType === 0" :src="modelImg" />
-                <img
-                  class="upload-view"
-                  v-else-if="formData.resourceType === 1"
-                  :src="getFileUrl(formData.file)"
-                />
-                <img
-                  class="upload-view"
-                  v-else-if="formData.resourceType === 2"
-                  :src="formData.file"
-                />
-                <img class="upload-view" v-else src="@img/bg/default_content_item.png" alt="" />
+                <div class="shapeFile-area" v-if="formData.resourceType === 6">
+                  <div class="folder ml-8">
+                    <span class="iconfont uinnova iconfont-zip mr-4"></span>
+                    {{ formData.fileName }}
+                  </div>
+                  <div class="flex flex-wrap folder-content">
+                    <div
+                      class="folder-item pl-10 ml-24"
+                      v-for="item in state.zipContent"
+                      :key="item"
+                    >
+                      <span class="iconfont uinnova iconfont-picture mr-4"></span>
+                      {{ item }}
+                    </div>
+                  </div>
+                </div>
+                <template v-else>
+                  <img class="upload-view" v-if="formData.resourceType === 0" :src="modelImg" />
+                  <img
+                    class="upload-view"
+                    v-else-if="formData.resourceType === 1"
+                    :src="getFileUrl(formData.file)"
+                  />
+                  <img
+                    class="upload-view"
+                    v-else-if="formData.resourceType === 2"
+                    :src="formData.file"
+                  />
+                  <img class="upload-view" v-else src="@img/bg/default_content_item.png" alt="" />
+                </template>
               </template>
               <div v-else class="el-upload__text flex flex-center flex-wrap">
                 <img src="@/assets/images/assets-upload.png" />
@@ -87,29 +105,9 @@
                   skyImgFolder.zip
                 </div>
                 <ul>
-                  <li class="pl-10 ml-24">
+                  <li class="pl-10 ml-24" v-for="item in state.zipRule" :key="item">
                     <span class="iconfont uinnova iconfont-picture mr-4"></span>
-                    right.jpg
-                  </li>
-                  <li class="pl-10 ml-24">
-                    <span class="iconfont uinnova iconfont-picture mr-4"></span>
-                    left.jpg
-                  </li>
-                  <li class="pl-10 ml-24">
-                    <span class="iconfont uinnova iconfont-picture mr-4"></span>
-                    bottom.jpg
-                  </li>
-                  <li class="pl-10 ml-24">
-                    <span class="iconfont uinnova iconfont-picture mr-4"></span>
-                    top.jpg
-                  </li>
-                  <li class="pl-10 ml-24">
-                    <span class="iconfont uinnova iconfont-picture mr-4"></span>
-                    front.jpg
-                  </li>
-                  <li class="pl-10 ml-24">
-                    <span class="iconfont uinnova iconfont-picture mr-4"></span>
-                    back.jpg
+                    {{ item }}
                   </li>
                 </ul>
               </div>
@@ -132,9 +130,17 @@
                 <img src="@/assets/images/assets-upload.png" />
                 <span class="upload-tip flex-100 text-center">单击或将【zip】文件拖动到此处</span>
               </div>
-              <div v-else class="el-upload__text flex flex-center flex-wrap">
-                <div class="iconfont iconfont-folder-close"></div>
-                {{ formData.fileName }}
+              <div v-else class="el-upload__text">
+                <div class="file-name folder ml-8">
+                  <span class="iconfont uinnova iconfont-zip mr-4"></span>
+                  {{ formData.fileName }}
+                </div>
+                <ul class="file-item">
+                  <li v-for="item in state.zipContent" :key="item" class="pl-10 ml-24">
+                    <span class="iconfont uinnova iconfont-picture mr-4"></span>
+                    {{ item }}
+                  </li>
+                </ul>
               </div>
             </div>
           </div>
@@ -150,13 +156,14 @@
 
 <script setup>
 import { computed, defineEmits, defineProps, reactive, watch } from 'vue';
-import { fileToBase64, getFileUrl, getVideoBase64 } from '@/utils/file';
+import { fileToBase64, getFileUrl, getVideoBase64, readAndUnzip } from '@/utils/file';
 import { getFileType } from '@/utils/util';
 import { minioUploadFile } from '@/api/build';
 import { analysisFile } from '@/api/asset';
 import modelImg from '@/assets/images/assets-icon-modal.png';
 import { acceptList, acceptTypeList } from '@/option/config';
 import { ElMessage } from 'element-plus';
+import { uniq, without, intersection } from 'lodash';
 
 const emits = defineEmits(['update:modelValue', 'close']);
 const props = defineProps({
@@ -174,7 +181,10 @@ const state = reactive({
   uploadFile: '',
   videoCover: '',
   typeList: [],
-  tip: ''
+  tip: '',
+  zipRule: ['right.jpg', 'left.jpg', 'bottom.jpg', 'top.jpg', 'front.jpg', 'back.jpg'],
+  ruleName: ['right', 'left', 'bottom', 'top', 'front', 'back'],
+  zipContent: []
 });
 const formData = reactive({
   resourceType: null,
@@ -196,6 +206,101 @@ const handleRadio = () => {
 const handleClose = () => {
   emits('close', true);
 };
+const initFile = () => {
+  formData.file = '';
+  formData.fileName = '';
+  state.zipContent = [];
+  state.uploadFile = '';
+};
+/**
+ * @method 验证天空盒压缩包是否符合
+ * @param file zipFile
+ * 1.天空盒压缩包内不需要文件夹
+ * 2.天空盒名称必须完全匹配
+ * 3.天空盒内图片格式支持png、jpg
+ */
+const skyBoxZip = async (file) => {
+  try {
+    const zipList = await readAndUnzip(file);
+    const zipFileName = Object.keys(zipList.files);
+    // 验证是否是文件夹
+    const isDir = zipFileName.filter((item) => {
+      return zipList.files[item].dir;
+    });
+    if (isDir.length > 0) {
+      ElMessage.error('压缩包内格式错误，请按规则上传!');
+      initFile();
+    } else {
+      const fileNameArr = [];
+      const fileTypeArr = [];
+      zipFileName.forEach((item) => {
+        const d = item.split('.');
+        fileNameArr.push(d[0]);
+        fileTypeArr.push(d[1]);
+      });
+      // 校验文件名是否完全匹配
+      const sortedFiles = fileNameArr.sort();
+      // 校验文件类型
+      const sortedFilesType = without(uniq(fileTypeArr), 'png', 'jpg');
+      if (sortedFilesType.length > 0) {
+        ElMessage.error('请检查压缩包内文件类型是否符合规则!');
+        initFile();
+        return;
+      }
+      const sortedRule = state.ruleName.slice().sort();
+      // 文件名符合规则
+      if (JSON.stringify(sortedFiles) === JSON.stringify(sortedRule)) {
+        formData.file = file;
+        formData.fileName = file.name;
+        state.zipContent = zipFileName;
+        state.uploadFile = file;
+      } else {
+        ElMessage.error('请检查文件名是否符合规则!');
+        initFile();
+      }
+    }
+  } catch {
+    ElMessage.error('请检查压缩包文件是否符合规则！');
+    initFile();
+  }
+};
+/**
+ * @method 校验shapefile
+ * @param file
+ * 一个shapefile实际上由至少三个必要的文件组成：
+ * .shp（存储几何数据）、
+ * .shx（索引文件，加速访问.shp文件中的几何数据）、
+ * .dbf（存储属性数据的dBASE表格）
+ * 通常会有一个.prj文件与shapefile关联，用于存储坐标系统信息
+ */
+const shapeFileZip = async (file) => {
+  try {
+    const shapeList = await readAndUnzip(file);
+    const fileNames = Object.keys(shapeList.files);
+    console.log(
+      '%c [ fileNames ]-269',
+      'font-size:13px; background:#c1129a; color:#ff56de;',
+      fileNames
+    );
+    const rules = ['shp', 'shx', 'dbf', 'prj'].sort();
+    const fileTypeArr = uniq(fileNames.map((item) => item.split('.')[1]));
+    if (JSON.stringify(intersection(rules, fileTypeArr).sort()) !== JSON.stringify(rules.sort())) {
+      ElMessage.error('请检查压缩包内容');
+      formData.file = '';
+      formData.fileName = '';
+      state.uploadFile = '';
+      state.zipContent = [];
+    } else {
+      formData.file = file;
+      formData.fileName = file.name;
+      state.zipContent = fileNames;
+      state.uploadFile = file;
+    }
+  } catch {
+    ElMessage.error('请检查压缩包内容');
+  }
+};
+
 const uploadFile = async (options) => {
   if (!accept.value.includes(getFileType(options.file.name))) {
     ElMessage.error('请检查上传文件格式！');
@@ -208,6 +313,14 @@ const uploadFile = async (options) => {
   if (formData.resourceType === 6 && maxSize) {
     formData.file = null;
     ElMessage.error('shape文件必须小于100M');
+    return;
+  }
+  if (formData.resourceType === 5) {
+    skyBoxZip(file);
+    return;
+  }
+  if (formData.resourceType === 6) {
+    shapeFileZip(file);
     return;
   }
   if (formData.resourceType === 1) {
@@ -226,6 +339,10 @@ const uploadFile = async (options) => {
 };
 // 上传shape文件
 const shapeFileUpload = () => {
+  if (!state.uploadFile) {
+    ElMessage.error('请选择数据上传');
+    return;
+  }
   const formdata = new FormData();
   const params = {
     zipFile: state.uploadFile,
@@ -254,13 +371,17 @@ const handleSubmit = () => {
     shapeFileUpload();
     return;
   }
+  if (!state.uploadFile) {
+    ElMessage.error('请选择数据上传');
+    return;
+  }
   const formdata = new FormData();
   const params = {
     name: formData.fileName,
     file: state.uploadFile,
     // 分组id 全部数据时分组id传空不可传-2
     groupId: Number(formData.uploadSrc) >= 0 ? formData.uploadSrc : '',
-    // 资源类型 0.三维模型,1.图片,2.视频，3.材质贴图，4.GEOJSON
+    // 资源类型 0.三维模型,1.图片,2.视频，3.材质贴图，4.GEOJSON ，5：天空盒
     resourceType: String(formData.resourceType),
     fileType: '4' // 4 城市编辑器
   };
@@ -453,5 +574,24 @@ watch(
   min-width: 80px !important;
   // padding-right: 20px;
   width: fit-content !important;
+}
+.shapeFile-area {
+  position: absolute;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 10px;
+  text-align: left;
+  overflow: auto;
+  .folder-content {
+    justify-content: space-around;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .folder-item {
+    flex: 1 0 calc(50% - 50px);
+  }
 }
 </style>
