@@ -34,19 +34,13 @@
       </el-form-item>
       <el-form-item prop="region">
         <el-cascader
+          popper-class="citySelect"
           placeholder="请选择所在城市"
           v-model="loginForm.region"
           :options="cityOptions"
           :teleported="false"
           :props="state.cityOptionsProps"
         />
-        <!-- <ft-cascader
-          v-model="loginForm.region"
-          placeholder="请选择所在城市"
-          :options="cityOptions"
-          popper-class="city-cascader"
-          style="width: 100%"
-        ></ft-cascader> -->
       </el-form-item>
       <el-form-item class="login-body-button login-button">
         <el-button class="login-submit" type="primary" :loading="isLoading" @click="submit">

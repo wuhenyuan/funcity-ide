@@ -265,6 +265,7 @@ export const getFileName = (filePath) => {
   const fileNameRegex = /[^\\/]*$/;
   return filePath.match(fileNameRegex)[0];
 };
+// 深拷贝同步数组对象
 export const mergeData = (data1, data2) => {
   const result = JSON.parse(JSON.stringify(data1));
 
