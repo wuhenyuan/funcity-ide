@@ -185,7 +185,7 @@ export const acceptList = {
   2: ['.mp4', '.webm'],
   3: ['.hdr', '.png', '.jpg'],
   4: ['.geojson', '.json', '.shp'],
-  5: ['.zip'],
+  5: ['.zip'], // 天空盒
   6: ['.zip'] // Shapefile
 };
 export const acceptTypeList = [

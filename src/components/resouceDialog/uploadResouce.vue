@@ -267,6 +267,7 @@ const skyBoxZip = async (file) => {
 /**
  * @method 校验shapefile
  * @param file
+ * shape文件不得超过100M
  * 一个shapefile实际上由至少三个必要的文件组成：
  * .shp（存储几何数据）、
  * .shx（索引文件，加速访问.shp文件中的几何数据）、
@@ -275,21 +276,18 @@ const skyBoxZip = async (file) => {
  */
 const shapeFileZip = async (file) => {
   try {
+    const maxSize = file.size / 1024 / 1024 > 100;
+    if (maxSize) {
+      initFile();
+      ElMessage.error('shape文件必须小于100M');
+    }
     const shapeList = await readAndUnzip(file);
     const fileNames = Object.keys(shapeList.files);
-    console.log(
-      '%c [ fileNames ]-269',
-      'font-size:13px; background:#c1129a; color:#ff56de;',
-      fileNames
-    );
     const rules = ['shp', 'shx', 'dbf', 'prj'].sort();
     const fileTypeArr = uniq(fileNames.map((item) => item.split('.')[1]));
     if (JSON.stringify(intersection(rules, fileTypeArr).sort()) !== JSON.stringify(rules.sort())) {
+      initFile();
       ElMessage.error('请检查压缩包内容');
-      formData.file = '';
-      formData.fileName = '';
-      state.uploadFile = '';
-      state.zipContent = [];
     } else {
       formData.file = file;
       formData.fileName = file.name;
@@ -297,45 +295,50 @@ const shapeFileZip = async (file) => {
       state.uploadFile = file;
     }
   } catch {
+    initFile();
     ElMessage.error('请检查压缩包内容');
   }
 };
 
 const uploadFile = async (options) => {
   if (!accept.value.includes(getFileType(options.file.name))) {
+    initFile();
     ElMessage.error('请检查上传文件格式！');
     return;
   }
   if (formData.resourceType < 0) return;
   const { file } = options;
-  // shape文件不得超过100M
-  const maxSize = file.size / 1024 / 1024 > 100;
-  if (formData.resourceType === 6 && maxSize) {
-    formData.file = null;
-    ElMessage.error('shape文件必须小于100M');
-    return;
+  switch (formData.resourceType) {
+    case 1: {
+      const base64file = await fileToBase64(file);
+      formData.file = base64file;
+      formData.fileName = file.name;
+      state.uploadFile = file;
+      break;
+    }
+    case 2: {
+      getVideoBase64(URL.createObjectURL(options.file)).then((res) => {
+        state.videoCover = res;
+        formData.file = res;
+        formData.fileName = file.name;
+        state.uploadFile = file;
+      });
+      break;
+    }
+    case 5: {
+      skyBoxZip(file);
+      break;
+    }
+    case 6: {
+      shapeFileZip(file);
+      break;
+    }
+    default:
+      formData.file = file;
+      formData.fileName = file.name;
+      state.uploadFile = file;
+      break;
   }
-  if (formData.resourceType === 5) {
-    skyBoxZip(file);
-    return;
-  }
-  if (formData.resourceType === 6) {
-    shapeFileZip(file);
-    return;
-  }
-  if (formData.resourceType === 1) {
-    const base64file = await fileToBase64(file);
-    formData.file = base64file;
-  } else if (formData.resourceType === 2) {
-    getVideoBase64(URL.createObjectURL(options.file)).then((res) => {
-      state.videoCover = res;
-      formData.file = res;
-    });
-  } else {
-    formData.file = file;
-  }
-  formData.fileName = file.name;
-  state.uploadFile = file;
 };
 // 上传shape文件
 const shapeFileUpload = () => {
@@ -584,6 +587,7 @@ watch(
   padding: 10px;
   text-align: left;
   overflow: auto;
+  pointer-events: none;
   .folder-content {
     justify-content: space-around;
     align-items: center;
