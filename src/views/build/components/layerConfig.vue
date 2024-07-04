@@ -523,6 +523,32 @@
           </el-form-item>
           <el-form-item
             v-if="
+              state.data.dataType === 'line' && state.data.rightSideOptions.renderType === '3D飞线'
+            "
+            label="飞线高度"
+          >
+            <ft-input
+              type="number"
+              :controls="false"
+              v-model="lineStyle.height"
+              @change="handleChange('height', state.data.rightSideOptions.style_od.height, _)"
+            ></ft-input>
+          </el-form-item>
+          <el-form-item
+            v-if="
+              state.data.dataType === 'line' && state.data.rightSideOptions.renderType === '3D飞线'
+            "
+            label="段数"
+          >
+            <ft-input
+              type="number"
+              :controls="false"
+              v-model="lineStyle.curveNum"
+              @change="handleChange('curveNum', state.data.rightSideOptions.style_od.curveNum, _)"
+            ></ft-input>
+          </el-form-item>
+          <el-form-item
+            v-if="
               state.data.dataType === 'line' &&
               state.data.rightSideOptions.renderType === '地下管线'
             "
@@ -692,6 +718,75 @@
                 <el-checkbox
                   v-model="state.styleConfig.bloom"
                   @change="handleChange('bloom', state.styleConfig.bloom, _)"
+                ></el-checkbox>
+              </el-form-item>
+            </template>
+            <template v-if="state.data.rightSideOptions.renderType === '3D飞线'">
+              <el-form-item label="颜色填充">
+                <ft-color-picker
+                  v-model="lineStyle.color"
+                  format="rgb"
+                  showInput
+                  @change="handleChange('color', lineStyle.color, _)"
+                />
+              </el-form-item>
+              <el-form-item label="图片填充">
+                <!-- 需要先上传资源 -->
+                <div class="upload-box">
+                  <ft-upload
+                    v-model="lineStyle.odFill"
+                    :multiple="false"
+                    :accept="['.jpg', '.jpeg', '.png']"
+                    :showFileList="true"
+                    :resouceUpload="true"
+                    resourceType="1"
+                    @change="handleChange('odFill', lineStyle.odFill, _)"
+                  />
+                </div>
+              </el-form-item>
+              <template v-if="lineStyle.odFill">
+                <el-form-item label="x轴缩放">
+                  <ft-slider-input
+                    :min="-10"
+                    :max="10"
+                    :step="0.1"
+                    showInput
+                    v-model="lineStyle.repeatX"
+                    @change="handleChange('repeatX', lineStyle.repeatX, _)"
+                  ></ft-slider-input>
+                </el-form-item>
+                <el-form-item label="y轴缩放">
+                  <ft-slider-input
+                    :min="-10"
+                    :max="10"
+                    :step="0.1"
+                    showInput
+                    v-model="lineStyle.repeatY"
+                    @change="handleChange('repeatY', lineStyle.repeatY, _)"
+                  ></ft-slider-input>
+                </el-form-item>
+                <el-form-item label="速度">
+                  <ft-slider-input
+                    :min="-10"
+                    :max="10"
+                    :step="0.1"
+                    showInput
+                    v-model="lineStyle.speed"
+                    @change="handleChange('speed', lineStyle.speed, _)"
+                  ></ft-slider-input>
+                </el-form-item>
+              </template>
+              <el-form-item label="线宽">
+                <ft-input
+                  v-model="lineStyle.lineWidth"
+                  type="number"
+                  @change="handleChange('lineWidth', lineStyle.lineWidth, _)"
+                ></ft-input>
+              </el-form-item>
+              <el-form-item label="发光">
+                <el-checkbox
+                  v-model="lineStyle.bloom"
+                  @change="handleChange('bloom', lineStyle.bloom, _)"
                 ></el-checkbox>
               </el-form-item>
             </template>
@@ -1168,18 +1263,16 @@
                   @change="handleChange('heatmapvaluefield', state.data.rightSideOptions, _)"
                 />
               </el-form-item>
-              <!--<el-form-item label="热度色带">
-                <color-ribbon> </color-ribbon>
+              <el-form-item label="热度色带">
+                <color-ribbon v-model="state.data.rightSideOptions.heatmapStyle.colors" />
+              </el-form-item>
+              <!--<el-form-item label="颜色">
                 <ft-color-picker
-                  v-model="state.data.rightSideOptions.heatmapStyle.colors"
-                  type="gradientColor"
+                  v-model="state.data.rightSideOptions.clusterStyle.textFill"
+                  format="rgb"
                   showInput
                   @change="
-                    handleChange(
-                      'heatmapgradient',
-                      state.data.rightSideOptions.heatmapStyle.colors,
-                      _
-                    )
+                    handleChange('textFill', state.data.rightSideOptions.clusterStyle.textFill, _)
                   "
                 />
               </el-form-item>-->
@@ -2130,7 +2223,7 @@ import polygonConfig from '@/views/build/components/configuration/polygonConfig.
 import { strToJson } from '@/funcity/utils/util';
 import { formatColor } from '@/funcity/core/tileLayer/3dTilesLayer';
 import { addEventListener } from '@/funcity/core/eventHandle/eventHandle';
-// import ColorRibbon from '@/components/ft-element/color-ribbon.vue';
+import ColorRibbon from '@/components/ft-element/color-ribbon.vue';
 // import { PolygonGeojsonRightOptions } from '@/funcity/config/default';
 
 const store = useStore();
@@ -2166,6 +2259,7 @@ const dataTypeDic = computed(() => {
 const lineStyle = computed(() => {
   const style = {
     普通线: state.data.rightSideOptions.style,
+    '3D飞线': state.data.rightSideOptions.style_od,
     '3D围栏': state.data.rightSideOptions.style_rippleWall,
     地下管线: state.data.rightSideOptions.style_tube
   };

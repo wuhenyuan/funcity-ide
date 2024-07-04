@@ -429,7 +429,7 @@ export const layerLinesDic = [
   {
     label: '3D飞线',
     value: '3D飞线',
-    disabled: true
+    disabled: false
   },
   {
     label: '聚合线',
