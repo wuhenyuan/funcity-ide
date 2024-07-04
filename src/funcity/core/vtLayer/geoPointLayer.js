@@ -153,12 +153,12 @@ class GeoPointLayer {
   fitExtent(layer) {
     if (!(this.map && this.map.getLayer('group'))) return;
     const layer3d = this.resource[layer.id];
-    if (!layer3d || !layer3d.fitExtent) {
+    if (!layer3d) {
       return;
     }
-    if (this.resource[layer.id].getExtent) {
+    if (layer3d.getExtent) {
       this.map.fitExtent(this.resource[layer.id].getExtent());
-    } else {
+    } else if (layer3d.fitExtent) {
       layer3d.fitExtent();
     }
   }
