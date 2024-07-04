@@ -121,7 +121,7 @@ export default class EventBus {
       }
       this.activeInfo = {
         id,
-        name: layertype === 'modelLayer' ? parentMesh.name : name,
+        name: layertype === 'modelLayer' ? parentMesh.children[0].name : name,
         options: userData
       };
       eventEmit('sendInfo', this.activeInfo);

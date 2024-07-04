@@ -160,7 +160,7 @@ export const LineGeojsonRightOptions = {
   maxZoom: 22,
   minZoom: 0,
   // 图层类型
-  renderType: '普通线', // 普通线/3d围栏/管线
+  renderType: '普通线', // 普通线/3d围栏/管线/od线
   ftMaterialType: 'ripple',
   style: {
     // 透明度
@@ -173,6 +173,29 @@ export const LineGeojsonRightOptions = {
     color: '#fff',
     // 填充
     fill: null,
+    // x轴缩放 -10~10
+    repeatX: 1,
+    // y轴缩放
+    repeatY: 1,
+    // 速度
+    speed: 1,
+    // 发光
+    bloom: false
+  },
+  style_od: {
+    altitude: 1,
+    // 透明度
+    opacity: 1,
+    // 飞线高度
+    height: 50,
+    // 飞线段数
+    curveNum: 50,
+    // 线宽
+    lineWidth: 5,
+    // 颜色
+    color: '#fff',
+    // 填充
+    odFill: null,
     // x轴缩放 -10~10
     repeatX: 1,
     // y轴缩放

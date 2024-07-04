@@ -11,6 +11,7 @@
 
 import * as maptalks from 'maptalks';
 import * as turf from '@turf/turf';
+import ODLine from '@/funcity/core/entity/line/ODLine';
 import { get } from '../../utils/axios';
 import { setMinioUrl } from '../../config';
 import NormalLine from '../entity/line/NormalLine';
@@ -22,7 +23,7 @@ class GeoLineLayer {
     this.viewer = viewer;
     this.map = viewer.map;
     this.eventBus = eventBus;
-    // threelayer
+    // threeLayer
     this.lyr = lyr;
     this.resource = {};
   }
@@ -122,6 +123,15 @@ class GeoLineLayer {
     let entity = null;
     if (renderType === '普通线') {
       entity = new NormalLine(
+        this.lyr,
+        {
+          lineStrings: LineStrings,
+          config
+        },
+        this.eventBus
+      );
+    } else if (renderType === '3D飞线') {
+      entity = new ODLine(
         this.lyr,
         {
           lineStrings: LineStrings,
