@@ -485,9 +485,7 @@ onMounted(() => {
   // position: fixed;
   // left: 5%;
   width: 290px;
-  position: absolute;
   // left: -52%;
-  right: 0;
   // top: 35px;
   min-height: 100px;
   max-height: 250px;
@@ -496,11 +494,9 @@ onMounted(() => {
   z-index: 12;
   background: #28292c;
   border-radius: 2px;
-  padding: 10px;
-  padding-right: 2px;
+  padding: 10px 2px 10px 10px;
   box-sizing: border-box;
   box-shadow: 0 0 4px 0 rgba(0, 0, 0, 0.5);
-  overflow: hidden;
   position: fixed;
   right: 20px;
   margin-top: 10px;
