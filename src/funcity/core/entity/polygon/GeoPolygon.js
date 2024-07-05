@@ -782,6 +782,11 @@ export default class GeoPolygon {
     this.setUVOffset(value.rightSideOptions);
   }
 
+  resetStyle(value) {
+    this.switchRenderType(value);
+    this.setUVOffset(value.rightSideOptions);
+  }
+
   // 比对两次参数，判断是否
   isShouldUpdateAll(rightSideOptions) {
     const { renderType } = rightSideOptions;

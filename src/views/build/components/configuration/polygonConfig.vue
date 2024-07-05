@@ -54,14 +54,14 @@
       <template v-if="renderType === '区域面' || renderType === '建筑效果'">
         <el-tabs
           v-model="polygonStyle.fill.ftMarkerType"
-          @tab-change="handleChange('rightSideOptions', state.data.rightSideOptions)"
+          @tab-change="handleChange('resetStyle', state.data.rightSideOptions)"
         >
           <el-tab-pane label="颜色" :name="0">
             <template v-if="polygonStyle.fill.ftMarkerType === 0">
               <el-form-item label="填充">
                 <div class="flex">
                   <ft-input
-                    @change="handleChange('rightSideOptions', state.data.rightSideOptions)"
+                    @change="handleChange('resetStyle', state.data.rightSideOptions)"
                     style="margin-right: 6px"
                     v-model="polygonStyle.fill['0'].fillByKey"
                   />
@@ -86,7 +86,7 @@
                       v-model="polygonStyle.fill['0'].colorFilter.filterArr"
                       :filterList="['color']"
                       :type="polygonStyle.fill['0'].colorFilter.fieldType"
-                      @change="handleChange('rightSideOptions', state.data.rightSideOptions)"
+                      @change="handleChange('resetStyle', state.data.rightSideOptions)"
                     />
                   </div>
                 </div>
@@ -110,7 +110,7 @@
                   <ft-input
                     :style="{ marginRight: polygonStyle.fill['1'].fillByKey ? '10px' : '0' }"
                     v-model="polygonStyle.fill['1'].fillByKey"
-                    @change="handleChange('rightSideOptions', state.data.rightSideOptions)"
+                    @change="handleChange('resetStyle', state.data.rightSideOptions)"
                   />
                   <ft-select
                     v-if="polygonStyle.fill['1'].fillByKey"
@@ -134,7 +134,7 @@
                         resourceType="1"
                         :showFileList="false"
                         :resouceUpload="true"
-                        @change="handleChange('rightSideOptions', state.data.rightSideOptions)"
+                        @change="handleChange('resetStyle', state.data.rightSideOptions)"
                       />
                     </div>
                     &nbsp;
@@ -148,7 +148,7 @@
                         :accept="['.jpg', '.jpeg', '.png']"
                         bottomLabel="侧面"
                         resourceType="1"
-                        @change="handleChange('rightSideOptions', state.data.rightSideOptions)"
+                        @change="handleChange('resetStyle', state.data.rightSideOptions)"
                       />
                     </div>
                   </div>
@@ -161,7 +161,7 @@
                     :width="214"
                     :type="polygonStyle.fill['1'].uvFilter.fieldType"
                     :filterList="['topUrl', 'sideUrl']"
-                    @change="handleChange('rightSideOptions', state.data.rightSideOptions)"
+                    @change="handleChange('resetStyle', state.data.rightSideOptions)"
                   />
                 </template>
               </el-form-item>
@@ -602,15 +602,16 @@ const handleChangeType = (key, label = 'colorFilter', type) => {
   if (type === 'windowFill') {
     value = { 0: { winodwUrl: '' } };
     params[label].filterArr = value;
+    emits('change', 'fieldType', state.data.rightSideOptions);
   } else {
     value =
       label === 'colorFilter' ? { color: 'rgb(233,133,233)' } : { topUrl: null, sideUrl: null };
     params[label].filterArr = {
       [params[label].fieldType === 'number' ? 0 : 'other']: value
     };
+    emits('change', 'resetStyle', state.data.rightSideOptions);
   }
 
-  emits('change', 'fieldType', state.data.rightSideOptions);
   // emits('change', 'fieldType', params[label].fieldType);
 };
 const handleChange = (name, params) => {
