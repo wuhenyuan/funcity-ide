@@ -122,85 +122,118 @@ export default class EventHandle {
   // eslint-disable-next-line sonarjs/cognitive-complexity
   switchScene(config, callback) {
     const formatresult = EventHandle.formatConfig(config);
-    // 重置灯光
-    this.lightHandler.resetLights(config.environment.lights);
-    // 重置后处理
-    this.postEffect.setSceneConfig(formatresult.specialEffects);
-    // hdr
-    this.envManager.setThreeHdr(formatresult.ambient);
-    // 天空盒
-    if (formatresult.skyBox) {
-      Object.keys(formatresult.skyBox).forEach((v) => {
-        this.envManager.skyBox[v] = formatresult.skyBox[v];
-      });
-    }
-    let data = [];
-    // eslint-disable-next-line sonarjs/cognitive-complexity
-    config.layers.forEach((lyr) => {
-      if (lyr.dataType === 'custom') {
-        data = [
-          ...data,
-          ...lyr.layers.map((v) => {
-            return JSON.parse(v);
-          })
-        ];
-      } else if (lyr?.dataType === 'system') {
-        lyr.layers.forEach((city) => {
-          city.layers.forEach((v) => {
-            if (v.rightSideOptions) {
-              const curtype = v.type === 'geojson' ? v.fileType : v.type;
-              const updateLyrConfig = {
-                ...v,
-                fileName: v.name,
-                url: `version-test/${v.minioUrl}`,
-                // styleParams.dataType === 'polygon'
-                //   ? `version-test/${v.minioUrl}`
-                //   : `${this.viewer.baseUrl}version-test/${v.minioUrl}`,
-                type: 'geojson',
-                id: v.id,
-                enable: v.enable,
-                dataType: LayerHandler.getdataType(v),
+    const flytime = EventHandle.equalView(formatresult.defaultView, this.viewer.map.getView())
+      ? 10
+      : 2000;
 
-                fileType: curtype,
-                rightSideOptions:
-                  typeof v.rightSideOptions === 'string'
-                    ? JSON.parse(v.rightSideOptions)
-                    : v.rightSideOptions
-              };
-              data.push(updateLyrConfig);
+    this.viewer.map.animateTo(
+      formatresult.defaultView,
+      {
+        duration: flytime,
+        easing: 'out'
+      },
+      (frame) => {
+        if (frame.state.playState === 'finished') {
+          // 重置灯光
+          this.lightHandler.resetLights(config.environment.lights);
+          // 重置后处理
+          this.postEffect.setSceneConfig(formatresult.specialEffects);
+          // hdr
+          this.envManager.setThreeHdr(formatresult.ambient);
+          // 天空盒
+          if (formatresult.skyBox) {
+            Object.keys(formatresult.skyBox).forEach((v) => {
+              this.envManager.skyBox[v] = formatresult.skyBox[v];
+            });
+          }
+          let data = [];
+          // eslint-disable-next-line sonarjs/cognitive-complexity
+          config.layers.forEach((lyr) => {
+            if (lyr.dataType === 'custom') {
+              data = [
+                ...data,
+                ...lyr.layers.map((v) => {
+                  return JSON.parse(v);
+                })
+              ];
+            } else if (lyr?.dataType === 'system') {
+              lyr.layers.forEach((city) => {
+                city.layers.forEach((v) => {
+                  if (v.rightSideOptions) {
+                    const curtype = v.type === 'geojson' ? v.fileType : v.type;
+                    const updateLyrConfig = {
+                      ...v,
+                      fileName: v.name,
+                      url: `version-test/${v.minioUrl}`,
+                      // styleParams.dataType === 'polygon'
+                      //   ? `version-test/${v.minioUrl}`
+                      //   : `${this.viewer.baseUrl}version-test/${v.minioUrl}`,
+                      type: 'geojson',
+                      id: v.id,
+                      enable: v.enable,
+                      dataType: LayerHandler.getdataType(v),
+
+                      fileType: curtype,
+                      rightSideOptions:
+                        typeof v.rightSideOptions === 'string'
+                          ? JSON.parse(v.rightSideOptions)
+                          : v.rightSideOptions
+                    };
+                    data.push(updateLyrConfig);
+                  }
+                });
+              });
+            } else if (lyr?.dataType === 'base') {
+              data = [...data, ...lyr.layers];
             }
           });
-        });
-      } else if (lyr?.dataType === 'base') {
-        data = [...data, ...lyr.layers];
-      }
-    });
-    this.handleProcess(data.length);
-    data.forEach((lyr) => {
-      this.layerHandler.toggleLayer(lyr, lyr.enable);
-      if (lyr.type === 'TileLayer' && lyr.layerType === 'wmts') {
-        const curtilelyr = this.layerHandler.labor.tilelayers.filter((tl) => {
-          return tl.options.name === lyr.name;
-        })[0];
-        if (
-          curtilelyr &&
-          EventHandle.isneedUptadeBaseMap(curtilelyr.options.rightSideOptions, lyr.rightSideOptions)
-        ) {
-          const currop =
-            typeof lyr.rightSideOptions === 'string'
-              ? JSON.parse(lyr.rightSideOptions)
-              : lyr.rightSideOptions;
-          curtilelyr.reload(currop);
+          this.handleProcess(data.length);
+          data.forEach((lyr) => {
+            this.layerHandler.toggleLayer(lyr, lyr.enable);
+            if (lyr.type === 'TileLayer' && lyr.layerType === 'wmts') {
+              const curtilelyr = this.layerHandler.labor.tilelayers.filter((tl) => {
+                return tl.options.name === lyr.name;
+              })[0];
+              if (
+                curtilelyr &&
+                EventHandle.isneedUptadeBaseMap(
+                  curtilelyr.options.rightSideOptions,
+                  lyr.rightSideOptions
+                )
+              ) {
+                const currop =
+                  typeof lyr.rightSideOptions === 'string'
+                    ? JSON.parse(lyr.rightSideOptions)
+                    : lyr.rightSideOptions;
+                curtilelyr.reload(currop);
+              }
+            } else {
+              this.layerHandler.updateLayerStyle(lyr);
+            }
+            this.curproecess += 1;
+          });
+
+          if (callback) {
+            callback();
+          }
         }
-      } else {
-        this.layerHandler.updateLayerStyle(lyr);
       }
-      this.curproecess += 1;
+    );
+  }
+
+  static equalView(view1map, view2map) {
+    const viewobj = Object.keys(view1map);
+    let res = true;
+    viewobj.forEach((key) => {
+      if (res) {
+        if (view1map[key].length) {
+          res = JSON.stringify(view1map[key]) === JSON.stringify(view2map[key]);
+        } else {
+          res = view1map[key] === view2map[key];
+        }
+      }
     });
-    this.viewer.map.animateTo(formatresult.defaultView);
-    if (callback) {
-      callback();
-    }
+    return res;
   }
 
   handleProcess(layerlength) {
