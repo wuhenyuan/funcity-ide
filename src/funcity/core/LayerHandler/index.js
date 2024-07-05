@@ -439,6 +439,13 @@ export default class LayerHandler {
   }
 
   updateLayerStyle(config) {
+    const curlayer = this.curLayers[config.id];
+    if (
+      curlayer &&
+      JSON.stringify(curlayer.rightSideOptions) === JSON.stringify(config.rightSideOptions)
+    ) {
+      return;
+    }
     if (config.type === 'geojson') {
       switch (config.dataType) {
         case 'polygon':
