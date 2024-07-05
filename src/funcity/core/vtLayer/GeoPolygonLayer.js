@@ -142,6 +142,10 @@ class GeoPolygonLayer {
         this.entities.get(id).switchStyle({ rightSideOptions: value });
       },
 
+      resetStyle: () => {
+        this.entities.get(id).resetStyle({ rightSideOptions: value });
+      },
+
       UVType: () => {
         this.entities.get(id).setSideUVtype(value);
       },
