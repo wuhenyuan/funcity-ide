@@ -51,10 +51,12 @@ class FlowODLine extends BaseObject {
         this.getObject3d().add(flowLine);
       })
     } else {
-      const { positionsV} = geoutil._getLinePosition(path, layer);
-      const flowLine = this.createFlowGlowPlaneLine(positionsV);
-      this.entity = flowLine;
-      this.getObject3d().add(flowLine);
+      const { positionsV} = geoutil._getLinePosition(path[0]._geometries[0], layer);
+      for (let i = 0; i < positionsV.length; i+= 2) {
+        const flowLine = this.createFlowGlowPlaneLine([positionsV[i], positionsV[i+1] ? positionsV[i + 1] : positionsV[i]]);
+        this.entity = flowLine;
+        this.getObject3d().add(flowLine);
+      }
     }
     if(altitude) {
       const layer = this.options.layer;
@@ -82,6 +84,7 @@ class FlowODLine extends BaseObject {
   createFlowGlowPlaneLine(path) {
     const { height, speed, curveNum } = this.options;
     const coords = path.map(v => {
+      if(v.x && v.y)
       return [v.x, v.y];
     })
     const geometry = this.createLineGeometry(coords, height, curveNum);
