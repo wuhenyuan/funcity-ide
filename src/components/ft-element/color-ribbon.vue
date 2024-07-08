@@ -161,6 +161,7 @@ const handleChange = (params) => {
 };
 
 onBeforeUnmount(() => {
+  document.querySelector('body').removeEventListener('click', () => setBGColor());
   document.querySelector('body').removeEventListener('mousemove', onButtonMove);
   document.querySelector('body').removeEventListener('mouseup', onMouseUp);
 });
