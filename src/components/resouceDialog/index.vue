@@ -250,9 +250,9 @@ const getParamsAndBase = (current, type) => {
     fileType: '4',
     groupId: [0, 4].includes(resourceType) ? state.menuActive.id || -2 : state.menuActive || -2,
     // 时间排序方式： 1.按修改时间倒序排序 2.按新增时间倒序排序D
-    time: 1,
-    // 资源类型 0.三维模型，1.图片2.视频，3.材质贴图4.glb,5.zip
-    resourceType
+    time: 1
+    // 资源类型过滤显示 0.三维模型，1.图片2.视频，3.材质贴图4.glb,5.zip
+    // resourceType
   };
   let base = '/minio';
   if (state.menuItemActive.name === 'HDR资源库' && state.menuItemActive.ids) {
@@ -302,9 +302,10 @@ const getAssetDetailList = (current = 1) => {
       const { success, result } = res.data;
       if (!success) return;
       state.menuData = result.records;
-      if (Number(resourceType) === 3) {
-        state.menuData = result.records.filter((item) => item.url.slice(-3) === 'hdr');
-      } else state.menuData = result.records;
+      // if (Number(resourceType) === 3) {
+      //   state.menuData = result.records.filter((item) => item.url.slice(-3) === 'hdr');
+      // } else
+      state.menuData = result.records;
       state.pageQuery.pageTotal = result.total;
       state.pageQuery.pages = result.pages;
     })
