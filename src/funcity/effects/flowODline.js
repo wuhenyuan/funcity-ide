@@ -41,7 +41,9 @@ class FlowODLine extends BaseObject {
     this._createGroup();
 
     const geoutil = new GeoUtil();
-    if (Array.isArray(path)) {
+    this.setMaterial();
+    this.clock = new THREE144.Clock();
+    if (path[0].type !== 'MultiLineString') {
       this.entity = this.getObject3d();
       path.forEach(p => {
         const { positionsV } = geoutil._getLinePosition(p, layer);
@@ -61,27 +63,30 @@ class FlowODLine extends BaseObject {
     }
   }
 
-  createFlowGlowPlaneLine(path) {
-    const { lineWidth, color, height, speed, layer, curveNum } = this.options;
-
-    const coords = path.map(v => {
-      return [v.x, v.y];
-    })
-    const geometry = this.createLineGeometry(coords, height, curveNum);
-
-    const material = new meshline.MeshLineMaterial({
-      color: new THREE.Color(color),
-      useMap: 0,
+  setMaterial() {
+    const { lineWidth, color, layer, texture } = this.options;
+    this.material = new meshline.MeshLineMaterial({
+      color,
+      map: texture || undefined,
+      useMap: !!texture,
       resolution: new THREE.Vector2(layer.map.width, layer.map.height),
       sizeAttenuation: 1,
       lineWidth,
       transparent: true,
     })
-    material.uniforms.time = {value: 0};
+    this.material.uniforms.time = {value: 0};
     const mt = this.getLineMaterial(lineWidth, color);
-    material.fragmentShader = mt.fragmentShader;
-    const glowPlaneLine = new THREE144.Mesh(geometry, material);
-    glowPlaneLine.speed = speed / 20;
+    this.material.fragmentShader = mt.fragmentShader;
+  }
+
+  createFlowGlowPlaneLine(path) {
+    const { height, speed, curveNum } = this.options;
+    const coords = path.map(v => {
+      return [v.x, v.y];
+    })
+    const geometry = this.createLineGeometry(coords, height, curveNum);
+    const glowPlaneLine = new THREE144.Mesh(geometry, this.material);
+    glowPlaneLine.speed = speed / 200;
     glowPlaneLine.renderOrder = 20;
     return glowPlaneLine;
   }
@@ -294,6 +299,7 @@ class FlowODLine extends BaseObject {
     }
     this.entity.children.forEach((item) => {
       item.material.uniforms.time.value += item.speed || 0.01;
+      // this.material.offset.x += item.speed * this.clock.getDelta();
     })
   }
 }

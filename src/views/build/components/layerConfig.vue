@@ -730,8 +730,8 @@
                   @change="handleChange('color', lineStyle.color, _)"
                 />
               </el-form-item>
-              <el-form-item label="图片填充">
-                <!-- 需要先上传资源 -->
+              <!--<el-form-item label="图片填充">
+                &lt;!&ndash; 需要先上传资源 &ndash;&gt;
                 <div class="upload-box">
                   <ft-upload
                     v-model="lineStyle.odFill"
@@ -775,7 +775,7 @@
                     @change="handleChange('speed', lineStyle.speed, _)"
                   ></ft-slider-input>
                 </el-form-item>
-              </template>
+              </template>-->
               <el-form-item label="线宽">
                 <ft-input
                   v-model="lineStyle.lineWidth"
@@ -1266,14 +1266,18 @@
                   @change="handleChange('heatmapvaluefield', state.data.rightSideOptions, _)"
                 />
               </el-form-item>
-              <!--<el-form-item label="热度色带">
+              <el-form-item label="热度色带">
                 <color-ribbon
                   v-model="state.data.rightSideOptions.heatmapStyle.colors"
                   @change="
-                    handleChange('colors', state.data.rightSideOptions.heatmapStyle.colors, _)
+                    handleChange(
+                      'heatmapgradient',
+                      state.data.rightSideOptions.heatmapStyle.colors,
+                      _
+                    )
                   "
                 />
-              </el-form-item>-->
+              </el-form-item>
               <!--<el-form-item label="颜色">
                 <ft-color-picker
                   v-model="state.data.rightSideOptions.clusterStyle.textFill"
@@ -2229,7 +2233,7 @@ import polygonConfig from '@/views/build/components/configuration/polygonConfig.
 import { strToJson } from '@/funcity/utils/util';
 import { formatColor } from '@/funcity/core/tileLayer/3dTilesLayer';
 import { addEventListener } from '@/funcity/core/eventHandle/eventHandle';
-// import ColorRibbon from '@/components/ft-element/color-ribbon.vue';
+import ColorRibbon from '@/components/ft-element/color-ribbon.vue';
 // import {
 //   PointGeojsonRightOptions,
 //   LineGeojsonRightOptions,

@@ -44,8 +44,8 @@ export default class FtHeatmap {
       forceRenderOnRotating: true,
       forceRenderOnMoving: true,
       forceRenderOnZooming: true,
-      gradient: style.colors1
-        ? style.colors1
+      gradient: style.colors
+        ? style.colors
         : { 0.4: 'blue', 0.6: 'cyan', 0.7: 'lime', 0.8: 'yellow', 1.0: 'red' },
       visible: config.enable,
 
@@ -63,8 +63,8 @@ export default class FtHeatmap {
     });
     this.lyr.setData(points);
     this.lyr.config({
-      gradient: style.colors1
-        ? style.colors1
+      gradient: style.colors
+        ? style.colors
         : { 0.4: 'blue', 0.6: 'cyan', 0.7: 'lime', 0.8: 'yellow', 1.0: 'red' },
       radius: style.radius ? style.radius : 15,
       blur: style.blur ? style.blur : 20

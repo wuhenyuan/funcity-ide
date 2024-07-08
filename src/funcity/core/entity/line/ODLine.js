@@ -2,7 +2,7 @@
 import FlowODLine from '../../../effects/flowODline';
 import * as THREE from '../../../lib/three144';
 import { setMinioUrl } from '../../../config';
-import * as meshline from '../../../effects/meshline/main';
+// import * as meshline from '../../../effects/meshline/main';
 
 export default class ODLine {
   constructor(lyr, options, eventBus) {
@@ -21,22 +21,36 @@ export default class ODLine {
   // 创建普通线
   create(LineStrings, configs) {
     const config = configs.rightSideOptions.style_od;
-    this.getODMaterial(config);
-
+    let texture;
+    if (config.odFill) {
+      texture = new THREE.TextureLoader().load(
+        setMinioUrl(
+          config.fill,
+          window.viewer ? window.viewer.baseUrl : window.funcity.viewer.baseUrl
+        )
+      );
+      texture.anisotropy = 16;
+      texture.wrapS = THREE.RepeatWrapping;
+      texture.wrapT = THREE.RepeatWrapping;
+      texture.repeat.setX(config.repeatX || 1);
+      texture.repeat.setY(config.repeatY || 1);
+    }
     this.meshes = [];
-    const geoLine = new FlowODLine({
+    this.geoLine = new FlowODLine({
       lineWidth: config.lineWidth || 500,
       color: config.color || '#fff',
       height: config.height || 10000,
       isClose: config.isClose || false,
       speed: config.speed / 5 || 0.2,
       curveNum: config.curveNum || 20,
+      texture,
       path: LineStrings,
       layer: this.lyr
     });
-    this.geometry = geoLine;
-    geoLine.name = configs.name;
-    geoLine.on('click', (e) => {
+    this.geometry = this.geoLine;
+    this.material = this.geoLine.material;
+    this.geoLine.name = configs.name;
+    this.geoLine.on('click', (e) => {
       this.eventBus.activeInfo = {
         layer: e.target.layer,
         name: e.target.name,
@@ -44,7 +58,7 @@ export default class ODLine {
       };
       this.eventBus.pointLineChose();
     });
-    this.meshes.push(geoLine);
+    this.meshes.push(this.geoLine);
     this.lyr.addMesh(this.meshes);
     this.setAltitude(config.altitude);
     this.added = true;
@@ -58,36 +72,6 @@ export default class ODLine {
       });
     }
     this.lyr.map.fire('zoomend');
-  }
-
-  // 创建OD线纹理
-  getODMaterial(config) {
-    if (this.material) return this.material;
-    // 创建纹理
-    let texture = null;
-    if (config.odFill) {
-      texture = new THREE.TextureLoader().load(
-        setMinioUrl(
-          config.odFill,
-          window.viewer ? window.viewer.baseUrl : window.funcity.viewer.baseUrl
-        )
-      );
-      texture.anisotropy = 16;
-      texture.wrapS = THREE.RepeatWrapping;
-      texture.wrapT = THREE.RepeatWrapping;
-      texture.repeat.setX(config.repeatX || 1);
-      texture.repeat.setY(config.repeatY || 1);
-    }
-    this.material = new meshline.MeshLineMaterial({
-      color: config.color || '#fff',
-      map: texture || undefined,
-      useMap: !!texture,
-      lineWidth: config.lineWidth * 100 || 500,
-      resolution: new THREE.Vector2(this.lyr.map.width, this.lyr.map.height),
-      sizeAttenuation: false,
-      transparent: true
-    });
-    return this.material;
   }
 
   // 更新某个层级的style
@@ -117,8 +101,6 @@ export default class ODLine {
       this.create(this.lineStrings, this.configs.config);
     } else if (key === 'color') {
       curMaterial.uniforms[key].value = new THREE.Color(val);
-      this.destroy();
-      this.create(this.lineStrings, this.configs.config);
     } else if (key === 'odFill') {
       if (!val) {
         curMaterial.uniforms.map.value = undefined;
