@@ -37,7 +37,8 @@ const props = defineProps({
   url: { type: String, default: '' },
   name: { type: String, default: '' },
   fileName: { type: String, default: '' },
-  time: { type: String, default: '' }
+  time: { type: String, default: '' },
+  fullInfo: { type: Object, default: () => {} }
 });
 
 const state = reactive({
@@ -76,11 +77,12 @@ const imageMethod = {
     }
   },
   init(url) {
+    const imageUrl = url.type || url;
     state.imgUrl = '';
     state.videoUrl = '';
     state.jsonUrl = '';
     const type = getFileType(url?.key || url);
-    if (url?.match(/(^http:\/\/|^https:\/\/|^\/\/|data:image\/)/)) {
+    if (imageUrl?.match(/(^http:\/\/|^https:\/\/|^\/\/|data:image\/)/)) {
       state.imgUrl = url;
     } else {
       switch (type) {

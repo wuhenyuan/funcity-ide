@@ -284,6 +284,7 @@ const shapeFileZip = async (file) => {
     const shapeList = await readAndUnzip(file);
     const fileNames = Object.keys(shapeList.files);
     const rules = ['shp', 'shx', 'dbf', 'prj'].sort();
+    // 获取文件类型数组
     const fileTypeArr = uniq(fileNames.map((item) => item.split('.')[1]));
     if (JSON.stringify(intersection(rules, fileTypeArr).sort()) !== JSON.stringify(rules.sort())) {
       initFile();
