@@ -89,16 +89,6 @@ const setBGColor = (emit) => {
   }
 };
 
-onMounted(() => {
-  Object.entries(props.modelValue)
-    .sort((a, b) => a[0] - b[0])
-    .forEach(([key, value], index) => {
-      extra += `<div class="point" id="point-${index}"></div>`;
-      pointArr.push({ id: index, percent: key, color: value });
-    });
-  setCurrentColor(sortPointArr.value);
-});
-
 const getCurrentPoint = (index) => {
   return document.getElementById(`point-${index}`);
 };
@@ -124,6 +114,24 @@ const onMouseUp = () => {
   setBGColor(true);
 };
 
+const initMouseEvent = () => {
+  // 拖拽
+  document.querySelector('body').addEventListener('mousemove', (event) => onButtonMove(event));
+  // 完成拖拽动作
+  document.querySelector('body').addEventListener('mouseup', () => onMouseUp());
+};
+
+onMounted(() => {
+  Object.entries(props.modelValue)
+    .sort((a, b) => a[0] - b[0])
+    .forEach(([key, value], index) => {
+      extra += `<div class="point" id="point-${index}"></div>`;
+      pointArr.push({ id: index, percent: key, color: value });
+    });
+  setCurrentColor(sortPointArr.value);
+  initMouseEvent();
+});
+
 const openRibbon = () => {
   sliderColor = document.createElement('div');
   sliderColor.className = 'slider-color';
@@ -138,12 +146,8 @@ const openRibbon = () => {
     point.addEventListener('mousedown', () => onMouseDown(item.id));
     // 初始化色带状态
     point.style.left = `calc(${Number(item.percent) * 100}% - 8px)`;
-    setBGColor();
   });
-  // 拖拽
-  document.querySelector('body').addEventListener('mousemove', (event) => onButtonMove(event));
-  // 完成拖拽动作
-  document.querySelector('body').addEventListener('mouseup', () => onMouseUp());
+  setBGColor();
 };
 
 const handleChange = (params) => {
