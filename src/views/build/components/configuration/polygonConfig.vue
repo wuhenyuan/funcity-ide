@@ -563,6 +563,7 @@
 </template>
 
 <script setup>
+/* eslint-disable prefer-destructuring */
 import { computed, nextTick, onMounted, reactive, watch, defineProps, defineEmits } from 'vue';
 import { layerPolygonsDic, UVType } from '@/option/layerConfig';
 
@@ -604,11 +605,18 @@ const handleChangeType = (key, label = 'colorFilter', type) => {
     params[label].filterArr = value;
     emits('change', 'fieldType', state.data.rightSideOptions);
   } else {
-    value =
-      label === 'colorFilter' ? { color: 'rgb(233,133,233)' } : { topUrl: null, sideUrl: null };
-    params[label].filterArr = {
-      [params[label].fieldType === 'number' ? 0 : 'other']: value
-    };
+    if (params[label].fieldType === 'number' && params[label].filterArr.other) {
+      params[label].filterArr[0] = params[label].filterArr.other;
+      delete params[label].filterArr.other;
+    } else if (params[label].fieldType === 'string' && params[label].filterArr[0]) {
+      params[label].filterArr.other = params[label].filterArr[0];
+      delete params[label].filterArr[0];
+    }
+    // value =
+    //   label === 'colorFilter' ? { color: 'rgb(233,133,233)' } : { topUrl: null, sideUrl: null };
+    // params[label].filterArr = {
+    //   [params[label].fieldType === 'number' ? 0 : 'other']: value
+    // };
     emits('change', 'resetStyle', state.data.rightSideOptions);
   }
 

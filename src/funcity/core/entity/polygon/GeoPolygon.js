@@ -668,7 +668,7 @@ export default class GeoPolygon {
             });
           }
           curmat.emissiveMap = curtexture;
-          curmat.emissiveIntensity = curfill.lightIntensity;
+          curmat.emissiveIntensity = curtexture ? curfill.lightIntensity : 0;
           const ecolor = new THREE.Color(curfill.windowColor);
           curmat.emissive = ecolor;
         } else {
@@ -1051,6 +1051,8 @@ export default class GeoPolygon {
       const sidemat = mesh.getObject3d().material;
       if (sidemat.emissiveMap) {
         sidemat.emissiveIntensity = val;
+      } else {
+        sidemat.emissiveIntensity = 0;
       }
       sidemat.needsUpdate = true;
     });

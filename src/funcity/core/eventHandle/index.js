@@ -158,6 +158,7 @@ export default class EventHandle {
               ];
             } else if (lyr?.dataType === 'system') {
               lyr.layers.forEach((city) => {
+                const layerconfig = [];
                 city.layers.forEach((v) => {
                   if (v.rightSideOptions) {
                     const curtype = v.type === 'geojson' ? v.fileType : v.type;
@@ -180,8 +181,10 @@ export default class EventHandle {
                           : v.rightSideOptions
                     };
                     data.push(updateLyrConfig);
+                    layerconfig.push(updateLyrConfig);
                   }
                 });
+                city.layers = layerconfig;
               });
             } else if (lyr?.dataType === 'base') {
               data = [...data, ...lyr.layers];

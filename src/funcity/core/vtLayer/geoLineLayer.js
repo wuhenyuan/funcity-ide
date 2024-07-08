@@ -11,7 +11,7 @@
 
 import * as maptalks from 'maptalks';
 import * as turf from '@turf/turf';
-import ODLine from '@/funcity/core/entity/line/ODLine';
+import ODLine from '../entity/line/ODLine';
 import { get } from '../../utils/axios';
 import { setMinioUrl } from '../../config';
 import NormalLine from '../entity/line/NormalLine';

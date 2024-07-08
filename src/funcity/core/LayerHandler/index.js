@@ -55,7 +55,7 @@ export default class LayerHandler {
 
   loadLayers(lyrsdata) {
     if (lyrsdata.layers.length > 0) {
-      this.handleProcess(lyrsdata.layers.length, lyrsdata.type);
+      this.handleProcess(lyrsdata);
     }
     if (lyrsdata.type !== 'reset') {
       lyrsdata.layers.forEach((layer) => {
@@ -503,7 +503,9 @@ export default class LayerHandler {
     delete this.curLayers[lyr.id];
   }
 
-  handleProcess(layerlength, type) {
+  handleProcess(lyrsdata) {
+    const layerlength = lyrsdata.layers.length;
+    const { type } = lyrsdata;
     this.curproecess = 0;
     const st = new Date();
     const processintercal = setInterval(() => {
@@ -514,18 +516,25 @@ export default class LayerHandler {
         const et = new Date();
         console.log((et - st) / 1000);
         clearInterval(processintercal);
-        let isfly = false;
-        this.labor.geoPolygonLabor.entities.forEach((e) => {
-          if (!isfly && type === 'edit') {
-            if (e.layer?.getExtent()) {
-              this.map.fitExtent(e.layer.getExtent());
-            }
-            isfly = true;
-          }
-        });
+
         setTimeout(() => {
           this.viewer.map.fire('resourceRendered');
+          if (type === 'edit') {
+            this.fitExtentToLayer(lyrsdata.layers[0]);
+          }
         }, 1000);
+        // let isfly = false;
+        // this.labor.geoPolygonLabor.entities.forEach((e) => {
+        //   if (!isfly && type === 'edit') {
+        //     if (e.layer?.getExtent()) {
+        //       this.map.fitExtent(e.layer.getExtent());
+        //     }
+        //     isfly = true;
+        //   }
+        // });
+        // setTimeout(() => {
+        //   this.viewer.map.fire('resourceRendered');
+        // }, 1000);
       }
     }, 500);
   }
