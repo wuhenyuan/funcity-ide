@@ -276,7 +276,7 @@ export const PointGeojsonRightOptions = {
   maxZoom: 22,
   minZoom: 0,
   // 图层类型
-  renderType: '常规点',
+  renderType: '海量点',
   // 透明度
   markerFillOpacity: 1,
   // 离地高度
