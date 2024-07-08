@@ -70,6 +70,7 @@
               :class="[`img-item`, { active: state.chooseImg.id === item.id }]"
               v-for="item in state.menuData"
               :key="item"
+              :fullInfo="item"
               @click="handleChoose(item)"
               @dblclick="handleSetModel(item)"
               :data="item"
@@ -279,7 +280,7 @@ const getParamsAndBase = (current, type) => {
         : {
             size: state.pageQuery.pageSize,
             current,
-            type: [0, 4].includes(resourceType) ? null : 1,
+            // type: [0, 4].includes(resourceType) ? null : 1,
             groupIds: [state.menuActive.ids || state.menuActive.id || state.menuActive || -2]
           };
     base = `${state.headerData[0].base}/publicResource`;
