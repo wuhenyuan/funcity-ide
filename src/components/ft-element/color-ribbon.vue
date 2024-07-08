@@ -26,7 +26,16 @@
 
 <script setup>
 import { ColorPicker } from 'vue3-colorpicker';
-import { reactive, defineProps, onMounted, ref, computed, onBeforeUnmount, watch } from 'vue';
+import {
+  reactive,
+  defineProps,
+  onMounted,
+  ref,
+  computed,
+  onBeforeUnmount,
+  watch,
+  defineEmits
+} from 'vue';
 
 const activePoint = ref(0);
 const isDragging = ref(false);
@@ -37,28 +46,44 @@ const props = defineProps({
 });
 let extra = '';
 const pointArr = reactive([]);
+
 const sortPointArr = computed(() => {
   return [...pointArr].sort((a, b) => {
     return Number(a.percent) - Number(b.percent);
   });
 });
+
 const gradientColor = ref('');
+const emits = defineEmits(['change', 'update:modelValue']);
+
+const setCurrentColor = (currentColor) => {
+  let colorArr = '';
+  const emitColor = currentColor.reduce((accumulator, currentValue) => {
+    colorArr += ` ,${currentValue.color} ${Number(currentValue.percent * 100).toFixed(0)}%`;
+    accumulator[Number(currentValue.percent).toFixed(2)] = currentValue.color;
+    return accumulator;
+  }, {});
+  const parentElement = document.querySelector('.ribbon-list-content');
+  parentElement.querySelector(
+    '.current-color'
+  ).style.background = `linear-gradient(90deg${colorArr})`;
+  return { colorArr, emitColor };
+};
+
 watch(
   () => sortPointArr.value,
   (n) => {
-    console.log(n);
+    setCurrentColor(n);
   }
 );
 
+let sliderColor;
 const setBGColor = () => {
-  let colorArr = '';
-  const sliderColor = document.querySelector('.slider-color');
   if (sliderColor) {
-    sortPointArr.value.forEach((item) => {
-      colorArr += ` ,${item.color} ${Number(item.percent * 100).toFixed(0)}%`;
-    });
+    const { colorArr, emitColor } = setCurrentColor(sortPointArr.value);
     sliderColor.style.background = `linear-gradient(90deg${colorArr})`;
     gradientColor.value = `linear-gradient(90deg${colorArr})`;
+    emits('change', emits('update:modelValue', emitColor));
   }
 };
 
@@ -66,16 +91,10 @@ onMounted(() => {
   Object.entries(props.modelValue)
     .sort((a, b) => a[0] - b[0])
     .forEach(([key, value], index) => {
-      extra += `<div class="point ${
-        index === 0 ? 'active-point-button' : ''
-      }" id="point-${index}"></div>`;
+      extra += `<div class="point" id="point-${index}"></div>`;
       pointArr.push({ percent: key, color: value });
     });
-  let colorArr = '';
-  sortPointArr.value.forEach((item) => {
-    colorArr += ` ,${item.color} ${Number(item.percent * 100).toFixed(0)}%`;
-  });
-  document.querySelector('.current-color').style.background = `linear-gradient(90deg${colorArr})`;
+  setCurrentColor(sortPointArr.value);
 });
 
 const getCurrentPoint = (index) => {
@@ -104,7 +123,7 @@ const onMouseUp = () => {
 };
 
 const openRibbon = () => {
-  const sliderColor = document.createElement('div');
+  sliderColor = document.createElement('div');
   sliderColor.className = 'slider-color';
   sliderColor.innerHTML = `<div class="slider-content">${extra}</div>`;
   const fillContent = document.querySelector('.vc-chrome-colorPicker');

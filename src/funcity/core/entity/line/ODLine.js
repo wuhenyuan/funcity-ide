@@ -1,7 +1,8 @@
+// eslint-disable-next-line import/no-cycle
+import { FlowODLine } from '@/funcity';
 import * as THREE from '../../../lib/three144';
 import { setMinioUrl } from '../../../config';
 import * as meshline from '../../../effects/meshline/main';
-import GeoSpriteLine from '../../../effects/GeoSpriteLine';
 
 export default class ODLine {
   constructor(lyr, options, eventBus) {
@@ -23,23 +24,17 @@ export default class ODLine {
     this.getODMaterial(config);
 
     this.meshes = [];
-    const geoLine = new GeoSpriteLine(
-      LineStrings,
-      {
-        speed: config.speed / 5 || 0.002,
-        bloom: config.bloom || false,
-        center: configs.center,
-        maxZoom: configs.rightSideOptions.maxZoom,
-        minZoom: configs.rightSideOptions.minZoom
-      },
-      this.material,
-      this.lyr,
-      true,
-      config.height || 50,
-      config.curveNum || 50
-    );
+    const geoLine = new FlowODLine({
+      lineWidth: config.lineWidth || 500,
+      color: config.color || '#fff',
+      height: config.height || 10000,
+      isClose: config.isClose || false,
+      speed: config.speed / 5 || 0.2,
+      curveNum: config.curveNum || 20,
+      path: LineStrings,
+      layer: this.lyr
+    });
     this.geometry = geoLine;
-    // const fixMesh = this.fixVisible(LineStrings);
     geoLine.name = configs.name;
     geoLine.on('click', (e) => {
       this.eventBus.activeInfo = {
@@ -87,7 +82,7 @@ export default class ODLine {
       color: config.color || '#fff',
       map: texture || undefined,
       useMap: !!texture,
-      lineWidth: config.lineWidth || 5,
+      lineWidth: config.lineWidth * 100 || 500,
       resolution: new THREE.Vector2(this.lyr.map.width, this.lyr.map.height),
       sizeAttenuation: false,
       transparent: true
@@ -122,6 +117,8 @@ export default class ODLine {
       this.create(this.lineStrings, this.configs.config);
     } else if (key === 'color') {
       curMaterial.uniforms[key].value = new THREE.Color(val);
+      this.destroy();
+      this.create(this.lineStrings, this.configs.config);
     } else if (key === 'odFill') {
       if (!val) {
         curMaterial.uniforms.map.value = undefined;
@@ -136,6 +133,8 @@ export default class ODLine {
       texture.wrapT = THREE.RepeatWrapping;
       curMaterial.uniforms.useMap.value = true;
       curMaterial.uniforms.map.value = texture;
+      this.destroy();
+      this.create(this.lineStrings, this.configs.config);
     } else if (key === 'repeatX') {
       curMaterial.uniforms.repeat.value.x = val;
     } else if (key === 'repeatY') {

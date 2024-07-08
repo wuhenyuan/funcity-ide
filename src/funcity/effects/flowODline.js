@@ -11,11 +11,12 @@ import * as maptalks from 'maptalks';
 import { BaseObject } from 'maptalks.three';
 import * as THREE144 from '../lib/three144';
 import * as meshline from 'three.meshline';
+import { GeoUtil } from '@/funcity/effects/geoutil';
 // 流动OD发光线
 class FlowODLine extends BaseObject {
   /**
    *
-   * @param {object} options - 参数
+   * @param {{isClose: (boolean|*|boolean), path: *, color: string, lineWidth: number, speed: (number|number), layer, height: number}} options - 参数
    * @param {HTMLCanvasElement} options.canvas - 画布
    * @param {number} options.lineWidth - 线宽
    * @param {string} options.color - 线的颜色
@@ -36,11 +37,23 @@ class FlowODLine extends BaseObject {
     // https://github.com/maptalks/maptalks.three/blob/1e45f5238f500225ada1deb09b8bab18c1b52cf2/src/BaseObject.js#L135
     this._initOptions(opts);
     const { altitude } = opts;
-
-    const flowLine = this.createFlowGlowPlaneLine();
+    const { path, layer } = options;
     this._createGroup();
-    this.entity = flowLine;
-    this.getObject3d().add(flowLine);
+
+    const geoutil = new GeoUtil();
+    if (Array.isArray(path)) {
+      this.entity = this.getObject3d();
+      path.forEach(p => {
+        const { positionsV } = geoutil._getLinePosition(p, layer);
+        const flowLine = this.createFlowGlowPlaneLine(positionsV);
+        this.getObject3d().add(flowLine);
+      })
+    } else {
+      const { positionsV} = geoutil._getLinePosition(path, layer);
+      const flowLine = this.createFlowGlowPlaneLine(positionsV);
+      this.entity = flowLine;
+      this.getObject3d().add(flowLine);
+    }
     if(altitude) {
       const layer = this.options.layer;
       const z = layer.distanceToVector3(altitude, altitude).x;
@@ -48,13 +61,13 @@ class FlowODLine extends BaseObject {
     }
   }
 
-  createFlowGlowPlaneLine() {
-    const { lineWidth, color, height, path, speed, layer } = this.options;
+  createFlowGlowPlaneLine(path) {
+    const { lineWidth, color, height, speed, layer, curveNum } = this.options;
+
     const coords = path.map(v => {
-      const c = this.options.layer.coordinateToVector3(v);
-      return [c.x, c.y];
+      return [v.x, v.y];
     })
-    const geometry = this.createLineGeometry(coords, height);
+    const geometry = this.createLineGeometry(coords, height, curveNum);
 
     const material = new meshline.MeshLineMaterial({
       color: new THREE.Color(color),
@@ -68,7 +81,7 @@ class FlowODLine extends BaseObject {
     const mt = this.getLineMaterial(lineWidth, color);
     material.fragmentShader = mt.fragmentShader;
     const glowPlaneLine = new THREE144.Mesh(geometry, material);
-    glowPlaneLine.speed = speed;
+    glowPlaneLine.speed = speed / 20;
     glowPlaneLine.renderOrder = 20;
     return glowPlaneLine;
   }
@@ -252,13 +265,13 @@ class FlowODLine extends BaseObject {
     ]);
   }
 
-  createLineGeometry(e, height) {
+  createLineGeometry(e, height, curveNum) {
     const t = new THREE144.QuadraticBezierCurve3(
       new THREE144.Vector3(e[0][0], e[0][1], 0),
       new THREE144.Vector3((e[0][0] + e[1][0]) / 2, (e[0][1] + e[1][1]) / 2, height),
       new THREE144.Vector3(e[1][0], e[1][1], 0)
     );
-    const points = t.getPoints(50);
+    const points = t.getPoints(curveNum);
     const points2 = [];
     for (let i = 0; i < points.length; i += 1) {
       const point = new THREE144.Vector3(points[i].x, points[i].y, points[i].z);
@@ -275,7 +288,13 @@ class FlowODLine extends BaseObject {
   }
 
   _animation() {
-    this.entity.material.uniforms.time.value += this.entity.speed || 0.01;
+    if (this.entity.material) {
+      this.entity.material.uniforms.time.value += this.entity.speed || 0.01;
+      return;
+    }
+    this.entity.children.forEach((item) => {
+      item.material.uniforms.time.value += item.speed || 0.01;
+    })
   }
 }
 
