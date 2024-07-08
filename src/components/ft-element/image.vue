@@ -80,29 +80,33 @@ const imageMethod = {
     state.videoUrl = '';
     state.jsonUrl = '';
     const type = getFileType(url?.key || url);
-    switch (type) {
-      case 'png':
-      case 'jpg':
-      case 'gif':
-        state.imgUrl = getFileUrl(url?.key || url);
-        break;
-      case 'mp4':
-      case 'webm':
-        imageMethod.setVideoImage(url);
-        break;
-      case 'hdr':
-        imageMethod.setHdrImage(url);
-        break;
-      case 'geojson':
-      case 'json':
-        state.jsonUrl = '@/assets/images/json.png';
-        break;
-      case 'glb':
-        break;
-      case 'zip':
-        break;
-      default:
-        break;
+    if (url?.match(/(^http:\/\/|^https:\/\/|^\/\/|data:image\/)/)) {
+      state.imgUrl = url;
+    } else {
+      switch (type) {
+        case 'png':
+        case 'jpg':
+        case 'gif':
+          state.imgUrl = getFileUrl(url?.key || url);
+          break;
+        case 'mp4':
+        case 'webm':
+          imageMethod.setVideoImage(url);
+          break;
+        case 'hdr':
+          imageMethod.setHdrImage(url);
+          break;
+        case 'geojson':
+        case 'json':
+          state.jsonUrl = '@/assets/images/json.png';
+          break;
+        case 'glb':
+          break;
+        case 'zip':
+          break;
+        default:
+          break;
+      }
     }
   },
   getTipInfo(res) {

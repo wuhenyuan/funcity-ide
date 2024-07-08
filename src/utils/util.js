@@ -268,7 +268,6 @@ export const getFileName = (filePath) => {
 // 深拷贝同步数组对象
 export const mergeData = (data1, data2) => {
   const result = JSON.parse(JSON.stringify(data1));
-
   function deepMerge(obj1, obj2) {
     // eslint-disable-next-line no-restricted-syntax
     for (const key in obj2) {

@@ -32,12 +32,17 @@
           <!-- 名称修改 -->
           <ft-input
             v-if="state.editableNode && state.editableNode.id === data.id"
-            class="node-label"
+            class="node-label text-overflow"
             v-model="state.editableNode.name"
             @change="handleChangeLabel(state.editableNode)"
             @blur="state.editableNode = null"
           ></ft-input>
-          <span class="node-label" :id="node.data.id" v-else @dblclick="handleEditable(data, node)">
+          <span
+            class="node-label text-overflow"
+            :id="node.data.id"
+            v-else
+            @dblclick="handleEditable(data, node)"
+          >
             {{ node.label }}
           </span>
         </div>
