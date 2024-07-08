@@ -115,6 +115,9 @@ const onMouseUp = () => {
 };
 
 const initMouseEvent = () => {
+  document.querySelector('body').addEventListener('click', () => {
+    setBGColor();
+  });
   // 拖拽
   document.querySelector('body').addEventListener('mousemove', (event) => onButtonMove(event));
   // 完成拖拽动作
