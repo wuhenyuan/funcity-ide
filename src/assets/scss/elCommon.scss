@@ -602,7 +602,8 @@ textarea,
     }
     .el-dialog__body {
       height: calc(100% - 52px);
-      padding: 4px 20px !important;
+      // padding: 4px 20px !important;
+      padding: 0 !important;
       padding-bottom: 0 !important;
     }
   }

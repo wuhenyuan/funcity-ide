@@ -325,10 +325,12 @@ const uploadFile = async (options) => {
       });
       break;
     }
+    // 天空盒
     case 5: {
       skyBoxZip(file);
       break;
     }
+    // shape
     case 6: {
       shapeFileZip(file);
       break;

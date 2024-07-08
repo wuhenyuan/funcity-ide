@@ -31,7 +31,27 @@
           :key="item.id"
           :title="item.label"
         >
-          {{ item.label || item.name }}
+          <div class="menu-label text-overflow">
+            <span class="iconfont iconfont-folder-close fs-12"></span> {{ item.label || item.name }}
+          </div>
+          <div class="subMenu" v-if="item.list">
+            <div
+              @click.stop="handleClickSubMenu(subItem, item)"
+              :class="[
+                `subMenu-list text-overflow`,
+                {
+                  active:
+                    state.menuActive === `sub-${subItem.id}` ||
+                    state.menuActive?.id === `sub-${subItem.id}`
+                }
+              ]"
+              v-for="subItem in item.list"
+              :key="subItem.id"
+            >
+              <span class="iconfont iconfont-folder-close fs-12"></span>
+              {{ subItem.label || subItem.name }}
+            </div>
+          </div>
         </div>
       </div>
       <!-- 右侧列表 -->
@@ -159,6 +179,9 @@ const getUrlKey = (item) => {
       key = item.img;
       type = item.url;
       break;
+    case 'hdr':
+      key = item.hdrPreviewImg || item.url;
+      break;
     default:
       key = item.url;
       break;
@@ -178,6 +201,28 @@ const getIconData = async () => {
         state.headerData[index].list = result[mode]?.list.filter(
           (key) => key.type === props.type
         )[0].list;
+        switch (props.resourceType) {
+          // 图标
+          case 1:
+          case '1':
+            state.headerData[0].list.push({
+              id: String(result.systemModelGroups.list[1].ids).replaceAll(',', ''),
+              label: '图标',
+              ...result.systemModelGroups.list[1]
+            });
+            break;
+          // HDR
+          case 3:
+          case '3':
+            state.headerData[0].list.push({
+              id: String(result.systemOtherAssetsGroups.list[0].ids).replaceAll(',', ''),
+              ...result.systemOtherAssetsGroups.list[0]
+            });
+            break;
+
+          default:
+            break;
+        }
       } else if (result[mode].list.length > 0) {
         state.headerData[index].list = [
           ...result[mode].list,
@@ -249,6 +294,7 @@ const getAssetDetailList = (current = 1) => {
 };
 const handleClickMenu = (item) => {
   const { resourceType } = props;
+
   if (Number(resourceType) === 0 || Number(resourceType) === 4) {
     if (state.menuActive?.id === item.id) return;
     state.menuActive = item;
@@ -263,6 +309,35 @@ const handleClickMenu = (item) => {
   });
   state.pageQuery.current = 1;
   getAssetDetailList();
+};
+const handleClickSubMenu = (item, pItem) => {
+  const { resourceType } = props;
+  if (Number(resourceType) === 0 || Number(resourceType) === 4) {
+    if (state.menuActive?.id === `sub-${item.id}`) return;
+    state.menuActive = `sub-${item}`;
+  } else {
+    if (state.menuActive === `sub-${item.id}`) return;
+    state.menuActive = `sub-${item.id}`;
+  }
+
+  formData.value.groupId = item.id;
+  formData.value.groupList = state.headerData[state.activeHeader].list.map((key) => {
+    return { label: key.name, value: key.id };
+  });
+  state.pageQuery.current = 1;
+  getVisualAssetDetailList(
+    { size: 20, current: 1, name: '', groupIds: item.ids || [item.id] },
+    pItem.type === 'icon' ? '/scene/publicResource' : '/assets/others'
+  ).then((res) => {
+    const { success, result } = res.data;
+    if (!success) return;
+    state.menuData = result.records;
+    if (Number(resourceType) === 3) {
+      state.menuData = result.records.filter((key) => key.url.slice(-3) === 'hdr');
+    } else state.menuData = result.records;
+    state.pageQuery.pageTotal = result.total;
+    state.pageQuery.pages = result.pages;
+  });
 };
 const handleChangeTab = (item) => {
   state.activeHeader = item.id;
@@ -387,10 +462,10 @@ onMounted(() => {
   &::after {
     content: '';
     width: 100%;
-    height: 2px;
-    background: #e4e7ed !important;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.4) !important;
     position: absolute;
-    top: calc(100% - 2px) !important;
+    top: calc(100% - 1px) !important;
     left: 0;
   }
   &-item {
@@ -399,7 +474,7 @@ onMounted(() => {
     color: rgba(255, 255, 255, 0.4) !important;
     text-align: center;
     padding: 0 20px !important;
-    width: 56px;
+    width: 101px;
     cursor: pointer;
     &.active {
       color: #ffffff !important;
@@ -408,7 +483,7 @@ onMounted(() => {
       &::after {
         content: '';
         width: 100%;
-        height: 2px;
+        height: 1px;
         background: rgb(126, 73, 240) !important;
         position: absolute;
         top: calc(100% - 2px) !important;
@@ -419,31 +494,43 @@ onMounted(() => {
   }
 }
 .resouce-body {
-  height: calc(100% - 50px);
+  height: calc(100% - 44px);
   box-sizing: border-box;
   //padding-top: 4px;
   // background: #181a24;
   // padding: 10px 0;
   .menu {
-    width: 96px;
+    // width: 96px;
+    width: 150px;
     height: 100%;
     overflow: auto;
-    text-align: center;
+    // text-align: center;
     border-right: 1px solid rgba(255, 255, 255, 0.4);
     &-list {
-      height: 40px;
-      line-height: 40px;
-      overflow: hidden;
+      height: 32px;
+      line-height: 32px;
+      font-size: 14px;
+      // overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
       color: rgba(255, 255, 255, 0.4);
       background: none;
-      text-align: center;
-      padding: 0 20px !important;
+      text-align: left;
       cursor: pointer;
-      &:hover {
-        color: var(--white-color);
+      .menu-label {
+        padding: 0 12px !important;
+        &:hover {
+          color: var(--white-color);
+        }
       }
+
+      &.active .menu-label {
+        color: var(--white-color);
+        background: var(--system-linear-color);
+      }
+    }
+    .subMenu-list {
+      padding-left: 24px;
       &.active {
         color: var(--white-color);
         background: var(--system-linear-color);

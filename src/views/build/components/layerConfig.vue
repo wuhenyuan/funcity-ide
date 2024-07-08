@@ -2232,7 +2232,11 @@ import { strToJson } from '@/funcity/utils/util';
 import { formatColor } from '@/funcity/core/tileLayer/3dTilesLayer';
 import { addEventListener } from '@/funcity/core/eventHandle/eventHandle';
 // import ColorRibbon from '@/components/ft-element/color-ribbon.vue';
-// import { PolygonGeojsonRightOptions } from '@/funcity/config/default';
+// import {
+//   PointGeojsonRightOptions,
+//   LineGeojsonRightOptions,
+//   PolygonGeojsonRightOptions
+// } from '@/funcity/config/default';
 
 const store = useStore();
 const props = defineProps({
@@ -2340,15 +2344,14 @@ watch(
   ([n, nm], [v]) => {
     state.isSceneStatus = nm && nm.label === '场景状态';
     if (!n && !v) return;
-    // if (n.dataType === 'polygon') {
-    //   state.data = {
-    //     ...n,
-    //     rightSideOptions: initPolygon(n)
-    //   };
-    // } else {
-    //   state.data = n;
-    // }
     state.data = n;
+    // const geoType = ['polygon', 'line', 'point'];
+    // if (state.data.dataType === 'point') {
+    //   const newData = mergeData(
+    //     PointGeojsonRightOptions,
+    //     JSON.parse(JSON.stringify(n.rightSideOptions))
+    //   );
+    // }
     state.styleConfig = state.data.rightSideOptions?.style || null;
     state.showZoom = state.data.rightSideOptions?.maxZoom >= 0;
     if (state.showZoom) {
