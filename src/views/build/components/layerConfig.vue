@@ -1267,7 +1267,12 @@
                 />
               </el-form-item>
               <!--<el-form-item label="热度色带">
-                <color-ribbon v-model="state.data.rightSideOptions.heatmapStyle.colors" />
+                <color-ribbon
+                  v-model="state.data.rightSideOptions.heatmapStyle.colors"
+                  @change="
+                    handleChange('colors', state.data.rightSideOptions.heatmapStyle.colors, _)
+                  "
+                />
               </el-form-item>-->
               <!--<el-form-item label="颜色">
                 <ft-color-picker

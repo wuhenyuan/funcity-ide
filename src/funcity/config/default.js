@@ -187,11 +187,11 @@ export const LineGeojsonRightOptions = {
     // 透明度
     opacity: 1,
     // 飞线高度
-    height: 50,
+    height: 5000,
     // 飞线段数
-    curveNum: 50,
+    curveNum: 20,
     // 线宽
-    lineWidth: 5,
+    lineWidth: 500,
     // 颜色
     color: '#fff',
     // 填充

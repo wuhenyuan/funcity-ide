@@ -97,15 +97,7 @@ const simplepath = {
   }
 };
 export default class GeoSpriteLine extends BaseObject {
-  constructor(
-    lineString,
-    options,
-    material,
-    layer,
-    isCurve = false,
-    curveHeight = 50,
-    pointNumber = 50
-  ) {
+  constructor(lineString, options, material, layer) {
     super();
 
     // init options
@@ -141,14 +133,7 @@ export default class GeoSpriteLine extends BaseObject {
     }
 
     // merge meshes
-    const meshLineGeometry = this.mergeLine(
-      lineString,
-      layer,
-      center,
-      isCurve,
-      curveHeight,
-      pointNumber
-    );
+    const meshLineGeometry = this.mergeLine(lineString, layer, center);
 
     // init material
     const map = layer.getMap();
@@ -171,11 +156,10 @@ export default class GeoSpriteLine extends BaseObject {
     this.getObject3d().position.copy(v);
   }
 
-  mergeLine(lineString, layer, center, isCurve, curveHeight, pointNumber) {
+  mergeLine(lineString, layer, center) {
     let meshes = [];
     const geoutil = new GeoUtil();
     const positionArr = [];
-    const curvePositionArr = [];
 
     const createMeshline = (lines) => {
       const { positionsV, positions } = geoutil._getLinePosition(lines, layer);
@@ -186,34 +170,6 @@ export default class GeoSpriteLine extends BaseObject {
       });
       const geometry = new THREE144.BufferGeometry();
       const pointsArray = [];
-      if (isCurve) {
-        curvePositionArr.push(positionsVTrans[0]);
-        // eslint-disable-next-line no-plusplus
-        for (let i = 1; i < positionsVTrans.length; i++) {
-          const midPoint = new THREE144.Vector3(
-            (positionsVTrans[i - 1].x + positionsVTrans[i].x) / 2,
-            (positionsVTrans[i - 1].y + positionsVTrans[i].y) / 2,
-            curveHeight
-          );
-          curvePositionArr.push(midPoint, positionsVTrans[i]);
-        }
-        for (let i = 0; i < curvePositionArr.length; i += 2) {
-          const t = new THREE144.QuadraticBezierCurve3(
-            curvePositionArr[i],
-            curvePositionArr[i + 1],
-            curvePositionArr[i + 2]
-          );
-          const points = t.getPoints(pointNumber);
-          pointsArray.push(points);
-          points.filter((point) => {
-            return new THREE144.Vector3(point.x, point.y, point.z);
-          });
-        }
-        geometry.setFromPoints(pointsArray.flat());
-        const meshLine = new meshline.MeshLine();
-        meshLine.setGeometry(geometry);
-        return meshLine;
-      }
       for (let i = 0; i < positionsVTrans.length; i += 1) {
         pointsArray.push(
           new THREE144.Vector3(positionsVTrans[i].x, positionsVTrans[i].y, positionsVTrans[i].z)
