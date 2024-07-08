@@ -162,6 +162,7 @@ const state = reactive({
     'data:image/png;base64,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',
   menuList: [],
   menuActive: null,
+  menuItemActive: null,
   menuData: []
 });
 const formData = ref({
@@ -253,7 +254,21 @@ const getParamsAndBase = (current, type) => {
     resourceType
   };
   let base = '/minio';
-  if (!state.activeHeader) {
+  if (state.menuItemActive.name === 'HDR资源库' && state.menuItemActive.ids) {
+    params = {
+      size: state.pageQuery.pageSize,
+      current,
+      groupIds: state.menuItemActive.ids
+    };
+    base = '/assets/others';
+  } else if (state.menuItemActive.label === '图标' && state.menuItemActive.ids) {
+    params = {
+      size: state.pageQuery.pageSize,
+      current,
+      groupIds: state.menuItemActive.ids
+    };
+    base = '/scene/publicResource';
+  } else if (!state.activeHeader) {
     params =
       state.headerData[0].base === '/scene'
         ? {
@@ -271,7 +286,11 @@ const getParamsAndBase = (current, type) => {
   }
   return { params, base };
 };
-// 获取右侧资源列表
+/**
+ * @method 获取右侧资源列表
+ * 区分系统资产、城市资产、其他资产
+ * 后期考虑是否将以上不同接口整合为一个接口 降低复杂度
+ */
 const getAssetDetailList = (current = 1) => {
   const { resourceType } = props;
   const { params, base } = getParamsAndBase(current, resourceType);
@@ -294,7 +313,6 @@ const getAssetDetailList = (current = 1) => {
 };
 const handleClickMenu = (item) => {
   const { resourceType } = props;
-
   if (Number(resourceType) === 0 || Number(resourceType) === 4) {
     if (state.menuActive?.id === item.id) return;
     state.menuActive = item;
@@ -302,8 +320,8 @@ const handleClickMenu = (item) => {
     if (state.menuActive === item.id) return;
     state.menuActive = item.id;
   }
-
-  formData.value.groupId = item.id;
+  state.menuItemActive = item;
+  formData.value.groupId = item.ids || item.id;
   formData.value.groupList = state.headerData[state.activeHeader].list.map((key) => {
     return { label: key.name, value: key.id };
   });
