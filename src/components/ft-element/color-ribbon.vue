@@ -9,7 +9,6 @@
 <template>
   <div class="ribbon-list-content" ref="fillContent" @click="openRibbon">
     <ColorPicker
-      pure-color=""
       format="rgb"
       shape="square"
       lang="ZH-cn"
@@ -64,9 +63,10 @@ const setCurrentColor = (currentColor) => {
     return accumulator;
   }, {});
   const parentElement = document.querySelector('.ribbon-list-content');
-  parentElement.querySelector(
-    '.current-color'
-  ).style.background = `linear-gradient(90deg${colorArr})`;
+  if (parentElement)
+    parentElement.querySelector(
+      '.current-color'
+    ).style.background = `linear-gradient(90deg${colorArr})`;
   return { colorArr, emitColor };
 };
 
@@ -78,12 +78,14 @@ watch(
 );
 
 let sliderColor;
-const setBGColor = () => {
+const setBGColor = (emit) => {
   if (sliderColor) {
     const { colorArr, emitColor } = setCurrentColor(sortPointArr.value);
     sliderColor.style.background = `linear-gradient(90deg${colorArr})`;
     gradientColor.value = `linear-gradient(90deg${colorArr})`;
-    emits('change', emits('update:modelValue', emitColor));
+    if (emit && document.querySelector('.vc-colorpicker--container')) {
+      emits('change', emits('update:modelValue', emitColor));
+    }
   }
 };
 
@@ -92,7 +94,7 @@ onMounted(() => {
     .sort((a, b) => a[0] - b[0])
     .forEach(([key, value], index) => {
       extra += `<div class="point" id="point-${index}"></div>`;
-      pointArr.push({ percent: key, color: value });
+      pointArr.push({ id: index, percent: key, color: value });
     });
   setCurrentColor(sortPointArr.value);
 });
@@ -101,8 +103,8 @@ const getCurrentPoint = (index) => {
   return document.getElementById(`point-${index}`);
 };
 
-const onMouseDown = (index) => {
-  activePoint.value = index;
+const onMouseDown = (item) => {
+  activePoint.value = item;
   isDragging.value = true;
 };
 
@@ -119,7 +121,7 @@ const onButtonMove = (event) => {
 
 const onMouseUp = () => {
   isDragging.value = false;
-  setBGColor();
+  setBGColor(true);
 };
 
 const openRibbon = () => {
@@ -129,19 +131,19 @@ const openRibbon = () => {
   const fillContent = document.querySelector('.vc-chrome-colorPicker');
   if (!fillContent) return;
   fillContent.prepend(sliderColor);
-  sortPointArr.value.forEach((item, index) => {
-    const point = document.getElementById(`point-${index}`);
+  sortPointArr.value.forEach((item) => {
+    const point = document.getElementById(`point-${item.id}`);
     point.style.background = item.color;
     // 点击色带中的按钮
-    point.addEventListener('mousedown', () => onMouseDown(index));
-    // 拖拽
-    document.querySelector('body').addEventListener('mousemove', (event) => onButtonMove(event));
-    // 完成拖拽动作
-    document.querySelector('body').addEventListener('mouseup', () => onMouseUp());
+    point.addEventListener('mousedown', () => onMouseDown(item.id));
     // 初始化色带状态
     point.style.left = `calc(${Number(item.percent) * 100}% - 8px)`;
     setBGColor();
   });
+  // 拖拽
+  document.querySelector('body').addEventListener('mousemove', (event) => onButtonMove(event));
+  // 完成拖拽动作
+  document.querySelector('body').addEventListener('mouseup', () => onMouseUp());
 };
 
 const handleChange = (params) => {
@@ -153,7 +155,7 @@ const handleChange = (params) => {
 
 onBeforeUnmount(() => {
   document.querySelector('body').removeEventListener('mousemove', onButtonMove);
-  // document.getElementsByClassName('point');
+  document.querySelector('body').removeEventListener('mouseup', onMouseUp);
 });
 </script>
 
