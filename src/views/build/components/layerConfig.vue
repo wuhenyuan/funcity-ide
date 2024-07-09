@@ -587,16 +587,34 @@
               state.data.dataType === 'line' &&
               state.data.rightSideOptions.renderType === '地下管线'
             "
-            label="尺寸单位"
+            label="管线尺寸"
           >
-            <ft-select
-              v-model="state.data.rightSideOptions.style_tube.dataConfig.metric"
-              :dic="metricType"
-              @change="
-                handleChange('metric', state.data.rightSideOptions.style_tube.dataConfig.metric, _)
-              "
-            >
-            </ft-select>
+            <div class="flex">
+              <ft-input
+                v-model="state.data.rightSideOptions.style_tube.dataConfig.lineWidthKey"
+                @change="
+                  handleChange(
+                    'lineWidthKey',
+                    state.data.rightSideOptions.style_tube.dataConfig.lineWidthKey,
+                    _
+                  )
+                "
+              />
+
+              <span class="item-label">×</span>
+              <ft-input
+                type="number"
+                v-model="state.data.rightSideOptions.style_tube.dataConfig.lineWidthVal"
+                @change="
+                  handleChange(
+                    'lineWidthVal',
+                    state.data.rightSideOptions.style_tube.dataConfig.lineWidthVal,
+                    _
+                  )
+                "
+              ></ft-input>
+              <span class="item-unit">m</span>
+            </div>
           </el-form-item>
           <el-form-item
             v-if="
@@ -914,26 +932,6 @@
                     @change="handleChange('lineColor', lineStyle.symbol.lineColor, _)"
                   />
                 </el-form-item>
-                <el-form-item label="管线尺寸">
-                  <ft-input
-                    :min="0"
-                    :step="0.1"
-                    type="number"
-                    showInput
-                    v-model="lineStyle.symbol.lineWidth"
-                    @change="handleChange('lineWidth', lineStyle.symbol.lineWidth, _)"
-                  />
-                </el-form-item>
-                <!--                <el-form-item label="管线高度">-->
-                <!--                  <ft-input-->
-                <!--                    :min="0"-->
-                <!--                    :step="0.1"-->
-                <!--                    type="number"-->
-                <!--                    showInput-->
-                <!--                    v-model="lineStyle.symbol.lineHeight"-->
-                <!--                    @change="handleChange('lineHeight', lineStyle.symbol.lineHeight, _)"-->
-                <!--                  />-->
-                <!--                </el-form-item>-->
                 <el-form-item label="填充图片">
                   <div class="upload-box">
                     <ft-upload
@@ -970,10 +968,10 @@
                   </div>
                 </el-form-item>
                 <el-form-item label="填充动画">
-                  <ft-input
-                    :min="0"
+                  <ft-slider-input
+                    :min="-10"
+                    :max="10"
                     :step="0.1"
-                    type="number"
                     showInput
                     v-model="lineStyle.symbol.linePatternAnimSpeed"
                     @change="
@@ -2232,7 +2230,6 @@ import {
   maxGPUMemory,
   loadingAccuracy,
   tubeType,
-  metricType,
   colorSpaceType,
   versionType,
   wmsFormatType,
@@ -2426,6 +2423,16 @@ watch(
 </script>
 <style lang="scss" scoped>
 @import './scss/index.scss';
+.item-label {
+  font-size: 18px;
+  color: rgba(240, 248, 255, 0.573);
+  padding-left: 12px;
+}
+.item-unit {
+  font-size: 14px;
+  color: rgba(240, 248, 255, 0.573);
+  padding-left: 12px;
+}
 .layer-config {
   height: calc(100% - 84px);
   overflow: hidden;
