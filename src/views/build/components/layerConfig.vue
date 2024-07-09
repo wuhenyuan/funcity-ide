@@ -1014,10 +1014,7 @@
           </template>
           <template v-if="state.data.dataType === 'point'">
             <template v-if="state.data.rightSideOptions.renderType === '常规点'">
-              <el-form-item
-                label="图片填充"
-                v-if="state.data.rightSideOptions.normalStyle.markerFile"
-              >
+              <el-form-item label="图片填充">
                 <div class="upload-box">
                   <ft-upload
                     v-model="state.data.rightSideOptions.normalStyle.markerFile"
