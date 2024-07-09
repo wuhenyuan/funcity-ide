@@ -74,7 +74,7 @@ const state = reactive({
       label: '矢量',
       name: '矢量',
       type: 0,
-      resourceType: [4, 6],
+      resourceType: [4],
       mode: 'systemCityGroups',
       base: '/city',
       template: resouceDialog,

@@ -39,7 +39,10 @@
                 :http-request="uploadFile"
               />
               <template v-if="formData.file">
-                <div class="shapeFile-area" v-if="formData.resourceType === 6">
+                <div
+                  class="shapeFile-area"
+                  v-if="formData.resourceType === 4 && state.zipContent.length > 0"
+                >
                   <div class="folder ml-8">
                     <span class="iconfont uinnova iconfont-zip mr-4"></span>
                     {{ formData.fileName }}
@@ -159,7 +162,6 @@ import { computed, defineEmits, defineProps, reactive, watch } from 'vue';
 import { fileToBase64, getFileUrl, getVideoBase64, readAndUnzip } from '@/utils/file';
 import { getFileType } from '@/utils/util';
 import { minioUploadFile } from '@/api/build';
-import { analysisFile } from '@/api/asset';
 import modelImg from '@/assets/images/assets-icon-modal.png';
 import { acceptList, acceptTypeList } from '@/option/config';
 import { ElMessage } from 'element-plus';
@@ -337,46 +339,17 @@ const uploadFile = async (options) => {
       break;
     }
     default:
+      // 当前为矢量shp文件
+      if (formData.resourceType === 4 && file.type === 'application/zip') {
+        shapeFileZip(file);
+      }
       formData.file = file;
       formData.fileName = file.name;
       state.uploadFile = file;
       break;
   }
 };
-// 上传shape文件
-const shapeFileUpload = () => {
-  if (!state.uploadFile) {
-    ElMessage.error('请选择数据上传');
-    return;
-  }
-  const formdata = new FormData();
-  const params = {
-    zipFile: state.uploadFile,
-    // 分组id 全部数据时分组id传空不可传-2
-    groupId: Number(formData.uploadSrc) >= 0 ? formData.uploadSrc : ''
-  };
-
-  Object.keys(params).forEach((item) => {
-    formdata.append(item, params[item]);
-  });
-  analysisFile(formdata).then((res) => {
-    const { result } = res.data;
-    try {
-      result.forEach((item) => {
-        emits('change', emits(`update:modelValue`, item.url));
-      });
-
-      emits('close');
-    } catch {
-      ElMessage.error(res.data.message);
-    }
-  });
-};
 const handleSubmit = () => {
-  if (formData.resourceType === 6) {
-    shapeFileUpload();
-    return;
-  }
   if (!state.uploadFile) {
     ElMessage.error('请选择数据上传');
     return;
@@ -396,8 +369,13 @@ const handleSubmit = () => {
   });
   minioUploadFile(formdata, true).then((res) => {
     const { result } = res.data;
+
     try {
-      emits('change', emits(`update:modelValue`, result.url));
+      if (Array.isArray(props.accept)) {
+        result.forEach((item) => {
+          emits('change', emits(`update:modelValue`, item.url));
+        });
+      } else emits('change', emits(`update:modelValue`, result.url));
       emits('close');
     } catch {
       ElMessage.error(res.data.message);
