@@ -135,8 +135,15 @@ export default class ODLine {
   // bloom/speed
   setOptions(params) {
     this.meshes.forEach((mesh) => {
-      // eslint-disable-next-line no-param-reassign
-      mesh.options[params.key] = params.value;
+      if (params.key === 'speed') {
+        mesh.object3d.children.forEach((child) => {
+          // eslint-disable-next-line no-param-reassign,no-multi-assign
+          child.speed = params.value === 0 ? 0 : params.value / 200;
+        });
+      } else {
+        // eslint-disable-next-line no-param-reassign
+        mesh.options[params.key] = params.value;
+      }
     });
   }
 
