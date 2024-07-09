@@ -776,6 +776,16 @@
                   ></ft-slider-input>
                 </el-form-item>
               </template>-->
+              <el-form-item label="速度">
+                <ft-slider-input
+                  :min="-10"
+                  :max="10"
+                  :step="0.1"
+                  showInput
+                  v-model="lineStyle.speed"
+                  @change="handleChange('speed', lineStyle.speed, _)"
+                ></ft-slider-input>
+              </el-form-item>
               <el-form-item label="线宽">
                 <ft-input
                   v-model="lineStyle.lineWidth"
