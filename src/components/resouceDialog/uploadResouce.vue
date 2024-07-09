@@ -59,16 +59,25 @@
                   </div>
                 </div>
                 <template v-else>
+                  <!-- 模型 -->
                   <img class="upload-view" v-if="formData.resourceType === 0" :src="modelImg" />
+                  <!-- 图片 -->
                   <img
                     class="upload-view"
                     v-else-if="formData.resourceType === 1"
                     :src="getFileUrl(formData.file)"
                   />
+                  <!-- 视频 -->
                   <img
                     class="upload-view"
                     v-else-if="formData.resourceType === 2"
                     :src="formData.file"
+                  />
+                  <!-- hdr -->
+                  <div
+                    class="upload-view"
+                    :style="{ backgroundImage: `url(${state.hdrPreview})` }"
+                    v-else-if="formData.resourceType === 3"
                   />
                   <img class="upload-view" v-else src="@img/bg/default_content_item.png" alt="" />
                 </template>
@@ -158,7 +167,7 @@
 </template>
 
 <script setup>
-import { computed, defineEmits, defineProps, reactive, watch } from 'vue';
+import { computed, defineEmits, defineProps, onBeforeUnmount, reactive, watch } from 'vue';
 import { fileToBase64, getFileUrl, getVideoBase64, readAndUnzip } from '@/utils/file';
 import { getFileType } from '@/utils/util';
 import { minioUploadFile } from '@/api/build';
@@ -166,6 +175,7 @@ import modelImg from '@/assets/images/assets-icon-modal.png';
 import { acceptList, acceptTypeList } from '@/option/config';
 import { ElMessage } from 'element-plus';
 import { uniq, without, intersection } from 'lodash';
+import { getImageFromHdr } from '@/utils/hdrToImage';
 
 const emits = defineEmits(['update:modelValue', 'close']);
 const props = defineProps({
@@ -186,7 +196,8 @@ const state = reactive({
   tip: '',
   zipRule: ['right.jpg', 'left.jpg', 'bottom.jpg', 'top.jpg', 'front.jpg', 'back.jpg'],
   ruleName: ['right', 'left', 'bottom', 'top', 'front', 'back'],
-  zipContent: []
+  zipContent: [],
+  hdrPreview: null
 });
 const formData = reactive({
   resourceType: null,
@@ -342,6 +353,10 @@ const uploadFile = async (options) => {
       // 当前为矢量shp文件
       if (formData.resourceType === 4 && file.type === 'application/zip') {
         shapeFileZip(file);
+      } else if (formData.resourceType === 3) {
+        getImageFromHdr(URL.createObjectURL(file)).then((res) => {
+          state.hdrPreview = res;
+        });
       }
       formData.file = file;
       formData.fileName = file.name;
@@ -355,7 +370,7 @@ const handleSubmit = () => {
     return;
   }
   const formdata = new FormData();
-  const params = {
+  let params = {
     name: formData.fileName,
     file: state.uploadFile,
     // 分组id 全部数据时分组id传空不可传-2
@@ -364,6 +379,7 @@ const handleSubmit = () => {
     resourceType: String(formData.resourceType),
     fileType: '4' // 4 城市编辑器
   };
+  if (state.hdrPreview) params = { ...params, hdrPreviewImg: state.hdrPreview };
   Object.keys(params).forEach((item) => {
     formdata.append(item, params[item]);
   });
@@ -403,6 +419,9 @@ watch(
   },
   { immediate: true }
 );
+onBeforeUnmount(() => {
+  state.hdrPreview = null;
+});
 </script>
 
 <style lang="scss" scoped>
@@ -476,6 +495,8 @@ watch(
     object-fit: contain;
     padding: 20px;
     box-sizing: border-box;
+    background-position: center;
+    background-size: contain;
   }
   .upload-tips {
     position: absolute;
