@@ -398,6 +398,7 @@ watch(
     type.forEach((item) => {
       state.typeList.push(acceptTypeList[Number(item)]);
     });
+    state.tip = state.typeList && state.typeList[0].tip ? state.typeList[0].tip : '';
     formData.resourceType = state.typeList[0].value;
   },
   { immediate: true }
