@@ -252,11 +252,12 @@ export const LineGeojsonRightOptions = {
     dataConfig: {
       type: 'round-tube', // square-tube,round-tube
       radialSegments: 8,
-      metric: 'm' // cm, m
+      metric: 'm', // cm, m
+      lineWidthKey: 'size',
+      lineWidthVal: 10
     },
     symbol: {
       lineColor: '#ffffff',
-      lineWidth: 10,
       lineHeight: 10,
       linePatternFile: '',
       uvScale: [1, 1],
