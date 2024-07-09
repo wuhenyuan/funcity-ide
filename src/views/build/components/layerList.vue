@@ -22,7 +22,7 @@
         @mouseover="handleMove(data, 'over')"
         @mouseout="handleMove(data, 'out')"
       >
-        <div class="node-info">
+        <div class="node-info flex flex-center">
           <span
             style="padding-right: 10px"
             :class="`iconfont ${node.data.enable ? 'iconfont-yanjing' : 'iconfont-biyanjing'}`"
