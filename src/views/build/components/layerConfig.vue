@@ -593,11 +593,7 @@
               <ft-input
                 v-model="state.data.rightSideOptions.style_tube.dataConfig.lineWidthKey"
                 @change="
-                  handleChange(
-                    'lineWidthKey',
-                    state.data.rightSideOptions.style_tube.dataConfig.lineWidthKey,
-                    _
-                  )
+                  handleChange('lineWidthKey', state.data.rightSideOptions.style_tube.dataConfig, _)
                 "
               />
 
@@ -606,11 +602,7 @@
                 type="number"
                 v-model="state.data.rightSideOptions.style_tube.dataConfig.lineWidthVal"
                 @change="
-                  handleChange(
-                    'lineWidthVal',
-                    state.data.rightSideOptions.style_tube.dataConfig.lineWidthVal,
-                    _
-                  )
+                  handleChange('lineWidthVal', state.data.rightSideOptions.style_tube.dataConfig, _)
                 "
               ></ft-input>
               <span class="item-unit">m</span>
