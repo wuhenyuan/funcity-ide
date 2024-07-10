@@ -35,7 +35,7 @@ const state = reactive({
     { id: 3, name: '缩小', icon: 'iconfont-subtract', isGroup: true, disabled: false },
     { id: 4, name: '默认视角', icon: 'iconfont-shuaxin', isGroup: false, disabled: false },
     { id: 5, name: '层级', icon: '', label: 16, isGroup: false, disabled: false },
-    { id: 6, name: '全屏', icon: 'iconfont-full-screen', isGroup: false, disabled: false },
+    { id: 6, name: '全屏', icon: `iconfont-full-screen`, isGroup: false, disabled: false },
     { id: 7, name: '测量距离', icon: `iconfont-celiang`, isGroup: false, disabled: false },
     { id: 8, name: '测量面积', icon: `iconfont-celiangmianji`, isGroup: false, disabled: false }
   ],
@@ -58,7 +58,7 @@ const fullScreen = () => {
     state.isFullscreen = !screenfull.isFullscreen;
     // 全屏
     state.list[5].name = state.isFullscreen ? '退出全屏' : '全屏';
-    state.list[5].icon = state.isFullscreen ? 'iconfont-tuichuquanping' : 'iconfont-full-screen';
+    state.list[5].icon = state.isFullscreen ? 'iconfont-tuichuquanping' : `iconfont-full-screen`;
 
     store.commit('updateActiveField', {
       fields: ['isFullScreen'],
@@ -134,20 +134,24 @@ const handlerKeyDown = (event) => {
     fullScreen();
   }
 };
-// const handlerFullScreen = () => {
-//   // 取消全屏 当前为F11且处于全屏状态
-//   if (!document.fullscreenElement && state.isFullscreen) {
-//     state.isFullscreen = !state.isFullscreen;
-//     fullScreen();
-//     document.removeEventListener('fullscreenchange', handlerFullScreen);
-//   }
-// };
+const handlerFullScreen = () => {
+  // 取消全屏 当前为F11且处于全屏状态
+  if (!document.fullscreenElement) {
+    state.isFullscreen = false;
+    state.list[5].name = '全屏';
+    state.list[5].icon = `iconfont-full-screen`;
+    store.commit('updateActiveField', {
+      fields: ['isFullScreen'],
+      values: [{ status: state.isFullscreen, time: new Date().getTime() }]
+    });
+  }
+  document.removeEventListener('fullscreenchange', handlerFullScreen);
+};
 onMounted(() => {
   nextTick(() => {
     document.addEventListener('keydown', handlerKeyDown, true);
-    document.addEventListener('fullscreenchange', (event) => {
-      // eslint-disable-next-line no-param-reassign
-      event.returnValue = false;
+    document.addEventListener('fullscreenchange', () => {
+      handlerFullScreen();
     });
   });
 });
