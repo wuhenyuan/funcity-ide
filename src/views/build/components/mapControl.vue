@@ -103,8 +103,10 @@ const handleClick = (params) => {
       fullScreen();
       break;
     case '测量距离':
+      window.funcity.drawTool.startDistanceTool();
       break;
     case '测量面积':
+      window.funcity.drawTool.startAreaTool();
       break;
     default:
       break;
