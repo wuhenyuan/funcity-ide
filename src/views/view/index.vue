@@ -17,6 +17,12 @@
     <div class="pitch">俯仰角：{{ state.mapCenter.pitch.toFixed(2) }}</div>
     <div class="bearing">指北针角度：{{ round(state.mapCenter.bearing, 2) }}</div>
   </div>
+  <ft-select
+    class="state-select"
+    v-model="state.activeState"
+    :dic="state.stateList"
+    @change="handleChange"
+  ></ft-select>
 </template>
 
 <script setup>
@@ -45,7 +51,9 @@ const viewId = computed(() => {
 const state = reactive({
   loadingProcess: 0,
   targetMap: null,
-  mapCenter: null
+  mapCenter: null,
+  stateList: [],
+  activeState: ''
 });
 // 指北针角度
 const bearing = computed(() => {
@@ -150,6 +158,18 @@ const initByEditorId = (id) => {
   const resultpromise = new Promise((reslove) => {
     getCityLayersRelationList(id.value).then((res) => {
       const statelist = res.data.result;
+      // 过滤掉默认状态
+      state.stateList = statelist
+        .map((item) => {
+          return {
+            id: item.id,
+            label: item.name,
+            value: item.id
+          };
+        })
+        .slice(1, statelist.length);
+      // 默认选中第一个状态
+      state.activeState = state.stateList[0].value;
       const promiselist = [];
 
       statelist.forEach((staten) => {
@@ -169,7 +189,6 @@ const initByEditorId = (id) => {
       return st.name !== '默认状态';
     });
     const resultArr = getDataForParse(showstate.length > 0 ? showstate : result);
-
     setInitCity(resultArr);
   });
 
@@ -184,6 +203,14 @@ const initByEditorId = (id) => {
   //   FunCity.reLoad(this.funcityMap, resultArr);
   // } else {
   // }
+};
+// 切换状态
+const handleChange = () => {
+  console.log(
+    '%c [ name, params ]-200',
+    'font-size:13px; background:#853e56; color:#c9829a;',
+    state.activeState
+  );
 };
 onMounted(() => {
   loadingController.showLoading(1);
@@ -225,5 +252,11 @@ onMounted(() => {
 #mapControl {
   right: 10px;
   top: 10px;
+}
+.state-select {
+  width: 200px !important;
+  position: fixed;
+  right: 10px;
+  bottom: 10px;
 }
 </style>
