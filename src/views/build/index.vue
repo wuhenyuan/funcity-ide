@@ -722,10 +722,10 @@ const handleMenu = (params) => {
   }
   switch (params.label) {
     case '左侧栏':
-      state.layerDrawer = !state.layerDrawer;
+      state.layerDrawer = params.active;
       break;
     case '右侧栏':
-      state.propertyDrawer = !state.propertyDrawer;
+      state.propertyDrawer = params.active;
       break;
     case '导出图片':
       buildMethod.saveScenePic().then((res) => {
