@@ -2423,7 +2423,7 @@ watch(
   padding-left: 12px;
 }
 .layer-config {
-  height: calc(100% - 84px);
+  height: calc(100% - 60px);
   overflow: hidden;
 }
 .layer-collapse {

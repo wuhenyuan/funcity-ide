@@ -9,7 +9,7 @@
 <template>
   <div class="fun-container">
     <mapTop :data="state.cloudData" @click="handleMenu" v-if="state.cloudData" />
-    <div class="build-container flex">
+    <div id="build-container" class="build-container flex">
       <layerDrawer
         :class="`layerDrawer vivify ${state.layerDrawer ? 'fadeInLeft' : 'fadeOutLeft'}`"
         :data="state.layers"
@@ -940,6 +940,7 @@ onBeforeUnmount(() => {
 .build-container {
   width: 100%;
   height: calc(100% - 60px);
+  position: relative;
   .layerDrawer {
     position: fixed;
     top: 60px;

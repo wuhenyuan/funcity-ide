@@ -10,6 +10,13 @@
   <div class="cityView" ref="cityView">
     <canvas ref="maptalkcanvas" id="maptalkcanvas" class="maptalks-canvas"></canvas>
   </div>
+  <mapControl id="mapControl" :targetMap="state.targetMap" :bearing="bearing" />
+  <div class="mapInfo flex flex-center" v-if="state.mapCenter">
+    <div class="lot">经度：{{ state.mapCenter.center[0] }}</div>
+    <div class="lat">纬度：{{ state.mapCenter.center[1] }}</div>
+    <div class="pitch">俯仰角：{{ state.mapCenter.pitch.toFixed(2) }}</div>
+    <div class="bearing">指北针角度：{{ round(state.mapCenter.bearing, 2) }}</div>
+  </div>
 </template>
 
 <script setup>
@@ -20,6 +27,7 @@ import LoadingController from '@/utils/loading';
 import { round } from 'lodash';
 import { registerJsList } from '@/utils/file';
 import { useStore } from 'vuex';
+import mapControl from '../build/components/mapControl.vue';
 
 // const { ftcity } = window;
 // const { VITE_APP_MINIO_BASE_URL } = process.env;
@@ -35,9 +43,15 @@ const viewId = computed(() => {
 });
 
 const state = reactive({
-  loadingProcess: 0
+  loadingProcess: 0,
+  targetMap: null,
+  mapCenter: null
 });
-
+// 指北针角度
+const bearing = computed(() => {
+  const val = state.mapCenter?.bearing || 0;
+  return round(val, 2);
+});
 // JSON.stringify to JSON.parse
 const getDataForParse = (data) => {
   return data.map((item) => {
@@ -110,6 +124,12 @@ const setInitCity = (configData) => {
               return;
             }
             loadingController.showLoading(round(num * 100));
+            state.mapCenter = map.map.getView();
+            state.targetMap = map.map;
+            // 实时更新经纬度以及指北针角度
+            cityView.value.addEventListener('mousemove', () => {
+              state.mapCenter = map.map.getView();
+            });
           }
         }
       }
@@ -185,5 +205,25 @@ onMounted(() => {
 .maptalks-canvas {
   width: 100%;
   height: 100%;
+}
+.mapInfo {
+  position: fixed;
+  bottom: 0;
+  padding: 5px 10px;
+  color: #fbfbfb;
+  font-size: 12px;
+  overflow: visible;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #101314;
+  border-top-left-radius: 4px;
+  border-top-right-radius: 4px;
+  div {
+    padding-right: 20px;
+  }
+}
+#mapControl {
+  right: 10px;
+  top: 10px;
 }
 </style>

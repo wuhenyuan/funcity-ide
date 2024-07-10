@@ -1045,7 +1045,7 @@ onMounted(() => {
 }
 
 :deep(.el-tabs__content) {
-  height: calc(100% - 110px) !important;
+  height: calc(100% - 44px) !important;
   overflow: auto;
 }
 .coordinate-tabs {
