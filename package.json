@@ -60,6 +60,7 @@
     "rollup-plugin-node-builtins": "^2.1.2",
     "rollup-plugin-node-globals": "^1.4.0",
     "rollup-plugin-uglify": "^6.0.4",
+    "screenfull": "^6.0.2",
     "three": "0.157.0",
     "three.meshline": "1.4.0",
     "vite": "^4.4.9",

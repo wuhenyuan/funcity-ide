@@ -7,12 +7,6 @@
           <div class="scene-name text-overflow" :title="state.cloudData?.name || '未标题'">
             {{ state.cloudData?.name || '未标题' }}
           </div>
-          <!-- <div class="scene-version flex flex-justify-between">
-            <span class="scene-versionCode">
-              版本: {{ state.cloudData?.versionCode || 'V1' }}
-            </span>
-            <span class="scene-versionCode-action">切换版本</span>
-          </div> -->
         </div>
       </div>
       <div class="menu flex flex-justify-between">
@@ -180,6 +174,7 @@ watch(
   (n) => {
     const { status } = n;
     state.isFullScreen = status;
+    document.getElementById('build-container').style.height = status ? `100%` : `calc(100% - 60px)`;
     state.headData.common.forEach((item, index) => {
       if (item.id <= 2) {
         state.headData.common[index].active = status;

@@ -525,7 +525,7 @@ watch(
 }
 .el-tabs {
   .el-tabs__content .el-tab-pane {
-    height: calc(100% - 50px) !important;
+    // height: calc(100% - 50px) !important;
     box-sizing: border-box;
     padding-bottom: 5px;
     overflow: auto;

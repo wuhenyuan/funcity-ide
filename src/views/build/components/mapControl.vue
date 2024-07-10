@@ -15,8 +15,9 @@
 </template>
 
 <script setup>
-import { reactive, defineProps, watch, ref, onMounted, onUnmounted, computed } from 'vue';
+import { reactive, defineProps, watch, ref, computed, onMounted, nextTick } from 'vue';
 import { useStore } from 'vuex';
+import screenfull from 'screenfull';
 
 const isWatchZoom = ref(false);
 const store = useStore();
@@ -35,9 +36,11 @@ const state = reactive({
     { id: 4, name: '默认视角', icon: 'iconfont-shuaxin', isGroup: false, disabled: false },
     { id: 5, name: '层级', icon: '', label: 16, isGroup: false, disabled: false },
     { id: 6, name: '全屏', icon: 'iconfont-full-screen', isGroup: false, disabled: false },
-    { id: 7, name: '退出全屏', icon: `iconfont-tuichuquanping`, isGroup: false, disabled: true }
+    { id: 7, name: '测量距离', icon: `iconfont-celiang`, isGroup: false, disabled: false },
+    { id: 8, name: '测量面积', icon: `iconfont-celiangmianji`, isGroup: false, disabled: false }
   ],
-  bearing
+  bearing,
+  isFullscreen: false
 });
 
 const ErrorInfo = 'funcity is not found;';
@@ -49,7 +52,20 @@ const bearingChange = (val) => {
   map.animateTo({ bearing: val });
   return true;
 };
+const fullScreen = () => {
+  if (screenfull.isEnabled) {
+    screenfull.toggle();
+    state.isFullscreen = !screenfull.isFullscreen;
+    // 全屏
+    state.list[5].name = state.isFullscreen ? '退出全屏' : '全屏';
+    state.list[5].icon = state.isFullscreen ? 'iconfont-tuichuquanping' : 'iconfont-full-screen';
 
+    store.commit('updateActiveField', {
+      fields: ['isFullScreen'],
+      values: [{ status: state.isFullscreen, time: new Date().getTime() }]
+    });
+  }
+};
 const zoom = (val) => {
   const { funcity } = window;
   if (!funcity) return new Error(ErrorInfo);
@@ -57,41 +73,6 @@ const zoom = (val) => {
   map.setZoom(map.getZoom() + val);
   return true;
 };
-// 进入全屏
-// function enterFullScreen() {
-//   const { document } = window;
-//   const element = document.documentElement;
-//   if (element.requestFullscreen) {
-//     element.requestFullscreen();
-//   } else if (element.mozRequestFullScreen) {
-//     // Firefox
-//     element.mozRequestFullScreen();
-//   } else if (element.webkitRequestFullscreen) {
-//     // Chrome, Safari and Opera
-//     element.webkitRequestFullscreen();
-//   } else if (element.msRequestFullscreen) {
-//     // IE/Edge
-//     element.msRequestFullscreen();
-//   }
-// }
-
-// 退出全屏
-// function exitFullScreen() {
-//   const { document } = window;
-//   console.log('%c [ document ]-65', 'font-size:13px; background:#fc7ace; color:#ffbeff;', document);
-//   if (document.exitFullscreen) {
-//     document.exitFullscreen();
-//   } else if (document.mozCancelFullScreen) {
-//     // Firefox
-//     document.mozCancelFullScreen();
-//   } else if (document.webkitExitFullscreen) {
-//     // Chrome, Safari and Opera
-//     document.webkitExitFullscreen();
-//   } else if (document.msExitFullscreen) {
-//     // IE/Edge
-//     document.msExitFullscreen();
-//   }
-// }
 const defaultScene = () => {
   const { funcity } = window;
   if (!funcity) return new Error(ErrorInfo);
@@ -103,7 +84,7 @@ const defaultScene = () => {
   }
   return true;
 };
-const handleClick = (params, index) => {
+const handleClick = (params) => {
   switch (params.name) {
     case '指北针':
       bearingChange(0);
@@ -118,22 +99,12 @@ const handleClick = (params, index) => {
       defaultScene();
       break;
     case '全屏':
-      state.list[index].disabled = true;
-      state.list[index + 1].disabled = false;
-      store.commit('updateActiveField', {
-        fields: ['isFullScreen'],
-        values: [{ status: true, time: new Date().getTime() }]
-      });
-      // if (params.id)enterFullScreen();
-      break;
     case '退出全屏':
-      state.list[index].disabled = true;
-      state.list[index - 1].disabled = false;
-      store.commit('updateActiveField', {
-        fields: ['isFullScreen'],
-        values: [{ status: false, time: new Date().getTime() }]
-      });
-      // if (params.id)exitFullScreen();
+      fullScreen();
+      break;
+    case '测量距离':
+      break;
+    case '测量面积':
       break;
     default:
       break;
@@ -155,17 +126,30 @@ watch(
   },
   { immediate: true }
 );
+const handlerKeyDown = (event) => {
+  // 进入全屏 当前为F11并且未处于全屏状态
+  if (event.keyCode === 122 && !state.isFullscreen) {
+    // eslint-disable-next-line no-param-reassign
+    event.returnValue = false;
+    fullScreen();
+  }
+};
+// const handlerFullScreen = () => {
+//   // 取消全屏 当前为F11且处于全屏状态
+//   if (!document.fullscreenElement && state.isFullscreen) {
+//     state.isFullscreen = !state.isFullscreen;
+//     fullScreen();
+//     document.removeEventListener('fullscreenchange', handlerFullScreen);
+//   }
+// };
 onMounted(() => {
-  window.addEventListener('keydown', (e) => {
-    if (e.code === 'Escape' && state.list[5].disabled) {
-      state.list.forEach((item, index) => {
-        if (item.name === '退出全屏') handleClick(item, index);
-      });
-    }
+  nextTick(() => {
+    document.addEventListener('keydown', handlerKeyDown, true);
+    document.addEventListener('fullscreenchange', (event) => {
+      // eslint-disable-next-line no-param-reassign
+      event.returnValue = false;
+    });
   });
-});
-onUnmounted(() => {
-  window.removeEventListener('keydown', () => {});
 });
 </script>
 
