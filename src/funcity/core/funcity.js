@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-11-29 15:54:21
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-07-01 10:08:20
+ * @LastEditTime: 2024-07-10 14:50:39
  * @Description:Funcity 根模块，用于挂载各个组件
  */
 /* eslint-disable class-methods-use-this */
@@ -17,22 +17,14 @@ import { addEventListener } from './eventHandle/eventHandle';
 import { ACESFilmicToneMapping, PCFSoftShadowMap, Vector3 } from '../lib/three144';
 import { Encrypt, Decrypt } from '../../utils/crypto';
 import { mapConfig, sceneConfig } from '../config/default';
-// import {
-//   darkenNonBloomed,
-//   restoreMaterial,
-//   createLayer
-// } from './ThreeManager/composer/unrealBloom';
-import LightsControl from './ThreeManager/LightsControl';
 import EnvManager from './EnvManager';
 import ViewControl from './ViewControl';
 import PostEffect from './PostEffect';
-// eslint-disable-next-line import/no-cycle
 import EventHandle from './eventHandle';
-// eslint-disable-next-line import/no-named-as-default, import/no-cycle
 import LayerHandler from './LayerHandler';
-// import Composer from './ThreeManager/composer/composer';
 import SkyBox from './skybox';
 import LightHandler from './ThreeManager/LightHandler';
+import DrawTool from './interactive/DrawTool';
 // import ExportUtil from '../utils/exportUtil';
 console.clear();
 
@@ -177,7 +169,6 @@ export class Funcity {
       scene.up = new Vector3(0, 0, 1);
 
       this.lightHandler = new LightHandler(viewer, threeConfig.lights);
-      // this.animatiionThree(viewer, threeLayer);
       if (handler) handler(viewer);
       this.eventHandle = new EventHandle(viewer, {
         lightHandler: this.lightHandler,
@@ -241,13 +232,6 @@ export class Funcity {
       bloomThreshold: 0.1,
       bloomEnable: true // 是否开启泛光
     };
-    // const composer = new Composer(sceneObj, defaultParams);
-    // Object.defineProperty(viewer, 'composer', {
-    //   value: composer,
-    //   enumerable: false,
-    //   writable: false,
-    //   configurable: false
-    // });
     Object.defineProperty(viewer, 'threeRender', {
       value: renderer,
       enumerable: false,
@@ -266,23 +250,6 @@ export class Funcity {
       writable: false,
       configurable: false
     });
-    // const animation = () => {
-    //   // layer animation support Skipping frames
-    //   if (!composer.composerEnabled) {
-    //     threeLayer.redraw();
-    //   } else {
-    //     // if (this.viewer.composer.BloomEffect && this.viewer.composer.BloomEffect.enabled) {
-    //     //   this.viewer.threeScene.traverse(
-    //     //     darkenNonBloomed(this.bloomLayer, this.bloomStoreMateriels)
-    //     //   );
-    //     // }
-    //     // threeLayer.redraw();
-    //     this.viewer.composer.composer.render();
-    //   }
-
-    //   requestAnimationFrame(animation);
-    // };
-    // animation();
   }
 
   init(dom, config, threeConfig, baseUrl) {
@@ -315,6 +282,7 @@ export class Funcity {
     window.viewer = viewer;
     const { map } = viewer;
 
+    this.drawTool = new DrawTool(viewer);
     const vectorLayer = new maptalks.VectorLayer('vectorLayer');
     vectorLayer.addTo(map);
 
