@@ -9,6 +9,7 @@
 <template>
   <div class="ribbon-list-content" ref="fillContent" @click="openRibbon">
     <ColorPicker
+      ref="colorPicker"
       format="rgb"
       shape="square"
       lang="ZH-cn"
@@ -38,6 +39,8 @@ import {
 
 const activePoint = ref(0);
 const isDragging = ref(false);
+const colorPicker = ref();
+const fillContent = ref();
 const props = defineProps({
   modelValue: {
     type: Object
@@ -62,11 +65,11 @@ const setCurrentColor = (currentColor) => {
     accumulator[Number(currentValue.percent).toFixed(2)] = currentValue.color;
     return accumulator;
   }, {});
-  const parentElement = document.querySelector('.ribbon-list-content');
-  if (parentElement)
-    parentElement.querySelector(
+  if (fillContent.value) {
+    fillContent.value.querySelector(
       '.current-color'
     ).style.background = `linear-gradient(90deg${colorArr})`;
+  }
   return { colorArr, emitColor };
 };
 
@@ -83,14 +86,14 @@ const setBGColor = (emit) => {
     const { colorArr, emitColor } = setCurrentColor(sortPointArr.value);
     sliderColor.style.background = `linear-gradient(90deg${colorArr})`;
     gradientColor.value = `linear-gradient(90deg${colorArr})`;
-    if (emit && document.querySelector('.vc-colorpicker--container')) {
+    if (emit && (colorPicker.value.pickerRef.querySelector('.vc-colorpicker--container') || null)) {
       emits('change', emits('update:modelValue', emitColor));
     }
   }
 };
 
 const getCurrentPoint = (index) => {
-  return document.getElementById(`point-${index}`);
+  return colorPicker.value.pickerRef.querySelector(`#point-${index}`);
 };
 
 const onMouseDown = (item) => {
@@ -100,7 +103,9 @@ const onMouseDown = (item) => {
 
 const onButtonMove = (event) => {
   if (isDragging.value) {
-    const rect = document.querySelector('.slider-content').getBoundingClientRect();
+    const rect = colorPicker.value.pickerRef
+      .querySelector('.slider-content')
+      .getBoundingClientRect();
     const x = event.clientX - rect.left;
     const percent = x / rect.width;
     if (percent < 0 || percent > 1) return;
@@ -129,8 +134,9 @@ onMounted(() => {
     .sort((a, b) => a[0] - b[0])
     .forEach(([key, value], index) => {
       extra += `<div class="point" id="point-${index}"></div>`;
-      pointArr.push({ id: index, percent: key, color: value });
+      pointArr.push({ id: index, percent: Number(key).toFixed(2), color: value });
     });
+  console.log(pointArr);
   setCurrentColor(sortPointArr.value);
   initMouseEvent();
 });
@@ -139,11 +145,12 @@ const openRibbon = () => {
   sliderColor = document.createElement('div');
   sliderColor.className = 'slider-color';
   sliderColor.innerHTML = `<div class="slider-content">${extra}</div>`;
-  const fillContent = document.querySelector('.vc-chrome-colorPicker');
-  if (!fillContent) return;
-  fillContent.prepend(sliderColor);
+  const { pickerRef } = colorPicker.value;
+  const fillSliderContent = pickerRef.querySelector('.vc-chrome-colorPicker');
+  if (!fillSliderContent) return;
+  fillSliderContent.prepend(sliderColor);
   sortPointArr.value.forEach((item) => {
-    const point = document.getElementById(`point-${item.id}`);
+    const point = pickerRef.querySelector(`#point-${item.id}`);
     point.style.background = item.color;
     // 点击色带中的按钮
     point.addEventListener('mousedown', () => onMouseDown(item.id));
@@ -155,7 +162,7 @@ const openRibbon = () => {
 
 const handleChange = (params) => {
   pointArr[activePoint.value].color = params;
-  const point = document.getElementById(`point-${activePoint.value}`);
+  const point = colorPicker.value.pickerRef.querySelector(`#point-${activePoint.value}`);
   point.style.background = params;
   setBGColor();
 };
