@@ -1286,6 +1286,98 @@
                 />
               </el-form-item>-->
             </template>
+            <template v-if="state.data.rightSideOptions.renderType === '模型点'">
+              <el-form-item label="模型">
+                <div class="upload-box">
+                  <ft-upload
+                    v-model="state.data.rightSideOptions.modelStyle.url"
+                    :multiple="false"
+                    :accept="['.gltf', '.glb']"
+                    resourceType="0"
+                    :showFileList="true"
+                    :resouceUpload="true"
+                    @change="handleChange('url', state.data.rightSideOptions.modelStyle.url, _)"
+                  >
+                    <template #newbtn>
+                      <el-button class="purple" @click.stop="hanldeIcon">选择图标</el-button>
+                    </template>
+                  </ft-upload>
+                </div>
+              </el-form-item>
+              <el-form-item label="模型尺寸">
+                <ft-input
+                  type="number"
+                  showInput
+                  v-model="state.data.rightSideOptions.modelStyle.size"
+                  @change="handleChange('size', state.data.rightSideOptions.modelStyle.size, _)"
+                />
+              </el-form-item>
+              <ft-collapse-item title="旋转">
+                <el-form-item
+                  :label="state.positonLabel[i]"
+                  v-for="(key, i) in state.data.rightSideOptions.modelStyle.rotation"
+                  :key="i"
+                >
+                  <ft-slider-input
+                    :min="-360"
+                    :max="360"
+                    :step="1"
+                    type="input"
+                    showInput
+                    v-model="state.data.rightSideOptions.modelStyle.rotation[i]"
+                    @change="
+                      handleChange('rotation', state.data.rightSideOptions.modelStyle.rotation, _)
+                    "
+                  />
+                </el-form-item>
+              </ft-collapse-item>
+              <ft-collapse-item title="缩放">
+                <el-form-item
+                  :label="state.positonLabel[i]"
+                  v-for="(key, i) in state.data.rightSideOptions.modelStyle.scale"
+                  :key="i"
+                >
+                  <ft-input
+                    type="number"
+                    showInput
+                    v-model="state.data.rightSideOptions.modelStyle.scale[i]"
+                    @change="handleChange('scale', state.data.rightSideOptions.modelStyle.scale, _)"
+                  />
+                </el-form-item>
+              </ft-collapse-item>
+              <ft-collapse-item title="偏移">
+                <el-form-item
+                  :label="state.positonLabel[i]"
+                  v-for="(key, i) in state.data.rightSideOptions.modelStyle.translation"
+                  :key="i"
+                >
+                  <ft-input
+                    type="number"
+                    showInput
+                    v-model="state.data.rightSideOptions.modelStyle.translation[i]"
+                    @change="
+                      handleChange(
+                        'translation',
+                        state.data.rightSideOptions.modelStyle.translation,
+                        _
+                      )
+                    "
+                  />
+                </el-form-item>
+              </ft-collapse-item>
+              <el-form-item label="阴影">
+                <el-switch
+                  v-model="state.data.rightSideOptions.modelStyle.shadow"
+                  @change="handleChange('shadow', state.data.rightSideOptions.modelStyle.shadow, _)"
+                ></el-switch>
+              </el-form-item>
+              <el-form-item label="发光">
+                <el-switch
+                  v-model="state.data.rightSideOptions.modelStyle.bloom"
+                  @change="handleChange('bloom', state.data.rightSideOptions.modelStyle.bloom, _)"
+                ></el-switch>
+              </el-form-item>
+            </template>
             <template v-if="state.data.rightSideOptions.renderType === '点聚合'">
               <el-form-item label="最大聚合等级">
                 <ft-slider-input
@@ -2196,6 +2288,33 @@
             </template>
           </template>
         </el-collapse-item>
+        <ft-collapse-item
+          title="默认动画"
+          :isDisabled="true"
+          v-model:disabled="state.data.rightSideOptions.modelStyle.isAnimationPlay"
+          switchShow
+          @handleVisible="
+            handleChange(
+              'isAnimationPlay',
+              state.data.rightSideOptions.modelStyle.isAnimationPlay,
+              _
+            )
+          "
+          v-if="state.data.rightSideOptions.renderType === '模型点'"
+        >
+          <el-form-item label="是否循环">
+            <el-switch
+              v-model="state.data.rightSideOptions.modelStyle.isAnimationLoop"
+              @change="
+                handleChange(
+                  'isAnimationLoop',
+                  state.data.rightSideOptions.modelStyle.isAnimationLoop,
+                  _
+                )
+              "
+            ></el-switch>
+          </el-form-item>
+        </ft-collapse-item>
       </el-collapse>
     </template>
   </div>

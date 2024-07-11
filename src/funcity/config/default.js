@@ -376,6 +376,26 @@ export const PointGeojsonRightOptions = {
     blur: 30,
     // 透明度
     opacity: 1
+  },
+  modelStyle: {
+    // 模型路径
+    url: '',
+    // 模型尺寸
+    size: 100,
+    // 旋转
+    rotation: [0, 0, 0],
+    // 缩放
+    scale: [1, 1, 1],
+    // 偏移
+    translation: [0, 0, 0],
+    // 阴影
+    shadow: true,
+    // 发光
+    bloom: false,
+    // 动画播放
+    isAnimationPlay: true,
+    // 动画循环
+    isAnimationLoop: true
   }
 };
 // 面

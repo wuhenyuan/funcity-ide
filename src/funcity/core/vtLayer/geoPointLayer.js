@@ -9,6 +9,7 @@
 
 import * as maptalks from 'maptalks';
 import { PointLayer } from '@maptalks/gl-layers';
+import ModelPoint from '@/funcity/core/entity/point/ModelPoint';
 import { setMinioUrl } from '../../config';
 import NormalPoint from '../entity/point/NormalPoint';
 import ClusterPoint from '../entity/point/ClusterPoint';
@@ -165,7 +166,7 @@ class GeoPointLayer {
 
   createPoint(geojson, config, options) {
     const { renderType } = config.rightSideOptions;
-    if (['常规点', '点聚合', '热力图', '海量点'].includes(renderType)) {
+    if (['常规点', '点聚合', '热力图', '海量点', '模型点'].includes(renderType)) {
       const optionsCopy = options;
       optionsCopy.data = geojson;
       const data = {
@@ -182,6 +183,8 @@ class GeoPointLayer {
         np = new FtHeatmap(this.viewer, geojson, data, this.eventBus);
       } else if (renderType === '海量点') {
         np = new NormalPoint(this.viewer, geojson, data, this.eventBus);
+      } else if (renderType === '模型点') {
+        np = new ModelPoint(this.viewer, geojson, data, this.eventBus);
       }
       this.resource[config.id] = np;
     }
