@@ -2,7 +2,7 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-11-07 16:07:10
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-06-27 11:24:03
+ * @LastEditTime: 2024-07-11 15:38:59
  * @FilePath: \funcity-ide\src\funcity\core\vtLayer\geoPointLayer.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -15,6 +15,7 @@ import NormalPoint from '../entity/point/NormalPoint';
 import ClusterPoint from '../entity/point/ClusterPoint';
 import UIPoint from '../entity/point/UIPoint';
 import FtHeatmap from '../entity/point/heatmap';
+import Heatmap3D from '../entity/point/Heatmap3D';
 import { get } from '../../utils/axios';
 
 class GeoPointLayer {
@@ -166,7 +167,7 @@ class GeoPointLayer {
 
   createPoint(geojson, config, options) {
     const { renderType } = config.rightSideOptions;
-    if (['常规点', '点聚合', '热力图', '海量点', '模型点'].includes(renderType)) {
+    if (['常规点', '点聚合', '热力图', '海量点', '模型点', '三维热力'].includes(renderType)) {
       const optionsCopy = options;
       optionsCopy.data = geojson;
       const data = {
@@ -185,6 +186,8 @@ class GeoPointLayer {
         np = new NormalPoint(this.viewer, geojson, data, this.eventBus);
       } else if (renderType === '模型点') {
         np = new ModelPoint(this.viewer, geojson, data, this.eventBus);
+      } else if (renderType === '三维热力') {
+        np = new Heatmap3D(this.viewer, geojson, data, this.eventBus);
       }
       this.resource[config.id] = np;
     }
