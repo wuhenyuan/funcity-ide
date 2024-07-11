@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-11-27 16:39:39
- * @LastEditTime: 2024-07-03 16:38:50
+ * @LastEditTime: 2024-07-11 15:43:55
  * @LastEditors: chris.c Chris.C@frontop.cn
  * @Description: 图层设置
  * @FilePath: \funcity-ide\src\views\build\components\layerConfig.vue
@@ -1297,7 +1297,7 @@
                   type="input"
                   showInput
                   v-model="state.data.rightSideOptions.heatmap3DStyle.size"
-                  @change="handleChange('size', state.data.rightSideOptions.heatmap3DStyle.size, _)"
+                  @change="handleChange('size', state.data.rightSideOptions.heatmap3DStyle, _)"
                 />
               </el-form-item>
               <el-form-item label="模糊度">
@@ -1308,13 +1308,7 @@
                   type="input"
                   showInput
                   v-model="state.data.rightSideOptions.heatmap3DStyle.gridScale"
-                  @change="
-                    handleChange(
-                      'gridScale',
-                      state.data.rightSideOptions.heatmap3DStyle.gridScale,
-                      _
-                    )
-                  "
+                  @change="handleChange('gridScale', state.data.rightSideOptions.heatmap3DStyle, _)"
                 />
               </el-form-item>
               <el-form-item label="透明度">
@@ -1334,27 +1328,23 @@
                 <ft-input
                   type="number"
                   v-model="state.data.rightSideOptions.heatmap3DStyle.height"
-                  @change="handleChange('height', state.data.heatmap3DStyle.height, _)"
+                  @change="
+                    handleChange('height', state.data.rightSideOptions.heatmap3DStyle.height, _)
+                  "
                 />
               </el-form-item>
               <el-form-item label="权重字段">
                 <ft-input
                   v-model="state.data.rightSideOptions.heatmap3DStyle.countProperty"
                   @change="
-                    handleChange(
-                      'countProperty',
-                      state.data.rightSideOptions.heatmap3DStyle.countProperty,
-                      _
-                    )
+                    handleChange('countProperty', state.data.rightSideOptions.heatmap3DStyle, _)
                   "
                 />
               </el-form-item>
               <el-form-item label="热度色带">
                 <color-ribbon
                   v-model="state.data.rightSideOptions.heatmap3DStyle.gradient"
-                  @change="
-                    handleChange('gradient', state.data.rightSideOptions.heatmap3DStyle.gradient, _)
-                  "
+                  @change="handleChange('gradient', state.data.rightSideOptions.heatmap3DStyle, _)"
                 />
               </el-form-item>
               <el-form-item label="线框模式">
