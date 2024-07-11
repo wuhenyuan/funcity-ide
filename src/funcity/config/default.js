@@ -375,7 +375,9 @@ export const PointGeojsonRightOptions = {
     valuefield: '',
     blur: 30,
     // 透明度
-    opacity: 1
+    opacity: 1,
+    // 网格模式
+    gridPattern: false
   },
   modelStyle: {
     // 模型路径
