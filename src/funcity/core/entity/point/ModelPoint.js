@@ -61,7 +61,6 @@ export default class ModelPoint {
         type: e.target.type,
         options: e.target.options.symbol
       };
-      console.log(this.eventBus.activeInfo);
       this.eventBus.pointLineChose();
     });
     gltfLayer.addTo(this.map.getLayer('group'));
