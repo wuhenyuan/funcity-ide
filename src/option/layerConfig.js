@@ -464,6 +464,11 @@ export const layerPointsDic = [
     disabled: false
   },
   {
+    label: '模型点',
+    value: '模型点',
+    disabled: false
+  },
+  {
     label: '点聚合',
     value: '点聚合',
     disabled: false
