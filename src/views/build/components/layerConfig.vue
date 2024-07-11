@@ -1275,16 +1275,100 @@
                   "
                 />
               </el-form-item>
-              <!--<el-form-item label="颜色">
-                <ft-color-picker
-                  v-model="state.data.rightSideOptions.clusterStyle.textFill"
-                  format="rgb"
-                  showInput
+              <el-form-item label="网格模式">
+                <el-checkbox
+                  v-model="state.data.rightSideOptions.heatmapStyle.gridPattern"
                   @change="
-                    handleChange('textFill', state.data.rightSideOptions.clusterStyle.textFill, _)
+                    handleChange(
+                      'gridPattern',
+                      state.data.rightSideOptions.heatmapStyle.gridPattern,
+                      _
+                    )
+                  "
+                ></el-checkbox>
+              </el-form-item>
+            </template>
+            <template v-if="state.data.rightSideOptions.renderType === '三维热力'">
+              <el-form-item label="半径">
+                <ft-slider-input
+                  :min="0"
+                  :max="100"
+                  :step="1"
+                  type="input"
+                  showInput
+                  v-model="state.data.rightSideOptions.heatmap3DStyle.size"
+                  @change="handleChange('size', state.data.rightSideOptions.heatmap3DStyle.size, _)"
+                />
+              </el-form-item>
+              <el-form-item label="模糊度">
+                <ft-slider-input
+                  :min="0"
+                  :max="100"
+                  :step="1"
+                  type="input"
+                  showInput
+                  v-model="state.data.rightSideOptions.heatmap3DStyle.gridScale"
+                  @change="
+                    handleChange(
+                      'gridScale',
+                      state.data.rightSideOptions.heatmap3DStyle.gridScale,
+                      _
+                    )
                   "
                 />
-              </el-form-item>-->
+              </el-form-item>
+              <el-form-item label="透明度">
+                <ft-slider-input
+                  :min="0"
+                  :max="1"
+                  :step="0.01"
+                  type="input"
+                  showInput
+                  v-model="state.data.rightSideOptions.heatmap3DStyle.opacity"
+                  @change="
+                    handleChange('opacity', state.data.rightSideOptions.heatmap3DStyle.opacity, _)
+                  "
+                />
+              </el-form-item>
+              <el-form-item label="高度拉伸">
+                <ft-input
+                  type="number"
+                  v-model="state.data.rightSideOptions.heatmap3DStyle.height"
+                  @change="handleChange('height', state.data.heatmap3DStyle.height, _)"
+                />
+              </el-form-item>
+              <el-form-item label="权重字段">
+                <ft-input
+                  v-model="state.data.rightSideOptions.heatmap3DStyle.countProperty"
+                  @change="
+                    handleChange(
+                      'countProperty',
+                      state.data.rightSideOptions.heatmap3DStyle.countProperty,
+                      _
+                    )
+                  "
+                />
+              </el-form-item>
+              <el-form-item label="热度色带">
+                <color-ribbon
+                  v-model="state.data.rightSideOptions.heatmap3DStyle.gradient"
+                  @change="
+                    handleChange('gradient', state.data.rightSideOptions.heatmap3DStyle.gradient, _)
+                  "
+                />
+              </el-form-item>
+              <el-form-item label="线框模式">
+                <el-checkbox
+                  v-model="state.data.rightSideOptions.heatmap3DStyle.wireframe"
+                  @change="
+                    handleChange(
+                      'wireframe',
+                      state.data.rightSideOptions.heatmap3DStyle.wireframe,
+                      _
+                    )
+                  "
+                ></el-checkbox>
+              </el-form-item>
             </template>
             <template v-if="state.data.rightSideOptions.renderType === '模型点'">
               <el-form-item label="模型">
