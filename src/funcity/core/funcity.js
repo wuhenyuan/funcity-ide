@@ -133,17 +133,19 @@ export class Funcity {
     });
     this.defaultView = config.defaultView;
 
-    this.lyrValue = null;
-    Object.defineProperty(this, 'onLayerClick', {
-      get() {
-        return this.lyrValue;
-      },
-      set(callback) {
-        addEventListener('sendInfo', (payload) => {
-          this.lyrValue = callback(payload);
-        });
-      }
-    });
+    if (!this.onLayerClick) {
+      Object.defineProperty(this, 'onLayerClick', {
+        get() {
+          return this.LayerClick;
+        },
+        set(callback) {
+          this.LayerClick = callback;
+          addEventListener('sendInfo', (payload) => {
+            callback(payload);
+          });
+        }
+      });
+    }
 
     const threeLayer = new ThreeLayer('threeLayer', {
       forceRenderOnMoving: false,
@@ -330,6 +332,13 @@ export class Funcity {
       setTimeout(() => {
         this.communication(funcName, props, callBack);
       }, 500);
+    }
+  }
+
+  switchSceneById(sceneId) {
+    const targetScene = this.configs.find((scene) => scene.id === sceneId);
+    if (targetScene) {
+      this.eventHandle.emitEvent('switchScene', targetScene);
     }
   }
 

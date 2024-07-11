@@ -60,6 +60,8 @@ const bearing = computed(() => {
   const val = state.mapCenter?.bearing || 0;
   return round(val, 2);
 });
+
+let map = null;
 // JSON.stringify to JSON.parse
 const getDataForParse = (data) => {
   return data.map((item) => {
@@ -81,6 +83,7 @@ const getDataForParse = (data) => {
     const { layers } = item;
 
     return {
+      ...item,
       layers,
       environment: {
         ambient: parseJSON('ambient'),
@@ -115,35 +118,29 @@ const setInitCity = (configData) => {
 
   registerJsList(fileList).then(() => {
     const { ftcity } = window;
-    const map = new ftcity.Funcity(
-      maptalksCanvas,
-      configData[0],
-      process.env.VITE_APP_MINIO_BASE_URL,
-      [],
-      {
-        onloadprocess: (num) => {
-          if (state.loadingProcess !== num) {
-            console.log(state.loadingProcess, round(num * 100));
+    map = new ftcity.Funcity(maptalksCanvas, configData, process.env.VITE_APP_MINIO_BASE_URL, [], {
+      onloadprocess: (num) => {
+        if (state.loadingProcess !== num) {
+          console.log(state.loadingProcess, round(num * 100));
 
-            state.loadingProcess = num;
-            // eslint-disable-next-line no-restricted-globals
-            if (isNaN(num)) {
-              loadingController.hideLoading();
-              return;
-            }
-            loadingController.showLoading(round(num * 100));
-            state.mapCenter = map.map.getView();
-            state.targetMap = map.map;
-            // 实时更新经纬度以及指北针角度
-            cityView.value.addEventListener('mousemove', () => {
-              state.mapCenter = map.map.getView();
-            });
+          state.loadingProcess = num;
+          // eslint-disable-next-line no-restricted-globals
+          if (isNaN(num)) {
+            loadingController.hideLoading();
+            return;
           }
+          loadingController.showLoading(round(num * 100));
+          state.mapCenter = map.map.getView();
+          state.targetMap = map.map;
+          // 实时更新经纬度以及指北针角度
+          cityView.value.addEventListener('mousemove', () => {
+            state.mapCenter = map.map.getView();
+          });
         }
       }
-    );
+    });
 
-    window.maptalksmap = map;
+    // window.maptalksmap = map;
     maptalksCanvas.addEventListener('resize', () => {
       this.funcityMap.resizeMap();
     });
@@ -206,6 +203,9 @@ const initByEditorId = (id) => {
 };
 // 切换状态
 const handleChange = () => {
+  if (map) {
+    map.switchSceneById(state.activeState);
+  }
   console.log(
     '%c [ name, params ]-200',
     'font-size:13px; background:#853e56; color:#c9829a;',
