@@ -77,7 +77,8 @@ const imageMethod = {
     }
   },
   init(url) {
-    const imageUrl = url.type || url;
+    // 模型特殊处理
+    const imageUrl = url?.type || url;
     state.imgUrl = '';
     state.videoUrl = '';
     state.jsonUrl = '';
