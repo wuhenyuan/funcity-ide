@@ -396,6 +396,23 @@ export const PointGeojsonRightOptions = {
     isAnimationPlay: true,
     // 动画循环
     isAnimationLoop: true
+  },
+  // 3D热力
+  heatmap3DStyle: {
+    // 半径
+    size: 5,
+    // 模糊度
+    gridScale: 10,
+    // 透明度
+    opacity: 0.5,
+    // 高度拉伸
+    height: 1,
+    // 权重字段
+    countProperty: '',
+    // 色带
+    gradient: { 0.25: 'rgb(0,1,200)', 0.55: 'rgb(0,255,0)', 0.85: 'yellow', 1.0: 'rgb(255,0,0)' },
+    // 线框模式
+    wireframe: false
   }
 };
 // 面
