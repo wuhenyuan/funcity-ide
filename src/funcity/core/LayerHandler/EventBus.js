@@ -2,8 +2,8 @@
  * @Description: 事件总线
  * @Author: Liu
  * @Date: 2024-05-21 16:57:26
- * @LastEditors: Liu
- * @LastEditTime: 2024-06-27 17:09:17
+ * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2024-07-12 15:44:06
  */
 import { Raycaster, Vector2, Vector3 } from '../../lib/three144';
 import { eventEmit, addEventListener } from '../eventHandle/eventHandle';
@@ -39,8 +39,10 @@ export default class EventBus {
     });
     this.transformControls.setSize(50);
     this.layer.addMesh(this.transformControls);
-    this.initPointer();
-    this.initListener();
+
+    // this.initMouseEvent();
+    // this.initListener();
+    this.enable = true;
   }
 
   // 遍历场景模型
@@ -59,7 +61,7 @@ export default class EventBus {
     });
   }
 
-  // 注册鼠标点击事件
+  // 注册鼠标点击事件，由于会影响到Map的事件，已摒弃
   initPointer() {
     document.addEventListener('mousedown', (event) => {
       this.downX = (event.clientX / window.innerWidth) * 2 - 1;
@@ -73,6 +75,20 @@ export default class EventBus {
         this.downX === this.pointer.x &&
         this.downY === this.pointer.y &&
         (event.target.tagName === 'CANVAS' || event.target.className === 'maptalks-canvas-layer');
+      // this.initMeshes();
+      // this.activeMeshChose();
+    });
+  }
+
+  /**
+   * @description 注册点击地图事件
+   */
+  initMouseEvent() {
+    this.layer.map.addEventListener('click', (e) => {
+      if (!this.enable) return;
+      this.pointer = new Vector2();
+      this.pointer.x = (e.viewPoint.x / window.innerWidth) * 2 - 1;
+      this.pointer.y = -(e.viewPoint.y / window.innerHeight) * 2 + 1;
       this.initMeshes();
       this.activeMeshChose();
     });
@@ -81,7 +97,7 @@ export default class EventBus {
   initListener() {
     // 左侧菜单点击事件
     addEventListener('layerClick', (res) => {
-      this.meshes.forEach((mesh) => {
+      this.meshes?.forEach((mesh) => {
         if (res.id === mesh.cid && res.type === 'ModelLayer') {
           this.transformControls.controls.enabled = true;
         } else {
@@ -109,7 +125,7 @@ export default class EventBus {
 
   // 射线拾取模型
   activeMeshChose() {
-    if (!this.canChose) return;
+    // if (!this.canChose) return;
     this.raycaster.setFromCamera(this.pointer, this.camera);
     const intersects = this.raycaster.intersectObjects(this.meshes);
     if (intersects[0]) {
