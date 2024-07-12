@@ -1,7 +1,7 @@
 <template>
   <div class="map-control flex flex-center">
     <div
-      class="control-list"
+      :class="[`control-list`, { isActive: item.isActive }]"
       v-for="(item, index) in state.list"
       :key="item.id"
       :title="item.name"
@@ -30,14 +30,14 @@ const bearing = computed(() => {
 });
 const state = reactive({
   list: [
-    { id: 1, name: '指北针', icon: 'iconfont-zhibei', isGroup: false, disabled: false },
-    { id: 2, name: '放大', icon: 'iconfont-addIcon', isGroup: true, disabled: false },
-    { id: 3, name: '缩小', icon: 'iconfont-subtract', isGroup: true, disabled: false },
-    { id: 4, name: '默认视角', icon: 'iconfont-shuaxin', isGroup: false, disabled: false },
-    { id: 5, name: '层级', icon: '', label: 16, isGroup: false, disabled: false },
-    { id: 6, name: '全屏', icon: `iconfont-full-screen`, isGroup: false, disabled: false },
-    { id: 7, name: '测量距离', icon: `iconfont-celiang`, isGroup: false, disabled: false },
-    { id: 8, name: '测量面积', icon: `iconfont-celiangmianji`, isGroup: false, disabled: false }
+    { id: 1, name: '指北针', icon: 'iconfont-zhibei', disabled: false },
+    { id: 2, name: '放大', icon: 'iconfont-addIcon', disabled: false },
+    { id: 3, name: '缩小', icon: 'iconfont-subtract', disabled: false },
+    { id: 4, name: '默认视角', icon: 'iconfont-shuaxin', disabled: false },
+    { id: 5, name: '层级', icon: '', label: 16, disabled: false },
+    { id: 6, name: '全屏', info: 'screen', icon: `iconfont-full-screen`, disabled: false },
+    { id: 7, name: '测量距离', isActive: false, icon: `iconfont-celiang`, disabled: false },
+    { id: 8, name: '测量面积', isActive: false, icon: `iconfont-celiangmianji`, disabled: false }
   ],
   bearing,
   isFullscreen: false
@@ -52,17 +52,18 @@ const bearingChange = (val) => {
   map.animateTo({ bearing: val });
   return true;
 };
-const fullScreen = () => {
+const toggleFullScreen = () => {
   if (screenfull.isEnabled) {
     screenfull.toggle();
     state.isFullscreen = !screenfull.isFullscreen;
-    // 全屏
-    state.list[5].name = state.isFullscreen ? '退出全屏' : '全屏';
-    state.list[5].icon = state.isFullscreen ? 'iconfont-tuichuquanping' : `iconfont-full-screen`;
+
+    const fullScreenItem = state.list.find((item) => item.info === 'screen');
+    fullScreenItem.name = state.isFullscreen ? 'Exit Fullscreen' : 'Fullscreen';
+    fullScreenItem.icon = state.isFullscreen ? 'iconfont-exit-fullscreen' : 'iconfont-fullscreen';
 
     store.commit('updateActiveField', {
-      fields: ['isFullScreen'],
-      values: [{ status: state.isFullscreen, time: new Date().getTime() }]
+      fields: ['isFullscreen'],
+      values: [{ status: state.isFullscreen, time: Date.now() }]
     });
   }
 };
@@ -84,8 +85,16 @@ const defaultScene = () => {
   }
   return true;
 };
-const handleClick = (params) => {
-  switch (params.name) {
+const handleClick = (e) => {
+  // 如果当前属性含有isActive 则进行赋值 否则赋值为false
+  if (state.list.find((item) => item.isActive === true)) {
+    state.list.find((item) => item.isActive === true).isActive = false;
+  }
+  // eslint-disable-next-line no-prototype-builtins
+  if (e.hasOwnProperty('isActive')) {
+    e.isActive = !e.isActive;
+  }
+  switch (e.name) {
     case '指北针':
       bearingChange(0);
       break;
@@ -100,13 +109,17 @@ const handleClick = (params) => {
       break;
     case '全屏':
     case '退出全屏':
-      fullScreen();
+      toggleFullScreen();
       break;
     case '测量距离':
       window.funcity.drawTool.startDistanceTool();
+      // e.isActive = true;
+      // state.list.find((item) => item.name === '测量面积').isActive = false;
       break;
     case '测量面积':
       window.funcity.drawTool.startAreaTool();
+      // e.isActive = true;
+      // state.list.find((item) => item.name === '测量面积').isActive = false;
       break;
     default:
       break;
@@ -133,7 +146,7 @@ const handlerKeyDown = (event) => {
   if (event.keyCode === 122 && !state.isFullscreen) {
     // eslint-disable-next-line no-param-reassign
     event.returnValue = false;
-    fullScreen();
+    toggleFullScreen();
   }
 };
 const handlerFullScreen = () => {
@@ -182,12 +195,16 @@ onMounted(() => {
     color: #b4b7c1;
 
     &:hover {
-      color: #06ffff;
+      opacity: 0.6;
+      transition: all 0.5s ease;
     }
   }
 
   .control-list {
     width: 30px;
+    &.isActive .iconfont {
+      color: var(--system-color);
+    }
   }
 
   .control-list[title='指北针'] {
