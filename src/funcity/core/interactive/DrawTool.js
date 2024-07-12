@@ -105,6 +105,8 @@ class DrawTool {
       });
       this.distanceTool.on('drawend', () => {
         this.isEdit = false;
+        // 恢复eventBus事件
+        this.viewer.funcity.layerHandler.eventBus.enable = this.eventBusEnable;
         this.distanceTool.disable();
       });
       this.distanceTool.on('mousemove', () => {
@@ -115,7 +117,10 @@ class DrawTool {
     }
     this.isEdit = true;
     this.mouseType = 'mousemove';
-    this.distanceTool.clear();
+    // 关闭eventBus事件
+    this.eventBusEnable = this.viewer.funcity.layerHandler.eventBus.enable;
+    this.viewer.funcity.layerHandler.eventBus.enable = false;
+    // this.distanceTool.clear();
     this.distanceTool.enable();
   }
 
@@ -194,6 +199,8 @@ class DrawTool {
       });
       this.areaTool.on('drawend', () => {
         this.isEdit = false;
+        // 恢复eventBus事件
+        this.viewer.funcity.layerHandler.eventBus.enable = this.eventBusEnable;
         this.areaTool.disable();
       });
       this.areaTool.on('mousemove', () => {
@@ -203,7 +210,10 @@ class DrawTool {
     }
     this.isEdit = true;
     this.mouseType = 'mousemove';
-    this.areaTool.clear();
+    // 关闭eventBus事件
+    this.eventBusEnable = this.viewer.funcity.layerHandler.eventBus.enable;
+    this.viewer.funcity.layerHandler.eventBus.enable = false;
+    // this.areaTool.clear();
     this.areaTool.enable();
   }
 }
