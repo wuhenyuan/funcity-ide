@@ -1370,6 +1370,7 @@
                     resourceType="0"
                     :showFileList="true"
                     :resouceUpload="true"
+                    :type="0"
                     @change="handleChange('url', state.data.rightSideOptions.modelStyle.url, _)"
                   >
                     <template #newbtn>
@@ -2417,7 +2418,7 @@ import {
   wmsFormatType,
   wmsIsTransparent
 } from '@/option/layerConfig';
-import { getDateTime, mergeData } from '@/utils/util';
+import { formatDate, mergeData } from '@/utils/util';
 import polygonConfig from '@/views/build/components/configuration/polygonConfig.vue';
 import { strToJson } from '@/funcity/utils/util';
 import { formatColor } from '@/funcity/core/tileLayer/3dTilesLayer';
@@ -2471,7 +2472,7 @@ const lineStyle = computed(() => {
 const heightKey = ref(null);
 
 const handleChange = (name, value, configName) => {
-  const config = { ...state.data, updatedTime: getDateTime() };
+  const config = { ...state.data, updatedTime: formatDate() };
   if (name === 'ambientLight') {
     config.rightSideOptions.ambientLight = formatColor(value);
   }

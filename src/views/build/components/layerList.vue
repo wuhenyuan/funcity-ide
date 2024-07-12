@@ -62,7 +62,7 @@
 import { defineProps, ref, reactive, watch, nextTick } from 'vue';
 import { useStore } from 'vuex';
 import { getAllCityLayersEdit, getLayersSort } from '@/api/build';
-import { getDateTime } from '@/utils/util';
+import { formatDate } from '@/utils/util';
 import { ElMessage } from 'element-plus';
 import { cloneDeep } from 'lodash';
 import { eventEmit } from '@/funcity/core/eventHandle/eventHandle';
@@ -172,7 +172,7 @@ const layers = {
         id: params.id,
         historyName: historyName || `${params.enable ? '显示' : '隐藏'}${params.name}图层`,
         moduleId: sceneId,
-        config: JSON.stringify({ ...params, updatedTime: getDateTime() }),
+        config: JSON.stringify({ ...params, updatedTime: formatDate() }),
         activeStatus: true,
         dataType: store.state.active.dataType,
         enable: params.enable

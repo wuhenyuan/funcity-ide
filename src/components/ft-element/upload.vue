@@ -44,12 +44,9 @@
           <i class="remove iconfont iconfont-shangjiantou"></i>
         </div>
       </template>
+      <!-- 显示资源 -->
       <template v-if="modelData">
-        <img v-if="!isHDR" class="upload-img" :src="getFileUrl(modelData)" alt="" />
-        <template v-else-if="isHDR">
-          <img v-if="state.hdrImg" :src="state.hdrImg" />
-          <i v-else class="iconfont-hdr fs-30"></i>
-        </template>
+        <ft-image :url="modelData" :showTipImg="false" />
       </template>
     </el-upload>
     <div
@@ -60,11 +57,7 @@
       @click="handleResoceClick"
     >
       <template v-if="modelData">
-        <template v-if="isHDR">
-          <img v-if="state.hdrImg" :src="state.hdrImg" />
-          <i v-else class="iconfont-hdr fs-30"></i>
-        </template>
-        <img v-else-if="!isHDR" class="upload-img" :src="getFileUrl(modelData)" alt="" />
+        <ft-image :url="modelData" :showTipImg="false" />
       </template>
       <div class="upload-tips" v-if="showFileList && (!modelData || state.showResBotton)">
         <i
@@ -89,7 +82,7 @@
     <resouceDialog
       v-model="modelData"
       :accept="acceptList"
-      :type="1"
+      :type="props.type"
       :resourceType="resourceType"
       @change="handleChangeResouce"
       @close="resouceDialogVisible = false"
@@ -120,7 +113,11 @@ const props = defineProps({
   // 是否 允许拖拽上传
   drag: { type: Boolean, default: false },
   // 是否打开资源选择 否则默认使用上传
-  resouceUpload: { type: Boolean, default: false }
+  resouceUpload: { type: Boolean, default: false },
+  type: {
+    type: Number,
+    default: 1
+  }
 });
 
 const emits = defineEmits(['change', `update:modelValue`]);

@@ -763,7 +763,7 @@
 import { computed, defineProps, nextTick, onMounted, reactive, ref, watch } from 'vue';
 import EnvManager from '@/funcity/core/EnvManager';
 import { getAllCityLayersEdit } from '@/api/build';
-import { getDateTime, uuid } from '@/utils/util';
+import { formatDate, uuid } from '@/utils/util';
 import {
   lightType,
   mapSize,
@@ -838,7 +838,7 @@ const handleChange = (name, key, config, historyName) => {
     type: 'environment',
     moduleId: moduleId.value,
     config: JSON.stringify(result),
-    updatedTime: getDateTime(),
+    updatedTime: formatDate(),
     historyName: `修改场景效果-${historyName}`,
     stateId: store.state.active.updateActiveState.tableId || 0
   };
@@ -893,7 +893,7 @@ const handleUpdate = (name, historyName) => {
     moduleId: moduleId.value,
     config: JSON.stringify({
       ...state[name],
-      updatedTime: getDateTime()
+      updatedTime: formatDate()
     }),
     historyName,
     stateId: store.state.active.updateActiveState.tableId || 0

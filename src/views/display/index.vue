@@ -227,7 +227,7 @@ import {
   cityScenesDeleteBatch
 } from '@/api/display';
 import { exportFileJSON } from '@/utils/file';
-import { getDateTime } from '@/utils/util';
+import { formatDate } from '@/utils/util';
 import { setMinioUrl } from '@/config';
 import UserInfoVue from './components/UserInfo.vue';
 
@@ -348,8 +348,8 @@ const handleDeleteBatch = () => {
 const handleCopy = (params) => {
   const data = {
     ...params,
-    createdTime: getDateTime(),
-    updatedTime: getDateTime()
+    createdTime: formatDate(),
+    updatedTime: formatDate()
   };
   cityScenesCopy(data).then((res) => {
     try {

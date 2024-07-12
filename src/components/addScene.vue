@@ -36,7 +36,7 @@
 import { reactive, defineEmits } from 'vue';
 import { useRouter } from 'vue-router';
 // import { useStore } from 'vuex';
-import { getDateTime } from '@/utils/util';
+import { formatDate } from '@/utils/util';
 import { cityScenesAdd, cityLayersinit } from '@/api/display';
 import { getActive } from '@/utils/auth';
 import { ElMessage } from 'element-plus';
@@ -68,9 +68,9 @@ const handleSubmit = () => {
     status: 0,
     name: sceneModel.sceneName,
     createdBy: '',
-    createdTime: getDateTime(),
+    createdTime: formatDate(),
     updatedBy: userInfo.userName,
-    updatedTime: getDateTime()
+    updatedTime: formatDate()
   })
     .then((res) => {
       if (res.data.code !== 200) return;
