@@ -312,7 +312,7 @@ import { reactive, defineProps, watch, computed, ref, onMounted } from 'vue';
 import EnvManager from '@/funcity/core/EnvManager';
 import { specialEffectsForm } from '@/views/build/config/formConfig';
 import { getAllCityLayersEdit } from '@/api/build';
-import { getDateTime } from '@/utils/util';
+import { formatDate } from '@/utils/util';
 import { useStore } from 'vuex';
 import { ElMessage } from 'element-plus';
 
@@ -369,8 +369,9 @@ const handleUpdate = (name) => {
     moduleId: moduleId.value,
     config: JSON.stringify({
       ...state.envConfig.options,
-      updatedTime: getDateTime()
+      updatedTime: formatDate()
     }),
+    updatedTime: formatDate(),
     historyName: name,
     stateId: store.state.active.updateActiveState.tableId || 0
   };

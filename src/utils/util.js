@@ -9,69 +9,54 @@
  */
 import { ceil, round } from 'lodash';
 
+/**
+ * Returns an object with the current year, month, date, hour, minute, second, week, and time difference to the next hour.
+ * @returns {Object}
+ */
 export function getDateObj() {
-  const timeStamp = new Date();
-  const year = new Date(timeStamp).getFullYear();
-  const month =
-    new Date(timeStamp).getMonth() + 1 < 10
-      ? `0${new Date(timeStamp).getMonth() + 1}`
-      : new Date(timeStamp).getMonth() + 1;
-  const date =
-    new Date(timeStamp).getDate() < 10
-      ? `0${new Date(timeStamp).getDate()}`
-      : new Date(timeStamp).getDate();
-  const hh =
-    new Date(timeStamp).getHours() < 10
-      ? `0${new Date(timeStamp).getHours()}`
-      : new Date(timeStamp).getHours();
-  const min =
-    new Date(timeStamp).getMinutes() < 10
-      ? `0${new Date(timeStamp).getMinutes()}`
-      : new Date(timeStamp).getMinutes();
-  const ss =
-    new Date(timeStamp).getSeconds() < 10
-      ? `0${new Date(timeStamp).getSeconds()}`
-      : new Date(timeStamp).getSeconds();
-  const week = new Date(timeStamp).getDay();
-  const weeks = ['日', '一', '二', '三', '四', '五', '六'];
-  const getWeek = `星期${weeks[week]}`;
-  // 距离下一个小时的时间差
-  let timerDifference = 0;
-  timerDifference = min === 0 ? 60 : 60 - min;
-  timerDifference *= 60;
+  const now = new Date();
+
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const date = String(now.getDate()).padStart(2, '0');
+  const hour = String(now.getHours()).padStart(2, '0');
+  const minute = String(now.getMinutes()).padStart(2, '0');
+  const second = String(now.getSeconds()).padStart(2, '0');
+  const week = ['\u65e5', '\u4e00', '\u4e8c', '\u4e09', '\u56db', '\u4e94', '\u516d'][now.getDay()];
+  const timerDifference = now.getMinutes() === 0 ? 60 * 60 : 60 * 60 - now.getMinutes() * 60;
 
   return {
-    y: year,
-    m: month,
-    d: date,
-    h: hh,
-    mm: min,
-    s: ss,
-    week: getWeek,
-    timerDifference: Number(timerDifference)
+    year,
+    month,
+    date,
+    hour,
+    minute,
+    second,
+    week,
+    timerDifference
   };
 }
-// 返回时间格式 自定义时间格式 可拓展
-export const getDateTime = (format = 'YYYY-MM-DD HH:mm:ss') => {
-  const date = getDateObj();
+// Returns a formatted date and time string
+export const formatDate = (format = 'YYYY-MM-DD HH:mm:ss') => {
+  const { year, month, date, hour, minute, second, week } = getDateObj();
+
   const replaceMap = {
-    YYYY: date.y,
-    yyyy: date.y,
-    MM: date.m,
-    M: Number(date.m),
-    DD: date.d,
-    D: Number(date.d),
-    HH: date.h,
-    h: Number(date.h),
-    mm: date.mm,
-    m: Number(date.mm),
-    ss: date.s,
-    s: Number(date.s)
+    YYYY: year,
+    yyyy: year,
+    MM: month,
+    M: Number(month),
+    DD: date,
+    D: Number(date),
+    HH: hour,
+    h: Number(hour),
+    mm: minute,
+    m: Number(minute),
+    ss: second,
+    s: Number(second),
+    week
   };
 
-  return Object.entries(replaceMap).reduce((acc, [key, value]) => {
-    return acc.replaceAll(key, value);
-  }, format);
+  return Object.entries(replaceMap).reduce((acc, [key, value]) => acc.replace(key, value), format);
 };
 // 取数组平均值
 export function getAvgOfArray(arr) {
@@ -133,29 +118,23 @@ export function getReduce(res, val) {
  * @param {Number} num 限制一行显示多少字
  * @returns
  */
-export function limitTextInLine(data, num) {
-  let newParamsName = '';
-  const paramsNameNumber = data.length;
-  const provideNumber = num; // 一行显示几个字
-  const rowNumber = Math.ceil(paramsNameNumber / provideNumber);
-  if (paramsNameNumber > provideNumber) {
-    for (let p = 0; p < rowNumber; p += 1) {
-      let tempStr = '';
-      const start = p * provideNumber;
-      const end = start + provideNumber;
-      if (p === rowNumber - 1) {
-        tempStr = data.substring(start, paramsNameNumber);
-      } else {
-        tempStr = `${data.substring(start, end)}\n`;
-      }
-      newParamsName += tempStr;
-    }
-  } else {
-    newParamsName = data;
+export function limitTextInLine(text, maxCharsPerLine) {
+  let limitedText = '';
+  const textLength = text.length;
+  const numLines = Math.ceil(textLength / maxCharsPerLine);
+
+  for (let lineIndex = 0; lineIndex < numLines; lineIndex += 1) {
+    const startIndex = lineIndex * maxCharsPerLine;
+    const endIndex = startIndex + maxCharsPerLine;
+    const line =
+      lineIndex === numLines - 1
+        ? text.substring(startIndex)
+        : `${text.substring(startIndex, endIndex)}\n`;
+    limitedText += line;
   }
-  return newParamsName;
+
+  return limitedText;
 }
-// 升序
 export function aseSort(data, val) {
   return data.sort((a, b) => {
     return val ? a[val] - b[val] : a - b;
@@ -189,9 +168,6 @@ export function descSortToLetter(data, val) {
   return data.sort((item1, item2) => {
     return item1[val].localeCompare(item2[val]);
   });
-  // return data.sort((a, b) => {
-  //   return a[val].toLowerCase().localeCompare(b[val].toLowerCase());
-  // });
 }
 // 中文排序
 export function sortChinese(arr) {

@@ -119,7 +119,7 @@ import {
   getCopyLayers2StateTable
 } from '@/api/build';
 import { cityStyleList, cityStyleChat } from '@/api/style';
-import { getDateTime, uuid } from '@/utils/util';
+import { formatDate, uuid } from '@/utils/util';
 import { downloadBase64Image, base64ToFile, exportFileJSON } from '@/utils/file';
 import { getActive, setActive } from '@/utils/auth';
 import useFrontToMap from '@/hooks/useFrontToMap';
@@ -262,7 +262,7 @@ const buildMethod = {
         setActive('thumbnail_url', result.url);
         cityScenesSave({
           id: state.id,
-          updatedTime: getDateTime(),
+          updatedTime: formatDate(),
           name: state.cloudData.name,
           imgUrl: result.url,
           thumbnailUrl: result.url,
@@ -361,7 +361,7 @@ const buildMethod = {
             id: item.id,
             historyName: '修改图层',
             moduleId: store.state.active.sceneId,
-            config: JSON.stringify({ ...item, updatedTime: getDateTime() }),
+            config: JSON.stringify({ ...item, updatedTime: formatDate() }),
             activeStatus: true,
             dataType,
             enable: item.enable,
@@ -553,7 +553,7 @@ const buildMethod = {
       type: params.type,
       moduleId: store.state.active.sceneId,
       config: JSON.stringify(params.config),
-      updatedTime: getDateTime(),
+      updatedTime: formatDate(),
       historyName: params.historyName,
       stateId: updateActiveState?.tableId || 0
     });
@@ -623,7 +623,7 @@ const buildMethod = {
           // 更新后台模板选中id
           cityScenesSave({
             id: state.id,
-            updatedTime: getDateTime(),
+            updatedTime: formatDate(),
             name: state.cloudData.name,
             styleType: Number(store.state.active.styleType),
             stateId: store.state.active.updateActiveState.tableId
@@ -687,7 +687,7 @@ const buildMethod = {
     // 退出场景时更新时间
     cityScenesSave({
       id: state.id,
-      updatedTime: getDateTime(),
+      updatedTime: formatDate(),
       name: state.cloudData.name,
       styleType: Number(store.state.active.styleType),
       stateId: store.state.active.updateActiveState.tableId

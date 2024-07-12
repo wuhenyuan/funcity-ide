@@ -8,16 +8,16 @@
 -->
 <template>
   <div class="ft-card-box">
-    <div class="card-content">
+    <div class="card-content" :style="{ height: name ? `calc(100% - 40px)` : `100%` }">
       <img v-if="state.jsonUrl" src="@/assets/images/json.png" alt="" />
       <img v-else-if="state.imgUrl" :src="state.imgUrl" alt="" />
       <video v-else-if="state.videoUrl" :src="state.videoUrl" :muted="false" :loop="true"></video>
       <img class="main-list-img" v-else src="@img/bg/default_content_item.png" alt="" />
       <!-- <img v-else :src="getFileUrl(cardUrl)" alt="" /> -->
-
-      <div :class="`tip-img ${state.tipIcon}`"></div>
+      <!-- 是否显示右上角图标 -->
+      <div v-if="showTipImg" :class="`tip-img ${state.tipIcon}`"></div>
     </div>
-    <div class="card-info flex flex-wrap flex-center">
+    <div class="card-info flex flex-wrap flex-center" v-if="name">
       <div class="card-item card-label text-overflow">{{ name }}</div>
       <div class="card-item card-time text-overflow">{{ time.split(' ')[0] }}</div>
     </div>
@@ -31,14 +31,21 @@ import { getFileType } from '@/utils/util';
 import { acceptList } from '@/option/config';
 import { getImageFromHdr } from '@/utils/hdrToImage';
 import { useStore } from 'vuex';
+import modelIcon from '@/assets/images/assets-icon-modal.png';
 
 const store = useStore();
 const props = defineProps({
+  // 资源地址 必选
   url: { type: String, default: '' },
+  // 资源名称 可选
   name: { type: String, default: '' },
   fileName: { type: String, default: '' },
+  // 资源上传时间 可选 只有name存在时有效
   time: { type: String, default: '' },
-  fullInfo: { type: Object, default: () => {} }
+  // 资源全部信息 可选
+  fullInfo: { type: Object, default: () => {} },
+  // 是否显示右上角图标
+  showTipImg: { type: Boolean, default: true }
 });
 
 const state = reactive({
@@ -104,6 +111,7 @@ const imageMethod = {
           state.jsonUrl = '@/assets/images/json.png';
           break;
         case 'glb':
+          state.imgUrl = modelIcon;
           break;
         case 'zip':
           break;
@@ -149,7 +157,8 @@ watch(
   () => props.url,
   (n) => {
     imageMethod.init(n);
-    state.tipIcon = imageMethod.getTipInfo(props.fileName || (props.url.type ?? props.url));
+    if (props.name)
+      state.tipIcon = imageMethod.getTipInfo(props.fileName || (props.url.type ?? props.url));
   },
   {
     immediate: true
