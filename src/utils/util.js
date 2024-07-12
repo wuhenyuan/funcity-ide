@@ -247,7 +247,8 @@ export const mergeData = (data1, data2) => {
   function deepMerge(obj1, obj2) {
     // eslint-disable-next-line no-restricted-syntax
     for (const key in obj2) {
-      if (typeof obj2[key] === 'object' && obj2[key] !== null && obj1[key]) {
+      // 适配色带组件colors对象，避免循环导致重复添加颜色问题
+      if (typeof obj2[key] === 'object' && key !== 'colors' && obj2[key] !== null && obj1[key]) {
         deepMerge(obj1[key], obj2[key]);
       } else {
         // eslint-disable-next-line no-param-reassign
