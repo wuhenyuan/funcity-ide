@@ -28,7 +28,7 @@
 <script setup>
 import { computed, nextTick, onMounted, ref, reactive } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
-import { getAllCityLayers, getCityLayersRelationList } from '@/api/build';
+import { getCityLayersConfigList } from '@/api/build';
 import LoadingController from '@/utils/loading';
 import { round } from 'lodash';
 import { registerJsList } from '@/utils/file';
@@ -152,54 +152,24 @@ const initByEditorId = (id) => {
   // const isOpen = !this.main.isBuild && this.main.visua.status;
   // const isLoadScene = !this.main.isBuild || this.option.isInitLoading;
   // const largeScreenId = this.main.visual.id; // 用于多人协作其他子用户拥有权限访问
-  const resultpromise = new Promise((reslove) => {
-    getCityLayersRelationList(id.value).then((res) => {
-      const statelist = res.data.result;
-      // 过滤掉默认状态
-      state.stateList = statelist
-        .map((item) => {
-          return {
-            id: item.id,
-            label: item.name,
-            value: item.id
-          };
-        })
-        .slice(1, statelist.length);
-      // 默认选中第一个状态
-      state.activeState = state.stateList[0].value;
-      const promiselist = [];
-
-      statelist.forEach((staten) => {
-        promiselist.push(getAllCityLayers(id.value, staten.tableId));
-      });
-      Promise.all(promiselist).then((reslist) => {
-        reslove(
-          reslist.map((re, index) => {
-            return { ...statelist[index], ...re.data.result };
-          })
-        );
-      });
-    });
-  });
-  resultpromise.then((result) => {
-    const showstate = result.filter((st) => {
+  getCityLayersConfigList(id.value).then((res) => {
+    const statelist = res.data.result;
+    state.stateList = statelist
+      .map((item) => {
+        return {
+          id: item.tableId,
+          label: item.name,
+          value: item.tableId
+        };
+      })
+      .slice(1, statelist.length);
+    state.activeState = state.stateList[0].value;
+    const showstate = statelist.filter((st) => {
       return st.name !== '默认状态';
     });
-    const resultArr = getDataForParse(showstate.length > 0 ? showstate : result);
+    const resultArr = getDataForParse(showstate.length > 0 ? showstate : statelist);
     setInitCity(resultArr);
   });
-
-  // 获取城市配置信息
-  // getAllCityLayers(id.value).then((res) => {
-  //   const { result } = res.data;
-  //   const resultArr = getDataForParse(result);
-  //   setInitCity(resultArr);
-  // });
-  // if (resultArr && resultArr.length) this.main.cityList = cloneDeep(resultArr);
-  // if (this.funcityMap) {
-  //   FunCity.reLoad(this.funcityMap, resultArr);
-  // } else {
-  // }
 };
 // 切换状态
 const handleChange = () => {
@@ -209,7 +179,7 @@ const handleChange = () => {
   console.log(
     '%c [ name, params ]-200',
     'font-size:13px; background:#853e56; color:#c9829a;',
-    state.activeState
+    state.stateList
   );
 };
 onMounted(() => {

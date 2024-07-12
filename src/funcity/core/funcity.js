@@ -336,7 +336,9 @@ export class Funcity {
   }
 
   switchSceneById(sceneId) {
-    const targetScene = this.configs.find((scene) => scene.id === sceneId);
+    const targetScene = this.configs.find(
+      (scene) => scene.id === sceneId || scene.tableId === sceneId
+    );
     if (targetScene) {
       this.eventHandle.emitEvent('switchScene', targetScene);
     }

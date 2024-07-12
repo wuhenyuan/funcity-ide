@@ -148,7 +148,25 @@ export const getHotCity = () => {
     config: { showLoading: false }
   });
 };
+
+// // 场景-查询详细状态列表
+// export const getCityLayersSceneList = (moduleId) => {
+//   return request({
+//     url: `/bi-system/tCityLayersRelation/list?moduleId=${moduleId}`,
+//     method: 'get',
+//     config: { showLoading: false }
+//   });
+// };
 // 场景-查询状态列表
+export const getCityLayersConfigList = (moduleId) => {
+  return request({
+    url: `/bi-system/cityLayers/getAllStateCityLayers?moduleId=${moduleId}`,
+    method: 'get',
+    config: { showLoading: false }
+  });
+};
+
+// 场景-查询状态配置列表
 export const getCityLayersRelationList = (moduleId) => {
   return request({
     url: `/bi-system/tCityLayersRelation/list?moduleId=${moduleId}`,
@@ -156,6 +174,7 @@ export const getCityLayersRelationList = (moduleId) => {
     config: { showLoading: false }
   });
 };
+
 // 场景-状态改名
 export const getCityLayersRelationEdit = (data) => {
   return request({
