@@ -86,7 +86,7 @@ const setBGColor = (emit) => {
     const { colorArr, emitColor } = setCurrentColor(sortPointArr.value);
     sliderColor.style.background = `linear-gradient(90deg${colorArr})`;
     gradientColor.value = `linear-gradient(90deg${colorArr})`;
-    if (emit && (colorPicker.value.pickerRef.querySelector('.vc-colorpicker--container') || null)) {
+    if (emit && colorPicker.value?.pickerRef.querySelector('.vc-colorpicker--container')) {
       emits('change', emits('update:modelValue', emitColor));
     }
   }
@@ -136,7 +136,6 @@ onMounted(() => {
       extra += `<div class="point" id="point-${index}"></div>`;
       pointArr.push({ id: index, percent: Number(key).toFixed(2), color: value });
     });
-  console.log(pointArr);
   setCurrentColor(sortPointArr.value);
   initMouseEvent();
 });
