@@ -2418,17 +2418,18 @@ import {
   wmsFormatType,
   wmsIsTransparent
 } from '@/option/layerConfig';
-import { formatDate, mergeData } from '@/utils/util';
+import { formatDate } from '@/utils/util';
+// import { formatDate, mergeData } from '@/utils/util';
 import polygonConfig from '@/views/build/components/configuration/polygonConfig.vue';
 import { strToJson } from '@/funcity/utils/util';
 import { formatColor } from '@/funcity/core/tileLayer/3dTilesLayer';
 import { addEventListener } from '@/funcity/core/eventHandle/eventHandle';
 import ColorRibbon from '@/components/ft-element/color-ribbon.vue';
-import {
-  PointGeojsonRightOptions,
-  LineGeojsonRightOptions,
-  PolygonGeojsonRightOptions
-} from '@/funcity/config/default';
+// import {
+//   PointGeojsonRightOptions,
+//   LineGeojsonRightOptions,
+//   PolygonGeojsonRightOptions
+// } from '@/funcity/config/default';
 
 const store = useStore();
 const props = defineProps({
@@ -2537,20 +2538,20 @@ watch(
     state.isSceneStatus = nm && nm.label === '场景状态';
     if (!n && !v) return;
     state.data = n;
-    const geoConfig = {
-      polygon: PolygonGeojsonRightOptions,
-      line: LineGeojsonRightOptions,
-      point: PointGeojsonRightOptions
-    };
-    if (geoConfig[n.dataType]) {
-      const newData = mergeData(
-        geoConfig[n.dataType],
-        JSON.parse(JSON.stringify(n.rightSideOptions))
-      );
-      state.data = { ...n, rightSideOptions: newData };
-    } else {
-      state.data = n;
-    }
+    // const geoConfig = {
+    //   polygon: PolygonGeojsonRightOptions,
+    //   line: LineGeojsonRightOptions,
+    //   point: PointGeojsonRightOptions
+    // };
+    // if (geoConfig[n.dataType]) {
+    //   const newData = mergeData(
+    //     geoConfig[n.dataType],
+    //     JSON.parse(JSON.stringify(n.rightSideOptions))
+    //   );
+    //   state.data = { ...n, rightSideOptions: newData };
+    // } else {
+    //   state.data = n;
+    // }
 
     state.styleConfig = state.data.rightSideOptions?.style || null;
     state.showZoom = state.data.rightSideOptions?.maxZoom >= 0;
