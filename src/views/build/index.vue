@@ -871,10 +871,10 @@ watch(
 watch(
   () => store.state.active.updateActiveState,
   (n) => {
-    if (state.activeState === n.tableId) return;
     state.activeState = n.tableId;
     // 切换状态 初始化场景tabs
-    state.activeName = 'EnvironmentThree';
+    state.tabsData = state.globalTabs;
+    state.activeName = state.tabsData[0].name;
     buildMethod.initLeftTree(state.id, funcityMethod.switchScene);
   },
   { deep: true }
