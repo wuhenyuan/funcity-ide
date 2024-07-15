@@ -871,6 +871,8 @@ watch(
 watch(
   () => store.state.active.updateActiveState,
   (n) => {
+    // 避免初始化状态时触发
+    if (n.tableId === state.activeState) return;
     state.activeState = n.tableId;
     // 切换状态 初始化场景tabs
     state.tabsData = state.globalTabs;
