@@ -3,7 +3,7 @@
  * @Author: Liu
  * @Date: 2024-05-21 16:57:26
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-07-12 15:44:06
+ * @LastEditTime: 2024-07-12 18:02:29
  */
 import { Raycaster, Vector2, Vector3 } from '../../lib/three144';
 import { eventEmit, addEventListener } from '../eventHandle/eventHandle';
@@ -40,8 +40,8 @@ export default class EventBus {
     this.transformControls.setSize(50);
     this.layer.addMesh(this.transformControls);
 
-    // this.initMouseEvent();
-    // this.initListener();
+    this.initMouseEvent();
+    this.initListener();
     this.enable = true;
   }
 
