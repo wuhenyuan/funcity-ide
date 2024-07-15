@@ -64,7 +64,7 @@ import { useStore } from 'vuex';
 import { getAllCityLayersEdit, getLayersSort } from '@/api/build';
 import { formatDate } from '@/utils/util';
 import { ElMessage } from 'element-plus';
-import { cloneDeep } from 'lodash';
+import { cloneDeep, omit } from 'lodash';
 import { eventEmit } from '@/funcity/core/eventHandle/eventHandle';
 
 const store = useStore();
@@ -177,6 +177,8 @@ const layers = {
         dataType: store.state.active.dataType,
         enable: params.enable
       };
+      // 如果当前是父节点-只可修改name属性
+      if (params.layers) result = { ...omit(result, ['config', 'layers']), name: params.name };
     }
     // 更新后台数据
     getAllCityLayersEdit(
@@ -335,14 +337,7 @@ const handleEditable = (data, node) => {
   // 禁止事件穿透
   const { event } = window;
   event.stopPropagation();
-  if (
-    state.isSceneState ||
-    node.level === 1 ||
-    data.areaCode ||
-    data.type === 'TileLayer' ||
-    data.layers
-  )
-    return;
+  if (state.isSceneState || node.level === 1 || data.areaCode || data.type === 'TileLayer') return;
   state.editableNode = data;
   state.activeName = cloneDeep(data.name);
 };
@@ -354,8 +349,7 @@ const handleChangeLabel = (e) => {
     ElMessage.error('名称不能为空');
     e.name = state.activeName;
   } else {
-    treeRef.value.updateKeyChildren(e.id, cloneDeep(e));
-    layers.setLayersEdit(state.editableNode, false, '修改图层名称');
+    layers.setLayersEdit(cloneDeep(state.editableNode), false, '修改图层名称');
     state.editableNode = null;
   }
 };
@@ -445,6 +439,8 @@ watch(
   (n) => {
     const { config } = n;
     nextTick(() => {
+      // 如果是fun城市父级节点 不对树进行操作
+      if (config.layers) return;
       treeRef.value.updateKeyChildren(config.id, cloneDeep(config));
     });
   }
