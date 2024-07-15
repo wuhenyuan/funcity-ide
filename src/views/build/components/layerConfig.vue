@@ -10,18 +10,13 @@
   <div class="layer-config">
     <el-form-item label="图层名称">
       <ft-input
-        :disabled="
-          state.isSceneStatus ||
-          state.data.area ||
-          state.data.type === 'TileLayer' ||
-          state.data.layers
-        "
+        :disabled="state.isSceneStatus || state.data.area || state.data.type === 'TileLayer'"
         v-model="state.data.name"
         @change="handleChange('name', state.data.name)"
       />
     </el-form-item>
     <!-- <template v-if="state.data.name"> -->
-    <template v-if="!state.isSceneStatus">
+    <template v-if="!state.isSceneStatus && state.data.rightSideOptions">
       <el-form-item label="层级设置" v-if="state.showZoom">
         <ftSliderInput
           v-model="state.zoomInterval"
@@ -2398,7 +2393,7 @@
 <script setup>
 import { computed, onMounted, reactive, ref, watch, defineProps } from 'vue';
 import { useStore } from 'vuex';
-import _ from 'lodash';
+import _, { omit } from 'lodash';
 import { getAllCityLayersEdit } from '@/api/build';
 import {
   layerLinesDic,
@@ -2477,7 +2472,7 @@ const handleChange = (name, value, configName) => {
   if (name === 'ambientLight') {
     config.rightSideOptions.ambientLight = formatColor(value);
   }
-  getAllCityLayersEdit({
+  let params = {
     id: state.data.id,
     historyName: '图层编辑',
     moduleId: store.state.active.sceneId,
@@ -2486,7 +2481,10 @@ const handleChange = (name, value, configName) => {
     dataType: store.state.active.dataType,
     enable: state.data.enable,
     stateId: store.state.active.updateActiveState.tableId || 0
-  }).then((res) => {
+  };
+  // 如果当前是父节点-只可修改name属性
+  if (config.layers) params = { ...omit(params, ['config']), name: config.name };
+  getAllCityLayersEdit(params).then((res) => {
     const { code } = res.data;
     if (code !== 200) return;
     store.commit('updateActiveField', {
@@ -2538,6 +2536,7 @@ watch(
     state.isSceneStatus = nm && nm.label === '场景状态';
     if (!n && !v) return;
     state.data = n;
+    if (!n.rightSideOptions) return;
     // const geoConfig = {
     //   polygon: PolygonGeojsonRightOptions,
     //   line: LineGeojsonRightOptions,
