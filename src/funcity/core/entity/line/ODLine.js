@@ -43,6 +43,7 @@ export default class ODLine {
       isClose: config.isClose || false,
       speed: config.speed / 5 || 0.2,
       curveNum: config.curveNum || 20,
+      altitude: config.altitude || 1,
       texture,
       path: LineStrings,
       layer: this.lyr
@@ -149,8 +150,8 @@ export default class ODLine {
 
   setAltitude(alt) {
     const altitude = alt < 1 ? 1 : alt;
-    this.meshes.forEach((mesh) => {
-      mesh.setAltitude(altitude);
+    this.meshes.forEach((child) => {
+      child.setAltitude(altitude);
     });
   }
 
