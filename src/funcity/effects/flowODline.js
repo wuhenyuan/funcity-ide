@@ -227,8 +227,8 @@ class FlowODLine extends BaseObject {
       vertexShader: vertexs.normal_vertex,
       fragmentShader: fragments.flowGlowPlaneLine_fragment,
       blending: THREE144.AdditiveBlending,
-      depthWrite: !1,
-      depthTest: !0,
+      depthTest: false,
+      depthWrite: false,
       transparent: !0,
       side: THREE144.DoubleSide,
       fog: false
