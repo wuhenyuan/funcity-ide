@@ -461,10 +461,6 @@ export const PolygonGeojsonRightOptions = {
               topUrl: '',
               sideUrl: ''
             },
-            7: {
-              topUrl: '',
-              sideUrl: ''
-            },
             13: {
               topUrl: '',
               sideUrl: ''
@@ -492,9 +488,6 @@ export const PolygonGeojsonRightOptions = {
         fieldType: 'number',
         filterArr: {
           0: {
-            winodwUrl: ''
-          },
-          7: {
             winodwUrl: ''
           },
           13: {
@@ -548,10 +541,6 @@ export const PolygonGeojsonRightOptions = {
               topUrl: '',
               sideUrl: ''
             },
-            7: {
-              topUrl: '',
-              sideUrl: ''
-            },
             13: {
               topUrl: '',
               sideUrl: ''
@@ -575,9 +564,6 @@ export const PolygonGeojsonRightOptions = {
         fieldType: 'number',
         filterArr: {
           0: {
-            winodwUrl: ''
-          },
-          7: {
             winodwUrl: ''
           },
           13: {

@@ -119,13 +119,19 @@ import {
   getCopyLayers2StateTable
 } from '@/api/build';
 import { cityStyleList, cityStyleChat } from '@/api/style';
-import { formatDate, uuid } from '@/utils/util';
+import { formatDate, uuid, mergeData } from '@/utils/util';
 import { downloadBase64Image, base64ToFile, exportFileJSON } from '@/utils/file';
 import { getActive, setActive } from '@/utils/auth';
 import useFrontToMap from '@/hooks/useFrontToMap';
 import LoadingController from '@/utils/loading';
 import { round } from 'lodash';
 import { addEventListener } from '@/funcity/core/eventHandle/eventHandle';
+import {
+  PointGeojsonRightOptions,
+  LineGeojsonRightOptions,
+  PolygonGeojsonRightOptions
+} from '@/funcity/config/default';
+import { getLayerDataType } from '@/funcity/config/index';
 import * as funcityIde from '../../funcity';
 
 // 全局代理的数据
@@ -212,6 +218,34 @@ useFrontToMap();
 
 // funcity方法
 const funcityMethod = {
+  init: (params) => {
+    const funcity = new funcityIde.Funcity(
+      dom.value,
+      params,
+      process.env.VITE_APP_MINIO_BASE_URL,
+      state.cityResult,
+      {
+        onloadprocess: (num) => {
+          if (state.loadingProcess !== num) {
+            state.loadingProcess = num;
+            // eslint-disable-next-line no-restricted-globals
+            if (isNaN(num)) {
+              loadingController.hideLoading();
+              return;
+            }
+            loadingController.showLoading(round(num * 100));
+          }
+        }
+      }
+    );
+    const { map, envManager } = funcity;
+    // 传值
+    state.envData = envManager;
+    state.targetMap = map;
+
+    window.funcity = funcity;
+    return funcity;
+  },
   resetLayerThree: (params) => {
     if (!window.funcity) return;
     const curCityLayer = params.layers.filter((item) => {
@@ -304,25 +338,7 @@ const buildMethod = {
   },
   // 获取获取所有树列表
   initScene: (params) => {
-    const funcity = new funcityIde.Funcity(
-      dom.value,
-      params,
-      process.env.VITE_APP_MINIO_BASE_URL,
-      state.cityResult,
-      {
-        onloadprocess: (num) => {
-          if (state.loadingProcess !== num) {
-            state.loadingProcess = num;
-            // eslint-disable-next-line no-restricted-globals
-            if (isNaN(num)) {
-              loadingController.hideLoading();
-              return;
-            }
-            loadingController.showLoading(round(num * 100));
-          }
-        }
-      }
-    );
+    const funcity = funcityMethod.init(params);
     addEventListener('sendInfo', (res) => {
       const labels = [...document.getElementsByClassName('node-label')];
       if (labels) {
@@ -333,12 +349,6 @@ const buildMethod = {
         });
       }
     });
-    const { map, envManager } = funcity;
-    // 传值
-    state.envData = envManager;
-    state.targetMap = map;
-
-    window.funcity = funcity;
     // 开发环境挂载
     if (import.meta.env.DEV) {
       window.map = funcity.map;
@@ -373,6 +383,51 @@ const buildMethod = {
       })();
     });
   },
+  initFuncityStyleOld: () => {
+    const geoConfig = {
+      polygon: PolygonGeojsonRightOptions,
+      line: LineGeojsonRightOptions,
+      point: PointGeojsonRightOptions
+    };
+    // eslint-disable-next-line sonarjs/cognitive-complexity
+    state.layers.forEach((layer, index) => {
+      // 我的数据
+      if (layer.layers && layer.dataType === 'custom') {
+        layer.layers.forEach((subLayer, subIndex) => {
+          const parsedSubLayer = typeof subLayer === 'string' ? JSON.parse(subLayer) : subLayer;
+
+          if (parsedSubLayer.dataType && geoConfig[parsedSubLayer.dataType]) {
+            const newData = {
+              ...parsedSubLayer,
+              rightSideOptions: mergeData(
+                geoConfig[parsedSubLayer.dataType],
+                parsedSubLayer.rightSideOptions
+              )
+            };
+            state.layers[index].layers[subIndex] = JSON.stringify(newData);
+          }
+        });
+      } else if (layer.layers && layer.dataType === 'system') {
+        layer.layers.forEach((subLayer, subIndex) => {
+          if (subLayer.layers) {
+            subLayer.layers.forEach((nestedLayer, nestedIndex) => {
+              const layerType = getLayerDataType(nestedLayer);
+              const updatedOptions = mergeData(
+                geoConfig[layerType],
+                JSON.parse(nestedLayer.rightSideOptions)
+              );
+              state.layers[index].layers[subIndex].layers[nestedIndex] = {
+                ...state.layers[index].layers[subIndex].layers[nestedIndex],
+                rightSideOptions: updatedOptions
+                  ? JSON.stringify(updatedOptions)
+                  : nestedLayer.rightSideOptions
+              };
+            });
+          }
+        });
+      }
+    });
+  },
   // 重置layers数据
   resetLayers: () => {
     state.layers = state.layers.map((item) => {
@@ -398,6 +453,13 @@ const buildMethod = {
       }
       return { ...layerItem, code: list[item.name] };
     });
+
+    buildMethod.initFuncityStyleOld();
+    console.log(
+      '%c [ state.layers ]-448',
+      'font-size:13px; background:#1afc78; color:#5effbc;',
+      state.layers
+    );
     return state.layers;
   },
   /**
@@ -669,7 +731,7 @@ const buildMethod = {
 
         state.stateList = result;
         state.activeState = result.length > 0 ? result[0].tableId : 0;
-        if (type) {
+        if (type && state.id) {
           buildMethod.getSceneInfo(type);
         }
       } catch {
