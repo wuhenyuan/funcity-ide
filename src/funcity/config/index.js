@@ -35,6 +35,21 @@ export const MaptalksMvtTypes = {
   桥: ['bridge', '']
 };
 
+export const threeType = {
+  建筑: ['building', 'polygon'],
+  绿地: ['greenspace', 'polygon'],
+  水系: ['water', 'polygon'],
+  区划: ['division', 'polygon'],
+  地铁: ['metro', 'line'],
+  铁路: ['railway', 'line'],
+  一级道路: ['', 'line'],
+  人行道: ['', 'line'],
+  高速公路: ['', 'line'],
+  国道: ['', 'line'],
+  其他道路: ['', 'line'],
+  省道: ['', 'line'],
+  县道: ['', 'line']
+};
 export const LineStringConfig = {
   renderPlugin: {
     dataConfig: {
@@ -272,4 +287,8 @@ export const setMinioUrl = (url, baseUrl) => {
     return url.replace('version-test', baseUrl);
   }
   return url;
+};
+
+export const getLayerDataType = (layer, property = 'dataType') => {
+  return threeType[layer.name][property === 'dataType' ? 1 : 0];
 };
