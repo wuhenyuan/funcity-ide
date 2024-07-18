@@ -355,6 +355,7 @@
                       :accept="config.accept"
                       :resourceType="config.resourceType"
                       :resouceUpload="config.resouceUpload"
+                      systemResouce="[2,5,6]"
                       @change="handleSceneChange(subItem, config)"
                     />
                   </div>
@@ -463,6 +464,7 @@
                         resourceType="1"
                         :showFileList="true"
                         :resouceUpload="true"
+                        systemResource="[2,5]"
                         @change="handleChange('spaceEffect', _, _, `空间特效-特效贴图`)"
                       >
                       </ft-upload>

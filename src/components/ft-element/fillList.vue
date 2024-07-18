@@ -82,6 +82,7 @@
                   resourceType="1"
                   :showFileList="false"
                   :resouceUpload="true"
+                  systemResource="[2,5]"
                   @change="handleChangeimg(item, subItem)"
                 >
                 </ft-upload>

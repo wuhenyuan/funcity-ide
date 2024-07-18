@@ -209,3 +209,45 @@ export const acceptTypeList = [
 ];
 
 export const acceptName = ['modle', 'icon', 'video', 'hdr', 'geojson', 'zip'];
+
+// 资源对应key值
+export const systemResourceMap = {
+  0: { label: '城市场景资产', name: 'cityGroups', path: '/minio' },
+  1: {
+    label: '城市矢量',
+    name: 'systemCityGroups',
+    type: 0,
+    index: 0,
+    path: '/city/publicResource'
+  },
+  2: {
+    label: '城市资源',
+    name: 'systemCityGroups',
+    type: 1,
+    index: 1,
+    path: '/city/publicResource'
+  },
+  3: { label: '页面资产', name: 'pageGroups', path: '/minio' },
+  4: {
+    label: '模型',
+    name: 'systemModelGroups',
+    index: 0,
+    type: 'model',
+    path: '/scene/publicResource'
+  },
+  5: {
+    label: '图标',
+    name: 'systemModelGroups',
+    index: 1,
+    type: 'icon',
+    path: '/scene/publicResource'
+  },
+  6: { label: 'HDR资源库', name: 'systemOtherAssetsGroups', index: 0, path: '/assets/others' },
+  7: {
+    label: '材质库',
+    name: 'systemOtherAssetsGroups',
+    index: 1,
+    path: '/bi-system/assets/others'
+  },
+  8: { label: '系统页面资产', name: 'systemPageGroups', path: '/minioLargeSystem' }
+};
