@@ -778,6 +778,7 @@ import { cloneDeep } from 'lodash';
 import FtSeriesTabs from '@/components/ft-element/series-tabs.vue';
 import { useStore } from 'vuex';
 import { sceneForm } from '@/views/build/config/formConfig';
+import { ElMessage } from 'element-plus';
 
 const store = useStore();
 const props = defineProps({
@@ -915,7 +916,10 @@ const handleSceneChange = (item, subItem) => {
   // 针对天空盒图片单独处理处理
   if (itemName === 'skyBox' && subItemName === 'backgroundUrl') {
     const skyUpload = store.state.active.uploadUpdate;
-
+    if (skyUpload.dropList.length > 6) {
+      ElMessage.error('压缩包内容错误');
+      return;
+    }
     envData.value[itemName].skyboxData.name = skyUpload?.name || '';
     envData.value[itemName].skyboxData.img = skyUpload?.dropList || [];
     envData.value[itemName].skyboxData = {

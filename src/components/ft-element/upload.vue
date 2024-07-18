@@ -58,6 +58,9 @@
     >
       <template v-if="modelData">
         <ft-image :url="modelData" :showTipImg="false" />
+        <template v-if="uploadSize === 'small' && modelData && state.showTip">
+          <i @click.stop="handleRemove" class="remove iconfont iconfont-shanchu1"></i>
+        </template>
       </template>
       <div class="upload-tips" v-if="showFileList && (!modelData || state.showResBotton)">
         <i
