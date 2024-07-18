@@ -15,7 +15,16 @@
 </template>
 
 <script setup>
-import { reactive, defineProps, watch, ref, computed, onMounted, nextTick } from 'vue';
+import {
+  reactive,
+  defineProps,
+  watch,
+  ref,
+  computed,
+  onMounted,
+  nextTick,
+  onBeforeUnmount
+} from 'vue';
 import { useStore } from 'vuex';
 import screenfull from 'screenfull';
 
@@ -58,8 +67,8 @@ const toggleFullScreen = () => {
     state.isFullscreen = !screenfull.isFullscreen;
 
     const fullScreenItem = state.list.find((item) => item.info === 'screen');
-    fullScreenItem.name = state.isFullscreen ? 'Exit Fullscreen' : 'Fullscreen';
-    fullScreenItem.icon = state.isFullscreen ? 'iconfont-exit-fullscreen' : 'iconfont-fullscreen';
+    fullScreenItem.name = state.isFullscreen ? '退出全屏' : '全屏';
+    fullScreenItem.icon = state.isFullscreen ? 'iconfont-tuichuquanping' : 'iconfont-full-screen';
 
     store.commit('updateActiveField', {
       fields: ['isFullscreen'],
@@ -112,14 +121,14 @@ const handleClick = (e) => {
       toggleFullScreen();
       break;
     case '测量距离':
-      window.funcity.drawTool.startDistanceTool();
-      // e.isActive = true;
-      // state.list.find((item) => item.name === '测量面积').isActive = false;
+      if (e.isActive) {
+        window.funcity.drawTool.startDistanceTool();
+      }
       break;
     case '测量面积':
-      window.funcity.drawTool.startAreaTool();
-      // e.isActive = true;
-      // state.list.find((item) => item.name === '测量面积').isActive = false;
+      if (e.isActive) {
+        window.funcity.drawTool.startAreaTool();
+      }
       break;
     default:
       break;
@@ -162,13 +171,28 @@ const handlerFullScreen = () => {
   }
   document.removeEventListener('fullscreenchange', handlerFullScreen);
 };
+// 监听双击事件
+const doubleClick = () => {
+  if (state.list[6].isActive) {
+    handleClick({ ...state.list[6], isActive: true });
+  }
+  if (state.list[7].isActive) {
+    handleClick({ ...state.list[7], isActive: true });
+  }
+};
 onMounted(() => {
   nextTick(() => {
     document.addEventListener('keydown', handlerKeyDown, true);
     document.addEventListener('fullscreenchange', () => {
       handlerFullScreen();
     });
+    document.addEventListener('dblclick', doubleClick);
   });
+});
+onBeforeUnmount(() => {
+  document.removeEventListener('keydown', handlerKeyDown, true);
+  document.removeEventListener('fullscreenchange', handlerFullScreen);
+  document.removeEventListener('dblclick', doubleClick);
 });
 </script>
 
