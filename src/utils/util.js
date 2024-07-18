@@ -248,12 +248,13 @@ export const getFileName = (filePath) => {
  * */
 export const mergeData = (data1, data2) => {
   if (!data1 || !data2) return false;
+  const keysToCheck = ['filterArr', 'sideUrl', 'topUrl', 'winodwUrl'];
   const result = JSON.parse(JSON.stringify(data1));
   function deepMerge(obj1, obj2) {
     // eslint-disable-next-line no-restricted-syntax
     for (const key in obj2) {
-      // 适配windowUrl和topUrl 对特殊数据进行过滤取消赋值
-      if (has(obj1[key], 'topUrl') || has(obj1[key], 'winodwUrl')) {
+      // 对特殊数据进行过滤取消赋值
+      if (keysToCheck.some((item) => has(obj1[item], item))) {
         // eslint-disable-next-line no-continue
         continue;
       }
