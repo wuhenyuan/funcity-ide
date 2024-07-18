@@ -84,6 +84,7 @@
       :accept="acceptList"
       :type="props.type"
       :resourceType="resourceType"
+      :systemResouce="props.systemResouce"
       @change="handleChangeResouce"
       @close="resouceDialogVisible = false"
     />
@@ -114,10 +115,9 @@ const props = defineProps({
   drag: { type: Boolean, default: false },
   // 是否打开资源选择 否则默认使用上传
   resouceUpload: { type: Boolean, default: false },
-  type: {
-    type: Number,
-    default: 1
-  }
+  type: { type: Number, default: 1 },
+  // 自由选择资源类型
+  systemResouce: { type: Array, default: () => [2, 5] }
 });
 
 const emits = defineEmits(['change', `update:modelValue`]);

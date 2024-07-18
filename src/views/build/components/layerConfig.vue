@@ -676,6 +676,7 @@
                     :showFileList="true"
                     :resouceUpload="true"
                     resourceType="1"
+                    systemResouce="[2,5]"
                     @change="handleChange('fill', state.styleConfig.fill, _)"
                   />
                 </div>
@@ -870,6 +871,7 @@
                         resourceType="1"
                         :showFileList="true"
                         :resouceUpload="true"
+                        systemResouce="[2,5]"
                         @change="handleChange('fill', lineStyle.img, _)"
                       />
                     </div>
@@ -928,6 +930,7 @@
                       resourceType="1"
                       :showFileList="true"
                       :resouceUpload="true"
+                      systemResouce="[2,5]"
                       @change="handleChange('linePatternFile', lineStyle.symbol.linePatternFile, _)"
                     />
                   </div>
@@ -1010,6 +1013,7 @@
                     resourceType="1"
                     :showFileList="true"
                     :resouceUpload="true"
+                    systemResouce="[2,5]"
                     @change="handleChange('markerFile', state.data.rightSideOptions.normalStyle, _)"
                   >
                     <template #newbtn>
@@ -1149,6 +1153,7 @@
                       resourceType="1"
                       :showFileList="true"
                       :resouceUpload="true"
+                      systemResouce="[2,5]"
                       @change="handleChange('markerFile', state.styleConfig['1'].markerFile, _)"
                     >
                       <template #newbtn>
@@ -1365,6 +1370,7 @@
                     resourceType="0"
                     :showFileList="true"
                     :resouceUpload="true"
+                    systemResouce="[1,4]"
                     :type="0"
                     @change="handleChange('url', state.data.rightSideOptions.modelStyle.url, _)"
                   >
@@ -1477,6 +1483,7 @@
                         resourceType="1"
                         :showFileList="true"
                         :resouceUpload="true"
+                        systemResouce="[2,5]"
                         @change="
                           handleChange(
                             'baseMarkerFile',
@@ -1530,6 +1537,7 @@
                         resourceType="1"
                         :showFileList="true"
                         :resouceUpload="true"
+                        systemResouce="[2,5]"
                         @change="
                           handleChange(
                             'markerFile',
@@ -1736,6 +1744,7 @@
                     resourceType="1"
                     :showFileList="true"
                     :resouceUpload="true"
+                    systemResouce="[2,5]"
                     @change="
                       handleChange(
                         'linePatternFile',
@@ -1827,6 +1836,7 @@
                     resourceType="1"
                     :showFileList="true"
                     :resouceUpload="true"
+                    systemResouce="[2,5]"
                     @change="
                       handleChange(
                         'baseColorTexture',
@@ -2045,6 +2055,7 @@
                     resourceType="1"
                     :showFileList="true"
                     :resouceUpload="true"
+                    systemResouce="[2,5]"
                     @change="
                       handleChange(
                         'metallicRoughnessTexture',
@@ -2096,6 +2107,7 @@
                     resourceType="1"
                     :showFileList="true"
                     :resouceUpload="true"
+                    systemResouce="[2,5]"
                     @change="
                       handleChange(
                         'normalTexture',
@@ -2140,6 +2152,7 @@
                     resourceType="1"
                     :showFileList="true"
                     :resouceUpload="true"
+                    systemResouce="[2,5]"
                     @change="
                       handleChange(
                         'occlusionTexture',
@@ -2236,6 +2249,7 @@
                       resourceType="1"
                       :showFileList="true"
                       :resouceUpload="true"
+                      systemResouce="[2,5]"
                       @change="
                         handleChange(
                           'texWaveNormal',
@@ -2256,6 +2270,7 @@
                       resourceType="1"
                       :showFileList="true"
                       :resouceUpload="true"
+                      systemResouce="[2,5]"
                       @change="
                         handleChange(
                           'texWavePerturbation',

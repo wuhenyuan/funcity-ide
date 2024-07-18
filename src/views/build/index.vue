@@ -455,11 +455,6 @@ const buildMethod = {
     });
 
     buildMethod.initFuncityStyleOld();
-    console.log(
-      '%c [ state.layers ]-448',
-      'font-size:13px; background:#1afc78; color:#5effbc;',
-      state.layers
-    );
     return state.layers;
   },
   /**

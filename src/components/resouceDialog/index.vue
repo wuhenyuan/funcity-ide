@@ -3,7 +3,7 @@
  * @Date: 2024-02-27 16:39:52
  * @LastEditTime: 2024-05-28 10:06:06
  * @LastEditors: su
- * @Description:
+ * @Description: 资源选择弹窗
  * @FilePath: \funcity-ide\src\components\resouceDialog\index.vue
 -->
 <template>
@@ -36,13 +36,12 @@
           </div>
           <div class="subMenu" v-if="item.list">
             <div
-              @click.stop="handleClickSubMenu(subItem, item)"
+              @click.stop="handleClickMenu(subItem)"
               :class="[
                 `subMenu-list text-overflow`,
                 {
                   active:
-                    state.menuActive === `sub-${subItem.id}` ||
-                    state.menuActive?.id === `sub-${subItem.id}`
+                    state.menuActive === `${subItem.id}` || state.menuActive?.id === `${subItem.id}`
                 }
               ]"
               v-for="subItem in item.list"
@@ -109,7 +108,7 @@
 import { onMounted, reactive, defineEmits, defineProps, watch, ref } from 'vue';
 import { getAssetsGroup, getVisualAssetDetailList, getObjectSave } from '@/api/asset';
 import { getFileType, strToJson } from '@/utils/util';
-import { acceptList, acceptName } from '@/option/config';
+import { acceptList, acceptName, systemResourceMap } from '@/option/config';
 import uploadResouce from '@/components/resouceDialog/uploadResouce.vue';
 import { ElMessage } from 'element-plus';
 import { useStore } from 'vuex';
@@ -123,7 +122,8 @@ const props = defineProps({
   active: { type: String, default: '' },
   visible: { type: Boolean, default: false },
   accept: { type: [String, Array], default: () => [] },
-  resourceType: { type: [String, Number], default: 0 }
+  resourceType: { type: [String, Number], default: 0 },
+  systemResouce: { type: Array, default: () => [2, 5] }
 });
 const state = reactive({
   chooseImg: '',
@@ -164,7 +164,8 @@ const state = reactive({
   menuList: [],
   menuActive: null,
   menuItemActive: null,
-  menuData: []
+  menuData: [],
+  assetsGroupList: []
 });
 const formData = ref({
   groupId: null,
@@ -191,6 +192,29 @@ const getUrlKey = (item) => {
   if (!type) return key;
   return { key, type };
 };
+// 自定义显示组合
+const getResourceList = (list) => {
+  const { systemResouce } = props;
+  const resList = typeof systemResouce === 'object' ? systemResouce : JSON.parse(systemResouce);
+  resList.forEach((item) => {
+    if (systemResourceMap[item]) {
+      const { path, label, name, index = -1 } = systemResourceMap[item];
+      if (index >= 0) {
+        const data = list[name].list[index];
+        const id = String(data.ids).replaceAll(',', '');
+        state.headerData[0].list.push({
+          id,
+          name: data.name || data.label || label,
+          list: data.list.map((listItem) => {
+            return { ...listItem, groupId: listItem.id, id: `${id}-${listItem.id}`, path };
+          }),
+          ids: data.ids,
+          path
+        });
+      }
+    }
+  });
+};
 // 获取图标资源
 const getIconData = async () => {
   state.headerData = await getAssetsGroup().then((res) => {
@@ -200,6 +224,11 @@ const getIconData = async () => {
     state.headerData.forEach((item, index) => {
       const { mode, name } = item;
       if (name === '系统资产') {
+        if (props.systemResouce.length > 0) {
+          getResourceList(result);
+          return;
+        }
+
         state.headerData[index].list = result[mode]?.list.filter(
           (key) => key.type === props.type
         )[0].list;
@@ -241,30 +270,30 @@ const getIconData = async () => {
     return state.headerData;
   });
 };
+
 const getParamsAndBase = (current, type) => {
   const resourceType = Number(type);
+  const size = state.pageQuery.pageSize;
   let params = {
-    size: state.pageQuery.pageSize,
+    size,
     current,
     // 文件类型 1.个人大屏文件，2.个人页面资产，3.个人场景资产，4.城市编辑器资产
     fileType: '4',
     groupId: [0, 4].includes(resourceType) ? state.menuActive.id || -2 : state.menuActive || -2,
     // 时间排序方式： 1.按修改时间倒序排序 2.按新增时间倒序排序D
     time: 1
-    // 资源类型过滤显示 0.三维模型，1.图片2.视频，3.材质贴图4.glb,5.zip
-    // resourceType
   };
   let base = '/minio';
   if (state.menuItemActive.name === 'HDR资源库' && state.menuItemActive.ids) {
     params = {
-      size: state.pageQuery.pageSize,
+      size,
       current,
       groupIds: state.menuItemActive.ids
     };
     base = '/assets/others';
   } else if (state.menuItemActive.label === '图标' && state.menuItemActive.ids) {
     params = {
-      size: state.pageQuery.pageSize,
+      size,
       current,
       groupIds: state.menuItemActive.ids
     };
@@ -273,14 +302,13 @@ const getParamsAndBase = (current, type) => {
     params =
       state.headerData[0].base === '/scene'
         ? {
-            size: state.pageQuery.pageSize,
+            size,
             current,
             groupIds: state.menuActive.ids || state.menuActive.id || state.menuActive
           }
         : {
-            size: state.pageQuery.pageSize,
+            size,
             current,
-            // type: [0, 4].includes(resourceType) ? null : 1,
             groupIds: [state.menuActive.ids || state.menuActive.id || state.menuActive || -2]
           };
     base = `${state.headerData[0].base}/publicResource`;
@@ -294,7 +322,28 @@ const getParamsAndBase = (current, type) => {
  */
 const getAssetDetailList = (current = 1) => {
   const { resourceType } = props;
-  const { params, base } = getParamsAndBase(current, resourceType);
+  let { params, base } = getParamsAndBase(current, resourceType);
+  if (state.menuItemActive.path) {
+    base = state.menuItemActive.path;
+    params = {
+      size: state.pageQuery.pageSize,
+      current,
+      fileType: '4',
+      // 时间排序方式： 1.按修改时间倒序排序 2.按新增时间倒序排序D
+      time: 1
+    };
+    if (state.menuItemActive.ids)
+      params = {
+        ...params,
+        groupIds: state.menuItemActive.ids
+      };
+    else
+      params = {
+        ...params,
+        groupId: state.menuItemActive.groupId,
+        groupIds: [state.menuItemActive.groupId]
+      };
+  }
   state.menuData = [];
   state.pageQuery.current = current;
   getVisualAssetDetailList(params, base)
@@ -302,9 +351,6 @@ const getAssetDetailList = (current = 1) => {
       const { success, result } = res.data;
       if (!success) return;
       state.menuData = result.records;
-      // if (Number(resourceType) === 3) {
-      //   state.menuData = result.records.filter((item) => item.url.slice(-3) === 'hdr');
-      // } else
       state.menuData = result.records;
       state.pageQuery.pageTotal = result.total;
       state.pageQuery.pages = result.pages;
@@ -329,35 +375,6 @@ const handleClickMenu = (item) => {
   });
   state.pageQuery.current = 1;
   getAssetDetailList();
-};
-const handleClickSubMenu = (item, pItem) => {
-  const { resourceType } = props;
-  if (Number(resourceType) === 0 || Number(resourceType) === 4) {
-    if (state.menuActive?.id === `sub-${item.id}`) return;
-    state.menuActive = `sub-${item}`;
-  } else {
-    if (state.menuActive === `sub-${item.id}`) return;
-    state.menuActive = `sub-${item.id}`;
-  }
-
-  formData.value.groupId = item.id;
-  formData.value.groupList = state.headerData[state.activeHeader].list.map((key) => {
-    return { label: key.name, value: key.id };
-  });
-  state.pageQuery.current = 1;
-  getVisualAssetDetailList(
-    { size: 20, current: 1, name: '', groupIds: item.ids || [item.id] },
-    pItem.type === 'icon' ? '/scene/publicResource' : '/assets/others'
-  ).then((res) => {
-    const { success, result } = res.data;
-    if (!success) return;
-    state.menuData = result.records;
-    if (Number(resourceType) === 3) {
-      state.menuData = result.records.filter((key) => key.url.slice(-3) === 'hdr');
-    } else state.menuData = result.records;
-    state.pageQuery.pageTotal = result.total;
-    state.pageQuery.pages = result.pages;
-  });
 };
 const handleChangeTab = (item) => {
   state.activeHeader = item.id;
@@ -527,7 +544,8 @@ onMounted(() => {
     // text-align: center;
     border-right: 1px solid rgba(255, 255, 255, 0.4);
     &-list {
-      height: 32px;
+      min-height: 32px;
+      height: fit-content;
       line-height: 32px;
       font-size: 14px;
       // overflow: hidden;

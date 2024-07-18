@@ -3,7 +3,7 @@
  * @Date: 2024-03-05 14:38:25
  * @LastEditTime: 2024-04-08 17:43:26
  * @LastEditors: su
- * @Description: 
+ * @Description: 资源上传弹窗
  * @FilePath: \funcity-ide\src\components\resouceDialog\uploadResouce.vue
 -->
 <template>
