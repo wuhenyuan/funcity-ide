@@ -446,11 +446,11 @@ onBeforeUnmount(() => {
       color: #fff;
     }
     &[disabled='true'] {
-      color: var(--default-color);
+      color: var(--system-text-color);
       opacity: 0.2;
       cursor: not-allowed;
       &:hover {
-        color: var(--default-color);
+        color: var(--system-text-color);
       }
     }
   }

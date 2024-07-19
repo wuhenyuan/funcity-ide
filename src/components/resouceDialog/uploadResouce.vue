@@ -565,7 +565,7 @@ onBeforeUnmount(() => {
   }
 }
 .tips {
-  color: var(--red-color);
+  color: var(--system-tip-color);
   opacity: 0.6;
   padding-left: 110px;
   margin-top: -16px;
