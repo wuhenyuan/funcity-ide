@@ -436,18 +436,18 @@ onMounted(() => {
         align-items: center;
         .reveal-name {
           padding-left: 30px;
-          color: var(--default-color);
+          color: var(--system-text-color);
           font-size: 14px;
           cursor: pointer;
         }
         .project-operate {
           .list {
-            color: var(--default-color);
+            color: var(--system-text-color);
             margin-right: 20px;
             padding-bottom: 10px;
             cursor: pointer;
             &.isActive {
-              border-bottom: 2px solid var(--default-color);
+              border-bottom: 2px solid var(--system-text-color);
             }
           }
         }
@@ -542,7 +542,7 @@ onMounted(() => {
             padding: 0 10px;
             letter-spacing: 2px;
           }
-          // color: var(--default-color) !important;
+          // color: var(--system-text-color) !important;
         }
         .el-table {
           .cell {

@@ -1,16 +1,17 @@
 /*********************默认颜色***********************/
 :root {
-  --default-color: #bfbfbf;
   --system-color: #8b58e7;
+  --system-linear-color: linear-gradient(180deg, #8b58e7 0%, #642cff 100%);
+  --system-tip-color: red;
+  --system-text-color: #bfbfbf;
   --white-color: #ffffff;
-  --red-color: red;
   --blue-color: #7ecaff;
-  --el-component-size: 32px;
   --panel-bg-color: #232630;
   --item-bg-color: #3d404c;
   --border-color: #000;
   --font-color: #bcc9d4;
-  --system-linear-color: linear-gradient(180deg, #8b58e7 0%, #642cff 100%);
+  --el-component-size: 32px;
+  --system-font-family: AlibabaPuHuiTiR;
 }
 html,
 body {
@@ -21,7 +22,7 @@ body {
 * {
   background-repeat: no-repeat !important;
   background-size: contain;
-  font-family: AlibabaPuHuiTiR;
+  font-family: var(--system-font-family);
   list-style: none;
   transition: all 0.1s;
 }

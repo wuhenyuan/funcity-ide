@@ -130,6 +130,7 @@ const layers = {
   clearLayerActive: () => {
     state.isActive = '';
     layers.updateActiveField('layerActive', '');
+    if (treeRef.value) treeRef.value.setCurrentKey(null);
   },
   updateLayers: (res) => {
     state.activeState = res;
@@ -412,9 +413,8 @@ watch(
   (n) => {
     if (n && n.id && state.data) {
       state.activeState = n;
-      state.isActive = '';
       treeRef.value.setCurrentKey(null);
-      layers.updateActiveField('layerActive', '');
+      layers.clearLayerActive();
     }
   }
 );
@@ -427,8 +427,7 @@ watch(
   ([newLayer, newStyle, newRemove]) => {
     if (newLayer && newLayer.title) updateTreeNode(newLayer.title);
     if (newStyle) {
-      state.isActive = '';
-      layers.updateActiveField('layerActive', '');
+      layers.clearLayerActive();
     }
     if (newRemove && newRemove.id) treeRef.value.remove(newRemove);
   }
@@ -521,6 +520,6 @@ watch(
 }
 :deep(.iconfont-folder-close) {
   font-size: 14px;
-  color: var(--default-color);
+  color: var(--system-text-color);
 }
 </style>

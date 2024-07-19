@@ -219,7 +219,7 @@ onBeforeUnmount(() => {
   background-repeat: no-repeat;
   text-align: left;
   justify-content: space-between;
-  color: var(--default-color);
+  color: var(--system-text-color);
   box-sizing: border-box;
   align-items: center;
   border-bottom: 1px solid #000000;

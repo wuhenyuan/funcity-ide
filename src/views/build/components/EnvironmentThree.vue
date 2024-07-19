@@ -1036,6 +1036,9 @@ onMounted(() => {
   line-height: 25px;
   font-size: 14px;
   margin-left: 160px;
+  &:active {
+    transform: scale(0.8);
+  }
 }
 
 .form-img {
