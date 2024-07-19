@@ -34,6 +34,7 @@
         :active="state.active"
         :resourceType="state.active?.resourceType || 0"
         :accept="state.active.accept"
+        :systemResouce="state.active.systemResouce"
         v-model="state.layerInfo"
         @change="handleChange"
       />
@@ -61,13 +62,21 @@ const state = reactive({
   activeTemplate: tileLayerCom,
   active: {},
   menuList: [
-    { id: 1, label: '瓦片图层', name: 'tilelayer', template: tileLayerCom, disabled: true },
+    {
+      id: 1,
+      label: '瓦片图层',
+      name: 'tilelayer',
+      template: tileLayerCom,
+      disabled: true,
+      systemResouce: []
+    },
     {
       id: 2,
       label: '倾斜摄影',
       name: '3DTilesLayer',
       template: Geo3DTilesLayerCom,
-      disabled: true
+      disabled: true,
+      systemResouce: []
     },
     {
       id: 6,
@@ -80,6 +89,7 @@ const state = reactive({
       template: resouceDialog,
       disabled: true,
       accept: acceptList[4],
+      systemResouce: [1],
       typeList: [
         { id: 1, label: 'json/geojson', value: 4 },
         { id: 2, label: 'zip', value: 6 }
@@ -96,6 +106,7 @@ const state = reactive({
       template: resouceDialog,
       disabled: true,
       accept: acceptList[0],
+      systemResouce: [4],
       typeList: [{ id: 1, label: '模型', value: 0 }]
     }
   ]

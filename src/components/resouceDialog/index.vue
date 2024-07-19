@@ -196,6 +196,7 @@ const getUrlKey = (item) => {
 const getResourceList = (list) => {
   const { systemResouce } = props;
   const resList = typeof systemResouce === 'object' ? systemResouce : JSON.parse(systemResouce);
+  console.log('%c [ resList ]-199', 'font-size:13px; background:#e82571; color:#ff69b5;', resList);
   resList.forEach((item) => {
     if (systemResourceMap[item]) {
       const { path, label, name, index = -1 } = systemResourceMap[item];
@@ -224,36 +225,36 @@ const getIconData = async () => {
     state.headerData.forEach((item, index) => {
       const { mode, name } = item;
       if (name === '系统资产') {
-        if (props.systemResouce.length > 0) {
-          getResourceList(result);
-          return;
-        }
+        getResourceList(result);
+        // if (props.systemResouce.length > 0) {
+        //   return;
+        // }
 
-        state.headerData[index].list = result[mode]?.list.filter(
-          (key) => key.type === props.type
-        )[0].list;
-        switch (props.resourceType) {
-          // 图标
-          case 1:
-          case '1':
-            state.headerData[0].list.push({
-              id: String(result.systemModelGroups.list[1].ids).replaceAll(',', ''),
-              label: '图标',
-              ...result.systemModelGroups.list[1]
-            });
-            break;
-          // HDR
-          case 3:
-          case '3':
-            state.headerData[0].list.push({
-              id: String(result.systemOtherAssetsGroups.list[0].ids).replaceAll(',', ''),
-              ...result.systemOtherAssetsGroups.list[0]
-            });
-            break;
+        // state.headerData[index].list = result[mode]?.list.filter(
+        //   (key) => key.type === props.type
+        // )[0].list;
+        // switch (props.resourceType) {
+        //   // 图标
+        //   case 1:
+        //   case '1':
+        //     state.headerData[0].list.push({
+        //       id: String(result.systemModelGroups.list[1].ids).replaceAll(',', ''),
+        //       label: '图标',
+        //       ...result.systemModelGroups.list[1]
+        //     });
+        //     break;
+        //   // HDR
+        //   case 3:
+        //   case '3':
+        //     state.headerData[0].list.push({
+        //       id: String(result.systemOtherAssetsGroups.list[0].ids).replaceAll(',', ''),
+        //       ...result.systemOtherAssetsGroups.list[0]
+        //     });
+        //     break;
 
-          default:
-            break;
-        }
+        //   default:
+        //     break;
+        // }
       } else if (result[mode].list.length > 0) {
         state.headerData[index].list = [
           ...result[mode].list,
@@ -477,8 +478,7 @@ watch(
     getIconData().then(() => {
       if (state.headerData[0].list.length > 0) handleChangeTab(state.headerData[0]);
     });
-  },
-  { immediate: true }
+  }
 );
 onMounted(() => {
   getIconData().then(() => {

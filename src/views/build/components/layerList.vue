@@ -59,7 +59,7 @@
 </template>
 
 <script setup>
-import { defineProps, ref, reactive, watch, nextTick } from 'vue';
+import { defineProps, ref, reactive, watch, nextTick, onMounted } from 'vue';
 import { useStore } from 'vuex';
 import { getAllCityLayersEdit, getLayersSort } from '@/api/build';
 import { formatDate } from '@/utils/util';
@@ -450,6 +450,11 @@ watch(
     state.isSceneState = n?.label === '场景状态';
   }
 );
+onMounted(() => {
+  nextTick(() => {
+    layers.initData(cloneDeep(props.list));
+  });
+});
 </script>
 
 <style lang="scss" scoped>
