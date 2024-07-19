@@ -764,22 +764,6 @@ const buildMethod = {
 
 const handleMenu = (params) => {
   if (state.isSceneStatus) state.isSceneStatus = false;
-  /**
-   * 1.点击效果模板 当前是true 切换scene
-   * 2.点击效果模板 当前是false 切换effect
-   * 3.点击全屏/取消全屏 (左侧栏/右侧栏) activeMenu不变
-   * 3.点击其他 切换scene
-   * */
-  if (!params.isSide) {
-    if (
-      (params.label === '效果模板' && state.activeMenu === 'effect') ||
-      params.label !== '效果模板'
-    ) {
-      state.activeMenu = 'scene';
-    } else {
-      state.activeMenu = 'effect';
-    }
-  }
   switch (params.label) {
     case '左侧栏':
       state.layerDrawer = params.active;
@@ -808,11 +792,12 @@ const handleMenu = (params) => {
       //   window.opener.location.href = `#/cityView/${state.id}`;
       //   window.close(); // 关闭当前窗口
       // } else
-      handleMenu({ label: '效果模板' });
       window.open(`#/cityView/${state.id}`, '_blank');
       break;
     case '图标':
+      break;
     case '效果模板':
+      state.activeMenu = state.activeMenu === 'effect' ? 'scene' : 'effect';
       break;
     case '导出场景':
       exportFileJSON(
@@ -826,6 +811,7 @@ const handleMenu = (params) => {
       break;
     case '场景状态':
       state.isSceneStatus = params.active;
+      state.activeMenu = 'scene';
       break;
     default:
       ElMessage.warning('正在开发中...');
