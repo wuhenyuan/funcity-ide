@@ -855,11 +855,6 @@ const handleEffect = (params) => {
 
 const layerDrawerFun = (params) => {
   const { layerActive } = store.state.active;
-  console.log(
-    '%c [ layerActive ]-858',
-    'font-size:13px; background:#8159c3; color:#c59dff;',
-    layerActive
-  );
   // if (!selected && params.title === '删除图层') return;
   switch (params.title) {
     case '复制':

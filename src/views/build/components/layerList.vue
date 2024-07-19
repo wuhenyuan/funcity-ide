@@ -102,6 +102,7 @@ const layers = {
   // 初始化数据
   initData: (res) => {
     state.treeVisible = true;
+    layers.updateActiveField('layerActive', '');
     state.list = layers.initTreeData(res);
   },
   // 初始化数据使tree可用
@@ -376,23 +377,17 @@ const updateTreeNode = (status) => {
     state.list[indexArr[0]].layers.push(currentNode);
   }
   state.list[indexArr[0]].layers = layers.initTreeData(state.list[indexArr[0]].layers, indexArr[0]);
-  // 重置选中图层
-  if (store.state.active.layerActive) {
-    layers.updateActiveField('layerActive', '');
-  }
-
-  if (layerActive.layers) {
-    const data = state.list
-      .filter((item) => item.name === 'fun城市')[0]
-      .layers.map((item, index) => {
-        return {
-          id: item.id,
-          sortNo: index,
-          stateId: store.state.active.updateActiveState.tableId
-        };
-      });
-    getLayersSort(data);
-  }
+  const data = state.list[indexArr[0]].layers.map((item, i) => {
+    return {
+      id: item.id,
+      sortNo: i,
+      stateId: store.state.active.updateActiveState.tableId
+    };
+  });
+  getLayersSort(data);
+  setTimeout(() => {
+    treeRef.value.setCurrentKey(layerActive.id);
+  }, 0);
 };
 watch(
   () => props.list,
@@ -418,21 +413,27 @@ watch(
     }
   }
 );
+// 置顶、置底
 watch(
-  [
-    () => store.state.active.layerPosition,
-    () => store.state.active.styleType,
-    () => store.state.active.layerRemove
-  ],
-  ([newLayer, newStyle, newRemove]) => {
+  () => store.state.active.layerPosition,
+  (newLayer) => {
     if (newLayer && newLayer.title) updateTreeNode(newLayer.title);
-    if (newStyle) {
-      layers.clearLayerActive();
-    }
+  }
+);
+// 切换效果模板
+watch(
+  () => store.state.active.styleType,
+  () => {
+    layers.clearLayerActive();
+  }
+);
+// 删除
+watch(
+  () => store.state.active.layerRemove,
+  (newRemove) => {
     if (newRemove && newRemove.id) treeRef.value.remove(newRemove);
   }
 );
-
 watch(
   () => store.state.active.layerActiveObj,
   (n) => {
