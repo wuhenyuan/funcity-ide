@@ -16,6 +16,7 @@
       />
     </el-form-item>
     <!-- <template v-if="state.data.name"> -->
+    <!-- 场景状态时，隐藏右侧编辑面板 -->
     <template v-if="!state.isSceneStatus && state.data.rightSideOptions">
       <el-form-item label="层级设置" v-if="state.showZoom">
         <ftSliderInput
@@ -2548,6 +2549,7 @@ const initActive = (n) => {
 watch(
   [() => store.state.active.layerActive, () => store.state.active.menu],
   ([n, nm], [v]) => {
+    if (nm && nm.isSide) return;
     state.isSceneStatus = nm && nm.label === '场景状态';
     if (!n && !v) return;
     state.data = n;

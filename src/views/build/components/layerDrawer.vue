@@ -337,6 +337,7 @@ watch(
 watch(
   () => store.state.active.menu,
   (n) => {
+    if (n && n.isSide) return;
     state.typeVisible = n?.label === '场景状态';
     if (state.typeVisible) {
       state.toolBag = state.toolBag.map((item) => {

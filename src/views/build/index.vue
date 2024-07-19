@@ -767,15 +767,18 @@ const handleMenu = (params) => {
   /**
    * 1.点击效果模板 当前是true 切换scene
    * 2.点击效果模板 当前是false 切换effect
+   * 3.点击全屏/取消全屏 (左侧栏/右侧栏) activeMenu不变
    * 3.点击其他 切换scene
    * */
-  if (
-    (params.label === '效果模板' && state.activeMenu === 'effect') ||
-    params.label !== '效果模板'
-  ) {
-    state.activeMenu = 'scene';
-  } else {
-    state.activeMenu = 'effect';
+  if (!params.isSide) {
+    if (
+      (params.label === '效果模板' && state.activeMenu === 'effect') ||
+      params.label !== '效果模板'
+    ) {
+      state.activeMenu = 'scene';
+    } else {
+      state.activeMenu = 'effect';
+    }
   }
   switch (params.label) {
     case '左侧栏':

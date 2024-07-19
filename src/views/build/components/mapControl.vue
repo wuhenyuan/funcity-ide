@@ -1,5 +1,8 @@
 <template>
-  <div class="map-control flex flex-center">
+  <div
+    class="map-control flex flex-center"
+    :style="{ right: state.isFullscreen ? '20px' : '350px' }"
+  >
     <div
       :class="[`control-list`, { isActive: item.isActive }]"
       v-for="(item, index) in state.list"
@@ -69,10 +72,14 @@ const toggleFullScreen = () => {
     const fullScreenItem = state.list.find((item) => item.info === 'screen');
     fullScreenItem.name = state.isFullscreen ? '退出全屏' : '全屏';
     fullScreenItem.icon = state.isFullscreen ? 'iconfont-tuichuquanping' : 'iconfont-full-screen';
-
     store.commit('updateActiveField', {
-      fields: ['isFullscreen'],
-      values: [{ status: state.isFullscreen, time: Date.now() }]
+      fields: ['isFullScreen'],
+      values: [
+        {
+          status: state.isFullscreen,
+          time: Date.now()
+        }
+      ]
     });
   }
 };
@@ -200,7 +207,7 @@ onBeforeUnmount(() => {
 .map-control {
   position: fixed;
   pointer-events: auto;
-  top: 70px;
+  top: 80px;
   right: 350px;
   width: -webkit-fit-content;
   width: -moz-fit-content;
