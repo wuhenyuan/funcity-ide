@@ -39,7 +39,7 @@ export default class LayerClickHandle {
     });
     this.transformControls.setSize(50);
     this.layer.addMesh(this.transformControls);
-    this.initPointer();
+    this.initMouseEvent();
     this.initModelEditListener();
   }
 
@@ -59,26 +59,49 @@ export default class LayerClickHandle {
     });
   }
 
-  // 注册鼠标点击事件
-  initPointer() {
-    // 注册three模型事件
-    document.addEventListener('mousedown', (event) => {
-      this.downX = (event.clientX / window.innerWidth) * 2 - 1;
-      this.downY = -(event.clientY / window.innerHeight) * 2 + 1;
-    });
-    document.addEventListener('mouseup', (event) => {
+  // // 注册鼠标点击事件
+  // initPointer() {
+  //   // 注册three模型事件
+  //   document.addEventListener('mousedown', (event) => {
+  //     this.downX = (event.clientX / window.innerWidth) * 2 - 1;
+  //     this.downY = -(event.clientY / window.innerHeight) * 2 + 1;
+  //   });
+  //   document.addEventListener('mouseup', (event) => {
+  //     this.pointer = new Vector2();
+  //     this.pointer.x = (event.clientX / window.innerWidth) * 2 - 1;
+  //     this.pointer.y = -(event.clientY / window.innerHeight) * 2 + 1;
+  //     this.canChose =
+  //       this.downX === this.pointer.x &&
+  //       this.downY === this.pointer.y &&
+  //       (event.target.tagName === 'CANVAS' || event.target.className === 'maptalks-canvas-layer');
+  //     this.initMeshes();
+  //     this.activeMeshChose();
+  //   });
+  //   // 注册maptalks事件
+  //   this.viewer.map.on('click', (e) => {
+  //     const hasEventLayers = this.viewer.map.getLayer('group').getLayers();
+  //     hasEventLayers.forEach((helyr) => {
+  //       if (!helyr.castomClick || !helyr.identify) return;
+  //       const identifyData = helyr.identify(e.coordinate)[0];
+  //       if (identifyData) {
+  //         helyr.castomClick({ ...identifyData, options: helyr.userdata });
+  //       }
+  //     });
+  //   });
+  // }
+
+  /**
+   * @description 注册点击地图事件
+   */
+  initMouseEvent() {
+    this.layer.map.addEventListener('click', (e) => {
+      if (!this.enable) return;
       this.pointer = new Vector2();
-      this.pointer.x = (event.clientX / window.innerWidth) * 2 - 1;
-      this.pointer.y = -(event.clientY / window.innerHeight) * 2 + 1;
-      this.canChose =
-        this.downX === this.pointer.x &&
-        this.downY === this.pointer.y &&
-        (event.target.tagName === 'CANVAS' || event.target.className === 'maptalks-canvas-layer');
+      this.pointer.x = (e.viewPoint.x / window.innerWidth) * 2 - 1;
+      this.pointer.y = -(e.viewPoint.y / window.innerHeight) * 2 + 1;
       this.initMeshes();
       this.activeMeshChose();
-    });
-    // 注册maptalks事件
-    this.viewer.map.on('click', (e) => {
+      // 注册maptalks事件
       const hasEventLayers = this.viewer.map.getLayer('group').getLayers();
       hasEventLayers.forEach((helyr) => {
         if (!helyr.castomClick || !helyr.identify) return;
@@ -93,7 +116,7 @@ export default class LayerClickHandle {
   initModelEditListener() {
     // 左侧菜单点击事件
     addEventListener('layerClick', (res) => {
-      this.meshes.forEach((mesh) => {
+      this.meshes?.forEach((mesh) => {
         if (res.id === mesh.cid && res.type === 'ModelLayer') {
           this.transformControls.controls.enabled = true;
         } else {
@@ -121,7 +144,7 @@ export default class LayerClickHandle {
 
   // 射线拾取模型
   activeMeshChose() {
-    if (!this.canChose) return;
+    // if (!this.canChose) return;
     this.raycaster.setFromCamera(this.pointer, this.camera);
     const intersects = this.raycaster.intersectObjects(this.meshes);
     if (intersects[0]) {
