@@ -19,9 +19,9 @@ import Heatmap3D from '../entity/point/Heatmap3D';
 import { get } from '../../utils/axios';
 
 class GeoPointLayer {
-  constructor(viewer, eventBus) {
+  constructor(viewer) {
     this.viewer = viewer;
-    this.eventBus = eventBus;
+    this.eventBus = viewer.layerClickHandle;
     this.map = viewer.map;
     this.resource = {};
   }

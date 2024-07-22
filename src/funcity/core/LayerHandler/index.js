@@ -11,8 +11,6 @@
 import FTArcGISLayer from '@/funcity/core/tileLayer/arcTilesLayer';
 import FTGeo3DTilesLayer from '../tileLayer/3dTilesLayer';
 // eslint-disable-next-line import/no-cycle
-// import EventBus from '@/funcity/core/LayerHandler/EventBus';
-import EventBus from './EventBus';
 import GeoLineLayer from '../vtLayer/geoLineLayer';
 import GeoPolygonLayer from '../vtLayer/GeoPolygonLayer';
 import GeoPointLayer from '../vtLayer/geoPointLayer';
@@ -34,7 +32,6 @@ export default class LayerHandler {
       tilelayers: []
     };
     this.citys = [];
-    this.eventBus = null;
     this.initLabor();
     this.terrainLayer = new TerrainLayer(this.map.getLayer('group'));
     this.curLayers = {};
@@ -322,12 +319,10 @@ export default class LayerHandler {
 
   // labor是不同图层的主管集合，有需要可以加
   initLabor() {
-    this.eventBus = new EventBus(this.viewer.threeLayer);
-    window.EventBus = this.eventBus;
     const threeLayer = this.map.getLayer('group').getLayer('threeLayer');
     this.labor.geoPolygonLabor = new GeoPolygonLayer(this.viewer);
-    this.labor.geoLineLabor = new GeoLineLayer(this.viewer, threeLayer, this.eventBus);
-    this.labor.geoPointLabor = new GeoPointLayer(this.viewer, this.eventBus);
+    this.labor.geoLineLabor = new GeoLineLayer(this.viewer, threeLayer);
+    this.labor.geoPointLabor = new GeoPointLayer(this.viewer);
     this.labor.modelLabor = new ModelLayer(this.viewer);
   }
 

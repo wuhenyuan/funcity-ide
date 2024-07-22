@@ -20,103 +20,19 @@ export default class EventHandle {
     this.map = viewer.map;
   }
 
-  emitEvent(type, state, callback) {
-    const eventList = {
-      switchScene: (res) => {
-        this.switchScene(res, callback);
-      },
-      switchLayer: (res) => {
-        this.switchLayerVisible(res, callback);
-      }
-    };
-    eventList[type](state);
-  }
+  // emitEvent(type, state, callback) {
+  //   const eventList = {
+  //     switchScene: (res) => {
+  //       this.switchScene(res, callback);
+  //     },
+  //     switchLayer: (res) => {
+  //       this.switchLayerVisible(res, callback);
+  //     },
+  //     setDomState:(res) => {
 
-  // // eslint-disable-next-line sonarjs/cognitive-complexity
-  // switchScene(config, callback) {
-  //   const formatresult = EventHandle.formatConfig(config);
-  //   // 重置灯光
-  //   this.lightHandler.resetLights(config.environment.lights);
-  //   // 重置后处理
-  //   this.postEffect.setSceneConfig(formatresult.specialEffects);
-  //   // hdr
-  //   this.envManager.setThreeHdr(formatresult.ambient);
-  //   // 天空盒
-  //   if (formatresult.skyBox) {
-  //     Object.keys(formatresult.skyBox).forEach((v) => {
-  //       this.envManager.skyBox[v] = formatresult.skyBox[v];
-  //     });
-  //   }
-  //   let data = [];
-  //   // eslint-disable-next-line sonarjs/cognitive-complexity
-  //   config.layers.forEach((lyr) => {
-  //     if (lyr.dataType === 'custom') {
-  //       data = [
-  //         ...data,
-  //         ...lyr.layers.map((v) => {
-  //           const res = JSON.parse(v);
-  //           this.layerHandler.updateLayerStyle(res);
-  //           return res;
-  //         })
-  //       ];
-  //     } else if (lyr?.dataType === 'system') {
-  //       lyr.layers.forEach((city) => {
-  //         city.layers.forEach((v) => {
-  //           if (v.rightSideOptions) {
-  //             data.push({ id: v.id, enable: v.enable });
-  //             const curtype = v.type === 'geojson' ? v.fileType : v.type;
-  //             const updateLyrConfig = {
-  //               ...v,
-  //               fileName: v.name,
-  //               url: `version-test/${v.minioUrl}`,
-  //               // styleParams.dataType === 'polygon'
-  //               //   ? `version-test/${v.minioUrl}`
-  //               //   : `${this.viewer.baseUrl}version-test/${v.minioUrl}`,
-  //               type: 'geojson',
-  //               id: v.id,
-  //               enable: v.enable,
-  //               dataType: LayerHandler.getdataType(v),
-
-  //               fileType: curtype,
-  //               rightSideOptions:
-  //                 typeof v.rightSideOptions === 'string'
-  //                   ? JSON.parse(v.rightSideOptions)
-  //                   : v.rightSideOptions
-  //             };
-  //             this.layerHandler.updateLayerStyle(updateLyrConfig);
-  //           }
-  //         });
-  //       });
-  //     } else if (lyr?.dataType === 'base') {
-  //       lyr.layers.forEach((baselyr) => {
-  //         console.log(baselyr);
-  //         const curtilelyr = this.layerHandler.labor.tilelayers.filter((tl) => {
-  //           return tl.options.name === baselyr.name;
-  //         })[0];
-  //         if (
-  //           curtilelyr &&
-  //           EventHandle.isneedUptadeBaseMap(
-  //             curtilelyr.options.rightSideOptions,
-  //             baselyr.rightSideOptions
-  //           )
-  //         ) {
-  //           const currop =
-  //             typeof baselyr.rightSideOptions === 'string'
-  //               ? JSON.parse(baselyr.rightSideOptions)
-  //               : baselyr.rightSideOptions;
-  //           curtilelyr.reload(currop);
-  //         }
-  //       });
-  //       data = [...data, ...lyr.layers];
   //     }
-  //   });
-  //   data.forEach((lyr) => {
-  //     this.layerHandler.toggleLayer(lyr, lyr.enable);
-  //   });
-  //   this.viewer.map.animateTo(formatresult.defaultView);
-  //   if (callback) {
-  //     callback();
-  //   }
+  //   };
+  //   eventList[type](state);
   // }
 
   // eslint-disable-next-line sonarjs/cognitive-complexity
