@@ -19,10 +19,10 @@ import RippleWallLine from '../entity/line/RippleWallLine';
 import TubeLine from '../entity/line/TubeLine';
 
 class GeoLineLayer {
-  constructor(viewer, lyr, eventBus) {
+  constructor(viewer, lyr) {
     this.viewer = viewer;
     this.map = viewer.map;
-    this.eventBus = eventBus;
+    this.eventBus = viewer.layerClickHandle;
     // threeLayer
     this.lyr = lyr;
     this.resource = {};

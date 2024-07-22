@@ -24,7 +24,9 @@ import EventHandle from './eventHandle';
 import LayerHandler from './LayerHandler';
 import SkyBox from './skybox';
 import LightHandler from './ThreeManager/LightHandler';
+import LayerClickHandle from './LayerHandler/LayerClickHandle';
 import DrawTool from './interactive/DrawTool';
+import FTToolTips from '../effects/tooltips';
 // import ExportUtil from '../utils/exportUtil';
 console.clear();
 
@@ -98,6 +100,7 @@ export class Funcity {
   }
 
   initByConfig(dom, config, threeConfig, baseUrl, handler) {
+    const _this = this;
     const viewer = {};
     Object.defineProperty(viewer, 'document', {
       value: dom,
@@ -141,6 +144,10 @@ export class Funcity {
         set(callback) {
           this.LayerClick = callback;
           addEventListener('sendInfo', (payload) => {
+            _this.lastClickObj = payload;
+            setTimeout(() => {
+              _this.lastClickObj = null;
+            }, 500);
             callback(payload);
           });
         }
@@ -171,6 +178,14 @@ export class Funcity {
       scene.up = new Vector3(0, 0, 1);
 
       this.lightHandler = new LightHandler(viewer, threeConfig.lights);
+      this.layerClickHandle = new LayerClickHandle(viewer);
+      Object.defineProperty(viewer, 'layerClickHandle', {
+        value: this.layerClickHandle,
+        enumerable: false,
+        writable: false,
+        configurable: false
+      });
+      window.layerClickHandle = this.layerClickHandle;
       if (handler) handler(viewer);
       this.eventHandle = new EventHandle(viewer, {
         lightHandler: this.lightHandler,
@@ -320,17 +335,26 @@ export class Funcity {
     return this;
   }
 
-  communication(funcName, props, callBack) {
+  communication(funcName, props, callback) {
     if (this.eventHandle) {
-      if (funcName === 'switchScene') {
-        const curconfig = this.configs.length ? this.configs[props] : this.configs;
-        this.eventHandle.emitEvent(funcName, curconfig, callBack);
-      } else {
-        this.eventHandle.emitEvent(funcName, props, callBack);
-      }
+      const eventList = {
+        switchScene: (res) => {
+          const curconfig = this.configs.length ? this.configs[res] : this.configs;
+          this.eventHandle.switchScene(curconfig, callback);
+        },
+        switchLayer: (res) => {
+          this.eventHandle.switchLayerVisible(res, callback);
+        },
+        setDomState: (res) => {
+          if (this.lastClickObj) {
+            this.tooltips = new FTToolTips(this.viewer, this.lastClickObj, res);
+          }
+        }
+      };
+      eventList[funcName](props);
     } else {
       setTimeout(() => {
-        this.communication(funcName, props, callBack);
+        this.communication(funcName, props, callback);
       }, 500);
     }
   }
@@ -340,7 +364,7 @@ export class Funcity {
       (scene) => scene.id === sceneId || scene.tableId === sceneId
     );
     if (targetScene) {
-      this.eventHandle.emitEvent('switchScene', targetScene);
+      this.eventHandle.switchScene(targetScene);
     }
   }
 

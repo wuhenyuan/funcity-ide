@@ -11,6 +11,7 @@ import '@maptalks/transcoders.draco';
 import '@maptalks/transcoders.crn';
 // eslint-disable-next-line import/no-extraneous-dependencies
 import '@maptalks/transcoders.ktx2';
+import { eventEmit } from '../eventHandle/eventHandle';
 import { generateRandom } from '../../utils/common';
 
 export const formatColor = (rgb) => {
@@ -69,9 +70,13 @@ export default class FTGeo3DTilesLayer {
       }
     }
     this.layer = new Geo3DTilesLayer(this.options.id || generateRandom(), this.opts);
+    this.layer.userdata = this.options;
     if (options.onload) {
       options.onload();
     }
+    this.layer.castomClick = (e) => {
+      eventEmit('sendInfo', e);
+    };
     this.layer.addTo(this.viewer.groupLayer);
     this.switchVisible(options.enable);
   }
