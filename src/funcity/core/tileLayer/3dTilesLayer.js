@@ -38,7 +38,7 @@ export default class FTGeo3DTilesLayer {
   }
 
   initOpts(options) {
-    const { maxGPUMemory, offset, url, heightOffset, ambientLight, maximumScreenSpaceError } =
+    const { maxGPUMemory, offset, url, heightOffset, maximumScreenSpaceError } =
       options ?? this.options.rightSideOptions;
     this.opts = {
       maxGPUMemory,
@@ -47,7 +47,6 @@ export default class FTGeo3DTilesLayer {
         {
           url,
           heightOffset,
-          ambientLight,
           maximumScreenSpaceError
         }
       ]
@@ -68,8 +67,6 @@ export default class FTGeo3DTilesLayer {
     if (key && this.opts) {
       if (key.includes('offset')) {
         this.opts.offset[`${key.at(-2)}`] = value;
-      } else if (key === 'ambientLight') {
-        this.opts.services[0][key] = formatColor(value);
       } else if (this.opts[key]) {
         this.opts[key] = value;
       } else {
@@ -204,7 +201,6 @@ export default class FTGeo3DTilesLayer {
       case 'url':
       case 'maxGPUMemory':
       case 'maximumScreenSpaceError':
-      case 'ambientLight':
         this.updateConfig(key, value);
         break;
       case 'enable':
