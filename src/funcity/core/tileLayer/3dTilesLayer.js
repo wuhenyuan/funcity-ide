@@ -1,9 +1,10 @@
+/* eslint-disable radix */
 /*
  * @Description:
  * @Author: Liu
  * @Date: 2024-05-11 15:40:35
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-07-23 10:39:20
+ * @LastEditTime: 2024-07-23 17:28:26
  */
 import { Geo3DTilesLayer } from '@maptalks/gl-layers';
 import '@maptalks/transcoders.draco';
@@ -94,7 +95,7 @@ export default class FTGeo3DTilesLayer {
     this.layer.addTo(this.viewer.groupLayer);
     this.switchVisible(options.enable);
     this.showUserStyle = this.styleConfig.enable;
-    this.layer.on(
+    this.layer.once(
       'tileload',
       throttle(() => {
         this.updateMeshes(this.showUserStyle);
@@ -114,6 +115,53 @@ export default class FTGeo3DTilesLayer {
   }
 
   updateMeshes(isOpen) {
+    this.layer.cancelAllHighlight();
+    if (!isOpen) return;
+    const highlightList = this.getHighLightList();
+    this.layer.highlight(highlightList);
+  }
+
+  getHighLightList() {
+    const { fillKey, filterArr, fillType } = this.styleConfig;
+    let highlightList = [];
+    if (fillType === 'string') {
+      // eslint-disable-next-line sonarjs/no-identical-functions
+      highlightList = Object.keys(filterArr).map((v) => {
+        return {
+          color: filterArr[v].color,
+          id: v,
+          key: fillKey,
+          filter: (name) => {
+            return name === v;
+          },
+          opacity: 1
+        };
+      });
+    } else if (fillType === 'number') {
+      const keys = Object.keys(filterArr).sort((a, b) => parseInt(a) - parseInt(b));
+      if (keys.length < 1) return highlightList;
+      const filterNumber = (min, max) => {
+        return function (name) {
+          const a = Number(name);
+          // eslint-disable-next-line no-restricted-globals
+          if (isNaN(a)) return false;
+          return a > min && a <= max;
+        };
+      };
+      for (let i = 1, len = keys.length; i < len; i += 1) {
+        highlightList.push({
+          color: filterArr[keys[i]].color,
+          id: `${fillKey}-${keys[i - 1]}-${keys[i]}`,
+          key: fillKey,
+          filter: filterNumber(keys[i - 1], keys[i]),
+          opacity: 1
+        });
+      }
+    }
+    return highlightList;
+  }
+
+  _updateMeshes(isOpen) {
     const { fillKey, filterArr } = this.styleConfig;
     if (!this.layer?.getRenderer()?.painter) return;
     this.paintedMeshes = this.layer.getRenderer().painter.getPaintedMeshes();
