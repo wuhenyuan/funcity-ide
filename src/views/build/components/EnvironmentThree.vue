@@ -334,6 +334,15 @@
                   showInput
                   @change="handleSceneChange(subItem, config)"
                 />
+                <ftSliderInput
+                  v-if="config.type === `slider-input`"
+                  :min="config.min"
+                  :max="config.max"
+                  :step="config.step"
+                  showInput
+                  v-model="state[subItem.model][config.model]"
+                  @change="handleSceneChange(subItem, config)"
+                />
                 <el-select
                   v-model="state[subItem.model][config.model]"
                   v-if="config.type === 'select'"

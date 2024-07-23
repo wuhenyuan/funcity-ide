@@ -62,6 +62,13 @@ export const cityData = [
       ambient: {
         HDR: ''
       },
+      directionLight: {
+        enable: true,
+        directionX: -0.35,
+        directionY: -0.35,
+        directionZ: -0.55,
+        color: 'rgb(255,255,255)'
+      },
       skyBox: {
         enable: true,
         skyboxData: {
@@ -255,12 +262,6 @@ export const cityData = [
         attribution: false,
         zoomControl: false,
         spatialReference: {},
-        dirctionLight: {
-          dirctionX: -0.35,
-          dirctionY: -0.35,
-          dirctionZ: -0.55,
-          color: 'rgb(255,255,255)'
-        },
         lights: {
           directional: {
             color: [1, 0.6352941176470588, 0.40784313725490196],

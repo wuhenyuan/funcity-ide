@@ -209,21 +209,14 @@
               @change="handleChange('url', state.data.rightSideOptions.url, _)"
             />
           </el-form-item>
-          <el-form-item label="环境光">
+          <!--<el-form-item label="环境光">
             <ft-color-picker
               v-model="state.ambientLight"
               format="rgb"
               :showInput="true"
               @change="handleChange('ambientLight', state.ambientLight, _)"
             />
-          </el-form-item>
-          <!-- <el-form-item label="设为底图">
-          <el-checkbox
-            :disabled="!isBaseLayer"
-            v-model="state.data.rightSideOptions.isBaseLayer"
-            @change="handleChange('isBaseLayer', state.data.rightSideOptions.isBaseLayer)"
-          />
-        </el-form-item> -->
+          </el-form-item>-->
         </el-collapse-item>
         <ft-collapse-item
           title="样式编辑"
