@@ -3,8 +3,9 @@
  * @Author: Liu
  * @Date: 2024-05-21 16:57:26
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-07-12 18:02:29
+ * @LastEditTime: 2024-07-22 15:05:00
  */
+import { debounce } from 'lodash';
 import { Raycaster, Vector2, Vector3 } from '../../lib/three144';
 import { eventEmit, addEventListener } from '../eventHandle/eventHandle';
 import TransformControl from '../../effects/transformControls';
@@ -40,7 +41,8 @@ export default class EventBus {
     this.transformControls.setSize(50);
     this.layer.addMesh(this.transformControls);
 
-    this.initMouseEvent();
+    // this.initMouseEvent();
+    this._initMouseEvent();
     this.initListener();
     this.enable = true;
   }
@@ -82,6 +84,45 @@ export default class EventBus {
 
   /**
    * @description 注册点击地图事件
+   */
+  _initMouseEvent() {
+    // 地图拖动时不可以点击
+    this.layer.map.addEventListener('movestart dragrotatestart', () => {
+      this.moving = true;
+    });
+    // 增加debounce，让click事件先行
+    this.layer.map.addEventListener(
+      'moveend dragrotateend',
+      debounce(() => {
+        this.moving = false;
+      }, 300)
+    );
+    const dom =
+      document.querySelector('.maptalks-canvas-layer') ||
+      document.querySelector('.ftcity-canvas-layer');
+    dom.addEventListener(
+      'click',
+      debounce((e) => {
+        if (!this.enable || this.moving) return;
+        this.pointer = new Vector2();
+        this.pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+        this.pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+        this.initMeshes();
+        this.activeMeshChose();
+        // fire ft-click
+        const params = {
+          x: e.x,
+          y: e.y,
+          offsetX: e.offsetX,
+          offsetY: e.offsetY
+        };
+        this.layer.map.fire('ft-click', params);
+      }, 200)
+    );
+  }
+
+  /**
+   * @description 注册点击地图事件,由于点击投影到天空盒上的物体无法点击，已摒弃
    */
   initMouseEvent() {
     this.layer.map.addEventListener('click', (e) => {
