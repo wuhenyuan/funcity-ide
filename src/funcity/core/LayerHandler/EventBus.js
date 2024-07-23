@@ -140,7 +140,7 @@ export default class EventBus {
         name: layertype === 'modelLayer' ? parentMesh.children[0].name : name,
         options: userData
       };
-      eventEmit('sendInfo', this.activeInfo);
+      // eventEmit('sendInfo', this.activeInfo);
     } else this.transformControls.controls.detach();
   }
 

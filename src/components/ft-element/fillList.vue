@@ -50,7 +50,7 @@
             <template v-else>
               <ft-input
                 type="text"
-                :disabled="!index"
+                :disabled="allowDelete ? false : !index"
                 v-model="item.label"
                 @change="handleInput(item)"
                 class="stringList"
@@ -91,7 +91,7 @@
             <!-- 删除当前条/第一条不可删除 -->
             <div
               class="iocnfont iconfont-closeToHomepage dialog-fill-list-close"
-              @click="removeList(item, index)"
+              @click="removeList(item, index, allowDelete)"
             ></div>
           </div>
         </div>
@@ -127,6 +127,7 @@ import { cloneDeep } from 'lodash';
 import { defineProps, defineEmits, nextTick, onMounted, reactive, watch, computed, ref } from 'vue';
 import { aseSort } from '@/utils/util';
 import { setMinioUrl } from '@/config';
+import { Tools } from '@/funcity';
 
 const props = defineProps({
   modelValue: { type: String },
@@ -135,6 +136,7 @@ const props = defineProps({
   filterList: { type: Array, default: () => ['color'] },
   // 列表类型/color/img
   markerType: { type: String, default: 'color' },
+  allowDelete: { type: Boolean, default: false },
   nameList: {
     type: Object,
     default: () => {
@@ -171,6 +173,11 @@ const listBgStyle = (item) => {
   if (markerType.value !== 'color') {
     const url = filterList.value.length > 1 ? item[filterList.value[1]] : item[filterList.value[0]];
     style = `url(${setMinioUrl(url)})`;
+  } else if (item.color instanceof Array) {
+    const { color } = item;
+    style = Tools.stringifyColor(Tools.resolveRGB(color[0], color[1], color[2]));
+  } else {
+    style = item.color;
   }
   return style;
 };
@@ -363,9 +370,9 @@ const cancelAdd = () => {
   state.addModel = null;
 };
 // 删除当前条
-const removeList = (item, index) => {
+const removeList = (item, index, allowDelete) => {
   const values = Object.keys(state.modelData);
-  if (index === 0) {
+  if (index === 0 && !allowDelete) {
     ElMessage.warning('最后一个不允许删除');
     return;
   }
