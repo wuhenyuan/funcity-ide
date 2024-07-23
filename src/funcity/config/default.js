@@ -725,7 +725,6 @@ export const Geo3DTilesDefault = {
     offset: [0, 0],
     url: '',
     heightOffset: 0,
-    ambientLight: [0.2, 0.2, 0.2],
     styleConfig: {
       enable: false,
       fillKey: '',
