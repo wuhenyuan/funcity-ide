@@ -225,6 +225,60 @@
           />
         </el-form-item> -->
         </el-collapse-item>
+        <ft-collapse-item
+          title="样式编辑"
+          :isDisabled="true"
+          v-model:disabled="state.data.rightSideOptions.styleConfig.enable"
+          switchShow
+          @handleVisible="handleChange('enable', state.data.rightSideOptions.styleConfig.enable, _)"
+        >
+          <el-form-item label="填充类型">
+            <div class="flex flex-100">
+              <ft-input
+                style="margin-right: 10px"
+                v-model="state.data.rightSideOptions.styleConfig.fillKey"
+                @change="handleChange('fillKey', state.data.rightSideOptions, _)"
+              />
+              <ft-select
+                :dic="tilesFillType"
+                v-model="state.data.rightSideOptions.styleConfig.fillType"
+                @change="handleChange('fillType', state.data.rightSideOptions, _)"
+              />
+            </div>
+          </el-form-item>
+          <el-form-item label="填充颜色">
+            <ftFillList
+              v-if="state.data.rightSideOptions.styleConfig.fillType === 'string'"
+              v-model="state.data.rightSideOptions.styleConfig.filterArrString"
+              :width="214"
+              :type="state.data.rightSideOptions.styleConfig.fillType"
+              :filterList="['color']"
+              :allowDelete="true"
+              @change="
+                handleChange(
+                  'filterArrString',
+                  state.data.rightSideOptions.styleConfig.filterArrString,
+                  _
+                )
+              "
+            />
+            <ftFillList
+              v-else
+              v-model="state.data.rightSideOptions.styleConfig.filterArrNumber"
+              :width="214"
+              :type="state.data.rightSideOptions.styleConfig.fillType"
+              :filterList="['color']"
+              :allowDelete="true"
+              @change="
+                handleChange(
+                  'filterArrNumber',
+                  state.data.rightSideOptions.styleConfig.filterArrNumber,
+                  _
+                )
+              "
+            />
+          </el-form-item>
+        </ft-collapse-item>
       </el-collapse>
       <el-collapse v-else v-model="state.layerActive" class="layer-collapse">
         <template v-if="state.data.type === 'TileLayer'">
@@ -2464,6 +2518,11 @@ const state = reactive({
   positonLabel: ['X', 'Y', 'Z'],
   ambientLight: null
 });
+const tilesFillType = [
+  { id: 1, label: 'Number', value: 'number' },
+  { id: 2, label: 'String', value: 'string' }
+  // { id: 3, label: 'Boolean', value: 'boolean' }
+];
 const dateTypeArr = {
   line: layerLinesDic,
   point: layerPointsDic,
