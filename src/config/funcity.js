@@ -62,13 +62,6 @@ export const cityData = [
       ambient: {
         HDR: ''
       },
-      directionLight: {
-        enable: true,
-        directionX: -0.35,
-        directionY: -0.35,
-        directionZ: -0.55,
-        color: 'rgb(255,255,255)'
-      },
       skyBox: {
         enable: true,
         skyboxData: {
