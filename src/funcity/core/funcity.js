@@ -5,7 +5,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-11-29 15:54:21
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-07-10 14:50:39
+ * @LastEditTime: 2024-07-24 15:43:33
  * @Description:Funcity 根模块，用于挂载各个组件
  */
 /* eslint-disable class-methods-use-this */
@@ -56,7 +56,7 @@ export class Funcity {
     } else {
       curconfig = config;
     }
-    const result = EventHandle.formatConfig(curconfig);
+    const result = this.formatConfig(curconfig);
     const threeConfig = curconfig.environment;
 
     // 导出模板配置
@@ -75,7 +75,7 @@ export class Funcity {
   formatConfig(config) {
     const params = config;
 
-    const { dirctionLight, shadow, viewpoint, specialEffects } = params.maptalksMap.options;
+    const { lights, shadow, viewpoint, specialEffects } = params.maptalksMap.options;
     const { ambient, skyBox } = params.environment;
 
     const data = {
@@ -87,7 +87,7 @@ export class Funcity {
       },
       extent: params.maptalksMap.extent || { xmin: 0, ymin: 0, xmax: 180, ymax: 90 },
       ambient,
-      dirctionLight,
+      lights,
       shadow,
       skyBox,
       viewpoint,
@@ -112,7 +112,7 @@ export class Funcity {
     const map = new maptalks.Map(dom, {
       ...config.defaultView,
       lights: {
-        ...mapConfig.lights
+        ...config.lights
       },
       maxExtent: new maptalks.Extent(
         viewpoint.minExtent[0],
@@ -312,6 +312,7 @@ export class Funcity {
       this.envManager = new EnvManager(viewer);
       Object.keys(this.envManager).forEach((key) => {
         Object.keys(this.envManager[key]).forEach((subKey) => {
+          if (key === 'ambient' || key === 'dirctionLight') return;
           if (config[key]) {
             this.envManager[key][subKey] = config[key][subKey];
           }
