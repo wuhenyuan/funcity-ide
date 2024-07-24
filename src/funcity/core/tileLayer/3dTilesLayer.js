@@ -4,7 +4,7 @@
  * @Author: Liu
  * @Date: 2024-05-11 15:40:35
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-07-23 17:28:26
+ * @LastEditTime: 2024-07-24 14:21:44
  */
 import { Geo3DTilesLayer } from '@maptalks/gl-layers';
 import '@maptalks/transcoders.draco';
@@ -119,6 +119,51 @@ export default class FTGeo3DTilesLayer {
     this.layer.highlight(highlightList);
   }
 
+  /**
+   * @description 取消高亮
+   */
+  cancelAllHighlight() {
+    this.layer.cancelAllHighlight();
+  }
+
+  /**
+   * @description 取消高亮
+   * @param {string | Array} keys 高亮id
+   */
+  cancelHighlight(keys) {
+    let highlightKeys = keys;
+    if (!Array.isArray(keys)) {
+      highlightKeys = [keys];
+    }
+    this.layer.cancelHighlight(highlightKeys);
+  }
+
+  /**
+   * @description 高亮构件
+   * @param {string} fillKey 属性值
+   * @param {Array} list 数组
+   * @param {Object} options 样式配置
+   */
+  highlight(fillKey, list, options = {}) {
+    const opts = { opacity: 1, color: '#ffffff', ...options };
+    const { opacity, color } = opts;
+    const highlightList = list.map((v) => {
+      return {
+        color,
+        id: v,
+        key: fillKey,
+        filter: (name) => {
+          return name === v;
+        },
+        opacity
+      };
+    });
+    this.layer.highlight(highlightList);
+  }
+
+  /**
+   * @description 根据fillType返回highlightList
+   */
   getHighLightList() {
     const { fillKey, filterArr, fillType } = this.styleConfig;
     let highlightList = [];
