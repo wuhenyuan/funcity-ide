@@ -253,7 +253,7 @@ export const LineGeojsonRightOptions = {
       type: 'round-tube', // square-tube,round-tube
       radialSegments: 8,
       metric: 'm', // cm, m
-      lineWidthKey: 'size',
+      lineWidthKey: '',
       lineWidthVal: 10
     },
     symbol: {
