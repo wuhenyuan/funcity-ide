@@ -42,6 +42,7 @@ export default class Model extends BaseObject {
     const { position, scale, rotation, isAnimationPlay, isAnimationLoop, renderOrder, colorSpace } =
       this.options.rightSideOptions;
     loader.load(setMinioUrl(url, this.viewer.baseUrl), (model) => {
+      model.cid = id;
       const child = model.scene;
       child.up = new THREE.Vector3(0, 0, 1);
       child.name = name;
@@ -67,6 +68,7 @@ export default class Model extends BaseObject {
       if (colorSpace) {
         this.setColorSpace(colorSpace);
       }
+      this.getObject3d().cid = id;
       this.getObject3d().name = '模型';
       this.setScale(scale);
       this.setRotation(rotation);
@@ -245,7 +247,7 @@ export default class Model extends BaseObject {
     // 从场景中移除模型
     // this.viewer.threeLayer.getScene().remove(this.object3d);
     // 将模型从模型编辑器中移除
-    window.viewer.funcity.layerHandler.eventBus.transformControls.controls.detach();
+    window.viewer.funcity.layerClickHandle.transformControls.controls.detach();
     this.object3d.remove();
     // 清除材质和纹理
     this.object3d.traverse((child) => {

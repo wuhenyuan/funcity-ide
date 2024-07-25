@@ -18,7 +18,7 @@ import * as THREE from '../lib/three144';
 // import { setMinioUrl } from '../config';
 
 export default class Building extends BaseObject {
-  constructor(geometry, centerPT, material, options, viewer, name) {
+  constructor(geometry, centerPT, material, options, viewer, name, id) {
     const opts = maptalks.Util.extend(
       {},
       {
@@ -37,6 +37,7 @@ export default class Building extends BaseObject {
     this.object3d = new THREE.Mesh(geometry, this.buildingMaterial);
     this.object3d.__parent = this;
     this.object3d.name = name;
+    this.getObject3d().cid = id;
     this.object3d.userData = this.options.options;
     // this._createMesh(this.buildingGeometry, this.buildingMaterial);
     this.getObject3d().position.copy(this.centerPt);

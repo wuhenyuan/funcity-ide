@@ -73,10 +73,10 @@ export default class GeoPolygon {
       const { renderType } = this.curOptions;
       let meshs = null;
       if (renderType === '水体效果') {
-        meshs = this.createWater(this.jsondata, this.curOptions, this.center);
+        meshs = this.createWater(this.jsondata, this.curOptions, this.center, this.options.id);
       } else {
         this.geometrys = await this.createGeometryByopt(features);
-        meshs = this.createBuilding();
+        meshs = this.createBuilding(this.options.id);
       }
       viewer.threeLayer.addMesh(meshs);
       this.layer = {
@@ -150,13 +150,13 @@ export default class GeoPolygon {
     this.watergeometry = watergeometry;
   }
 
-  createWater(data, rightSideOptions, center) {
+  createWater(data, rightSideOptions, center, id) {
     const meshes = [];
     const opts = {
       options: rightSideOptions.waterStyle,
       center
     };
-    const ocean = new Ocean(data, opts, this.viewer);
+    const ocean = new Ocean(data, opts, this.viewer, id);
     meshes.push(ocean);
     return meshes;
   }
@@ -172,7 +172,7 @@ export default class GeoPolygon {
     return meshes;
   }
 
-  createBuilding() {
+  createBuilding(id) {
     const meshs = [];
     const buildingkeys = Object.keys(this.materials);
     const geoKeys = Object.keys(this.geometrys);
@@ -202,7 +202,8 @@ export default class GeoPolygon {
               curMat[index] ? curMat[index] : curMat,
               { buildingkey: bkey, meshType: 'top', ...this.curOptions },
               this.viewer,
-              this.options.name
+              this.options.name,
+              id
             )
           );
         } else {
@@ -230,7 +231,8 @@ export default class GeoPolygon {
               formerMaterials,
               { buildingkey: bkey, meshType: 'side', ...this.curOptions },
               this.viewer,
-              this.options.name
+              this.options.name,
+              id
             )
           );
         }

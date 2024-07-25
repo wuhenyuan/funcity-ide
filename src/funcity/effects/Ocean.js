@@ -136,7 +136,7 @@ function getOceanGeometry(polygon, layer, centerPt) {
 }
 
 class Ocean extends BaseObject {
-  constructor(geojson, options, viewer) {
+  constructor(geojson, options, viewer, id) {
     options = maptalks.Util.extend({}, OPTIONS, options, { viewer });
     if (!geojson) {
       throw new Error('no water data!');
@@ -157,6 +157,7 @@ class Ocean extends BaseObject {
     water.userData = options;
     this.water = water;
     this.getObject3d().name = 'ocean';
+    this.getObject3d().cid = id;
     this.getObject3d().add(water);
 
     if (!options.options.refractionMap) {

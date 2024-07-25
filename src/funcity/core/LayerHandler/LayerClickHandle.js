@@ -149,13 +149,14 @@ export default class LayerClickHandle {
     const intersects = this.raycaster.intersectObjects(this.meshes);
     if (intersects[0]) {
       const parentMesh = LayerClickHandle.getParentObject(intersects[0].object);
+      const { cid } = parentMesh;
       const { id, layertype, name, userData } = intersects[0].object;
       if (layertype === 'modelLayer') {
         this.transformControls.controls.attach(parentMesh);
         this.transformControls.controls.enabled = true;
       }
       this.activeInfo = {
-        id,
+        id: cid ?? id,
         name: layertype === 'modelLayer' ? parentMesh.children[0].name : name,
         options: userData
       };
