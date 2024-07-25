@@ -148,15 +148,15 @@
               @change="handleEnvChange('ambient')"
             />
           </el-form-item>
-          <el-form-item label="质量">
-            <ft-select
-              v-model="state.ambient.quality"
-              :dic="qualityAll"
-              placeholder="placeholder"
-              @change="handleEnvChange('ambient')"
-            >
-            </ft-select>
-          </el-form-item>
+          <!--<el-form-item label="质量">
+              <ft-select
+                v-model="state.ambient.quality"
+                :dic="qualityAll"
+                placeholder="placeholder"
+                @change="handleEnvChange('ambient')"
+              >
+              </ft-select>
+            </el-form-item>-->
         </ft-collapse-item>
       </template>
       <template v-if="state.sceneActiveTabs === '视角'">
@@ -351,7 +351,7 @@ import { getAllCityLayersEdit } from '@/api/build';
 import { formatDate } from '@/utils/util';
 import { useStore } from 'vuex';
 import { ElMessage } from 'element-plus';
-import { qualityAll } from '@/option/layerConfig';
+// import { qualityAll } from '@/option/layerConfig';
 
 const store = useStore();
 const props = defineProps({
