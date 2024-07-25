@@ -343,7 +343,11 @@ const buildMethod = {
       const labels = [...document.getElementsByClassName('node-label')];
       if (labels) {
         labels.forEach((tag) => {
-          if (tag.innerText === res.name && store.state.active.layerActive.name !== res.name) {
+          if (
+            tag.innerText === res.name &&
+            tag.id === `${res.id}` &&
+            store.state.active.layerActive.id !== res.id
+          ) {
             tag.dispatchEvent(new MouseEvent('click', { bubbles: true }));
           }
         });
