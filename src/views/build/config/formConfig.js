@@ -4,46 +4,7 @@ import { acceptList } from '@/option/config';
 // 外部场景
 export const sceneForm = [
   {
-    name: '有向光',
-    disabled: true,
-    model: 'directionLight',
-    type: 'collapse',
-    subModel: 'enable',
-    config: [
-      {
-        type: `slider-input`,
-        name: '方向 X',
-        model: 'directionX',
-        min: -1,
-        max: 1,
-        step: 0.01
-      },
-      {
-        type: `slider-input`,
-        name: '方向 Y',
-        model: 'directionY',
-        min: -1,
-        max: 1,
-        step: 0.01
-      },
-      {
-        type: `slider-input`,
-        name: '方向 Z',
-        model: 'directionZ',
-        min: -1,
-        max: 1,
-        step: 0.01
-      },
-      {
-        type: 'color',
-        name: '颜色',
-        model: 'color',
-        format: 'rgb'
-      }
-    ]
-  },
-  {
-    name: '环境光',
+    name: 'HDR',
     disabled: false,
     model: 'ambient',
     type: 'collapse',
