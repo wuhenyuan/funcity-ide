@@ -72,8 +72,9 @@ export default class EnvManager {
           if (property === 'color') {
             const arr = Tools.parseColor(value);
             this._map.options.lights.directional.color = Tools.normalizeRGB(...arr);
+          } else {
+            this._map.options.lights.directional.direction[DIRECTION[property]] = value;
           }
-          this._map.options.lights.directional.direction[DIRECTION[property]] = value;
           this.updateDirLight();
           return true;
         }

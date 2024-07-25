@@ -2480,7 +2480,7 @@ import { formatDate } from '@/utils/util';
 // import { formatDate, mergeData } from '@/utils/util';
 import polygonConfig from '@/views/build/components/configuration/polygonConfig.vue';
 import { strToJson } from '@/funcity/utils/util';
-import { formatColor } from '@/funcity/core/tileLayer/3dTilesLayer';
+// import { formatColor } from '@/funcity/core/tileLayer/3dTilesLayer';
 import { addEventListener } from '@/funcity/core/eventHandle/eventHandle';
 import ColorRibbon from '@/components/ft-element/color-ribbon.vue';
 // import {
@@ -2537,9 +2537,9 @@ const heightKey = ref(null);
 
 const handleChange = (name, value, configName) => {
   const config = { ...state.data, updatedTime: formatDate() };
-  if (name === 'ambientLight') {
-    config.rightSideOptions.ambientLight = formatColor(value);
-  }
+  // if (name === 'ambientLight') {
+  //   config.rightSideOptions.ambientLight = formatColor(value);
+  // }
   let params = {
     id: state.data.id,
     historyName: '图层编辑',
@@ -2657,13 +2657,13 @@ watch(
   }
 );
 
-watch(
-  () => state.data.rightSideOptions?.ambientLight,
-  (n) => {
-    if (state.data.name === '倾斜摄影') state.ambientLight = formatColor(n);
-  },
-  { immediate: true }
-);
+// watch(
+//   () => state.data.rightSideOptions?.ambientLight,
+//   (n) => {
+//     if (state.data.name === '倾斜摄影') state.ambientLight = formatColor(n);
+//   },
+//   { immediate: true }
+// );
 
 watch(
   () => store.state.mutual.file,
