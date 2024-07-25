@@ -76,9 +76,16 @@ export default class TubeLine {
     const { lineWidthKey, lineWidthVal } = config;
     let lineWidth = null;
     if (lineWidthKey) {
+      // lineWidth = {
+      //   type: 'identity',
+      //   property: lineWidthKey
+      // };
       lineWidth = {
-        type: 'identity',
-        property: lineWidthKey
+        default: 10,
+        type: 'calculate-interpolate',
+        // String 可选，属性名。如果设置了property，则会读取feature的属性作为输入值，如果不设置，则会用map的zoom作为输入值。
+        property: lineWidthKey,
+        stops: ['*', lineWidthKey, lineWidthVal]
       };
     } else {
       lineWidth = lineWidthVal;
