@@ -21,6 +21,11 @@ const DIRECTION = {
   dirctionY: 1,
   dirctionZ: 2
 };
+const AMBIENT = {
+  hue: 0,
+  saturability: 1,
+  brightness: 2
+};
 export default class EnvManager {
   constructor(viewer) {
     this.viewer = viewer;
@@ -170,6 +175,16 @@ export default class EnvManager {
           target[property] = value;
           if (property === 'HDR') {
             this.setThreeHdr(target);
+          } else if (
+            property === 'hue' ||
+            property === 'saturability' ||
+            property === 'brightness'
+          ) {
+            this._map.options.lights.ambient.hsv[AMBIENT[property]] = value;
+          } else if (property === 'quality') {
+            this._map.options.lights.ambient.resource.prefilterCubeSize = value;
+          } else {
+            this._map.options.lights.ambient[property] = value;
           }
           return true;
         }

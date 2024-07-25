@@ -57,6 +57,107 @@
             ></el-switch>
           </el-form-item>
         </div>
+        <ft-collapse-item title="有向光" switchShow>
+          <el-form-item label="方向 X">
+            <ftSliderInput
+              :min="-1"
+              :max="1"
+              :step="0.01"
+              showInput
+              v-model="state.dirctionLight.dirctionX"
+              @change="handleEnvChange('dirctionLight')"
+            />
+          </el-form-item>
+          <el-form-item label="方向 Y">
+            <ftSliderInput
+              :min="-1"
+              :max="1"
+              :step="0.01"
+              showInput
+              v-model="state.dirctionLight.dirctionY"
+              @change="handleEnvChange('dirctionLight')"
+            />
+          </el-form-item>
+          <el-form-item label="方向 Z">
+            <ftSliderInput
+              :min="-1"
+              :max="1"
+              :step="0.01"
+              showInput
+              v-model="state.dirctionLight.dirctionZ"
+              @change="handleEnvChange('dirctionLight')"
+            />
+          </el-form-item>
+          <el-form-item label="颜色">
+            <ft-color-picker
+              v-model="state.dirctionLight.color"
+              format="rgb"
+              showInput
+              @change="handleEnvChange('dirctionLight')"
+            />
+          </el-form-item>
+        </ft-collapse-item>
+        <ft-collapse-item title="环境光" switchShow>
+          <el-form-item label="色相">
+            <ftSliderInput
+              :min="-1"
+              :max="1"
+              :step="0.01"
+              showInput
+              v-model="state.ambient.hue"
+              @change="handleEnvChange('ambient')"
+            />
+          </el-form-item>
+          <el-form-item label="饱和度">
+            <ftSliderInput
+              :min="-1"
+              :max="1"
+              :step="0.01"
+              showInput
+              v-model="state.ambient.saturability"
+              @change="handleEnvChange('ambient')"
+            />
+          </el-form-item>
+          <el-form-item label="明度">
+            <ftSliderInput
+              :min="-1"
+              :max="1"
+              :step="0.01"
+              showInput
+              v-model="state.ambient.brightness"
+              @change="handleEnvChange('ambient')"
+            />
+          </el-form-item>
+          <el-form-item label="曝光">
+            <ftSliderInput
+              :min="-1"
+              :max="1"
+              :step="0.01"
+              showInput
+              v-model="state.ambient.exposure"
+              @change="handleEnvChange('ambient')"
+            />
+          </el-form-item>
+          <el-form-item label="方向">
+            <ftSliderInput
+              :min="-180"
+              :max="180"
+              :step="1"
+              showInput
+              v-model="state.ambient.orientation"
+              @change="handleEnvChange('ambient')"
+            />
+          </el-form-item>
+          <el-form-item label="质量">
+            <ft-select
+              v-model="state.ambient.quality"
+              :dic="qualityAll"
+              placeholder="placeholder"
+              @change="handleEnvChange('ambient')"
+            >
+            </ft-select>
+          </el-form-item>
+        </ft-collapse-item>
       </template>
       <template v-if="state.sceneActiveTabs === '视角'">
         <el-button class="cameraView purple" @click="getCameraView('reset')">
@@ -250,23 +351,8 @@ import { getAllCityLayersEdit } from '@/api/build';
 import { formatDate } from '@/utils/util';
 import { useStore } from 'vuex';
 import { ElMessage } from 'element-plus';
+import { qualityAll } from '@/option/layerConfig';
 
-const state = reactive({
-  sceneActiveTabs: '特效',
-  sceneActive: '有向光',
-  romasTabs: '视角1',
-  romasTabsIndex: 0,
-  effectsActive: '开启后处理',
-  sceneTabs: [
-    { id: 1, label: '特效' },
-    { id: 2, label: '视角' }
-  ],
-  active: '',
-  envConfig: {},
-  sceneConfig: null,
-  specialEffectsConfig: null,
-  viewsConfig: null
-});
 const store = useStore();
 const props = defineProps({
   envData: {
@@ -282,6 +368,25 @@ const props = defineProps({
 });
 const moduleId = computed(() => {
   return props.moduleId;
+});
+const enviromentData = computed(() => {
+  return props.envData;
+});
+const state = reactive({
+  sceneActiveTabs: '特效',
+  sceneActive: '有向光',
+  romasTabs: '视角1',
+  romasTabsIndex: 0,
+  effectsActive: '开启后处理',
+  sceneTabs: [
+    { id: 1, label: '特效' },
+    { id: 2, label: '视角' }
+  ],
+  active: '',
+  envConfig: {},
+  ...enviromentData.value,
+  specialEffectsConfig: null,
+  viewsConfig: null
 });
 // const romesTabsName = computed(() => {
 //   return state.viewsConfig.roams.map((item, index) => `视角${index + 1}`);
@@ -311,6 +416,12 @@ const handleUpdate = (name) => {
     stateId: store.state.active.updateActiveState.tableId || 0
   };
   return getAllCityLayersEdit(params);
+};
+
+const handleEnvChange = (name) => {
+  const envData = ref(props.envData);
+  envData.value[name] = state[name];
+  handleUpdate(name);
 };
 
 // eslint-disable-next-line sonarjs/cognitive-complexity
