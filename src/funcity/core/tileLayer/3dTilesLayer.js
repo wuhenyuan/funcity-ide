@@ -17,14 +17,14 @@ import { eventEmit } from '../eventHandle/eventHandle';
 import { generateRandom } from '../../utils/common';
 import Tools from '../../utils/Tools';
 
-export const formatColor = (rgb) => {
-  if (typeof rgb === 'string') {
-    const match = rgb.match(/^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/);
-    return [Number(match[1]) / 255, Number(match[2]) / 255, Number(match[3]) / 255];
-  }
-  const [r, g, b] = rgb.map((colorPart) => Math.round(colorPart * 255));
-  return `rgb(${r}, ${g}, ${b})`;
-};
+// export const formatColor = (rgb) => {
+//   if (typeof rgb === 'string') {
+//     const match = rgb.match(/^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/);
+//     return [Number(match[1]) / 255, Number(match[2]) / 255, Number(match[3]) / 255];
+//   }
+//   const [r, g, b] = rgb.map((colorPart) => Math.round(colorPart * 255));
+//   return `rgb(${r}, ${g}, ${b})`;
+// };
 
 export default class FTGeo3DTilesLayer {
   constructor(viewer, options) {
@@ -38,7 +38,7 @@ export default class FTGeo3DTilesLayer {
   }
 
   initOpts(options) {
-    const { maxGPUMemory, offset, url, heightOffset, ambientLight, maximumScreenSpaceError } =
+    const { maxGPUMemory, offset, url, heightOffset, maximumScreenSpaceError } =
       options ?? this.options.rightSideOptions;
     this.opts = {
       maxGPUMemory,
@@ -47,7 +47,7 @@ export default class FTGeo3DTilesLayer {
         {
           url,
           heightOffset,
-          ambientLight,
+          // ambientLight,
           maximumScreenSpaceError
         }
       ]
@@ -247,7 +247,7 @@ export default class FTGeo3DTilesLayer {
       case 'url':
       case 'maxGPUMemory':
       case 'maximumScreenSpaceError':
-      case 'ambientLight':
+        // case 'ambientLight':
         this.updateConfig(key, value);
         break;
       case 'enable':
