@@ -6,6 +6,7 @@
  * @LastEditors: chris.c Chris.C@frontop.cn
  * @LastEditTime: 2024-07-24 14:21:44
  */
+
 import { Geo3DTilesLayer } from '@maptalks/gl-layers';
 import '@maptalks/transcoders.draco';
 // eslint-disable-next-line import/no-extraneous-dependencies
@@ -76,13 +77,16 @@ export default class FTGeo3DTilesLayer {
     }
     this.layer = new Geo3DTilesLayer(this.options.id || generateRandom(), this.opts);
     this.layer.userdata = this.options;
-    // const ftClickHandler = (e) => {
-    //   const cp = { x: e.offsetX, y: e.offsetY };
-    //   const pick = this.layer.identifyAtPoint(cp);
-    //   console.log(pick);
-    // };
-    // this.viewer.map.removeEventListener('ft-click', ftClickHandler);
-    // this.viewer.map.addEventListener('ft-click', ftClickHandler);
+    const ftClickHandler = (e) => {
+      const cp = { x: e.offsetX, y: e.offsetY };
+      const pick = this.layer.identifyAtPoint(cp);
+      if (pick[0]) {
+        eventEmit('sendInfo', { ...pick[0], options: this.options });
+      }
+      console.log(pick);
+    };
+    this.viewer.map.removeEventListener('ft-click', ftClickHandler);
+    this.viewer.map.addEventListener('ft-click', ftClickHandler);
 
     if (options.onload) {
       options.onload();

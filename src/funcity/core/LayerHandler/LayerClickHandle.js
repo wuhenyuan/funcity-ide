@@ -5,6 +5,7 @@
  * @LastEditors: Liu
  * @LastEditTime: 2024-06-27 17:09:17
  */
+import { debounce } from 'lodash';
 import { Raycaster, Vector2, Vector3 } from '../../lib/three144';
 import { eventEmit, addEventListener } from '../eventHandle/eventHandle';
 import TransformControl from '../../effects/transformControls';
@@ -39,8 +40,9 @@ export default class LayerClickHandle {
     });
     this.transformControls.setSize(50);
     this.layer.addMesh(this.transformControls);
-    this.initMouseEvent();
+    this._initMouseEvent();
     this.initModelEditListener();
+    this.enable = true;
   }
 
   // 遍历场景模型
@@ -90,27 +92,67 @@ export default class LayerClickHandle {
   //   });
   // }
 
+  // /**
+  //  * @description 注册点击地图事件
+  //  */
+  // initMouseEvent() {
+  //   this.layer.map.addEventListener('click', (e) => {
+  //     if (!this.enable) return;
+  //     this.pointer = new Vector2();
+  //     this.pointer.x = (e.viewPoint.x / window.innerWidth) * 2 - 1;
+  //     this.pointer.y = -(e.viewPoint.y / window.innerHeight) * 2 + 1;
+  //     this.initMeshes();
+  //     this.activeMeshChose();
+  //     // 注册maptalks事件
+  //     const hasEventLayers = this.viewer.map.getLayer('group').getLayers();
+  //     hasEventLayers.forEach((helyr) => {
+  //       if (!helyr.castomClick || !helyr.identify) return;
+  //       const identifyData = helyr.identify(e.coordinate)[0];
+  //       console.log(identifyData);
+  //       if (identifyData) {
+  //         helyr.castomClick({ ...identifyData, options: helyr.userdata });
+  //       }
+  //     });
+  //   });
+  // }
+
   /**
    * @description 注册点击地图事件
    */
-  initMouseEvent() {
-    this.layer.map.addEventListener('click', (e) => {
-      if (!this.enable) return;
-      this.pointer = new Vector2();
-      this.pointer.x = (e.viewPoint.x / window.innerWidth) * 2 - 1;
-      this.pointer.y = -(e.viewPoint.y / window.innerHeight) * 2 + 1;
-      this.initMeshes();
-      this.activeMeshChose();
-      // 注册maptalks事件
-      const hasEventLayers = this.viewer.map.getLayer('group').getLayers();
-      hasEventLayers.forEach((helyr) => {
-        if (!helyr.castomClick || !helyr.identify) return;
-        const identifyData = helyr.identify(e.coordinate)[0];
-        if (identifyData) {
-          helyr.castomClick({ ...identifyData, options: helyr.userdata });
-        }
-      });
+  _initMouseEvent() {
+    // 地图拖动时不可以点击
+    this.layer.map.addEventListener('movestart dragrotatestart', () => {
+      this.moving = true;
     });
+    // 增加debounce，让click事件先行
+    this.layer.map.addEventListener(
+      'moveend dragrotateend',
+      debounce(() => {
+        this.moving = false;
+      }, 300)
+    );
+    const dom =
+      document.querySelector('.maptalks-canvas-layer') ||
+      document.querySelector('.ftcity-canvas-layer');
+    dom.addEventListener(
+      'click',
+      debounce((e) => {
+        if (!this.enable || this.moving) return;
+        this.pointer = new Vector2();
+        this.pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+        this.pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+        this.initMeshes();
+        this.activeMeshChose();
+        // fire ft-click
+        const params = {
+          x: e.x,
+          y: e.y,
+          offsetX: e.offsetX,
+          offsetY: e.offsetY
+        };
+        this.layer.map.fire('ft-click', params);
+      }, 200)
+    );
   }
 
   initModelEditListener() {
@@ -149,14 +191,13 @@ export default class LayerClickHandle {
     const intersects = this.raycaster.intersectObjects(this.meshes);
     if (intersects[0]) {
       const parentMesh = LayerClickHandle.getParentObject(intersects[0].object);
-      const { cid } = parentMesh;
       const { id, layertype, name, userData } = intersects[0].object;
       if (layertype === 'modelLayer') {
         this.transformControls.controls.attach(parentMesh);
         this.transformControls.controls.enabled = true;
       }
       this.activeInfo = {
-        id: cid ?? id,
+        id,
         name: layertype === 'modelLayer' ? parentMesh.children[0].name : name,
         options: userData
       };
