@@ -1,4 +1,4 @@
-import { GLTFLayer, MultiGLTFMarker } from '@maptalks/gl-layers';
+import { MultiGLTFMarker, GLTFLayer } from '@maptalks/gl-layers';
 import * as maptalks from 'maptalks';
 import { setMinioUrl } from '@/funcity/config';
 
@@ -14,9 +14,8 @@ export default class ModelPoint {
   }
 
   create(config, options) {
+    const { maxZoom, minZoom } = config.rightSideOptions;
     const {
-      maxZoom,
-      minZoom,
       url,
       shadow,
       rotation,

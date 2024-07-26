@@ -345,8 +345,8 @@ const buildMethod = {
         labels.forEach((tag) => {
           if (
             tag.innerText === res.name &&
-            tag.id === `${res.id}` &&
-            store.state.active.layerActive.id !== res.id
+            tag.id === `${res.layerId}` &&
+            store.state.active.layerActive.id !== res.layerId
           ) {
             tag.dispatchEvent(new MouseEvent('click', { bubbles: true }));
           }
