@@ -203,7 +203,6 @@ export default class LayerClickHandle {
         name: layertype === 'modelLayer' ? parentMesh.children[0].name : name,
         options: userData
       };
-      console.log(this.activeInfo);
       eventEmit('sendInfo', this.activeInfo);
     } else this.transformControls.controls.detach();
   }
