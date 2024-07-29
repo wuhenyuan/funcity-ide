@@ -257,7 +257,7 @@ export const cityData = [
         spatialReference: {},
         lights: {
           directional: {
-            color: [1, 0.6352941176470588, 0.40784313725490196],
+            color: [1, 1, 1],
             direction: [0.13, 0.2, -0.37]
           },
           ambient: {
