@@ -292,3 +292,5 @@ export const setMinioUrl = (url, baseUrl) => {
 export const getLayerDataType = (layer, property = 'dataType') => {
   return threeType[layer.name][property === 'dataType' ? 1 : 0];
 };
+
+export const EPS = 0.000001; // 误差阀值

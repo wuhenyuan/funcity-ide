@@ -45,6 +45,7 @@
     "element-plus": "2.3.14",
     "events": "^3.3.0",
     "fast-deep-equal": "^2.0.1",
+    "heatmap.js": "^2.0.5",
     "html2canvas": "^1.4.1",
     "javascript-obfuscator": "^4.1.0",
     "jszip": "^3.10.1",
