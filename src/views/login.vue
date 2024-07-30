@@ -6,7 +6,15 @@
       <span class="logo-name"> {{ state.systemName }} </span>
     </div>
     <div class="login-layout" ref="loginBox">
-      <div class="login-container enter-x-animation" v-if="!state.btnState">
+      <!-- 注册 -->
+      <registerVue @change="state.btnState = ''" v-if="state.btnState === 'register'"></registerVue>
+      <!-- 忘记密码 -->
+      <forgetPassword
+        @change="state.btnState = ''"
+        v-else-if="state.btnState === 'forget'"
+      ></forgetPassword>
+      <!-- 登录 -->
+      <div class="login-container enter-x-animation" v-else>
         <el-form
           :model="loginForm"
           :rules="rules"
@@ -61,11 +69,6 @@
           </el-form-item>
         </el-form>
       </div>
-      <registerVue @change="state.btnState = ''" v-if="state.btnState === 'register'"></registerVue>
-      <forgetPassword
-        @change="state.btnState = ''"
-        v-if="state.btnState === 'forget'"
-      ></forgetPassword>
     </div>
     <div class="login-footer">
       <span>{{ state.footerMsg }}</span>
