@@ -9,31 +9,56 @@ import {
   UniformsUtils,
   UniformsLib,
   ShaderMaterial
-} from '../../../lib/three144';
+} from 'three';
 import Heatmap from 'heatmap.js';
 import * as turf from '@turf/turf';
 import * as maptalks from 'maptalks';
 import { BaseObject } from 'maptalks.three';
 
 const vertexShader = `
-          varying vec2 vUv;
-          varying float hValue;
-          varying vec3 cl;
-          void main() {
-                  vUv = uv;
-                  vec3 pos = position;
-                  gl_Position = position;
-              }
-        `;
+        varying vec2 vUv;
+        varying vec3 pos;
+        void main() {
+			    vUv = uv;
+			      pos = position;
+		        gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+		    }
+      `;
+
+// const fragmentShader = `
+//   uniform sampler2D heightMap;
+//   uniform float time;
+//   varying vec3 cl;
+//   varying vec3 pos;
+//   varying vec2 vUv;
+//   vec2 tile(vec2 _st, float _zoom){
+//     _st *= _zoom;
+//     return fract(_st);
+//   }
+//   void main() {
+//     vec2 uv = vUv;
+//     vec4 colors = texture2D(heightMap, uv);
+//     gl_FragColor = vec4(colors.rgb, colors.a * clamp(time,0.,1.));
+//   }
+// `;
 
 const fragmentShader = `
-          varying float hValue;
-          varying vec3 cl;
-          void main() {
-            float v = abs(hValue - 1.);
-            gl_FragColor = vec4(cl, .8 - v * v) ;
-              }
-        `;
+      uniform sampler2D heightMap;
+      uniform float time; 
+      varying vec3 cl;
+      varying vec3 pos;
+      varying vec2 vUv;
+      void main() {
+        vec2 uv = vUv;
+        vec4 color = vec4(0.0);
+        float step = 80.;
+        uv *= step;
+        float pct= distance(uv,vec2(floor(uv.x)+0.5,floor(uv.y)+0.5)) *1.5;
+        color = vec4(1.-clamp(pct,0.,.7));
+        vec4 colors = texture2D(heightMap, vec2(vUv.x * 1.,vUv.y * 1.));
+        gl_FragColor = vec4(colors.rgb * color.rgb, colors.a * color.a * clamp(time,0.,1.));
+      }
+    `;
 
 const colorSpace = {
   '.1': '#00008B',
@@ -94,10 +119,10 @@ export default class FTHeatmap extends BaseObject {
     texture.minFilter = LinearFilter;
     texture.magFilter = LinearFilter;
     texture.encoding = sRGBEncoding;
-    const { material, geometry } = this.get2DMesh(texture);
+    const { material, geometry } = this.get3DMesh(texture);
     texture.needsUpdate = true;
     texture.dispose();
-    this.object3d = new Mesh(geometry, material);
+    this._createMesh(geometry, material);
     this.object3d.__parent = this;
     this.getObject3d().position.copy(this.centerPt);
   }
@@ -159,6 +184,32 @@ export default class FTHeatmap extends BaseObject {
     return { material, geometry };
   }
 
+  get3DMesh(texture) {
+    // const material = new MeshBasicMaterial({
+    //   map: texture,
+    //   side: DoubleSide,
+    //   // color: new THREE.Color('#00ff00'),
+    //   transparent: true,
+    //   opacity: 1
+    // });
+    // const geometry = new PlaneGeometry(this.meshWidth, this.meshHeight);
+    const uniforms = {
+      heightMap: { value: texture },
+      time: { type: 'f', value: 0 }
+    };
+    const material = new ShaderMaterial({
+      side: DoubleSide,
+      uniforms: uniforms,
+      vertexShader,
+      fragmentShader,
+      transparent: true,
+      uniformsNeedUpdate: true,
+      fog: false
+    });
+    const geometry = new PlaneGeometry(this.meshWidth, this.meshHeight);
+    return { material, geometry };
+  }
+
   /**
    *  序列化方法
    */
@@ -171,5 +222,10 @@ export default class FTHeatmap extends BaseObject {
    */
   deserialize(data) {
     super.deserialize(data);
+  }
+
+  _animation() {
+    const heatmap = this.getObject3d();
+    heatmap.material.uniforms.time.value += 0.01;
   }
 }

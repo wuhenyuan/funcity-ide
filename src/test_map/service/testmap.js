@@ -14,17 +14,18 @@ export default class TestMap {
   constructor(containerId) {
     this.map = this.createMap(containerId);
     this.threeLayer = new ThreeLayer('threeLayer', {
-      forceRenderOnMoving: false,
-      forceRenderOnRotating: false,
+      forceRenderOnMoving: true,
+      forceRenderOnRotating: true,
       animation: true,
       // geometryEvents: false,
       // hitDetect: false,
-      fps: 1,
+      fps: 60,
       zIndex: 1000
     });
     this.threeLayer.prepareToDraw = () => {
       this.addHeatmap();
     };
+    window.testmap = this;
     const groupLayer = new GroupGLLayer('group', [this.threeLayer], {
       onlyWebGL1: false
     });
@@ -38,7 +39,7 @@ export default class TestMap {
   createMap(containerId) {
     return new maptalks.Map(containerId, {
       center: [113.52073883, 22.81696465],
-      zoom: 11,
+      zoom: 13,
       baseLayer: this.createBaseLayer()
     });
   }
