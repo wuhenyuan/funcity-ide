@@ -209,6 +209,9 @@ export default class LayerHandler {
       case 'TileLayer':
         this.loadTiles(config);
         break;
+      case '3DTilesLayer':
+        this.load3DTiles(config);
+        break;
       case '矢量切片':
         break;
       case '地形服务':
@@ -286,19 +289,32 @@ export default class LayerHandler {
           })
         );
         break;
-      case 'geo3dTiles':
-        this.labor.tilelayers.push(
-          new FTGeo3DTilesLayer(this.viewer, {
-            ...data,
-            onload: () => {
-              _this.curproecess += 1;
-            }
-          })
-        );
-        break;
+      // case 'geo3dTiles':
+      //   this.labor.tilelayers.push(
+      //     new FTGeo3DTilesLayer(this.viewer, {
+      //       ...data,
+      //       onload: () => {
+      //         _this.curproecess += 1;
+      //       }
+      //     })
+      //   );
+      //   break;
       default:
         break;
     }
+  }
+
+  load3DTiles(data) {
+    this.curLayers[data.id] = data;
+    const _this = this;
+    this.labor.tilelayers.push(
+      new FTGeo3DTilesLayer(this.viewer, {
+        ...data,
+        onload: () => {
+          _this.curproecess += 1;
+        }
+      })
+    );
   }
 
   loadModel(data) {
@@ -363,6 +379,7 @@ export default class LayerHandler {
       // }
       switch (curlayer.type) {
         case 'TileLayer':
+        case '3DTilesLayer':
           if (layer.layerType === 'geo3dTiles') {
             const extent = this.getTileByOpt(curlayer).layer.getExtent(0);
             this.getTileByOpt(curlayer).map.fitExtent(extent);
@@ -404,6 +421,9 @@ export default class LayerHandler {
           this.getLaborByType(curlayer).toggle(curlayer.id, isBool);
           break;
         case 'TileLayer':
+          this.getTileByOpt(curlayer).switchVisible(isBool);
+          break;
+        case '3DTilesLayer':
           this.getTileByOpt(curlayer).switchVisible(isBool);
           break;
         case 'ModelLayer':

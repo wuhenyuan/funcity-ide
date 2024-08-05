@@ -320,6 +320,9 @@ const buildMethod = {
       TileLayer: () => {
         layerHandler.loadTiles(layerInfo);
       },
+      '3DTilesLayer': () => {
+        layerHandler.load3DTiles(layerInfo);
+      },
       矢量切片: () => {
         layerHandler.loadVectorTileLayer(layerInfo);
       },
