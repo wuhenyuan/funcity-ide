@@ -714,7 +714,7 @@ export const ArcTilesDefault = {
 };
 
 export const Geo3DTilesDefault = {
-  type: 'TileLayer',
+  type: '3DTilesLayer',
   name: '倾斜摄影',
   id: '3DLayer',
   enable: true,
