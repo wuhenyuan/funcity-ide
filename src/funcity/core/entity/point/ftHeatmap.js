@@ -8,7 +8,8 @@ import {
   DoubleSide,
   UniformsUtils,
   UniformsLib,
-  ShaderMaterial
+  ShaderMaterial,
+  CanvasTexture
 } from 'three';
 import Heatmap from 'heatmap.js';
 import * as turf from '@turf/turf';
@@ -25,38 +26,24 @@ const vertexShader = `
 		    }
       `;
 
-// const fragmentShader = `
-//   uniform sampler2D heightMap;
-//   uniform float time;
-//   varying vec3 cl;
-//   varying vec3 pos;
-//   varying vec2 vUv;
-//   vec2 tile(vec2 _st, float _zoom){
-//     _st *= _zoom;
-//     return fract(_st);
-//   }
-//   void main() {
-//     vec2 uv = vUv;
-//     vec4 colors = texture2D(heightMap, uv);
-//     gl_FragColor = vec4(colors.rgb, colors.a * clamp(time,0.,1.));
-//   }
-// `;
-
 const fragmentShader = `
       uniform sampler2D heightMap;
       uniform float time; 
+      uniform float step; 
+      uniform float hdw; 
+      uniform float mscRadius;
+      uniform float opacity; 
       varying vec3 cl;
       varying vec3 pos;
       varying vec2 vUv;
       void main() {
         vec2 uv = vUv;
         vec4 color = vec4(0.0);
-        float step = 80.;
-        uv *= step;
-        float pct= distance(uv,vec2(floor(uv.x)+0.5,floor(uv.y)+0.5)) *1.5;
-        color = vec4(1.-clamp(pct,0.,.7));
+        uv = vec2(uv.x*step,uv.y*step*hdw);
+        float pct= distance(uv,vec2(floor(uv.x)+0.5,floor(uv.y)+0.5)) * mscRadius;
+        color = vec4(1.-clamp(pct,0.,.6));
         vec4 colors = texture2D(heightMap, vec2(vUv.x * 1.,vUv.y * 1.));
-        gl_FragColor = vec4(colors.rgb * color.rgb, colors.a * color.a * clamp(time,0.,1.));
+        gl_FragColor = vec4(colors.rgb * color.rgb, opacity * colors.a * color.a * clamp(time,0.,1.));
       }
     `;
 
@@ -69,7 +56,7 @@ const colorSpace = {
   '.8': '#FF3333'
 };
 
-export default class FTHeatmap extends BaseObject {
+export default class FtThreeHeatmap extends BaseObject {
   //   static type = 'FTHeatmap';
 
   constructor(viewer, geojson, options) {
@@ -89,6 +76,8 @@ export default class FTHeatmap extends BaseObject {
     this._initOptions(opts);
     const { rightSideOptions } = options.config;
     const style = rightSideOptions.heatmapStyle;
+    this.ismsc = style.gridPattern;
+    this.step = 400;
     this.calcPoints(opts.points, style);
     this.creatHeatMap({ ...opts, style });
 
@@ -104,22 +93,25 @@ export default class FTHeatmap extends BaseObject {
       data: this.heatmappoint
     };
     console.log(style);
+    this.style = { ...style };
+    const resultBlur = style.blur / style.radius > 1 ? 1 : style.blur / style.radius;
+    const curgra = style.gradient ? style.gradient : style.colors;
     const heatmapInstance = Heatmap.create({
       container: this.heatmapCanvans,
-      blur: style ? style.blur : '.8',
+      blur: style ? resultBlur : '.8',
       radius: style ? style.radius : 28,
       valueField: 'value',
       //   valueField: style ? style.valueField : 'value',
-      gradient: style ? style.gradient : colorSpace
+      gradient: curgra ? curgra : colorSpace
     });
     heatmapInstance.setData(heatMapData);
     heatmapInstance.repaint();
     this.heatmapInstance = heatmapInstance;
-    const texture = new Texture(heatmapInstance._renderer.canvas);
+    const texture = new CanvasTexture(heatmapInstance._renderer.canvas);
     texture.minFilter = LinearFilter;
     texture.magFilter = LinearFilter;
     texture.encoding = sRGBEncoding;
-    const { material, geometry } = this.get3DMesh(texture);
+    const { material, geometry } = this.getShaderMesh(texture);
     texture.needsUpdate = true;
     texture.dispose();
     this._createMesh(geometry, material);
@@ -143,7 +135,7 @@ export default class FTHeatmap extends BaseObject {
       new maptalks.Coordinate([bbox[2], bbox[3]]),
       0
     );
-    this.heatmapCanvans = document.createElement('canvas');
+    this.heatmapCanvans = document.createElement('div');
     this.heatmapCanvans.id = 'myCanvas';
     this.heatmapCanvans.style.visibility = 'none';
     this.meshWidth = (rightBottomPoint.x - LeftTopPoint.x) * 2;
@@ -153,7 +145,9 @@ export default class FTHeatmap extends BaseObject {
     const canvasheight =
       (this.pixelratio / (bbox[2] - bbox[0])) * (bbox[3] - bbox[1]) + this.pixelratio;
     this.heatmapCanvans.width = canvaswidth;
+    this.heatmapCanvans.style.width = `${canvaswidth}px`;
     this.heatmapCanvans.height = canvasheight;
+    this.heatmapCanvans.style.height = `${canvasheight}px`;
     console.log(this.heatmapCanvans);
     const resPoints = [];
     points.features.forEach((item) => {
@@ -172,30 +166,14 @@ export default class FTHeatmap extends BaseObject {
     this.heatmappoint = resPoints;
   }
 
-  get2DMesh(texture) {
-    const material = new MeshBasicMaterial({
-      map: texture,
-      side: DoubleSide,
-      // color: new THREE.Color('#00ff00'),
-      transparent: true,
-      opacity: 1
-    });
-    const geometry = new PlaneGeometry(this.meshWidth, this.meshHeight);
-    return { material, geometry };
-  }
-
-  get3DMesh(texture) {
-    // const material = new MeshBasicMaterial({
-    //   map: texture,
-    //   side: DoubleSide,
-    //   // color: new THREE.Color('#00ff00'),
-    //   transparent: true,
-    //   opacity: 1
-    // });
-    // const geometry = new PlaneGeometry(this.meshWidth, this.meshHeight);
+  getShaderMesh(texture) {
     const uniforms = {
       heightMap: { value: texture },
-      time: { type: 'f', value: 0 }
+      time: { type: 'f', value: 0 },
+      step: { type: 'f', value: this.step },
+      hdw: { type: 'f', value: this.meshHeight / this.meshWidth },
+      mscRadius: { type: 'f', value: this.ismsc ? 1.5 : 0.01 },
+      opacity: { type: 'f', value: this.style.opacity }
     };
     const material = new ShaderMaterial({
       side: DoubleSide,
@@ -208,6 +186,92 @@ export default class FTHeatmap extends BaseObject {
     });
     const geometry = new PlaneGeometry(this.meshWidth, this.meshHeight);
     return { material, geometry };
+  }
+
+  setOption(type, value) {
+    const heatmap = this.getObject3d();
+    if (!heatmap) return;
+    switch (type) {
+      case 'mscRadius':
+        heatmap.material.uniforms.step.value = 1000 / value;
+        this.step = 1000 / value;
+        break;
+      case 'gridPattern':
+        heatmap.material.uniforms.mscRadius.value = value ? 1.5 : 0.01;
+        this.ismsc = value;
+        break;
+      case 'heatmapradius':
+        this.reflashMat('radius', value);
+        break;
+      case 'heatmapgradient':
+        this.reflashMat('gradient', value);
+        break;
+      case 'heatmapblur':
+        this.reflashMat('blur', value);
+        break;
+      case 'opacity':
+        heatmap.material.uniforms.opacity.value = value;
+        this.style.opacity = value;
+        break;
+
+      default:
+        break;
+    }
+  }
+
+  reflashMat(type, value) {
+    const heatmap = this.getObject3d();
+    if (!heatmap) return;
+    this.style[type] = value;
+    const { style } = this;
+    const heatMapData = {
+      max: style.valueField ? style.valueField : 1,
+      min: 0,
+      data: this.heatmappoint
+    };
+
+    const resultBlur = style.blur / style.radius > 1 ? 1 : style.blur / style.radius;
+    const curgra = style.gradient ? style.gradient : style.colors;
+    const heatmapInstance = Heatmap.create({
+      container: this.heatmapCanvans,
+      blur: style ? resultBlur : '.8',
+      radius: style ? style.radius : 28,
+      valueField: 'value',
+      //   valueField: style ? style.valueField : 'value',
+      gradient: curgra ? curgra : colorSpace
+    });
+    heatmapInstance.setData(heatMapData);
+    heatmapInstance.repaint();
+    this.heatmapInstance = heatmapInstance;
+    const texture = new CanvasTexture(this.heatmapInstance._renderer.canvas);
+    texture.minFilter = LinearFilter;
+    texture.magFilter = LinearFilter;
+    texture.encoding = sRGBEncoding;
+    const uniforms = {
+      heightMap: { value: texture },
+      time: { type: 'f', value: 0 },
+      step: { type: 'f', value: this.step },
+      hdw: { type: 'f', value: this.meshHeight / this.meshWidth },
+      mscRadius: { type: 'f', value: this.ismsc ? 1.5 : 0.01 },
+      opacity: { type: 'f', value: this.style.opacity }
+    };
+
+    const material = new ShaderMaterial({
+      side: DoubleSide,
+      uniforms: uniforms,
+      vertexShader,
+      fragmentShader,
+      transparent: true,
+      uniformsNeedUpdate: true,
+      fog: false
+    });
+    // heatmap.material = new MeshBasicMaterial({ map: texture });
+    heatmap.material = material;
+    heatmap.material.needsUpdate = true;
+  }
+
+  remove() {
+    document.body.removeChild(this.heatmapCanvans);
   }
 
   /**
@@ -226,6 +290,7 @@ export default class FTHeatmap extends BaseObject {
 
   _animation() {
     const heatmap = this.getObject3d();
+    if (!heatmap.material.uniforms) return;
     heatmap.material.uniforms.time.value += 0.01;
   }
 }
