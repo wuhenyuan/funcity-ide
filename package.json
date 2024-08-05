@@ -6,6 +6,7 @@
     "build:intranet": "vite build --mode intranet",
     "build:preproduction": "vite build --mode preproduction",
     "build:tencent": "vite build --mode tencent",
+    "build:unicomfte": "vite build --mode unicomfte",
     "serve": "vite preview",
     "prepare": "husky install",
     "lint": "eslint --ext .js,.vue src",
