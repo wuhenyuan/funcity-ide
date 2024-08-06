@@ -109,7 +109,10 @@ export default class EventHandle {
           this.handleProcess(data.length);
           data.forEach((lyr) => {
             this.layerHandler.toggleLayer(lyr, lyr.enable);
-            if (lyr.type === 'TileLayer' && lyr.layerType === 'wmts') {
+            if (
+              (lyr.type === 'TileLayer' || lyr.type === '3DTilesLayer') &&
+              lyr.layerType === 'wmts'
+            ) {
               const curtilelyr = this.layerHandler.labor.tilelayers.filter((tl) => {
                 return tl.options.name === lyr.name;
               })[0];

@@ -148,7 +148,7 @@
         v-model="state.layerActive"
         class="layer-collapse"
       >
-        <el-collapse-item name="参数设置" title="参数设置">
+        <ft-collapse-item name="参数设置" title="参数设置">
           <el-form-item label="最大缓存数">
             <ft-select
               v-model="state.data.rightSideOptions.maxGPUMemory"
@@ -217,7 +217,7 @@
               @change="handleChange('ambientLight', state.ambientLight, _)"
             />
           </el-form-item>-->
-        </el-collapse-item>
+        </ft-collapse-item>
         <ft-collapse-item
           title="样式编辑"
           :isDisabled="true"
