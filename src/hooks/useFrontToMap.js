@@ -26,7 +26,7 @@ export default () => {
         labor.update(curLayer.id, n.name, n.value);
         return;
       }
-      if (curLayer.type === 'TileLayer') {
+      if (curLayer.type === 'TileLayer' || curLayer.type === '3DTilesLayer') {
         const labor = window.funcity.layerHandler.labor.tilelayers.find(
           (v) => v.options.id === curLayer.id
         );
