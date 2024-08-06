@@ -106,7 +106,7 @@ class DrawTool {
       this.distanceTool.on('drawend', () => {
         this.isEdit = false;
         // 恢复eventBus事件
-        this.viewer.funcity.layerHandler.eventBus.enable = this.eventBusEnable;
+        this.viewer.funcity.layerClickHandle.enable = this.eventBusEnable;
         this.distanceTool.disable();
       });
       this.distanceTool.on('mousemove', () => {
@@ -118,8 +118,8 @@ class DrawTool {
     this.isEdit = true;
     this.mouseType = 'mousemove';
     // 关闭eventBus事件
-    this.eventBusEnable = this.viewer.funcity.layerHandler.eventBus.enable;
-    this.viewer.funcity.layerHandler.eventBus.enable = false;
+    this.eventBusEnable = this.viewer.funcity.layerClickHandle.enable;
+    this.viewer.funcity.layerClickHandle.enable = false;
     // this.distanceTool.clear();
     this.distanceTool.enable();
   }
@@ -200,7 +200,7 @@ class DrawTool {
       this.areaTool.on('drawend', () => {
         this.isEdit = false;
         // 恢复eventBus事件
-        this.viewer.funcity.layerHandler.eventBus.enable = this.eventBusEnable;
+        this.viewer.funcity.layerClickHandle.enable = this.eventBusEnable;
         this.areaTool.disable();
       });
       this.areaTool.on('mousemove', () => {
@@ -211,8 +211,8 @@ class DrawTool {
     this.isEdit = true;
     this.mouseType = 'mousemove';
     // 关闭eventBus事件
-    this.eventBusEnable = this.viewer.funcity.layerHandler.eventBus.enable;
-    this.viewer.funcity.layerHandler.eventBus.enable = false;
+    this.eventBusEnable = this.viewer.funcity.layerClickHandle.enable;
+    this.viewer.funcity.layerClickHandle.enable = false;
     // this.areaTool.clear();
     this.areaTool.enable();
   }
