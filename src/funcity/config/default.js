@@ -743,6 +743,17 @@ export const Geo3DTilesDefault = {
   }
 };
 
+export const GaussianSplatsDefault = {
+  type: 'GaussianSplatsLayer',
+  name: '高斯泼溅',
+  id: 'gaussianLayer',
+  enable: true,
+  layerType: 'gaussianSplats',
+  rightSideOptions: {
+    url: ''
+  }
+};
+
 // 模型配置
 export const ModelConfig = {
   type: 'ModelLayer',

@@ -11,6 +11,7 @@ import { cloneDeep } from 'lodash';
 import { GeoJSONUtil } from 'maptalks.three';
 import {
   ArcTilesDefault,
+  GaussianSplatsDefault,
   Geo3DTilesDefault,
   LineGeojsonRightOptions,
   PointGeojsonRightOptions,
@@ -133,6 +134,12 @@ export default class DataGenerator {
 
   static generate3DTilesDefault(data) {
     const defaultData = cloneDeep(Geo3DTilesDefault);
+    defaultData.rightSideOptions.url = data.url;
+    return defaultData;
+  }
+
+  static generateGaussianDefault(data) {
+    const defaultData = cloneDeep(GaussianSplatsDefault);
     defaultData.rightSideOptions.url = data.url;
     return defaultData;
   }
