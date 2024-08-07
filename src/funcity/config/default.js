@@ -750,7 +750,11 @@ export const GaussianSplatsDefault = {
   enable: true,
   layerType: 'gaussianSplats',
   rightSideOptions: {
-    url: ''
+    url: '',
+    rotation: [0, 0, 0], // 轴旋转
+    scale: [1, 1, 1],
+    position: [0, 0, 0],
+    quaternion: [Math.PI / 2, 0, 0] // 物体旋转
   }
 };
 
