@@ -98,7 +98,7 @@ export default class LayerHandler {
                   ? JSON.parse(v.rightSideOptions)
                   : v.rightSideOptions;
               param = getDefaultParam(v, curtype, copyvrightSideOptions);
-              // param.enable = false;
+              param.enable = false;
             } else if (curstyle) {
               // const styleParams = LayerHandler.getDefaultParams(v);
               // const vrightOpt = v.rightSideOptions ?
@@ -455,6 +455,7 @@ export default class LayerHandler {
 
   updateLayerStyle(config) {
     const curlayer = this.curLayers[config.id];
+    this.toggleLayer(config, config.enable);
     if (
       curlayer &&
       JSON.stringify(curlayer.rightSideOptions) === JSON.stringify(config.rightSideOptions)
@@ -487,6 +488,7 @@ export default class LayerHandler {
     } else if (config.type === '3DTilesLayer') {
       this.getTileByOpt(config).update(config.id, 'rightSideOptions', config.rightSideOptions);
     }
+    this.curLayers[config.id] = config;
   }
 
   updateLayersStyle(layers) {

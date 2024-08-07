@@ -42,7 +42,7 @@ export default class EventBus {
     this.layer.addMesh(this.transformControls);
 
     // this.initMouseEvent();
-    this._initMouseEvent();
+    // this._initMouseEvent();
     this.initListener();
     this.enable = true;
   }

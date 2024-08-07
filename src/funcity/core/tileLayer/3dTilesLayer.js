@@ -83,7 +83,6 @@ export default class FTGeo3DTilesLayer {
       if (pick[0]) {
         eventEmit('sendInfo', { ...pick[0], options: this.options });
       }
-      console.log(pick);
     };
     this.viewer.map.removeEventListener('ft-click', ftClickHandler);
     this.viewer.map.addEventListener('ft-click', ftClickHandler);
