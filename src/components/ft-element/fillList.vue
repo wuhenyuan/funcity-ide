@@ -381,10 +381,11 @@ const removeList = (item, index, allowDelete) => {
     cancelButtonText: '取消',
     type: 'warning'
   }).then(() => {
-    if (String(item.max || item.historyName) === String(values[values.length - 1]))
+    if (String(item.max ?? item.historyName) === String(values[values.length - 1]))
       delete state.modelData[item.label];
-    else delete state.modelData[String(item.max || item.historyName)];
-
+    else {
+      delete state.modelData[item.max ?? item.historyName];
+    }
     state.data = convertData(state.modelData);
   });
 };
