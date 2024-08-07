@@ -46,6 +46,7 @@
 import { onMounted, reactive } from 'vue';
 import tileLayerCom from '@/components/layer/components/tileLayer.vue';
 import Geo3DTilesLayerCom from '@/components/layer/components/Geo3DTilesLayer.vue';
+import GaussianSplatsCom from '@/components/layer/components/GaussianSplats.vue';
 import resouceDialog from '@/components/resouceDialog/index.vue';
 import { acceptList } from '@/option/config';
 import { getFileUrl } from '@/utils/file';
@@ -75,6 +76,14 @@ const state = reactive({
       label: '倾斜摄影',
       name: '3DTilesLayer',
       template: Geo3DTilesLayerCom,
+      disabled: true,
+      systemResouce: []
+    },
+    {
+      id: 3,
+      label: '高斯溅射',
+      name: '3DTilesLayer',
+      template: GaussianSplatsCom,
       disabled: true,
       systemResouce: []
     },
