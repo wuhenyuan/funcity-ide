@@ -745,7 +745,7 @@ export const Geo3DTilesDefault = {
 
 export const GaussianSplatsDefault = {
   type: 'GaussianSplatsLayer',
-  name: '高斯泼溅',
+  name: '高斯溅射',
   id: 'gaussianLayer',
   enable: true,
   layerType: 'gaussianSplats',

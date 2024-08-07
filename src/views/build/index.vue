@@ -150,6 +150,7 @@ const menu = {
   矢量切片: '矢量切片',
   geojson: 'geojson',
   倾斜摄影: '3Dtileslayer',
+  高斯溅射: 'gaussianLayer',
   地形服务: '地形服务',
   model: 'model'
 };

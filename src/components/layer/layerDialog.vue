@@ -82,7 +82,7 @@ const state = reactive({
     {
       id: 3,
       label: '高斯溅射',
-      name: '3DTilesLayer',
+      name: 'gaussianSplatsLayer',
       template: GaussianSplatsCom,
       disabled: true,
       systemResouce: []
