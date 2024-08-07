@@ -462,7 +462,7 @@ const buildMethod = {
       return { ...layerItem, code: list[item.name] };
     });
 
-    buildMethod.initFuncityStyleOld();
+    // buildMethod.initFuncityStyleOld();
     return state.layers;
   },
   /**
