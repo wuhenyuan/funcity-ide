@@ -22,7 +22,8 @@ class GuassainLayer {
       Gradual: 1,
       ignoreDevicePixelRatio: false,
       gpuAcceleratedSort: false,
-      halfPrecisionCovariancesOnGPU: true
+      halfPrecisionCovariancesOnGPU: true,
+      showLoadingUI: false
     });
     gaussianViewer.addSplatScenes([
       {
@@ -37,7 +38,7 @@ class GuassainLayer {
     gaussianViewer.renderOrder = 10000;
     const threePos = threeLayer.coordinateToVector3(position);
     const gaussianMesh = new NormalMesh(this.viewer, gaussianViewer, {
-      position: [threePos.x, threePos.y, position.z],
+      position: [threePos.x, threePos.y, position[2]],
       scale: scale || [1, 1, 1],
       name: 'gaussian'
     });
