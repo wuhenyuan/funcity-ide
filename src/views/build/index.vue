@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2024-06-12 15:20:22
- * @LastEditors: su
+ * @LastEditTime: 2024-08-07 15:04:50
+ * @LastEditors: chris.c Chris.C@frontop.cn
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
 -->
@@ -335,6 +335,9 @@ const buildMethod = {
       },
       ModelLayer: () => {
         layerHandler.loadModel(layerInfo);
+      },
+      GaussianSplatsLayer: () => {
+        layerHandler.loadGussain(layerInfo);
       }
     };
     handle[type]();

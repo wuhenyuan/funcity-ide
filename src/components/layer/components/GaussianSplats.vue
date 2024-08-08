@@ -1,8 +1,8 @@
 <!--
  * @Author: Liu
  * @Date: 2024-08-07 10:31:18
- * @LastEditTime: 2024-08-07 11:32:16
- * @LastEditors: Liu
+ * @LastEditTime: 2024-08-07 15:39:21
+ * @LastEditors: chris.c Chris.C@frontop.cn
  * @Description: 高斯溅射
  * @FilePath: \funcity-ide\src\components\layer\components\GaussianSplats.vue
 -->
@@ -33,9 +33,13 @@ const tilesLayerForm = reactive({
 const handleSubmit = () => {
   GaussianSplatsForm.value.validate((flag) => {
     if (!flag) return;
+    const { funcity } = window;
+    const defaultData = DataGenerator.generateGaussianDefault(tilesLayerForm);
+    const mapCenter = funcity.map.getCenter();
+    defaultData.rightSideOptions.position = [mapCenter.x, mapCenter.y, 0];
     store.commit('updateActiveField', {
       fields: ['layerInfo'],
-      values: [{ name: '高斯溅射', data: DataGenerator.generateGaussianDefault(tilesLayerForm) }]
+      values: [{ name: '高斯溅射', data: defaultData }]
     });
   });
 };

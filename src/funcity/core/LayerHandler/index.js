@@ -4,7 +4,7 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-11-28 14:36:33
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-06-28 18:48:22
+ * @LastEditTime: 2024-08-07 15:46:46
  * @FilePath: \funcity-ide\src\funcity\core\LayerHandler\index.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -21,6 +21,7 @@ import ModelLayer from './ModelLayer';
 import IndexDBCache from './indexDBCache';
 import { setMinioUrl } from '../../config';
 import { LineGeojsonRightOptions, PolygonGeojsonRightOptions } from '../../config/default';
+import GuassainLayer from './GuassainLayer';
 
 export default class LayerHandler {
   constructor(viewer, styleList, options) {
@@ -219,6 +220,9 @@ export default class LayerHandler {
       case 'ModelLayer':
         this.loadModel(config);
         break;
+      case 'GaussianSplatsLayer':
+        this.loadGussain(config);
+        break;
       default:
         break;
     }
@@ -333,6 +337,17 @@ export default class LayerHandler {
     this.terrainLayer.initTerrain(data);
   }
 
+  loadGussain(data) {
+    this.curLayers[data.id] = data;
+    const _this = this;
+    this.labor.gussainLabor.initLayerByConfig({
+      ...data,
+      onload: () => {
+        _this.curproecess += 1;
+      }
+    });
+  }
+
   // labor是不同图层的主管集合，有需要可以加
   initLabor() {
     const threeLayer = this.map.getLayer('group').getLayer('threeLayer');
@@ -340,6 +355,7 @@ export default class LayerHandler {
     this.labor.geoLineLabor = new GeoLineLayer(this.viewer, threeLayer);
     this.labor.geoPointLabor = new GeoPointLayer(this.viewer);
     this.labor.modelLabor = new ModelLayer(this.viewer);
+    this.labor.gussainLabor = new GuassainLayer(this.viewer);
   }
 
   // 根据数据类型获取主管labor
@@ -356,6 +372,9 @@ export default class LayerHandler {
     }
     if (lyr.type === 'ModelLayer') {
       labor = this.labor.modelLabor;
+    }
+    if (lyr.type === 'GaussianSplatsLayer') {
+      labor = this.labor.gussainLabor;
     }
     return labor;
   }
@@ -391,10 +410,11 @@ export default class LayerHandler {
         case 'ModelLayer':
           this.getLaborByType(curlayer).fitExtent(layer);
           break;
+        case 'GaussianSplatsLayer':
+          this.getLaborByType(curlayer).fitExtent(layer);
+          break;
         case '瓦片图层':
-          break;
         case '矢量切片':
-          break;
         case '地形服务':
           break;
         default:
@@ -433,6 +453,9 @@ export default class LayerHandler {
           break;
         case '地形服务':
           this.terrainLayer.toggle(isBool);
+          break;
+        case 'GaussianSplatsLayer':
+          this.getLaborByType(curlayer).toggle(curlayer.id, isBool);
           break;
         default:
           break;
@@ -487,6 +510,8 @@ export default class LayerHandler {
       // this.getLaborByType(config).update(config.id, 'rightSideOptions', config.rightSideOptions);
     } else if (config.type === '3DTilesLayer') {
       this.getTileByOpt(config).update(config.id, 'rightSideOptions', config.rightSideOptions);
+    } else if (config.type === 'GaussianSplatsLayer') {
+      this.getLaborByType(config).update(config.id, 'rightSideOptions', config.rightSideOptions);
     }
     this.curLayers[config.id] = config;
   }
@@ -514,6 +539,9 @@ export default class LayerHandler {
         );
         break;
       case 'ModelLayer':
+        this.getLaborByType(lyr).remove(lyr.id);
+        break;
+      case 'GaussianSplatsLayer':
         this.getLaborByType(lyr).remove(lyr.id);
         break;
       default:

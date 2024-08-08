@@ -754,7 +754,7 @@ export const GaussianSplatsDefault = {
     rotation: [0, 0, 0], // 轴旋转
     scale: [1, 1, 1],
     position: [0, 0, 0],
-    quaternion: [Math.PI / 2, 0, 0] // 物体旋转
+    quaternion: [90, 0, 0] // 物体旋转
   }
 };
 
