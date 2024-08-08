@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-11-27 16:39:39
- * @LastEditTime: 2024-07-11 15:43:55
+ * @LastEditTime: 2024-08-08 10:43:51
  * @LastEditors: chris.c Chris.C@frontop.cn
  * @Description: 图层设置
  * @FilePath: \funcity-ide\src\views\build\components\layerConfig.vue
@@ -284,7 +284,7 @@
               type="textarea"
               v-model="state.data.rightSideOptions.url"
               placeholder="请输入url"
-              @change="handleChange('url', state.data.rightSideOptions.url, _)"
+              @change="handleChange('url', state.data, _)"
             />
           </el-form-item>
           <div class="second_collapse">

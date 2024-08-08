@@ -2,8 +2,8 @@
  * @Description: 事件总线
  * @Author: Liu
  * @Date: 2024-05-21 16:57:26
- * @LastEditors: Liu
- * @LastEditTime: 2024-06-27 17:09:17
+ * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2024-08-08 10:47:40
  */
 import { debounce } from 'lodash';
 import { Raycaster, Vector2, Vector3 } from '../../lib/three144';
@@ -53,8 +53,8 @@ export default class LayerClickHandle {
         this.meshes.push(child);
       } else if (
         child.isGroup &&
-        (child.name === 'ocean' || child.name === '模型') &&
-        !child.visible
+        (child.name === 'ocean' || child.name === '模型' || child.name === 'gaussian') &&
+        child.visible
       ) {
         this.meshes.push(child.children[0]);
       }
@@ -193,7 +193,7 @@ export default class LayerClickHandle {
       const parentMesh = LayerClickHandle.getParentObject(intersects[0].object);
       const { cid } = parentMesh;
       const { id, layertype, name, userData } = intersects[0].object;
-      if (layertype === 'modelLayer') {
+      if (layertype === 'modelLayer' || parentMesh.name === 'gaussian') {
         this.transformControls.controls.attach(parentMesh);
         this.transformControls.controls.enabled = true;
       }
