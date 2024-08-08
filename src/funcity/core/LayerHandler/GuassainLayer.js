@@ -22,19 +22,20 @@ class GuassainLayer {
       Gradual: 1,
       ignoreDevicePixelRatio: false,
       gpuAcceleratedSort: false,
-      halfPrecisionCovariancesOnGPU: true,
-      showLoadingUI: false
+      halfPrecisionCovariancesOnGPU: true
     });
-    gaussianViewer.addSplatScenes([
-      {
-        path: url,
-        // path: 'http://10.7.11.123:8000/f/projectData/gaosi/yuanqu.splat',
-        rotation: [...(rotation.map((v) => MathUtils.degToRad(v)) || [0, 0, 0]), 1],
-        scale: [1, 1, 1],
-        position: [0, 0, 0],
-        showLoadingUI: false
-      }
-    ]);
+    gaussianViewer.addSplatScenes(
+      [
+        {
+          path: url,
+          // path: 'http://10.7.11.123:8000/f/projectData/gaosi/yuanqu.splat',
+          rotation: [...(rotation.map((v) => MathUtils.degToRad(v)) || [0, 0, 0]), 1],
+          scale: [1, 1, 1],
+          position: [0, 0, 0]
+        }
+      ],
+      false
+    );
     gaussianViewer.renderOrder = 10000;
     const threePos = threeLayer.coordinateToVector3(position);
     const gaussianMesh = new NormalMesh(this.viewer, gaussianViewer, {
