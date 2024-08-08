@@ -465,7 +465,8 @@ const buildMethod = {
       return { ...layerItem, code: list[item.name] };
     });
 
-    // buildMethod.initFuncityStyleOld();
+    buildMethod.initFuncityStyleOld();
+    console.count('重置fun城市效果数据');
     return state.layers;
   },
   /**

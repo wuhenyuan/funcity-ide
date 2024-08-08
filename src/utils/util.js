@@ -7,7 +7,7 @@
  * @Description: In User Settings Edit
  * @FilePath: \funcity-ide\src\utils\util.js
  */
-import { ceil, round, has } from 'lodash';
+import { ceil, round } from 'lodash';
 
 /**
  * Returns an object with the current year, month, date, hour, minute, second, week, and time difference to the next hour.
@@ -248,18 +248,21 @@ export const getFileName = (filePath) => {
  * */
 export const mergeData = (data1, data2) => {
   if (!data1 || !data2) return false;
+  // 不需要更新的key集合
   const keysToCheck = ['filterArr', 'sideUrl', 'topUrl', 'winodwUrl'];
   const result = JSON.parse(JSON.stringify(data1));
+
   function deepMerge(obj1, obj2) {
     // eslint-disable-next-line no-restricted-syntax
     for (const key in obj2) {
-      // 对特殊数据进行过滤取消赋值
-      if (keysToCheck.some((item) => has(obj1[item], item))) {
-        // eslint-disable-next-line no-continue
-        continue;
-      }
       // 适配色带组件colors对象，避免循环导致重复添加颜色问题
-      if (typeof obj2[key] === 'object' && key !== 'colors' && obj2[key] !== null && obj1[key]) {
+      if (
+        typeof obj2[key] === 'object' &&
+        key !== 'colors' &&
+        obj2[key] !== null &&
+        obj1[key] &&
+        !keysToCheck.some((item) => item === key)
+      ) {
         deepMerge(obj1[key], obj2[key]);
       } else {
         // eslint-disable-next-line no-param-reassign
