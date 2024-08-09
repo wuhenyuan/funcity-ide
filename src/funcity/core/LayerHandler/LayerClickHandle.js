@@ -49,7 +49,7 @@ export default class LayerClickHandle {
   initMeshes() {
     this.meshes = [];
     this.scene.children.forEach((child) => {
-      if (child.isMesh && !child.visible) {
+      if (child.isMesh && child.visible) {
         this.meshes.push(child);
       } else if (
         child.isGroup &&
@@ -141,7 +141,7 @@ export default class LayerClickHandle {
         this.pointer = new Vector2();
         this.pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
         this.pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
-        // this.initMeshes();
+        this.initMeshes();
         this.activeMeshChose();
         // fire ft-click
         const params = {
@@ -188,7 +188,7 @@ export default class LayerClickHandle {
   activeMeshChose() {
     // if (!this.canChose) return;
     this.raycaster.setFromCamera(this.pointer, this.camera);
-    const intersects = this.raycaster.intersectObjects(this.scene.children);
+    const intersects = this.raycaster.intersectObjects(this.meshes);
     if (intersects[0]) {
       const parentMesh = LayerClickHandle.getParentObject(intersects[0].object);
       const { cid } = parentMesh;
