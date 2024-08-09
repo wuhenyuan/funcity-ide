@@ -245,7 +245,7 @@ const layers = {
         default:
           break;
       }
-    } else if (type === 'ModelLayer') {
+    } else if (type === 'ModelLayer' || type === 'GaussianSplatsLayer') {
       params = 'iconfont-model';
     } else if (res.layers) {
       params = 'iconfont-folder-close';

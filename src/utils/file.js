@@ -208,3 +208,11 @@ export const readAndUnzip = (file) => {
     };
   });
 };
+
+// 获取文件格式
+export const getFileType = (res) => {
+  if (!res || typeof res !== 'string') return null;
+  const regex = /\.(\w+)$/;
+  const match = res.match(regex);
+  return match ? match[1] : null;
+};

@@ -49,7 +49,7 @@ import Geo3DTilesLayerCom from '@/components/layer/components/Geo3DTilesLayer.vu
 import GaussianSplatsCom from '@/components/layer/components/GaussianSplats.vue';
 import resouceDialog from '@/components/resouceDialog/index.vue';
 import { acceptList } from '@/option/config';
-import { getFileUrl } from '@/utils/file';
+import { getFileUrl, getFileType } from '@/utils/file';
 import DataGenerator from '@/funcity/utils/DataGenerator';
 import { ModelConfig } from '@/funcity/config/default';
 import { useStore } from 'vuex';
@@ -149,16 +149,26 @@ const handleChange = (result) => {
   if (state.menuActive === 5) {
     // 模型// 更新模型位置-position
     const mapCenter = window.funcity.map.getCenter();
-    const modelConfigClone = JSON.parse(JSON.stringify(ModelConfig));
-    modelConfigClone.rightSideOptions.position = [mapCenter.x, mapCenter.y, 0];
-    const data = {
-      ...modelConfigClone,
-      fileName: result.name,
-      name: result.coverName,
-      url: result.url,
-      fileType: 'model'
-    };
+    let modelConfigClone;
+    // 模型区分高斯溅射和模型
+    if (getFileType(result.url) === 'splat') {
+      modelConfigClone = DataGenerator.generateGaussianDefault({ url: getFileUrl(result.url) });
+      modelConfigClone.name = result.name;
+    } else {
+      modelConfigClone = JSON.parse(JSON.stringify(ModelConfig));
+    }
 
+    modelConfigClone.rightSideOptions.position = [mapCenter.x, mapCenter.y, 0];
+    const data =
+      getFileType(result.url) === 'splat'
+        ? modelConfigClone
+        : {
+            ...modelConfigClone,
+            fileName: result.name,
+            name: result.coverName,
+            url: result.url,
+            fileType: 'model'
+          };
     store.commit('updateActiveField', {
       fields: ['layerInfo'],
       values: [{ name: 'model', data }]

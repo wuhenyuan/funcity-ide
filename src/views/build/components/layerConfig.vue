@@ -273,20 +273,21 @@
           </el-form-item>
         </ft-collapse-item>
       </el-collapse>
+      <!-- 高斯溅射 -->
       <el-collapse
         v-else-if="state.data.layerType === 'gaussianSplats'"
         v-model="state.layerActive"
         class="layer-collapse"
       >
         <ft-collapse-item name="参数设置" title="参数设置">
-          <el-form-item label="url">
+          <!-- <el-form-item label="url">
             <ft-input
               type="textarea"
               v-model="state.data.rightSideOptions.url"
               placeholder="请输入url"
               @change="handleChange('url', state.data, _)"
             />
-          </el-form-item>
+          </el-form-item> -->
           <div class="second_collapse">
             <ft-collapse-item title="轴旋转" switchShow>
               <el-form-item
