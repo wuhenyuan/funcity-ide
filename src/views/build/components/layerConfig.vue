@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-11-27 16:39:39
- * @LastEditTime: 2024-08-08 10:43:51
+ * @LastEditTime: 2024-08-09 16:39:07
  * @LastEditors: chris.c Chris.C@frontop.cn
  * @Description: 图层设置
  * @FilePath: \funcity-ide\src\views\build\components\layerConfig.vue
@@ -2659,6 +2659,7 @@ onMounted(() => {
   window.funcity.saveConfig = handleChange;
   state.isSceneStatus = props.disabled;
   addEventListener('modelMove', (res) => {
+    if (!store.state.active.layerActive) return;
     store.state.active.layerActive.rightSideOptions.position = [...res];
     handleChange('position', store.state.active.layerActive.rightSideOptions.position);
   });

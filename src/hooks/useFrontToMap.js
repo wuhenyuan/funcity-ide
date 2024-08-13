@@ -2,7 +2,7 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-10-23 17:03:06
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-08-08 09:59:24
+ * @LastEditTime: 2024-08-12 11:34:28
  * @FilePath: \funcity-ide\src\hooks\useFrontToMap.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -41,6 +41,16 @@ export default () => {
         const labor = window.funcity.layerHandler.getLaborByType(curLayer);
         labor.update(curLayer.id, n.name, n.value);
       }
+    }
+  );
+
+  watch(
+    () => store.state.active.layerActive,
+    (n) => {
+      console.log(n);
+      const { funcity } = window;
+      if (!funcity) return;
+      window.funcity.layerClickHandle.triggerLayerClick(n);
     }
   );
 };
