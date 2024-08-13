@@ -24,9 +24,18 @@ class LineFollowControl {
       symbol: {
         lineWidth: lineWidth || 5,
         lineColor: lineColor || 'yellow'
+      },
+      properties: {
+        altitude: coordinate.map((v) => v.z || 0)
       }
     });
-    const layer = this.viewer.map.getLayer('vectorLayer');
+    let layer = this.viewer.map.getLayer('vectorLayer');
+    if (!layer) {
+      layer = new maptalks.VectorLayer('vectorLayer', [], {
+        enableAltitude: true
+      }).addTo(this.viewer.map);
+    }
+    layer.setOptions({ enableAltitude: true });
     line.addTo(layer);
 
     this.viewer.map.setCenter(line.getCoordinates()[0]);
@@ -63,8 +72,12 @@ class LineFollowControl {
       },
       (frame, c) => {
         this.currentCoordinate = c.copy();
+        if (c.z !== undefined) {
+          this.curZ = c.z;
+        }
         if (this.point) {
           this.point.setCoordinates(this.currentCoordinate);
+          this.point.setAltitude(this.curZ || 0);
         }
         // eslint-disable-next-line sonarjs/no-collapsible-if
         if (this.preCoordinate) {

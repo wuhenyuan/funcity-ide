@@ -25,6 +25,7 @@ class TransformControl extends BaseObject {
     this.controls = new TransformControls(camera, domElement);
     this.getObject3d().add(this.controls);
     this.getObject3d().position.copy(this.controls.position);
+    this.getObject3d().renderOrder = 100000;
   }
 
   setSize(size) {

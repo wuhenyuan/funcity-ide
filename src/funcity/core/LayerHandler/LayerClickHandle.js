@@ -3,11 +3,11 @@
  * @Author: Liu
  * @Date: 2024-05-21 16:57:26
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-08-08 10:47:40
+ * @LastEditTime: 2024-08-12 15:11:16
  */
 import { debounce } from 'lodash';
 import { Raycaster, Vector2, Vector3 } from '../../lib/three144';
-import { eventEmit, addEventListener } from '../eventHandle/eventHandle';
+import { eventEmit } from '../eventHandle/eventHandle';
 import TransformControl from '../../effects/transformControls';
 
 export default class LayerClickHandle {
@@ -27,8 +27,10 @@ export default class LayerClickHandle {
         document.querySelector('.ftcity-canvas-layer')
     );
     this.transformControls.controls.enabled = false;
-    this.transformControls.controls.addEventListener('dragging-changed', (event) => {
-      curview.map.options.draggable = !event.value;
+    this.transformControls.controls.addEventListener('mouseDown', () => {
+      // 拖动物体时，禁用map点击事件、拖动事件
+      this.enable = false;
+      curview.map.options.draggable = false;
     });
     this.transformControls.controls.addEventListener('mouseUp', () => {
       const position = new Vector3();
@@ -37,11 +39,15 @@ export default class LayerClickHandle {
       );
       position.z = this.transformControls.controls.object.position.z;
       eventEmit('modelMove', position);
+      // 拖动完成时，恢复map点击事件、拖动事件
+      setTimeout(() => {
+        this.enable = true;
+      }, 800);
+      curview.map.options.draggable = true;
     });
     this.transformControls.setSize(50);
     this.layer.addMesh(this.transformControls);
     this._initMouseEvent();
-    this.initModelEditListener();
     this.enable = true;
   }
 
@@ -55,66 +61,12 @@ export default class LayerClickHandle {
         child.isGroup &&
         (child.name === 'ocean' || child.name === '模型' || child.name === 'gaussian') &&
         child.visible
+        // eslint-disable-next-line sonarjs/no-duplicated-branches
       ) {
-        this.meshes.push(child.children[0]);
+        this.meshes.push(child);
       }
     });
   }
-
-  // // 注册鼠标点击事件
-  // initPointer() {
-  //   // 注册three模型事件
-  //   document.addEventListener('mousedown', (event) => {
-  //     this.downX = (event.clientX / window.innerWidth) * 2 - 1;
-  //     this.downY = -(event.clientY / window.innerHeight) * 2 + 1;
-  //   });
-  //   document.addEventListener('mouseup', (event) => {
-  //     this.pointer = new Vector2();
-  //     this.pointer.x = (event.clientX / window.innerWidth) * 2 - 1;
-  //     this.pointer.y = -(event.clientY / window.innerHeight) * 2 + 1;
-  //     this.canChose =
-  //       this.downX === this.pointer.x &&
-  //       this.downY === this.pointer.y &&
-  //       (event.target.tagName === 'CANVAS' || event.target.className === 'maptalks-canvas-layer');
-  //     this.initMeshes();
-  //     this.activeMeshChose();
-  //   });
-  //   // 注册maptalks事件
-  //   this.viewer.map.on('click', (e) => {
-  //     const hasEventLayers = this.viewer.map.getLayer('group').getLayers();
-  //     hasEventLayers.forEach((helyr) => {
-  //       if (!helyr.castomClick || !helyr.identify) return;
-  //       const identifyData = helyr.identify(e.coordinate)[0];
-  //       if (identifyData) {
-  //         helyr.castomClick({ ...identifyData, options: helyr.userdata });
-  //       }
-  //     });
-  //   });
-  // }
-
-  // /**
-  //  * @description 注册点击地图事件
-  //  */
-  // initMouseEvent() {
-  //   this.layer.map.addEventListener('click', (e) => {
-  //     if (!this.enable) return;
-  //     this.pointer = new Vector2();
-  //     this.pointer.x = (e.viewPoint.x / window.innerWidth) * 2 - 1;
-  //     this.pointer.y = -(e.viewPoint.y / window.innerHeight) * 2 + 1;
-  //     this.initMeshes();
-  //     this.activeMeshChose();
-  //     // 注册maptalks事件
-  //     const hasEventLayers = this.viewer.map.getLayer('group').getLayers();
-  //     hasEventLayers.forEach((helyr) => {
-  //       if (!helyr.castomClick || !helyr.identify) return;
-  //       const identifyData = helyr.identify(e.coordinate)[0];
-  //       console.log(identifyData);
-  //       if (identifyData) {
-  //         helyr.castomClick({ ...identifyData, options: helyr.userdata });
-  //       }
-  //     });
-  //   });
-  // }
 
   /**
    * @description 注册点击地图事件
@@ -155,17 +107,23 @@ export default class LayerClickHandle {
     );
   }
 
-  initModelEditListener() {
-    // 左侧菜单点击事件
-    addEventListener('layerClick', (res) => {
-      this.meshes?.forEach((mesh) => {
-        if (res.id === mesh.cid && res.type === 'ModelLayer') {
-          this.transformControls.controls.enabled = true;
-        } else {
-          this.transformControls.controls.detach();
-        }
-      });
-    });
+  /**
+   * @description 左侧图层点击
+   */
+  triggerLayerClick(e) {
+    this.transformControls.controls.detach();
+    if (!e) return;
+    if (!Array.isArray(this.meshes)) {
+      this.initMeshes();
+    }
+    for (let i = 0, len = this.meshes.length; i < len; i += 1) {
+      const mesh = this.meshes[i];
+      if (e.id === mesh.cid && (e.type === 'ModelLayer' || e.type === 'GaussianSplatsLayer')) {
+        this.transformControls.controls.enabled = true;
+        this.transformControls.controls.attach(mesh);
+        break;
+      }
+    }
   }
 
   /**
@@ -200,7 +158,10 @@ export default class LayerClickHandle {
       this.activeInfo = {
         layerId: cid,
         id,
-        name: layertype === 'modelLayer' ? parentMesh.children[0].name : name,
+        name:
+          layertype === 'modelLayer' || parentMesh.name === 'gaussian'
+            ? parentMesh.children[0].name
+            : name,
         options: userData
       };
       eventEmit('sendInfo', this.activeInfo);

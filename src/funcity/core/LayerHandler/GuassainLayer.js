@@ -43,6 +43,9 @@ class GuassainLayer {
       scale: scale || [1, 1, 1],
       name: 'gaussian'
     });
+    gaussianMesh.getObject3d().cid = options.id;
+    gaussianMesh.getObject3d().layertype = 'GaussianSplatsLayer';
+    gaussianMesh.getObject3d().children[0].name = options.name;
     gaussianMesh.getObject3d().rotation.set(...quaternion.map((v) => MathUtils.degToRad(v)));
     threeLayer.addMesh(gaussianMesh);
 
