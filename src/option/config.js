@@ -188,7 +188,6 @@ export const acceptList = {
   3: ['.hdr', '.png', '.jpg'],
   4: ['.geojson', '.json', '.shp', '.zip'], // 矢量
   5: ['.zip'] // 天空盒
-  // 6: ['.zip'] // Shapefile
 };
 export const acceptTypeList = [
   { id: 0, label: '模型', value: 0 },
