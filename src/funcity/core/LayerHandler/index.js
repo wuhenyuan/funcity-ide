@@ -99,7 +99,7 @@ export default class LayerHandler {
                   ? JSON.parse(v.rightSideOptions)
                   : v.rightSideOptions;
               param = getDefaultParam(v, curtype, copyvrightSideOptions);
-              param.enable = false;
+              // param.enable = false;
             } else if (curstyle) {
               // const styleParams = LayerHandler.getDefaultParams(v);
               // const vrightOpt = v.rightSideOptions ?
