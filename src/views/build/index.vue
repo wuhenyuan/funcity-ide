@@ -123,7 +123,7 @@ import { formatDate, uuid, mergeData } from '@/utils/util';
 import { downloadBase64Image, base64ToFile, exportFileJSON } from '@/utils/file';
 import { getActive, setActive } from '@/utils/auth';
 import useFrontToMap from '@/hooks/useFrontToMap';
-import LoadingController from '@/utils/loading';
+// import LoadingController from '@/utils/loading';
 import { round } from 'lodash';
 import { addEventListener } from '@/funcity/core/eventHandle/eventHandle';
 import {
@@ -139,7 +139,7 @@ const dom = ref();
 const router = useRouter();
 const route = useRoute();
 const store = useStore();
-const loadingController = new LoadingController();
+// const loadingController = new LoadingController();
 const list = {
   我的数据: 0,
   fun城市: 0,
@@ -231,10 +231,10 @@ const funcityMethod = {
             state.loadingProcess = num;
             // eslint-disable-next-line no-restricted-globals
             if (isNaN(num)) {
-              loadingController.hideLoading();
+              window.loading.hideLoading();
               return;
             }
-            loadingController.showLoading(round(num * 100));
+            window.loading.showLoading(round(num * 100));
           }
         }
       }
@@ -954,7 +954,7 @@ watch(
   { immediate: true, deep: true }
 );
 onMounted(() => {
-  loadingController.showLoading(1);
+  window.loading.showLoading(1);
   nextTick(() => {
     // 保存当前场景id
     state.id = Number(route.params.id);
@@ -973,7 +973,7 @@ onBeforeUnmount(() => {
     window.funcity.remove();
     localStorage.removeItem('thumbnail_url');
   }
-  loadingController.hideLoading();
+  window.loading.hideLoading();
 });
 </script>
 

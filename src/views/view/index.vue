@@ -29,7 +29,7 @@
 import { computed, nextTick, onMounted, ref, reactive } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { getCityLayersConfigList } from '@/api/build';
-import LoadingController from '@/utils/loading';
+// import LoadingController from '@/utils/loading';
 import { round } from 'lodash';
 import { registerJsList } from '@/utils/file';
 import { useStore } from 'vuex';
@@ -43,7 +43,7 @@ const route = useRoute();
 const store = useStore();
 const cityView = ref(null);
 const maptalkcanvas = ref(null);
-const loadingController = new LoadingController();
+// const loadingController = new LoadingController();
 const viewId = computed(() => {
   return Number(route.params.id) || store.state.active.sceneId;
 });
@@ -126,10 +126,10 @@ const setInitCity = (configData) => {
           state.loadingProcess = num;
           // eslint-disable-next-line no-restricted-globals
           if (isNaN(num)) {
-            loadingController.hideLoading();
+            window.loading.hideLoading();
             return;
           }
-          loadingController.showLoading(round(num * 100));
+          window.loading.showLoading(round(num * 100));
           state.mapCenter = map.map.getView();
           state.targetMap = map.map;
           // 实时更新经纬度以及指北针角度
@@ -181,7 +181,7 @@ const handleChange = () => {
   );
 };
 onMounted(() => {
-  loadingController.showLoading(1);
+  window.loading.showLoading(1);
   nextTick(() => {
     if (!viewId) {
       router.push('/login');

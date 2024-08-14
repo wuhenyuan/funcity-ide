@@ -83,14 +83,14 @@ import { loginApi } from '@/api/login';
 import { Encrypt, Decrypt } from '@/utils/crypto';
 import { setToken, setActive, getActive, deleteActive, deleteSession } from '@/utils/auth';
 import { ElLoading, ElMessage } from 'element-plus';
-import LoadingController from '@/utils/loading';
+// import LoadingController from '@/utils/loading';
 import registerVue from '@/views/register.vue';
 import forgetPassword from '@/views/forgetPassword.vue';
 
 const store = useStore();
 const route = useRoute();
 const router = useRouter();
-const loadingController = new LoadingController();
+// const loadingController = new LoadingController();
 const state = reactive({
   systemName: 'FunCityIDE平台',
   footerMsg: '广州凡拓数字创意科技股份有限公司版权所有©1997-2023',
@@ -181,7 +181,7 @@ const register = () => {
 };
 onMounted(() => {
   nextTick(() => {
-    loadingController.hideLoading();
+    window.loading.hideLoading();
     const isRemember = getActive('formInfo');
     if (isRemember === 'rememberActive') {
       state.rememberActive = true;
