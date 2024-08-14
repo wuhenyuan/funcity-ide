@@ -1497,7 +1497,6 @@
                   <ft-upload
                     v-model="state.data.rightSideOptions.modelStyle.url"
                     :multiple="false"
-                    :accept="['.gltf', '.glb', '.splat']"
                     resourceType="0"
                     :showFileList="true"
                     :resouceUpload="true"

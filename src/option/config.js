@@ -179,8 +179,10 @@ export const menuTag = {
   ]
 };
 
+// 高斯溅射模型
+export const gaussianType = ['splat', 'ply'];
 export const acceptList = {
-  0: ['.glb', '.gltf', '.splat'],
+  0: ['.glb', '.gltf', '.splat', '.ply'],
   1: ['.png', '.jpg', '.gif'],
   2: ['.mp4', '.webm'],
   3: ['.hdr', '.png', '.jpg'],
