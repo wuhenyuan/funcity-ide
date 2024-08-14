@@ -154,15 +154,13 @@ const initByEditorId = (id) => {
   // const largeScreenId = this.main.visual.id; // 用于多人协作其他子用户拥有权限访问
   getCityLayersConfigList(id.value).then((res) => {
     const statelist = res.data.result;
-    state.stateList = statelist
-      .map((item) => {
-        return {
-          id: item.tableId,
-          label: item.name,
-          value: item.tableId
-        };
-      })
-      .slice(1, statelist.length);
+    state.stateList = statelist.map((item) => {
+      return {
+        id: item.tableId,
+        label: item.name,
+        value: item.tableId
+      };
+    });
     state.activeState = state.stateList[0].value;
     const showstate = statelist.filter((st) => {
       return st.name !== '默认状态';
