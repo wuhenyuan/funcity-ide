@@ -13,6 +13,7 @@ import TubeLine from './line/TubeLine';
 import NormalPoint from './point/NormalPoint';
 import FtHeatmap from './point/heatmap';
 import ClusterPoint from './point/ClusterPoint';
+import ModelPoint from './point/ModelPoint';
 import GeoPolygon from './polygon/GeoPolygon';
 
 export {
@@ -23,5 +24,6 @@ export {
   ClusterPoint,
   GeoPolygon,
   Tube3,
-  TubeLine
+  TubeLine,
+  ModelPoint
 };

@@ -9,7 +9,7 @@
 
 import * as maptalks from 'maptalks';
 import { PointLayer } from '@maptalks/gl-layers';
-import ModelPoint from '@/funcity/core/entity/point/ModelPoint';
+import ModelPoint from '../entity/point/ModelPoint';
 import { setMinioUrl } from '../../config';
 import NormalPoint from '../entity/point/NormalPoint';
 import ClusterPoint from '../entity/point/ClusterPoint';
