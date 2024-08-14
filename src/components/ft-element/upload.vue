@@ -21,7 +21,7 @@
       :show-file-list="false"
       :on-remove="handleRemove"
       :http-request="uploadFile"
-      :accept="acceptList"
+      :accept="acceptType"
       :drag="drag"
     >
       <!-- <template v-if="!modelData || state.showTip"> -->
@@ -84,7 +84,7 @@
   >
     <resouceDialog
       v-model="modelData"
-      :accept="acceptList"
+      :accept="acceptType"
       :type="props.type"
       :resourceType="resourceType"
       :systemResouce="props.systemResouce"
@@ -102,25 +102,32 @@ import resouceDialog from '@/components/resouceDialog/index.vue';
 import { getFileType } from '@/utils/util';
 import { useStore } from 'vuex';
 import { ElMessage } from 'element-plus';
-// import { cloneDeep } from 'lodash';
+import { acceptList } from '@/option/config';
 
 const store = useStore();
 const props = defineProps({
+  // 必填 资源地址
   modelValue: { type: [String, Number] },
-  accept: { type: [Array, String] },
-  // 显示文件列表
-  showFileList: { type: Boolean, default: false },
-  multiple: { type: Boolean, default: false },
+  // 必填 文件类型 根据config文件查询到支持的文件类型，启用此属性将覆盖（废弃）accept属性
   resourceType: { type: [String, Number] },
+  // 必填 选择资源类型 默认选择城市资源以及图标
+  systemResouce: { type: Array, default: () => [2, 5] },
+  // 可选 文件类型 废弃
+  accept: { type: [Array, String] },
+  // 可选 是否显示文件列表
+  showFileList: { type: Boolean, default: false },
+  // 可选
+  multiple: { type: Boolean, default: false },
+  // 可选
   size: { type: String, default: 'large' },
+  // 可选
   bottomLabel: { type: String, default: '' },
-  // 是否 允许拖拽上传
+  // 可选 是否允许拖拽上传
   drag: { type: Boolean, default: false },
-  // 是否打开资源选择 否则默认使用上传
+  // 可选 是否打开资源选择 否则默认使用上传
   resouceUpload: { type: Boolean, default: false },
-  type: { type: Number, default: 1 },
-  // 自由选择资源类型
-  systemResouce: { type: Array, default: () => [2, 5] }
+  // 可选
+  type: { type: Number, default: 1 }
 });
 
 const emits = defineEmits(['change', `update:modelValue`]);
@@ -133,10 +140,11 @@ const state = reactive({
   showResBotton: true,
   zipCover: modelData.value
 });
-const acceptList = computed(() => {
+const acceptType = computed(() => {
   let res = props.accept;
-  if (Array.isArray(props.accept)) {
-    res = props.accept.join(',');
+  const { resourceType } = props;
+  if (Array.isArray(resourceType)) {
+    res = acceptList[Number(resourceType)].join(',');
   }
   return res;
 });
@@ -189,7 +197,7 @@ const handleResoceClick = () => {
   }
 };
 const handleChangeResouce = (res) => {
-  if (acceptList.value.indexOf(getFileType(res.url)) >= 0) {
+  if (acceptType.value.indexOf(getFileType(res.url)) >= 0) {
     state.zipCover = res.cover;
     emits('change', emits(`update:modelValue`, modelData.value));
   }
