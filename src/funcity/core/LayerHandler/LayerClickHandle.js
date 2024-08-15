@@ -66,6 +66,7 @@ export default class LayerClickHandle {
         this.meshes.push(child);
       }
     });
+    console.log(this.meshes);
   }
 
   /**
