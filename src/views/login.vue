@@ -83,7 +83,6 @@ import { loginApi } from '@/api/login';
 import { Encrypt, Decrypt } from '@/utils/crypto';
 import { setToken, setActive, getActive, deleteActive, deleteSession } from '@/utils/auth';
 import { ElLoading, ElMessage } from 'element-plus';
-// import LoadingController from '@/utils/loading';
 import registerVue from '@/views/register.vue';
 import forgetPassword from '@/views/forgetPassword.vue';
 

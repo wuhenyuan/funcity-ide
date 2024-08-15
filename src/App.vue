@@ -8,13 +8,11 @@
 -->
 <template>
   <RouterView />
-  <ft-loading />
 </template>
 
 <script setup>
 // import ScaleBox from '@/utils/scale';
-import { nextTick, onMounted } from 'vue';
-import LoadingController from '@/utils/loading';
+import { nextTick, onMounted, getCurrentInstance } from 'vue';
 // This starter template is using Vue 3 experimental <script setup> SFCs
 // Check out https://github.com/vuejs/rfcs/blob/script-setup-2/active-rfcs/0000-script-setup.md
 // const token = window.localStorage.getItem('bi_token');
@@ -28,10 +26,10 @@ import LoadingController from '@/utils/loading';
 //   });
 //   scale.setScale();
 // };
+const { proxy } = getCurrentInstance();
 onMounted(() => {
   nextTick(() => {
-    const loadingController = new LoadingController();
-    window.loading = loadingController;
+    window.loading = proxy.$Loading;
     // initScale();
   });
 });
