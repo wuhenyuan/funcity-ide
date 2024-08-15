@@ -123,7 +123,6 @@ import { formatDate, uuid, mergeData } from '@/utils/util';
 import { downloadBase64Image, base64ToFile, exportFileJSON } from '@/utils/file';
 import { getActive, setActive } from '@/utils/auth';
 import useFrontToMap from '@/hooks/useFrontToMap';
-// import LoadingController from '@/utils/loading';
 import { round } from 'lodash';
 import { addEventListener } from '@/funcity/core/eventHandle/eventHandle';
 import {
@@ -230,11 +229,11 @@ const funcityMethod = {
           if (state.loadingProcess !== num) {
             state.loadingProcess = num;
             // eslint-disable-next-line no-restricted-globals
-            if (isNaN(num)) {
+            if (num === 1) {
               window.loading.hideLoading();
               return;
             }
-            window.loading.showLoading(round(num * 100));
+            window.loading.showLoading({ progress: round(num * 100) });
           }
         },
         showType: 'edit'
@@ -955,7 +954,7 @@ watch(
   { immediate: true, deep: true }
 );
 onMounted(() => {
-  window.loading.showLoading(1);
+  window.loading.showLoading({ progress: 1 });
   nextTick(() => {
     // 保存当前场景id
     state.id = Number(route.params.id);
