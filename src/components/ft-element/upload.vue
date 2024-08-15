@@ -1,8 +1,8 @@
 <!--
  * @Author: your name
  * @Date: 2023-04-23 14:08:27
- * @LastEditTime: 2024-05-22 16:36:11
- * @LastEditors: su
+ * @LastEditTime: 2024-08-14 18:23:56
+ * @LastEditors: chris.c Chris.C@frontop.cn
  * @Description:
  * @FilePath: \funcity-ide\src\components\ft-element\upload.vue
 -->
@@ -143,7 +143,7 @@ const state = reactive({
 const acceptType = computed(() => {
   let res = props.accept;
   const { resourceType } = props;
-  if (Array.isArray(resourceType)) {
+  if (resourceType) {
     res = acceptList[Number(resourceType)].join(',');
   }
   return res;
