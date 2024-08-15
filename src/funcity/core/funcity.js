@@ -42,6 +42,7 @@ export class Funcity {
     this.styleList = styleList;
     this.options = options;
     this.configs = config;
+    this.showType = this.options.showType ? this.options.showType : 'view';
     // this.bloomLayer = createLayer(2);
     this.bloomStoreMateriels = {};
     // if (options && options.defaultView) {
@@ -134,6 +135,13 @@ export class Funcity {
       writable: false,
       configurable: false
     });
+    Object.defineProperty(viewer, 'showType', {
+      value: this.showType,
+      enumerable: false,
+      writable: false,
+      configurable: false
+    });
+
     this.defaultView = config.defaultView;
 
     if (!this.onLayerClick) {

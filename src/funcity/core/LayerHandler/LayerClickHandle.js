@@ -118,7 +118,11 @@ export default class LayerClickHandle {
     }
     for (let i = 0, len = this.meshes.length; i < len; i += 1) {
       const mesh = this.meshes[i];
-      if (e.id === mesh.cid && (e.type === 'ModelLayer' || e.type === 'GaussianSplatsLayer')) {
+      if (
+        e.id === mesh.cid &&
+        (e.type === 'ModelLayer' || e.type === 'GaussianSplatsLayer') &&
+        this.viewer.showType !== 'view'
+      ) {
         this.transformControls.controls.enabled = true;
         this.transformControls.controls.attach(mesh);
         break;
@@ -151,7 +155,10 @@ export default class LayerClickHandle {
       const parentMesh = LayerClickHandle.getParentObject(intersects[0].object);
       const { cid } = parentMesh;
       const { id, layertype, name, userData } = intersects[0].object;
-      if (layertype === 'modelLayer' || parentMesh.name === 'gaussian') {
+      if (
+        (layertype === 'modelLayer' || parentMesh.name === 'gaussian') &&
+        this.viewer.showType !== 'view'
+      ) {
         this.transformControls.controls.attach(parentMesh);
         this.transformControls.controls.enabled = true;
       }

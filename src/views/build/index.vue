@@ -236,7 +236,8 @@ const funcityMethod = {
             }
             window.loading.showLoading(round(num * 100));
           }
-        }
+        },
+        showType: 'edit'
       }
     );
     const { map, envManager } = funcity;
