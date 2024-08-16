@@ -71,7 +71,15 @@
       </div>
     </div>
     <div class="login-footer">
-      <span>{{ state.footerMsg }}</span>
+      <span>{{ state.footerMsg }}</span> |
+      <a href="https://beian.miit.gov.cn/" target="_blank">粤ICP备2023101798号</a> |
+      <a
+        href="http://www.beian.gov.cn/portal/registerSystemInfo?recordcode=44010602011413"
+        target="_blank"
+      >
+        <img :src="guohui" fit="contain" />
+        粤公网安备 44010602011413号
+      </a>
     </div>
   </div>
 </template>
@@ -85,6 +93,7 @@ import { setToken, setActive, getActive, deleteActive, deleteSession } from '@/u
 import { ElLoading, ElMessage } from 'element-plus';
 import registerVue from '@/views/register.vue';
 import forgetPassword from '@/views/forgetPassword.vue';
+import guohui from '@/assets/images/icon/guohui.d0289dc0.png';
 
 const store = useStore();
 const route = useRoute();
@@ -92,7 +101,7 @@ const router = useRouter();
 // const loadingController = new LoadingController();
 const state = reactive({
   systemName: 'FunCityIDE平台',
-  footerMsg: '广州凡拓数字创意科技股份有限公司版权所有©1997-2023',
+  footerMsg: `©${new Date().getFullYear()} 广州凡拓数字创意科技股份有限公司 版权所有`,
   passType: 'password',
   passIcon: 'iconfont-biyanjing',
   rememberActive: false,
@@ -236,9 +245,15 @@ $assets: '@img';
     width: 100%;
     text-align: center;
     background: rgba(240, 234, 255, 0.1);
-    & > span {
-      color: #f0eaff;
+    color: #a3abb7;
+    & > span,
+    & > a {
+      // color: #f0eaff;
+      color: #a3abb7;
       font-size: 12px;
+      & > img {
+        vertical-align: middle;
+      }
     }
   }
   .login-layout {

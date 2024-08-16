@@ -87,12 +87,18 @@
                   <!-- <div class="content__btn" @click="handleViews(item)">预览</div> -->
                   <div class="content__btn" @click="handleEdits(item)">编辑</div>
                   <div class="content__view">
-                    <!-- <el-tooltip content="发布" v-if="userId == item.userId">
+                    <el-tooltip content="发布">
                       <span
                         class="iconfont iconfont-fabu1 fs-18"
-                        @click="handleRelease(item, index)"
+                        @click="handleRelease(item, '发布')"
                       ></span>
-                    </el-tooltip> -->
+                    </el-tooltip>
+                    <el-tooltip content="分享">
+                      <span
+                        class="iconfont iconfont-share fs-18"
+                        @click="handleRelease(item, '分享')"
+                      ></span>
+                    </el-tooltip>
                     <!-- <el-tooltip content="多人协作">
                       <span
                         :class="{
@@ -159,7 +165,7 @@
               @selection-change="handleSelectionChange"
             >
               <el-table-column type="selection" width="55" />
-              <el-table-column label="文档名称" width="500" show-overflow-tooltip>
+              <el-table-column label="场景名称" width="500" show-overflow-tooltip>
                 <template #default="scope">
                   <i class="iconfont iconfont-wenjianjia"></i>
                   {{ scope.row.name }}
@@ -176,21 +182,20 @@
                 <template #default="scope">
                   <el-image
                     class="list-item-img"
-                    :src="scope.row.backgroundUrl"
+                    :src="setMinioUrl(scope.row.thumbnailUrl)"
                     :zoom-rate="1.2"
                     :max-scale="7"
                     :min-scale="0.2"
-                    :preview-src-list="[scope.row.backgroundUrl]"
                     :initial-index="400"
                     fit="contain"
-                    v-if="scope.row.backgroundUrl"
+                    v-if="scope.row.thumbnailUrl"
                   />
                 </template>
               </el-table-column>
               <el-table-column property="status" label="状态">
                 <template #default="scope">
                   <span :data-status="scope.row.status">
-                    {{ scope.row.status === 0 ? '未发布' : '已发布' }}
+                    {{ scope.row.status ? '已发布' : '未发布' }}
                   </span>
                 </template>
               </el-table-column>
@@ -344,6 +349,16 @@ const handleDeleteBatch = () => {
     .catch(() => {
       ElMessage.warning('已取消');
     });
+};
+// 发布
+const handleRelease = (params, type) => {
+  ElMessage.warning('正在开发中...');
+  console.log(
+    '%c [ params ]-349',
+    'font-size:13px; background:#01a227; color:#45e66b;',
+    params,
+    type
+  );
 };
 const handleCopy = (params) => {
   const data = {

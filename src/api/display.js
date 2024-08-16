@@ -65,3 +65,19 @@ export const cityLayersinit = (moduleId, params) => {
     config: { showLoading: true }
   });
 };
+// 城市模板--发布
+export const cityScenePublish = (sceneId, isPublish = true, versionCode, showLoading = true) =>
+  request({
+    url: `/bi-system/tCityScenes/publish/${sceneId}/${isPublish}/${versionCode}`,
+    method: 'get',
+    config: { showLoading }
+  });
+// 城市模板--查询城市模板信息(发布与非发布)
+export const getCityScenesOpen = (sceneId, largeScreenId, versionCode, showLoading = false) => {
+  return request({
+    url: `/bi-system/tCityScenes/open/${sceneId}/${largeScreenId}/${versionCode}`,
+    method: 'get',
+    timeout: 0,
+    config: { showLoading }
+  });
+};
