@@ -160,15 +160,15 @@ class Ocean extends BaseObject {
     this.getObject3d().cid = id;
     this.getObject3d().add(water);
 
-    if (!options.options.refractionMap) {
-      water.position.z = 0.5;
-      const child = new THREE.Mesh(
-        water.geometry,
-        new THREE.MeshBasicMaterial({ color: new THREE.Color(0xdedede) })
-      );
-      child.position.z = 0.3;
-      this.getObject3d().add(child);
-    }
+    // if (!options.options.refractionMap) {
+    //   water.position.z = 0.5;
+    //   const child = new THREE.Mesh(
+    //     water.geometry,
+    //     new THREE.MeshBasicMaterial({ color: new THREE.Color(0xdedede) })
+    //   );
+    //   child.position.z = 0.3;
+    //   // this.getObject3d().add(child);
+    // }
 
     // set object3d position
     const { altitude } = options.options;
