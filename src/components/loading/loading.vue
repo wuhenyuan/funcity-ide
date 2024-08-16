@@ -1,6 +1,6 @@
 <template>
   <transition name="animation">
-    <div id="funCity-loading-mask" v-show="visable" ref="loading">
+    <div id="funCity-loading-mask" v-if="visable" ref="loading">
       <div class="loading-container">
         <video
           class="custom-loading-video"
@@ -46,6 +46,19 @@ export default {
 };
 </script>
 <style lang="scss" scoped>
+@keyframes loading {
+  0% {
+    left: 0;
+  }
+  50% {
+    left: 100%;
+    opacity: 0;
+  }
+  100% {
+    width: 0%;
+    opacity: 1;
+  }
+}
 #funCity-loading-mask {
   width: 100%;
   height: 100%;
@@ -93,6 +106,31 @@ export default {
       background-position: center center;
       transition: all 0.8s linear 0s;
       width: 1%;
+      position: relative;
+      overflow: hidden;
+      &::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 50px;
+        height: 100%;
+        border-radius: 8px;
+        background: linear-gradient(90deg, rgba(255, 255, 255, 0.1), rgba(0, 202, 188, 0.1));
+        overflow: hidden;
+        box-shadow: 0 0 20px 2px rgba(255, 255, 255, 0.2);
+        animation: loading 3s ease-in-out 0s infinite;
+        // -webkit-animation-duration: 0.5s;
+        // -webkit-animation-fill-mode: both;
+        // animation-duration: 0.85;
+        // animation-fill-mode: both;
+        // -webkit-animation-iteration-count: infinite;
+        // animation-iteration-count: infinite;
+        // -webkit-animation-name: popOutLeft;
+        // animation-name: popOutLeft;
+        // -webkit-animation-duration: 2;
+        // animation-duration: 2s;
+      }
     }
   }
 }
