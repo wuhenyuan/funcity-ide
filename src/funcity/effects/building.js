@@ -34,13 +34,17 @@ export default class Building extends BaseObject {
     this.options.minZoom = this.options.options.minZoom;
     this.options.maxZoom = this.options.options.maxZoom;
     this.buildingMaterial = material.clone();
+    // this.buildingMaterial.transparent = false;
     this.object3d = new THREE.Mesh(geometry, this.buildingMaterial);
     this.object3d.__parent = this;
     this.object3d.name = name;
     this.object3d.cid = id;
+    this.object3d.castShadow = true;
+    this.object3d.receiveShadow = true;
     this.object3d.userData = this.options.options;
     // this._createMesh(this.buildingGeometry, this.buildingMaterial);
     this.getObject3d().position.copy(this.centerPt);
+    this.getObject3d().renderOrder = 1;
 
     this._animation = function () {
       if (this.options.options.meshType !== 'top') {

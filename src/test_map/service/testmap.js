@@ -1,5 +1,5 @@
 import * as maptalks from 'maptalks';
-import { Geo3DTilesLayer, GroupGLLayer } from '@maptalks/gl-layers';
+import { Geo3DTilesLayer, GroupGLLayer, GLTFMarker, GLTFLayer } from '@maptalks/gl-layers';
 import '@maptalks/transcoders.draco';
 // eslint-disable-next-line import/no-extraneous-dependencies
 import '@maptalks/transcoders.crn';
@@ -7,8 +7,70 @@ import '@maptalks/transcoders.crn';
 import '@maptalks/transcoders.ktx2';
 import { ThreeLayer } from 'maptalks.three';
 import FTHeatmap from '../../funcity/core/entity/point/ftHeatmap';
+
 // import { get } from '../../utils/http';
 import points from '../data/points.json';
+import GeoPolygon from '../../funcity/core/entity/polygon/GeoPolygon';
+import * as THREE from '../../funcity/lib/three144';
+const {
+  Group,
+  HemisphereLight,
+  AmbientLight,
+  SpotLight,
+  SpotLightHelper,
+  PointLight,
+  PointLightHelper,
+  DirectionalLight,
+  DirectionalLightHelper
+} = THREE;
+
+const vertexShader = [
+  THREE.ShaderChunk['common'],
+  THREE.ShaderChunk['bsdfs'],
+  THREE.ShaderChunk['shadowmap_pars_vertex'],
+  'void main() {',
+  THREE.ShaderChunk['beginnormal_vertex'],
+  THREE.ShaderChunk['defaultnormal_vertex'],
+
+  THREE.ShaderChunk['begin_vertex'],
+  THREE.ShaderChunk['project_vertex'],
+  THREE.ShaderChunk['worldpos_vertex'],
+  THREE.ShaderChunk['shadowmap_vertex'],
+  '}'
+].join('\n');
+
+const fragmentShader = [
+  THREE.ShaderChunk['common'],
+  THREE.ShaderChunk['packing'],
+  THREE.ShaderChunk['bsdfs'],
+  THREE.ShaderChunk['lights_pars_begin'],
+  THREE.ShaderChunk['shadowmap_pars_fragment'],
+  THREE.ShaderChunk['shadowmask_pars_fragment'],
+  'uniform float opacity;',
+  'void main() {',
+  '	vec4 ambient = vec4(0.3, 0.3, 0.3, 1.0);',
+  '	vec3 col = vec3(1.0, 1.0, 1.) * getShadowMask();',
+  '	vec4 colors = ambient + vec4(col, opacity);',
+  '	gl_FragColor = vec4(colors.xyz,1.-colors.x);',
+  '}'
+].join('\n');
+
+const sceneConfig = {
+  environment: {
+    enable: true, // 是否开启环境天空盒绘制
+    mode: 1, // 天空盒模式： 0: 氛围模式， 1: 实景模式
+    level: 0, // 实景模式下的模糊级别，0-3
+    brightness: 1 // 天空盒的明亮度，-1 - 1， 默认为0
+  },
+  shadow: {
+    type: 'esm', // 阴影模式，固定为esm
+    enable: true, // 是否开启
+    quality: 'high', // 阴影质量，可选的值：high, medium, low
+    opacity: 1, // 阴影的透明度，0 - 1
+    color: [0, 0, 0], // 阴影的颜色，归一化三位rgb颜色值
+    blurOffset: 1 // 阴影模糊偏移量，值越高阴影越模糊
+  }
+};
 
 export default class TestMap {
   constructor(containerId) {
@@ -23,25 +85,62 @@ export default class TestMap {
       zIndex: 1000
     });
     this.threeLayer.prepareToDraw = () => {
-      this.addHeatmap();
+      const scene = this.threeLayer.getScene();
+      const camera = this.threeLayer.getCamera();
+      const renderder = this.threeLayer.getThreeRenderer();
+      // const planeMaterial = new THREE.MeshBasicMaterial({
+      //   map: renderTarget.texture,
+      //   opacity: 1,
+      //   transparent: true,
+      //   depthWrite: false
+      // });
+
+      this.threeLayer.getThreeRenderer().shadowMap.enabled = true;
+      // this.addHeatmap();
+      this.addLights();
+      this.addBuilding();
     };
     window.testmap = this;
     const groupLayer = new GroupGLLayer('group', [this.threeLayer], {
-      onlyWebGL1: false
+      onlyWebGL1: false,
+      sceneConfig
     });
     // groupLayer.on('postprocessstart', () => {
     //   console.log('开始后处理。。。。。。。。。');
     // });
     groupLayer.addTo(this.map);
-    // this.add3dtiles();
+    this.groupLayer = groupLayer;
+    // // this.add3dtiles();
+    // this.addGltfMaker();
   }
 
   createMap(containerId) {
     return new maptalks.Map(containerId, {
-      center: [113.52073883, 22.81696465],
+      center: [113.36911863, 23.14496049],
       zoom: 13,
       baseLayer: this.createBaseLayer()
     });
+  }
+
+  addGltfMaker() {
+    const gltfMarker = new GLTFMarker([113.36911863, 23.14496049, 100], {
+      symbol: {
+        url: '/model/camera.gltf',
+        scale: [1000, 1000, 1000],
+        translation: [0, 50, 0]
+      }
+    });
+    const gltfMarker1 = new GLTFMarker([113.36911863, 23.14496049, -20], {
+      symbol: {
+        url: '/model/camera.gltf',
+        scale: [100000, 100000, 100000],
+        translation: [0, 50, 0]
+      }
+    });
+    const gltfLayer = new GLTFLayer('gltfLayer');
+    gltfLayer.addTo(this.groupLayer);
+    gltfLayer.addGeometry(gltfMarker);
+    gltfLayer.addGeometry(gltfMarker1);
   }
 
   createBaseLayer() {
@@ -51,6 +150,124 @@ export default class TestMap {
       attribution:
         '&copy; <a href="http://osm.org">OpenStreetMap</a> contributors, &copy; <a href="https://carto.com/">CARTO</a>'
     });
+  }
+
+  addLights() {
+    this.lightGroup = new THREE.Group();
+    const scene = this.threeLayer.getScene();
+    scene.add(this.lightGroup);
+    let spotLightHelper = null;
+    const spotLight = new SpotLight('#ffffff', 6);
+    spotLight.name = '212';
+    spotLight.cid = 123;
+
+    const threePosition = this.threeLayer.coordinateToVector3([113.56923176, 23.1237926], 100);
+    spotLight.position.set(threePosition.x, threePosition.y, threePosition.z);
+
+    spotLight.angle = 0.28; // 光锥末端的宽度，以弧度为单位
+    spotLight.penumbra = 0.62; // 光锥形状边缘的锐度，1 最锐利
+    // spotLight.decay = 1; // 光线在远处变暗的速度，通常设置为 1 让距离决定光线衰减
+    spotLight.distance = 600; // 光线从亮到暗的范围
+    spotLight.castShadow = true;
+    // eslint-disable-next-line no-param-reassign
+    spotLight.shadow.mapSize.width = 16384;
+    spotLight.shadow.mapSize.height = 16384;
+    spotLight.shadow.bias = -0.0002;
+    spotLight.shadow.camera.near = 60;
+    spotLight.shadow.camera.far = 600;
+    spotLight.shadow.focus = 1;
+    // 为解决暗影问题 0.00 <---> 0.05 最好的区间
+    spotLight.shadow.normalBias = 0; // 圆形表面，缩小受影响的网格，使其不会在自身上投射阴影
+    spotLight.shadow.radius = 1;
+    spotLight.decay = 0;
+    // spotLight.shadow.decay = decay;
+    spotLightHelper = new SpotLightHelper(spotLight);
+    spotLightHelper.name = 'spotLightHelper';
+    spotLightHelper.cid = `${123}-helper`;
+    // this.lightGroup.add(spotLightHelper);
+    const targetObject = spotLight.target;
+    targetObject.name = 'spotLightTarget';
+    const z = this.threeLayer.altitudeToVector3(0, 0).x;
+    console.log(z);
+    const targetThreePosition = this.threeLayer.coordinateToVector3([113.37044, 23.142219], z);
+    const geometry = new THREE.PlaneGeometry(100, 100);
+    const uniforms = {
+      time: { type: 'f', value: 0 }
+    };
+    const material = new THREE.ShaderMaterial({
+      side: THREE.DoubleSide,
+      uniforms: THREE.UniformsUtils.merge([
+        THREE.UniformsLib.fog,
+        THREE.UniformsLib.lights,
+        uniforms
+      ]),
+      vertexShader,
+      fragmentShader,
+      transparent: true,
+      uniformsNeedUpdate: true,
+      fog: true,
+      lights: true
+    });
+    // const material = new THREE.MeshStandardMaterial({ color: 0xffffff, side: THREE.DoubleSide });
+    const plane = new THREE.Mesh(geometry, material);
+    setInterval(() => {
+      material.uniforms.time.value += 0.01;
+    }, 100);
+    plane.castShadow = false;
+    plane.receiveShadow = true;
+    plane.position.set(targetThreePosition.x, targetThreePosition.y, targetThreePosition.z);
+    scene.add(plane);
+
+    // const bgeometry = new THREE.BoxGeometry(10, 10, 10);
+    // const bmaterial = new THREE.MeshStandardMaterial({ color: 0x00ff00 });
+    // const cube = new THREE.Mesh(bgeometry, bmaterial);
+    // cube.castShadow = true;
+    // cube.receiveShadow = true;
+    // cube.position.set(targetThreePosition.x, targetThreePosition.y, targetThreePosition.z + 10);
+    // scene.add(cube);
+    targetObject.position.set(targetThreePosition.x, targetThreePosition.y, targetThreePosition.z);
+    targetObject.updateMatrix();
+    // targetObject.cid = `${index}-target`;
+    // this.lightGroup.add(targetObject);
+    // spotLight.target = targetObject;
+    if (spotLightHelper) {
+      setTimeout(() => {
+        spotLightHelper.update();
+      }, 200);
+    }
+    this.lightGroup.add(spotLight);
+    // this.map.setLights(spotLight);
+    window.spotLight = spotLight;
+
+    const ambientLight = new AmbientLight('#ffffff'); // soft white light
+    ambientLight.cid = 321;
+    ambientLight.name = 'ambientLight';
+    ambientLight.intensity = 1;
+    this.lightGroup.add(ambientLight);
+    const shadowcamera = spotLight.shadow.camera;
+    shadowcamera.position.set(threePosition.x, threePosition.y, threePosition.z);
+    const mtx = new THREE.Matrix4();
+    mtx.lookAt(
+      new THREE.Vector3(threePosition.x, threePosition.y, threePosition.z),
+      new THREE.Vector3(targetThreePosition.x, targetThreePosition.y, targetThreePosition.z),
+      new THREE.Vector3(0, 1, 0)
+    );
+    const toRot = new THREE.Quaternion().setFromRotationMatrix(mtx);
+    shadowcamera.quaternion.copy(toRot);
+    return shadowcamera;
+  }
+
+  addBuilding() {
+    const config =
+      '{"createdBy":"caoyang","createdTime":"2024-08-07 17:56:52","updatedBy":"caoyang","updatedTime":"2024-08-08 11:18:28","id":87896,"userId":88,"sortNo":null,"parentId":87895,"name":"建筑","historyName":"图层编辑","type":"building","moduleId":"1407969557","config":null,"minioIds":"[]","dataJson":"{}","versionCode":null,"activeStatus":true,"dataType":"system","styleType":"1","parentAreaCode":"440100","areaCode":"440106","areaName":"天河区","area":"31453","minioUrl":"bi-city/guangdong/440106/building.geojson","enable":true,"cityAreaCode":null,"areaCodeArr":null,"styleCode":null,"rightSideOptions":"{\\"planStyle\\":{\\"altitudeAddkey\\":\\"\\",\\"altitude\\":0,\\"AOMap\\":{\\"intensity\\":1,\\"enable\\":false,\\"AOMapUrl\\":\\"\\"},\\"heightKey\\":\\"height\\",\\"fill\\":{\\"0\\":{\\"colorFilter\\":{\\"fieldType\\":\\"number\\",\\"filterArr\\":{\\"0\\":{\\"color\\":\\"rgb(252, 192, 46)\\"}}},\\"opacity\\":1},\\"1\\":{\\"ColorAdd\\":false,\\"fillByKey\\":\\"\\",\\"UVType\\":\\"拉伸\\",\\"lightAdd\\":false,\\"opacity\\":1,\\"uvFilter\\":{\\"fieldType\\":\\"number\\",\\"filterArr\\":{\\"0\\":{\\"sideUrl\\":\\"\\",\\"topUrl\\":\\"\\",\\"alphaUrl\\":\\"\\"},\\"13\\":{\\"sideUrl\\":\\"\\",\\"topUrl\\":\\"\\",\\"alphaUrl\\":\\"\\"},\\"7\\":{\\"sideUrl\\":\\"\\",\\"topUrl\\":\\"\\",\\"alphaUrl\\":\\"\\"}}}},\\"ftMarkerType\\":0},\\"heightVal\\":1,\\"windowFill\\":{\\"lightIntensity\\":10,\\"fillByKey\\":\\"\\",\\"UVroll\\":[1,1],\\"enable\\":false,\\"windowColor\\":\\"rgb(233,133,233)\\",\\"UVOffset\\":[0,0],\\"UVscale\\":[1,1],\\"uvFilter\\":{\\"fieldType\\":\\"number\\",\\"filterArr\\":{\\"0\\":{\\"winodwUrl\\":\\"\\"},\\"13\\":{\\"winodwUrl\\":\\"\\"},\\"7\\":{\\"winodwUrl\\":\\"\\"}}}}},\\"maxZoom\\":22,\\"waterStyle\\":{\\"altitudeAddkey\\":\\"无\\",\\"waterColor\\":\\"rgb(40,180,233)\\",\\"altitude\\":0,\\"refractionMap\\":\\"\\",\\"waterScale\\":1,\\"reflectionNormal\\":\\"\\",\\"waterDirection\\":0,\\"opacity\\":1,\\"reflectionMap\\":\\"\\",\\"waterSpeed\\":0.1,\\"refractionNormal\\":\\"\\"},\\"minZoom\\":0,\\"renderType\\":\\"区域面\\",\\"buildingStyle\\":{\\"altitudeAddkey\\":\\"无\\",\\"altitude\\":1,\\"AOMap\\":{\\"intensity\\":1.5,\\"enable\\":true,\\"AOMapUrl\\":\\"version-test/cityScene/1407967924/060c1590-f801-49db-8d39-dbed5ae93001.png\\"},\\"heightKey\\":\\"height\\",\\"opacity\\":1,\\"fill\\":{\\"0\\":{\\"fillByKey\\":\\"\\",\\"colorFilter\\":{\\"fieldType\\":\\"number\\",\\"filterArr\\":{\\"0\\":{\\"color\\":\\"rgb(233,133,233)\\"}}},\\"opacity\\":1},\\"1\\":{\\"ColorAdd\\":false,\\"UVHeight\\":20,\\"fillByKey\\":\\"height\\",\\"UVType\\":\\"平铺\\",\\"lightAdd\\":false,\\"opacity\\":0.8,\\"UVOffset\\":[0,0],\\"uvFilter\\":{\\"fieldType\\":\\"number\\",\\"filterArr\\":{\\"13\\":{\\"sideUrl\\":\\"\\",\\"topUrl\\":\\"\\"},\\"150\\":{\\"sideUrl\\":\\"version-test/cityScene/1407967924/24869356-c9a3-474c-8fdb-f4f738f4f020.jpg\\",\\"topUrl\\":\\"version-test/cityScene/1407967924/44517544-edcb-42cc-9eac-8daea55e83b7.jpg\\",\\"alphaUrl\\":\\"\\"},\\"250\\":{\\"sideUrl\\":\\"version-test/cityScene/1407967924/3aed76d2-8c1c-4d01-a72e-bb47d3f4c06e.jpg\\",\\"topUrl\\":\\"version-test/cityScene/1407967924/51e6b32f-fbd1-41a7-9ca6-3835974a7c05.jpg\\",\\"alphaUrl\\":\\"version-test/cityScene/1407967924/b5b6626a-f190-4e33-b641-466f607bb638.jpg\\"},\\"0\\":{\\"sideUrl\\":\\"version-test/cityScene/1407967924/bd61b1bd-2059-46e3-aa52-0863a73e7509.png\\",\\"topUrl\\":\\"\\",\\"alphaUrl\\":\\"\\"},\\"100\\":{\\"sideUrl\\":\\"version-test/cityScene/1407967924/7ff9a7db-67c9-4ff9-848a-1448973332d1.jpg\\",\\"topUrl\\":\\"version-test/cityScene/1407967924/4c13b730-555c-45f2-8be1-aa81d10ead02.jpg\\",\\"alphaUrl\\":\\"\\"},\\"210\\":{\\"sideUrl\\":\\"version-test/cityScene/1407967924/d0f9bff0-466a-4108-bb77-469f7b067828.jpg\\",\\"topUrl\\":\\"version-test/cityScene/1407967924/d7000027-4288-41ff-a5c4-37bda0eeb5ff.jpg\\",\\"alphaUrl\\":\\"version-test/cityScene/1407967924/5eb96422-6dd7-40d1-b929-fbb1943b05b5.jpg\\"},\\"200\\":{\\"sideUrl\\":\\"version-test/cityScene/1407967924/9bd9a911-56ad-4a1c-9a45-d829731983cd.png\\",\\"topUrl\\":\\"version-test/cityScene/1407967924/23648321-f319-4d9a-a5b4-0f845b158d8c.jpg\\",\\"alphaUrl\\":\\"version-test/cityScene/1407967924/ae8fcef0-d0a5-4143-a785-4c4a3d840fa2.png\\"},\\"300\\":{\\"sideUrl\\":\\"version-test/cityScene/1407967924/c6671b2d-0734-48ea-b1b6-a2a91c034ed8.jpg\\",\\"topUrl\\":\\"version-test/cityScene/1407967924/f1e35bba-603e-423e-8489-29da56a530b8.jpg\\",\\"alphaUrl\\":\\"version-test/cityScene/1407967924/016afacb-b0b3-4501-ad53-2ea156e66eec.jpg\\"},\\"500\\":{\\"sideUrl\\":\\"version-test/cityScene/1407967924/183f64fb-b0fa-49ea-9a73-bce98544cc8e.png\\",\\"topUrl\\":\\"version-test/cityScene/1407967924/be61b604-a950-4f1c-9ecf-e8ef5398377e.jpg\\",\\"alphaUrl\\":\\"version-test/cityScene/1407967924/bfe7d041-c6a1-477e-86d8-7ec4038c7d4a.png\\"},\\"80\\":{\\"sideUrl\\":\\"version-test/cityScene/1407967924/1afc0d82-d819-4b52-845f-0af17127fa89.jpg\\",\\"topUrl\\":\\"version-test/cityScene/1407967924/b90eabf3-c844-476d-9d2f-db4cb26d64ea.jpg\\",\\"alphaUrl\\":\\"\\"},\\"50\\":{\\"sideUrl\\":\\"version-test/cityScene/1407967924/62547ffa-d544-4be9-bce4-e4d05c6175cd.png\\",\\"topUrl\\":\\"version-test/cityScene/1407967924/23b8b68f-4093-4e48-b3e8-029d6910b496.jpg\\",\\"alphaUrl\\":\\"\\"},\\"40\\":{\\"sideUrl\\":\\"version-test/cityScene/1407967924/bdaa766a-df7b-451c-ba5e-c87d9076be43.jpg\\",\\"topUrl\\":\\"version-test/cityScene/1407967924/480ca93b-3b76-4d5b-9e53-6970a5e60f62.jpg\\",\\"alphaUrl\\":\\"\\"},\\"20\\":{\\"sideUrl\\":\\"version-test/cityScene/1407967924/a7f025b2-f256-423f-b07a-c564fd7ec1a3.jpg\\",\\"topUrl\\":\\"version-test/cityScene/1407967924/d8960899-593c-422c-9a40-bd3e0d28b532.jpg\\",\\"alphaUrl\\":\\"\\"}}}},\\"ftMarkerType\\":1},\\"heightVal\\":1,\\"windowFill\\":{\\"lightIntensity\\":5,\\"fillByKey\\":\\"version-test/cityScene/1407967924/756f0031-7c73-4ce9-9d9f-9ed4708e8ea5.png\\",\\"UVroll\\":[0,0],\\"UVType\\":\\"环绕\\",\\"enable\\":true,\\"windowColor\\":\\"rgb(255, 255, 255)\\",\\"UVOffset\\":[0.5,0],\\"UVscale\\":[1,1],\\"UVSize\\":[10,10],\\"uvFilter\\":{\\"fieldType\\":\\"number\\",\\"filterArr\\":{\\"0\\":{\\"winodwUrl\\":\\"\\"},\\"13\\":{\\"winodwUrl\\":\\"\\"},\\"200\\":{\\"winodwUrl\\":\\"version-test/cityScene/1407967924/1920e984-12b3-4b13-ab86-a2998244bebc.png\\"},\\"400\\":{\\"winodwUrl\\":\\"version-test/cityScene/1407967924/88827969-d048-47d4-81b9-c8365a9bf303.png\\"}}}}},\\"oceanStyle\\":{\\"waterColor\\":\\"#42a5f6\\",\\"distortionScale\\":3.7,\\"altitude\\":0,\\"textureWidth\\":512,\\"alpha\\":1,\\"textureHeight\\":512,\\"waterSpeed\\":1,\\"sunColor\\":16777215}}","layerType":null,"stateId":null}';
+    const configjson = JSON.parse(config);
+    configjson.url = `version-test/${configjson.minioUrl}`;
+    configjson.rightSideOptions = JSON.parse(configjson.rightSideOptions);
+    const building = new GeoPolygon(
+      { threeLayer: this.threeLayer, baseUrl: process.env.VITE_APP_MINIO_BASE_URL },
+      { ...configjson, onload: () => {} }
+    );
+    console.log(building);
   }
 
   addHeatmap() {

@@ -295,10 +295,10 @@ export const lightType = [
 ];
 // 灯光阴影质量
 export const mapSize = [
-  { label: '超高', value: '2048,2048' },
-  { label: '高', value: '1024,1024' },
-  { label: '中', value: '512,512' },
-  { label: '低', value: '256,256' }
+  { label: '超高', value: '16384,16384' },
+  { label: '高', value: '8192,8192' },
+  { label: '中', value: '2048,2048' },
+  { label: '低', value: '512,512' }
 ];
 // 环境贴图
 export const environmentType = [

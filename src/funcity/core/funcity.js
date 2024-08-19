@@ -27,6 +27,7 @@ import LightHandler from './ThreeManager/LightHandler';
 import LayerClickHandle from './LayerHandler/LayerClickHandle';
 import DrawTool from './interactive/DrawTool';
 import FTToolTips from '../effects/tooltips';
+import * as THREE from '../lib/three144';
 // import ExportUtil from '../utils/exportUtil';
 console.clear();
 
@@ -287,6 +288,18 @@ export class Funcity {
           if (config.viewpoint.isAutoRotate) {
             this.viewControl.autoRotate(config.viewpoint.isAutoRotate);
           }
+        });
+        // this.map.addEventListener('viewchange', () => {
+        //   console.log(1111);
+        // });
+        this.map.addEventListener('dragrotating', () => {
+          this.updateShadow();
+        });
+        this.map.addEventListener('moving', () => {
+          this.updateShadow();
+        });
+        this.map.addEventListener('zooming', () => {
+          this.updateShadow();
         });
         // 设置hdr
         this.envManager.setThreeHdr(config.ambient);
@@ -562,6 +575,85 @@ export class Funcity {
         resolveall();
       });
     });
+  }
+
+  updateShadow() {
+    const z = this.viewer.threeLayer.altitudeToVector3(2, 2).x;
+    const extent = this.viewer.map.getExtent();
+    const lefttop = this.viewer.threeLayer.coordinateToVector3([extent.xmin, extent.ymax], z);
+    const leftbottom = this.viewer.threeLayer.coordinateToVector3([extent.xmin, extent.ymin], z);
+    const righttop = this.viewer.threeLayer.coordinateToVector3([extent.xmax, extent.ymax], z);
+    const width = lefttop.distanceTo(righttop);
+    const height = lefttop.distanceTo(leftbottom);
+    const planewidth = Math.max(width, height) * 1.4;
+    const planGeometry = new THREE.PlaneGeometry(planewidth, planewidth);
+    const center = this.viewer.map.getCenter();
+    const centervec = this.viewer.threeLayer.coordinateToVector3([center.x, center.y], z);
+    if (this.viewer.shadowplane) {
+      this.viewer.shadowplane.geometry = planGeometry;
+    } else {
+      const vertexShader = [
+        THREE.ShaderChunk.common,
+        THREE.ShaderChunk.bsdfs,
+        THREE.ShaderChunk.shadowmap_pars_vertex,
+        'void main() {',
+        THREE.ShaderChunk.beginnormal_vertex,
+        THREE.ShaderChunk.defaultnormal_vertex,
+
+        THREE.ShaderChunk.begin_vertex,
+        THREE.ShaderChunk.project_vertex,
+        THREE.ShaderChunk.worldpos_vertex,
+        THREE.ShaderChunk.shadowmap_vertex,
+        '}'
+      ].join('\n');
+      const uniforms = {
+        time: { type: 'f', value: 0 }
+      };
+      const fragmentShader = [
+        THREE.ShaderChunk.common,
+        THREE.ShaderChunk.packing,
+        THREE.ShaderChunk.bsdfs,
+        THREE.ShaderChunk.lights_pars_begin,
+        THREE.ShaderChunk.shadowmap_pars_fragment,
+        THREE.ShaderChunk.shadowmask_pars_fragment,
+        'uniform float opacity;',
+        'void main() {',
+        '	vec4 ambient = vec4(0.3, 0.3, 0.3, 1.0);',
+        '	vec3 col = vec3(getShadowMask());',
+        '	vec4 colors = ambient + vec4(col, opacity);',
+        '	gl_FragColor = vec4(1.-step(0.,1.-col.x),1.-step(0.,1.-col.x),1.-step(0.,1.-col.x),(1.-col.x)*0.6);',
+        '}'
+      ].join('\n');
+      const material = new THREE.ShaderMaterial({
+        side: THREE.DoubleSide,
+        uniforms: THREE.UniformsUtils.merge([
+          THREE.UniformsLib.fog,
+          THREE.UniformsLib.lights,
+          uniforms
+        ]),
+        vertexShader,
+        fragmentShader,
+        transparent: true,
+        uniformsNeedUpdate: true,
+        fog: true,
+        lights: true
+      });
+      const shadowplane = new THREE.Mesh(planGeometry, material);
+      shadowplane.castShadow = false;
+      shadowplane.receiveShadow = true;
+      const scene = this.viewer.threeLayer.getScene();
+      scene.add(shadowplane);
+      Object.defineProperty(this.viewer, 'shadowplane', {
+        value: shadowplane,
+        enumerable: false,
+        writable: false,
+        configurable: false
+      });
+      setInterval(() => {
+        material.uniforms.time.value += 0.01;
+      }, 100);
+    }
+    this.viewer.shadowplane.position.set(centervec.x, centervec.y, centervec.z);
   }
 
   removeLayer(lyr) {
