@@ -1418,6 +1418,19 @@
                   "
                 ></el-checkbox>
               </el-form-item>
+              <el-form-item label="网格大小">
+                <ft-slider-input
+                  :min="0"
+                  :max="100"
+                  :step="1"
+                  type="input"
+                  showInput
+                  v-model="state.data.rightSideOptions.heatmapStyle.gridSize"
+                  @change="
+                    handleChange('gridSize', state.data.rightSideOptions.heatmapStyle.gridSize, _)
+                  "
+                />
+              </el-form-item>
             </template>
             <template v-if="state.data.rightSideOptions.renderType === '三维热力'">
               <el-form-item label="半径">
