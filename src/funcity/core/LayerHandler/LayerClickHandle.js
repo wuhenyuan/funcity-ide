@@ -3,7 +3,7 @@
  * @Author: Liu
  * @Date: 2024-05-21 16:57:26
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-08-12 15:11:16
+ * @LastEditTime: 2024-08-19 11:31:42
  */
 import { debounce } from 'lodash';
 import { Raycaster, Vector2, Vector3 } from '../../lib/three144';
@@ -66,7 +66,6 @@ export default class LayerClickHandle {
         this.meshes.push(child);
       }
     });
-    console.log(this.meshes);
   }
 
   /**
@@ -114,9 +113,7 @@ export default class LayerClickHandle {
   triggerLayerClick(e) {
     this.transformControls.controls.detach();
     if (!e) return;
-    if (!Array.isArray(this.meshes)) {
-      this.initMeshes();
-    }
+    this.initMeshes();
     for (let i = 0, len = this.meshes.length; i < len; i += 1) {
       const mesh = this.meshes[i];
       if (
