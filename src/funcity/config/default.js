@@ -377,7 +377,9 @@ export const PointGeojsonRightOptions = {
     // 透明度
     opacity: 1,
     // 网格模式
-    gridPattern: false
+    gridPattern: false,
+    // 网格大小
+    gridSize: 50
   },
   modelStyle: {
     // 模型路径
