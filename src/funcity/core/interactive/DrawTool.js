@@ -120,7 +120,13 @@ class DrawTool {
     // 关闭eventBus事件
     this.eventBusEnable = this.viewer.funcity.layerClickHandle.enable;
     this.viewer.funcity.layerClickHandle.enable = false;
-    // this.distanceTool.clear();
+    // 清空所有操作
+    if (this.areaTool) {
+      this.areaTool.clear();
+    }
+    this.distanceTool.disable();
+    this.distanceTool.clear();
+    // 重新开启
     this.distanceTool.enable();
   }
 
@@ -213,7 +219,13 @@ class DrawTool {
     // 关闭eventBus事件
     this.eventBusEnable = this.viewer.funcity.layerClickHandle.enable;
     this.viewer.funcity.layerClickHandle.enable = false;
-    // this.areaTool.clear();
+    // 清空所有操作
+    if (this.distanceTool) {
+      this.distanceTool.clear();
+    }
+    this.areaTool.disable();
+    this.areaTool.clear();
+    // 重新开启
     this.areaTool.enable();
   }
 }
