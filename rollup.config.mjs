@@ -16,6 +16,7 @@ import json from '@rollup/plugin-json';
 import resolve from '@rollup/plugin-node-resolve';
 // eslint-disable-next-line import/no-extraneous-dependencies
 import webWorkerLoader from 'rollup-plugin-web-worker-loader';
+import RollupFtPlugin from './rollup-ft-plugin.mjs';
 // import builtins from 'rollup-plugin-node-builtins';
 // import globals from 'rollup-plugin-node-globals';
 
@@ -44,7 +45,10 @@ export default {
       extensions
     }),
     images({ include: ['**/*.png', '**/*.jpg'] }),
-    webWorkerLoader()
+    webWorkerLoader({
+      'web-worker': /.worker(.+)/
+    }),
+    RollupFtPlugin()
     // globals(),
     // builtins()
   ],

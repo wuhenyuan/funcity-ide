@@ -16,7 +16,7 @@
 import earcut from 'earcut';
 import * as maptalks from 'maptalks';
 import * as THREE from '../../lib/three144';
-// import BuildingWorker from 'web-worker:../../workers/buildingBuffer.worker';
+// import BuildingWorker from 'web-worker:../../workers/buildingBuffer.worker.js';
 // import BuildingWorker from '../../workers/buildingBuffer.worker';
 // import { BaseObject } from 'maptalks.three';
 // import { Static } from 'vue';
