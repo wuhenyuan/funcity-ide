@@ -38,7 +38,7 @@ class GuassainLayer {
         false
       )
       .then(() => {
-        gaussianViewer.splatMesh.material.depthWrite = true;
+        // gaussianViewer.splatMesh.material.depthWrite = true;
       });
     gaussianViewer.renderOrder = 10000;
     const threePos = threeLayer.coordinateToVector3(position);
