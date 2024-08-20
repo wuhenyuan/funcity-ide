@@ -104,7 +104,9 @@ export default class FtHeatmap {
       case 'gridPattern':
         this.lyr.setOption(key, value);
         break;
-
+      case 'gridSize':
+        this.lyr.setOption(key, value);
+        break;
       default:
         break;
     }

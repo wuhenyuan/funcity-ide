@@ -77,7 +77,7 @@ export default class FtThreeHeatmap extends BaseObject {
     const { rightSideOptions } = options.config;
     const style = rightSideOptions.heatmapStyle;
     this.ismsc = style.gridPattern;
-    this.step = 400;
+    this.step = 10000 / style.gridSize;
     this.calcPoints(opts.points, style);
     this.creatHeatMap({ ...opts, style });
 
@@ -123,17 +123,18 @@ export default class FtThreeHeatmap extends BaseObject {
     const bbox = turf.bbox(points);
     this.bbox = bbox;
     const center = turf.center(points);
+    const z = this.options.layer.altitudeToVector3(5, 5).x;
     this.centerPt = this.options.layer.coordinateToVector3(
       new maptalks.Coordinate(center.geometry.coordinates),
-      0
+      z
     );
     const LeftTopPoint = this.options.layer.coordinateToVector3(
       new maptalks.Coordinate([bbox[0], bbox[1]]),
-      0
+      z
     );
     const rightBottomPoint = this.options.layer.coordinateToVector3(
       new maptalks.Coordinate([bbox[2], bbox[3]]),
-      0
+      z
     );
     this.heatmapCanvans = document.createElement('div');
     this.heatmapCanvans.id = 'myCanvas';
@@ -192,9 +193,9 @@ export default class FtThreeHeatmap extends BaseObject {
     const heatmap = this.getObject3d();
     if (!heatmap) return;
     switch (type) {
-      case 'mscRadius':
-        heatmap.material.uniforms.step.value = 1000 / value;
-        this.step = 1000 / value;
+      case 'gridSize':
+        heatmap.material.uniforms.step.value = 10000 / value;
+        this.step = 10000 / value;
         break;
       case 'gridPattern':
         heatmap.material.uniforms.mscRadius.value = value ? 1.5 : 0.01;
