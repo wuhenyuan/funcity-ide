@@ -11,6 +11,7 @@
 import { defineConfig, loadEnv } from 'vite';
 import vue from '@vitejs/plugin-vue';
 import { resolve } from 'path';
+import webWorkerLoader from 'rollup-plugin-web-worker-loader';
 
 // https://vitejs.dev/config/
 export default ({ mode }) => {
@@ -32,7 +33,12 @@ export default ({ mode }) => {
           manualChunks: {
             fusiongl: ['@maptalks/fusiongl']
           }
-        }
+        },
+        plugins: [
+          webWorkerLoader()
+          // globals(),
+          // builtins()
+        ]
       },
       emptyoutDir: true
     },
