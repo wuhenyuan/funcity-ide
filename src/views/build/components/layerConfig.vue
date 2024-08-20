@@ -209,16 +209,8 @@
               @change="handleChange('url', state.data.rightSideOptions.url, _)"
             />
           </el-form-item>
-          <!--<el-form-item label="环境光">
-            <ft-color-picker
-              v-model="state.ambientLight"
-              format="rgb"
-              :showInput="true"
-              @change="handleChange('ambientLight', state.ambientLight, _)"
-            />
-          </el-form-item>-->
         </ft-collapse-item>
-        <ft-collapse-item
+        <!-- <ft-collapse-item
           title="样式编辑"
           :isDisabled="true"
           v-model:disabled="state.data.rightSideOptions.styleConfig.enable"
@@ -271,7 +263,7 @@
               "
             />
           </el-form-item>
-        </ft-collapse-item>
+        </ft-collapse-item>-->
       </el-collapse>
       <!-- 高斯溅射 -->
       <el-collapse
@@ -2606,11 +2598,11 @@ const state = reactive({
   positonLabel: ['X', 'Y', 'Z'],
   ambientLight: null
 });
-const tilesFillType = [
-  { id: 1, label: 'Number', value: 'number' },
-  { id: 2, label: 'String', value: 'string' }
-  // { id: 3, label: 'Boolean', value: 'boolean' }
-];
+// const tilesFillType = [
+//   { id: 1, label: 'Number', value: 'number' },
+//   { id: 2, label: 'String', value: 'string' }
+//   // { id: 3, label: 'Boolean', value: 'boolean' }
+// ];
 const dateTypeArr = {
   line: layerLinesDic,
   point: layerPointsDic,

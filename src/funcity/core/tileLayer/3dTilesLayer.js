@@ -13,7 +13,7 @@ import '@maptalks/transcoders.draco';
 import '@maptalks/transcoders.crn';
 // eslint-disable-next-line import/no-extraneous-dependencies
 import '@maptalks/transcoders.ktx2';
-import { throttle } from 'lodash';
+// import { throttle } from 'lodash';
 import { eventEmit } from '../eventHandle/eventHandle';
 import { generateRandom } from '../../utils/common';
 import Tools from '../../utils/Tools';
@@ -55,9 +55,9 @@ export default class FTGeo3DTilesLayer {
     };
     this.styleConfig = this.options.rightSideOptions.styleConfig;
     // eslint-disable-next-line no-unused-expressions
-    this.styleConfig.fillType === 'string'
-      ? (this.styleConfig.filterArr = this.styleConfig.filterArrString)
-      : (this.styleConfig.filterArr = this.styleConfig.filterArrNumber);
+    // this.styleConfig.fillType === 'string'
+    //   ? (this.styleConfig.filterArr = this.styleConfig.filterArrString)
+    //   : (this.styleConfig.filterArr = this.styleConfig.filterArrNumber);
     if (options) {
       this.remove();
       this.initLayer(this.opts);
@@ -95,13 +95,13 @@ export default class FTGeo3DTilesLayer {
     };
     this.layer.addTo(this.viewer.groupLayer);
     this.switchVisible(options.enable);
-    this.showUserStyle = this.styleConfig.enable;
-    this.layer.once(
-      'tileload',
-      throttle(() => {
-        this.updateMeshes(this.showUserStyle);
-      }, 5000)
-    );
+    // this.showUserStyle = this.styleConfig.enable;
+    // this.layer.once(
+    //   'tileload',
+    //   throttle(() => {
+    //     this.updateMeshes(this.showUserStyle);
+    //   }, 5000)
+    // );
   }
 
   switchVisible(isShow) {
@@ -253,30 +253,30 @@ export default class FTGeo3DTilesLayer {
         // case 'ambientLight':
         this.updateConfig(key, value);
         break;
-      case 'enable':
-        this.showUserStyle = value;
-        this.updateMeshes(this.showUserStyle);
-        break;
-      case 'fillKey':
-        this.styleConfig.fillKey = value.styleConfig.fillKey;
-        this.updateMeshes(this.showUserStyle);
-        break;
-      case 'fillType':
-        this.styleConfig.filterArr =
-          value.styleConfig.fillType === 'number'
-            ? value.styleConfig.filterArrNumber
-            : value.styleConfig.filterArrString;
-        this.updateMeshes(this.showUserStyle);
-        break;
-      case 'filterArrString':
-      case 'filterArrNumber':
-        this.styleConfig.filterArr = value;
-        Object.entries(this.styleConfig.filterArr).forEach((v) => {
-          // eslint-disable-next-line no-param-reassign
-          value[v[0]].color = FTGeo3DTilesLayer.formatColorToArray(v[1].color);
-        });
-        this.updateMeshes(this.showUserStyle);
-        break;
+      // case 'enable':
+      //   this.showUserStyle = value;
+      //   this.updateMeshes(this.showUserStyle);
+      //   break;
+      // case 'fillKey':
+      //   this.styleConfig.fillKey = value.styleConfig.fillKey;
+      //   this.updateMeshes(this.showUserStyle);
+      //   break;
+      // case 'fillType':
+      //   this.styleConfig.filterArr =
+      //     value.styleConfig.fillType === 'number'
+      //       ? value.styleConfig.filterArrNumber
+      //       : value.styleConfig.filterArrString;
+      //   this.updateMeshes(this.showUserStyle);
+      //   break;
+      // case 'filterArrString':
+      // case 'filterArrNumber':
+      //   this.styleConfig.filterArr = value;
+      //   Object.entries(this.styleConfig.filterArr).forEach((v) => {
+      //     // eslint-disable-next-line no-param-reassign
+      //     value[v[0]].color = FTGeo3DTilesLayer.formatColorToArray(v[1].color);
+      //   });
+      //   this.updateMeshes(this.showUserStyle);
+      //   break;
       default:
         break;
     }
