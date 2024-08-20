@@ -195,37 +195,41 @@
                     </el-form-item>
                   </template>
                   <template v-if="state.lights[index].type !== 'pointLight'">
-                    <el-form-item label="焦点位置">
-                      <div class="flex flex-center-between">
+                    <ft-collapse-item name="焦点位置" title="焦点位置">
+                      <el-form-item label="X">
                         <ft-input
                           type="number"
-                          v-model="state.lights[index].target[0]"
-                          unit="X"
                           :controls="false"
+                          showInput
+                          v-model="state.lights[index].target[0]"
                           @change="
                             handleChange('lights', 'target', state.lights[index], `灯光-焦点位置X`)
                           "
-                        ></ft-input>
+                        />
+                      </el-form-item>
+                      <el-form-item label="Y">
                         <ft-input
                           type="number"
-                          v-model="state.lights[index].target[1]"
-                          unit="Y"
                           :controls="false"
+                          showInput
+                          v-model="state.lights[index].target[1]"
                           @change="
                             handleChange('lights', 'target', state.lights[index], `灯光-焦点位置Y`)
                           "
-                        ></ft-input>
+                        />
+                      </el-form-item>
+                      <el-form-item label="Z">
                         <ft-input
                           type="number"
-                          v-model="state.lights[index].target[2]"
-                          unit="Z"
                           :controls="false"
+                          showInput
+                          v-model="state.lights[index].target[2]"
                           @change="
                             handleChange('lights', 'target', state.lights[index], `灯光-焦点位置Z`)
                           "
-                        ></ft-input>
-                      </div>
-                    </el-form-item>
+                        />
+                      </el-form-item>
+                    </ft-collapse-item>
                   </template>
                   <template v-if="state.lights[index].type === 'pointLight'">
                     <el-form-item label="跟随相机">
@@ -783,7 +787,7 @@ import {
   defaultSpaceEffect
 } from '@/option/layerConfig';
 
-import { cloneDeep } from 'lodash';
+import _, { cloneDeep } from 'lodash';
 import FtSeriesTabs from '@/components/ft-element/series-tabs.vue';
 import { useStore } from 'vuex';
 import { sceneForm } from '@/views/build/config/formConfig';
