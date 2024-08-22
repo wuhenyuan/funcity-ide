@@ -4,7 +4,7 @@
       <div class="loading-container">
         <video
           class="custom-loading-video"
-          src="@/assets/images/loading/loading-mask-scene.webm"
+          src="@/assets/images/loading/loading.webm"
           autoplay
           loop
           muted
@@ -24,7 +24,7 @@ export default {
     return {
       visable: false,
       text: '拼命加载中...',
-      background: 'rgba(0, 0, 0, 0.5)',
+      background: 'rgba(0, 0, 0, 0.8)',
       spinner: 'el-icon-loading',
       zIndex: 9999,
       type: 'normal',
@@ -62,7 +62,7 @@ export default {
 #funCity-loading-mask {
   width: 100%;
   height: 100%;
-  background-color: rgba(0, 0, 0, 0.3);
+  background-color: rgba(0, 0, 0, 0.8);
   position: fixed;
   top: 0;
   left: 0;
