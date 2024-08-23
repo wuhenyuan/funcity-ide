@@ -11,8 +11,22 @@ import * as maptalks from 'maptalks';
 import { BaseObject } from 'maptalks.three';
 import * as THREE144 from '../lib/three144';
 
-// 流动OD发光线
+/**
+ * Radar 类，用于在Map中创建和管理一个雷达效果。
+ */
 class Radar extends BaseObject {
+  /**
+   * 构造函数，初始化雷达效果。
+   * @param {Array} coordinate - 雷达效果的中心点坐标。
+   * @param {Object} options - 配置选项，包括以下属性：
+   * @param {number} options.altitude - 雷达效果的海拔高度。
+   * @param {number} options.radius - 雷达效果的半径，影响雷达效果的大小。
+   * @param {string} options.color - 雷达效果的颜色，默认值为 '#9999FF'。
+   * @param {number} options.type - 雷达效果的类型（0 或 1），影响雷达效果的动画方式。
+   * @param {number} options.num - 雷达效果的参数，控制动画的波数。
+   * @param {number} options.speed - 雷达效果动画的速度。
+   * @param {ftcity.ThreeLayer} layer -  Radar添加目标图层对象。
+   */
   constructor(coordinate, options, layer) {
     options = maptalks.Util.extend({}, options, {
       layer,

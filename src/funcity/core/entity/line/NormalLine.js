@@ -8,7 +8,37 @@ import * as meshline from '../../../effects/meshline/main';
 import SpriteLine from '../../../effects/SpriteLine';
 import GeoSpriteLine from '../../../effects/GeoSpriteLine';
 
-export default class NormalLine {
+/**
+ * NormalLine 类用于在地图中创建和管理普通线的渲染。
+ */
+class NormalLine {
+  /**
+   * 构造函数，初始化 NormalLine 实例。
+   * @param {Object} lyr - 地图图层对象，用于添加线条的图层。
+   * @param {Object} options - 配置项，用于设置线条的属性。
+   * 例如:
+   * {
+   *   lineStrings: [],                      // 线条坐标数组
+   *   config: {
+   *     rightSideOptions: {
+   *       maxZoom: 18,                      // 最大缩放级别
+   *       minZoom: 3,                       // 最小缩放级别
+   *       style: {                          // 线条样式配置
+   *         color: '#ffffff',               // 线条颜色
+   *         lineWidth: 5,                   // 线条宽度
+   *         fill: 'path/to/texture.png',    // 线条填充纹理
+   *         repeatX: 1,                     // 纹理 X 轴重复
+   *         repeatY: 1,                     // 纹理 Y 轴重复
+   *         speed: 0.002,                   // 动画速度
+   *         bloom: false,                   // 是否启用泛光效果
+   *         altitude: 0                     // 线条的高度
+   *       },
+   *       enable: true                      // 是否启用线条
+   *     }
+   *   }
+   * }
+   * @param {Object} eventBus - 事件总线，用于触发和监听自定义事件, 可选项
+   */
   constructor(lyr, options, eventBus) {
     this.lyr = lyr;
     this.eventBus = eventBus;
@@ -58,7 +88,11 @@ export default class NormalLine {
     );
   }
 
-  // 创建普通线
+  /**
+   * 创建普通线条。
+   * @param {Array} LineStrings - 线条坐标数组。
+   * @param {Object} configs - 配置项，用于设置线条的属性。
+   */
   create(LineStrings, configs) {
     const config = configs.rightSideOptions.style;
     this.highlightmaterial = new meshline.MeshLineMaterial({
@@ -86,12 +120,14 @@ export default class NormalLine {
     // const fixMesh = this.fixVisible(LineStrings);
     geoLine.name = configs.name;
     geoLine.on('click', (e) => {
-      this.eventBus.activeInfo = {
-        layer: e.target.layer,
-        name: e.target.name,
-        options: e.target.options
-      };
-      this.eventBus.pointLineChose();
+      if (this.eventBus) {
+        this.eventBus.activeInfo = {
+          layer: e.target.layer,
+          name: e.target.name,
+          options: e.target.options
+        };
+        this.eventBus.pointLineChose();
+      }
     });
     this.meshes.push(geoLine);
     this.lyr.addMesh(this.meshes);
@@ -99,6 +135,11 @@ export default class NormalLine {
     this.added = true;
   }
 
+  /**
+   * 设置线条的缩放级别。
+   * @param {String} type - 缩放类型（'maxZoom' 或 'minZoom'）。
+   * @param {Number} value - 缩放值。
+   */
   setZoom(type, value) {
     if (this.meshes && this.meshes.length > 0) {
       this.meshes.forEach((mesh) => {
@@ -194,7 +235,11 @@ export default class NormalLine {
     });
   }
 
-  // 更新normalLine的样式
+  /**
+   * 更新 NormalLine 的样式。
+   * @param {String} key - 样式属性键。
+   * @param {Any} val - 样式属性值。
+   */
   updateFtSymbol(key, val) {
     if (['minZoom', 'maxZoom'].includes(key)) {
       this.setZoom(key, val);
@@ -234,7 +279,10 @@ export default class NormalLine {
     }
   }
 
-  // bloom/speed
+  /**
+   * 设置线条的选项（如 bloom、speed）。
+   * @param {Object} params - 选项参数对象。
+   */
   setOptions(params) {
     this.meshes.forEach((mesh) => {
       // eslint-disable-next-line no-param-reassign
@@ -242,6 +290,10 @@ export default class NormalLine {
     });
   }
 
+  /**
+   * 设置线条的高度。
+   * @param {Number} alt - 高度值。
+   */
   setAltitude(alt) {
     const altitude = alt < 1 ? 1 : alt;
     this.meshes.forEach((mesh) => {
@@ -249,6 +301,10 @@ export default class NormalLine {
     });
   }
 
+  /**
+   * 切换线条的可见性。
+   * @param {Boolean} isBool - 是否显示线条。
+   */
   toggle(isBool) {
     if (isBool) {
       this.lyr.addMesh(this.meshes);
@@ -257,6 +313,9 @@ export default class NormalLine {
     this.lyr.removeMesh(this.meshes);
   }
 
+  /**
+   * 销毁 NormalLine 实例，移除线条和事件监听。
+   */
   destroy() {
     this.lyr.removeMesh(this.meshes);
     this.lyr.map.off('zoomend', this.zoomHandle);
@@ -265,3 +324,5 @@ export default class NormalLine {
     this.highlightmaterial = null;
   }
 }
+
+export default NormalLine;

@@ -22,7 +22,7 @@ import ViewControl from './ViewControl';
 import PostEffect from './PostEffect';
 import EventHandle from './eventHandle';
 import LayerHandler from './LayerHandler';
-import SkyBox from './skybox';
+import SkyBox from './skybox/SkyBox';
 import LightHandler from './ThreeManager/LightHandler';
 import LayerClickHandle from './LayerHandler/LayerClickHandle';
 import DrawTool from './interactive/DrawTool';

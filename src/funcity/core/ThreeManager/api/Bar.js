@@ -8,7 +8,23 @@
  */
 import * as THREE144 from '../../../lib/three144';
 
+/**
+ * Bar 类，用于在地图上渲染 3D 柱状体。
+ */
+
 class Bar {
+  /**
+   * 构造函数，初始化 3D 柱状体。
+   * @param {Object} options - 配置选项，包括以下属性：
+   * @param {Array} options.coordinate - 柱状体的坐标，格式为 [longitude, latitude, altitude]。
+   * @param {string} options.color - 柱状体的颜色。
+   * @param {number} options.height - 柱状体的高度。
+   * @param {number} [options.radius=1000] - 柱状体的半径，默认值为 1000。
+   * @param {string} [options.topColor='#fff'] - 柱状体顶部的颜色，默认值为白色。
+   * @param {string} [options.bottomColor='#fff'] - 柱状体底部的颜色，默认值为白色。
+   * @param {number} [options.radialSegments=20] - 柱状体的径向分段数，默认值为 20。
+   * @param {Object} viewer - Viewer 对象，包含地图实例和 Three.js 层。
+   */
   constructor(options, viewer) {
     this.options = options;
     this.viewer = viewer;
@@ -57,6 +73,9 @@ class Bar {
     this.viewer.threeLayer.addMesh(this.entity);
   }
 
+  /**
+   * 移除 3D 柱状体实体。
+   */
   remove() {
     this.viewer.threeLayer.removeMesh(this.entity);
   }
