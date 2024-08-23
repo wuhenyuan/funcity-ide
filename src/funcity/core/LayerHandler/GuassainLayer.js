@@ -3,12 +3,35 @@ import * as GaussianSplats3D from '@mkkellogg/gaussian-splats-3d';
 import NormalMesh from '../entity/NormalMesh';
 import { MathUtils } from '../../lib/three144';
 
+/**
+ * GuassainLayer 类用于在地图中管理高斯点云层的添加、更新、显示和移除。该类支持加载自定义配置的高斯点云数据。
+ */
 class GuassainLayer {
+  /**
+   * GuassainLayer 构造函数
+   * @param {Object} viewer funcity.viewer
+   */
   constructor(viewer) {
     this.viewer = viewer;
     this.resource = {};
   }
 
+  /**
+   * 初始化高斯点云层，并将其添加到地图上。
+   * @param {Object} options - 高斯点云层的配置选项。
+   * 例如:
+   * {
+   *   id: 'layer-id',                  // 图层ID
+   *   name: 'GaussianLayer',           // 图层名称
+   *   rightSideOptions: {              // 右侧配置项
+   *     url: 'path/to/splat.file',     // 高斯点云文件路径
+   *     position: [0, 0, 0],           // 图层位置 [x, y, z]
+   *     quaternion: [0, 0, 0],         // 图层旋转角度 [x, y, z]
+   *     rotation: [0, 0, 0],           // 图层旋转四元数 [x, y, z]
+   *     scale: [1, 1, 1]               // 图层缩放比例 [x, y, z]
+   *   }
+   * }
+   */
   init(options) {
     const { threeLayer } = this.viewer;
     const { position, quaternion, rotation, scale, url } = options.rightSideOptions;
@@ -56,6 +79,12 @@ class GuassainLayer {
     this.resource[options.id] = gaussianMesh;
   }
 
+  /**
+   * 更新指定高斯点云层的 Mesh 属性。
+   * @param {string} id - 图层的 ID。
+   * @param {string} key - 需要更新的属性名称。
+   * @param {*} value - 需要更新的属性值。
+   */
   updateMesh(id, key, value) {
     const curLayer = this.resource[id];
     if (!curLayer) return;
@@ -88,6 +117,10 @@ class GuassainLayer {
     }
   }
 
+  /**
+   * 通过配置初始化高斯点云层。
+   * @param {Object} config - 高斯点云层的配置对象。
+   */
   initLayerByConfig(config) {
     const { id, enable, onload, rightSideOptions } = config;
     if (!rightSideOptions.url || !id) throw new Error('no dataSource or no id provided!');
@@ -98,6 +131,10 @@ class GuassainLayer {
     }
   }
 
+  /**
+   * 调整视图以适应高斯点云层的范围。
+   * @param {Object} config - 高斯点云层的配置对象。
+   */
   fitExtent(config) {
     const { position } = config.rightSideOptions;
     if (!position) return;
@@ -109,10 +146,21 @@ class GuassainLayer {
     });
   }
 
+  /**
+   * 更新指定图层的属性。
+   * @param {string} id - 图层的 ID。
+   * @param {string} key - 需要更新的属性名称。
+   * @param {*} val - 需要更新的属性值。
+   */
   update(id, key, val) {
     this.updateMesh(id, key, val);
   }
 
+  /**
+   * 显示或隐藏指定的高斯点云层。
+   * @param {string} id - 图层的 ID。
+   * @param {boolean} isBool - 是否显示图层。
+   */
   toggle(id, isBool) {
     if (isBool) {
       this.viewer.threeLayer.addMesh(this.resource[id]);
@@ -121,6 +169,10 @@ class GuassainLayer {
     }
   }
 
+  /**
+   * 移除指定的高斯点云层。
+   * @param {string} id - 图层的 ID。
+   */
   remove(id) {
     const model = this.resource[id];
     if (!model) return;
