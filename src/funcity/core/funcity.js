@@ -32,6 +32,18 @@ import * as THREE from '../lib/three144';
 console.clear();
 
 window.maptalks = maptalks;
+
+/**
+ ***
+ *
+ * @description Funcity
+ * @param {HTMLElement} dom -  MAP挂载容器
+ * @param {Object} config - 图层配置
+ * @param {string} baseUrl - 图层中资源路径前缀
+ * @param {Array} StyleList - 模板配置
+ * @param {Object} options - { onloadprocess: () => {} } onloadprocess为加载图层进度事件
+ * @returns {Funcity} - Funcity实例
+ */
 export class Funcity {
   constructor(dom, config, baseUrl, styleList, options = {}) {
     // this.validation(dom);
@@ -40,7 +52,7 @@ export class Funcity {
     this.defaultView = null;
     this.viewControl = null;
     this.postEffect = null;
-    this.styleList = styleList;
+    this.styleList = styleList || [];
     this.options = options;
     this.configs = config;
     this.showType = this.options.showType ? this.options.showType : 'view';

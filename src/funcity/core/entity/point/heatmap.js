@@ -18,11 +18,23 @@ import { HeatLayer } from 'maptalks.heatmap';
 import FtThreeHeatmap from './ftHeatmap';
 import { setMinioUrl } from '../../../config';
 
-export default class FtHeatmap {
-  constructor(viewer, geojson, options, eventBus) {
+/**
+ * FtHeatmap 类，用于管理和渲染热力图。
+ */
+class FtHeatmap {
+  /**
+   * 构造函数，初始化热力图。
+   * @param {Object} viewer - Viewer 对象，包含 MapTalks 地图实例和 Three.js 相关信息。
+   * @param {Object} options - 配置选项，包括以下属性：
+   * @param {Object} options.config - 热力图的配置选项。
+   * @param {Object} options.options - 热力图的其他选项，包括以下属性：
+   * @param {Array} options.options.data - 需要展示的 GeoJSON 数据数组。
+   * @param {Object} eventBus - 用于事件传递的事件总线，可选项
+   */
+  constructor(viewer, options, eventBus) {
     this.viewer = viewer;
-    this.geojson = geojson;
-    this.extent = turf.bbox(geojson);
+    this.geojson = options.options.data;
+    this.extent = turf.bbox(this.geojson);
     this.map = viewer.map;
     this.eventBus = eventBus;
     this.lyr = this.createByThree(options.config);
@@ -65,6 +77,10 @@ export default class FtHeatmap {
     return heatmap;
   }
 
+  /**
+   * 重置热力图。
+   * @param {Object} rigthopt - 新的热力图配置选项。
+   */
   resetHeatmap(rigthopt) {
     this.lyr.remove();
     this.viewer.threeLayer.removeMesh([this.lyr]);
@@ -75,7 +91,11 @@ export default class FtHeatmap {
     this.lyr = heatmap;
   }
 
-  // 更新heatmap的样式
+  /**
+   * 更新热力图的样式。
+   * @param {string} key - 要更新的样式属性名称。
+   * @param {any} value - 要更新的样式属性值。
+   */
   updateFtSymbol(key, value) {
     switch (key) {
       case 'maxZoom':
@@ -112,10 +132,17 @@ export default class FtHeatmap {
     }
   }
 
+  /**
+   * 切换热力图的显示状态。
+   * @param {boolean} isBool - `true` 表示显示热力图，`false` 表示隐藏热力图。
+   */
   toggle(isBool) {
     this.lyr[isBool ? 'show' : 'hide']();
   }
 
+  /**
+   * 销毁热力图层并清理相关资源。
+   */
   destroy() {
     this.lyr.remove();
     this.viewer.threeLayer.removeMesh([this.lyr]);
@@ -125,3 +152,5 @@ export default class FtHeatmap {
     return this.viewer.baseUrl ? this.viewer.baseUrl + url : setMinioUrl(url, this.viewer.baseUrl);
   }
 }
+
+export default FtHeatmap;
