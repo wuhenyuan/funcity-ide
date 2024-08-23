@@ -2,10 +2,22 @@ import { MultiGLTFMarker, GLTFLayer } from '@maptalks/gl-layers';
 import * as maptalks from 'maptalks';
 import { setMinioUrl } from '@/funcity/config';
 
-export default class ModelPoint {
-  constructor(viewer, geojson, options, eventBus) {
+/**
+ * ModelPoint 类，用于在地图上渲染 3D 模型点。
+ */
+class ModelPoint {
+  /**
+   * 构造函数，初始化 3D 模型点。
+   * @param {Object} viewer - Viewer 对象，包含地图实例和其他视图相关信息。
+   * @param {Object} options - 配置选项，包括以下属性：
+   * @param {Object} options.config - 模型点的配置选项。
+   * @param {Object} options.options - 模型点的其他选项，包括以下属性：
+   * @param {Array} options.options.data - 需要展示的 GeoJSON 数据数组。
+   * @param {Object} eventBus - 用于事件传递的事件总线，可选项。
+   */
+  constructor(viewer, options, eventBus) {
     this.viewer = viewer;
-    this.geojson = geojson;
+    this.geojson = options.options.data;
     this.map = viewer.map;
     this.eventBus = eventBus;
     this.marker = null;
@@ -54,13 +66,15 @@ export default class ModelPoint {
     }).addTo(gltfLayer);
     // 模型点击事件
     this.marker.on('click', (e) => {
-      this.eventBus.activeInfo = {
-        name: e.target.properties?.name,
-        layer: e.target.layer,
-        type: e.target.type,
-        options: e.target.options.symbol
-      };
-      this.eventBus.pointLineChose();
+      if (this.eventBus) {
+        this.eventBus.activeInfo = {
+          name: e.target.properties?.name,
+          layer: e.target.layer,
+          type: e.target.type,
+          options: e.target.options.symbol
+        };
+        this.eventBus.pointLineChose();
+      }
     });
     gltfLayer.addTo(this.map.getLayer('group'));
     return gltfLayer;
@@ -75,6 +89,11 @@ export default class ModelPoint {
     this.extent = extent;
   }
 
+  /**
+   * 更新模型点的样式。
+   * @param {string} key - 要更新的样式属性名称。
+   * @param {any} value - 要更新的样式属性值。
+   */
   updateFtSymbol(key, value) {
     let val = value;
     if (key === 'url') {
@@ -111,14 +130,24 @@ export default class ModelPoint {
     }
   }
 
+  /**
+   * 切换模型点的显示状态。
+   * @param {boolean} isBool - `true` 表示显示模型点，`false` 表示隐藏模型点。
+   */
   toggle(isBool) {
     this.layer[isBool ? 'show' : 'hide']();
   }
 
+  /**
+   * 销毁模型图层并清理相关资源。
+   */
   destroy() {
     this.layer.remove();
   }
 
+  /**
+   * 调整地图视图以适应模型点的范围。
+   */
   fitExtent() {
     if (!this.extent) return;
     this.map.fitExtent(this.extent);
@@ -129,3 +158,5 @@ export default class ModelPoint {
     return this.viewer.baseUrl ? this.viewer.baseUrl + url : setMinioUrl(url, this.viewer.baseUrl);
   }
 }
+
+export default ModelPoint;

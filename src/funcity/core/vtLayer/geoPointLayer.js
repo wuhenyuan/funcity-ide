@@ -177,17 +177,17 @@ class GeoPointLayer {
 
       let np = null;
       if (renderType === '常规点') {
-        np = new UIPoint(this.viewer, geojson, data, this.eventBus);
+        np = new UIPoint(this.viewer, data, this.eventBus);
       } else if (renderType === '点聚合') {
-        np = new ClusterPoint(this.viewer, geojson, data, this.eventBus);
+        np = new ClusterPoint(this.viewer, data, this.eventBus);
       } else if (renderType === '热力图') {
-        np = new FtHeatmap(this.viewer, geojson, data, this.eventBus);
+        np = new FtHeatmap(this.viewer, data, this.eventBus);
       } else if (renderType === '海量点') {
-        np = new NormalPoint(this.viewer, geojson, data, this.eventBus);
+        np = new NormalPoint(this.viewer, data, this.eventBus);
       } else if (renderType === '模型点') {
-        np = new ModelPoint(this.viewer, geojson, data, this.eventBus);
+        np = new ModelPoint(this.viewer, data, this.eventBus);
       } else if (renderType === '三维热力') {
-        np = new Heatmap3D(this.viewer, geojson, data, this.eventBus);
+        np = new Heatmap3D(this.viewer, data, this.eventBus);
       }
       this.resource[config.id] = np;
     }

@@ -14,12 +14,23 @@ import * as maptalks from 'maptalks';
 import * as THREE from '../../../lib/three144';
 import { setMinioUrl } from '../../../config';
 
-export default class Heatmap3D {
-  constructor(viewer, geojson, options, eventBus) {
+/**
+ * Heatmap3D 类，用于在 Map 中管理和渲染3D热力图。
+ */
+class Heatmap3D {
+  /**
+   * 3D热力图
+   * @param {funcity.viewer} viewer - Viewer 对象。
+   * @param {Object} options - 配置选项，包括以下属性：
+   * @param {Object} options.config - 图层的样式配置选项。
+   * @param {Object} options.options - 图层的其他选项。
+   * @param {GeoJSON} options.options.data - 需要展示的数据，通常为 GeoJSON 格式的数组。
+   */
+  constructor(viewer, options) {
     this.viewer = viewer;
-    this.geojson = geojson;
+    this.geojson = options.options.data;
     this.map = viewer.map;
-    this.eventBus = eventBus;
+    // this.eventBus = eventBus;
     this.markers = [];
     this._create(options.config, options.options);
   }
@@ -236,3 +247,5 @@ export default class Heatmap3D {
     return this.viewer.baseUrl ? this.viewer.baseUrl + url : setMinioUrl(url, this.viewer.baseUrl);
   }
 }
+
+export default Heatmap3D;

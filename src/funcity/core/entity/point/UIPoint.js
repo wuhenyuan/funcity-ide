@@ -6,17 +6,30 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-11-29 17:29:33
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-07-01 11:20:06
+ * @LastEditTime: 2024-08-22 17:15:27
  * @FilePath: \funcity-ide\src\funcity\core\entity\point\NormalPoint.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
 import * as maptalks from 'maptalks';
 import { setMinioUrl } from '../../../config';
 
-export default class UIPoint {
-  constructor(viewer, geojson, options, eventBus) {
+/**
+ * UIPoint 类，用于在 Map 中管理和渲染点图层,支持gif/jpg/png/webp等多种图片。
+ */
+class UIPoint {
+  /**
+   * 初始化UIPoint图层。
+   * @param {funcity.viewer} viewer - Viewer 对象。
+   * @param {Object} options - 配置选项，包括以下属性：
+   * @param {Object} options.config - 图层的样式配置选项。
+   * @param {Object} options.options - 图层的其他选项。
+   * @param {GeoJSON} options.options.data - 需要展示的数据，通常为 GeoJSON 格式的数组。
+   * @param {boolean} options.options.isinit - 是否初始化地图视图，`true` 表示初始化，`false` 表示不初始化。
+   * @param {Object} eventBus - 用于事件传递的事件总线，可选项
+   */
+  constructor(viewer, options, eventBus) {
     this.viewer = viewer;
-    this.geojson = geojson;
+    this.geojson = options.options.data;
     this.map = viewer.map;
     this.eventBus = eventBus;
     this.markers = [];
@@ -64,13 +77,15 @@ export default class UIPoint {
       });
       uiMarker.properties = config;
       uiMarker.on('click', (e) => {
-        this.eventBus.activeInfo = {
-          name: e.target.properties?.name,
-          layer: e.target.layer,
-          type: e.target.type,
-          options: e.target.properties
-        };
-        this.eventBus.pointLineChose();
+        if (this.eventBus) {
+          this.eventBus.activeInfo = {
+            name: e.target.properties?.name,
+            layer: e.target.layer,
+            type: e.target.type,
+            options: e.target.properties
+          };
+          this.eventBus.pointLineChose();
+        }
       });
       this.markers.push(uiMarker);
       uiMarker.addTo(this.map);
@@ -165,7 +180,7 @@ export default class UIPoint {
   }
 
   /**
-   * @description 定位
+   * @description 适配视图到图层的范围
    */
   fitExtent() {
     if (!this.extent) return;
@@ -183,8 +198,8 @@ export default class UIPoint {
   }
 
   /**
-   * @description 设置图层显隐
-   * @param {Boolean} isBool
+   * 切换图层的显示状态
+   * @param {boolean} isBool - 是否显示图层，true 表示显示，false 表示隐藏。
    */
   toggle(isBool) {
     this.markers.forEach((marker) => {
@@ -193,7 +208,7 @@ export default class UIPoint {
   }
 
   /**
-   * @description 销毁图层
+   * @description 销毁图层，移除图层并清理资源。
    */
   destroy() {
     for (let i = this.markers.length - 1; i >= 0; i -= 1) {
@@ -206,3 +221,5 @@ export default class UIPoint {
     return this.viewer.baseUrl ? this.viewer.baseUrl + url : setMinioUrl(url, this.viewer.baseUrl);
   }
 }
+
+export default UIPoint;
