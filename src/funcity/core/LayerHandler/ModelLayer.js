@@ -2,19 +2,36 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2024-03-25 15:22:49
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-08-15 15:14:16
+ * @LastEditTime: 2024-08-23 14:59:56
  * @FilePath: \funcity-ide\src\funcity\core\LayerHandler\ModelLayer.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
 import Model from '../entity/model/Model';
 import * as THREE from '../../lib/three144';
 
+/**
+ * ModelLayer 类用于管理三维模型层的加载、显示、更新以及移除操作。该类允许通过配置来初始化模型，并支持在地图视图中动态操作三维模型的显示状态和位置。
+ */
 export default class ModelLayer {
+  /**
+   * 创建一个 ModelLayer 实例。
+   * @param {Object} viewer - funcity.viewer
+   */
   constructor(viewer) {
     this.viewer = viewer;
     this.resource = {};
   }
 
+  /**
+   * 通过配置初始化三维模型层，并将其添加到地图的threeLayer图层中。
+   * @param {Object} config - 三维模型层的配置对象。
+   * 例如:
+   * {
+   *   url: 'path/to/model.file',  // 模型文件路径
+   *   id: 'model-id',             // 图层ID
+   *   enable: true                // 是否启用图层
+   * }
+   */
   initLayerByConfig(config) {
     const { url, id, enable } = config;
     if (!url || !id) throw new Error('no dataSource or no id provided!');
@@ -24,6 +41,10 @@ export default class ModelLayer {
     this.toggle(id, enable);
   }
 
+  /**
+   * 调整视图以适应三维模型层的范围。
+   * @param {Object} config - 三维模型层的配置对象。
+   */
   fitExtent(config) {
     // 拿到三维物体
     const model = this.resource[config.id];
@@ -53,12 +74,23 @@ export default class ModelLayer {
     this.viewer.map.fitExtent(extent, -1);
   }
 
+  /**
+   * 更新指定三维模型层的属性。
+   * @param {string} id - 图层的 ID。
+   * @param {string} key - 需要更新的属性名称。
+   * @param {*} val - 需要更新的属性值。
+   */
   update(id, key, val) {
     const curLayer = this.resource[id];
     if (!curLayer) return;
     curLayer.update(key, val);
   }
 
+  /**
+   * 显示或隐藏指定的三维模型层。
+   * @param {string} id - 图层的 ID。
+   * @param {boolean} isBool - 是否显示图层。
+   */
   toggle(id, isBool) {
     if (isBool) {
       this.viewer.threeLayer.addMesh(this.resource[id]);
@@ -67,6 +99,10 @@ export default class ModelLayer {
     }
   }
 
+  /**
+   * 移除指定的三维模型层。
+   * @param {string} id - 图层的 ID。
+   */
   remove(id) {
     const model = this.resource[id];
     if (!model) return;

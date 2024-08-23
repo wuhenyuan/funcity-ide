@@ -10,12 +10,6 @@ import Water from './Water2';
 import { setMinioUrl } from '../config';
 import * as THREE from '../lib/three144';
 
-// if (import.meta.env.DEV) {
-//   window.THREE = THREE;
-//   window.maptalks = maptalks;
-//   window.Water = Water;
-// }
-
 const OPTIONS = {
   textureWidth: 512,
   textureHeight: 512,
@@ -135,7 +129,29 @@ function getOceanGeometry(polygon, layer, centerPt) {
   return geometry;
 }
 
+/**
+ * Ocean 类用于创建、配置和管理水体效果。该类支持根据 GeoJSON 数据生成水体几何，并通过多种选项自定义水体的视觉效果，包括颜色、透明度、流动速度等。
+ */
 class Ocean extends BaseObject {
+  /**
+   * 创建一个 Ocean 实例。
+   * @param {Object} geojson - GeoJSON 数据，用于定义水体的形状和位置。
+   * @param {Object} options - 配置选项，用于自定义水体的外观和行为。支持的选项包括:
+   *  - textureWidth: {number} 纹理宽度，默认为 512。
+   *  - textureHeight: {number} 纹理高度，默认为 512。
+   *  - sunColor: {number} 太阳光颜色，默认为白色。
+   *  - betaVersion: {number} 是否使用 beta 版本特性。
+   *  - waterNormals: {string|null} 水体法线纹理路径。
+   *  - side: {THREE.Side} 水体的渲染面，默认为双面渲染。
+   *  - depthTest: {boolean} 是否开启深度测试。
+   *  - alpha: {number} 水体的透明度，范围为 0-1。
+   *  - waterColor: {string} 水体颜色，默认为 '#15e8a9'。
+   *  - noiseScale: {number} 噪声缩放比例，影响水体表面的波动。
+   *  - interactive: {boolean} 是否启用交互效果。
+   *  - altitude: {number} 水体的高度。
+   * @param {Object} viewer - MapTalks 视图对象，用于将水体添加到地图中。
+   * @param {string} id - 用于标识该水体实例的唯一 ID。
+   */
   constructor(geojson, options, viewer, id) {
     options = maptalks.Util.extend({}, OPTIONS, options, { viewer });
     if (!geojson) {
@@ -261,6 +277,11 @@ class Ocean extends BaseObject {
     return water;
   }
 
+  /**
+   * 设置水体的流动方向。
+   * @param {THREE.Material} material - 水体的材质对象。
+   * @param {number} value - 以度数表示的流动方向。
+   */
   static setDirection(material, value) {
     const radian = THREE.MathUtils.degToRad(value);
     const x = Math.cos(radian);
@@ -269,10 +290,19 @@ class Ocean extends BaseObject {
     // water.material.uniforms.flowDirection.value.normalize();
   }
 
+  /**
+   * 设置水体的透明度。
+   * @param {number} val - 新的透明度值，范围为 0-1。
+   */
   setOpacity(val) {
     this.material.uniforms.opacity.value = val;
   }
 
+  /**
+   * 更新水体的属性，如颜色、透明度、流动速度等。
+   * @param {string} key - 要更新的属性名称。
+   * @param {*} value - 新的属性值。
+   */
   update(key, value) {
     let texture = null;
     const textureLoader = new THREE.TextureLoader();
@@ -313,10 +343,19 @@ class Ocean extends BaseObject {
     }
   }
 
+  /**
+   * 获取当前水体的材质对象。
+   * @returns {THREE.Material} 水体的材质对象。
+   */
   getSymbol() {
     return this.water.material;
   }
 
+  /**
+   * 设置水体的材质。
+   * @param {THREE.Material} material - 新的材质对象。
+   * @returns {Ocean} 当前实例，以支持链式调用。
+   */
   setSymbol(material) {
     this.water.material = material;
     return this;
