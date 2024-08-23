@@ -8,8 +8,33 @@ import RippleWall from '../../../effects/RippleWall';
 import SpriteLine from '../../../effects/SpriteLine';
 import * as meshline from '../../../effects/meshline/main';
 
-// const { THREE } = window;
-export default class RippleWallLine {
+/**
+ * RippleWallLine 类用于在地图中创建和管理光墙的渲染。
+ */
+class RippleWallLine {
+  /**
+   * 构造函数，初始化 RippleWallLine 实例。
+   * @param {Object} lyr - 地图图层对象，用于添加线条的图层。
+   * @param {Object} options - 配置项，用于设置线条的属性。
+   * 例如:
+   * {
+   *   lineStrings: [],                      // 线条坐标数组
+   *   config: {
+   *     rightSideOptions: {
+   *       maxZoom: 18,                      // 最大缩放级别
+   *       minZoom: 3,                       // 最小缩放级别
+   *       style_rippleWall: {               // RippleWall 样式配置
+   *         altitude: 0,                    // 高度
+   *         opacity: 1.5,                   // 透明度
+   *         height: 0.01,                   // 线条高度
+   *         fill: 'path/to/texture.png',    // 纹理填充
+   *       },
+   *       ftMaterialType: 'ripple',         // 材料类型 ('ripple' 或 'img')
+   *       enable: true                      // 是否启用线条
+   *     }
+   *   }
+   * }
+   */
   constructor(lyr, options) {
     this.lyr = lyr;
     this.create(options.lineStrings, options.config);
@@ -92,6 +117,12 @@ export default class RippleWallLine {
     this.lyr.addMesh(line);
   }
 
+  /**
+   * 更新 X 轴方向上的纹理重复数。
+   * @param {String} fill - 纹理图片路径。
+   * @param {Number} height - 线条高度。
+   * @param {Object} val - 样式配置对象。
+   */
   updateRepeatX(fill, height, val) {
     const image = new Image();
     image.src = setMinioUrl(
@@ -165,12 +196,21 @@ export default class RippleWallLine {
     });
   }
 
+  /**
+   * 设置线条的高度。
+   * @param {Number} height - 高度值。
+   */
   setHeight(height) {
     this.meshes.forEach((v) => {
       v.setHeight(height);
     });
   }
 
+  /**
+   * 设置线条的缩放级别。
+   * @param {String} type - 缩放类型（'maxZoom' 或 'minZoom'）。
+   * @param {Number} value - 缩放值。
+   */
   setZoom(type, value) {
     if (this.meshes && this.meshes.length > 0) {
       this.meshes.forEach((mesh) => {
@@ -181,7 +221,11 @@ export default class RippleWallLine {
     this.lyr.map.fire('zoomend');
   }
 
-  // 更新normalLine的样式
+  /**
+   * 更新 RippleWall 线条的样式。
+   * @param {String} key - 样式属性键。
+   * @param {Any} val - 样式属性值。
+   */
   // eslint-disable-next-line sonarjs/cognitive-complexity
   updateFtSymbol(key, val) {
     if (['minZoom', 'maxZoom'].includes(key)) {
@@ -228,7 +272,10 @@ export default class RippleWallLine {
     }
   }
 
-  // bloom/speed
+  /**
+   * 设置线条的选项（如 bloom、speed）。
+   * @param {Object} params - 选项参数对象。
+   */
   setOptions(params) {
     this.meshes.forEach((mesh) => {
       // eslint-disable-next-line no-param-reassign
@@ -236,12 +283,20 @@ export default class RippleWallLine {
     });
   }
 
+  /**
+   * 设置线条的高度（海拔）。
+   * @param {Number} alt - 高度值。
+   */
   setAltitude(alt) {
     this.meshes.forEach((mesh) => {
       mesh.setAltitude(alt);
     });
   }
 
+  /**
+   * 切换线条的可见性。
+   * @param {Boolean} isBool - 是否显示线条。
+   */
   toggle(isBool) {
     if (isBool) {
       this.lyr.addMesh(this.meshes);
@@ -250,6 +305,9 @@ export default class RippleWallLine {
     this.lyr.removeMesh(this.meshes);
   }
 
+  /**
+   * 销毁 RippleWallLine 实例，移除线条和事件监听。
+   */
   destroy() {
     this.lyr.removeMesh(this.meshes);
     this.lyr.map.off('zoomend', this.zoomHandle);
@@ -257,3 +315,5 @@ export default class RippleWallLine {
     this.material = null;
   }
 }
+
+export default RippleWallLine;

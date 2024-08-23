@@ -3,8 +3,36 @@
 import { GeoJSONVectorTileLayer } from '@maptalks/gl-layers';
 import { setMinioUrl } from '../../../config';
 
-window.GeoJSONVectorTileLayer = GeoJSONVectorTileLayer;
-export default class TubeLine {
+/**
+ * TubeLine 类用于在地图上显示三维管线图层。它基于 GeoJSON 数据，通过指定的样式和配置选项，将线条可视化为三维管道。
+ */
+class TubeLine {
+  /**
+   * 构造函数，初始化 TubeLine 实例。
+   * @param {Object} viewer - 地图视图对象。
+   * @param {Object} options - 图层的配置选项。
+   * 例如:
+   * {
+   *   id: 'layer-id',               // 图层ID
+   *   rightSideOptions: {           // 右侧配置项
+   *     style_tube: {               // Tube 样式配置
+   *       symbol: {                 // 符号样式
+   *         linePatternFile: 'url', // 线条样式文件路径
+   *         lineWidth: 10           // 线宽
+   *       },
+   *       altitude: 100,            // 离地高度
+   *       dataConfig: {             // 数据配置
+   *         type: 'round-tube',     // 管道类型
+   *         radialSegments: 8,      // 径向分段数
+   *         metric: 'm'             // 度量单位
+   *       }
+   *     },
+   *     minZoom: 3,                 // 最小缩放等级
+   *     maxZoom: 18                 // 最大缩放等级
+   *   }
+   * }
+   * @param {Object} data - GeoJSON 数据对象，用于定义管道的地理信息。
+   */
   constructor(viewer, options, data) {
     this.viewer = viewer;
     this.create(options, data);
@@ -57,8 +85,9 @@ export default class TubeLine {
   }
 
   /**
-   * 计算DataConfig
-   * @param {Object} config config
+   * 计算 DataConfig 配置。
+   * @param {Object} config - 数据配置对象。
+   * @returns {Object} 计算后的数据配置对象。
    */
   static getDataConfig(config) {
     const { type, radialSegments, metric } = config;
@@ -70,7 +99,9 @@ export default class TubeLine {
   }
 
   /**
-   * 设置管道宽度
+   * 设置管道宽度。
+   * @param {Object} config - 配置对象。
+   * @returns {number|Object} 管道的宽度。
    */
   static getLineWidth(config) {
     const { lineWidthKey, lineWidthVal } = config;
@@ -94,7 +125,9 @@ export default class TubeLine {
   }
 
   /**
-   * 设置显示层级
+   * 设置显示层级（缩放等级）。
+   * @param {string} type - 配置类型（minZoom 或 maxZoom）。
+   * @param {number} value - 缩放等级的值。
    */
   setZoom(type, value) {
     this.lyr.options[type] = value;
@@ -102,7 +135,7 @@ export default class TubeLine {
   }
 
   /**
-   * 定位到图层
+   * 定位到图层范围。
    */
   fitExtent() {
     if (!this.lyr) return;
@@ -110,9 +143,9 @@ export default class TubeLine {
   }
 
   /**
-   * 更新某个层级的style
-   * @param {*} key 属性key
-   * @param {*} val 属性值
+   * 更新图层样式。
+   * @param {string} key - 样式属性的键。
+   * @param {*} val - 样式属性的值。
    */
   setStyle(key, val) {
     const style = this.lyr.getStyle();
@@ -122,9 +155,9 @@ export default class TubeLine {
   }
 
   /**
-   * 更新dataConfig
-   * @param {*} key 属性key
-   * @param {*} val 属性值
+   * 更新 DataConfig 配置。
+   * @param {string} key - 配置属性的键。
+   * @param {*} val - 配置属性的值。
    */
   updateDataConfig(key, val) {
     const style = this.lyr.getStyle();
@@ -135,9 +168,9 @@ export default class TubeLine {
   }
 
   /**
-   * 根据面板传值，更新图层
-   * @param {*} k 属性key
-   * @param {*} val 属性值
+   * 根据面板传值，更新图层样式或配置。
+   * @param {string} k - 样式或配置的属性键。
+   * @param {*} value - 样式或配置的属性值。
    */
   updateFtSymbol(k, value) {
     let val = value;
@@ -174,22 +207,27 @@ export default class TubeLine {
   }
 
   /**
-   * 设置离地高度
-   * @param {number} alt 离地高度
+   * 设置离地高度。
+   * @param {number} alt - 离地高度值。
    */
   setAltitude(alt) {
     this.lyr.config({ altitude: alt });
   }
 
   /**
-   * 显示隐藏
-   * @param {boolean} isBool
+   * 显示或隐藏图层。
+   * @param {boolean} isBool - 是否显示图层。
    */
   toggle(isBool) {
     this.lyr[isBool ? 'show' : 'hide']();
   }
 
+  /**
+   * 销毁图层实例。
+   */
   destroy() {
     this.lyr.remove();
   }
 }
+
+export default TubeLine;

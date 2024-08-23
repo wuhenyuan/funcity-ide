@@ -2,8 +2,8 @@
 /*
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2024-01-22 16:41:20
- * @LastEditors: cy
- * @LastEditTime: 2024-04-09 15:40:25
+ * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2024-08-23 11:02:58
  * @FilePath: \funcity-ide\src\funcity\core\skybox\index.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -19,7 +19,24 @@ import frontPng from '../../data/map/day1/front.jpg';
 import backPng from '../../data/map/day1/back.jpg';
 import { setMinioUrl } from '../../config';
 
+/**
+ * SkyBox 类用于在地图视图中添加和管理天空盒。
+ * 在funcity实例中，有一个默认的skyboxLayer，可以通过funcity.skyboxLayer访问。
+ */
 class SkyBox {
+  /**
+   * 构造函数，初始化 SkyBox 实例。
+   * @param {Object} viewer - 地图视图对象，用于渲染天空盒。
+   * @param {Object} options - 配置项，用于设置天空盒的属性。
+   * 例如:
+   * {
+   *   enable: true,                  // 是否启用天空盒
+   *   backgroundColor: '#000000',    // 背景颜色，仅当 backgroundType 为 '颜色' 时生效
+   *   skyboxData: { img: [] },       // 天空盒贴图的图片数组
+   *   backgroundUrl: '',             // 背景图像的 URL
+   *   backgroundType: '颜色'         // 背景类型（'颜色' 或 '贴图'）
+   * }
+   */
   constructor(viewer, options) {
     this.viewer = viewer;
     this.options = options;
@@ -70,6 +87,14 @@ class SkyBox {
     };
     threeLayerSky.addTo(map);
     return threeLayerSky;
+  }
+
+  /**
+   * 设置天空盒的属性。
+   * @param {Object} options - 配置项，用于设置天空盒的属性。
+   */
+  setSkyBox(options) {
+    this.skyboxLayer.setSkyBox(options);
   }
 }
 
