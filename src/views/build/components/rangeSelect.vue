@@ -167,7 +167,7 @@
           >
             <template #reference>
               <el-button
-                class="purple"
+                class="purple addToLayer"
                 :data-type="Boolean(state.activeHotProperties.length)"
                 @click="handleAdd"
               >
@@ -250,6 +250,11 @@ function getHotCityFun() {
 
 const handleDrop = () => {
   state.dropVisible = !state.dropVisible;
+  if (window.cityGuideDriver) {
+    setTimeout(() => {
+      window.cityGuideDriver.moveNext();
+    }, 400);
+  }
 };
 // 点击热门城市
 const handleHotCity = (params, event) => {
@@ -258,6 +263,11 @@ const handleHotCity = (params, event) => {
   state.countiesStyleLeft = `${offsetLeft + offsetWidth / 2 - 5}px`;
   state.activeCity = null;
   state.activeHotCity = params.name === state.activeHotCity ? '' : params.name;
+  if (window.cityGuideDriver) {
+    setTimeout(() => {
+      window.cityGuideDriver.moveNext();
+    }, 100);
+  }
 };
 const isActiveCounties = (params) => {
   const { code } = params;
@@ -291,6 +301,11 @@ const handleHotCounties = (params) => {
     const index = state.activeHotProperties.findIndex((item) => item.name === params.name);
     state.activeHotProperties.splice(index, 1);
     state.selectCityCode = state.activeHotProperties.length > 0 ? params.parentNode : null;
+  }
+  if (window.cityGuideDriver) {
+    setTimeout(() => {
+      window.cityGuideDriver.moveNext();
+    }, 500);
   }
 };
 // 省份单词选中
@@ -352,6 +367,8 @@ const handleAdd = () => {
     cityAreaCode: state.activeHotProperties[0].parentNode
   };
   emits('click', params);
+  // 关闭添加城市引导
+  window.cityGuideDriver.destroy();
   state.activeHotProperties = [];
   state.selectCityCode = null;
   state.dropVisible = false;

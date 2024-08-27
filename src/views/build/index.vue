@@ -8,7 +8,12 @@
 -->
 <template>
   <div class="fun-container">
-    <mapTop :data="state.cloudData" @click="handleMenu" v-if="state.cloudData" />
+    <mapTop
+      :data="state.cloudData"
+      @click="handleMenu"
+      v-if="state.cloudData"
+      @start-driver="state.beginnerGuide = true"
+    />
     <div id="build-container" class="build-container flex">
       <layerDrawer
         :class="`layerDrawer vivify ${state.layerDrawer ? 'fadeInLeft' : 'fadeOutLeft'}`"
@@ -89,6 +94,14 @@
     </div>
   </div>
   <layerDialog v-model="state.showLayerDialog" v-if="state.showLayerDialog" />
+  <beginnerGuide
+    v-model="state.beginnerGuide"
+    v-if="state.beginnerGuide"
+    :stepsCityGuide="state.stepsCityGuide"
+    :stepsEditorGuide="state.stepsEditorGuide"
+    @start-driver="handleStartDriver"
+    @close-driver="state.beginnerGuide = false"
+  />
 </template>
 
 <script setup>
@@ -99,6 +112,7 @@ import html2canvas from 'html2canvas';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import layerDrawer from '@/views/build/components/layerDrawer.vue';
 import layerDialog from '@/components/layer/layerDialog.vue';
+import beginnerGuide from '@/components/layer/beginnerGuide.vue';
 import environmentCom from '@/views/build/components/environment.vue';
 import EnvironmentThree from '@/views/build/components/EnvironmentThree.vue';
 import mapTop from '@/views/build/components/mapTop.vue';
@@ -168,6 +182,8 @@ const state = reactive({
   activeState: null,
   // 状态数组
   stateList: [],
+  // 帮助菜单状态
+  dropVisible: false,
   loadingProcess: 0,
   activeOption: null,
   layerActive: '地面',
@@ -188,6 +204,8 @@ const state = reactive({
   layerInfo: {},
   // 新建图层显隐
   showLayerDialog: false,
+  // 新手指南显隐
+  beginnerGuide: false,
   // 地图相关
   targetMap: undefined,
   envData: undefined,
@@ -207,7 +225,83 @@ const state = reactive({
   cityResult: undefined,
   cityStart: true,
   layersCity: ['建筑', '绿地', '水系', '高速公路', '国道', '省道'],
-  mapCenter: null
+  mapCenter: null,
+  // 编辑器引导
+  stepsEditorGuide: [
+    {
+      element: '.iconfont-tianjia',
+      popover: {
+        title: '1.插入数据 -- 支持图层、矢量、3D模型、倾斜摄影等',
+        side: 'right',
+        align: 'start',
+        showButtons: ['next', 'previous', 'close']
+      }
+    },
+    {
+      element: '.el-tree--highlight-current',
+      popover: {
+        title: '1.插入数据 -- 插入的数据在“我的图层”中管理',
+        side: 'right',
+        align: 'start',
+        showButtons: ['next', 'previous', 'close']
+      }
+    },
+    {
+      element: '.manage-property',
+      popover: {
+        title: '2.编辑数据和效果 -- 这里可修改左侧选中图层的效果及3D场景的环境效果',
+        side: 'left',
+        align: 'start',
+        showButtons: ['next', 'previous', 'close']
+      }
+    },
+    {
+      element: '.control-list-item:nth-child(1)',
+      popover: {
+        title: '2.编辑数据和效果 -- 这里可以保存修改的场景状态以供状态切换',
+        side: 'bottom',
+        align: 'start',
+        showButtons: ['next', 'previous', 'close']
+      }
+    },
+    {
+      element: '.control-list-item:nth-child(2)',
+      popover: {
+        title: '2.编辑数据和效果 -- 这里可切换各种场景效果模板',
+        side: 'bottom',
+        align: 'start',
+        showButtons: ['next', 'previous', 'close']
+      }
+    },
+    {
+      element: '.menu-operation',
+      popover: {
+        title: '3.输出 -- 恭喜您，已经完成3D场景创建。后续输出至BI大屏中创建您的数字孪生业务',
+        side: 'left',
+        align: 'start',
+        showButtons: ['next', 'previous', 'close']
+      }
+    }
+  ],
+  // 添加城市引导
+  stepsCityGuide: [
+    {
+      element: '.range-select-container',
+      popover: { title: '请点击添加城市', side: 'right', align: 'start', showButtons: [] }
+    },
+    {
+      element: '.hotCities',
+      popover: { title: '请选择城市', side: 'right', align: 'start', showButtons: [] }
+    },
+    {
+      element: '.city-counties',
+      popover: { title: '请选择地区', side: 'right', align: 'start', showButtons: [] }
+    },
+    {
+      element: '.addToLayer',
+      popover: { title: '请点击“添加到我的图层”', side: 'right', align: 'start', showButtons: [] }
+    }
+  ]
 });
 // 指北针角度
 const bearing = computed(() => {
@@ -215,6 +309,11 @@ const bearing = computed(() => {
   return round(val, 2);
 });
 useFrontToMap();
+
+// 新手指南
+const handleStartDriver = () => {
+  state.beginnerGuide = false;
+};
 
 // funcity方法
 const funcityMethod = {
@@ -825,6 +924,8 @@ const handleMenu = (params) => {
       state.isSceneStatus = params.active;
       state.activeMenu = 'scene';
       break;
+    case '帮助':
+      break;
     default:
       ElMessage.warning('正在开发中...');
       break;
@@ -963,6 +1064,25 @@ onMounted(() => {
       fields: ['sceneId'],
       values: state.id
     });
+
+    addEventListener('openGuide', (payload) => {
+      switch (payload) {
+        case 'cityGuide':
+          state.beginnerGuide = true;
+          break;
+        case 'editorGuide':
+          localStorage.setItem(
+            'showGuide',
+            JSON.stringify({ addCityGuide: true, editorGuide: true })
+          );
+          window.cityGuideDriver.setSteps(state.stepsEditorGuide);
+          window.cityGuideDriver.drive();
+          break;
+        default:
+          console.log('Unknown payload value:', payload);
+          break;
+      }
+    });
   });
 });
 
@@ -996,7 +1116,6 @@ onBeforeUnmount(() => {
     }
   }
 }
-
 .build-container {
   width: 100%;
   height: calc(100% - 60px);
