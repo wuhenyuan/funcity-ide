@@ -28,6 +28,34 @@
               </div>
             </div>
           </template>
+          <el-dropdown
+            :teleported="false"
+            popper-class="help-popper"
+            trigger="click"
+            @visible-change="handleVisible"
+            @command="dropDownHandler"
+          >
+            <div
+              :class="[
+                `control-list-item flex flex-center`,
+                { active: state.activeHead === '帮助' }
+              ]"
+              @click="handleMenu(state.headHelpList, 'headData')"
+            >
+              <i :class="`iconfont fs-24 ${state.headHelpList.icon}`"></i>
+              <div class="control-item-description">
+                <div class="list-name">{{ state.headHelpList.label }}</div>
+                <div class="list-name-en">{{ state.headHelpList.enLabel }}</div>
+              </div>
+            </div>
+            <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item>产品手册</el-dropdown-item>
+                <el-dropdown-item>问题反馈</el-dropdown-item>
+                <el-dropdown-item :command="'新手引导'">新手引导</el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
           <!-- <div
             :class="[
               `control-list-item flex flex-center`,
@@ -82,7 +110,7 @@
 import { reactive, defineProps, defineEmits, watch, onMounted, onBeforeUnmount } from 'vue';
 import { useStore } from 'vuex';
 
-const emits = defineEmits(['click']);
+const emits = defineEmits(['click', 'startDriver']);
 const store = useStore();
 const props = defineProps({
   data: { type: [Array, Object] }
@@ -91,15 +119,15 @@ const state = reactive({
   isFullScreen: false,
   cloudData: props.data,
   activeHead: '',
+  headHelpList: {
+    id: 7,
+    label: '帮助',
+    enLabel: 'Help guide',
+    icon: 'iconfont-overseas',
+    disabled: true
+  },
   headData: {
     list: [
-      {
-        id: 3,
-        label: '灯光相机',
-        enLabel: 'Light&camera',
-        icon: 'iconfont-iconfont22tishi',
-        disabled: true
-      },
       {
         id: 4,
         label: '场景状态',
@@ -151,6 +179,11 @@ const state = reactive({
   },
   activeLabel: null
 });
+const handleVisible = (visible) => {
+  if (!visible) {
+    state.activeHead = '';
+  }
+};
 
 const handleMenu = (e, type) => {
   if (type === 'headData') {
@@ -165,10 +198,16 @@ const handleMenu = (e, type) => {
   // 场景状态中隐藏效果模板
   if (type !== 'isSide') {
     if (e.label === '场景状态' && state.activeHead) {
-      state.headData.list[2].disabled = false;
-    } else if (!state.headData.list[2].disabled) {
-      state.headData.list[2].disabled = true;
+      state.headData.list[1].disabled = false;
+    } else if (!state.headData.list[1].disabled) {
+      state.headData.list[1].disabled = true;
     }
+  }
+};
+
+const dropDownHandler = (data) => {
+  if (data === '新手引导') {
+    emits('startDriver');
   }
 };
 // 退出场景/状态
@@ -257,6 +296,14 @@ onBeforeUnmount(() => {
     }
     .menu {
       width: calc(100% - 200px);
+      :deep(.help-popper) {
+        top: 60px !important;
+        left: 5px !important;
+        width: 130px;
+        .el-dropdown-menu {
+          transform: none;
+        }
+      }
       .control-list {
         &-item {
           font-size: 12px;
