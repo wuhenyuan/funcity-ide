@@ -15,7 +15,7 @@ import { GroupGLLayer } from '@maptalks/gl-layers';
 import { ThreeLayer } from 'maptalks.three';
 import { addEventListener } from './eventHandle/eventHandle';
 import { ACESFilmicToneMapping, PCFSoftShadowMap, Vector3 } from '../lib/three144';
-import { Encrypt, Decrypt } from '../../utils/crypto';
+import { Encrypt, Decrypt } from '../utils/crypto';
 import { mapConfig, sceneConfig } from '../config/default';
 import EnvManager from './EnvManager';
 import ViewControl from './ViewControl';

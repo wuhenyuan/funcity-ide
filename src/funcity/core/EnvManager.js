@@ -56,7 +56,7 @@ export default class EnvManager {
 
   // 有向光
   proxyDirctionLight() {
-    if (this._map.options.lights && this._map.options.lights?.directional) {
+    if (this._map.options.lights && this._map.options.lights.directional) {
       const temp = this._map.options.lights.directional;
       const rgb = Tools.resolveRGB(...temp.color);
       const model = {

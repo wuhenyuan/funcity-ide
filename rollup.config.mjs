@@ -29,10 +29,14 @@ export default {
 
     commonjs({
       runtimeHelpers: false,
-      include: ['node_modules', 'node_modules/**', 'node_modules/**/*', 'src/funcity/lib/*'],
+      include: [
+        'src/funcity/lib/*',
+        'node_modules/@maptalks/regl/dist/regl.min.js',
+        'node_modules/heatmap.js/build/heatmap.js'
+      ],
       exclude: ['@maptalks/fusiongl'],
       externalHelpers: true,
-      transformMixedEsModules: true,
+      transformMixedEsModules: false,
       extensions
     }),
 
@@ -41,7 +45,19 @@ export default {
       runtimeHelpers: true,
       exclude: 'node_modules/**',
       externalHelpers: true,
-      plugins: [['@babel/plugin-transform-runtime']],
+      // presets: [
+      //   [
+      //     '@babel/preset-env',
+      //     {
+      //       targets: '> 0.25%, not dead'
+      //     }
+      //   ]
+      // ],
+      plugins: [
+        '@babel/plugin-transform-runtime',
+        '@babel/plugin-proposal-optional-chaining',
+        '@babel/plugin-proposal-nullish-coalescing-operator'
+      ],
       extensions
     }),
     images({ include: ['**/*.png', '**/*.jpg'] }),
@@ -53,7 +69,7 @@ export default {
     // builtins()
   ],
   output: {
-    format: 'umd',
+    format: 'es',
     name: 'ftcity',
     file: 'public/vendor/ftcity.js',
     plugins: [
@@ -67,5 +83,12 @@ export default {
         }
       })
     ]
-  }
+  },
+  // external: [/^((?!maptalks).)*$/, /^((?!three).)*$/, /^((?!heatmap).)*$/, /^((?!poly-extrude).)*$/]
+  external: [
+    /^(?=.*node_modules)(?!.*maptalks)(?!.*\/three)(?!.*heatmap)(?!.*poly-extrude).*$/
+    // /^(?=.*node_modules)(?!.*three).*$/,
+    // /^(?=.*node_modules)(?!.*heatmap).*$/,
+    // /^(?=.*node_modules)(?!.*poly-extrude).*$/
+  ]
 };

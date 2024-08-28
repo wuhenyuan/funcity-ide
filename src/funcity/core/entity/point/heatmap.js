@@ -14,7 +14,7 @@
 // import { HeatLayer } from 'maptalks.heatmap';
 import * as turf from '@turf/turf';
 import * as maptalks from 'maptalks';
-import { HeatLayer } from 'maptalks.heatmap';
+// import { HeatLayer } from 'maptalks.heatmap';
 import FtThreeHeatmap from './ftHeatmap';
 import { setMinioUrl } from '../../../config';
 
@@ -43,30 +43,30 @@ class FtHeatmap {
     };
   }
 
-  // PointLayer实现
-  create(config, options) {
-    console.log(options);
-    const { rightSideOptions } = config;
-    const style = rightSideOptions.heatmapStyle;
-    const points = this.geojson.features.map((fea) => {
-      const value = fea.properties[style.valuefield] ? fea.properties[style.valuefield] : 1;
-      return [fea.geometry.coordinates[0], fea.geometry.coordinates[1], value];
-    });
-    return new HeatLayer(config.id, points, {
-      heatValueScale: 1,
-      forceRenderOnRotating: true,
-      forceRenderOnMoving: true,
-      forceRenderOnZooming: true,
-      gradient: style.colors
-        ? style.colors
-        : { 0.4: 'blue', 0.6: 'cyan', 0.7: 'lime', 0.8: 'yellow', 1.0: 'red' },
-      visible: config.enable,
+  // // PointLayer实现
+  // create(config, options) {
+  //   console.log(options);
+  //   const { rightSideOptions } = config;
+  //   const style = rightSideOptions.heatmapStyle;
+  //   const points = this.geojson.features.map((fea) => {
+  //     const value = fea.properties[style.valuefield] ? fea.properties[style.valuefield] : 1;
+  //     return [fea.geometry.coordinates[0], fea.geometry.coordinates[1], value];
+  //   });
+  //   return new HeatLayer(config.id, points, {
+  //     heatValueScale: 1,
+  //     forceRenderOnRotating: true,
+  //     forceRenderOnMoving: true,
+  //     forceRenderOnZooming: true,
+  //     gradient: style.colors
+  //       ? style.colors
+  //       : { 0.4: 'blue', 0.6: 'cyan', 0.7: 'lime', 0.8: 'yellow', 1.0: 'red' },
+  //     visible: config.enable,
 
-      radius: style.radius ? style.radius : 15,
-      blur: style.blur ? style.blur : 20,
-      opacity: style.opacity ? style.opacity : 0.5
-    }).addTo(this.map);
-  }
+  //     radius: style.radius ? style.radius : 15,
+  //     blur: style.blur ? style.blur : 20,
+  //     opacity: style.opacity ? style.opacity : 0.5
+  //   }).addTo(this.map);
+  // }
 
   // three实现
   createByThree(config) {
