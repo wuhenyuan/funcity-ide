@@ -10,8 +10,15 @@
   --item-bg-color: #3d404c;
   --border-color: #000;
   --font-color: #bcc9d4;
+  --border-color: #3e4049;
+  --dialog-bg-color: #0f1014;
   --el-component-size: 32px;
   --system-font-family: AlibabaPuHuiTiR;
+  // 改写element
+  --el-bg-color-overlay: #0f1014 !important;
+  --el-border-color-light: #282e3a !important;
+  --el-border-color-lighter: #282e3a !important;
+  --el-text-color-regular: #859094 !important;
 }
 html,
 body {
@@ -24,7 +31,6 @@ body {
   background-size: contain;
   font-family: var(--system-font-family);
   list-style: none;
-  transition: all 0.1s;
 }
 /**********************定义滚动条样式**************************/
 *::-webkit-scrollbar {
