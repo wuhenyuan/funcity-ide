@@ -15,12 +15,19 @@
     @close="handleClose"
     :close-on-click-modal="false"
   >
-    <el-form-item label="场景名称">
+    <el-form-item label="场景名称：">
       <el-input
         v-model="sceneModel.sceneName"
         placeholder="请输入场景名称"
         @keyup.enter="handleSubmit"
       ></el-input>
+    </el-form-item>
+    <el-form-item label="场景分组：">
+      <ft-select
+        placeholder="请选择场景分组"
+        :dic="sceneModel.groupList"
+        v-model="sceneModel.groupId"
+      ></ft-select>
     </el-form-item>
     <el-form-item>
       <div class="scene-footer flex flex-center">
@@ -33,9 +40,9 @@
 
 <script setup>
 // import { cloneDeep } from 'lodash';
-import { reactive, defineEmits } from 'vue';
+import { reactive, defineEmits, onMounted, watch } from 'vue';
 import { useRouter } from 'vue-router';
-// import { useStore } from 'vuex';
+import { useStore } from 'vuex';
 import { formatDate } from '@/utils/util';
 import { cityScenesAdd, cityLayersinit } from '@/api/display';
 import { getActive } from '@/utils/auth';
@@ -43,11 +50,16 @@ import { ElMessage } from 'element-plus';
 import { cityData } from '@/config/funcity';
 
 // 对接后台后删除
-// const store = useStore();
+const store = useStore();
 const emits = defineEmits(['close']);
 const router = useRouter();
 const sceneModel = reactive({
-  sceneName: '未命名'
+  sceneName: '未命名',
+  groupId: '',
+  groupList: [
+    { label: '全部场景', value: -2 },
+    { label: '未分组', value: 0 }
+  ]
 });
 
 const handleClose = () => {
@@ -70,7 +82,8 @@ const handleSubmit = () => {
     createdBy: '',
     createdTime: formatDate(),
     updatedBy: userInfo.userName,
-    updatedTime: formatDate()
+    updatedTime: formatDate(),
+    groupId: sceneModel.groupId
   })
     .then((res) => {
       if (res.data.code !== 200) return;
@@ -88,6 +101,26 @@ const handleSubmit = () => {
       ElMessage.error('新建场景失败!');
     });
 };
+watch(
+  () => store.state.active.groupList,
+  (n) => {
+    sceneModel.groupList = n.map((item) => {
+      return {
+        ...item,
+        label: item.name,
+        value: item.id
+      };
+    });
+    sceneModel.groupList.unshift(
+      {
+        label: '全部场景',
+        value: -2
+      },
+      { label: '未分组', value: 0 }
+    );
+  }
+);
+onMounted(() => {});
 </script>
 
 <style lang="scss" scoped>

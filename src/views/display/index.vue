@@ -13,6 +13,7 @@
       <UserInfoVue />
     </div>
     <div class="display-content flex">
+      <menuGroup @click="handleClickGroup" :update="state.updateGroup" />
       <div class="content-right">
         <div class="main-header flex">
           <div class="flex">
@@ -87,18 +88,18 @@
                   <!-- <div class="content__btn" @click="handleViews(item)">预览</div> -->
                   <div class="content__btn" @click="handleEdits(item)">编辑</div>
                   <div class="content__view">
-                    <el-tooltip content="发布">
+                    <!-- <el-tooltip content="发布配置">
                       <span
                         class="iconfont iconfont-fabu1 fs-18"
-                        @click="handleRelease(item, '发布')"
+                        @click="handleUtils(item, '发布')"
                       ></span>
                     </el-tooltip>
-                    <el-tooltip content="分享">
+                    <el-tooltip content="场景分享">
                       <span
                         class="iconfont iconfont-share fs-18"
-                        @click="handleRelease(item, '分享')"
+                        @click="handleUtils(item, '分享')"
                       ></span>
-                    </el-tooltip>
+                    </el-tooltip> -->
                     <!-- <el-tooltip content="多人协作">
                       <span
                         :class="{
@@ -108,7 +109,7 @@
                         @click="handleMulti(item, index)"
                       ></span>
                     </el-tooltip> -->
-                    <!-- <el-tooltip content="传送" v-if="userId == item.userId">
+                    <!-- <el-tooltip content="传送">
                       <span
                         class="iconfont iconfont-chuansong fs-14"
                         @click="handleTransmit(item, index)"
@@ -117,14 +118,14 @@
                     <el-tooltip content="复制">
                       <span
                         class="iconfont iconfont-copy fs-14"
-                        @click="handleCopy(item, index)"
+                        @click="handleUtils(item, '复制')"
                       ></span>
                     </el-tooltip>
                     <!-- <el-tooltip content="导出" v-if="userId == item.userId && item.type !== 3"> -->
                     <el-tooltip content="导出">
                       <span
                         class="iconfont iconfont-clouddownload fs-14"
-                        @click="handleExport(item, index)"
+                        @click="handleUtils(item, '导出')"
                       ></span>
                     </el-tooltip>
                     <!-- <el-tooltip content="修改">
@@ -165,15 +166,20 @@
               @selection-change="handleSelectionChange"
             >
               <el-table-column type="selection" width="55" />
-              <el-table-column label="场景名称" width="500" show-overflow-tooltip>
+              <el-table-column label="场景名称" width="200" show-overflow-tooltip>
                 <template #default="scope">
                   <i class="iconfont iconfont-wenjianjia"></i>
                   {{ scope.row.name }}
                 </template>
               </el-table-column>
-              <el-table-column property="createdTime" label="创建时间" width="350" />
-              <el-table-column property="updatedTime" label="最后打开时间" width="350" />
-              <el-table-column property="size" label="大小">
+              <el-table-column property="createdTime" label="创建时间" width="200" />
+              <el-table-column property="updatedTime" label="最后打开时间" width="200" />
+              <el-table-column property="size" label="场景分享地址">
+                <template #default="scope">
+                  <span>{{ scope.row.size || '--' }}</span>
+                </template>
+              </el-table-column>
+              <el-table-column property="size" label="配置发布地址">
                 <template #default="scope">
                   <span>{{ scope.row.size || '--' }}</span>
                 </template>
@@ -192,7 +198,7 @@
                   />
                 </template>
               </el-table-column>
-              <el-table-column property="status" label="状态">
+              <el-table-column property="status" label="发布状态">
                 <template #default="scope">
                   <span :data-status="scope.row.status">
                     {{ scope.row.status ? '已发布' : '未发布' }}
@@ -214,8 +220,18 @@
         />
       </div>
     </div>
-    <addScene v-model="state.showLayerDialog" @close="state.showLayerDialog = false" />
   </div>
+  <addScene v-model="state.showLayerDialog" @close="state.showLayerDialog = false" />
+  <shareScene
+    :visible="state.isShare"
+    @close="state.isShare = false"
+    :info="state.shareInfo"
+  ></shareScene>
+  <release-scene
+    :visible="state.isRelease"
+    @close="state.isRelease = false"
+    :info="state.releaseInfo"
+  />
 </template>
 
 <script setup>
@@ -234,13 +250,22 @@ import {
 import { exportFileJSON } from '@/utils/file';
 import { formatDate } from '@/utils/util';
 import { setMinioUrl } from '@/config';
+import shareScene from './components/shareScene.vue';
+import releaseScene from './components/releaseScene.vue';
 import UserInfoVue from './components/UserInfo.vue';
+import menuGroup from './components/menuGroup.vue';
 
 const router = useRouter();
 const store = useStore();
-
 const state = reactive({
+  // 发布弹窗显隐
+  isRelease: false,
+  // 分享弹窗显隐
+  isShare: false,
+  releaseInfo: {},
+  shareInfo: {},
   showLayerDialog: false,
+  updateGroup: 0,
   dropDownStatus: 'iconfont-shangjiantou',
   timeOrder: '使用时间降序',
   timeOrderList: [
@@ -272,7 +297,7 @@ const state = reactive({
 //   return userInfo.id;
 // });
 const getList = () => {
-  state.page.size = state.revealName === '平铺' ? 18 : 10;
+  state.page.size = state.revealName === '平铺' ? 15 : 20;
   cityScenesList(state.page).then((res) => {
     const { data } = res;
     if (data.code !== 200) return;
@@ -320,6 +345,7 @@ const handleDel = (params) => {
         if (res.data.code === 200) {
           ElMessage.success('删除成功');
           getList();
+          state.updateGroup = Date.now();
         } else ElMessage.error('删除失败');
       });
     })
@@ -343,6 +369,7 @@ const handleDeleteBatch = () => {
         if (params.data.code === 200) {
           ElMessage.success('删除成功');
           getList();
+          state.updateGroup = Date.now();
         } else ElMessage.error('删除失败');
       });
     })
@@ -350,9 +377,40 @@ const handleDeleteBatch = () => {
       ElMessage.warning('已取消');
     });
 };
-// 发布
-const handleRelease = (params, type) => {
-  ElMessage.warning('正在开发中...');
+const handleUtils = (params, type) => {
+  switch (type) {
+    case '发布':
+      state.isRelease = true;
+      state.releaseInfo = params;
+      break;
+    case '分享':
+      state.isShare = true;
+      state.shareInfo = params;
+      break;
+    case '传送':
+      break;
+    case '复制':
+      cityScenesCopy({
+        ...params,
+        createdTime: formatDate(),
+        updatedTime: formatDate()
+      }).then((res) => {
+        try {
+          ElMessage.success(res.data.message);
+          state.page.current = 1;
+          getList();
+        } catch {
+          ElMessage.error('复制场景失败！');
+        }
+      });
+      break;
+    case '导出':
+      exportFileJSON(params.config);
+      break;
+    default:
+      break;
+  }
+
   console.log(
     '%c [ params ]-349',
     'font-size:13px; background:#01a227; color:#45e66b;',
@@ -360,30 +418,6 @@ const handleRelease = (params, type) => {
     type
   );
 };
-const handleCopy = (params) => {
-  const data = {
-    ...params,
-    createdTime: formatDate(),
-    updatedTime: formatDate()
-  };
-  cityScenesCopy(data).then((res) => {
-    try {
-      ElMessage.success(res.data.message);
-      state.page.current = 1;
-      getList();
-    } catch {
-      ElMessage.error('复制场景失败！');
-    }
-  });
-};
-// 导出
-const handleExport = (params) => {
-  exportFileJSON(params.config);
-};
-// 修改
-// const handleEditDisplay = (params) => {
-//   console.log('%c [ params ]-347', 'font-size:13px; background:#1fb897; color:#63fcdb;', params);
-// };
 const handleOrderClick = (params) => {
   const activeOrder = state.timeOrderList.filter((item) => item.label === params)[0];
   state.page = {
@@ -397,6 +431,10 @@ const handleOrderClick = (params) => {
 };
 const handleSelectionChange = (params) => {
   state.checkedArr = params.map((item) => item.id).join(',');
+};
+const handleClickGroup = (params) => {
+  state.page.groupId = params.id;
+  getList();
 };
 watch(
   () => store.state.active.activeOption,
@@ -444,7 +482,7 @@ onMounted(() => {
     .content-right {
       width: calc(100%);
       height: 100%;
-      padding: 20px;
+      padding: 20px 60px;
       box-sizing: border-box;
       .main-header {
         justify-content: space-between;
@@ -485,7 +523,7 @@ onMounted(() => {
       }
       .main-content {
         width: 100%;
-        height: calc(100% - 50px);
+        height: calc(100% - 60px);
         box-sizing: border-box;
         padding: 10px 0;
         overflow: auto;

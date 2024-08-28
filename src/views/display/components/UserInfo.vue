@@ -1,7 +1,7 @@
 <!--
  * @Author: your name
  * @Date: 2023-04-23 14:08:28
- * @LastEditTime: 2023-12-13 14:59:22
+ * @LastEditTime: 2024-08-22 09:42:07
  * @LastEditors: su
  * @Description: 
  * @FilePath: \funcity-ide\src\views\display\components\UserInfo.vue
@@ -20,9 +20,12 @@
         </span>
         <template #dropdown>
           <el-dropdown-menu>
+            <el-dropdown-item icon="el-icon-switch-button" command="docuemnt">
+              帮助文档
+            </el-dropdown-item>
             <el-dropdown-item icon="el-icon-switch-button" command="logout">
-              退出登录</el-dropdown-item
-            >
+              退出登录
+            </el-dropdown-item>
             <!-- <el-dropdown-item icon="el-icon-document" command="docuemnt">帮助文档</el-dropdown-item> -->
           </el-dropdown-menu>
         </template>
@@ -37,7 +40,6 @@ import { useStore } from 'vuex';
 import { ElMessage } from 'element-plus';
 import { useRouter } from 'vue-router';
 
-const { VUE_APP_DOCUMENT } = process.env;
 const store = useStore();
 const router = useRouter();
 defineProps({
@@ -51,6 +53,8 @@ const state = reactive({
   avatar: '',
   editPasswordVisible: false
 });
+// 获取文档地址
+// const { VITE_APP_DOCUMENT } = process.env;
 const handleCommand = (command) => {
   switch (command) {
     case 'setting':
@@ -66,8 +70,11 @@ const handleCommand = (command) => {
       router.replace({ path: '/login', query: { redirect: router.currentRoute.fullPath } });
       // });
       break;
+    // case 'docuemnt':
+    //   break;
     case 'docuemnt':
-      window.open(VUE_APP_DOCUMENT);
+      ElMessage.warning('功能完善中...');
+      //   window.open(VITE_APP_DOCUMENT);
       break;
     default:
       break;
