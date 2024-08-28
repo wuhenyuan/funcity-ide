@@ -1,6 +1,6 @@
 import { MultiGLTFMarker, GLTFLayer } from '@maptalks/gl-layers';
 import * as maptalks from 'maptalks';
-import { setMinioUrl } from '@/funcity/config';
+import { setMinioUrl } from '../../../config';
 
 /**
  * ModelPoint 类，用于在地图上渲染 3D 模型点。
