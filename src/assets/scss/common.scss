@@ -620,3 +620,37 @@ textarea,
     }
   }
 }
+.common-dialog {
+  border: 1px solid var(--border-color);
+  width: 550px;
+  color: var(--white-color);
+  background: var(--panel-bg-color);
+  .el-dialog__header {
+    border-bottom: 1px solid var(--border-color);
+    margin: 0 !important;
+  }
+  .el-dialog__body {
+    padding: 10px 100px 20px 70px;
+  }
+  :deep(.el-input) {
+    width: 100%;
+    .el-input__inner {
+      height: 32px !important;
+      line-height: 32px !important;
+    }
+  }
+  .input {
+    background-color: var(--dialog-bg-color);
+  }
+  .el-date-editor {
+    width: 100%;
+    background-color: var(--dialog-bg-color);
+    border-color: transparent !important;
+    &:hover {
+      border-color: var(-system-color) !important ;
+    }
+    .el-input__prefix {
+      display: none;
+    }
+  }
+}
