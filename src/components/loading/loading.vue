@@ -4,7 +4,7 @@
       <div class="loading-container">
         <video
           class="custom-loading-video"
-          src="@/assets/images/loading/loading.webm"
+          src="@/assets/images/loading/loading-3.webm"
           autoplay
           loop
           muted
@@ -95,6 +95,7 @@ export default {
     border-radius: 8px;
     margin: auto;
     padding: 0 4px;
+    margin-top: -50px;
     #custom-loading-bar {
       height: 8px;
       margin: 4px 0;

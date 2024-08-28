@@ -81,3 +81,39 @@ export const getCityScenesOpen = (sceneId, largeScreenId, versionCode, showLoadi
     config: { showLoading }
   });
 };
+
+// 分组查询
+export const getCityGroupList = () => {
+  return request({
+    url: '/bi-system/cityGroup/group/list',
+    method: 'get',
+    config: { showLoading: true }
+  });
+};
+// 分组新增
+export const cityGroupAdd = (params) => {
+  return request({
+    url: '/bi-system/cityGroup/add',
+    method: 'post',
+    data: params,
+    config: { showLoading: true }
+  });
+};
+// 删除分组
+export const cityGroupDelete = (params, deleted = true) => {
+  return request({
+    url: `/bi-system/cityGroup/delete/${params}/${deleted}`,
+    method: 'delete',
+    config: { showLoading: true }
+  });
+};
+
+// 分组编辑
+export const cityGroupUpadte = (params) => {
+  return request({
+    url: '/bi-system/cityGroup/edit',
+    method: 'put',
+    data: params,
+    config: { showLoading: true }
+  });
+};
