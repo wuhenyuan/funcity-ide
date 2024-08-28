@@ -805,30 +805,15 @@
   resolved "http://10.0.3.242:4837/@maptalks%2ftranscoders.crn/-/transcoders.crn-0.97.1.tgz#50976e1cfa8136ef9452a2c4d032639f280d940a"
   integrity sha512-rve3FFEI3Y5eqMX0xOTSmIyU+M8QX2uAQL/1CLuK6lGAXzuOIUtx97Te0CVfpGUh6s2lVLV9VpopCggejsX5RA==
 
-"@maptalks/transcoders.crn@^0.97.4":
-  version "0.97.4"
-  resolved "http://10.0.3.242:4837/@maptalks%2ftranscoders.crn/-/transcoders.crn-0.97.4.tgz#61c417c60fd1964f3007330587dbf8ad1bc96bb8"
-  integrity sha512-JlbN0TmxuNy54RNWNXDAzEQGEjZiEnQ5hW4o1qDKvNGqKEubfGjKxtkOvZvljtnUWfuD4kx5u9chQ6LVYTWLlA==
-
 "@maptalks/transcoders.draco@0.97.1":
   version "0.97.1"
   resolved "http://10.0.3.242:4837/@maptalks%2ftranscoders.draco/-/transcoders.draco-0.97.1.tgz#55d795a3638285bb4f0b437f9e2bf811afba7d3d"
   integrity sha512-EYl0B+MPKcp3vQBscYiHp/cXClViiZ/bnMhbKah/V4jgDbN9zLacEPQtq620wkowb86FExMeyyujQvPrYQmeIQ==
 
-"@maptalks/transcoders.draco@^0.97.4":
-  version "0.97.4"
-  resolved "http://10.0.3.242:4837/@maptalks%2ftranscoders.draco/-/transcoders.draco-0.97.4.tgz#6468085d39f04c348bf4e11ad4c1c4dd10b35def"
-  integrity sha512-x9v0dnkLl6GAuXbaTCDhUDyVfnhv4qr1HoJIDRdk4lggds3k/DfGP75jJ+UeevjRMZ8DHqf0wumO7xcr9Yqbsg==
-
 "@maptalks/transcoders.ktx2@0.97.1":
   version "0.97.1"
   resolved "http://10.0.3.242:4837/@maptalks%2ftranscoders.ktx2/-/transcoders.ktx2-0.97.1.tgz#9085801ad3d3b896965be21978b0790efe8f6e1d"
   integrity sha512-/I8wV4GE/i/39AIXKYB4SOiNRIL6tPoXRvrdFQCxAo6x4KR7J3sWeyRTWvljjyMHEoa/cr6VkwHkyaf60jA9qg==
-
-"@maptalks/transcoders.ktx2@^0.97.4":
-  version "0.97.4"
-  resolved "http://10.0.3.242:4837/@maptalks%2ftranscoders.ktx2/-/transcoders.ktx2-0.97.4.tgz#ccac0af136eb3bbcb1286c0d881ff3c8c96b3fe4"
-  integrity sha512-7XMX+g7Al+K4FFTIkWQmCmQX6NT2bjwM9oGpGNoo22w6iGdojPMvb5c3vBYKd06XAuX9bBp6TIxc3YIWbPaqpQ==
 
 "@maptalks/transform-control@^0.97.1":
   version "0.97.4"
@@ -894,6 +879,11 @@
     robust-predicates "^2.0.4"
     tinyqueue "^2.0.3"
     vt-pbf "^3.1.0"
+
+"@mkkellogg/gaussian-splats-3d@0.4.3":
+  version "0.4.3"
+  resolved "http://10.0.3.242:4837/@mkkellogg%2fgaussian-splats-3d/-/gaussian-splats-3d-0.4.3.tgz#aae175e5b5fd579eba60f845231c8302d54e2d2a"
+  integrity sha512-Vzxkicure41APdsfagCheexm6Ybr219SXTdJkgdmP9u8/poHTL1sHFG3fLjn+ljehNSlkW1ttDqQ4POqbpYy4g==
 
 "@mkkellogg/gaussian-splats-3d@^0.4.3":
   version "0.4.4"
@@ -2202,9 +2192,9 @@
   integrity sha512-hov8bUuiLiyFPGyFPE1lwWhmzYbirOXQNNo40+y3zow8aFVTeyn3VWL0VFFfdNddA8S4Vf0Tc062rzyNr7Paag==
 
 "@types/node@*":
-  version "22.5.0"
-  resolved "http://10.0.3.242:4837/@types%2fnode/-/node-22.5.0.tgz#10f01fe9465166b4cab72e75f60d8b99d019f958"
-  integrity sha512-DkFrJOe+rfdHTqqMg0bSNlGlQ85hSoh2TPzZyhHsXnMtligRWpxUySiyw8FY14ITt24HVCiQPWxS3KO/QlGmWg==
+  version "22.5.1"
+  resolved "http://10.0.3.242:4837/@types%2fnode/-/node-22.5.1.tgz#de01dce265f6b99ed32b295962045d10b5b99560"
+  integrity sha512-KkHsxej0j9IW1KKOOAA/XBA0z08UFSrRQHErzEfA3Vgq57eXIMYboIlHJuYIfd+lwCQjtKqUu3UnmKbtUc9yRw==
   dependencies:
     undici-types "~6.19.2"
 
@@ -3687,6 +3677,11 @@ dot-prop@^5.1.0:
   dependencies:
     is-obj "^2.0.0"
 
+driver.js@^1.3.1:
+  version "1.3.1"
+  resolved "http://10.0.3.242:4837/driver.js/-/driver.js-1.3.1.tgz#5ac4d0d9e1c60f7eade418992ceffef7bf6c6610"
+  integrity sha512-MvUdXbqSgEsgS/H9KyWb5Rxy0aE6BhOVT4cssi2x2XjmXea6qQfgdx32XKVLLSqTaIw7q/uxU5Xl3NV7+cN6FQ==
+
 earcut@^2.0.0, earcut@^2.1.3, earcut@^2.2.4:
   version "2.2.4"
   resolved "http://10.0.3.242:4837/earcut/-/earcut-2.2.4.tgz#6d02fd4d68160c114825d06890a92ecaae60343a"
@@ -4395,16 +4390,16 @@ fsevents@~2.3.2:
   integrity sha512-5xoDfX+fL7faATnagmWPpbFtwh/R77WmMMqqHGS65C3vvB0YHrgF+B1YmZ3441tMj5n63k0212XNoJwzlhffQw==
 
 funcity-ide@^1.0.2:
-  version "1.2.5"
-  resolved "http://10.0.3.242:4837/funcity-ide/-/funcity-ide-1.2.5.tgz#7c4124b234618da7001b4f4f362590e71b20cf9e"
-  integrity sha512-UmKemrb17V2NklCYjDK9CUexLXGBBE5U1mIqUpDC3VbgKkJhjHSdfhlHwOBct4efskWsWWttefnszB1xnMVdiQ==
+  version "1.2.8"
+  resolved "http://10.0.3.242:4837/funcity-ide/-/funcity-ide-1.2.8.tgz#d26286180452ca6f6afec31fc1373e0534ce4477"
+  integrity sha512-yZiBJFcUEIwSn6nUHJLp5SqcgR0gjV7i2HhPMObV419LX795liiz2jHyue2vCJHejGD6VkJt+LlumdovMN/xRg==
   dependencies:
     "@babel/core" "^7.23.7"
     "@babel/plugin-transform-runtime" "^7.23.7"
     "@maptalks/gl-layers" "^0.33.0"
-    "@maptalks/transcoders.crn" "^0.97.4"
-    "@maptalks/transcoders.draco" "^0.97.4"
-    "@maptalks/transcoders.ktx2" "^0.97.4"
+    "@maptalks/transcoders.crn" "0.97.1"
+    "@maptalks/transcoders.draco" "0.97.1"
+    "@maptalks/transcoders.ktx2" "0.97.1"
     "@mkkellogg/gaussian-splats-3d" "^0.4.3"
     "@monogrid/gainmap-js" "^3.0.0"
     "@turf/turf" "^6.5.0"
@@ -4419,13 +4414,14 @@ funcity-ide@^1.0.2:
     javascript-obfuscator "^4.1.0"
     jszip "^3.10.1"
     lodash "^4.17.21"
-    maptalks "^1.0.0-rc.28"
+    maptalks "^1.0.0-rc.32"
     maptalks.markercluster "^0.8.8"
-    maptalks.three "^0.38.1"
+    maptalks.three "0.38.1"
     mitt "^3.0.1"
     postprocessing "^6.35.2"
     three "0.157.0"
     three.meshline "1.4.0"
+    zousan "^2.3.3"
 
 function-bind@^1.1.2:
   version "1.1.2"
@@ -5750,14 +5746,6 @@ maptalks.three@0.38.1:
     deyihu-geometry-extrude "0.1.10"
     poly-extrude "^0.3.0"
 
-maptalks.three@^0.38.1:
-  version "0.38.3"
-  resolved "http://10.0.3.242:4837/maptalks.three/-/maptalks.three-0.38.3.tgz#12f45e3e437f5bc2c7d53de09b2a150c0b965e2c"
-  integrity sha512-Auto+BTNumJ6r9LFhpY+20tWRCYentAiVGDasTKLTrJkc25+6I5Rvh0lNzfBDYsndKPFBVWV501eKP9tJuQjqg==
-  dependencies:
-    deyihu-geometry-extrude "0.1.10"
-    poly-extrude "^0.3.0"
-
 maptalks@1.0.0-rc.32:
   version "1.0.0-rc.32"
   resolved "http://10.0.3.242:4837/maptalks/-/maptalks-1.0.0-rc.32.tgz#6df46c05440659fc3358ec4d1bbb32b70727a764"
@@ -5770,7 +5758,7 @@ maptalks@1.0.0-rc.32:
     simplify-js "^1.2.1"
     zousan "^2.3.3"
 
-maptalks@^1.0.0-rc.28:
+maptalks@^1.0.0-rc.32:
   version "1.0.0-rc.37"
   resolved "http://10.0.3.242:4837/maptalks/-/maptalks-1.0.0-rc.37.tgz#9be80e38ae8453bb7b1aa22140f2cb51191bd518"
   integrity sha512-Zn1pjS0wgnYJBGQBt656QoeCaLj5SnUIPwV8i8eAhpQj6oln5rEwKSBnUjO8RqqEmeGjgP11kssXjKUDd2FTxw==

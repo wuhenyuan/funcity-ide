@@ -13,7 +13,8 @@
 </template>
 
 <script setup>
-import { nextTick, onMounted, ref, reactive, getCurrentInstance } from 'vue';
+// import { nextTick, onMounted, ref, reactive, getCurrentInstance } from 'vue';
+import { nextTick, onMounted, ref, reactive } from 'vue';
 // import { useRouter, useRoute } from 'vue-router';
 // import { round } from 'lodash';
 // import { useStore } from 'vuex';
@@ -27,7 +28,7 @@ import TestMap from '../../test_map/service/testmap';
 // const store = useStore();
 const cityView = ref(null);
 const maptalkcanvas = ref(null);
-const { proxy } = getCurrentInstance();
+// const { proxy } = getCurrentInstance();
 const state = reactive({
   targetMap: null,
   mapCenter: null,
@@ -55,7 +56,7 @@ const initByEditorId = () => {
 onMounted(() => {
   nextTick(() => {
     initByEditorId();
-    proxy.$Loading.showLoading({ progress: 90 });
+    // proxy.$Loading.showLoading({ progress: 90 });
   });
 });
 </script>
