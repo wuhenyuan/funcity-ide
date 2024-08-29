@@ -9,7 +9,7 @@
  * @Description:工具类
  */
 // eslint-disable-next-line import/extensions
-import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
+import { RGBELoader } from '../lib/examples/jsm/loaders/RGBELoader.js';
 import { PolygonConfig, LineStringConfig, default3dStyle, MaptalksMvtTypes } from '../config/index';
 import * as THREE from '../lib/three144';
 

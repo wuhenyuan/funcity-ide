@@ -2,8 +2,8 @@
 import { BaseObject } from 'maptalks.three';
 import * as maptalks from 'maptalks';
 import earcut from 'earcut';
-import * as BufferGeometryUtils from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { Water } from 'three/examples/jsm/objects/Water.js';
+import * as BufferGeometryUtils from '../lib/examples/jsm/utils/BufferGeometryUtils.js';
+import { Water } from '../lib/examples/jsm/objects/Water.js';
 import {
   TextureLoader,
   RepeatWrapping,

@@ -13,9 +13,9 @@
 /* eslint-disable no-unused-expressions */
 
 // eslint-disable-next-line import/extensions
-import { Water } from 'three/examples/jsm/objects/Water2.js';
 import * as maptalks from 'maptalks';
 import { BaseObject } from 'maptalks.three';
+import { Water } from '../lib/examples/jsm/objects/Water2';
 import { setMinioUrl } from '../config';
 import * as THREE from '../lib/three144';
 

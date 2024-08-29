@@ -30,10 +30,9 @@ import { computed, nextTick, onMounted, ref, reactive } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { getCityLayersConfigList } from '@/api/build';
 import { round } from 'lodash';
-import { registerJsList } from '@/utils/file';
 import { useStore } from 'vuex';
+import * as FTCity from 'funcity-ide';
 import mapControl from '../build/components/mapControl.vue';
-
 // const { ftcity } = window;
 // const { VITE_APP_MINIO_BASE_URL } = process.env;
 
@@ -107,42 +106,31 @@ const setInitCity = (configData) => {
   maptalksCanvas.width = maptalksCanvas.offsetWidth;
   maptalksCanvas.height = maptalksCanvas.offsetHeight;
   console.log(configData);
-  let fileList = ['/vendor/ftcity.js'];
-  // 非开发环境
-  if (process.env.VITE_APP_PUBLIC_PATH !== '/') {
-    fileList = fileList.map((item) => {
-      return `${process.env.VITE_APP_FUNCITY_BASE_URL}/funCity${item}`;
-    });
-  }
+  map = new FTCity.Funcity(maptalksCanvas, configData, process.env.VITE_APP_MINIO_BASE_URL, [], {
+    onloadprocess: (num) => {
+      if (state.loadingProcess !== num) {
+        console.log(state.loadingProcess, round(num * 100));
 
-  registerJsList(fileList).then(() => {
-    const { ftcity } = window;
-    map = new ftcity.Funcity(maptalksCanvas, configData, process.env.VITE_APP_MINIO_BASE_URL, [], {
-      onloadprocess: (num) => {
-        if (state.loadingProcess !== num) {
-          console.log(state.loadingProcess, round(num * 100));
-
-          state.loadingProcess = num;
-          // eslint-disable-next-line no-restricted-globals
-          if (num === 1) {
-            window.loading.hideLoading();
-            return;
-          }
-          window.loading.showLoading({ progress: round(num * 100) });
-          state.mapCenter = map.map.getView();
-          state.targetMap = map.map;
-          // 实时更新经纬度以及指北针角度
-          cityView.value.addEventListener('mousemove', () => {
-            state.mapCenter = map.map.getView();
-          });
+        state.loadingProcess = num;
+        // eslint-disable-next-line no-restricted-globals
+        if (num === 1) {
+          window.loading.hideLoading();
+          return;
         }
+        window.loading.showLoading({ progress: round(num * 100) });
+        state.mapCenter = map.map.getView();
+        state.targetMap = map.map;
+        // 实时更新经纬度以及指北针角度
+        cityView.value.addEventListener('mousemove', () => {
+          state.mapCenter = map.map.getView();
+        });
       }
-    });
+    }
+  });
 
-    // window.maptalksmap = map;
-    maptalksCanvas.addEventListener('resize', () => {
-      this.funcityMap.resizeMap();
-    });
+  // window.maptalksmap = map;
+  maptalksCanvas.addEventListener('resize', () => {
+    this.funcityMap.resizeMap();
   });
   // const map = new funcityTools.MapInit(maptalksCanvas, configData[0], VITE_APP_MINIO_BASE_URL);
 };

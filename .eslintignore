@@ -16,4 +16,5 @@ testmap.js
 ftHeatmap.js
 vite.config.js
 cytest\index.vue
-ftHeatmap (2).js
+ftColHeatmap.js
+src/funcity/lib

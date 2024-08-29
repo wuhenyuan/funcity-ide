@@ -9,7 +9,6 @@
 import * as maptalks from 'maptalks';
 import { BaseObject } from 'maptalks.three';
 import { TransformControls } from './ftTransformControls';
-// import { TransformControls } from 'three/examples/jsm/controls/TransformControls';
 
 class TransformControl extends BaseObject {
   constructor(camera, layer, domElement) {
