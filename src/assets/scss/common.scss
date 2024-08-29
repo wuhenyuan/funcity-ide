@@ -654,3 +654,38 @@ textarea,
     }
   }
 }
+.driver-popover {
+  background: round url("@/assets/images/bg/step_bg.png") !important;
+  .driver-popover-arrow {
+    //display: none;
+  }
+  .driver-popover-title {
+    font-size: 14px;
+    color: #575c74;
+    padding-left: 20px;
+  }
+  .driver-popover-title::before {
+    content: "";
+    display: inline-block;
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    top: 3px;
+    left: 0;
+    background: no-repeat url("@/assets/images/icon/tishi.png");
+  }
+  .driver-popover-next-btn {
+    background: linear-gradient(180deg, #8b58e7 0%, #642cff 100%);
+    color: #fff;
+    font-size: 12px;
+    border-radius: 4px;
+    text-shadow: none;
+  }
+  .driver-popover-prev-btn {
+    border: 1px solid #C3D0E9;
+    border-radius: 4px;
+  }
+  .driver-popover-footer {
+    margin-top: 5px;
+  }
+}

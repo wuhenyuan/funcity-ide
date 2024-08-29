@@ -13,10 +13,10 @@
     <div class="steps">
       <div class="step" v-for="(item, index) in steps" :key="index">
         <div class="step-icon">
-          <img src="@img/login/head.png" alt="" :width="32" />
+          <img :src="item.img" alt="" :width="32" />
         </div>
         <div class="step-info">
-          {{ item }}
+          {{ item.info }}
         </div>
       </div>
     </div>
@@ -41,7 +41,11 @@ import { driver } from 'driver.js';
 // eslint-disable-next-line import/no-extraneous-dependencies
 import 'driver.js/dist/driver.css';
 
-const steps = ['1.插入数据', '2.编辑数据和效果', '3.导出'];
+const steps = [
+  { info: '1.插入数据', img: 'src/assets/images/icon/insert.png' },
+  { info: '2.编辑数据和效果', img: 'src/assets/images/icon/edit.png' },
+  { info: '3.导出', img: 'src/assets/images/icon/upload.png' }
+];
 
 const props = defineProps({
   stepsCityGuide: {
@@ -77,6 +81,10 @@ const handleStartDriver = () => {
 <style lang="scss">
 .beginner-dialog {
   border-radius: 5px;
+  background: no-repeat url('@/assets/images/bg/guide_bg.png');
+  .el-checkbox .el-checkbox__inner {
+    border-color: #8b58e7 !important;
+  }
   .el-dialog__header {
     margin-right: 0;
     padding: 20px 20px 0 20px;
