@@ -2,7 +2,7 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2024-03-25 15:22:49
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-08-23 14:59:56
+ * @LastEditTime: 2024-08-29 10:52:23
  * @FilePath: \funcity-ide\src\funcity\core\LayerHandler\ModelLayer.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -12,7 +12,7 @@ import * as THREE from '../../lib/three144';
 /**
  * ModelLayer 类用于管理三维模型层的加载、显示、更新以及移除操作。该类允许通过配置来初始化模型，并支持在地图视图中动态操作三维模型的显示状态和位置。
  */
-export default class ModelLayer {
+class ModelLayer {
   /**
    * 创建一个 ModelLayer 实例。
    * @param {Object} viewer - funcity.viewer
@@ -25,7 +25,7 @@ export default class ModelLayer {
   /**
    * 通过配置初始化三维模型层，并将其添加到地图的threeLayer图层中。
    * @param {Object} config - 三维模型层的配置对象。
-   * 例如:
+   * @example
    * {
    *   url: 'path/to/model.file',  // 模型文件路径
    *   id: 'model-id',             // 图层ID
@@ -111,3 +111,5 @@ export default class ModelLayer {
     delete this.resource[id];
   }
 }
+
+export default ModelLayer;

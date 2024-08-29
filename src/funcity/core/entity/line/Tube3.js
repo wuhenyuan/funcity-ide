@@ -18,7 +18,7 @@ class Tube extends BaseObject {
    * 构造函数，初始化 Tube 实例。
    * @param {Object} lineString - 线条对象，定义管道的路径。
    * @param {Object} options - 配置项，用于设置管道的属性。
-   * 例如:
+   * @example
    * {
    *   radius: 10,          // 管道的半径
    *   altitude: 100,       // 管道的高度

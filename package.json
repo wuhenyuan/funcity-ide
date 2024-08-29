@@ -1,3 +1,4 @@
+
 {
   "name": "vite-harp_template",
   "version": "0.0.0",
@@ -16,6 +17,9 @@
     "postinstall": "patch-package",
     "rollup1": "rollup -c",
     "rollup": "rollup -c && yarn run output",
+    "jsdocs2md": "vuepress-jsdoc --source ./src/funcity --dist . --folder ./docs -w",
+    "docs:dev": "vitepress dev docs",
+    "docs:build": "vitepress build docs",
     "output": "javascript-obfuscator public/vendor/funcityTools.js --output public/vendor --compact true --self-defending false --debug-protection false --disable-console-output true --string-array true"
   },
   "lint-staged": {
@@ -99,7 +103,9 @@
     "prettier": "^2.2.1",
     "rollup-plugin-web-worker-loader": "^1.6.1",
     "sass": "^1.32.11",
-    "terser": "^5.29.2"
+    "terser": "^5.29.2",
+    "vitepress": "^1.3.3",
+    "vitepress-jsdoc": "^1.0.4"
   },
   "config": {
     "commitizen": {
