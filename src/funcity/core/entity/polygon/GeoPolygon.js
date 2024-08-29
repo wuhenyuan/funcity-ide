@@ -22,6 +22,7 @@ import Tools from '../../../utils/Tools';
 import Ocean from '../../../effects/Ocean';
 import request from '../../../utils/axios';
 import River from '../../../effects/river';
+import GeoJsonDecryptor from '../../../utils/GeoJsonDecryptor';
 // import texWaveNormal from '../../../data/waterTexture/texWaveNormal.png';
 // import texWavePerturbation from '../../../data/waterTexture/texWavePerturbation.png';
 
@@ -48,22 +49,39 @@ export default class GeoPolygon {
     this.curstyle = rightSideOptions[this.optionsField[rightSideOptions.renderType]];
   }
 
-  initLayerByOpt(viewer, config) {
+  async initLayerByOpt(viewer, config) {
     this.storeField = {};
     const { url, name, id, enable } = config;
     this.materials = this.createMaterialByopt(this.curOptions);
-    // 获取数据
-    // get('/funcity/json/building_gz_half.geojson')
-    request({
-      url: setMinioUrl(url, this.viewer.baseUrl),
-      method: 'get',
-      config: { showLoading: false }
-    }).then(async (res) => {
-      if (!res) return undefined;
-      const { features } = res.data;
-      this.jsondata = res.data;
-      const bbox = turf.bbox(res.data);
-      const center = turf.center(res.data);
+    // console.log('GeoPolygonUrl', setMinioUrl(url, this.viewer.baseUrl));
+    try {
+      // 获取数据
+      const response = await request({
+        url: setMinioUrl(url, this.viewer.baseUrl),
+        method: 'get',
+        config: { showLoading: false }
+      });
+
+      if (!response || !response.data) {
+        console.log(response.data, 'response.data');
+      }
+      const startTime = performance.now();
+      // 解密数据
+      const decryptor = new GeoJsonDecryptor();
+      const decryptedData = await decryptor.loadFile(setMinioUrl(url, this.viewer.baseUrl));
+      const endTime = performance.now();
+      const loadTime = endTime - startTime;
+      console.log('解密后的数据:', loadTime);
+      if (!decryptedData) {
+        throw new Error('解密后的数据无效');
+      }
+
+      // console.log('解密后的数据:', decryptedData);
+      const { features } = decryptedData;
+      this.jsondata = decryptedData;
+
+      const bbox = turf.bbox(decryptedData);
+      const center = turf.center(decryptedData);
       this.center = center.geometry.coordinates;
       this.centerPt = viewer.threeLayer.coordinateToVector3(
         new maptalks.Coordinate(center.geometry.coordinates),
@@ -78,27 +96,93 @@ export default class GeoPolygon {
         this.geometrys = await this.createGeometryByopt(features);
         meshs = this.createBuilding(this.options.id);
       }
+
       viewer.threeLayer.addMesh(meshs);
+
       this.layer = {
         meshs,
         id,
         name,
-        getExtent: () => {
-          return new maptalks.Extent(...bbox);
-        }
+        getExtent: () => new maptalks.Extent(...bbox)
       };
+
       this.toggle(enable);
+
       const curfillmaker = this.curOptions.buildingStyle.fill.ftMarkerType;
       if (renderType === '建筑效果' && curfillmaker === 1) {
         const curuvtype = this.curOptions.buildingStyle.fill[curfillmaker].UVType;
         this.setSideUVtype(curuvtype);
       }
+
       if (this.options.onload) {
         this.options.onload();
       }
-      return null;
-    });
+    } catch (error) {
+      console.error('处理文件时发生错误:', error);
+      // 处理错误后，可以选择返回一个明确的值或进行其他操作
+    }
   }
+  // 没有加密原来的初始化图层
+  // initLayerByOpt(viewer, config) {
+  //   this.storeField = {};
+  //   const { url, name, id, enable } = config;
+  //   this.materials = this.createMaterialByopt(this.curOptions);
+  //   // 获取数据
+  //   // get('/funcity/json/building_gz_half.geojson')
+  //   request({
+  //     url: setMinioUrl(url, this.viewer.baseUrl),
+  //     method: 'get',
+  //     config: { showLoading: false }
+  //   }).then(async (res) => {
+  //     if (!res) return undefined;
+  //     const { features } = res.data;
+
+  //     // const decryptor = new GeoJson('ftb', 10);
+  //     // try {
+  //     //   // const decryptedText = decryptor.decryptFromString(res.data);
+  //     //   // console.log('解密后的文本:', decryptedText);
+  //     // } catch (error) {
+  //     //   console.error('解密错误:', error);
+  //     // }
+
+  //     this.jsondata = res.data;
+  //     const bbox = turf.bbox(res.data);
+  //     const center = turf.center(res.data);
+  //     this.center = center.geometry.coordinates;
+  //     this.centerPt = viewer.threeLayer.coordinateToVector3(
+  //       new maptalks.Coordinate(center.geometry.coordinates),
+  //       0
+  //     );
+
+  //     const { renderType } = this.curOptions;
+  //     let meshs = null;
+  //     if (renderType === '水体效果') {
+  //       meshs = this.createWater(this.jsondata, this.curOptions, this.center, this.options.id);
+  //     } else {
+  //       this.geometrys = await this.createGeometryByopt(features);
+  //       meshs = this.createBuilding(this.options.id);
+  //     }
+  //     viewer.threeLayer.addMesh(meshs);
+  //     this.layer = {
+  //       meshs,
+  //       id,
+  //       name,
+  //       getExtent: () => {
+  //         return new maptalks.Extent(...bbox);
+  //       }
+  //     };
+  //     this.toggle(enable);
+  //     const curfillmaker = this.curOptions.buildingStyle.fill.ftMarkerType;
+  //     if (renderType === '建筑效果' && curfillmaker === 1) {
+  //       const curuvtype = this.curOptions.buildingStyle.fill[curfillmaker].UVType;
+  //       this.setSideUVtype(curuvtype);
+  //     }
+  //     if (this.options.onload) {
+  //       this.options.onload();
+  //     }
+  //     return null;
+  //   });
+  // }
 
   createWaterGeometryByopt(rightSideOptions) {
     const feakeys = Object.keys(this.feaByOpts);
@@ -283,6 +367,7 @@ export default class GeoPolygon {
   }
 
   createGeometryByopt(feas) {
+    // console.log(feas, 'feas');
     const feaByOpts = {};
     const layer = this.viewer.threeLayer;
     const { curstyle } = this;

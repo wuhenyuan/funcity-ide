@@ -12,11 +12,12 @@
 import * as maptalks from 'maptalks';
 import * as turf from '@turf/turf';
 import ODLine from '../entity/line/ODLine';
-import { get } from '../../utils/axios';
+// import { get } from '../../utils/axios';
 import { setMinioUrl } from '../../config';
 import NormalLine from '../entity/line/NormalLine';
 import RippleWallLine from '../entity/line/RippleWallLine';
 import TubeLine from '../entity/line/TubeLine';
+import GeoJsonDecryptor from '../../utils/GeoJsonDecryptor';
 
 class GeoLineLayer {
   constructor(viewer, lyr) {
@@ -39,15 +40,29 @@ class GeoLineLayer {
     if (data) {
       geojson = data;
     } else {
-      geojson = await get(setMinioUrl(url, this.viewer.baseUrl));
-      // geojson = await this.getGeojsonData(setMinioUrl(url, this.viewer.baseUrl));
+      const startTime = performance.now();
+      const decryptor = new GeoJsonDecryptor();
+      try {
+        // 使用 await 等待 loadFile 方法完成
+        geojson = await decryptor.loadFile(setMinioUrl(url, this.viewer.baseUrl));
+        const endTime = performance.now();
+        const loadTime = endTime - startTime;
+        console.log(`geoLineLayer加载时间: ${loadTime} ms`);
+        // console.log('解密后的 GeoJSON 数据:', geojson);
+      } catch (error) {
+        console.error('处理文件时发生错误:', error);
+        // 可以选择处理错误的情况，例如设置 geojson 为一个默认值
+        geojson = {};
+      }
     }
 
     if (renderType === '地下管线') {
       this.createTileLine(config, options, geojson);
     } else {
       // 生成Line
+      // console.log(geojson, 'geojson');
       const LineStrings = maptalks.GeoJSON.toGeometry(geojson);
+      // console.log('LineStrings', LineStrings);
       if (LineStrings.length === 0) return;
       this.curExtent = GeoLineLayer.computeLineExtent(LineStrings);
       const center = turf.center(geojson);
@@ -58,6 +73,70 @@ class GeoLineLayer {
       this.createLine(LineStrings, config, options.onload);
     }
   }
+  // 没有加密原来的初始化图层
+  // static async testPerformance() {
+  //   const decryptor = new GeoJsonDecryptor();
+
+  //   // 测试未加密文件
+  //   const unencryptedUrl = 'path/to/unencrypted/file.geojson';
+  //   console.log('测试未加密文件:');
+  //   await GeoJsonDecryptor.measureLoadTime(unencryptedUrl, decryptor);
+
+  //   // 测试已加密文件
+  //   const encryptedUrl = 'path/to/encrypted/file.geojson';
+  //   console.log('测试已加密文件:');
+  //   await GeoJsonDecryptor.measureLoadTime(encryptedUrl, decryptor);
+  // }
+  // 之前的
+  // async initLayerByConfig(config, options = {}) {
+  //   const { map } = this;
+  //   this.configs = config;
+  //   // config.minioUrl
+  //   const { data, url, rightSideOptions } = config;
+  //   // console.log('minioUrl', minioUrl);
+  //   console.log('url', url);
+  //   const { renderType } = rightSideOptions;
+  //   // console.log('geoLineLayer', config, data, url, rightSideOptions);
+  //   // 获取数据
+  //   let geojson = null;
+  //   if (data) {
+  //     geojson = data;
+  //   } else {
+  //     // 00之前的
+  //     // geojson = await get(setMinioUrl(url, this.viewer.baseUrl));
+  //     const decryptor = new GeoJsonDecryptor();
+  //     decryptor
+  //       .loadFile(setMinioUrl(url, this.viewer.baseUrl))
+  //       .then((geojsons) => {
+  //         console.log('解密后的 GeoJSON 数据:', geojsons);
+  //         geojson = geojsons;
+  //         // 在这里处理解密后的 GeoJSON 数据
+  //       })
+  //       .catch((error) => {
+  //         console.error('处理文件时发生错误:', error);
+  //       });
+  //     console.log('11', decryptor.loadFile(setMinioUrl(url, this.viewer.baseUrl)));
+  //     // geojson = await this.getGeojsonData(setMinioUrl(url, this.viewer.baseUrl));
+  //   }
+
+  //   if (renderType === '地下管线') {
+  //     this.createTileLine(config, options, geojson);
+  //   } else {
+  //     // 生成Line
+
+  //     console.log(geojson, 'geojson');
+  //     const LineStrings = maptalks.GeoJSON.toGeometry(geojson);
+  //     console.log('LineStrings', LineStrings);
+  //     if (LineStrings.length === 0) return;
+  //     this.curExtent = GeoLineLayer.computeLineExtent(LineStrings);
+  //     const center = turf.center(geojson);
+  //     config.center = center.geometry.coordinates;
+  //     if (!options.isinit) {
+  //       map.fitExtent(this.curExtent);
+  //     }
+  //     this.createLine(LineStrings, config, options.onload);
+  //   }
+  // }
 
   // async getGeojsonData(url) {
   //   let geojson = null;

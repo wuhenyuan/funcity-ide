@@ -56,25 +56,38 @@ class IndexDBCache {
   }
 
   cacheData(url) {
+    // 返回一个新的 Promise 对象，用于处理异步操作
     return new Promise((resolve) => {
+      // 开启一个针对缓存表的读写事务
       const transaction = this.db.transaction(this.cacheTableName, 'readwrite');
+      // 获取事务中对应的对象存储（ObjectStore）
       const store = transaction.objectStore(this.cacheTableName);
+      // 从对象存储中获取与 URL 对应的缓存数据
       const response = store.get(url);
+
+      // 当数据成功获取时执行
       response.onsuccess = () => {
+        // 如果缓存中不存在该 URL 的数据
         if (!response.result) {
+          // 通过网络加载资源
           this.loadNetSource(url)
             .then((blob) => {
+              // 将加载的资源转换为一个新的 URL 对象并返回
               const newUrl = URL.createObjectURL(blob);
               resolve(newUrl);
             })
             .catch(() => {
+              // 如果加载失败，直接返回原始 URL
               resolve(url);
             });
           return;
         }
+        // 如果缓存中存在该 URL 的数据，将其转换为一个新的 URL 对象并返回
         const newUrl = URL.createObjectURL(response.result.blob);
         resolve(newUrl);
       };
+
+      // 当数据获取失败时执行，直接返回原始 URL
       response.onerror = () => {
         resolve(url);
       };

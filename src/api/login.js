@@ -17,6 +17,15 @@ import request from '@/utils/axios';
 //   config: { showLoading: true }
 // });
 // };
+/**
+ * 发起用户登录请求的API函数
+ *
+ * @param {Object} data - 包含用户登录信息的对象。
+ * @param {string} data.username - 用户名，用于登录的用户名。
+ * @param {string} data.password - 密码，用于登录的密码。
+ *
+ * @returns {Promise} 返回一个Promise对象，表示请求的结果。请求成功时，Promise解析并返回服务器响应数据；请求失败时，Promise拒绝并返回错误信息。
+ */
 export function loginApi(data) {
   return request({
     url: '/bi-system/user/login',
