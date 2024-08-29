@@ -6,11 +6,10 @@
  * @LastEditors: cy
  * @LastEditTime: 2024-03-21 15:21:49
  */
-import { Vector2, MeshBasicMaterial, ShaderMaterial, Layers } from 'three';
-import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
-import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
-// import { FXAAShader } from 'three/examples/jsm/shaders/FXAAShader';
-import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { Vector2, MeshBasicMaterial, ShaderMaterial, Layers } from '../../../lib/three144';
+import { ShaderPass } from '../../../lib/examples/jsm/postprocessing/ShaderPass.js';
+import { UnrealBloomPass } from '../../../lib/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { EffectComposer } from '../../../lib/examples/jsm/postprocessing/EffectComposer.js';
 
 export default class BloomEffect {
   constructor(opt, viewer) {

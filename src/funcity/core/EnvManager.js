@@ -8,9 +8,9 @@
  */
 /* eslint-disable prefer-destructuring */
 /* eslint-disable no-param-reassign */
-import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
-// eslint-disable-next-line import/no-extraneous-dependencies
 import { HDRJPGLoader } from '@monogrid/gainmap-js';
+import { RGBELoader } from '../lib/examples/jsm/loaders/RGBELoader.js';
+// eslint-disable-next-line import/no-extraneous-dependencies
 import * as THREE from '../lib/three144';
 import { setMinioUrl } from '../config';
 import Tools from '../utils/Tools';

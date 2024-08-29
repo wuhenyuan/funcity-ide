@@ -6,10 +6,10 @@
 /* eslint-disable no-unused-expressions */
 // import * as THREE from '@/funcity/lib/three144';
 
-import * as THREE from '@/funcity/lib/three144';
 import * as maptalks from 'maptalks';
 import { BaseObject } from 'maptalks.three';
-import * as BufferGeometryUtils from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import * as THREE from '../lib/three144';
+import * as BufferGeometryUtils from '../lib/examples/jsm/utils/BufferGeometryUtils.js';
 import { setMinioUrl } from '../config';
 
 export default class GeoRippleWall extends BaseObject {
