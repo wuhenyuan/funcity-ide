@@ -11,7 +11,7 @@ class TubeLine {
    * 构造函数，初始化 TubeLine 实例。
    * @param {Object} viewer - 地图视图对象。
    * @param {Object} options - 图层的配置选项。
-   * 例如:
+   * @example
    * {
    *   id: 'layer-id',               // 图层ID
    *   rightSideOptions: {           // 右侧配置项

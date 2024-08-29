@@ -19,7 +19,7 @@ class GuassainLayer {
   /**
    * 初始化高斯点云层，并将其添加到地图上。
    * @param {Object} options - 高斯点云层的配置选项。
-   * 例如:
+   * @example
    * {
    *   id: 'layer-id',                  // 图层ID
    *   name: 'GaussianLayer',           // 图层名称

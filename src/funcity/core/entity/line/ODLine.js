@@ -11,7 +11,7 @@ class ODLine {
    * 构造函数，初始化 ODLine 实例。
    * @param {Object} lyr - 地图图层对象，用于添加线条的图层。
    * @param {Object} options - 配置项，用于设置线条的属性。
-   * 例如:
+   * @example
    * {
    *   lineStrings: [],                      // 线条坐标数组
    *   config: {

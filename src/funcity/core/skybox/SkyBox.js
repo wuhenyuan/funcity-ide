@@ -28,7 +28,7 @@ class SkyBox {
    * 构造函数，初始化 SkyBox 实例。
    * @param {Object} viewer - 地图视图对象，用于渲染天空盒。
    * @param {Object} options - 配置项，用于设置天空盒的属性。
-   * 例如:
+   * @example
    * {
    *   enable: true,                  // 是否启用天空盒
    *   backgroundColor: '#000000',    // 背景颜色，仅当 backgroundType 为 '颜色' 时生效

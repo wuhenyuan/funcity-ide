@@ -24,7 +24,7 @@ class ViewControl {
   /**
    * 执行飞行视图动画，从第一个视图飞到多个视图。
    * @param {Object} firstView - 第一个视图的配置，包括 zoom, center, pitch, bearing 等属性。
-   * 例如:
+   * @example
    * {
    *   zoom: 12,                        // 缩放级别
    *   center: [120.16, 30.25],         // 地图中心点的坐标 [经度, 纬度]
