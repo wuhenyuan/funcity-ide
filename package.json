@@ -1,4 +1,3 @@
-
 {
   "name": "vite-harp_template",
   "version": "0.0.0",
@@ -15,7 +14,8 @@
     "commitsingle": "npx cz && yarn run genlog && git push",
     "genlog": "conventional-changelog -p angular -i CHANGELOG.md -s",
     "postinstall": "patch-package",
-    "rollup1": "rollup -c",
+    "updateFtCity": " yarn remove funcity-ide &&  yarn add funcity-ide",
+    "rollup1": "rollup -c && cd public\\funcity-ide && npm version patch && npm publish ",
     "rollup": "rollup -c && yarn run output",
     "jsdocs2md": "vuepress-jsdoc --source ./src/funcity --dist . --folder ./docs -w",
     "docs:dev": "vitepress dev docs",
@@ -54,7 +54,7 @@
     "element-plus": "2.3.14",
     "events": "^3.3.0",
     "fast-deep-equal": "^2.0.1",
-    "funcity-ide": "^1.3.6",
+    "funcity-ide": "^1.4.3",
     "heatmap.js": "^2.0.5",
     "html2canvas": "^1.4.1",
     "javascript-obfuscator": "^4.1.0",
