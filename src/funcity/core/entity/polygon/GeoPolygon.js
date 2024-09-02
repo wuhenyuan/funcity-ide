@@ -552,19 +552,26 @@ export default class GeoPolygon {
     }
 
     const uvtype = opt.UVType === '拉伸' ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping;
-    const toptexture = new THREE.TextureLoader().load(setMinioUrl(opt.topUrl, this.viewer.baseUrl));
-    toptexture.wrapS = type === 'plan' ? uvtype : THREE.RepeatWrapping;
-    toptexture.wrapT = type === 'plan' ? uvtype : THREE.RepeatWrapping;
-    const sidetexture = new THREE.TextureLoader().load(
-      setMinioUrl(opt.sideUrl, this.viewer.baseUrl)
-    );
+    let toptexture;
+    let sidetexture;
     const repeadV2 = new THREE.Vector2(
       1,
       opt.UVType === '拉伸' ? 1 : 50 / (opt.UVHeight ? opt.UVHeight : 30)
     );
-    sidetexture.wrapS = THREE.RepeatWrapping;
-    sidetexture.wrapT = THREE.RepeatWrapping;
-    sidetexture.repeat = repeadV2;
+    if (opt.topUrl) {
+      toptexture = new THREE.TextureLoader().load(setMinioUrl(opt.topUrl, this.viewer.baseUrl));
+      toptexture.wrapS = type === 'plan' ? uvtype : THREE.RepeatWrapping;
+      toptexture.wrapT = type === 'plan' ? uvtype : THREE.RepeatWrapping;
+      sidetexture = new THREE.TextureLoader().load(setMinioUrl(opt.sideUrl, this.viewer.baseUrl));
+
+      sidetexture.wrapS = THREE.RepeatWrapping;
+      sidetexture.wrapT = THREE.RepeatWrapping;
+      sidetexture.repeat = repeadV2;
+    } else {
+      toptexture = new THREE.Texture();
+      sidetexture = new THREE.Texture();
+    }
+
     // sidetexture.needsUpdate = true;
     let alphatexture;
     if (opt.alphaUrl) {

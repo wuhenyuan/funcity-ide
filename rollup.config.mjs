@@ -41,7 +41,11 @@ export default {
       runtimeHelpers: true,
       exclude: 'node_modules/**',
       externalHelpers: true,
-      plugins: [['@babel/plugin-transform-runtime']],
+      plugins: [
+        '@babel/plugin-transform-runtime',
+        '@babel/plugin-proposal-optional-chaining',
+        '@babel/plugin-proposal-nullish-coalescing-operator'
+      ],
       extensions
     }),
     images({ include: ['**/*.png', '**/*.jpg'] }),
