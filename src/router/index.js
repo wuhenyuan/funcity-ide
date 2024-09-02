@@ -39,6 +39,11 @@ const routes = [
     component: () => import('@/views/view/index.vue')
   },
   {
+    path: '/shareScreen/:id',
+    name: 'shareScreen',
+    component: () => import(/* webpackChunkName: "shareScreen" */ '@/views/view/shareScreen.vue')
+  },
+  {
     path: '/404',
     name: 'notfound',
     component: () => import(/* webpackChunkName: "fail-1" */ '@/views/404.vue')

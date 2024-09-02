@@ -1,6 +1,6 @@
 <template>
   <div class="login" ref="login">
-    <video src="@img/login/login_bg1.webm" autoplay loop muted class="login-bg"></video>
+    <!-- <video src="@img/login/login_bg1.webm" autoplay loop muted class="login-bg"></video> -->
     <div class="login-header">
       <img class="logo-image" src="@img/frontop_logo.png" fit="contain" />
       <span class="logo-name"> {{ state.systemName }} </span>
@@ -205,7 +205,7 @@ $assets: '@img';
   color: #f0eaff;
   background-size: cover;
   font-family: siayuan-normal, siyuan-heavy;
-  background: url($assets + '/login/login_bg2.jpg') no-repeat;
+  background: url('@img/login/login-bg.png') no-repeat;
   background-size: cover;
   background-position: center;
   text-align: left;
@@ -213,16 +213,13 @@ $assets: '@img';
     width: 100%;
     height: 100%;
     object-fit: cover;
-    // background: url($assets + '/image/login/login_bg2.jpg') no-repeat;
-    // background-size: cover;
-    // background-position: center;
   }
   .login-header {
     position: fixed;
     top: 0;
     width: 100%;
     height: 64px;
-    background: url($assets + '/login/login_top_bg.png') no-repeat;
+    background: url($assets + '/bg/data_top_bg.png') no-repeat;
     background-size: 100% 100%;
     text-align: left;
     .logo-name,
@@ -261,14 +258,14 @@ $assets: '@img';
     left: 66.6%;
     top: 50%;
     transform: translate(0, -50%);
+    backdrop-filter: saturate(100%) blur(3px);
   }
   .login-container,
   .register-container {
     overflow: hidden;
-    border-radius: 20px;
-    border: 1px solid #393b4a;
-    // border-image: linear-gradient(-38deg, #42405A, #524D63) 10 10;
-    background: linear-gradient(180deg, #2f2e42 0%, #181a24 100%);
+    border-radius: 6px;
+    background-image: url('@img/login/login-container.png');
+    background-size: 100% 100%;
   }
   .register-container .login-body {
     width: 460px;
@@ -301,10 +298,9 @@ $assets: '@img';
     padding: 32px 32px;
     width: 320px;
     border-radius: 5px;
-    border-top: 1px solid;
-    border-bottom: 1px solid;
-    border-image: linear-gradient(90deg, rgba(139, 88, 231, 0.2), #642cff, rgba(139, 88, 231, 0.2))
-      10 10 10;
+    // border-top: 1px solid;
+    // border-bottom: 1px solid;
+    // border-image: linear-gradient(90deg, rgba(139, 88, 231, 0.2), #642cff, rgba(139, 88, 231, 0.2))  10 10 10;
     .el-form-item,
     .el-checkbox {
       margin: 0 0 35px 0;

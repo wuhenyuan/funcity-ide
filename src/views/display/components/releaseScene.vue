@@ -2,7 +2,7 @@
  * @ Author: Your name
  * @ Create Time: 2024-08-23 17:35:54
  * @ Modified by: Your name
- * @ Modified time: 2024-08-23 17:55:24
+ * @ Modified time: 2024-08-29 14:07:51
  * @ Description: 发布配置
  -->
 <template>
@@ -30,14 +30,15 @@
         </div>
       </div>
     </template>
-    <div class="dialog-footer">
-      <el-button type="primary" @click="handleRelease">配置发布</el-button>
+    <div class="dialog-footer" v-if="!state.status">
+      <el-button type="primary" @click="handleRelease(true)">配置发布</el-button>
     </div>
   </el-dialog>
 </template>
 
 <script setup>
 import { defineProps, defineEmits, computed, reactive, watch } from 'vue';
+import { cityScenePublish } from '@/api/visual';
 
 const emits = defineEmits(['close']);
 const props = defineProps({
@@ -60,8 +61,15 @@ const state = reactive({
 const isVisible = computed(() => {
   return props.visible;
 });
-const handleRelease = () => {
-  state.status = true;
+const handleRelease = (isPublish) => {
+  cityScenePublish(props.info.id, isPublish).then((res) => {
+    const { result, code } = res.data;
+    if (code === 200) {
+      const { BASE_URL } = process.env;
+      state.url = BASE_URL + result.path;
+      state.status = result.status;
+    }
+  });
 };
 const onClose = () => {
   emits('close');
@@ -70,8 +78,19 @@ watch(
   () => props.info,
   (n) => {
     state.name = n.name;
+    state.status = n.status;
+    state.url = n.status ? process.env.BASE_URL + n.path : '';
   },
   { deep: true }
+);
+watch(
+  () => state.status,
+  (n) => {
+    if (!n) {
+      handleRelease(false);
+    }
+    console.log('%c [ n ]-99', 'font-size:13px; background:#8ecdc5; color:#d2ffff;', n);
+  }
 );
 </script>
 
