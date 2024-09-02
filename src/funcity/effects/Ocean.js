@@ -135,20 +135,21 @@ class Ocean extends BaseObject {
   /**
    * 创建一个 Ocean 实例。
    * @param {Object} geojson - GeoJSON 数据，用于定义水体的形状和位置。
-   * @param {Object} options - 配置选项，用于自定义水体的外观和行为。支持的选项包括:
-   *  - textureWidth: {number} 纹理宽度，默认为 512。
-   *  - textureHeight: {number} 纹理高度，默认为 512。
-   *  - sunColor: {number} 太阳光颜色，默认为白色。
-   *  - betaVersion: {number} 是否使用 beta 版本特性。
-   *  - waterNormals: {string|null} 水体法线纹理路径。
-   *  - side: {THREE.Side} 水体的渲染面，默认为双面渲染。
-   *  - depthTest: {boolean} 是否开启深度测试。
-   *  - alpha: {number} 水体的透明度，范围为 0-1。
-   *  - waterColor: {string} 水体颜色，默认为 '#15e8a9'。
-   *  - noiseScale: {number} 噪声缩放比例，影响水体表面的波动。
-   *  - interactive: {boolean} 是否启用交互效果。
-   *  - altitude: {number} 水体的高度。
-   * @param {Object} viewer - MapTalks 视图对象，用于将水体添加到地图中。
+   * @param {Object} options - 配置选项，用于自定义水体的外观和行为。支持的选项包括：
+   * @param {Object} options.options - 具体的水体配置选项：
+   * @param {string} [options.options.altitudeAddkey='无'] - 加字段，跟拔高设置一样，默认为 '无'。
+   * @param {number} [options.options.altitude=0] - 离地高度，默认为 0。
+   * @param {number} [options.options.opacity=1] - 透明度，范围为 0-1，默认为 1。
+   * @param {number} [options.options.waterScale=1.5] - 重复倍数，取值范围 0.1-10，默认为 1.5。
+   * @param {number} [options.options.waterSpeed=0.2] - 水体速度，取值范围 0-1，默认为 0.2。
+   * @param {number} [options.options.waterDirection=0] - 水体方向，取值范围 0-360（单位度），默认为 0。
+   * @param {string} [options.options.waterColor='rgb(40,180,233)'] - 水体基础色，默认为 'rgb(40,180,233)'。
+   * @param {string} [options.options.reflectionNormal=''] - 反射法线纹理地址，默认为空字符串。
+   * @param {string} [options.options.refractionNormal=''] - 折射法线纹理地址，默认为空字符串。
+   * @param {string} [options.options.reflectionMap=''] - 反射纹理（环境贴图），默认为空字符串。
+   * @param {string} [options.options.refractionMap=''] - 折射纹理（环境贴图），默认为空字符串。
+   * @param {Array<number>} [options.center=[]] - 水体的中心，默认为空数组。
+   * @param {Object} viewer - funcity.viewer 视图对象，用于将水体添加到地图中。
    * @param {string} id - 用于标识该水体实例的唯一 ID。
    */
   constructor(geojson, options, viewer, id) {

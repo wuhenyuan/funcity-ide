@@ -3,7 +3,7 @@
  * @Autor: cy
  * @Date: 2023-12-01 15:40:35
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-05-20 11:29:48
+ * @LastEditTime: 2024-08-29 17:05:18
  */
 /* eslint-disable sonarjs/no-identical-functions */
 import * as maptalks from 'maptalks';
@@ -44,7 +44,28 @@ const wParams = {
   saturate: '%',
   sepia: '%'
 };
-export default class FTTileLayer {
+
+/**
+ * FTTileLayer 类，用于管理地图的瓦片图层，并支持自定义图层样式。
+ *
+ * @class
+ * @param {Object} viewer - 地图的 viewer 对象。
+ * @param {Object} options - 图层的配置选项。
+ * @param {string} [options.id] - 图层的唯一标识符。
+ * @param {Object} [options.rightSideOptions] - 图层的附加配置选项。
+ * @param {string} [options.rightSideOptions.url] - 瓦片图层的 URL 模板。
+ * @param {string} [options.rightSideOptions.crs] - 瓦片图层的投影坐标参考系。
+ * @param {Object} [options.rightSideOptions.maskOptions] - 图层的遮罩选项。
+ * @param {boolean} [options.enable=true] - 图层是否可见。
+ * @param {number} [options.zIndex=0] - 图层的 Z 轴顺序。
+ * @param {function} [options.onload] - 图层加载完成后的回调函数。
+ */
+class FTTileLayer {
+  /**
+   * 构造函数
+   * @param {Object} viewer - 地图的 Viewer 对象
+   * @param {Object} options - 图层的配置选项
+   */
   constructor(viewer, options) {
     this.viewer = viewer;
     this.map = viewer.map;
@@ -120,6 +141,10 @@ export default class FTTileLayer {
     return this;
   }
 
+  /**
+   * 重新加载瓦片图层，并应用新的样式设置。
+   * @param {Object} params - 图层样式参数
+   */
   resetLoad(params) {
     this.generateCssFilter(params);
     this.tileLayer.clear();
@@ -149,6 +174,11 @@ export default class FTTileLayer {
     document.body.appendChild(svgEl);
   }
 
+  /**
+   * 更新图层设置，根据指定的键值对更新图层的属性。
+   * @param {string} key - 要更新的属性名称
+   * @param {*} value - 要设置的属性值
+   */
   update(key, value) {
     switch (key) {
       case 'crs':
@@ -180,6 +210,10 @@ export default class FTTileLayer {
     }
   }
 
+  /**
+   * 重新加载图层，根据新的数据重新加载瓦片图层。
+   * @param {Object} data - 新的图层数据
+   */
   reload(data) {
     // eslint-disable-next-line no-case-declarations
     const laborIndex = this.viewer.funcity.layerHandler.labor.tilelayers.findIndex(
@@ -199,6 +233,10 @@ export default class FTTileLayer {
     this.remove();
   }
 
+  /**
+   * 初始化瓦片图层，使用提供的配置选项创建并添加图层到地图中。
+   * @param {Object} options - 图层的配置选项
+   */
   initlayer(options) {
     const opts = {
       ...this.options.rightSideOptions,
@@ -274,14 +312,23 @@ export default class FTTileLayer {
     }
   }
 
+  /**
+   * 切换图层的可见性。
+   * @param {boolean} isShow - 是否显示图层
+   */
   switchVisible(isShow) {
     this.tileLayer.setOptions({
       visible: isShow
     });
   }
 
+  /**
+   * 移除图层，将其从地图中删除。
+   */
   remove() {
     this.tileLayer.remove();
     this.added = false;
   }
 }
+
+export default FTTileLayer;
