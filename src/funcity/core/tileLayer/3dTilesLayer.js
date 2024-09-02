@@ -4,7 +4,7 @@
  * @Author: Liu
  * @Date: 2024-05-11 15:40:35
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-07-24 14:21:44
+ * @LastEditTime: 2024-08-29 17:16:26
  */
 
 import { Geo3DTilesLayer } from '@maptalks/gl-layers';
@@ -27,7 +27,32 @@ import Tools from '../../utils/Tools';
 //   return `rgb(${r}, ${g}, ${b})`;
 // };
 
-export default class FTGeo3DTilesLayer {
+/**
+ * @class FTGeo3DTilesLayer
+ * @classdesc 管理和操作3D Tiles图层的类
+ *
+ * @param {Object} viewer - 用于显示3D Tiles图层的viewer实例
+ * @param {Object} options - 图层的配置选项
+ * @param {string} options.id - 图层的唯一标识符
+ * @param {Object} options.rightSideOptions - 右侧配置选项
+ * @param {number} options.rightSideOptions.maxGPUMemory - GPU最大内存
+ * @param {Array<number>} options.rightSideOptions.offset - 图层的偏移量
+ * @param {string} options.rightSideOptions.url - 3D Tiles数据的URL地址
+ * @param {number} options.rightSideOptions.heightOffset - 图层的高度偏移
+ * @param {number} options.rightSideOptions.maximumScreenSpaceError - 最大屏幕空间误差
+ * @param {Object} options.rightSideOptions.styleConfig - 样式配置
+ * @param {string} options.rightSideOptions.styleConfig.fillKey - 填充属性键
+ * @param {string} options.rightSideOptions.styleConfig.fillType - 填充类型 ('string'或'number')
+ * @param {Object} options.rightSideOptions.styleConfig.filterArr - 过滤数组，基于填充类型
+ * @param {Function} [options.onload] - 图层加载完成后的回调函数
+ * @param {boolean} options.enable - 图层是否可见
+ */
+class FTGeo3DTilesLayer {
+  /**
+   * 构造函数
+   * @param {Object} viewer - 地图的 Viewer 对象
+   * @param {Object} options - 图层的配置选项
+   */
   constructor(viewer, options) {
     this.viewer = viewer;
     this.map = viewer.map;
@@ -64,6 +89,12 @@ export default class FTGeo3DTilesLayer {
     }
   }
 
+  /**
+   * 初始化图层
+   * @param {Object} options - 图层的配置选项
+   * @param {string} [key] - 更新的选项键
+   * @param {*} [value] - 更新的选项值
+   */
   initLayer(options, key, value) {
     // 用户手动更改数据
     if (key && this.opts) {
@@ -104,17 +135,28 @@ export default class FTGeo3DTilesLayer {
     // );
   }
 
+  /**
+   * 切换图层的可见性
+   * @param {boolean} isShow - 是否显示图层
+   */
   switchVisible(isShow) {
     this.layer.setOptions({
       visible: isShow
     });
   }
 
+  /**
+   * 移除图层
+   */
   remove() {
     this.viewer.groupLayer.removeLayer(this.layer);
     this.layer = null;
   }
 
+  /**
+   * 更新高亮的图层
+   * @param {boolean} isOpen - 是否开启高亮
+   */
   updateMeshes(isOpen) {
     this.layer.cancelAllHighlight();
     if (!isOpen) return;
@@ -123,7 +165,7 @@ export default class FTGeo3DTilesLayer {
   }
 
   /**
-   * @description 取消高亮
+   * @description 取消所有高亮
    */
   cancelAllHighlight() {
     this.layer.cancelAllHighlight();
@@ -142,10 +184,12 @@ export default class FTGeo3DTilesLayer {
   }
 
   /**
-   * @description 高亮构件
-   * @param {string} fillKey 属性值
-   * @param {Array} list 数组
-   * @param {Object} options 样式配置
+   * 高亮图层中的特定构件
+   * @param {string} fillKey - 用于高亮的属性键
+   * @param {Array<string>} list - 要高亮的ID数组
+   * @param {Object} options - 样式配置
+   * @param {number} [options.opacity=1] - 高亮的不透明度
+   * @param {string} [options.color='#ffffff'] - 高亮的颜色
    */
   highlight(fillKey, list, options = {}) {
     const opts = { opacity: 1, color: '#ffffff', ...options };
@@ -237,6 +281,11 @@ export default class FTGeo3DTilesLayer {
     });
   }
 
+  /**
+   * 更新图层配置
+   * @param {string} key - 配置键
+   * @param {*} value - 配置值
+   */
   update(key, value) {
     switch (key) {
       case 'rightSideOptions':
@@ -301,6 +350,10 @@ export default class FTGeo3DTilesLayer {
     this.initLayer(this.options, key, value);
   }
 
+  /**
+   * 重新加载图层
+   * @param {Object} value - 重新加载时使用的配置
+   */
   reload(value) {
     const laborIndex = this.viewer.funcity.layerHandler.labor.tilelayers.findIndex(
       (v) => v.options.id === this.options.id
@@ -318,3 +371,5 @@ export default class FTGeo3DTilesLayer {
     this.remove();
   }
 }
+
+export default FTGeo3DTilesLayer;

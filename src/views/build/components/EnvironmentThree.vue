@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-31 14:20:50
- * @LastEditTime: 2024-06-17 09:59:35
+ * @LastEditTime: 2024-09-02 12:01:12
  * @LastEditors: chris.c Chris.C@frontop.cn
  * @Description: 场景设置
  * @FilePath: \funcity-ide\src\views\build\components\EnvironmentThree.vue
@@ -999,7 +999,7 @@ watch(
       });
     }
   },
-  { deep: true }
+  { deep: true, immediate: true }
 );
 
 onMounted(() => {
