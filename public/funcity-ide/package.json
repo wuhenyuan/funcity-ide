@@ -1,6 +1,6 @@
 {
   "name": "funcity-ide",
-  "version": "1.4.3",
+  "version": "1.4.9",
   "description": "城市编辑器私有库",
   "main": "./src/ftcity.js",
   "scripts": {
@@ -15,5 +15,7 @@
   ],
   "author": "cy",
   "license": "ISC",
-  "dependencies": {}
+  "dependencies": {
+    "patch-package": "^8.0.0"
+  }
 }
