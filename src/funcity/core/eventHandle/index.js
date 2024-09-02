@@ -81,7 +81,8 @@ export default class EventHandle {
                     const updateLyrConfig = {
                       ...v,
                       fileName: v.name,
-                      url: `version-test/${v.minioUrl}`,
+                      url: `${process.env.VITE_APP_MINIO_DEFAULT_PREFIX}${v.minioUrl}`,
+                      // process.env.VITE_APP_MINIO_DEFAULT_PREFIX
                       // styleParams.dataType === 'polygon'
                       //   ? `version-test/${v.minioUrl}`
                       //   : `${this.viewer.baseUrl}version-test/${v.minioUrl}`,
