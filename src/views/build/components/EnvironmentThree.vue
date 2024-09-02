@@ -929,7 +929,7 @@ const handleSceneChange = (item, subItem) => {
   // 针对天空盒图片单独处理处理
   if (itemName === 'skyBox' && subItemName === 'backgroundUrl') {
     const skyUpload = store.state.active.uploadUpdate;
-    if (skyUpload.dropList.length > 6) {
+    if (skyUpload && skyUpload.dropList.length > 6) {
       ElMessage.error('压缩包内容错误');
       return;
     }
