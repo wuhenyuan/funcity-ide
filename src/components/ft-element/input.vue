@@ -22,6 +22,7 @@
       :prefixIcon="prefixIcon"
       :suffixIcon="suffixIcon"
       :autofocus="autofocus"
+      :readonly="readonly"
     >
       <!-- 输入框头部内容 -->
       <template #prefix v-if="prefix">
@@ -45,6 +46,7 @@
       @blur="handleBlur"
       :disabled="disabled"
       :autofocus="autofocus"
+      :readonly="readonly"
     >
     </el-input>
     <template v-else-if="type == 'number'">
@@ -107,7 +109,7 @@ const props = defineProps({
   min: { type: Number },
   max: { type: Number },
   step: { type: Number, default: 1 },
-  readonly: { type: Boolean },
+  readonly: { type: Boolean, default: false },
   controlsPosition: {
     type: String,
     default: 'right'

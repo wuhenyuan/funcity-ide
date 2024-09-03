@@ -12,7 +12,27 @@ export const getCityScenesOpen = (sceneId, largeScreenId, versionCode, showLoadi
   return request({
     url: `/bi-system/tCityScenes/open/${sceneId}/${largeScreenId}/${versionCode}`,
     method: 'get',
-    timeout: 0,
+    // timeout: 1000,
+    config: { showLoading }
+  });
+};
+// 场景-传送
+export const getCityScenesSend = (params, showLoading = false) => {
+  return request({
+    url: `/bi-system/tCityScenes/transmission`,
+    method: 'post',
+    data: params,
+    // timeout: 1000,
+    config: { showLoading }
+  });
+};
+// 场景-分享
+export const getCityScenesShare = (params, showLoading = false) => {
+  return request({
+    url: `/bi-system/tCityScenes/share`,
+    method: 'post',
+    data: params,
+    // timeout: 1000,
     config: { showLoading }
   });
 };

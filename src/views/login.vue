@@ -65,7 +65,7 @@
             <el-button class="login-submit" type="primary" :loading="isLoading" @click="submit">
               登 录
             </el-button>
-            <el-button class="register-submit login-submit" @click="register"> 注 册 </el-button>
+            <!-- <el-button class="register-submit login-submit" @click="register"> 注 册 </el-button> -->
           </el-form-item>
         </el-form>
       </div>
@@ -184,9 +184,9 @@ const submit = () => {
     });
   });
 };
-const register = () => {
-  state.btnState = 'register';
-};
+// const register = () => {
+//   state.btnState = 'register';
+// };
 onMounted(() => {
   nextTick(() => {
     window.loading.hideLoading();
@@ -258,7 +258,7 @@ $assets: '@img';
     left: 66.6%;
     top: 50%;
     transform: translate(0, -50%);
-    backdrop-filter: saturate(100%) blur(3px);
+    backdrop-filter: saturate(100%) blur(4px);
   }
   .login-container,
   .register-container {
@@ -369,5 +369,10 @@ $assets: '@img';
   margin: 10px 0 0 0 !important;
   background: transparent !important;
   border-color: #454343 !important;
+}
+:deep(.el-form-item__content) {
+  width: 100% !important;
+  padding-right: 0 !important;
+  margin-left: 0 !important;
 }
 </style>

@@ -2,7 +2,7 @@
  * @ Author: Your name
  * @ Create Time: 2024-08-23 17:35:54
  * @ Modified by: Your name
- * @ Modified time: 2024-08-29 14:07:51
+ * @ Modified time: 2024-09-03 09:49:07
  * @ Description: 发布配置
  -->
 <template>
@@ -26,7 +26,7 @@
       <div class="list">
         <div class="list-item">发布地址:</div>
         <div class="list-value">
-          <ft-input v-model="state.url" :disabled="true" />
+          <ft-input v-model="state.url" :readonly="true" />
         </div>
       </div>
     </template>
@@ -65,8 +65,8 @@ const handleRelease = (isPublish) => {
   cityScenePublish(props.info.id, isPublish).then((res) => {
     const { result, code } = res.data;
     if (code === 200) {
-      const { BASE_URL } = process.env;
-      state.url = BASE_URL + result.path;
+      const { VITE_APP_RESOURCE_BASE_URL } = process.env;
+      state.url = VITE_APP_RESOURCE_BASE_URL + result.path;
       state.status = result.status;
     }
   });
@@ -79,7 +79,7 @@ watch(
   (n) => {
     state.name = n.name;
     state.status = n.status;
-    state.url = n.status ? process.env.BASE_URL + n.path : '';
+    state.url = n.status ? process.env.VITE_APP_RESOURCE_BASE_URL + n.path : '';
   },
   { deep: true }
 );
