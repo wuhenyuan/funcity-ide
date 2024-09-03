@@ -32,7 +32,9 @@ import * as THREE from '../lib/three144';
 console.clear();
 
 window.maptalks = maptalks;
-
+// 记录总解密时间
+window.totalDecryptTime = 0;
+window.typeUrl = null;
 /**
  ***
  *

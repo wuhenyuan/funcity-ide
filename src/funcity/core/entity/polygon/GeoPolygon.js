@@ -51,7 +51,7 @@ export default class GeoPolygon {
 
   async initLayerByOpt(viewer, config) {
     this.storeField = {};
-    const { url, name, id, enable } = config;
+    const { url, name, id, enable, fileType } = config;
     this.materials = this.createMaterialByopt(this.curOptions);
     // console.log('GeoPolygonUrl', setMinioUrl(url, this.viewer.baseUrl));
     try {
@@ -63,20 +63,51 @@ export default class GeoPolygon {
       });
 
       if (!response || !response.data) {
+        // const data = await response.json();
         console.log(response.data, 'response.data');
       }
-      const startTime = performance.now();
-      // 解密数据
-      const decryptor = new GeoJsonDecryptor();
-      const decryptedData = await decryptor.loadFile(setMinioUrl(url, this.viewer.baseUrl));
-      const endTime = performance.now();
-      const loadTime = endTime - startTime;
-      console.log('解密后的数据:', loadTime);
-      if (!decryptedData) {
-        throw new Error('解密后的数据无效');
-      }
+      const urlSuffix = window.typeUrl.split('.').pop().toLowerCase();
 
-      // console.log('解密后的数据:', decryptedData);
+      let decryptedData;
+      if (fileType === 'geojson' || urlSuffix === 'json' || urlSuffix === 'geojson') {
+        // const data = await response.data;
+        // const geojson = data.json();
+        decryptedData = response.data;
+        // console.log(response.data, 'response.data');
+      } else if (urlSuffix === 'ftg') {
+        const decryptor = new GeoJsonDecryptor();
+        try {
+          const { decrypte, decryptTime } = await decryptor.loadFile(
+            setMinioUrl(url, this.viewer.baseUrl)
+          );
+          decryptedData = decrypte;
+          window.totalDecryptTime += decryptTime;
+
+          if (!decryptedData) {
+            throw new Error('解密后的数据无效');
+          }
+        } catch (error) {
+          console.error('解密文件时发生错误:', error);
+          alert('解密过程中发生错误，请检查控制台以获取详细信息。');
+          return;
+        }
+      } else {
+        throw new Error('不支持的文件格式');
+      }
+      // else {
+      //   // 解密数据
+      //   const decryptor = new GeoJsonDecryptor();
+      //   // const decryptedData = await decryptor.loadFile(setMinioUrl(url, this.viewer.baseUrl));
+      //   const { decrypte, decryptTime } = await decryptor.loadFile(
+      //     setMinioUrl(url, this.viewer.baseUrl)
+      //   );
+
+      //   decryptedData = decrypte;
+      //   window.totalDecryptTime += decryptTime;
+      //   if (!decryptedData) {
+      //     throw new Error('解密后的数据无效');
+      //   }
+      // }
       const { features } = decryptedData;
       this.jsondata = decryptedData;
 

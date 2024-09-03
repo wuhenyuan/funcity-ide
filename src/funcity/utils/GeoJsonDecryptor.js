@@ -24,8 +24,15 @@ export default class GeoJsonDecryptor {
     try {
       const response = await fetch(url);
       const arrayBuffer = await response.arrayBuffer();
+      // 开始计时解密操作
+      const startTime = performance.now();
       this.decryptAndConvertToGeoJSON(arrayBuffer);
-      return this.geojson; // 返回解密后的GeoJSON数据
+      const endTime = performance.now();
+      // 计算解密时间
+      const decryptTime = endTime - startTime;
+      const decrypte = this.geojson;
+      // console.log(`GeoJSON 解密时间: ${decryptTime} ms`);
+      return { decrypte, decryptTime }; // 返回解密后的GeoJSON数据
       // console.timeEnd(`Loading + Decryption Time for ${url}`); // 结束计时并输出时间
     } catch (error) {
       console.error('文件加载失败：', error);
