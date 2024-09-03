@@ -84,7 +84,7 @@ export default class LayerHandler {
               fileType: filetype,
               rightSideOptions,
               fileName: options.name,
-              url: `version-test/${options.minioUrl}`,
+              url: `${process.env.VITE_APP_MINIO_DEFAULT_PREFIX}${options.minioUrl}`,
               // styleParams.dataType === 'polygon'
               //   ? `version-test/${v.minioUrl}`
               //   : `${this.viewer.baseUrl}version-test/${v.minioUrl}`,
@@ -205,6 +205,7 @@ export default class LayerHandler {
   loadLayerByType(config) {
     switch (config.type) {
       case 'geojson':
+        window.typeUrl = config.url;
         this.indexDB.cacheData(setMinioUrl(config.url, this.viewer.baseUrl)).then((res) => {
           config.url = res;
           this.loadGeojson(config, { isinit: true });

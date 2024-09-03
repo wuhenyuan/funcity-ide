@@ -12,7 +12,7 @@
 import * as maptalks from 'maptalks';
 import * as turf from '@turf/turf';
 import ODLine from '../entity/line/ODLine';
-// import { get } from '../../utils/axios';
+import { get } from '../../utils/axios';
 import { setMinioUrl } from '../../config';
 import NormalLine from '../entity/line/NormalLine';
 import RippleWallLine from '../entity/line/RippleWallLine';
@@ -32,27 +32,34 @@ class GeoLineLayer {
   async initLayerByConfig(config, options = {}) {
     const { map } = this;
     this.configs = config;
-    const { data, url, rightSideOptions } = config;
+    const { data, url, rightSideOptions, fileType } = config;
     const { renderType } = rightSideOptions;
 
     // 获取数据
+    // 获取文件的后缀名
     let geojson = null;
     if (data) {
       geojson = data;
     } else {
-      const startTime = performance.now();
-      const decryptor = new GeoJsonDecryptor();
-      try {
-        // 使用 await 等待 loadFile 方法完成
-        geojson = await decryptor.loadFile(setMinioUrl(url, this.viewer.baseUrl));
-        const endTime = performance.now();
-        const loadTime = endTime - startTime;
-        console.log(`geoLineLayer加载时间: ${loadTime} ms`);
-        // console.log('解密后的 GeoJSON 数据:', geojson);
-      } catch (error) {
-        console.error('处理文件时发生错误:', error);
-        // 可以选择处理错误的情况，例如设置 geojson 为一个默认值
-        geojson = {};
+      const urlSuffix = window.typeUrl.split('.').pop().toLowerCase();
+      if (fileType === 'geojson' || urlSuffix === 'json' || urlSuffix === 'geojson') {
+        geojson = await get(setMinioUrl(url, this.viewer.baseUrl));
+      } else if (urlSuffix === 'ftg') {
+        // const startTime = performance.now();
+        const decryptor = new GeoJsonDecryptor();
+        try {
+          // 使用 await 等待 loadFile 方法完成;
+          // geojson = await decryptor.loadFile(setMinioUrl(url, this.viewer.baseUrl));
+          const { decrypte, decryptTime } = await decryptor.loadFile(
+            setMinioUrl(url, this.viewer.baseUrl)
+          );
+          geojson = decrypte;
+          window.totalDecryptTime += decryptTime;
+        } catch (error) {
+          console.error('处理文件时发生错误:', error);
+          // 可以选择处理错误的情况，例如设置 geojson 为一个默认值
+          geojson = {};
+        }
       }
     }
 
