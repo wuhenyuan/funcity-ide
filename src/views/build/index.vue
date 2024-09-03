@@ -256,7 +256,7 @@ const state = reactive({
       }
     },
     {
-      element: '.control-list-item:nth-child(1)',
+      element: '.scene-status',
       popover: {
         title: '2.编辑数据和效果 -- 这里可以保存修改的场景状态以供状态切换',
         side: 'bottom',
@@ -265,7 +265,7 @@ const state = reactive({
       }
     },
     {
-      element: '.control-list-item:nth-child(2)',
+      element: '.effect-template',
       popover: {
         title: '2.编辑数据和效果 -- 这里可切换各种场景效果模板',
         side: 'bottom',
@@ -925,6 +925,7 @@ const handleMenu = (params) => {
       state.activeMenu = 'scene';
       break;
     case '帮助':
+      state.activeMenu = 'scene';
       break;
     default:
       ElMessage.warning('正在开发中...');

@@ -11,51 +11,62 @@
       </div>
       <div class="menu flex flex-justify-between">
         <div class="control-list flex">
-          <template v-for="item in state.headData.list">
-            <div
-              :class="[
-                `control-list-item flex flex-center`,
-                { active: item.label === state.activeHead }
-              ]"
-              v-if="item.disabled"
-              :key="item.id"
-              @click="handleMenu(item, 'headData')"
-            >
-              <i :class="`iconfont fs-24 ${item.icon}`"></i>
-              <div class="control-item-description">
-                <div class="list-name">{{ item.label }}</div>
-                <div class="list-name-en">{{ item.enLabel }}</div>
+          <div v-for="item in state.headData.list" :key="item.id">
+            <div v-if="!item.isDropdown">
+              <div
+                :class="[
+                  `control-list-item flex flex-center ${item.className}`,
+                  { active: item.label === state.activeHead }
+                ]"
+                v-if="item.disabled"
+                :key="item.id"
+                @click="handleMenu(item, 'headData')"
+              >
+                <i :class="`iconfont fs-24 ${item.icon}`"></i>
+                <div class="control-item-description">
+                  <div class="list-name">{{ item.label }}</div>
+                  <div class="list-name-en">{{ item.enLabel }}</div>
+                </div>
               </div>
             </div>
-          </template>
-          <el-dropdown
-            :teleported="false"
-            popper-class="help-popper"
-            trigger="click"
-            @visible-change="handleVisible"
-            @command="dropDownHandler"
-          >
-            <div
-              :class="[
-                `control-list-item flex flex-center`,
-                { active: state.activeHead === '帮助' }
-              ]"
-              @click="handleMenu(state.headHelpList, 'headData')"
-            >
-              <i :class="`iconfont fs-24 ${state.headHelpList.icon}`"></i>
-              <div class="control-item-description">
-                <div class="list-name">{{ state.headHelpList.label }}</div>
-                <div class="list-name-en">{{ state.headHelpList.enLabel }}</div>
-              </div>
+            <div v-else>
+              <el-dropdown
+                :teleported="false"
+                popper-class="help-popper"
+                trigger="click"
+                @command="dropDownHandler"
+                @visible-change="handleVisible"
+                :class="item.className"
+              >
+                <div
+                  :class="[
+                    `control-list-item flex flex-center`,
+                    { active: item.label === state.activeHead }
+                  ]"
+                  v-if="item.disabled"
+                  :key="item.id"
+                  @click="handleMenu(item, 'headData')"
+                >
+                  <i :class="`iconfont fs-24 ${item.icon}`"></i>
+                  <div class="control-item-description">
+                    <div class="list-name">{{ item.label }}</div>
+                    <div class="list-name-en">{{ item.enLabel }}</div>
+                  </div>
+                </div>
+                <template #dropdown>
+                  <el-dropdown-menu>
+                    <el-dropdown-item
+                      v-for="dropdown in item.dropdownItem"
+                      :key="dropdown.label"
+                      :command="dropdown.label"
+                    >
+                      {{ dropdown.label }}
+                    </el-dropdown-item>
+                  </el-dropdown-menu>
+                </template>
+              </el-dropdown>
             </div>
-            <template #dropdown>
-              <el-dropdown-menu>
-                <el-dropdown-item>产品手册</el-dropdown-item>
-                <el-dropdown-item>问题反馈</el-dropdown-item>
-                <el-dropdown-item :command="'新手引导'">新手引导</el-dropdown-item>
-              </el-dropdown-menu>
-            </template>
-          </el-dropdown>
+          </div>
           <!-- <div
             :class="[
               `control-list-item flex flex-center`,
@@ -119,13 +130,6 @@ const state = reactive({
   isFullScreen: false,
   cloudData: props.data,
   activeHead: '',
-  headHelpList: {
-    id: 7,
-    label: '帮助',
-    enLabel: 'Help guide',
-    icon: 'iconfont-overseas',
-    disabled: true
-  },
   headData: {
     list: [
       {
@@ -133,21 +137,47 @@ const state = reactive({
         label: '场景状态',
         enLabel: 'Scene status',
         icon: 'iconfont-3zhuangtailan',
-        disabled: true
+        className: 'scene-status',
+        disabled: true,
+        isDropdown: false
       },
       {
         id: 5,
         label: '效果模板',
         enLabel: 'Effect template',
         icon: 'iconfont-overseas',
-        disabled: true
+        className: 'effect-template',
+        disabled: true,
+        isDropdown: false
       },
+      // {
+      //   id: 6,
+      //   label: '接口调试器',
+      //   enLabel: 'Interface debug',
+      //   icon: 'iconfont-jiekousheji',
+      //   disabled: true
+      // },
       {
-        id: 6,
-        label: '接口调试器',
-        enLabel: 'Interface debug',
-        icon: 'iconfont-jiekousheji',
-        disabled: true
+        id: 7,
+        label: '帮助',
+        enLabel: 'Help guide',
+        icon: 'iconfont-overseas',
+        disabled: true,
+        isDropdown: true,
+        dropdownItem: [
+          {
+            label: '产品手册',
+            value: 'productHandbook'
+          },
+          {
+            label: '问题反馈',
+            value: 'feedback'
+          },
+          {
+            label: '新手引导',
+            value: 'helpGuide'
+          }
+        ]
       }
     ],
     common: [
@@ -180,7 +210,7 @@ const state = reactive({
   activeLabel: null
 });
 const handleVisible = (visible) => {
-  if (!visible) {
+  if (!visible && state.activeHead === '帮助') {
     state.activeHead = '';
   }
 };
@@ -199,8 +229,10 @@ const handleMenu = (e, type) => {
   if (type !== 'isSide') {
     if (e.label === '场景状态' && state.activeHead) {
       state.headData.list[1].disabled = false;
+      state.headData.list[2].disabled = false;
     } else if (!state.headData.list[1].disabled) {
       state.headData.list[1].disabled = true;
+      state.headData.list[2].disabled = true;
     }
   }
 };
@@ -300,6 +332,7 @@ onBeforeUnmount(() => {
         top: 60px !important;
         left: 5px !important;
         width: 130px;
+        border: none;
         .el-dropdown-menu {
           transform: none;
         }
