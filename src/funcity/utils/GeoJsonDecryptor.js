@@ -1,4 +1,4 @@
-import { cloneDeep } from 'lodash';
+// import { cloneDeep } from 'lodash';
 
 /**
  * 创建一个 GeoJsonDecryptor 实例。
@@ -103,7 +103,8 @@ export default class GeoJsonDecryptor {
    */
 
   static reverseArray(arr) {
-    const result = cloneDeep(arr); // 创建数组的副本
+    // const result = cloneDeep(arr); // 创建数组的副本
+    const result = arr;
     const length = result.length - 1;
     for (let i = 0; i < Math.floor(length / 2); i += 1) {
       const temp = result[i];
