@@ -29,6 +29,7 @@
 import { computed, nextTick, onMounted, ref, reactive } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { getCityLayersConfigList } from '@/api/build';
+import { getOpenCity } from '@/api/visual';
 import { round } from 'lodash';
 import { useStore } from 'vuex';
 import * as FTCity from 'funcity-ide';
@@ -51,7 +52,10 @@ const state = reactive({
   targetMap: null,
   mapCenter: null,
   stateList: [],
-  activeState: ''
+  activeState: '',
+  // 是否分享
+  isShare: false,
+  id: null
 });
 // 指北针角度
 const bearing = computed(() => {
@@ -134,27 +138,36 @@ const setInitCity = (configData) => {
   });
   // const map = new funcityTools.MapInit(maptalksCanvas, configData[0], VITE_APP_MINIO_BASE_URL);
 };
+const initData = (res) => {
+  const statelist = res.data.result || res.data;
+  state.stateList = statelist.map((item) => {
+    return {
+      id: item.tableId,
+      label: item.name,
+      value: item.tableId
+    };
+  });
+  state.activeState = state.stateList[0].value;
+  const showstate = statelist.filter((st) => {
+    return st.name !== '默认状态';
+  });
+  const resultArr = getDataForParse(showstate.length > 0 ? showstate : statelist);
+  setInitCity(resultArr);
+};
 const initByEditorId = (id) => {
   // 获取场景配置
   // const isOpen = !this.main.isBuild && this.main.visua.status;
   // const isLoadScene = !this.main.isBuild || this.option.isInitLoading;
   // const largeScreenId = this.main.visual.id; // 用于多人协作其他子用户拥有权限访问
-  getCityLayersConfigList(id.value).then((res) => {
-    const statelist = res.data.result;
-    state.stateList = statelist.map((item) => {
-      return {
-        id: item.tableId,
-        label: item.name,
-        value: item.tableId
-      };
+  if (state.isShare) {
+    getOpenCity({ id: state.id }).then((res) => {
+      initData(res);
     });
-    state.activeState = state.stateList[0].value;
-    const showstate = statelist.filter((st) => {
-      return st.name !== '默认状态';
+  } else {
+    getCityLayersConfigList(id.value).then((res) => {
+      initData(res);
     });
-    const resultArr = getDataForParse(showstate.length > 0 ? showstate : statelist);
-    setInitCity(resultArr);
-  });
+  }
 };
 // 切换状态
 const handleChange = () => {
@@ -165,10 +178,19 @@ const handleChange = () => {
 onMounted(() => {
   window.loading.showLoading({ progress: 1 });
   nextTick(() => {
-    if (!viewId) {
-      router.push('/login');
+    // 当前为分享地址
+    if (router.currentRoute.value.name === 'shareScreen') {
+      state.isShare = true;
+      // eslint-disable-next-line prefer-destructuring
+      state.id = router.currentRoute.value.path.split('-')[1];
+      initByEditorId(state.id);
     } else {
-      initByEditorId(viewId);
+      state.isShare = false;
+      if (!viewId) {
+        router.push('/login');
+      } else {
+        initByEditorId(viewId);
+      }
     }
   });
 });

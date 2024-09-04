@@ -4,7 +4,7 @@
       <div class="loading-container">
         <video
           class="custom-loading-video"
-          src="@/assets/images/loading/loading-3.webm"
+          src="@/assets/images/loading/loading.webm"
           autoplay
           loop
           muted

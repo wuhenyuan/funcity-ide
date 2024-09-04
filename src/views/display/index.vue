@@ -71,7 +71,7 @@
           <template v-if="state.revealName === '平铺'">
             <div
               class="main-list"
-              v-for="item in state.list"
+              v-for="(item, index) in state.list"
               :key="item.id"
               @mouseover="item._menu = true"
               @mouseout="item._menu = false"
@@ -88,18 +88,18 @@
                   <!-- <div class="content__btn" @click="handleViews(item)">预览</div> -->
                   <div class="content__btn" @click="handleEdits(item)">编辑</div>
                   <div class="content__view">
-                    <!-- <el-tooltip content="发布配置">
+                    <el-tooltip content="发布配置">
                       <span
                         class="iconfont iconfont-fabu1 fs-18"
-                        @click="handleUtils(item, '发布')"
+                        @click="handleUtils(item, index, '发布')"
                       ></span>
                     </el-tooltip>
                     <el-tooltip content="场景分享">
                       <span
                         class="iconfont iconfont-share fs-18"
-                        @click="handleUtils(item, '分享')"
+                        @click="handleUtils(item, index, '分享')"
                       ></span>
-                    </el-tooltip> -->
+                    </el-tooltip>
                     <!-- <el-tooltip content="多人协作">
                       <span
                         :class="{
@@ -109,23 +109,23 @@
                         @click="handleMulti(item, index)"
                       ></span>
                     </el-tooltip> -->
-                    <!-- <el-tooltip content="传送">
+                    <el-tooltip content="传送">
                       <span
                         class="iconfont iconfont-chuansong fs-14"
-                        @click="handleTransmit(item, index)"
+                        @click="handleUtils(item, index, '传送')"
                       ></span>
-                    </el-tooltip> -->
+                    </el-tooltip>
                     <el-tooltip content="复制">
                       <span
                         class="iconfont iconfont-copy fs-14"
-                        @click="handleUtils(item, '复制')"
+                        @click="handleUtils(item, index, '复制')"
                       ></span>
                     </el-tooltip>
                     <!-- <el-tooltip content="导出" v-if="userId == item.userId && item.type !== 3"> -->
                     <el-tooltip content="导出">
                       <span
                         class="iconfont iconfont-clouddownload fs-14"
-                        @click="handleUtils(item, '导出')"
+                        @click="handleUtils(item, index, '导出')"
                       ></span>
                     </el-tooltip>
                     <!-- <el-tooltip content="修改">
@@ -147,7 +147,10 @@
 
               <div class="flex main-list-footer">
                 <div class="name" :title="item.name">{{ item.name || '未命名' }}</div>
-                <div class="status">{{ item.status ? '已发布' : '未发布' }}</div>
+                <div class="status">
+                  {{ item.status ? '已发布' : '未发布' }}
+                  {{ item.shareStatus ? '已分享' : '未分享' }}
+                </div>
               </div>
             </div>
             <!-- </div> -->
@@ -166,25 +169,27 @@
               @selection-change="handleSelectionChange"
             >
               <el-table-column type="selection" width="55" />
-              <el-table-column label="场景名称" width="200" show-overflow-tooltip>
+              <el-table-column label="场景名称" width="180" show-overflow-tooltip>
                 <template #default="scope">
                   <i class="iconfont iconfont-wenjianjia"></i>
                   {{ scope.row.name }}
                 </template>
               </el-table-column>
-              <el-table-column property="createdTime" label="创建时间" width="200" />
-              <el-table-column property="updatedTime" label="最后打开时间" width="200" />
+              <el-table-column property="createdTime" label="创建时间" width="160" />
+              <el-table-column property="updatedTime" label="最后打开时间" width="160" />
               <el-table-column property="size" label="场景分享地址">
                 <template #default="scope">
-                  <span>{{ scope.row.size || '--' }}</span>
+                  <span v-if="scope.row.shareStatus">{{
+                    state.baseUrl + '/shareScene/' + scope.row.shareCode || '--'
+                  }}</span>
                 </template>
               </el-table-column>
               <el-table-column property="size" label="配置发布地址">
                 <template #default="scope">
-                  <span>{{ scope.row.size || '--' }}</span>
+                  <span v-if="scope.row.status">{{ state.baseUrl + scope.row.path }}</span>
                 </template>
               </el-table-column>
-              <el-table-column property="backgroundUrl" label="图片">
+              <el-table-column property="backgroundUrl" label="图片" width="80">
                 <template #default="scope">
                   <el-image
                     class="list-item-img"
@@ -198,10 +203,17 @@
                   />
                 </template>
               </el-table-column>
-              <el-table-column property="status" label="发布状态">
+              <el-table-column property="status" label="发布状态" width="80">
                 <template #default="scope">
                   <span :data-status="scope.row.status">
                     {{ scope.row.status ? '已发布' : '未发布' }}
+                  </span>
+                </template>
+              </el-table-column>
+              <el-table-column property="shareStatus" label="分享状态" width="80">
+                <template #default="scope">
+                  <span :data-status="scope.row.shareStatus">
+                    {{ scope.row.shareStatus ? '已分享' : '未分享' }}
                   </span>
                 </template>
               </el-table-column>
@@ -222,15 +234,26 @@
     </div>
   </div>
   <addScene v-model="state.showLayerDialog" @close="state.showLayerDialog = false" />
+  <!-- 分享 -->
   <shareScene
+    v-if="state.isShare"
     :visible="state.isShare"
-    @close="state.isShare = false"
-    :info="state.shareInfo"
+    @close="handleCloseDialog"
+    :info="state.activeInfo"
   ></shareScene>
+  <!-- 发布 -->
   <release-scene
+    v-if="state.isRelease"
     :visible="state.isRelease"
-    @close="state.isRelease = false"
-    :info="state.releaseInfo"
+    @close="handleCloseDialog"
+    :info="state.activeInfo"
+  />
+  <!-- 传送 -->
+  <transmission
+    v-if="state.isTransmission"
+    :visible="state.isTransmission"
+    :info="state.activeInfo"
+    @close="state.isTransmission = false"
   />
 </template>
 
@@ -254,17 +277,22 @@ import shareScene from './components/shareScene.vue';
 import releaseScene from './components/releaseScene.vue';
 import UserInfoVue from './components/UserInfo.vue';
 import menuGroup from './components/menuGroup.vue';
+import transmission from './components/transmission.vue';
 
 const router = useRouter();
 const store = useStore();
 const state = reactive({
+  baseUrl: process.env.VITE_APP_RESOURCE_BASE_URL,
+  dialogType: '',
   // 发布弹窗显隐
   isRelease: false,
   // 分享弹窗显隐
   isShare: false,
-  releaseInfo: {},
-  shareInfo: {},
+  activeInfo: {},
+  activeIndex: -1,
   showLayerDialog: false,
+  // 传送弹窗显隐
+  isTransmission: false,
   updateGroup: 0,
   dropDownStatus: 'iconfont-shangjiantou',
   timeOrder: '使用时间降序',
@@ -377,17 +405,18 @@ const handleDeleteBatch = () => {
       ElMessage.warning('已取消');
     });
 };
-const handleUtils = (params, type) => {
+const handleUtils = (params, index, type) => {
+  state.activeInfo = params;
+  state.activeIndex = index;
   switch (type) {
     case '发布':
       state.isRelease = true;
-      state.releaseInfo = params;
       break;
     case '分享':
       state.isShare = true;
-      state.shareInfo = params;
       break;
     case '传送':
+      state.isTransmission = true;
       break;
     case '复制':
       cityScenesCopy({
@@ -435,6 +464,21 @@ const handleSelectionChange = (params) => {
 const handleClickGroup = (params) => {
   state.page.groupId = params.id;
   getList();
+};
+const handleCloseDialog = (res) => {
+  const { type } = res;
+  if (type === '分享') {
+    state.list[state.activeIndex] = {
+      ...state.list[state.activeIndex],
+      hasPassword: res.hasPassword,
+      password: res.password,
+      shareStatus: res.status
+    };
+    state.isShare = false;
+  } else if (type === '发布') {
+    state.list[state.activeIndex].status = res.status;
+    state.isRelease = false;
+  }
 };
 watch(
   () => store.state.active.activeOption,

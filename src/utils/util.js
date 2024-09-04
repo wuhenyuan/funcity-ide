@@ -13,9 +13,8 @@ import { ceil, round } from 'lodash';
  * Returns an object with the current year, month, date, hour, minute, second, week, and time difference to the next hour.
  * @returns {Object}
  */
-export function getDateObj() {
-  const now = new Date();
-
+export function getDateObj(time) {
+  const now = new Date(time);
   const year = now.getFullYear();
   const month = String(now.getMonth() + 1).padStart(2, '0');
   const date = String(now.getDate()).padStart(2, '0');
@@ -37,8 +36,8 @@ export function getDateObj() {
   };
 }
 // Returns a formatted date and time string
-export const formatDate = (format = 'YYYY-MM-DD HH:mm:ss') => {
-  const { year, month, date, hour, minute, second, week } = getDateObj();
+export const formatDate = (format = 'YYYY-MM-DD HH:mm:ss', time) => {
+  const { year, month, date, hour, minute, second, week } = getDateObj(time);
 
   const replaceMap = {
     YYYY: year,
@@ -163,6 +162,20 @@ export function uuid(hasHyphen) {
     return v.toString(16);
   });
 }
+export const uuidPassword = (len = 36) => {
+  const s = [];
+  const hexDigits = '0123456789abcdefghijklmnopqrstuvwxyzGHIJKLMNOPQRSTUVWXYZ';
+  for (let i = 0; i < len; i += 1) {
+    s[i] = hexDigits.substr(Math.floor(Math.random() * 0x36), 1);
+  }
+  if (len > 8) {
+    s[14] = '4'; // bits 12-15 of the time_hi_and_version field to 0010
+    s[19] = hexDigits.substr((s[19] & 0x3) | 0x8, 1); // bits 6-7 of the clock_seq_hi_and_reserved to 01
+    // eslint-disable-next-line no-multi-assign
+    s[8] = s[13] = s[18] = s[23] = '-';
+  }
+  return s.join('');
+};
 // a-z排序
 export function descSortToLetter(data, val) {
   return data.sort((item1, item2) => {

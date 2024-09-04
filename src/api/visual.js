@@ -17,7 +17,7 @@ export const getCityScenesOpen = (sceneId, largeScreenId, versionCode, showLoadi
   });
 };
 // 场景-传送
-export const getCityScenesSend = (params, showLoading = false) => {
+export const getCityScenesSend = (params, showLoading = true) => {
   return request({
     url: `/bi-system/tCityScenes/transmission`,
     method: 'post',
@@ -33,6 +33,24 @@ export const getCityScenesShare = (params, showLoading = false) => {
     method: 'post',
     data: params,
     // timeout: 1000,
+    config: { showLoading }
+  });
+};
+// 场景-发布后访问校验
+export const getOpenCheck = (params, showLoading = false) => {
+  return request({
+    url: `/bi-system/tCityScenes/openCheck`,
+    method: 'post',
+    data: params,
+    config: { showLoading }
+  });
+};
+// 访问分享的city
+export const getOpenCity = (params, showLoading = false) => {
+  return request({
+    url: `/bi-system/tCityScenes/auth/open/city`,
+    method: 'post',
+    data: params,
     config: { showLoading }
   });
 };

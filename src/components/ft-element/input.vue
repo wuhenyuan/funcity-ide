@@ -9,33 +9,6 @@
 <template>
   <div class="ft-input inputBox" :style="`${bottomLabel ? 'height: 48px' : ''}`">
     <el-input
-      ref="inputRef"
-      v-if="type === 'text'"
-      v-model="modelData"
-      :type="type"
-      :size="size"
-      :clearable="isClearable"
-      :placeholder="placeholder"
-      @change="handleChange"
-      @blur="handleBlur"
-      :disabled="disabled"
-      :prefixIcon="prefixIcon"
-      :suffixIcon="suffixIcon"
-      :autofocus="autofocus"
-      :readonly="readonly"
-    >
-      <!-- 输入框头部内容 -->
-      <template #prefix v-if="prefix">
-        <div v-html="prefix"></div>
-      </template>
-      <!-- 输入框尾部内容 -->
-      <template #suffix v-if="suffix"> {{ suffix }} </template>
-      <!-- 输入框前置内容 -->
-      <template #prepend v-if="prepend">{{ prepend }}</template>
-      <!-- 输入框后置内容 -->
-      <template #append v-if="append">{{ append }}</template>
-    </el-input>
-    <el-input
       v-if="type === 'textarea'"
       v-model="modelData"
       :type="type"
@@ -77,6 +50,34 @@
         {{ bottomLabel }}
       </div>
     </template>
+    <el-input
+      ref="inputRef"
+      v-else
+      v-model="modelData"
+      :type="type"
+      :size="size"
+      :clearable="isClearable"
+      :placeholder="placeholder"
+      @change="handleChange"
+      @blur="handleBlur"
+      :disabled="disabled"
+      :prefixIcon="prefixIcon"
+      :suffixIcon="suffixIcon"
+      :autofocus="autofocus"
+      :readonly="readonly"
+      :show-password="type === 'password'"
+    >
+      <!-- 输入框头部内容 -->
+      <template #prefix v-if="prefix">
+        <div v-html="prefix"></div>
+      </template>
+      <!-- 输入框尾部内容 -->
+      <template #suffix v-if="suffix"> {{ suffix }} </template>
+      <!-- 输入框前置内容 -->
+      <template #prepend v-if="prepend">{{ prepend }}</template>
+      <!-- 输入框后置内容 -->
+      <template #append v-if="append">{{ append }}</template>
+    </el-input>
   </div>
 </template>
 
