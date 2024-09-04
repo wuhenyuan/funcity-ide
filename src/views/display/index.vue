@@ -52,7 +52,7 @@
             </div>
           </div>
           <div class="search-box flex flex-center">
-            <el-button type="primary" @click="state.showLayerDialog = true">新建</el-button>
+            <!-- <el-button type="primary" @click="state.showLayerDialog = true">新建</el-button> -->
             <!-- 搜索 -->
             <el-input
               v-model="state.page.name"
@@ -69,6 +69,14 @@
         <div :class="['main-content', { flex: state.revealName === '平铺' }]">
           <!-- 平铺 -->
           <template v-if="state.revealName === '平铺'">
+            <div class="main-list" @click="state.showLayerDialog = true">
+              <div class="main-list__item">
+                <img class="main-list-img" src="@img/bg/default_content_item_add.jpg" alt="" />
+              </div>
+              <div class="flex main-list-footer">
+                <div class="name">新建空白场景</div>
+              </div>
+            </div>
             <div
               class="main-list"
               v-for="(item, index) in state.list"
@@ -331,7 +339,7 @@ const state = reactive({
 //   return userInfo.id;
 // });
 const getList = () => {
-  state.page.size = state.revealName === '平铺' ? 15 : 20;
+  state.page.size = state.revealName === '平铺' ? 14 : 20;
   cityScenesList(state.page).then((res) => {
     const { data } = res;
     if (data.code !== 200) return;
@@ -607,6 +615,7 @@ onMounted(() => {
           .main-list__item {
             position: relative;
             height: calc(100% - 45px);
+            overflow: hidden;
             .main-list-img {
               width: 100%;
               height: 100%;
@@ -641,6 +650,10 @@ onMounted(() => {
           }
           &:hover {
             border: 1px solid #4e52f2;
+            .main-list-img {
+              transition: all 0.3s linear;
+              transform: scale(1.1);
+            }
           }
         }
         // .main-list:nth-child(6n) {
