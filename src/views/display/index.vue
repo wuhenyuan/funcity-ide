@@ -85,7 +85,7 @@
                 />
                 <img class="main-list-img" v-else src="@img/bg/default_content_item.png" alt="" />
                 <div class="content__menu flex-row" v-show="item._menu">
-                  <!-- <div class="content__btn" @click="handleViews(item)">预览</div> -->
+                  <div class="content__btn" @click="handleViews(item)">预览</div>
                   <div class="content__btn" @click="handleEdits(item)">编辑</div>
                   <div class="content__view">
                     <el-tooltip content="发布配置">
@@ -148,8 +148,12 @@
               <div class="flex main-list-footer">
                 <div class="name" :title="item.name">{{ item.name || '未命名' }}</div>
                 <div class="status">
-                  {{ item.status ? '已发布' : '未发布' }}
-                  {{ item.shareStatus ? '已分享' : '未分享' }}
+                  <span :class="{ active: item.status }">{{
+                    item.status ? '已发布' : '未发布'
+                  }}</span>
+                  <span :class="{ active: item.shareStatus }">{{
+                    item.shareStatus ? '已分享' : '未分享'
+                  }}</span>
                 </div>
               </div>
             </div>
@@ -169,24 +173,26 @@
               @selection-change="handleSelectionChange"
             >
               <el-table-column type="selection" width="55" />
-              <el-table-column label="场景名称" width="180" show-overflow-tooltip>
+              <el-table-column label="场景名称" width="130" show-overflow-tooltip>
                 <template #default="scope">
                   <i class="iconfont iconfont-wenjianjia"></i>
                   {{ scope.row.name }}
                 </template>
               </el-table-column>
-              <el-table-column property="createdTime" label="创建时间" width="160" />
-              <el-table-column property="updatedTime" label="最后打开时间" width="160" />
-              <el-table-column property="size" label="场景分享地址">
+              <el-table-column property="createdTime" label="创建时间" width="130" />
+              <el-table-column property="updatedTime" label="最后打开时间" width="130" />
+              <el-table-column property="size" label="场景分享地址" width="450">
                 <template #default="scope">
-                  <span v-if="scope.row.shareStatus">{{
+                  <span class="break-word" v-if="scope.row.shareStatus">{{
                     state.baseUrl + '/shareScene/' + scope.row.shareCode || '--'
                   }}</span>
                 </template>
               </el-table-column>
-              <el-table-column property="size" label="配置发布地址">
+              <el-table-column property="size" label="配置发布地址" width="450">
                 <template #default="scope">
-                  <span v-if="scope.row.status">{{ state.baseUrl + scope.row.path }}</span>
+                  <span class="break-word" v-if="scope.row.status">{{
+                    state.baseUrl + scope.row.path
+                  }}</span>
                 </template>
               </el-table-column>
               <el-table-column property="backgroundUrl" label="图片" width="80">
@@ -344,6 +350,10 @@ const handleClickReveal = () => {
   state.revealName = state.revealName === '平铺' ? '列表' : '平铺';
   state.page.current = 1;
   getList();
+};
+// 预览
+const handleViews = (params) => {
+  window.open(`#/cityView/${params.id}`, '_blank');
 };
 // 进入编辑页
 const handleEdits = (params) => {
@@ -619,6 +629,15 @@ onMounted(() => {
               white-space: nowrap;
               border: 1px solid transparent;
             }
+            .status {
+              span {
+                padding-left: 6px;
+                font-size: 14px;
+                &.active {
+                  color: var(--purple-color);
+                }
+              }
+            }
           }
           &:hover {
             border: 1px solid #4e52f2;
@@ -672,6 +691,16 @@ onMounted(() => {
   align-items: center;
   display: flex;
   justify-content: space-around;
+  -webkit-box-align: center;
+  -ms-flex-align: center;
+  align-items: center;
+  -webkit-box-pack: center;
+  -ms-flex-pack: center;
+  justify-content: center;
+  -webkit-box-orient: vertical;
+  -webkit-box-direction: normal;
+  -ms-flex-direction: column;
+  flex-direction: column;
   .content__btn {
     width: 56px;
     height: 26px;

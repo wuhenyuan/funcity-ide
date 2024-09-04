@@ -30,9 +30,11 @@ import viewIndex from '@/views/view/index.vue';
 import { ElMessage } from 'element-plus';
 import { nextTick, onMounted, reactive } from 'vue';
 import { getOpenCheck } from '@/api/visual';
+import { useRouter } from 'vue-router';
 // import { useStore } from 'vuex';
 
 // const store = useStore();
+const router = useRouter();
 const state = reactive({
   id: '',
   loading: false,
@@ -45,13 +47,18 @@ const state = reactive({
 const getCheck = (params) => {
   getOpenCheck(params).then((res) => {
     const { result, code } = res.data;
+    if ([500].includes(res.data.code)) {
+      router.push({
+        path: `/linkLoseEfficacy`
+      });
+    }
     if (code === 200) {
       if (!result && state.hasPassword) {
         ElMessage.error('密码错误');
-        return;
+      } else {
+        state.hasPassword = !result;
+        state.loading = true;
       }
-      state.hasPassword = !result;
-      state.loading = true;
     }
   });
 };
