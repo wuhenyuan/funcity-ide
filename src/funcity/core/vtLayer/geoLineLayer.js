@@ -12,7 +12,7 @@
 import * as maptalks from 'maptalks';
 import * as turf from '@turf/turf';
 import ODLine from '../entity/line/ODLine';
-import { get } from '../../utils/axios';
+// import { get } from '../../utils/axios';
 import { setMinioUrl } from '../../config';
 import NormalLine from '../entity/line/NormalLine';
 import RippleWallLine from '../entity/line/RippleWallLine';
@@ -32,7 +32,7 @@ class GeoLineLayer {
   async initLayerByConfig(config, options = {}) {
     const { map } = this;
     this.configs = config;
-    const { data, url, rightSideOptions, fileType } = config;
+    const { data, url, rightSideOptions } = config;
     const { renderType } = rightSideOptions;
 
     // 获取数据
@@ -41,26 +41,41 @@ class GeoLineLayer {
     if (data) {
       geojson = data;
     } else {
-      const urlSuffix = window.typeUrl.split('.').pop().toLowerCase();
-      if (fileType === 'geojson' || urlSuffix === 'json' || urlSuffix === 'geojson') {
-        geojson = await get(setMinioUrl(url, this.viewer.baseUrl));
-      } else if (urlSuffix === 'ftg') {
-        // const startTime = performance.now();
-        const decryptor = new GeoJsonDecryptor();
-        try {
-          // 使用 await 等待 loadFile 方法完成;
-          // geojson = await decryptor.loadFile(setMinioUrl(url, this.viewer.baseUrl));
-          const { decrypte, decryptTime } = await decryptor.loadFile(
-            setMinioUrl(url, this.viewer.baseUrl)
-          );
-          geojson = decrypte;
-          window.totalDecryptTime += decryptTime;
-        } catch (error) {
-          console.error('处理文件时发生错误:', error);
-          // 可以选择处理错误的情况，例如设置 geojson 为一个默认值
-          geojson = {};
-        }
+      // const startTime = performance.now();
+      const decryptor = new GeoJsonDecryptor();
+      try {
+        // 使用 await 等待 loadFile 方法完成;
+        // geojson = await decryptor.loadFile(setMinioUrl(url, this.viewer.baseUrl));
+        const { decrypte, decryptTime } = await decryptor.loadFile(
+          setMinioUrl(url, this.viewer.baseUrl)
+        );
+        geojson = decrypte;
+        window.totalDecryptTime += decryptTime;
+      } catch (error) {
+        console.error('处理文件时发生错误:', error);
+        // 可以选择处理错误的情况，例如设置 geojson 为一个默认值
+        geojson = {};
       }
+      // const urlSuffix = window.typeUrl.split('.').pop().toLowerCase();
+      // if (fileType === 'geojson' || urlSuffix === 'json' || urlSuffix === 'geojson') {
+      //   geojson = await get(setMinioUrl(url, this.viewer.baseUrl));
+      // } else if (urlSuffix === 'ftg') {
+      //   // const startTime = performance.now();
+      //   const decryptor = new GeoJsonDecryptor();
+      //   try {
+      //     // 使用 await 等待 loadFile 方法完成;
+      //     // geojson = await decryptor.loadFile(setMinioUrl(url, this.viewer.baseUrl));
+      //     const { decrypte, decryptTime } = await decryptor.loadFile(
+      //       setMinioUrl(url, this.viewer.baseUrl)
+      //     );
+      //     geojson = decrypte;
+      //     window.totalDecryptTime += decryptTime;
+      //   } catch (error) {
+      //     console.error('处理文件时发生错误:', error);
+      //     // 可以选择处理错误的情况，例如设置 geojson 为一个默认值
+      //     geojson = {};
+      //   }
+      // }
     }
 
     if (renderType === '地下管线') {
@@ -80,20 +95,7 @@ class GeoLineLayer {
       this.createLine(LineStrings, config, options.onload);
     }
   }
-  // 没有加密原来的初始化图层
-  // static async testPerformance() {
-  //   const decryptor = new GeoJsonDecryptor();
 
-  //   // 测试未加密文件
-  //   const unencryptedUrl = 'path/to/unencrypted/file.geojson';
-  //   console.log('测试未加密文件:');
-  //   await GeoJsonDecryptor.measureLoadTime(unencryptedUrl, decryptor);
-
-  //   // 测试已加密文件
-  //   const encryptedUrl = 'path/to/encrypted/file.geojson';
-  //   console.log('测试已加密文件:');
-  //   await GeoJsonDecryptor.measureLoadTime(encryptedUrl, decryptor);
-  // }
   // 之前的
   // async initLayerByConfig(config, options = {}) {
   //   const { map } = this;

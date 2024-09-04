@@ -205,7 +205,7 @@ export default class LayerHandler {
   loadLayerByType(config) {
     switch (config.type) {
       case 'geojson':
-        window.typeUrl = config.url;
+        // window.typeUrl = config.url;
         this.indexDB.cacheData(setMinioUrl(config.url, this.viewer.baseUrl)).then((res) => {
           config.oringinUrl = config.url;
           config.url = res;

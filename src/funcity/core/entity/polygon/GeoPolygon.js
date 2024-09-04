@@ -20,7 +20,7 @@ import * as THREE from '../../../lib/three144';
 import Tools from '../../../utils/Tools';
 // import windowpng from '../../../../assets/images/map/windopng.jpg';
 import Ocean from '../../../effects/Ocean';
-import request from '../../../utils/axios';
+// import request from '../../../utils/axios';
 import River from '../../../effects/river';
 import GeoJsonDecryptor from '../../../utils/GeoJsonDecryptor';
 // import texWaveNormal from '../../../data/waterTexture/texWaveNormal.png';
@@ -51,49 +51,66 @@ export default class GeoPolygon {
 
   async initLayerByOpt(viewer, config) {
     this.storeField = {};
-    const { url, name, id, enable, fileType } = config;
+    const { url, name, id, enable } = config;
     this.materials = this.createMaterialByopt(this.curOptions);
+    let decryptedData;
     // console.log('GeoPolygonUrl', setMinioUrl(url, this.viewer.baseUrl));
     try {
-      // 获取数据
-      const response = await request({
-        url: setMinioUrl(url, this.viewer.baseUrl),
-        method: 'get',
-        config: { showLoading: false }
-      });
+      const decryptor = new GeoJsonDecryptor();
+      try {
+        const { decrypte, decryptTime } = await decryptor.loadFile(
+          setMinioUrl(url, this.viewer.baseUrl)
+        );
+        decryptedData = decrypte;
+        window.totalDecryptTime += decryptTime;
 
-      if (!response || !response.data) {
-        // const data = await response.json();
-        console.log(response.data, 'response.data');
-      }
-      const urlSuffix = window.typeUrl.split('.').pop().toLowerCase();
-
-      let decryptedData;
-      if (fileType === 'geojson' || urlSuffix === 'json' || urlSuffix === 'geojson') {
-        // const data = await response.data;
-        // const geojson = data.json();
-        decryptedData = response.data;
-        // console.log(response.data, 'response.data');
-      } else if (urlSuffix === 'ftg') {
-        const decryptor = new GeoJsonDecryptor();
-        try {
-          const { decrypte, decryptTime } = await decryptor.loadFile(
-            setMinioUrl(url, this.viewer.baseUrl)
-          );
-          decryptedData = decrypte;
-          window.totalDecryptTime += decryptTime;
-
-          if (!decryptedData) {
-            throw new Error('解密后的数据无效');
-          }
-        } catch (error) {
-          console.error('解密文件时发生错误:', error);
-          alert('解密过程中发生错误，请检查控制台以获取详细信息。');
-          return;
+        if (!decryptedData) {
+          throw new Error('解密后的数据无效');
         }
-      } else {
-        throw new Error('不支持的文件格式');
+      } catch (error) {
+        console.error('解密文件时发生错误:', error);
+        alert('解密过程中发生错误，请检查控制台以获取详细信息。');
+        return;
       }
+      // 获取数据
+      // const response = await request({
+      //   url: setMinioUrl(url, this.viewer.baseUrl),
+      //   method: 'get',
+      //   config: { showLoading: false }
+      // });
+
+      // if (!response || !response.data) {
+      //   // const data = await response.json();
+      //   console.log(response.data, 'response.data');
+      // }
+      // const urlSuffix = window.typeUrl.split('.').pop().toLowerCase();
+
+      // let decryptedData;
+      // if (fileType === 'geojson' || urlSuffix === 'json' || urlSuffix === 'geojson') {
+      //   // const data = await response.data;
+      //   // const geojson = data.json();
+      //   decryptedData = response.data;
+      //   // console.log(response.data, 'response.data');
+      // } else if (urlSuffix === 'ftg') {
+      //   const decryptor = new GeoJsonDecryptor();
+      //   try {
+      //     const { decrypte, decryptTime } = await decryptor.loadFile(
+      //       setMinioUrl(url, this.viewer.baseUrl)
+      //     );
+      //     decryptedData = decrypte;
+      //     window.totalDecryptTime += decryptTime;
+
+      //     if (!decryptedData) {
+      //       throw new Error('解密后的数据无效');
+      //     }
+      //   } catch (error) {
+      //     console.error('解密文件时发生错误:', error);
+      //     alert('解密过程中发生错误，请检查控制台以获取详细信息。');
+      //     return;
+      //   }
+      // } else {
+      //   throw new Error('不支持的文件格式');
+      // }
       // else {
       //   // 解密数据
       //   const decryptor = new GeoJsonDecryptor();

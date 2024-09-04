@@ -34,7 +34,7 @@ console.clear();
 window.maptalks = maptalks;
 // 记录总解密时间
 window.totalDecryptTime = 0;
-window.typeUrl = null;
+// window.typeUrl = null;
 /**
  ***
  *
