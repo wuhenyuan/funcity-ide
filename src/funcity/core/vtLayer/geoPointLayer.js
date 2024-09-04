@@ -16,7 +16,8 @@ import ClusterPoint from '../entity/point/ClusterPoint';
 import UIPoint from '../entity/point/UIPoint';
 import FtHeatmap from '../entity/point/heatmap';
 import Heatmap3D from '../entity/point/Heatmap3D';
-import { get } from '../../utils/axios';
+// import { get } from '../../utils/axios';
+import GeoJsonDecryptor from '../../utils/GeoJsonDecryptor';
 
 class GeoPointLayer {
   constructor(viewer) {
@@ -147,7 +148,21 @@ class GeoPointLayer {
     if (data) {
       geojson = data;
     } else {
-      geojson = await get(setMinioUrl(url, this.viewer.baseUrl));
+      // geojson = await get(setMinioUrl(url, this.viewer.baseUrl));
+      const decryptor = new GeoJsonDecryptor();
+      try {
+        // 使用 await 等待 loadFile 方法完成;
+        // geojson = await decryptor.loadFile(setMinioUrl(url, this.viewer.baseUrl));
+        const { decrypte, decryptTime } = await decryptor.loadFile(
+          setMinioUrl(url, this.viewer.baseUrl)
+        );
+        geojson = decrypte;
+        window.totalDecryptTime += decryptTime;
+      } catch (error) {
+        console.error('处理文件时发生错误:', error);
+        // 可以选择处理错误的情况，例如设置 geojson 为一个默认值
+        geojson = {};
+      }
     }
     this.createPoint(geojson, config, options);
   }

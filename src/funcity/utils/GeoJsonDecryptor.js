@@ -7,6 +7,11 @@
  * @class GeoJsonDecryptor
  * @classdesc 一个用于解密二进制数据并将其转换为 GeoJSON 格式的类。
  */
+
+// import { setMinioUrl } from '../../config';
+// import request from './axios';
+import { get } from './axios';
+
 export default class GeoJsonDecryptor {
   constructor(prefix = 'ftb', parts = 10) {
     this.prefix = prefix;
@@ -26,7 +31,7 @@ export default class GeoJsonDecryptor {
       const arrayBuffer = await response.arrayBuffer();
       // 开始计时解密操作
       const startTime = performance.now();
-      this.decryptAndConvertToGeoJSON(arrayBuffer);
+      await this.decryptAndConvertToGeoJSON(arrayBuffer, url);
       const endTime = performance.now();
       // 计算解密时间
       const decryptTime = endTime - startTime;
@@ -45,15 +50,29 @@ export default class GeoJsonDecryptor {
    * 解密并将二进制数据转换为 GeoJSON 格式。
    * @param {ArrayBuffer} arrayBuffer - 要解密的二进制数据。
    */
-
-  decryptAndConvertToGeoJSON(arrayBuffer) {
+  async decryptAndConvertToGeoJSON(arrayBuffer, url) {
     const bytes = new Uint8Array(arrayBuffer);
 
     // 1. 检查并移除前缀
     const prefixLength = this.prefix.length;
     const filePrefix = String.fromCharCode(...bytes.slice(0, prefixLength));
     if (filePrefix !== this.prefix) {
-      alert('文件前缀不正确！');
+      // alert('文件前缀不正确！');
+      // 线的返回
+      // const response = await request({
+      //   url,
+      //   method: 'get',
+      //   config: { showLoading: false }
+      // });
+      // if (response.data) {
+      //   // const data = await response.json();
+      //   this.geojson = response.data;
+      //   console.log(response.data, 'response.data');
+      // }
+      // const config = { showLoading: false };
+      // this.geojson = await get(url, config);
+      this.geojson = await get(url);
+      // console.log('this.geojson ', this.geojson);
       return;
     }
 

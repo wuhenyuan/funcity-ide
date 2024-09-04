@@ -145,8 +145,8 @@ import {
   PolygonGeojsonRightOptions
 } from '@/funcity/config/default';
 import { getLayerDataType } from '@/funcity/config/index';
+// import GeoJsonDecryptor from '@/funcity/utils/GeoJsonDecryptor';
 import * as funcityIde from '../../funcity';
-
 // 全局代理的数据
 const dom = ref();
 const router = useRouter();
@@ -1057,6 +1057,11 @@ watch(
 );
 onMounted(() => {
   window.loading.showLoading({ progress: 1 });
+  // const decryptor = new GeoJsonDecryptor();
+  // const { decrypte, decryptTime } = decryptor.loadFile(
+  //   'http://10.0.3.243:60034/version-test/test/point1.ftg'
+  // );
+  // console.log(decrypte, decryptTime);
   nextTick(() => {
     // 保存当前场景id
     state.id = Number(route.params.id);
