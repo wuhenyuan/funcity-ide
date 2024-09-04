@@ -20,6 +20,7 @@ const BASEURL = process.env.VITE_APP_API_BASE_URL;
 //   process.env.NODE_ENV === 'development'
 //     ? process.env.VITE_APP_API_BASE_URL
 //     : 'https://www.frontop.cloud/54321/';
+// 开放api 无需token校验
 const freeAPI = [
   '/bi-system/user/login',
   '/bi-system/user/register',
@@ -31,7 +32,10 @@ const freeAPI = [
   '/bi-system/scene/open',
   '/bi-system/largeScreen/openQuote',
   '/bi-system/application/isExists',
-  '/bi-system/application/isSuperAdmin'
+  '/bi-system/application/isSuperAdmin',
+  '/bi-system/tCityScenes/open/web/item',
+  '/bi-system/tCityScenes/open',
+  '/bi-system/tCityScenes/auth/open/city'
 ];
 const setRefreshToken = throttle(async (error, code, msg) => {
   // if (isExpire) true;

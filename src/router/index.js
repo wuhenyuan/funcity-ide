@@ -44,6 +44,11 @@ const routes = [
     component: () => import(/* webpackChunkName: "shareScreen" */ '@/views/view/shareScreen.vue')
   },
   {
+    path: '/linkLoseEfficacy',
+    name: 'linkLoseEfficacy',
+    component: () => import(/* webpackChunkName: "fail-1" */ '@/views/linkLoseEfficacy.vue')
+  },
+  {
     path: '/404',
     name: 'notfound',
     component: () => import(/* webpackChunkName: "fail-1" */ '@/views/404.vue')

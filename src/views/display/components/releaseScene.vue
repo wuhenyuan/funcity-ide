@@ -2,7 +2,7 @@
  * @ Author: Your name
  * @ Create Time: 2024-08-23 17:35:54
  * @ Modified by: Your name
- * @ Modified time: 2024-09-03 09:49:07
+ * @ Modified time: 2024-09-04 11:45:09
  * @ Description: 发布配置
  -->
 <template>
@@ -72,7 +72,10 @@ const handleRelease = (isPublish) => {
   });
 };
 const onClose = () => {
-  emits('close');
+  emits('close', {
+    status: state.status,
+    type: '发布'
+  });
 };
 watch(
   () => props.info,

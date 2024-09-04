@@ -8,7 +8,12 @@
 -->
 <template>
   <div class="ft-select">
-    <el-select v-model="modelData" :placeholder="placeholder" @change="handleChange">
+    <el-select
+      :multiple="props.multiple"
+      v-model="modelData"
+      :placeholder="placeholder"
+      @change="handleChange"
+    >
       <el-option
         v-for="item in dic"
         :key="item.value"
@@ -29,7 +34,9 @@ const props = defineProps({
   placeholder: { type: String, default: '请选择' },
   dic: { type: Array },
   // 是否可选
-  checkbox: { type: Boolean, default: false }
+  checkbox: { type: Boolean, default: false },
+  // 是否多选
+  multiple: { type: Boolean, default: false }
 });
 
 const emits = defineEmits(['update:modelValue']);

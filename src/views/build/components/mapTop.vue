@@ -200,9 +200,9 @@ const state = reactive({
         isSide: true
       },
       { id: 3, label: '导出图片', icon: 'iconfont-daochutupian', disabled: false, isSide: false },
-      { id: 4, label: '保存封面', icon: 'iconfont-picture', disabled: false, isSide: false },
+      { id: 4, label: '保存缩略图', icon: 'iconfont-picture', disabled: false, isSide: false }
       // { id: 4, label: '导入场景', icon: 'iconfont-daoru1', disabled: false },
-      { id: 5, label: '导出场景', icon: 'iconfont-daochuwenjian', disabled: false, isSide: false }
+      // { id: 5, label: '导出场景', icon: 'iconfont-daochuwenjian', disabled: false, isSide: false }
       // { id: 5, label: '返回场景', icon: 'iconfont-scenes', disabled: false },
       // { id: 6, label: '保存', icon: 'iconfont-save1', disabled: false }
     ]

@@ -680,4 +680,13 @@ textarea,
       color: var(--system-text-color);
     }
   }
+  .el-form-item {
+    margin-left: 0 !important;
+    padding-left: 0 !important;
+  }
+}
+.transmission-dialog {
+  .el-select {
+    width: 100% !important;
+  }
 }
