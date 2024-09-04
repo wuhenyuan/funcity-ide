@@ -2,7 +2,7 @@
  * @ Author: Your name
  * @ Create Time: 2024-08-21 16:33:35
  * @ Modified by: Your name
- * @ Modified time: 2024-09-04 11:40:37
+ * @ Modified time: 2024-09-04 17:23:09
  * @ Description: 场景分享
 -->
 <template>
@@ -198,11 +198,11 @@ const copyMessage = () => {
   const textRange = document.createElement('textarea');
 
   const innerText = `
-    场景名称：${state.name}
-    链接：${state.url}
-    密码：${state.hasPassword ? state.password : '无'}
-    有效期：${state.hasExpirationTime ? state.expirationTime : '永久'}
-    `;
+  场景名称：${state.name}
+链接：${state.url}
+密码：${state.hasPassword ? state.password : '无'}
+有效期：${state.hasExpirationTime ? state.expirationTime : '永久'}
+`;
   document.body.appendChild(textRange);
   textRange.value = innerText.trim();
   textRange.select();

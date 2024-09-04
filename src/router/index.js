@@ -62,9 +62,14 @@ const router = createRouter({
 // eslint-disable-next-line sonarjs/cognitive-complexity
 router.beforeEach((to, from, next) => {
   const userName = localStorage.getItem('userInfo');
+  // 绕过校验路由
+  const whiteList = ['/login', '/404', '/test', '/shareScreen', '/linkLoseEfficacy'];
   // 测试用-非BI环境下
   if (process.env.VITE_APP_PUBLIC_PATH === '/') {
-    if ((to.name !== 'Login' && !userName) || !to.name) {
+    // 当前to.name 包含whiteList时，不校验
+    if (!whiteList.includes(to.name)) {
+      next();
+    } else if ((to.name !== 'Login' && !userName) || !to.name) {
       next('/login');
     }
     next();
