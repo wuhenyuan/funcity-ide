@@ -72,22 +72,6 @@ const state = reactive({
       systemResouce: []
     },
     {
-      id: 2,
-      label: '倾斜摄影',
-      name: '3DTilesLayer',
-      template: Geo3DTilesLayerCom,
-      disabled: true,
-      systemResouce: []
-    },
-    // {
-    //   id: 3,
-    //   label: '高斯溅射',
-    //   name: 'gaussianSplatsLayer',
-    //   template: GaussianSplatsCom,
-    //   disabled: true,
-    //   systemResouce: []
-    // },
-    {
       id: 6,
       label: '矢量',
       name: '矢量',
@@ -117,7 +101,39 @@ const state = reactive({
       accept: acceptList[0],
       systemResouce: [4],
       typeList: [{ id: 1, label: '模型', value: 0 }]
+    },
+    {
+      id: 2,
+      label: '倾斜摄影',
+      name: '3DTilesLayer',
+      template: Geo3DTilesLayerCom,
+      disabled: true,
+      systemResouce: []
+    },
+    {
+      id: 3,
+      label: '点云',
+      name: '点云',
+      template: Geo3DTilesLayerCom,
+      disabled: true,
+      systemResouce: []
+    },
+    {
+      id: 4,
+      label: 'BIM',
+      name: 'BIM',
+      template: Geo3DTilesLayerCom,
+      disabled: true,
+      systemResouce: []
     }
+    // {
+    //   id: 3,
+    //   label: '高斯溅射',
+    //   name: 'gaussianSplatsLayer',
+    //   template: GaussianSplatsCom,
+    //   disabled: true,
+    //   systemResouce: []
+    // },
   ]
 });
 
