@@ -6,7 +6,7 @@ import '@maptalks/transcoders.crn';
 // eslint-disable-next-line import/no-extraneous-dependencies
 import '@maptalks/transcoders.ktx2';
 import { ThreeLayer } from 'maptalks.three';
-import FTHeatmap from '../../funcity/core/entity/point/ftHeatmap';
+import FTHeatmap from '../../funcity/core/entity/point/ftColHeatmap';
 
 // import { get } from '../../utils/http';
 import points from '../data/points.json';
@@ -86,6 +86,7 @@ export default class TestMap {
     });
     this.threeLayer.prepareToDraw = () => {
       const scene = this.threeLayer.getScene();
+      window.scenee = scene;
       const camera = this.threeLayer.getCamera();
       const renderder = this.threeLayer.getThreeRenderer();
       // const planeMaterial = new THREE.MeshBasicMaterial({
@@ -97,6 +98,17 @@ export default class TestMap {
 
       this.threeLayer.getThreeRenderer().shadowMap.enabled = true;
       this.addHeatmap();
+      // const threePosition = this.threeLayer.coordinateToVector3([113.56923176, 23.1237926], 100);
+      // console.log(threePosition);
+      // const geometry = new THREE.PlaneGeometry(100, 100);
+      // const material = new THREE.MeshBasicMaterial({
+      //   color: 0xffff00,
+      //   side: THREE.DoubleSide,
+      //   map: new THREE.TextureLoader().load('./images/test.webp')
+      // });
+      // const plane = new THREE.Mesh(geometry, material);
+      // plane.position.set(threePosition.x, threePosition.y, threePosition.z);
+      // scene.add(plane);
       // this.addLights();
       // this.addBuilding();
     };
@@ -116,8 +128,8 @@ export default class TestMap {
 
   createMap(containerId) {
     return new maptalks.Map(containerId, {
-      center: [113.36911863, 23.14496049],
-      zoom: 13,
+      center: [113.54787614, 22.80524484],
+      zoom: 12,
       baseLayer: this.createBaseLayer()
     });
   }

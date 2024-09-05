@@ -6,6 +6,7 @@ import {
   LinearFilter,
   sRGBEncoding,
   DoubleSide,
+  FrontSide,
   UniformsUtils,
   UniformsLib,
   ShaderMaterial,
@@ -17,33 +18,60 @@ import * as maptalks from 'maptalks';
 import { BaseObject } from 'maptalks.three';
 
 const vertexShader = `
+
+        uniform sampler2D heightMap;
+        uniform float time; 
+        uniform float mscstep; 
+        uniform float colHeight;
+        uniform float hdw;
         varying vec2 vUv;
-        varying vec3 pos;
+
+        float box(vec2 _st, vec2 _size, float _smoothEdges){
+          _size = vec2(0.5)-_size*0.5;
+          vec2 aa = vec2(_smoothEdges*0.5);
+          vec2 uv = smoothstep(_size,_size+aa,_st);
+          uv *= smoothstep(_size,_size+aa,vec2(1.0)-_st);
+          return uv.x*uv.y;
+        }
+
         void main() {
 			    vUv = uv;
-			      pos = position;
-		        gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+            vec3 pos1 = position;
+            vec2 puv = vec2(uv.x*mscstep,uv.y*mscstep*hdw);
+            vec3 color = vec3(box(vec2(fract(puv.x),fract(puv.y)),vec2(0.5),0.));
+            vec2 newuv = vec2(floor(puv.x) / mscstep,floor(puv.y) / mscstep / hdw);
+            vec4 heatcolor = texture2D(heightMap, newuv);
+            vec4 resultcolor = vec4( color * heatcolor.rgb, color.r * heatcolor.a* clamp(time,0.,1.));
+		        gl_Position = projectionMatrix * modelViewMatrix * vec4( pos1.x ,pos1.y,color.r *  pow(resultcolor.a *2.,2.7) * colHeight, 1. );
 		    }
       `;
+//		        gl_Position = projectionMatrix * modelViewMatrix * vec4( pos1.x ,pos1.y, resultcolor.a * step(0.3, ccc.r) *2., 1. );
 
 const fragmentShader = `
       uniform sampler2D heightMap;
       uniform float time; 
-      uniform float step; 
+      uniform float mscstep; 
       uniform float hdw; 
-      uniform float mscRadius;
       uniform float opacity; 
-      varying vec3 cl;
-      varying vec3 pos;
       varying vec2 vUv;
+
+      float box(vec2 _st, vec2 _size, float _smoothEdges){
+        _size = vec2(0.5)-_size*0.5;
+        vec2 aa = vec2(_smoothEdges*0.5);
+        vec2 uv = smoothstep(_size,_size+aa,_st);
+        uv *= smoothstep(_size,_size+aa,vec2(1.0)-_st);
+        return uv.x*uv.y;
+      }
+
       void main() {
         vec2 uv = vUv;
-        vec4 color = vec4(0.0);
-        uv = vec2(uv.x*step,uv.y*step*hdw);
-        float pct= distance(uv,vec2(floor(uv.x)+0.5,floor(uv.y)+0.5)) * mscRadius;
-        color = vec4(1.-clamp(pct,0.,.6));
-        vec4 colors = texture2D(heightMap, vec2(vUv.x * 1.,vUv.y * 1.));
-        gl_FragColor = vec4(colors.rgb * color.rgb, opacity * colors.a * color.a * clamp(time,0.,1.));
+
+        uv = vec2(uv.x*mscstep,uv.y*mscstep*hdw);
+
+        vec3 color = vec3(box(vec2(fract(uv.x),fract(uv.y)),vec2(0.6),0.));
+        vec2 newuv = vec2(floor(uv.x) / mscstep,floor(uv.y) / mscstep / hdw);
+        vec4 heatcolor = texture2D(heightMap, newuv);
+        gl_FragColor = vec4( color * heatcolor.rgb, 1. *heatcolor.a* color.r* clamp(time,0.,1.));
       }
     `;
 
@@ -107,10 +135,10 @@ export default class FtThreeHeatmap extends BaseObject {
     heatmapInstance.setData(heatMapData);
     heatmapInstance.repaint();
     this.heatmapInstance = heatmapInstance;
-    const texture = new CanvasTexture(heatmapInstance._renderer.canvas);
-    texture.minFilter = LinearFilter;
-    texture.magFilter = LinearFilter;
-    texture.encoding = sRGBEncoding;
+    const texture = new Texture(heatmapInstance._renderer.canvas);
+    // texture.minFilter = LinearFilter;
+    // texture.magFilter = LinearFilter;
+    // texture.encoding = sRGBEncoding;
     const { material, geometry } = this.getShaderMesh(texture);
     texture.needsUpdate = true;
     texture.dispose();
@@ -128,7 +156,7 @@ export default class FtThreeHeatmap extends BaseObject {
       new maptalks.Coordinate(center.geometry.coordinates),
       z
     );
-    const LeftTopPoint = this.options.layer.coordinateToVector3(
+    this.LeftTopPoint = this.options.layer.coordinateToVector3(
       new maptalks.Coordinate([bbox[0], bbox[1]]),
       z
     );
@@ -139,16 +167,17 @@ export default class FtThreeHeatmap extends BaseObject {
     this.heatmapCanvans = document.createElement('div');
     this.heatmapCanvans.id = 'myCanvas';
     this.heatmapCanvans.style.visibility = 'none';
-    this.meshWidth = (rightBottomPoint.x - LeftTopPoint.x) * 2;
-    this.meshHeight = rightBottomPoint.y - LeftTopPoint.y + (rightBottomPoint.x - LeftTopPoint.x);
+    this.meshWidth = (rightBottomPoint.x - this.LeftTopPoint.x) * 2;
+    this.meshHeight =
+      rightBottomPoint.y - this.LeftTopPoint.y + (rightBottomPoint.x - this.LeftTopPoint.x);
     document.body.appendChild(this.heatmapCanvans);
-    const canvaswidth = this.pixelratio + this.pixelratio;
-    const canvasheight =
+    this.canvaswidth = this.pixelratio + this.pixelratio;
+    this.canvasheight =
       (this.pixelratio / (bbox[2] - bbox[0])) * (bbox[3] - bbox[1]) + this.pixelratio;
-    this.heatmapCanvans.width = canvaswidth;
-    this.heatmapCanvans.style.width = `${canvaswidth}px`;
-    this.heatmapCanvans.height = canvasheight;
-    this.heatmapCanvans.style.height = `${canvasheight}px`;
+    this.heatmapCanvans.width = this.canvaswidth;
+    this.heatmapCanvans.style.width = `${this.canvaswidth}px`;
+    this.heatmapCanvans.height = this.canvasheight;
+    this.heatmapCanvans.style.height = `${this.canvasheight}px`;
     console.log(this.heatmapCanvans);
     const resPoints = [];
     points.features.forEach((item) => {
@@ -171,9 +200,9 @@ export default class FtThreeHeatmap extends BaseObject {
     const uniforms = {
       heightMap: { value: texture },
       time: { type: 'f', value: 0 },
-      step: { type: 'f', value: this.step },
+      mscstep: { type: 'f', value: this.step },
       hdw: { type: 'f', value: this.meshHeight / this.meshWidth },
-      mscRadius: { type: 'f', value: this.ismsc ? 1.5 : 0.01 },
+      colHeight: { type: 'f', value: this.colHeight ? this.colHeight : 1 },
       opacity: { type: 'f', value: this.style.opacity }
     };
     const material = new ShaderMaterial({
@@ -185,7 +214,12 @@ export default class FtThreeHeatmap extends BaseObject {
       uniformsNeedUpdate: true,
       fog: false
     });
-    const geometry = new PlaneGeometry(this.meshWidth, this.meshHeight);
+    const geometry = new PlaneGeometry(
+      this.meshWidth,
+      this.meshHeight,
+      this.meshWidth * 20,
+      this.meshHeight * 20
+    );
     return { material, geometry };
   }
 
@@ -195,11 +229,13 @@ export default class FtThreeHeatmap extends BaseObject {
     switch (type) {
       case 'gridSize':
         heatmap.material.uniforms.step.value = 10000 / value;
+        heatmap.material.uniforms.time = 0;
         this.step = 10000 / value;
         break;
-      case 'gridPattern':
-        heatmap.material.uniforms.mscRadius.value = value ? 1.5 : 0.01;
-        this.ismsc = value;
+      case 'colHeight':
+        heatmap.material.uniforms.colHeight.value = value ? value : 1;
+        heatmap.material.uniforms.time = 0;
+        this.colHeight = value;
         break;
       case 'heatmapradius':
         this.reflashMat('radius', value);
@@ -213,6 +249,7 @@ export default class FtThreeHeatmap extends BaseObject {
       case 'opacity':
         heatmap.material.uniforms.opacity.value = value;
         this.style.opacity = value;
+        heatmap.material.uniforms.time = 0;
         break;
 
       default:
@@ -251,9 +288,9 @@ export default class FtThreeHeatmap extends BaseObject {
     const uniforms = {
       heightMap: { value: texture },
       time: { type: 'f', value: 0 },
-      step: { type: 'f', value: this.step },
+      mscstep: { type: 'f', value: this.step },
       hdw: { type: 'f', value: this.meshHeight / this.meshWidth },
-      mscRadius: { type: 'f', value: this.ismsc ? 1.5 : 0.01 },
+      colHeight: { type: 'f', value: this.colHeight },
       opacity: { type: 'f', value: this.style.opacity }
     };
 
