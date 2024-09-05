@@ -3,7 +3,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-17 09:57:06
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-06-11 14:41:34
+ * @LastEditTime: 2024-09-05 16:11:28
  * @Description: 环境效果管理器
  */
 /* eslint-disable prefer-destructuring */
@@ -307,7 +307,7 @@ export default class EnvManager {
       get: (target, property) => target[property],
       set: (target, property, value) => {
         target[property] = value;
-        if (property === 'backgroundUrl') return true;
+        // if (property === 'backgroundUrl') return true;
         const skyboxLayer = this._map.getLayer('skyBox');
         if (!skyboxLayer) return 'cannot find skybox Layer';
         skyboxLayer.setSkyBox(target);

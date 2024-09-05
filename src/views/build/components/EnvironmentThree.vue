@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-31 14:20:50
- * @LastEditTime: 2024-09-02 12:01:12
+ * @LastEditTime: 2024-09-05 16:16:28
  * @LastEditors: chris.c Chris.C@frontop.cn
  * @Description: 场景设置
  * @FilePath: \funcity-ide\src\views\build\components\EnvironmentThree.vue
@@ -935,10 +935,7 @@ const handleSceneChange = (item, subItem) => {
     }
     envData.value[itemName].skyboxData.name = skyUpload?.name || '';
     envData.value[itemName].skyboxData.img = skyUpload?.dropList || [];
-    envData.value[itemName].skyboxData = {
-      name: skyUpload?.name || '',
-      img: skyUpload?.dropList || []
-    };
+
     state.envConfig[itemName].skyboxData = envData.value[itemName].skyboxData;
   }
   // 请求接口保存数据

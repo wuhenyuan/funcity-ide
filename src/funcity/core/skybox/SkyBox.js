@@ -3,7 +3,7 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2024-01-22 16:41:20
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-09-02 11:12:21
+ * @LastEditTime: 2024-09-02 12:09:03
  * @FilePath: \funcity-ide\src\funcity\core\skybox\index.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -61,7 +61,7 @@ class SkyBox {
     const { baseUrl } = this.viewer;
     // eslint-disable-next-line func-names
     threeLayerSky.setSkyBox = function (skyBoxConfig) {
-      const { enable, backgroundColor, skyboxData, backgroundType } = skyBoxConfig;
+      const { enable, backgroundColor, backgroundUrl, skyboxData, backgroundType } = skyBoxConfig;
       const scene = this.getScene();
       if (!scene) return;
       if (!enable) {
@@ -75,7 +75,7 @@ class SkyBox {
       }
       // 贴图
       let urls = [rightPng, leftPng, bottomPng, topPng, frontPng, backPng];
-      if (Array.isArray(skyboxData.img) && skyboxData.img.length > 0) {
+      if (backgroundUrl && Array.isArray(skyboxData.img) && skyboxData.img.length > 0) {
         if (typeof skyboxData.img === 'string') {
           urls = strToJson(skyboxData.img).map((v) => setMinioUrl(v.trim(), baseUrl));
         } else {
