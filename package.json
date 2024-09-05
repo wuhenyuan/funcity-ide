@@ -54,7 +54,7 @@
     "element-plus": "2.3.14",
     "events": "^3.3.0",
     "fast-deep-equal": "^2.0.1",
-    "funcity-ide": "^1.4.3",
+    "funcity-ide": "^1.4.12",
     "heatmap.js": "^2.0.5",
     "html2canvas": "^1.4.1",
     "javascript-obfuscator": "^4.1.0",
