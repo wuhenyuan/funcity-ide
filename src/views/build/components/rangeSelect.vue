@@ -368,7 +368,7 @@ const handleAdd = () => {
   };
   emits('click', params);
   // 关闭添加城市引导
-  window.cityGuideDriver.destroy();
+  window.cityGuideDriver?.destroy();
   state.activeHotProperties = [];
   state.selectCityCode = null;
   state.dropVisible = false;
