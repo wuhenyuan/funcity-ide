@@ -41,7 +41,7 @@ export default class GeoJsonDecryptor {
       // console.timeEnd(`Loading + Decryption Time for ${url}`); // 结束计时并输出时间
     } catch (error) {
       console.error('文件加载失败：', error);
-      alert('无法加载文件，请检查URL是否正确。');
+      // alert('无法加载文件，请检查URL是否正确。');
       return null;
     }
   }
@@ -111,7 +111,7 @@ export default class GeoJsonDecryptor {
       // GeoJsonDecryptor.downloadGeoJSON(geojson);
     } catch (error) {
       console.error('解析GeoJSON文件时出错：', error);
-      alert('解密后的文件不是有效的GeoJSON格式！');
+      // alert('解密后的文件不是有效的GeoJSON格式！');
     }
   }
 
