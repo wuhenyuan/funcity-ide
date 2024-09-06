@@ -464,6 +464,11 @@ export const layerPointsDic = [
     disabled: false
   },
   {
+    label: '柱状热力',
+    value: '柱状热力',
+    disabled: false
+  },
+  {
     label: '海量点',
     value: '海量点',
     disabled: false

@@ -392,7 +392,7 @@ export const PointGeojsonRightOptions = {
     blur: 30,
     // 透明度
     opacity: 1,
-    // 网格模式
+    // 热力图高度
     colHeight: 1,
     // 网格大小
     gridSize: 50
