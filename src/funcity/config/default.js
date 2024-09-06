@@ -381,6 +381,22 @@ export const PointGeojsonRightOptions = {
     // 网格大小
     gridSize: 50
   },
+  // 柱状热力图配置
+  colHeatmapStyle: {
+    // 热力半径
+    radius: 15,
+    // 色带
+    colors: { 0.4: 'blue', 0.6: 'cyan', 0.7: 'lime', 0.8: 'yellow', 1.0: 'red' },
+    // 权重字段
+    valuefield: '',
+    blur: 30,
+    // 透明度
+    opacity: 1,
+    // 网格模式
+    colHeight: 1,
+    // 网格大小
+    gridSize: 50
+  },
   modelStyle: {
     // 模型路径
     url: '',
