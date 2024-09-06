@@ -685,7 +685,8 @@ textarea,
     padding-left: 0 !important;
   }
 }
-.transmission-dialog {
+.transmission-dialog,
+.edit-dialog {
   .el-select {
     width: 100% !important;
   }

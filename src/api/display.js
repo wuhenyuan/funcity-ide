@@ -65,6 +65,17 @@ export const cityLayersinit = (moduleId, params) => {
     config: { showLoading: true }
   });
 };
+// 城市模板-查询
+export const getCityScenesList = (params, showLoading = false) => {
+  return request({
+    url: '/bi-system/tCityScenes/queryModel',
+    method: 'post',
+    data: {
+      ...params
+    },
+    config: { showLoading }
+  });
+};
 // 城市模板--发布
 export const cityScenePublish = (sceneId, isPublish = true, versionCode, showLoading = true) =>
   request({
