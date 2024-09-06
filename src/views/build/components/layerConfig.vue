@@ -1424,6 +1424,107 @@
                 />
               </el-form-item>
             </template>
+            <template v-if="state.data.rightSideOptions.renderType === '柱状热力'">
+              <el-form-item label="半径">
+                <ft-slider-input
+                  :min="0"
+                  :max="100"
+                  :step="1"
+                  type="input"
+                  showInput
+                  v-model="state.data.rightSideOptions.colHeatmapStyle.radius"
+                  @change="
+                    handleChange(
+                      'heatmapradius',
+                      state.data.rightSideOptions.colHeatmapStyle.radius,
+                      _
+                    )
+                  "
+                />
+              </el-form-item>
+              <el-form-item label="模糊度">
+                <ft-slider-input
+                  :min="0"
+                  :max="100"
+                  :step="1"
+                  type="input"
+                  showInput
+                  v-model="state.data.rightSideOptions.colHeatmapStyle.blur"
+                  @change="
+                    handleChange('heatmapblur', state.data.rightSideOptions.colHeatmapStyle.blur, _)
+                  "
+                />
+              </el-form-item>
+              <el-form-item label="透明度">
+                <ft-slider-input
+                  :min="0"
+                  :max="1"
+                  :step="0.01"
+                  type="input"
+                  showInput
+                  v-model="state.data.rightSideOptions.colHeatmapStyle.opacity"
+                  @change="
+                    handleChange(
+                      'heatmapopacity',
+                      state.data.rightSideOptions.colHeatmapStyle.opacity,
+                      _
+                    )
+                  "
+                />
+              </el-form-item>
+              <el-form-item label="权重字段">
+                <ft-input
+                  v-model="state.data.rightSideOptions.colHeatmapStyle.valuefield"
+                  @change="handleChange('heatmapvaluefield', state.data.rightSideOptions, _)"
+                />
+              </el-form-item>
+              <el-form-item label="热度色带">
+                <color-ribbon
+                  v-model="state.data.rightSideOptions.colHeatmapStyle.colors"
+                  @change="
+                    handleChange(
+                      'heatmapgradient',
+                      state.data.rightSideOptions.colHeatmapStyle.colors,
+                      _
+                    )
+                  "
+                />
+              </el-form-item>
+              <el-form-item label="热力图高度">
+                <ft-slider-input
+                  :min="0"
+                  :max="1000"
+                  :step="1"
+                  type="input"
+                  showInput
+                  v-model="state.data.rightSideOptions.colHeatmapStyle.colHeight"
+                  @change="
+                    handleChange(
+                      'colHeight',
+                      state.data.rightSideOptions.colHeatmapStyle.colHeight,
+                      _
+                    )
+                  "
+                />
+              </el-form-item>
+              <el-form-item label="网格大小">
+                <ft-slider-input
+                  :min="0"
+                  :max="100"
+                  :step="1"
+                  type="input"
+                  showInput
+                  v-model="state.data.rightSideOptions.colHeatmapStyle.gridSize"
+                  @change="
+                    handleChange(
+                      'gridSize',
+                      state.data.rightSideOptions.colHeatmapStyle.gridSize,
+                      _
+                    )
+                  "
+                />
+              </el-form-item>
+            </template>
             <template v-if="state.data.rightSideOptions.renderType === '三维热力'">
               <el-form-item label="半径">
                 <ft-slider-input
