@@ -15,6 +15,8 @@
     <div class="display-content flex">
       <menuGroup @click="handleClickGroup" :update="state.updateGroup" />
       <div class="content-right">
+        <!-- 精选模板 -->
+        <templateBox />
         <div class="main-header flex">
           <div class="flex">
             <!-- 排序 -->
@@ -66,7 +68,7 @@
             </el-input>
           </div>
         </div>
-        <div :class="['main-content', { flex: state.revealName === '平铺' }]">
+        <div :class="['main-content', { 'flex flex-wrap flex-row': state.revealName === '平铺' }]">
           <!-- 平铺 -->
           <template v-if="state.revealName === '平铺'">
             <div class="main-list" @click="state.showLayerDialog = true">
@@ -136,10 +138,10 @@
                         @click="handleUtils(item, index, '导出')"
                       ></span>
                     </el-tooltip>
-                    <!-- <el-tooltip content="修改">
+                    <!-- <el-tooltip content="编辑">
                       <span
                         class="iconfont iconfont-bianji fs-14"
-                        @click="handleEditDisplay(item, index)"
+                        @click="handleUtils(item, index, '编辑')"
                       ></span>
                     </el-tooltip> -->
                     <!-- <el-tooltip content="删除" v-if="userId == item.userId && item.type !== 3"> -->
@@ -189,14 +191,14 @@
               </el-table-column>
               <el-table-column property="createdTime" label="创建时间" width="130" />
               <el-table-column property="updatedTime" label="最后打开时间" width="130" />
-              <el-table-column property="size" label="场景分享地址" width="450">
+              <el-table-column property="size" label="场景分享地址">
                 <template #default="scope">
                   <span class="break-word" v-if="scope.row.shareStatus">{{
                     state.baseUrl + '/shareScene/' + scope.row.shareCode || '--'
                   }}</span>
                 </template>
               </el-table-column>
-              <el-table-column property="size" label="配置发布地址" width="450">
+              <el-table-column property="size" label="配置发布地址">
                 <template #default="scope">
                   <span class="break-word" v-if="scope.row.status">{{
                     state.baseUrl + scope.row.path
@@ -269,6 +271,8 @@
     :info="state.activeInfo"
     @close="state.isTransmission = false"
   />
+  <!-- 编辑 -->
+  <editScene v-if="state.isEdit" :visible="state.isEdit" @close="state.isEdit = false" />
 </template>
 
 <script setup>
@@ -292,6 +296,8 @@ import releaseScene from './components/releaseScene.vue';
 import UserInfoVue from './components/UserInfo.vue';
 import menuGroup from './components/menuGroup.vue';
 import transmission from './components/transmission.vue';
+import editScene from './components/editScene.vue';
+import templateBox from './components/templateBox.vue';
 
 const router = useRouter();
 const store = useStore();
@@ -302,6 +308,8 @@ const state = reactive({
   isRelease: false,
   // 分享弹窗显隐
   isShare: false,
+  // 编辑弹窗显隐
+  isEdit: false,
   activeInfo: {},
   activeIndex: -1,
   showLayerDialog: false,
@@ -339,7 +347,7 @@ const state = reactive({
 //   return userInfo.id;
 // });
 const getList = () => {
-  state.page.size = state.revealName === '平铺' ? 14 : 20;
+  state.page.size = state.revealName === '平铺' ? 9 : 20;
   cityScenesList(state.page).then((res) => {
     const { data } = res;
     if (data.code !== 200) return;
@@ -451,6 +459,9 @@ const handleUtils = (params, index, type) => {
         }
       });
       break;
+    case '编辑':
+      state.isEdit = true;
+      break;
     case '导出':
       exportFileJSON(params.config);
       break;
@@ -542,9 +553,9 @@ onMounted(() => {
       padding-top: 50px;
     }
     .content-right {
-      width: calc(100%);
+      width: calc(100% - 260px);
       height: 100%;
-      padding: 20px 60px;
+      padding: 20px 40px;
       box-sizing: border-box;
       .main-header {
         justify-content: space-between;
@@ -579,13 +590,14 @@ onMounted(() => {
           font-size: 14px;
           margin-right: 20px;
         }
-        .el-input {
-          margin-right: 20px;
-        }
+        // .el-input {
+        //   margin-right: 20px;
+        // }
       }
       .main-content {
         width: 100%;
-        height: calc(100% - 60px);
+        height: 510px;
+        // height: calc(100% - 60px);
         box-sizing: border-box;
         padding: 10px 0;
         overflow: auto;
@@ -596,9 +608,11 @@ onMounted(() => {
         .main-list {
           width: 296px;
           height: 197px;
-          margin: 14px 30px;
+          // margin: 14px 30px;
           margin-left: 0;
-          margin-right: 17px;
+          margin-top: 14px;
+          margin-bottom: 14px;
+          margin-right: calc((100% - 296px * 5) / 4);
           border-radius: 0 0 6px 6px;
           position: relative;
           display: flex;
@@ -612,6 +626,9 @@ onMounted(() => {
           font-family: Source Han Sans CN-Normal, Source Han Sans CN;
           border-width: 1px;
           border: 1px solid #181a24;
+          &:nth-child(5n + 5) {
+            margin-right: 0;
+          }
           .main-list__item {
             position: relative;
             height: calc(100% - 45px);
@@ -736,6 +753,11 @@ onMounted(() => {
       cursor: pointer;
       position: relative;
     }
+  }
+}
+:deep(.el-carousel) {
+  .el-carousel__arrow {
+    display: none;
   }
 }
 </style>
