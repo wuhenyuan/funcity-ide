@@ -17,7 +17,7 @@
     "updateFtCity": " yarn remove funcity-ide &&  yarn add funcity-ide",
     "rollup1": "rollup -c && cd public\\funcity-ide && npm version patch && npm publish ",
     "rollup": "rollup -c && yarn run output",
-    "jsdocs2md": "vuepress-jsdoc --source ./src/funcity --dist . --folder ./docs -w",
+    "jsdocs2md": "vuepress-jsdoc --source ./src/funcity --dist . --folder ./docs --exclude=\"./src/funcity/lib/**/*.js\" -w",
     "docs:dev": "vitepress dev docs",
     "docs:build": "vitepress build docs",
     "output": "javascript-obfuscator public/vendor/funcityTools.js --output public/vendor --compact true --self-defending false --debug-protection false --disable-console-output true --string-array true"
