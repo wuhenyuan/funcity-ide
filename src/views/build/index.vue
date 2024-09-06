@@ -887,7 +887,7 @@ const handleMenu = (params) => {
         downloadBase64Image(res, `${state.id}.jpg`);
       });
       break;
-    case '保存封面':
+    case '保存缩略图':
       buildMethod.saveSceneImage(0.2);
       break;
     case '导入场景':
