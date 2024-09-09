@@ -3,7 +3,7 @@
  * @Date: 2023-10-09 16:39:19
  * @LastEditTime: 2024-03-12 14:23:01
  * @LastEditors: su
- * @Description: 
+ * @Description:
  * @FilePath: \funcity-ide\src\views\display\index.vue
 -->
 <template>
@@ -171,9 +171,10 @@
           </template>
           <template v-else>
             <div class="operation-btns">
-              <el-button @click="handleDeleteBatch" class="purple"
-                ><i class="iconfont iconfont-shanchu1"></i> 删除</el-button
-              >
+              <el-button @click="handleDeleteBatch" class="purple">
+                <i class="iconfont iconfont-shanchu1"></i>
+                删除
+              </el-button>
               <!-- <el-button type="purple"><i class="iconfont iconfont-fabu1"></i> 发布</el-button> -->
             </div>
             <el-table
@@ -273,6 +274,12 @@
   />
   <!-- 编辑 -->
   <editScene v-if="state.isEdit" :visible="state.isEdit" @close="state.isEdit = false" />
+  <ExportComp
+    v-model="state.exportDialog"
+    v-if="state.exportDialog"
+    @close-export="state.exportDialog = false"
+    :export-data="{ info: state.exportCityInfo }"
+  />
 </template>
 
 <script setup>
@@ -288,9 +295,9 @@ import {
   cityScenesDelete,
   cityScenesDeleteBatch
 } from '@/api/display';
-import { exportFileJSON } from '@/utils/file';
 import { formatDate } from '@/utils/util';
 import { setMinioUrl } from '@/config';
+import ExportComp from '@/views/display/components/export.vue';
 import shareScene from './components/shareScene.vue';
 import releaseScene from './components/releaseScene.vue';
 import UserInfoVue from './components/UserInfo.vue';
@@ -310,6 +317,10 @@ const state = reactive({
   isShare: false,
   // 编辑弹窗显隐
   isEdit: false,
+  // 导出弹窗显隐
+  exportDialog: false,
+  // 导出的城市信息
+  exportCityInfo: {},
   activeInfo: {},
   activeIndex: -1,
   showLayerDialog: false,
@@ -463,7 +474,8 @@ const handleUtils = (params, index, type) => {
       state.isEdit = true;
       break;
     case '导出':
-      exportFileJSON(params.config);
+      state.exportDialog = true;
+      state.exportCityInfo = { exportCityID: params.id, exportCityName: params.name };
       break;
     default:
       break;

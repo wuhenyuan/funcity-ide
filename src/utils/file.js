@@ -9,7 +9,14 @@
  */
 import { getImageFromHdr } from '@/utils/hdrToImage';
 import { setMinioUrl } from '@/config';
+import { ElMessage, ElNotification } from 'element-plus';
 import JSZip from 'jszip';
+import { downloadFile, getFile, getJSFile } from '@/api/asset';
+import { fileContent, publicFileList } from '@/utils/fileString';
+import { deleteActive } from '@/utils/auth';
+// eslint-disable-next-line import/no-extraneous-dependencies
+import { saveAs } from 'file-saver';
+import { getCityLayersConfigList } from '@/api/build';
 
 export const downloadBase64Image = (base64, fileName) => {
   const a = document.createElement('a');
@@ -40,6 +47,227 @@ export const exportFileJSON = (data = {}, filename = 'dataJSON.json') => {
   a.href = window.URL.createObjectURL(blob);
   a.dataset.downloadurl = ['text/json', a.download, a.href].join(':');
   a.dispatchEvent(clickEvent);
+};
+
+// 默认配置
+let exportNotify = null;
+let outputName = '';
+const dist = 'resources/app/dist';
+const defaultPage = 'index.html';
+
+// 通知提示
+const setExportNotify = (isShow, name, progress) => {
+  if (isShow) {
+    if (progress) {
+      document.querySelector('.notification-info').innerHTML = `<div>
+           <div style="color: #555c75; font-size: 16px; font-weight: 600">导出进度</div>
+           ${name} 正在构建 <span style="color: #555c75; font-weight: 600">${progress}%</span>，请稍等!
+         </div>`;
+      return;
+    }
+    exportNotify = ElNotification({
+      title: '',
+      dangerouslyUseHTMLString: true,
+      message: `<div class="notification-info">
+                  <div style="color: #555c75; font-size: 16px; font-weight: 600">导出进度</div>
+                  ${name} 正在构建 <span style="color: #555c75; font-weight: 600">${
+        progress || parseInt(String(Math.random() * 10), 10)
+      }%</span>，请稍等!
+                </div>`,
+      customClass: 'el-notification-custom',
+      position: 'bottom-right',
+      duration: 0 // 显示时间, 毫秒。设为 0 则不会自动关闭
+    });
+  } else {
+    exportNotify.close();
+    exportNotify = null;
+    ElMessage({
+      type: 'success',
+      message: '导出完成，如果浏览器提示下载请允许！'
+    });
+  }
+};
+
+// 返回minio匹配的资源路径集合
+const returnMinioList = (str) => {
+  return [
+    ...new Set(
+      str.match(
+        /(?<=version-test\/).{1,100}\.(gif|svg|png|jpg|jpeg|webm|mp4|glb|gltf|hdr|CUBE|db|webp|mov|geojson)/gi
+      )
+    ),
+    ...new Set(str.match(/bi-city\/.{1,100}\.(geojson)/gi)),
+    ...new Set(str.match(/city-data\/.{1,100}\.(ftg)/gi))
+  ];
+};
+
+// 下载资源文件zip包
+const resDownloadFile = async (folder, fileName) => {
+  /**
+   * @param fileName 需要下载的文件名，多个文件，逗号隔开
+   * @param folder 需要下载的文件的上层目录
+   * @returns 输出一个zip包地址
+   */
+  // eslint-disable-next-line no-return-await
+  return await downloadFile({ folder, fileName }).then(async (res) => {
+    if (!res?.data?.result) return;
+    // eslint-disable-next-line consistent-return
+    return getFile(res.data.result.replace('version-test/', '')).then((file) => file.data);
+  });
+};
+
+const getPackageAssetsDir = (field) => {
+  const assetPaths = {
+    package_exe: 'resources/app/dist/assets',
+    package_nginx: 'html/assets',
+    default: 'assets'
+  };
+  return assetPaths[field] || assetPaths.default;
+};
+
+/**
+ * 下载本地资源库
+ * * @param {*} { zip, fileNameList }
+ * * @return {*}
+ */
+export const downloadFileForOffline = async ({
+  zip,
+  fileNameList,
+  publicFileLibrary,
+  outputType
+}) => {
+  const resource = await resDownloadFile('', [...new Set(fileNameList)].join(','));
+  setExportNotify(true, outputName, parseInt(String(Math.random() * 10 + 80), 10));
+  // 存放资源的目录
+  const assetsDir = zip.folder(getPackageAssetsDir(outputType));
+  const files = new window.File([resource], outputName, { type: 'zip' });
+  await assetsDir
+    .loadAsync(files)
+    .then(() => true)
+    .catch(() => false);
+
+  // 本地引用库
+  let addTotal = 0; // 文件插入时序
+  async function addPublicFileLibrary() {
+    // eslint-disable-next-line no-restricted-syntax
+    for await (const item of publicFileLibrary) {
+      try {
+        const data = await getJSFile(item.filepath);
+        setExportNotify(true, outputName, parseInt(String(Math.random() * 10 + 90), 10));
+        let fileDir =
+          outputType === 'package' ? zip : zip.folder(outputType === 'package_exe' ? dist : 'html');
+        // 目录分割
+        const fileDirArr = item.filedir.split('/');
+        // 目录创建
+        fileDirArr.forEach((dir) => {
+          if (dir) fileDir = fileDir.folder(dir);
+        });
+        // 目录下添加文件
+        fileDir.file(item.filename, data.data);
+      } catch (e) {
+        console.log('文件异常：', e);
+      } finally {
+        addTotal += 1;
+      }
+    }
+    // 添加文件结束后执行导出
+    if (addTotal === publicFileLibrary.length) {
+      await deleteActive('versionCode');
+      await setExportNotify(false);
+      // 在当前的文件夹级别生成一个完整的Zip文件
+      zip.generateAsync({ type: 'blob' }).then((content) => {
+        saveAs(content, `${outputName}.zip`);
+      });
+    }
+  }
+  await addPublicFileLibrary();
+};
+
+const outputZip = async (mode, outputType) => {
+  const zip = new JSZip();
+  let modeStr = JSON.stringify(mode);
+  const modeList = returnMinioList(modeStr); // 返回minio匹配的资源路径集合
+  modeStr = modeStr.replace(/version-test\//g, './assets/'); // 统一匹配资源路径
+  const publicFileLibrary = [...publicFileList];
+  const cdnFile = await getFile('assets/public/cdn-draco.zip').then((res) => res.data);
+  setExportNotify(true, outputName, parseInt(String(Math.random() * 10 + 50), 10));
+  switch (outputType) {
+    case 'package':
+      zip.file(
+        'view.js',
+        `const option = ${modeStr}; window.allCptsData = option.component; window.isHiddenLoading = option.isHiddenLoading;`
+      );
+      zip.file(defaultPage, fileContent(outputName));
+      await zip
+        .folder('public')
+        .loadAsync(cdnFile)
+        .then(() => true)
+        .catch(() => false);
+      break;
+    case 'package_exe':
+      // eslint-disable-next-line no-case-declarations
+      const electronFile = await getFile('assets/public/FrontopBI-win32-x64.zip').then(
+        (res) => res.data
+      );
+      setExportNotify(true, outputName, parseInt(String(Math.random() * 10 + 60), 10));
+      // 解压electron基础包并整合
+      await zip
+        .loadAsync(electronFile)
+        .then(() => true)
+        .catch(() => false);
+      await zip
+        .folder('resources/app/dist/public')
+        .loadAsync(cdnFile)
+        .then(() => true)
+        .catch(() => false);
+      zip
+        .folder(dist)
+        .file(
+          'view.js',
+          `const option = ${modeStr}; window.allCptsData = option.component; window.isHiddenLoading = option.isHiddenLoading;`
+        );
+      zip.folder(dist).file(defaultPage, fileContent(outputName));
+      break;
+    case 'package_nginx':
+      // eslint-disable-next-line no-case-declarations
+      const nginxFile = await getFile('assets/public/FunBI-nginx-x64.zip').then((res) => res.data);
+      setExportNotify(true, outputName, parseInt(String(Math.random() * 10 + 60), 10));
+      // 解压electron基础包并整合
+      await zip
+        .loadAsync(nginxFile)
+        .then(() => true)
+        .catch(() => false);
+      await zip
+        .folder('html/public')
+        .loadAsync(cdnFile)
+        .then(() => true)
+        .catch(() => false);
+      zip
+        .folder('html')
+        .file(
+          'view.js',
+          `const option = ${modeStr}; window.allCptsData = option.component; window.isHiddenLoading = option.isHiddenLoading;`
+        );
+      zip.folder('html').file(defaultPage, fileContent(outputName));
+      break;
+    default:
+      break;
+  }
+  await downloadFileForOffline({
+    zip,
+    fileNameList: modeList,
+    publicFileLibrary,
+    outputType
+  });
+};
+
+export const outputExportFile = async (id, name, type) => {
+  outputName = name || 'FunCity';
+  const outputType = type || 'package';
+  setExportNotify(true, outputName, 0);
+  await getCityLayersConfigList(id).then(async (res) => {
+    await outputZip(res.data.result[0], outputType);
+  });
 };
 
 /**
