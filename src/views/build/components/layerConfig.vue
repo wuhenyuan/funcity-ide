@@ -1245,7 +1245,7 @@
                     @change="handleChange('size', state.data.rightSideOptions.sparkStyle.size, _)"
                   />
                 </el-form-item>
-                <el-form-item label="最小缩放">
+                <el-form-item label="最小比例">
                   <ft-slider-input
                     :min="0"
                     :max="1"
