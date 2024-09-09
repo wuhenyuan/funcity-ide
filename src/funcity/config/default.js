@@ -433,6 +433,22 @@ export const PointGeojsonRightOptions = {
     gradient: { 0.25: 'rgb(0,1,200)', 0.55: 'rgb(0,255,0)', 0.85: 'yellow', 1.0: 'rgb(255,0,0)' },
     // 线框模式
     wireframe: false
+  },
+  // 闪烁点
+  sparkStyle: {
+    color: 0x70ddff,
+    size: 90, // 大小
+    heightFloat: 0, // 上下浮动 0-50
+    cycle: 1.5, // 缩放浮动周期 0 - Math.PI * 2
+    HCycle: 1.5, // 上下浮动周期 0 - Math.PI * 2
+    minR: 0.5, // 最小缩放值 0-1
+    opacity: 1.0, // 透明度 0-1
+    blur: 0.47, // 模糊度 0-1
+    // timeDiff: 0,
+    sizeAttenuation: true, // 随视角变化
+    isRdSFloat: true, // 随机尺寸浮动
+    isRdHFloat: false, // 随机上下浮动
+    bloom: true // 泛光
   }
 };
 // 面
