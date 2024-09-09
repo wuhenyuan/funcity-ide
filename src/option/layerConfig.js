@@ -454,6 +454,11 @@ export const layerPointsDic = [
     disabled: false
   },
   {
+    label: '荧光点',
+    value: '荧光点',
+    disabled: false
+  },
+  {
     label: '热力图',
     value: '热力图',
     disabled: false

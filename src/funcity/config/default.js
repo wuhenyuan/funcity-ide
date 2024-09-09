@@ -436,7 +436,7 @@ export const PointGeojsonRightOptions = {
   },
   // 闪烁点
   sparkStyle: {
-    color: 0x70ddff,
+    color: '#70ddff',
     size: 90, // 大小
     heightFloat: 0, // 上下浮动 0-50
     cycle: 1.5, // 缩放浮动周期 0 - Math.PI * 2
