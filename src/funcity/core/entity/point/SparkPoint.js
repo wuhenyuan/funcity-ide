@@ -68,7 +68,7 @@ class SparkPoint {
         color,
         speed: 0.01,
         size,
-        heightFloat,
+        heightFloat: this.viewer.threeLayer.altitudeToVector3(heightFloat, heightFloat).x,
         cycle,
         HCycle,
         minR,
@@ -99,6 +99,9 @@ class SparkPoint {
     let val = value;
     if (key === 'color') {
       val = new THREE144.Color(value);
+    }
+    if (key === 'heightFloat') {
+      val = this.viewer.threeLayer.altitudeToVector3(value, value).x;
     }
     this.layer.material.uniforms[keyMap[key]].value = val;
   }
