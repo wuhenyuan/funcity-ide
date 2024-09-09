@@ -36,7 +36,7 @@ export function getDateObj(time) {
   };
 }
 // Returns a formatted date and time string
-export const formatDate = (format = 'YYYY-MM-DD HH:mm:ss', time) => {
+export const formatDate = (format = 'YYYY-MM-DD HH:mm:ss', time = Date.now()) => {
   const { year, month, date, hour, minute, second, week } = getDateObj(time);
 
   const replaceMap = {

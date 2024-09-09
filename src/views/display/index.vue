@@ -138,12 +138,12 @@
                         @click="handleUtils(item, index, '导出')"
                       ></span>
                     </el-tooltip>
-                    <!-- <el-tooltip content="编辑">
+                    <el-tooltip content="编辑">
                       <span
                         class="iconfont iconfont-bianji fs-14"
                         @click="handleUtils(item, index, '编辑')"
                       ></span>
-                    </el-tooltip> -->
+                    </el-tooltip>
                     <!-- <el-tooltip content="删除" v-if="userId == item.userId && item.type !== 3"> -->
                     <el-tooltip content="删除">
                       <span
@@ -273,7 +273,13 @@
     @close="state.isTransmission = false"
   />
   <!-- 编辑 -->
-  <editScene v-if="state.isEdit" :visible="state.isEdit" @close="state.isEdit = false" />
+  <editScene
+    v-if="state.isEdit"
+    :visible="state.isEdit"
+    :info="state.activeInfo"
+    @update="updateEdit"
+    @close="state.isEdit = false"
+  />
   <ExportComp
     v-model="state.exportDialog"
     v-if="state.exportDialog"
@@ -286,7 +292,7 @@
 import { onMounted, reactive, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useStore } from 'vuex';
-// import { getActive } from '@/utils/auth';
+import { getActive } from '@/utils/auth';
 import addScene from '@/components/addScene.vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import {
@@ -330,10 +336,10 @@ const state = reactive({
   dropDownStatus: 'iconfont-shangjiantou',
   timeOrder: '使用时间降序',
   timeOrderList: [
-    { id: 1, label: '使用时间降序' },
-    { id: 2, label: '使用时间升序' },
-    { id: 3, label: '创建时间降序' },
-    { id: 4, label: '创建时间升序' }
+    { id: '1', label: '使用时间降序' },
+    { id: '2', label: '使用时间升序' },
+    { id: '3', label: '创建时间降序' },
+    { id: '4', label: '创建时间升序' }
   ],
   revealName: '平铺',
   projectActive: 1,
@@ -346,8 +352,10 @@ const state = reactive({
     current: 1,
     total: 1,
     name: '',
-    sortType: 2,
-    groupId: -2
+    sortType: '2',
+    groupId: -2,
+    stockType: 0,
+    userId: getActive('userInfo').id
   },
   activeMenu: 0,
   checkedArr: '',
@@ -480,18 +488,11 @@ const handleUtils = (params, index, type) => {
     default:
       break;
   }
-
-  console.log(
-    '%c [ params ]-349',
-    'font-size:13px; background:#01a227; color:#45e66b;',
-    params,
-    type
-  );
 };
 const handleOrderClick = (params) => {
   const activeOrder = state.timeOrderList.filter((item) => item.label === params)[0];
   state.page = {
-    size: state.page.size,
+    ...state.page,
     current: 1,
     total: 1,
     sortType: activeOrder?.id
@@ -520,6 +521,11 @@ const handleCloseDialog = (res) => {
     state.list[state.activeIndex].status = res.status;
     state.isRelease = false;
   }
+};
+// 场景卡片编辑
+const updateEdit = () => {
+  getList();
+  state.updateGroup = Date.now();
 };
 watch(
   () => store.state.active.activeOption,
