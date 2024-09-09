@@ -2,7 +2,7 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-11-07 16:07:10
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-07-11 15:38:59
+ * @LastEditTime: 2024-09-09 17:29:04
  * @FilePath: \funcity-ide\src\funcity\core\vtLayer\geoPointLayer.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -16,6 +16,7 @@ import ClusterPoint from '../entity/point/ClusterPoint';
 import UIPoint from '../entity/point/UIPoint';
 import FtHeatmap from '../entity/point/heatmap';
 import Heatmap3D from '../entity/point/Heatmap3D';
+import SparkPoint from '../entity/point/SparkPoint';
 // import { get } from '../../utils/axios';
 import GeoJsonDecryptor from '../../utils/GeoJsonDecryptor';
 
@@ -183,7 +184,7 @@ class GeoPointLayer {
   createPoint(geojson, config, options) {
     const { renderType } = config.rightSideOptions;
     if (
-      ['常规点', '点聚合', '热力图', '海量点', '模型点', '三维热力', '柱状热力'].includes(
+      ['常规点', '点聚合', '热力图', '海量点', '模型点', '三维热力', '柱状热力', '荧光点'].includes(
         renderType
       )
     ) {
@@ -209,6 +210,8 @@ class GeoPointLayer {
         np = new Heatmap3D(this.viewer, data, this.eventBus);
       } else if (renderType === '柱状热力') {
         np = new FtHeatmap(this.viewer, data, this.eventBus, 'col');
+      } else if (renderType === '荧光点') {
+        np = new SparkPoint(this.viewer, data, this.eventBus);
       }
       this.resource[config.id] = np;
     }
