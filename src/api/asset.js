@@ -8,6 +8,15 @@
  */
 import request from '@/utils/axios';
 
+const {
+  NODE_ENV,
+  VITE_APP_MINIO_BASE_URL,
+  VITE_APP_MINIO_DEFAULT_PREFIX,
+  VITE_APP_RESOURCE_BASE_URL
+} = process.env || {};
+const { WEB_APP_MINIO_BASE_URL, WEB_APP_MINIO_DEFAULT_PREFIX, WEB_APP_RESOURCE_BASE_URL } =
+  window.webconfig || {};
+
 // 分组列表数据
 export const getAssetsGroup = (base = `/minioGroup`) =>
   request({
@@ -197,4 +206,51 @@ export const getObjectSave = (data, loading = false) =>
       ...data
     },
     config: { showLoading: loading }
+  });
+
+/**
+ * getFile
+ * @param {*} url
+ * @returns
+ */
+export const getFile = (url) =>
+  request({
+    url:
+      (WEB_APP_MINIO_BASE_URL || VITE_APP_MINIO_BASE_URL) +
+      (WEB_APP_MINIO_DEFAULT_PREFIX || VITE_APP_MINIO_DEFAULT_PREFIX) +
+      url,
+    method: 'get',
+    timeout: 0,
+    responseType: 'blob'
+  });
+
+/**
+ * getJSFile
+ * @param {*} url
+ * @returns
+ */
+export const getJSFile = (url) =>
+  request({
+    url: `${
+      NODE_ENV === 'production'
+        ? WEB_APP_RESOURCE_BASE_URL || VITE_APP_RESOURCE_BASE_URL
+        : // eslint-disable-next-line no-restricted-globals
+          location.origin
+    }${url}`,
+    method: 'get',
+    timeout: 0,
+    responseType: 'blob'
+  });
+
+/**
+ * downloadFile
+ * @param {*} formData (fileName和folder)
+ * @returns 输出一个zip包地址
+ */
+export const downloadFile = (formData) =>
+  request({
+    url: '/bi-system/minio/downloadFile',
+    method: 'post',
+    timeout: 0,
+    data: formData
   });
