@@ -12,6 +12,7 @@ import Tube3 from './line/Tube3';
 import TubeLine from './line/TubeLine';
 import NormalPoint from './point/NormalPoint';
 import FtHeatmap from './point/heatmap';
+import FtColHeatmap from './point/ftColHeatmap';
 import ClusterPoint from './point/ClusterPoint';
 import ModelPoint from './point/ModelPoint';
 import GeoPolygon from './polygon/GeoPolygon';
@@ -21,6 +22,7 @@ export {
   RippleWallLine,
   NormalPoint,
   FtHeatmap,
+  FtColHeatmap,
   ClusterPoint,
   GeoPolygon,
   Tube3,
