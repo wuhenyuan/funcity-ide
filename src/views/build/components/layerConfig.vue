@@ -1184,6 +1184,153 @@
                 ></el-checkbox>
               </el-form-item> -->
             </template>
+            <template v-if="state.data.rightSideOptions.renderType === '荧光点'">
+              <ft-collapse-item title="浮动效果">
+                <el-form-item label="高度">
+                  <div class="flex">
+                    <ft-input
+                      type="number"
+                      v-model="state.data.rightSideOptions.altitude"
+                      :min="0"
+                      bottomLabel="静止高度"
+                      @change="handleChange('altitude', state.data.rightSideOptions.altitude, _)"
+                    />
+                    <ft-input
+                      type="number"
+                      v-model="state.data.rightSideOptions.sparkStyle.heightFloat"
+                      :min="0"
+                      bottomLabel="偏移高度"
+                      @change="
+                        handleChange(
+                          'heightFloat',
+                          state.data.rightSideOptions.sparkStyle.heightFloat,
+                          _
+                        )
+                      "
+                    />
+                  </div>
+                </el-form-item>
+                <el-form-item label="浮动频率">
+                  <ft-slider-input
+                    :min="0"
+                    :max="50"
+                    :step="1"
+                    type="input"
+                    showInput
+                    v-model="state.data.rightSideOptions.sparkStyle.HCycle"
+                    @change="
+                      handleChange('HCycle', state.data.rightSideOptions.sparkStyle.HCycle, _)
+                    "
+                  />
+                </el-form-item>
+                <el-form-item label="随机开始">
+                  <el-checkbox
+                    v-model="state.data.rightSideOptions.sparkStyle.isRdHFloat"
+                    @change="
+                      handleChange(
+                        'isRdHFloat',
+                        state.data.rightSideOptions.sparkStyle.isRdHFloat,
+                        _
+                      )
+                    "
+                  ></el-checkbox>
+                </el-form-item>
+              </ft-collapse-item>
+              <ft-collapse-item title="呼吸效果">
+                <el-form-item label="尺寸">
+                  <ft-input
+                    type="number"
+                    :min="0"
+                    v-model="state.data.rightSideOptions.sparkStyle.size"
+                    @change="handleChange('size', state.data.rightSideOptions.sparkStyle.size, _)"
+                  />
+                </el-form-item>
+                <el-form-item label="最小缩放">
+                  <ft-slider-input
+                    :min="0"
+                    :max="1"
+                    :step="0.01"
+                    type="input"
+                    showInput
+                    v-model="state.data.rightSideOptions.sparkStyle.minR"
+                    @change="handleChange('minR', state.data.rightSideOptions.sparkStyle.minR, _)"
+                  />
+                </el-form-item>
+                <el-form-item label="呼吸频率">
+                  <ft-slider-input
+                    :min="0"
+                    :max="50"
+                    :step="1"
+                    type="input"
+                    showInput
+                    v-model="state.data.rightSideOptions.sparkStyle.cycle"
+                    @change="handleChange('cycle', state.data.rightSideOptions.sparkStyle.cycle, _)"
+                  />
+                </el-form-item>
+                <el-form-item label="随机开始">
+                  <el-checkbox
+                    v-model="state.data.rightSideOptions.sparkStyle.isRdSFloat"
+                    @change="
+                      handleChange(
+                        'isRdSFloat',
+                        state.data.rightSideOptions.sparkStyle.isRdSFloat,
+                        _
+                      )
+                    "
+                  ></el-checkbox>
+                </el-form-item>
+              </ft-collapse-item>
+              <el-form-item label="边缘模糊">
+                <ft-slider-input
+                  :min="0"
+                  :max="1"
+                  :step="0.01"
+                  type="input"
+                  showInput
+                  v-model="state.data.rightSideOptions.sparkStyle.blur"
+                  @change="handleChange('blur', state.data.rightSideOptions.sparkStyle.blur, _)"
+                />
+              </el-form-item>
+              <el-form-item label="透明度">
+                <ft-slider-input
+                  :min="0"
+                  :max="1"
+                  :step="0.01"
+                  type="input"
+                  showInput
+                  v-model="state.data.rightSideOptions.sparkStyle.opacity"
+                  @change="
+                    handleChange('opacity', state.data.rightSideOptions.sparkStyle.opacity, _)
+                  "
+                />
+              </el-form-item>
+              <el-form-item label="颜色">
+                <ft-color-picker
+                  v-model="state.data.rightSideOptions.sparkStyle.color"
+                  format="rgb"
+                  showInput
+                  @change="handleChange('color', state.data.rightSideOptions.sparkStyle.color, _)"
+                />
+              </el-form-item>
+              <el-form-item label="发光">
+                <el-checkbox
+                  v-model="state.data.rightSideOptions.sparkStyle.bloom"
+                  @change="handleChange('bloom', state.data.rightSideOptions.sparkStyle.bloom, _)"
+                ></el-checkbox>
+              </el-form-item>
+              <el-form-item label="随视角变化">
+                <el-checkbox
+                  v-model="state.data.rightSideOptions.sparkStyle.sizeAttenuation"
+                  @change="
+                    handleChange(
+                      'sizeAttenuation',
+                      state.data.rightSideOptions.sparkStyle.sizeAttenuation,
+                      _
+                    )
+                  "
+                ></el-checkbox>
+              </el-form-item>
+            </template>
             <el-tabs
               v-model="state.data.rightSideOptions.ftMarkerType"
               @tab-change="handleChange('ftMarkerType', store.state.active.layerActive, _)"
