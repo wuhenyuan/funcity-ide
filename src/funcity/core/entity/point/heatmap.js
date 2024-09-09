@@ -16,6 +16,7 @@ import * as turf from '@turf/turf';
 import * as maptalks from 'maptalks';
 // import { HeatLayer } from 'maptalks.heatmap';
 import FtThreeHeatmap from './ftHeatmap';
+import FtColHeatmap from './ftColHeatmap';
 import { setMinioUrl } from '../../../config';
 
 /**
@@ -31,12 +32,13 @@ class FtHeatmap {
    * @param {Array} options.options.data - 需要展示的 GeoJSON 数据数组。
    * @param {Object} eventBus - 用于事件传递的事件总线，可选项
    */
-  constructor(viewer, options, eventBus) {
+  constructor(viewer, options, eventBus, type = 'normal') {
     this.viewer = viewer;
     this.geojson = options.options.data;
     this.extent = turf.bbox(this.geojson);
     this.map = viewer.map;
     this.eventBus = eventBus;
+    this.type = type;
     this.lyr = this.createByThree(options.config);
     this.getExtent = () => {
       return new maptalks.Extent(...this.extent);
@@ -70,9 +72,14 @@ class FtHeatmap {
 
   // three实现
   createByThree(config) {
-    const heatmap = new FtThreeHeatmap({ threeLayer: this.viewer.threeLayer }, this.geojson, {
-      config
-    });
+    const heatmap =
+      this.type === 'col'
+        ? new FtColHeatmap({ threeLayer: this.viewer.threeLayer }, this.geojson, {
+            config
+          })
+        : new FtThreeHeatmap({ threeLayer: this.viewer.threeLayer }, this.geojson, {
+            config
+          });
     heatmap.addTo(this.viewer.threeLayer);
     return heatmap;
   }
@@ -84,9 +91,15 @@ class FtHeatmap {
   resetHeatmap(rigthopt) {
     this.lyr.remove();
     this.viewer.threeLayer.removeMesh([this.lyr]);
-    const heatmap = new FtThreeHeatmap({ threeLayer: this.viewer.threeLayer }, this.geojson, {
-      rigthopt
-    });
+    const heatmap =
+      this.type === 'col'
+        ? new FtColHeatmap({ threeLayer: this.viewer.threeLayer }, this.geojson, {
+            rigthopt
+          })
+        : new FtThreeHeatmap({ threeLayer: this.viewer.threeLayer }, this.geojson, {
+            rigthopt
+          });
+
     heatmap.addTo(this.viewer.threeLayer);
     this.lyr = heatmap;
   }
@@ -122,6 +135,9 @@ class FtHeatmap {
         this.resetHeatmap(value);
         break;
       case 'gridPattern':
+        this.lyr.setOption(key, value);
+        break;
+      case 'colHeight':
         this.lyr.setOption(key, value);
         break;
       case 'gridSize':

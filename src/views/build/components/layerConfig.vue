@@ -1336,7 +1336,7 @@
               <el-form-item label="半径">
                 <ft-slider-input
                   :min="0"
-                  :max="100"
+                  :max="200"
                   :step="1"
                   type="input"
                   showInput
@@ -1353,7 +1353,7 @@
               <el-form-item label="模糊度">
                 <ft-slider-input
                   :min="0"
-                  :max="100"
+                  :max="200"
                   :step="1"
                   type="input"
                   showInput
@@ -1428,7 +1428,7 @@
               <el-form-item label="半径">
                 <ft-slider-input
                   :min="0"
-                  :max="100"
+                  :max="200"
                   :step="1"
                   type="input"
                   showInput
@@ -1445,7 +1445,7 @@
               <el-form-item label="模糊度">
                 <ft-slider-input
                   :min="0"
-                  :max="100"
+                  :max="200"
                   :step="1"
                   type="input"
                   showInput
@@ -1493,8 +1493,8 @@
               <el-form-item label="热力图高度">
                 <ft-slider-input
                   :min="0"
-                  :max="1000"
-                  :step="1"
+                  :max="5"
+                  :step="0.1"
                   type="input"
                   showInput
                   v-model="state.data.rightSideOptions.colHeatmapStyle.colHeight"

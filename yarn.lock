@@ -4971,6 +4971,11 @@ file-entry-cache@^6.0.1:
   dependencies:
     flat-cache "^3.0.4"
 
+file-saver@^2.0.5:
+  version "2.0.5"
+  resolved "http://10.0.3.242:4837/file-saver/-/file-saver-2.0.5.tgz#d61cfe2ce059f414d899e9dd6d4107ee25670c38"
+  integrity sha512-P9bmyZ3h/PRG+Nzga+rbdI4OEpNDzAVyy74uVO9ATgzLK6VtAsYybF/+TOCvrc0MO793d6+42lLyZTw7/ArVzA==
+
 file-set@^4.0.2:
   version "4.0.2"
   resolved "http://10.0.3.242:4837/file-set/-/file-set-4.0.2.tgz#8d67c92a864202c2085ac9f03f1c9909c7e27030"
@@ -5148,10 +5153,12 @@ fsevents@~2.3.2, fsevents@~2.3.3:
   resolved "http://10.0.3.242:4837/fsevents/-/fsevents-2.3.3.tgz#cac6407785d03675a2a5e1a5305c697b347d90d6"
   integrity sha512-5xoDfX+fL7faATnagmWPpbFtwh/R77WmMMqqHGS65C3vvB0YHrgF+B1YmZ3441tMj5n63k0212XNoJwzlhffQw==
 
-funcity-ide@^1.4.3:
-  version "1.4.3"
-  resolved "http://10.0.3.242:4837/funcity-ide/-/funcity-ide-1.4.3.tgz#c13362ce07c41a36fbda9730194703cf2ecc622f"
-  integrity sha512-7D9rFoWsX0BiZQv8PTBuwtGLGs62Z6x+KWP9t9NyUlYKAvcFAiErM1llW6kZYJu3FG51UZxz3525LiWEeKHV/w==
+funcity-ide@^1.4.12:
+  version "1.4.12"
+  resolved "http://10.0.3.242:4837/funcity-ide/-/funcity-ide-1.4.12.tgz#a9287d64d0954560f4aa7ceb07e369a281178b25"
+  integrity sha512-Is5Xk9OYu8YwwmfZFQgJFmuwTrYCkpo5m6KPl6KzQpYKxp2SxeBsS3JnUW0rhY8BqoK6orVULxSk735R3N0DRw==
+  dependencies:
+    patch-package "^8.0.0"
 
 function-bind@^1.1.2:
   version "1.1.2"

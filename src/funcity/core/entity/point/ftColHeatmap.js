@@ -38,7 +38,7 @@ const vertexShader = `
 			    vUv = uv;
             vec3 pos1 = position;
             vec2 puv = vec2(uv.x*mscstep,uv.y*mscstep*hdw);
-            vec3 color = vec3(box(vec2(fract(puv.x),fract(puv.y)),vec2(0.5),0.));
+            vec3 color = vec3(box(vec2(fract(puv.x),fract(puv.y)),vec2(0.55),0.));
             vec2 newuv = vec2(floor(puv.x) / mscstep,floor(puv.y) / mscstep / hdw);
             vec4 heatcolor = texture2D(heightMap, newuv);
             vec4 resultcolor = vec4( color * heatcolor.rgb, color.r * heatcolor.a* clamp(time,0.,1.));
@@ -68,10 +68,10 @@ const fragmentShader = `
 
         uv = vec2(uv.x*mscstep,uv.y*mscstep*hdw);
 
-        vec3 color = vec3(box(vec2(fract(uv.x),fract(uv.y)),vec2(0.6),0.));
+        vec3 color = vec3(box(vec2(fract(uv.x),fract(uv.y)),vec2(0.65),0.));
         vec2 newuv = vec2(floor(uv.x) / mscstep,floor(uv.y) / mscstep / hdw);
         vec4 heatcolor = texture2D(heightMap, newuv);
-        gl_FragColor = vec4( color * heatcolor.rgb, 1. *heatcolor.a* color.r* clamp(time,0.,1.));
+        gl_FragColor = vec4( color * heatcolor.rgb, opacity *heatcolor.a* color.r* clamp(time,0.,1.));
       }
     `;
 
@@ -84,9 +84,7 @@ const colorSpace = {
   '.8': '#FF3333'
 };
 
-export default class FtThreeHeatmap extends BaseObject {
-  //   static type = 'FTHeatmap';
-
+export default class FtColHeatmap extends BaseObject {
   constructor(viewer, geojson, options) {
     const opts = maptalks.Util.extend(
       {},
@@ -103,8 +101,8 @@ export default class FtThreeHeatmap extends BaseObject {
 
     this._initOptions(opts);
     const { rightSideOptions } = options.config;
-    const style = rightSideOptions.heatmapStyle;
-    this.ismsc = style.gridPattern;
+    const style = rightSideOptions.colHeatmapStyle;
+    this.colHeight = style.colHeight;
     this.step = 10000 / style.gridSize;
     this.calcPoints(opts.points, style);
     this.creatHeatMap({ ...opts, style });
@@ -145,6 +143,7 @@ export default class FtThreeHeatmap extends BaseObject {
     this._createMesh(geometry, material);
     this.object3d.__parent = this;
     this.getObject3d().position.copy(this.centerPt);
+    this.getObject3d().renderOrder = 1;
   }
 
   calcPoints(points) {
@@ -207,7 +206,7 @@ export default class FtThreeHeatmap extends BaseObject {
     };
     const material = new ShaderMaterial({
       side: DoubleSide,
-      uniforms: uniforms,
+      uniforms: UniformsUtils.merge([UniformsLib.fog, UniformsLib.lights, uniforms]),
       vertexShader,
       fragmentShader,
       transparent: true,
@@ -228,13 +227,13 @@ export default class FtThreeHeatmap extends BaseObject {
     if (!heatmap) return;
     switch (type) {
       case 'gridSize':
-        heatmap.material.uniforms.step.value = 10000 / value;
-        heatmap.material.uniforms.time = 0;
+        heatmap.material.uniforms.mscstep.value = 10000 / value;
+        heatmap.material.uniforms.time.value = 0;
         this.step = 10000 / value;
         break;
       case 'colHeight':
         heatmap.material.uniforms.colHeight.value = value ? value : 1;
-        heatmap.material.uniforms.time = 0;
+        heatmap.material.uniforms.time.value = 0;
         this.colHeight = value;
         break;
       case 'heatmapradius':
@@ -249,7 +248,7 @@ export default class FtThreeHeatmap extends BaseObject {
       case 'opacity':
         heatmap.material.uniforms.opacity.value = value;
         this.style.opacity = value;
-        heatmap.material.uniforms.time = 0;
+        heatmap.material.uniforms.time.value = 0;
         break;
 
       default:
@@ -290,7 +289,7 @@ export default class FtThreeHeatmap extends BaseObject {
       time: { type: 'f', value: 0 },
       mscstep: { type: 'f', value: this.step },
       hdw: { type: 'f', value: this.meshHeight / this.meshWidth },
-      colHeight: { type: 'f', value: this.colHeight },
+      colHeight: { type: 'f', value: this.colHeight ? this.colHeight : 1 },
       opacity: { type: 'f', value: this.style.opacity }
     };
 

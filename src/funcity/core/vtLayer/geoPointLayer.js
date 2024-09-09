@@ -182,7 +182,11 @@ class GeoPointLayer {
 
   createPoint(geojson, config, options) {
     const { renderType } = config.rightSideOptions;
-    if (['常规点', '点聚合', '热力图', '海量点', '模型点', '三维热力'].includes(renderType)) {
+    if (
+      ['常规点', '点聚合', '热力图', '海量点', '模型点', '三维热力', '柱状热力'].includes(
+        renderType
+      )
+    ) {
       const optionsCopy = options;
       optionsCopy.data = geojson;
       const data = {
@@ -203,6 +207,8 @@ class GeoPointLayer {
         np = new ModelPoint(this.viewer, data, this.eventBus);
       } else if (renderType === '三维热力') {
         np = new Heatmap3D(this.viewer, data, this.eventBus);
+      } else if (renderType === '柱状热力') {
+        np = new FtHeatmap(this.viewer, data, this.eventBus, 'col');
       }
       this.resource[config.id] = np;
     }
