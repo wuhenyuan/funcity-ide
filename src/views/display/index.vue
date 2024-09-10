@@ -132,12 +132,12 @@
                       ></span>
                     </el-tooltip>
                     <!-- <el-tooltip content="导出" v-if="userId == item.userId && item.type !== 3"> -->
-                    <el-tooltip content="导出">
+                    <!-- <el-tooltip content="导出">
                       <span
                         class="iconfont iconfont-clouddownload fs-14"
                         @click="handleUtils(item, index, '导出')"
                       ></span>
-                    </el-tooltip>
+                    </el-tooltip> -->
                     <el-tooltip content="编辑">
                       <span
                         class="iconfont iconfont-bianji fs-14"
