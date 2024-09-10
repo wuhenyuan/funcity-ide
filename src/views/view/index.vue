@@ -26,7 +26,7 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onMounted, ref, reactive } from 'vue';
+import { computed, nextTick, onMounted, ref, reactive, defineProps } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { getCityLayersConfigList } from '@/api/build';
 import { getOpenCity } from '@/api/visual';
@@ -37,6 +37,10 @@ import mapControl from '../build/components/mapControl.vue';
 // const { ftcity } = window;
 // const { VITE_APP_MINIO_BASE_URL } = process.env;
 
+const props = defineProps({
+  hasPassword: { type: Boolean, default: false },
+  password: { type: String }
+});
 const router = useRouter();
 const route = useRoute();
 const store = useStore();
@@ -160,9 +164,11 @@ const initByEditorId = (id) => {
   // const isLoadScene = !this.main.isBuild || this.option.isInitLoading;
   // const largeScreenId = this.main.visual.id; // 用于多人协作其他子用户拥有权限访问
   if (state.isShare) {
-    getOpenCity({ id: state.id }).then((res) => {
-      initData(res);
-    });
+    getOpenCity({ id: state.id, hasPassword: props.hasPassword, password: props.password }).then(
+      (res) => {
+        initData(res);
+      }
+    );
   } else {
     getCityLayersConfigList(id.value).then((res) => {
       initData(res);

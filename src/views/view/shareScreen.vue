@@ -20,7 +20,7 @@
       </div>
     </template>
     <template v-else>
-      <viewIndex></viewIndex>
+      <viewIndex :hasPassword="state.hasPassword" :password="state.password"></viewIndex>
     </template>
   </div>
 </template>
