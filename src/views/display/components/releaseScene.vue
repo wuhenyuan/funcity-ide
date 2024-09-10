@@ -2,7 +2,7 @@
  * @ Author: Your name
  * @ Create Time: 2024-08-23 17:35:54
  * @ Modified by: Your name
- * @ Modified time: 2024-09-04 11:45:09
+ * @ Modified time: 2024-09-10 15:53:05
  * @ Description: 发布配置
  -->
 <template>
@@ -56,7 +56,8 @@ const state = reactive({
   status: false,
   name: '',
   url: '',
-  expirationTime: ''
+  expirationTime: '',
+  path: ''
 });
 const isVisible = computed(() => {
   return props.visible;
@@ -68,12 +69,14 @@ const handleRelease = (isPublish) => {
       const { VITE_APP_RESOURCE_BASE_URL } = process.env;
       state.url = VITE_APP_RESOURCE_BASE_URL + result.path;
       state.status = result.status;
+      state.path = result.path;
     }
   });
 };
 const onClose = () => {
   emits('close', {
     status: state.status,
+    path: state.path,
     type: '发布'
   });
 };
@@ -82,6 +85,7 @@ watch(
   (n) => {
     state.name = n.name;
     state.status = n.status;
+    state.path = n.path;
     state.url = n.status ? process.env.VITE_APP_RESOURCE_BASE_URL + n.path : '';
   },
   { deep: true }
@@ -92,7 +96,6 @@ watch(
     if (!n) {
       handleRelease(false);
     }
-    console.log('%c [ n ]-99', 'font-size:13px; background:#8ecdc5; color:#d2ffff;', n);
   }
 );
 </script>

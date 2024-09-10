@@ -464,19 +464,34 @@ const handleUtils = (params, index, type) => {
       state.isTransmission = true;
       break;
     case '复制':
-      cityScenesCopy({
-        ...params,
-        createdTime: formatDate(),
-        updatedTime: formatDate()
-      }).then((res) => {
-        try {
+      ElMessageBox.confirm(`是否确认复制该应用？`, '提示', {
+        cancelButtonText: '取消',
+        confirmButtonText: '确定',
+        type: 'warning'
+      }).then(() => {
+        cityScenesCopy({
+          ...params,
+          status: false,
+          hasPassword: false,
+          password: '',
+          shareStatus: false,
+          shareCode: '',
+          hasExpirationTime: false,
+          expirationTime: '',
+          groupId: 0,
+          createdTime: formatDate(),
+          updatedTime: formatDate()
+        }).then((res) => {
+          // try {
           ElMessage.success(res.data.message);
           state.page.current = 1;
           getList();
-        } catch {
-          ElMessage.error('复制场景失败！');
-        }
+          // } catch {
+          //   ElMessage.error('复制场景失败！');
+          // }
+        });
       });
+
       break;
     case '编辑':
       state.isEdit = true;
@@ -519,6 +534,7 @@ const handleCloseDialog = (res) => {
     state.isShare = false;
   } else if (type === '发布') {
     state.list[state.activeIndex].status = res.status;
+    state.list[state.activeIndex].path = res.path;
     state.isRelease = false;
   }
 };
