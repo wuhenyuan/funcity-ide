@@ -7,18 +7,43 @@
  * @FilePath: \funcity-ide\src\components\ft-element\index.js
  */
 import { upperFirst, camelCase } from 'lodash';
-import { defineAsyncComponent } from 'vue';
+import { defineAsyncComponent, createApp } from 'vue';
+import Loading from './loading.vue';
 
 const components = import.meta.glob('./*.vue');
+const $app = createApp(Loading);
+const $Loading = $app.mount(document.createElement('div'));
+
+setTimeout(() => {
+  document.body.appendChild($Loading.$el);
+}, 0);
 
 export default {
   install(app) {
     Object.keys(components).forEach((key) => {
-      const name = key.match(/\/([^/]*)\.\w+$/)[1];
-      app.component(
-        `ft${upperFirst(camelCase(name))}`,
-        defineAsyncComponent({ loader: components[key] })
-      );
+      // 判断当前key中是否包含loading.vue 包含则特殊处理
+      if (key.includes('loading.vue')) {
+        // eslint-disable-next-line no-param-reassign
+        app.config.globalProperties.$Loading = {
+          showLoading: (params) => {
+            Object.keys(params).forEach((item) => {
+              $Loading.$data[item] = params[item];
+            });
+            $Loading.$data.visable = true;
+          },
+          hideLoading: () => {
+            setTimeout(() => {
+              $Loading.$data.visable = false;
+            }, 500);
+          }
+        };
+      } else {
+        const name = key.match(/\/([^/]*)\.\w+$/)[1];
+        app.component(
+          `ft${upperFirst(camelCase(name))}`,
+          defineAsyncComponent({ loader: components[key] })
+        );
+      }
     });
   }
 };
