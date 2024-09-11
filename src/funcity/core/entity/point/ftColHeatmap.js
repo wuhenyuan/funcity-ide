@@ -114,7 +114,7 @@ export default class FtColHeatmap extends BaseObject {
   creatHeatMap(options) {
     const { style } = options;
     const heatMapData = {
-      max: style.valueField ? style.valueField : 1,
+      max: this.maxValue ? this.maxValue : 1,
       min: 0,
       data: this.heatmappoint
     };
@@ -146,7 +146,7 @@ export default class FtColHeatmap extends BaseObject {
     this.getObject3d().renderOrder = 1;
   }
 
-  calcPoints(points) {
+  calcPoints(points, style) {
     const bbox = turf.bbox(points);
     this.bbox = bbox;
     const center = turf.center(points);
@@ -179,7 +179,9 @@ export default class FtColHeatmap extends BaseObject {
     this.heatmapCanvans.style.height = `${this.canvasheight}px`;
     console.log(this.heatmapCanvans);
     const resPoints = [];
+    this.maxValue = 1;
     points.features.forEach((item) => {
+      const curValue = item.properties[style.valuefield] ? item.properties[style.valuefield] : 1;
       resPoints.push({
         x:
           ((item.geometry.coordinates[0] - bbox[0]) / (bbox[2] - bbox[0])) * this.pixelratio +
@@ -188,8 +190,9 @@ export default class FtColHeatmap extends BaseObject {
           ((item.geometry.coordinates[1] - bbox[1]) / (bbox[3] - bbox[1])) *
             ((this.pixelratio / (bbox[2] - bbox[0])) * (bbox[3] - bbox[1])) +
           this.pixelratio / 2,
-        value: 1
+        value: curValue
       });
+      this.maxValue = Math.max(this.maxValue, curValue);
     });
     console.log(resPoints);
     this.heatmappoint = resPoints;
@@ -213,12 +216,7 @@ export default class FtColHeatmap extends BaseObject {
       uniformsNeedUpdate: true,
       fog: false
     });
-    const geometry = new PlaneGeometry(
-      this.meshWidth,
-      this.meshHeight,
-      this.meshWidth * 20,
-      this.meshHeight * 20
-    );
+    const geometry = new PlaneGeometry(this.meshWidth, this.meshHeight, 3000, 3000);
     return { material, geometry };
   }
 
@@ -262,7 +260,7 @@ export default class FtColHeatmap extends BaseObject {
     this.style[type] = value;
     const { style } = this;
     const heatMapData = {
-      max: style.valueField ? style.valueField : 1,
+      max: this.maxValue ? this.maxValue : 1,
       min: 0,
       data: this.heatmappoint
     };
