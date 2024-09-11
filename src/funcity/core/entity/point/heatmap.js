@@ -94,10 +94,14 @@ class FtHeatmap {
     const heatmap =
       this.type === 'col'
         ? new FtColHeatmap({ threeLayer: this.viewer.threeLayer }, this.geojson, {
-            rigthopt
+            config: {
+              rightSideOptions: rigthopt
+            }
           })
         : new FtThreeHeatmap({ threeLayer: this.viewer.threeLayer }, this.geojson, {
-            rigthopt
+            config: {
+              rightSideOptions: rigthopt
+            }
           });
 
     heatmap.addTo(this.viewer.threeLayer);

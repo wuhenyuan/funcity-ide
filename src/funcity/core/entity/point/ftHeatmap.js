@@ -20,7 +20,7 @@ const vertexShader = `
         varying vec2 vUv;
         varying vec3 pos;
         void main() {
-			    vUv = uv;
+			    vUv = vec2(uv.x,1.-uv.y);
 			      pos = position;
 		        gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
 		    }
@@ -88,7 +88,7 @@ export default class FtThreeHeatmap extends BaseObject {
   creatHeatMap(options) {
     const { style } = options;
     const heatMapData = {
-      max: style.valueField ? style.valueField : 1,
+      max: this.maxValue ? this.maxValue : 1,
       min: 0,
       data: this.heatmappoint
     };
@@ -101,7 +101,6 @@ export default class FtThreeHeatmap extends BaseObject {
       blur: style ? resultBlur : '.8',
       radius: style ? style.radius : 28,
       valueField: 'value',
-      //   valueField: style ? style.valueField : 'value',
       gradient: curgra ? curgra : colorSpace
     });
     heatmapInstance.setData(heatMapData);
@@ -119,7 +118,7 @@ export default class FtThreeHeatmap extends BaseObject {
     this.getObject3d().position.copy(this.centerPt);
   }
 
-  calcPoints(points) {
+  calcPoints(points, style) {
     const bbox = turf.bbox(points);
     this.bbox = bbox;
     const center = turf.center(points);
@@ -151,7 +150,9 @@ export default class FtThreeHeatmap extends BaseObject {
     this.heatmapCanvans.style.height = `${canvasheight}px`;
     console.log(this.heatmapCanvans);
     const resPoints = [];
+    this.maxValue = 1;
     points.features.forEach((item) => {
+      const curValue = item.properties[style.valuefield] ? item.properties[style.valuefield] : 1;
       resPoints.push({
         x:
           ((item.geometry.coordinates[0] - bbox[0]) / (bbox[2] - bbox[0])) * this.pixelratio +
@@ -160,8 +161,9 @@ export default class FtThreeHeatmap extends BaseObject {
           ((item.geometry.coordinates[1] - bbox[1]) / (bbox[3] - bbox[1])) *
             ((this.pixelratio / (bbox[2] - bbox[0])) * (bbox[3] - bbox[1])) +
           this.pixelratio / 2,
-        value: 1
+        value: curValue
       });
+      this.maxValue = Math.max(this.maxValue, curValue);
     });
     console.log(resPoints);
     this.heatmappoint = resPoints;
@@ -226,7 +228,7 @@ export default class FtThreeHeatmap extends BaseObject {
     this.style[type] = value;
     const { style } = this;
     const heatMapData = {
-      max: style.valueField ? style.valueField : 1,
+      max: this.maxValue ? this.maxValue : 1,
       min: 0,
       data: this.heatmappoint
     };
@@ -238,7 +240,6 @@ export default class FtThreeHeatmap extends BaseObject {
       blur: style ? resultBlur : '.8',
       radius: style ? style.radius : 28,
       valueField: 'value',
-      //   valueField: style ? style.valueField : 'value',
       gradient: curgra ? curgra : colorSpace
     });
     heatmapInstance.setData(heatMapData);

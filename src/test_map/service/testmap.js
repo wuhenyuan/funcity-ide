@@ -6,7 +6,7 @@ import '@maptalks/transcoders.crn';
 // eslint-disable-next-line import/no-extraneous-dependencies
 import '@maptalks/transcoders.ktx2';
 import { ThreeLayer } from 'maptalks.three';
-import FTHeatmap from '../../funcity/core/entity/point/ftColHeatmap';
+import FTHeatmap from '../../funcity/core/entity/point/ftHeatmap';
 
 // import { get } from '../../utils/http';
 import points from '../data/points.json';
