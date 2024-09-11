@@ -35,9 +35,9 @@ const vertexShader = `
         }
 
         void main() {
-			    vUv = uv;
+			    vUv = vec2(uv.x,1.-uv.y);
             vec3 pos1 = position;
-            vec2 puv = vec2(uv.x*mscstep,uv.y*mscstep*hdw);
+            vec2 puv = vec2(vUv.x*mscstep,vUv.y*mscstep*hdw);
             vec3 color = vec3(box(vec2(fract(puv.x),fract(puv.y)),vec2(0.55),0.));
             vec2 newuv = vec2(floor(puv.x) / mscstep,floor(puv.y) / mscstep / hdw);
             vec4 heatcolor = texture2D(heightMap, newuv);
