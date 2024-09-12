@@ -1510,6 +1510,17 @@
                   "
                 />
               </el-form-item>
+              <el-form-item label="离地高度">
+                <ft-slider-input
+                  type="input"
+                  :min="0"
+                  :max="500"
+                  :step="1"
+                  showInput
+                  v-model="state.data.rightSideOptions.altitude"
+                  @change="handleChange('altitude', state.data.rightSideOptions.altitude, _)"
+                />
+              </el-form-item>
               <el-form-item label="透明度">
                 <ft-slider-input
                   :min="0"
@@ -1600,6 +1611,17 @@
                   @change="
                     handleChange('heatmapblur', state.data.rightSideOptions.colHeatmapStyle.blur, _)
                   "
+                />
+              </el-form-item>
+              <el-form-item label="离地高度">
+                <ft-slider-input
+                  type="input"
+                  :min="0"
+                  :max="500"
+                  :step="1"
+                  showInput
+                  v-model="state.data.rightSideOptions.altitude"
+                  @change="handleChange('altitude', state.data.rightSideOptions.altitude, _)"
                 />
               </el-form-item>
               <el-form-item label="透明度">
@@ -1693,6 +1715,17 @@
                   showInput
                   v-model="state.data.rightSideOptions.heatmap3DStyle.gridScale"
                   @change="handleChange('gridScale', state.data.rightSideOptions.heatmap3DStyle, _)"
+                />
+              </el-form-item>
+              <el-form-item label="离地高度">
+                <ft-slider-input
+                  type="input"
+                  :min="0"
+                  :max="500"
+                  :step="1"
+                  showInput
+                  v-model="state.data.rightSideOptions.altitude"
+                  @change="handleChange('altitude', state.data.rightSideOptions.altitude, _)"
                 />
               </el-form-item>
               <el-form-item label="透明度">
