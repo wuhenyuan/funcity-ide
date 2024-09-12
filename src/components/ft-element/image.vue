@@ -16,12 +16,16 @@
       <!-- <img v-else :src="getFileUrl(cardUrl)" alt="" /> -->
       <!-- 是否显示右上角图标 -->
       <div v-if="showTipImg" :class="`tip-img ${state.tipIcon}`"></div>
-      <div class="card-icon icon-copy" v-if="props.resourceType === 1">
-        <span class="iconfont iconfont-copy fs-14" @click.stop="emit('handleCopy')" />
-      </div>
-      <div class="card-icon icon-delete" v-if="props.resourceType === 1">
-        <span class="iconfont iconfont-shanchu1 fs-14" @click.stop="emit('handleDelete')" />
-      </div>
+      <el-tooltip content="复制">
+        <div class="card-icon icon-copy" v-if="props.resourceType === 1">
+          <span class="iconfont iconfont-copy fs-14" @click.stop="emit('handleCopy')" />
+        </div>
+      </el-tooltip>
+      <el-tooltip content="删除">
+        <div class="card-icon icon-delete" v-if="props.resourceType === 1">
+          <span class="iconfont iconfont-shanchu1 fs-14" @click.stop="emit('handleDelete')" />
+        </div>
+      </el-tooltip>
     </div>
     <div class="card-info flex flex-wrap flex-center" v-if="name">
       <el-input
@@ -43,11 +47,13 @@
         @mouseleave="state.activeEdit = null"
       >
         <span class="text-overflow">{{ name }}</span>
-        <div
-          class="iconfont iconfont-bianji"
-          v-if="state.activeEdit === name && props.resourceType === 1"
-          @click="showInput(name)"
-        />
+        <el-tooltip content="编辑">
+          <div
+            class="iconfont iconfont-bianji"
+            v-if="state.activeEdit === name && props.resourceType === 1"
+            @click="showInput(name)"
+          />
+        </el-tooltip>
       </div>
       <div class="card-item card-time text-overflow">{{ time.split(' ')[0] }}</div>
     </div>
