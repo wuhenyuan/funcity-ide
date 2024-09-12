@@ -69,7 +69,7 @@ export default class GeoPolygon {
         }
       } catch (error) {
         console.error('解密文件时发生错误:', error);
-        alert('解密过程中发生错误，请检查控制台以获取详细信息。');
+        // alert('解密过程中发生错误，请检查控制台以获取详细信息。');
         return;
       }
       // 获取数据

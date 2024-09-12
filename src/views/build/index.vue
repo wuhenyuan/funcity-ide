@@ -163,6 +163,8 @@ const menu = {
   矢量切片: '矢量切片',
   geojson: 'geojson',
   倾斜摄影: '3Dtileslayer',
+  BIM: 'BIM',
+  点云: 'pointcloudlayer',
   高斯溅射: 'gaussianLayer',
   地形服务: '地形服务',
   model: 'model'
@@ -421,6 +423,12 @@ const buildMethod = {
         layerHandler.loadTiles(layerInfo);
       },
       '3DTilesLayer': () => {
+        layerHandler.load3DTiles(layerInfo);
+      },
+      pointcloudlayer: () => {
+        layerHandler.load3DTiles(layerInfo);
+      },
+      BimLayer: () => {
         layerHandler.load3DTiles(layerInfo);
       },
       矢量切片: () => {

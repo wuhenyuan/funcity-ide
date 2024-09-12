@@ -164,13 +164,17 @@ export default class Model extends BaseObject {
 
   // 计算缩放因子
   calculateScalingFactor(position) {
+    // 1定义地理上的固定距离为 100 米
     const geoDistance = 100; // 地理上的 100 米
-    // 使用传入的 position 而不是 this.options.rightSideOptions.position
+    // 2调用 this.viewer.threeLayer.distanceToVector3 方法
     const vector = this.viewer.threeLayer.distanceToVector3(geoDistance, geoDistance, position);
+    // 将转换后的向量的 x 方向分量（即三维空间中的 x 轴值）取出，用于计算缩放因子
     const x1 = vector.x;
     const x2 = vector.x;
     const x3 = vector.x;
+    // 3计算 x 方向的最大尺寸（在这里 x1, x2, x3 实际上是相同的值）
     const xSize = Math.max(x1, x2, x3); // 三维空间中的 x 方向尺寸
+    // 4返回三维空间中的 x 方向尺寸与地理距离之间的比率，作为缩放因子
     return xSize / geoDistance;
   }
 

@@ -13,6 +13,8 @@ import {
   ArcTilesDefault,
   GaussianSplatsDefault,
   Geo3DTilesDefault,
+  PointCloudDefault,
+  BimDefault,
   LineGeojsonRightOptions,
   PointGeojsonRightOptions,
   PolygonGeojsonRightOptions,
@@ -132,8 +134,30 @@ export default class DataGenerator {
     return defaultData;
   }
 
+  // 静态方法 generate3DTilesDefault，用于生成默认的 3D 瓦片数据结构
+  // 并根据传入的数据进行修改
   static generate3DTilesDefault(data) {
+    // 使用 cloneDeep 对 Geo3DTilesDefault 对象进行深拷贝，确保生成的数据不会
+    // 改变原始的 Geo3DTilesDefault 对象。深拷贝可以确保对对象中嵌套的数据结构进行独立复制。
     const defaultData = cloneDeep(Geo3DTilesDefault);
+
+    // 将传入的 data 对象中的 url 属性赋值给深拷贝后的 defaultData 对象的 rightSideOptions.url
+    // 这样可以保留其他默认的配置选项，只修改 URL。
+    defaultData.rightSideOptions.url = data.url;
+
+    // 返回修改后的 defaultData 对象，包含了新的 URL
+    return defaultData;
+  }
+
+  // 00点云
+  static generatePointCloudDefault(data) {
+    const defaultData = cloneDeep(PointCloudDefault);
+    defaultData.rightSideOptions.url = data.url;
+    return defaultData;
+  }
+
+  static generateBimDefault(data) {
+    const defaultData = cloneDeep(BimDefault);
     defaultData.rightSideOptions.url = data.url;
     return defaultData;
   }
