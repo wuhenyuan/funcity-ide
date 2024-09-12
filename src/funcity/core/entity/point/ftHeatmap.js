@@ -79,16 +79,17 @@ export default class FtThreeHeatmap extends BaseObject {
     this.ismsc = style.gridPattern;
     this.step = 10000 / style.gridSize;
     this.calcPoints(opts.points, style);
-    this.creatHeatMap({ ...opts, style });
+    this.creatHeatMap({ ...opts, rightSideOptions });
 
     this.options.minZoom = this.options.options.minZoom;
     this.options.maxZoom = this.options.options.maxZoom;
   }
 
   creatHeatMap(options) {
-    const { style } = options;
+    const { rightSideOptions } = options;
+    const style = rightSideOptions.heatmapStyle;
     const heatMapData = {
-      max: 710,
+      max: this.maxValue ? this.maxValue : 1,
       min: 1,
       data: this.heatmappoint
     };
@@ -115,27 +116,31 @@ export default class FtThreeHeatmap extends BaseObject {
     texture.dispose();
     this._createMesh(geometry, material);
     this.object3d.__parent = this;
-    this.getObject3d().position.copy(this.centerPt);
+    this.getObject3d().position.copy(this.getCenterPoint(style.altitude ? style.altitude : 5));
+  }
+
+  getCenterPoint(height = 5) {
+    const z = this.options.layer.altitudeToVector3(height, height).x;
+    return this.options.layer.coordinateToVector3(
+      new maptalks.Coordinate(this.centerPt.geometry.coordinates),
+      z
+    );
   }
 
   calcPoints(points, style) {
-    const bbox = turf.bbox(points);
-    this.bbox = bbox;
-    const center = turf.center(points);
+    const formerbbox = turf.bbox(points);
     const z = this.options.layer.altitudeToVector3(5, 5).x;
-    this.centerPt = this.options.layer.coordinateToVector3(
-      new maptalks.Coordinate(center.geometry.coordinates),
-      z
-    );
+    this.centerPt = turf.center(points);
     const LeftTopPoint = this.options.layer.coordinateToVector3(
-      new maptalks.Coordinate([bbox[0], bbox[1]]),
+      new maptalks.Coordinate([formerbbox[0], formerbbox[1]]),
       z
     );
-    console.log(new maptalks.Coordinate([bbox[0], bbox[1]]));
     const rightBottomPoint = this.options.layer.coordinateToVector3(
-      new maptalks.Coordinate([bbox[2], bbox[3]]),
+      new maptalks.Coordinate([formerbbox[2], formerbbox[3]]),
       z
     );
+    const bbox = [LeftTopPoint.x, LeftTopPoint.y, rightBottomPoint.x, rightBottomPoint.y];
+    this.bbox = bbox;
     this.heatmapCanvans = document.createElement('div');
     this.heatmapCanvans.id = 'myCanvas';
     this.heatmapCanvans.style.visibility = 'none';
@@ -154,12 +159,14 @@ export default class FtThreeHeatmap extends BaseObject {
     let sumValue = 0;
     points.features.forEach((item) => {
       const curValue = item.properties[style.valuefield] ? item.properties[style.valuefield] : 1;
+      const curpoint = this.options.layer.coordinateToVector3(
+        new maptalks.Coordinate([item.geometry.coordinates[0], item.geometry.coordinates[1]]),
+        z
+      );
       resPoints.push({
-        x:
-          ((item.geometry.coordinates[0] - bbox[0]) / (bbox[2] - bbox[0])) * this.pixelratio +
-          this.pixelratio / 2,
+        x: ((curpoint.x - bbox[0]) / (bbox[2] - bbox[0])) * this.pixelratio + this.pixelratio / 2,
         y:
-          ((item.geometry.coordinates[1] - bbox[1]) / (bbox[3] - bbox[1])) *
+          ((curpoint.y - bbox[1]) / (bbox[3] - bbox[1])) *
             ((this.pixelratio / (bbox[2] - bbox[0])) * (bbox[3] - bbox[1])) +
           this.pixelratio / 2,
         value: curValue
@@ -218,7 +225,9 @@ export default class FtThreeHeatmap extends BaseObject {
         heatmap.material.uniforms.opacity.value = value;
         this.style.opacity = value;
         break;
-
+      case 'altitude':
+        heatmap.position.copy(this.getCenterPoint(value));
+        break;
       default:
         break;
     }

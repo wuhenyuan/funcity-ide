@@ -83,6 +83,7 @@ class Heatmap3D {
     );
     this.viewer.threeLayer.addMesh(this.heatmap);
     this.heatmap.getObject3d().scale.z = style.height || 1;
+    this.setAltitude(style.altitude || 1);
     window.htmap = this.heatmap;
     window.htmaper = this;
   }
@@ -164,6 +165,7 @@ class Heatmap3D {
     this.updateMaterial('wireframe', !!style.wireframe);
     this.viewer.threeLayer.addMesh(this.heatmap);
     this.heatmap.getObject3d().scale.z = style.height || 1;
+    this.setAltitude(style.altitude || 1);
   }
 
   /**
