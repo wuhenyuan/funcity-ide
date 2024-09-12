@@ -746,7 +746,36 @@ export const ArcTilesDefault = {
     }
   }
 };
-
+// bim
+export const BimDefault = {
+  type: 'BimLayer',
+  name: 'BIM',
+  id: '3DLayer',
+  enable: true,
+  layerType: 'BimTiles',
+  rightSideOptions: {
+    maxGPUMemory: 4096,
+    maximumScreenSpaceError: 8,
+    offset: [0, 0],
+    url: '',
+    heightOffset: 0
+  }
+};
+// 00点云
+export const PointCloudDefault = {
+  type: 'pointcloudlayer',
+  name: '点云',
+  id: '3DLayer',
+  enable: true,
+  layerType: 'PointCloudTiles',
+  rightSideOptions: {
+    maxGPUMemory: 4096,
+    maximumScreenSpaceError: 8,
+    offset: [0, 0],
+    url: '',
+    heightOffset: 0
+  }
+};
 export const Geo3DTilesDefault = {
   type: '3DTilesLayer',
   name: '倾斜摄影',
@@ -759,24 +788,8 @@ export const Geo3DTilesDefault = {
     offset: [0, 0],
     url: '',
     heightOffset: 0
-    // ambientLight: [0.2, 0.2, 0.2],
-    // styleConfig: {
-    //   enable: false,
-    //   fillKey: '',
-    //   fillType: 'string',
-    //   filterArrString: {},
-    //   filterArrNumber: {
-    //     0: {
-    //       color: [1, 0, 0, 1]
-    //     },
-    //     200: {
-    //       color: [1, 1, 1, 1]
-    //     }
-    //   }
-    // }
   }
 };
-
 export const GaussianSplatsDefault = {
   type: 'GaussianSplatsLayer',
   name: '高斯溅射',

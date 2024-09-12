@@ -46,6 +46,8 @@
 import { onMounted, reactive } from 'vue';
 import tileLayerCom from '@/components/layer/components/tileLayer.vue';
 import Geo3DTilesLayerCom from '@/components/layer/components/Geo3DTilesLayer.vue';
+import PointCloudLayerForm from '@/components/layer/components/PointCloudLayer.vue';
+import BimLayerForm from '@/components/layer/components/BimLayer.vue';
 // import GaussianSplatsCom from '@/components/layer/components/GaussianSplats.vue';
 import resouceDialog from '@/components/resouceDialog/index.vue';
 import { acceptList, gaussianType } from '@/option/config';
@@ -114,7 +116,7 @@ const state = reactive({
       id: 3,
       label: '点云',
       name: '点云',
-      template: Geo3DTilesLayerCom,
+      template: PointCloudLayerForm,
       disabled: true,
       systemResouce: []
     },
@@ -122,7 +124,7 @@ const state = reactive({
       id: 4,
       label: 'BIM',
       name: 'BIM',
-      template: Geo3DTilesLayerCom,
+      template: BimLayerForm,
       disabled: true,
       systemResouce: []
     }

@@ -222,6 +222,12 @@ export default class LayerHandler {
       case '3DTilesLayer':
         this.load3DTiles(config);
         break;
+      case 'pointcloudlayer':
+        this.load3DTiles(config);
+        break;
+      case 'BimLayer':
+        this.load3DTiles(config);
+        break;
       case '矢量切片':
         break;
       case '地形服务':
@@ -413,6 +419,18 @@ export default class LayerHandler {
             this.getTileByOpt(curlayer).map.fitExtent(extent);
           }
           break;
+        case 'pointcloudlayer':
+          if (layer.layerType === 'PointCloudTiles') {
+            const extent = this.getTileByOpt(curlayer).layer.getExtent(0);
+            this.getTileByOpt(curlayer).map.fitExtent(extent);
+          }
+          break;
+        case 'BimLayer':
+          if (layer.layerType === 'BimTiles') {
+            const extent = this.getTileByOpt(curlayer).layer.getExtent(0);
+            this.getTileByOpt(curlayer).map.fitExtent(extent);
+          }
+          break;
         case 'geojson':
           this.getLaborByType(curlayer).fitExtent(curlayer);
           break;
@@ -453,6 +471,12 @@ export default class LayerHandler {
           this.getTileByOpt(curlayer).switchVisible(isBool);
           break;
         case '3DTilesLayer':
+          this.getTileByOpt(curlayer).switchVisible(isBool);
+          break;
+        case 'BimLayer':
+          this.getTileByOpt(curlayer).switchVisible(isBool);
+          break;
+        case 'pointcloudlayer':
           this.getTileByOpt(curlayer).switchVisible(isBool);
           break;
         case 'ModelLayer':
@@ -518,6 +542,10 @@ export default class LayerHandler {
       this.getTileByOpt(config).update(config.id, 'rightSideOptions', config.rightSideOptions);
       // this.getLaborByType(config).update(config.id, 'rightSideOptions', config.rightSideOptions);
     } else if (config.type === '3DTilesLayer') {
+      this.getTileByOpt(config).update(config.id, 'rightSideOptions', config.rightSideOptions);
+    } else if (config.type === 'pointcloudlayer') {
+      this.getTileByOpt(config).update(config.id, 'rightSideOptions', config.rightSideOptions);
+    } else if (config.type === 'BimLayer') {
       this.getTileByOpt(config).update(config.id, 'rightSideOptions', config.rightSideOptions);
     } else if (config.type === 'GaussianSplatsLayer') {
       this.getLaborByType(config).update(config.id, 'rightSideOptions', config.rightSideOptions);

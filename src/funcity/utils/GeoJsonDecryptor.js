@@ -1,5 +1,3 @@
-// import { cloneDeep } from 'lodash';
-
 /**
  * 创建一个 GeoJsonDecryptor 实例。
  * @param {string} [prefix='ftb'] - 用于标识加密文件的前缀。
@@ -7,9 +5,6 @@
  * @class GeoJsonDecryptor
  * @classdesc 一个用于解密二进制数据并将其转换为 GeoJSON 格式的类。
  */
-
-// import { setMinioUrl } from '../../config';
-// import request from './axios';
 import { get } from './axios';
 
 export default class GeoJsonDecryptor {
@@ -47,7 +42,7 @@ export default class GeoJsonDecryptor {
   }
 
   /**
-   * 解密并将二进制数据转换为 GeoJSON 格式。
+   * 解密并将ftg转换为 GeoJSON 格式。
    * @param {ArrayBuffer} arrayBuffer - 要解密的二进制数据。
    */
   async decryptAndConvertToGeoJSON(arrayBuffer, url) {
@@ -57,22 +52,7 @@ export default class GeoJsonDecryptor {
     const prefixLength = this.prefix.length;
     const filePrefix = String.fromCharCode(...bytes.slice(0, prefixLength));
     if (filePrefix !== this.prefix) {
-      // alert('文件前缀不正确！');
-      // 线的返回
-      // const response = await request({
-      //   url,
-      //   method: 'get',
-      //   config: { showLoading: false }
-      // });
-      // if (response.data) {
-      //   // const data = await response.json();
-      //   this.geojson = response.data;
-      //   console.log(response.data, 'response.data');
-      // }
-      // const config = { showLoading: false };
-      // this.geojson = await get(url, config);
       this.geojson = await get(url);
-      // console.log('this.geojson ', this.geojson);
       return;
     }
 
@@ -103,8 +83,6 @@ export default class GeoJsonDecryptor {
       // 7. 解析字符串为JSON对象
       this.geojson = JSON.parse(geojsonText);
       // const geojson = JSON.parse(geojsonText);
-      // console.log('geojson111111', geojson);
-      // return JSON.parse(geojsonText);
       // console.log('geojson', geojson);
       // 8. 将解析后的 GeoJSON 数据重新保存为文件
       // GeoJsonDecryptor.downloadGeoJSON(geojson, url);
