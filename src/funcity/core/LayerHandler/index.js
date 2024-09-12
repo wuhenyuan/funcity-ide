@@ -4,7 +4,7 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-11-28 14:36:33
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-08-07 15:46:46
+ * @LastEditTime: 2024-09-12 14:19:58
  * @FilePath: \funcity-ide\src\funcity\core\LayerHandler\index.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -84,7 +84,11 @@ export default class LayerHandler {
               fileType: filetype,
               rightSideOptions,
               fileName: options.name,
-              url: `${process.env.VITE_APP_MINIO_DEFAULT_PREFIX}${options.minioUrl}`,
+              url: `${
+                this.viewer.funcity.options.prefix
+                  ? this.viewer.funcity.options.prefix
+                  : 'version-test/'
+              }${options.minioUrl}`,
               // styleParams.dataType === 'polygon'
               //   ? `version-test/${v.minioUrl}`
               //   : `${this.viewer.baseUrl}version-test/${v.minioUrl}`,
