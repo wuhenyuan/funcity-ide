@@ -68,7 +68,7 @@ const fragmentShader = `
 
         uv = vec2(uv.x*mscstep,uv.y*mscstep*hdw);
 
-        vec3 color = vec3(box(vec2(fract(uv.x),fract(uv.y)),vec2(0.65),0.));
+        vec3 color = vec3(box(vec2(fract(uv.x),fract(uv.y)),vec2(0.75),0.));
         vec2 newuv = vec2(floor(uv.x) / mscstep,floor(uv.y) / mscstep / hdw);
         vec4 heatcolor = texture2D(heightMap, newuv);
         gl_FragColor = vec4( color * heatcolor.rgb, opacity *heatcolor.a* color.r* clamp(time,0.,1.));
@@ -103,7 +103,7 @@ export default class FtColHeatmap extends BaseObject {
     const { rightSideOptions } = options.config;
     const style = rightSideOptions.colHeatmapStyle;
     this.colHeight = style.colHeight;
-    this.step = 10000 / style.gridSize;
+    this.step = 1000 / style.gridSize;
     this.calcPoints(opts.points, style);
     this.creatHeatMap({ ...opts, style });
 
@@ -115,7 +115,7 @@ export default class FtColHeatmap extends BaseObject {
     const { style } = options;
     const heatMapData = {
       max: this.maxValue ? this.maxValue : 1,
-      min: 0,
+      min: 1,
       data: this.heatmappoint
     };
     console.log(style);
@@ -179,7 +179,7 @@ export default class FtColHeatmap extends BaseObject {
     this.heatmapCanvans.style.height = `${this.canvasheight}px`;
     console.log(this.heatmapCanvans);
     const resPoints = [];
-    this.maxValue = 1;
+    let sumValue = 0;
     points.features.forEach((item) => {
       const curValue = item.properties[style.valuefield] ? item.properties[style.valuefield] : 1;
       resPoints.push({
@@ -192,9 +192,9 @@ export default class FtColHeatmap extends BaseObject {
           this.pixelratio / 2,
         value: curValue
       });
-      this.maxValue = Math.max(this.maxValue, curValue);
+      sumValue += curValue;
     });
-    console.log(resPoints);
+    this.maxValue = sumValue / 2;
     this.heatmappoint = resPoints;
   }
 
@@ -225,9 +225,9 @@ export default class FtColHeatmap extends BaseObject {
     if (!heatmap) return;
     switch (type) {
       case 'gridSize':
-        heatmap.material.uniforms.mscstep.value = 10000 / value;
+        heatmap.material.uniforms.mscstep.value = 1000 / value;
         heatmap.material.uniforms.time.value = 0;
-        this.step = 10000 / value;
+        this.step = 3000 / value;
         break;
       case 'colHeight':
         heatmap.material.uniforms.colHeight.value = value ? value : 1;
@@ -261,7 +261,7 @@ export default class FtColHeatmap extends BaseObject {
     const { style } = this;
     const heatMapData = {
       max: this.maxValue ? this.maxValue : 1,
-      min: 0,
+      min: 1,
       data: this.heatmappoint
     };
 
