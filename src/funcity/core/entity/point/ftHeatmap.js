@@ -71,7 +71,7 @@ export default class FtThreeHeatmap extends BaseObject {
       }
     );
     super();
-    this.pixelratio = 2048;
+    this.pixelratio = 1080;
 
     this._initOptions(opts);
     const { rightSideOptions } = options.config;
@@ -88,8 +88,8 @@ export default class FtThreeHeatmap extends BaseObject {
   creatHeatMap(options) {
     const { style } = options;
     const heatMapData = {
-      max: this.maxValue ? this.maxValue : 1,
-      min: 0,
+      max: 710,
+      min: 1,
       data: this.heatmappoint
     };
     console.log(style);
@@ -131,6 +131,7 @@ export default class FtThreeHeatmap extends BaseObject {
       new maptalks.Coordinate([bbox[0], bbox[1]]),
       z
     );
+    console.log(new maptalks.Coordinate([bbox[0], bbox[1]]));
     const rightBottomPoint = this.options.layer.coordinateToVector3(
       new maptalks.Coordinate([bbox[2], bbox[3]]),
       z
@@ -150,7 +151,7 @@ export default class FtThreeHeatmap extends BaseObject {
     this.heatmapCanvans.style.height = `${canvasheight}px`;
     console.log(this.heatmapCanvans);
     const resPoints = [];
-    this.maxValue = 1;
+    let sumValue = 0;
     points.features.forEach((item) => {
       const curValue = item.properties[style.valuefield] ? item.properties[style.valuefield] : 1;
       resPoints.push({
@@ -163,8 +164,9 @@ export default class FtThreeHeatmap extends BaseObject {
           this.pixelratio / 2,
         value: curValue
       });
-      this.maxValue = Math.max(this.maxValue, curValue);
+      sumValue += curValue;
     });
+    this.maxValue = sumValue / 2;
     console.log(resPoints);
     this.heatmappoint = resPoints;
   }
@@ -229,7 +231,7 @@ export default class FtThreeHeatmap extends BaseObject {
     const { style } = this;
     const heatMapData = {
       max: this.maxValue ? this.maxValue : 1,
-      min: 0,
+      min: 1,
       data: this.heatmappoint
     };
 
