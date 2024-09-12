@@ -125,6 +125,10 @@ class FtHeatmap {
       case 'heatmapgradient':
         this.lyr.setOption(key, value);
         break;
+      case 'altitude':
+        this.lyr.setOption(key, value);
+        break;
+
       case 'heatmapblur':
         this.lyr.setOption(key, value);
         break;
