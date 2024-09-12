@@ -72,7 +72,12 @@
               :fullInfo="item"
               @click="handleChoose(item)"
               @dblclick="handleSetModel(item)"
+              @handle-copy="handleChangeInfo(item, 'copy')"
+              @handle-delete="handleChangeInfo(item, 'delete')"
+              @handle-edit="handleSave"
+              :chooseID="state.chooseImg.id"
               :data="item"
+              :resourceType="state.activeHeader"
               :url="getUrlKey(item)"
               :name="item.name || item.label"
               :fileName="item.fileName"
@@ -106,11 +111,18 @@
 
 <script setup>
 import { onMounted, reactive, defineEmits, defineProps, watch, ref } from 'vue';
-import { getAssetsGroup, getVisualAssetDetailList, getObjectSave } from '@/api/asset';
+import {
+  getAssetsGroup,
+  getVisualAssetDetailList,
+  getObjectSave,
+  copyVisualAssetDetail,
+  deleteVisualAssetDetail,
+  updateVisualAssetsDetail
+} from '@/api/asset';
 import { getFileType, strToJson } from '@/utils/util';
 import { acceptList, acceptName, systemResourceMap } from '@/option/config';
 import uploadResouce from '@/components/resouceDialog/uploadResouce.vue';
-import { ElMessage } from 'element-plus';
+import { ElMessage, ElMessageBox } from 'element-plus';
 import { useStore } from 'vuex';
 
 const emits = defineEmits(['update:modelValue', 'clsoe', 'change']);
@@ -401,6 +413,51 @@ const setEmit = (params) => {
     emits('change', params);
   }
   handleClose();
+};
+
+const handleChangeInfo = (item, type) => {
+  ElMessageBox.confirm(`确认${type === 'copy' ? '复制' : '删除'}？`, '提示', {
+    cancelButtonText: '返回',
+    confirmButtonText: '确定',
+    type: 'warning'
+  })
+    .then(() => {
+      const operation = type === 'copy' ? copyVisualAssetDetail : deleteVisualAssetDetail;
+      operation({ id: item.id || '' })
+        .then((res) => {
+          if (res?.data.success) {
+            ElMessage.success('操作成功');
+            getAssetDetailList();
+          } else {
+            ElMessage.error(res?.data?.message || '操作失败');
+          }
+        })
+        .catch((error) => {
+          console.error('操作失败:', error);
+          ElMessage.error('操作过程中发生错误，请稍后重试');
+        });
+    })
+    .catch(() => {});
+};
+
+const handleSave = ({ id, name }) => {
+  const formdata = new FormData();
+  formdata.append('id', id);
+  formdata.append('name', name);
+  updateVisualAssetsDetail(formdata)
+    .then((res) => {
+      if (res?.data.success) {
+        ElMessage.success('修改成功');
+        getAssetDetailList();
+      } else {
+        ElMessage.error(res?.data?.message || '修改失败');
+      }
+    })
+    .catch((error) => {
+      console.error('修改失败:', error);
+      ElMessage.error('修改过程中发生错误，请稍后重试');
+    })
+    .catch(() => {});
 };
 
 const objectSave = (saveParams, item) => {
