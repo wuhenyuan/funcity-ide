@@ -16,24 +16,56 @@
       <!-- <img v-else :src="getFileUrl(cardUrl)" alt="" /> -->
       <!-- 是否显示右上角图标 -->
       <div v-if="showTipImg" :class="`tip-img ${state.tipIcon}`"></div>
+      <div class="card-icon icon-copy" v-if="props.resourceType === 1">
+        <span class="iconfont iconfont-copy fs-14" @click.stop="emit('handleCopy')" />
+      </div>
+      <div class="card-icon icon-delete" v-if="props.resourceType === 1">
+        <span class="iconfont iconfont-shanchu1 fs-14" @click.stop="emit('handleDelete')" />
+      </div>
     </div>
     <div class="card-info flex flex-wrap flex-center" v-if="name">
-      <div class="card-item card-label text-overflow">{{ name }}</div>
+      <el-input
+        v-if="state.editableNode"
+        class="node-label text-overflow"
+        v-model="state.editableNode"
+        @change="handleChangeLabel(state.editableNode)"
+        @blur="
+          state.editableNode = null;
+          state.activeEdit = null;
+        "
+        size="small"
+        ref="inputComp"
+      />
+      <div
+        class="card-item card-label text-overflow flex"
+        v-else
+        @mouseover="state.activeEdit = name"
+        @mouseleave="state.activeEdit = null"
+      >
+        <span class="text-overflow">{{ name }}</span>
+        <div
+          class="iconfont iconfont-bianji"
+          v-if="state.activeEdit === name && props.resourceType === 1"
+          @click="showInput(name)"
+        />
+      </div>
       <div class="card-item card-time text-overflow">{{ time.split(' ')[0] }}</div>
     </div>
   </div>
 </template>
 
 <script setup>
-import { defineProps, reactive, watch } from 'vue';
+import { defineProps, reactive, watch, defineEmits, ref, nextTick } from 'vue';
 import { getFileUrl, getVideoBase64 } from '@/utils/file';
 import { getFileType } from '@/utils/util';
 import { acceptList } from '@/option/config';
 import { getImageFromHdr } from '@/utils/hdrToImage';
 import { useStore } from 'vuex';
 import modelIcon from '@/assets/images/assets-icon-modal.png';
+import { ElMessage } from 'element-plus';
 
 const store = useStore();
+const emit = defineEmits(['handleCopy', 'handleDelete']);
 const props = defineProps({
   // 资源地址 必选
   url: { type: String, default: '' },
@@ -45,16 +77,41 @@ const props = defineProps({
   // 资源全部信息 可选
   fullInfo: { type: Object, default: () => {} },
   // 是否显示右上角图标
-  showTipImg: { type: Boolean, default: true }
+  showTipImg: { type: Boolean, default: true },
+  resourceType: { type: Number },
+  chooseID: { type: Number }
 });
+const inputComp = ref();
 
 const state = reactive({
   acceptInfo: acceptList,
   imgUrl: '',
   videoUrl: '',
   jsonUrl: '',
-  tipIcon: ''
+  tipIcon: '',
+  activeId: '',
+  activeEdit: '',
+  editableNode: ''
 });
+
+const handleChangeLabel = (e) => {
+  // 禁止事件穿透
+  const { event } = window;
+  event.stopPropagation();
+  if (!e) {
+    ElMessage.error('名称不能为空');
+  } else {
+    emit('handleEdit', { id: state.activeId, name: state.editableNode });
+    state.editableNode = null;
+  }
+};
+
+const showInput = (name) => {
+  state.editableNode = name;
+  nextTick(() => {
+    inputComp.value.focus();
+  });
+};
 
 const imageMethod = {
   setHdrImage(url) {
@@ -164,6 +221,14 @@ watch(
     immediate: true
   }
 );
+
+watch(
+  () => props.chooseID,
+  (n) => {
+    state.activeId = n;
+  },
+  { immediate: true }
+);
 </script>
 
 <style lang="scss" scoped>
@@ -207,7 +272,7 @@ watch(
 }
 .tip-img {
   position: absolute;
-  right: 5px;
+  left: 5px;
   top: 5px;
   width: 20px;
   height: 20px;
@@ -220,5 +285,32 @@ watch(
     -webkit-background-clip: text !important;
     -webkit-text-fill-color: transparent !important;
   }
+}
+.card-icon {
+  width: 22px;
+  height: 22px;
+  margin-left: 4px;
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  position: absolute;
+  top: 5px;
+  .iconfont {
+    color: #bcc9d4;
+  }
+}
+.icon-copy {
+  right: 30px;
+}
+.icon-delete {
+  right: 5px;
+}
+.card-icon:hover {
+  background-color: #404347;
+}
+.card-label {
+  justify-content: space-between;
 }
 </style>
