@@ -16,7 +16,7 @@ import { fileContent, publicFileList } from '@/utils/fileString';
 import { deleteActive } from '@/utils/auth';
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { saveAs } from 'file-saver';
-import { getCityLayersConfigList } from '@/api/build';
+import { getCityLayersConfigList, cityScenesQueryById } from '@/api/build';
 
 export const downloadBase64Image = (base64, fileName) => {
   const a = document.createElement('a');
@@ -93,11 +93,10 @@ const returnMinioList = (str) => {
   return [
     ...new Set(
       str.match(
-        /(?<=version-test\/).{1,100}\.(gif|svg|png|jpg|jpeg|webm|mp4|glb|gltf|hdr|CUBE|db|webp|mov|geojson)/gi
+        /(?<=version-test\/)[^"']{1,100}\.(gif|svg|png|jpg|jpeg|webm|mp4|glb|gltf|hdr|CUBE|db|webp|mov|geojson|ftg|fbx|splat|ply|ksplat)(?=["'])/gi
       )
     ),
-    ...new Set(str.match(/bi-city\/.{1,100}\.(geojson)/gi)),
-    ...new Set(str.match(/city-data\/.{1,100}\.(ftg)/gi))
+    ...new Set(str.match(/(?<=metahuman\/public\/)[^"']{1,100}\.(webm|png)(?=["'])/gi))
   ];
 };
 
@@ -189,7 +188,7 @@ const outputZip = async (mode, outputType) => {
   const modeList = returnMinioList(modeStr); // 返回minio匹配的资源路径集合
   modeStr = modeStr.replace(/version-test\//g, './assets/'); // 统一匹配资源路径
   const publicFileLibrary = [...publicFileList];
-  const cdnFile = await getFile('assets/public/cdn-draco.zip').then((res) => res.data);
+  const cdnFile = await getFile('assets/public/cdn-city-draco.zip').then((res) => res.data);
   setExportNotify(true, outputName, parseInt(String(Math.random() * 10 + 50), 10));
   switch (outputType) {
     case 'package':
@@ -264,9 +263,14 @@ const outputZip = async (mode, outputType) => {
 export const outputExportFile = async (id, name, type) => {
   outputName = name || 'FunCity';
   const outputType = type || 'package';
+  const data = { config: '', scenes: [] };
   setExportNotify(true, outputName, 0);
+  await cityScenesQueryById(id).then(async (res) => {
+    data.config = res.data.result;
+  });
   await getCityLayersConfigList(id).then(async (res) => {
-    await outputZip(res.data.result[0], outputType);
+    data.scenes = Array.isArray(res.data.result) ? res.data.result : [res.data.result];
+    await outputZip(data, outputType);
   });
 };
 

@@ -1,4 +1,5 @@
 // import { getTcpNoticeWebsocketUrl } from '@/utils/utils.js';
+// import { getActive } from '@/utils/auth';
 
 const { VITE_APP_PUBLIC_PATH } = process.env || {};
 const { WEB_APP_PUBLIC_PATH } = window.webconfig || {};
@@ -6,6 +7,7 @@ const publicPath = WEB_APP_PUBLIC_PATH || VITE_APP_PUBLIC_PATH;
 
 export const fileContent = (title = 'Frontop') => {
   const basePath = './public';
+  // const userInfo = getActive('userInfo') || {};
   return `<!DOCTYPE html>
           <html lang="en">
             <head>
@@ -18,6 +20,11 @@ export const fileContent = (title = 'Frontop') => {
               <meta http-equiv="Expires" content="0" />
               <script src="./view.js"></script>
               <script src="${basePath}/funcity-ide/ftcity.js"></script>
+              <link rel="stylesheet" href="${basePath}/components/style.css" />
+              <script src="${basePath}/cdn/vue/3.3.4/vue.global.min.js" charset="utf-8"></script>
+              <script src="${basePath}/cdn/vuex/4.0.0/vuex.global.min.js" charset="utf-8"></script>
+              <script src="${basePath}/lib/index.umd.js"></script>
+              <script src="${basePath}/components/components.umd.js"></script>
               <title>${title}</title>
               <style>
                 * {
@@ -30,30 +37,36 @@ export const fileContent = (title = 'Frontop') => {
                   height: 100vh;
                   width: 100vw;
                   overflow: hidden;
-                  pointer-events: none;
                 }
                 .maptalk-class {
                   height: 100%;
                   width: 100%;
                   display: block !important;
                   position: relative;
-                  div {
-                    position: absolute;
-                    height: 100%;
-                    width: 100%;
-                  }
                 }
               </style>
             </head>
             <body>
               <div
-                class="maptalk-class"
-                id="maptalkContainer"
+                class="maptalk-class cityView"
+                id="frontopApp"
               >
-                <div id="maptalkcanvas" class="maptalks-canvas"></div>
+                <frontop-cloud :option="option"></frontop-cloud>
               </div>
               <script>
-                console.log(window);
+                const app = Vue.createApp({
+                  data() {
+                    return {
+                      option: option
+                    };
+                  },
+                  components: {
+                    frontopCloud: window.frontopCloud,
+                    components: components
+                  }
+                });
+                app.use(frontopCloud, components.install(app));
+                app.mount("#frontopApp");
               </script>
             </body>
           </html>`;
@@ -73,5 +86,20 @@ export const publicFileList = [
     filename: 'favicon.svg',
     filedir: 'public',
     filepath: `${publicPath}favicon.svg`
+  },
+  {
+    filename: 'style.css',
+    filedir: 'public/components',
+    filepath: `${publicPath}components/style.css`
+  },
+  {
+    filename: 'components.umd.js',
+    filedir: 'public/components',
+    filepath: `${publicPath}components/components.umd.js`
+  },
+  {
+    filename: 'index.umd.js',
+    filedir: 'public/lib',
+    filepath: `${publicPath}lib/index.umd.js`
   }
 ];

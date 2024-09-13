@@ -11,7 +11,7 @@
         />
         <!-- <div class="custom-loading-text">{{ state.text }}</div> -->
         <div class="custom-loading-bar-box">
-          <div id="custom-loading-bar" :style="{ width: `${progress}%` }"></div>
+          <div id="custom-loading-bar" v-if="progress" :style="{ width: `${progress}%` }"></div>
         </div>
       </div>
     </div>
@@ -28,37 +28,28 @@ export default {
       spinner: 'el-icon-loading',
       zIndex: 9999,
       type: 'normal',
-      progress: 1
+      progress: 0
     };
   },
-  watch: {
-    progress(val) {
-      if (val >= 1 && this.type === 'map') this.setDelay();
-    }
-  },
   methods: {
+    showLoading: (params) => {
+      Object.keys(params).forEach((item) => {
+        this[item] = params[item];
+      });
+      this.visable = true;
+    },
     hideLoading() {
       setTimeout(() => {
         this.visable = false;
       }, 500);
     }
+  },
+  mounted() {
+    this.visable = false;
   }
 };
 </script>
 <style lang="scss" scoped>
-@keyframes loading {
-  0% {
-    left: 0;
-  }
-  50% {
-    left: 100%;
-    opacity: 0;
-  }
-  100% {
-    width: 0%;
-    opacity: 1;
-  }
-}
 #funCity-loading-mask {
   width: 100%;
   height: 100%;
@@ -105,10 +96,23 @@ export default {
       background-size: cover;
       background-repeat: no-repeat;
       background-position: center center;
-      transition: all 0.8s linear 0s;
+      transition: all 1s linear;
       width: 1%;
       position: relative;
       overflow: hidden;
+      animation: width 1s linear 0s;
+      -webkit-animation: all 1s linear 0s;
+      -webkit-animation-delay: 0s;
+      animation-delay: 0s;
+      -webkit-animation-delay: 0s;
+      // @keyframes width {
+      //   0% {
+      //     width: 1%;
+      //   }
+      //   100% {
+      //     width: 100%;
+      //   }
+      // }
       &::after {
         content: '';
         position: absolute;
@@ -120,7 +124,7 @@ export default {
         background: linear-gradient(90deg, rgba(255, 255, 255, 0.1), rgba(0, 202, 188, 0.1));
         overflow: hidden;
         box-shadow: 0 0 20px 2px rgba(255, 255, 255, 0.2);
-        animation: loading 3s ease-in-out 0s infinite;
+        animation: loading 1s ease-in-out 0s infinite;
         // -webkit-animation-duration: 0.5s;
         // -webkit-animation-fill-mode: both;
         // animation-duration: 0.85;

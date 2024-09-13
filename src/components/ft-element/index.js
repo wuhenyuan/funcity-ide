@@ -24,7 +24,7 @@ export default {
       // 判断当前key中是否包含loading.vue 包含则特殊处理
       if (key.includes('loading.vue')) {
         // eslint-disable-next-line no-param-reassign
-        app.config.globalProperties.$Loading = {
+        window.loading = {
           showLoading: (params) => {
             Object.keys(params).forEach((item) => {
               $Loading.$data[item] = params[item];
@@ -33,7 +33,12 @@ export default {
           },
           hideLoading: () => {
             setTimeout(() => {
-              $Loading.$data.visable = false;
+              if ($Loading.$data.progress < 100) {
+                window.loading.showLoading({ progress: 100 });
+              }
+              setTimeout(() => {
+                $Loading.$data.visable = false;
+              }, 1000);
             }, 500);
           }
         };

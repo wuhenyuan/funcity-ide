@@ -7,6 +7,8 @@
     "build:preproduction": "vite build --mode preproduction",
     "build:tencent": "vite build --mode tencent",
     "build:unicomfte": "vite build --mode unicomfte",
+    "build:lib": "vite build --mode lib",
+    "build:wc": "vite build --mode wc",
     "serve": "vite preview",
     "prepare": "husky install",
     "lint": "eslint --ext .js,.vue src",
