@@ -33,7 +33,7 @@ export default {
           },
           hideLoading: () => {
             setTimeout(() => {
-              if ($Loading.$data.progress < 100) {
+              if ($Loading.$data.progress < 100 && $Loading.$data.visable) {
                 window.loading.showLoading({ progress: 100 });
               }
               setTimeout(() => {
