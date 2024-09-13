@@ -6,7 +6,7 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-11-29 17:29:33
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-07-11 15:55:08
+ * @LastEditTime: 2024-09-13 18:03:59
  * @FilePath: \funcity-ide\src\funcity\core\entity\point\NormalPoint.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -72,12 +72,13 @@ class Heatmap3D {
         max,
         gridScale: style.gridScale || 10,
         size: style.size || 5,
-        gradient: style.gradient || {
-          0.25: 'rgb(0,1,200)',
-          0.55: 'rgb(0,255,0)',
-          0.85: 'yellow',
-          1.0: 'rgb(255,0,0)'
-        }
+        gradient: style.colors ||
+          style.gradient || {
+            0.25: 'rgb(0,1,200)',
+            0.55: 'rgb(0,255,0)',
+            0.85: 'yellow',
+            1.0: 'rgb(255,0,0)'
+          }
       },
       this.material
     );
@@ -151,12 +152,13 @@ class Heatmap3D {
         max,
         gridScale: style.gridScale || 10,
         size: style.size || 5,
-        gradient: style.gradient || {
-          0.25: 'rgb(0,1,200)',
-          0.55: 'rgb(0,255,0)',
-          0.85: 'yellow',
-          1.0: 'rgb(255,0,0)'
-        }
+        gradient: style.colors ||
+          style.gradient || {
+            0.25: 'rgb(0,1,200)',
+            0.55: 'rgb(0,255,0)',
+            0.85: 'yellow',
+            1.0: 'rgb(255,0,0)'
+          }
       },
       this.material
     );
@@ -195,6 +197,7 @@ class Heatmap3D {
       case 'size':
       case 'gridScale':
       case 'countProperty':
+      case 'colors':
       case 'gradient':
         this.reBuildHeatmap(val);
         break;
