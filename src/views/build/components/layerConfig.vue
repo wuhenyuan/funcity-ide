@@ -1760,8 +1760,8 @@
               </el-form-item>
               <el-form-item label="热度色带">
                 <color-ribbon
-                  v-model="state.data.rightSideOptions.heatmap3DStyle.gradient"
-                  @change="handleChange('gradient', state.data.rightSideOptions.heatmap3DStyle, _)"
+                  v-model="state.data.rightSideOptions.heatmap3DStyle.colors"
+                  @change="handleChange('colors', state.data.rightSideOptions.heatmap3DStyle, _)"
                 />
               </el-form-item>
               <el-form-item label="线框模式">
