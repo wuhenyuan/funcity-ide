@@ -32,12 +32,6 @@ export default {
     };
   },
   methods: {
-    showLoading: (params) => {
-      Object.keys(params).forEach((item) => {
-        this[item] = params[item];
-      });
-      this.visable = true;
-    },
     hideLoading() {
       setTimeout(() => {
         this.visable = false;

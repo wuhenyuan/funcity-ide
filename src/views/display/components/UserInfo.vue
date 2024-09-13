@@ -63,6 +63,7 @@ const handleCommand = (command) => {
     case 'logout':
       // logout().then(() => {
       deleteStorageAll();
+      localStorage.clear();
       store.commit('updateActiveField', {
         fields: ['userInfo'],
         value: ['']
