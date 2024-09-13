@@ -12,6 +12,7 @@
       ref="colorPicker"
       format="rgb"
       shape="square"
+      :pure-color="pureColor"
       lang="ZH-cn"
       theme="gray"
       roundHistory
@@ -54,7 +55,7 @@ const sortPointArr = computed(() => {
     return Number(a.percent) - Number(b.percent);
   });
 });
-
+const pureColor = ref();
 const gradientColor = ref('');
 const emits = defineEmits(['change', 'update:modelValue']);
 
@@ -99,6 +100,7 @@ const getCurrentPoint = (index) => {
 const onMouseDown = (item) => {
   activePoint.value = item;
   isDragging.value = true;
+  pureColor.value = pointArr[activePoint.value].color;
 };
 
 const onButtonMove = (event) => {

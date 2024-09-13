@@ -430,7 +430,7 @@ export const PointGeojsonRightOptions = {
     // 权重字段
     countProperty: '',
     // 色带
-    gradient: { 0.25: 'rgb(0,1,200)', 0.55: 'rgb(0,255,0)', 0.85: 'yellow', 1.0: 'rgb(255,0,0)' },
+    colors: { 0.25: 'rgb(0,1,200)', 0.55: 'rgb(0,255,0)', 0.85: 'yellow', 1.0: 'rgb(255,0,0)' },
     // 线框模式
     wireframe: false
   },
