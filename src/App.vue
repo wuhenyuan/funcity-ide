@@ -12,7 +12,7 @@
 
 <script setup>
 // import ScaleBox from '@/utils/scale';
-import { nextTick, onMounted, getCurrentInstance } from 'vue';
+import { nextTick, onMounted } from 'vue';
 // This starter template is using Vue 3 experimental <script setup> SFCs
 // Check out https://github.com/vuejs/rfcs/blob/script-setup-2/active-rfcs/0000-script-setup.md
 // const token = window.localStorage.getItem('bi_token');
@@ -26,10 +26,15 @@ import { nextTick, onMounted, getCurrentInstance } from 'vue';
 //   });
 //   scale.setScale();
 // };
-const { proxy } = getCurrentInstance();
+// const { proxy } = getCurrentInstance();
 onMounted(() => {
   nextTick(() => {
-    window.loading = proxy.$Loading;
+    // window.loading = proxy.$Loading;
+    // console.log(
+    //   '%c [ window.loading ]-33',
+    //   'font-size:13px; background:#a39f44; color:#e7e388;',
+    //   window.loading
+    // );
     // initScale();
   });
 });
