@@ -57,6 +57,12 @@ export class Funcity {
     this.styleList = styleList || [];
     this.options = options;
     this.configs = config;
+    this.overallLightConfig = {
+      target: [0, 0, 0],
+      rotateY: 56,
+      rotateX: -38,
+      distance: 700
+    };
     this.showType = this.options.showType ? this.options.showType : 'view';
     // this.bloomLayer = createLayer(2);
     this.bloomStoreMateriels = {};
@@ -202,6 +208,8 @@ export class Funcity {
 
       this.lightHandler = new LightHandler(viewer, threeConfig.lights);
       this.layerClickHandle = new LayerClickHandle(viewer);
+      this.createOverallLight(threeLayer);
+
       Object.defineProperty(viewer, 'layerClickHandle', {
         value: this.layerClickHandle,
         enumerable: false,
@@ -253,6 +261,42 @@ export class Funcity {
       configurable: false
     });
     return viewer;
+  }
+
+  createOverallLight(threeLayer) {
+    this.overallLight = new THREE.DirectionalLight('#ffffff', 1);
+    this.overallLight.name = 'overalllight';
+    this.overallLight.cid = 'overalllight';
+    const threePosition = threeLayer.coordinateToVector3([113.386909, 23.140792], 0);
+    this.overallLight.target.position.set(threePosition.x, threePosition.y, threePosition.z);
+    const { pos } = this.lightHandler.lightUtils.getLightPositionAndDisitance({
+      rotateY: 56,
+      rotateX: -38,
+      distance: 700,
+      target: [113.386909, 23.140792, 0]
+    });
+    this.overallLight.position.copy(pos);
+    this.overallLight.castShadow = true;
+    this.overallLight.shadow.radius = 500;
+    this.overallLight.shadow.bias = -0.0001;
+    this.overallLight.shadow.focus = 1;
+
+    // 大场景增大近平面
+    this.overallLight.shadow.camera.far = 700 * 2 || 8000;
+    this.overallLight.shadow.camera.near = Math.max(
+      1,
+      this.overallLight.shadow.camera.far / 100000
+    );
+    this.overallLight.shadow.mapSize.set(2048, 2048);
+    const d = 300; // 512
+    this.overallLight.shadow.camera.left = -d;
+    this.overallLight.shadow.camera.right = d;
+    this.overallLight.shadow.camera.bottom = -d;
+    this.overallLight.shadow.camera.top = d;
+
+    this.overallLight.shadow.camera.updateProjectionMatrix();
+    this.lightHandler.lights.add(this.overallLight);
+    this.overallLight.target.updateWorldMatrix();
   }
 
   animatiionThree(viewer, threeLayer) {
@@ -592,6 +636,11 @@ export class Funcity {
   }
 
   updateShadow() {
+    const curzoom = this.map.getZoom();
+    if (curzoom < 13) {
+      this.overallLight.visible = false;
+      return;
+    }
     const z = this.viewer.threeLayer.altitudeToVector3(2, 2).x;
     const extent = this.viewer.map.getExtent();
     const lefttop = this.viewer.threeLayer.coordinateToVector3([extent.xmin, extent.ymax], z);
@@ -599,10 +648,28 @@ export class Funcity {
     const righttop = this.viewer.threeLayer.coordinateToVector3([extent.xmax, extent.ymax], z);
     const width = lefttop.distanceTo(righttop);
     const height = lefttop.distanceTo(leftbottom);
-    const planewidth = Math.max(width, height) * 1.4;
+    const maxvalue = Math.max(width, height);
+    const planewidth = maxvalue * 1.4;
     const planGeometry = new THREE.PlaneGeometry(planewidth, planewidth);
     const center = this.viewer.map.getCenter();
     const centervec = this.viewer.threeLayer.coordinateToVector3([center.x, center.y], z);
+    const isupdate = this.calcShouldUpdate(maxvalue, centervec);
+    if (!isupdate) {
+      return;
+    }
+    // 更新灯光范围
+    if (this.overallLight) {
+      this.overallLight.visible = true;
+      this.overallLight.shadow.camera.left = -maxvalue;
+      this.overallLight.shadow.camera.right = maxvalue;
+      this.overallLight.shadow.camera.bottom = -maxvalue;
+      this.overallLight.shadow.camera.top = maxvalue;
+      this.overallLight.shadow.camera.updateProjectionMatrix();
+      this.lightHandler.lightUtils.setTargetPosition(this.overallLight, [center.x, center.y, z]);
+      this.overallLightConfig.target = [center.x, center.y, z];
+      this.lightHandler.updateLightTargetPosition(this.overallLightConfig, this.overallLight);
+      this.overallLight.target.updateWorldMatrix();
+    }
     if (this.viewer.shadowplane) {
       this.viewer.shadowplane.geometry = planGeometry;
     } else {
@@ -668,6 +735,26 @@ export class Funcity {
       }, 100);
     }
     this.viewer.shadowplane.position.set(centervec.x, centervec.y, centervec.z);
+  }
+
+  calcShouldUpdate(maxvalue, center) {
+    if (!this.viewer.shadowplane) {
+      return true;
+    }
+    const formervalue = this.viewer.shadowplane.geometry.parameters.height;
+    if (formervalue / 1.7 > maxvalue) {
+      return true;
+    }
+    const formerCenter = this.viewer.shadowplane.position;
+    const longerDistance = Math.max(
+      Math.abs(formerCenter.x - center.x),
+      Math.abs(formerCenter.y - center.y)
+    );
+
+    if (longerDistance + maxvalue / 2 > (formervalue / 2) * 0.8) {
+      return true;
+    }
+    return false;
   }
 
   removeLayer(lyr) {
