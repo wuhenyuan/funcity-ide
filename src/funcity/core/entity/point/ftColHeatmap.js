@@ -238,7 +238,7 @@ export default class FtColHeatmap extends BaseObject {
       case 'gridSize':
         heatmap.material.uniforms.mscstep.value = 1000 / value;
         heatmap.material.uniforms.time.value = 0;
-        this.step = 3000 / value;
+        this.step = 1000 / value;
         break;
       case 'colHeight':
         heatmap.material.uniforms.colHeight.value = value ? value : 1;
