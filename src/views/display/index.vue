@@ -158,12 +158,20 @@
               <div class="flex main-list-footer">
                 <div class="name" :title="item.name">{{ item.name || '未命名' }}</div>
                 <div class="status">
-                  <span :class="{ active: item.status }">{{
-                    item.status ? '已发布' : '未发布'
-                  }}</span>
-                  <span :class="{ active: item.shareStatus }">{{
-                    item.shareStatus ? '已分享' : '未分享'
-                  }}</span>
+                  <img
+                    title="已发布"
+                    v-if="item.status"
+                    src="@img/icon/iconfont-yifabu.svg"
+                    alt=""
+                  />
+                  <img title="未发布" v-else src="@img/icon/iconfont-weifabu.svg" alt="" />
+                  <img
+                    title="已分享"
+                    v-if="item.shareStatus"
+                    src="@img/icon/iconfont-yifenxiang.svg"
+                    alt=""
+                  />
+                  <img title="未分享" v-else src="@img/icon/iconfont-weifenxiang.svg" alt="" />
                 </div>
               </div>
             </div>
@@ -194,16 +202,24 @@
               <el-table-column property="updatedTime" label="最后打开时间" width="130" />
               <el-table-column property="size" label="场景分享地址">
                 <template #default="scope">
-                  <span class="break-word" v-if="scope.row.shareStatus">{{
-                    state.baseUrl + '/shareScene/' + scope.row.shareCode || '--'
-                  }}</span>
+                  <div
+                    @dblclick="copyText(shareUrl(scope.row.shareCode, 'shareScreen'))"
+                    class="break-word"
+                    v-if="scope.row.shareStatus"
+                  >
+                    {{ shareUrl(scope.row.shareCode) || '--' }}
+                  </div>
                 </template>
               </el-table-column>
               <el-table-column property="size" label="配置发布地址">
                 <template #default="scope">
-                  <span class="break-word" v-if="scope.row.status">{{
-                    state.baseUrl + scope.row.path
-                  }}</span>
+                  <div
+                    @dblclick="copyText(getPublishUrl(scope.row.path))"
+                    class="break-word"
+                    v-if="scope.row.status"
+                  >
+                    {{ getPublishUrl(scope.row.path) }}
+                  </div>
                 </template>
               </el-table-column>
               <el-table-column property="backgroundUrl" label="图片" width="80">
@@ -301,7 +317,7 @@ import {
   cityScenesDelete,
   cityScenesDeleteBatch
 } from '@/api/display';
-import { formatDate } from '@/utils/util';
+import { formatDate, copyText } from '@/utils/util';
 import { setMinioUrl } from '@/config';
 import ExportComp from '@/views/display/components/export.vue';
 import shareScene from './components/shareScene.vue';
@@ -315,6 +331,7 @@ import templateBox from './components/templateBox.vue';
 const router = useRouter();
 const store = useStore();
 const state = reactive({
+  shareBaseUrl: process.env.VITE_APP_PUBLIC_PATH,
   baseUrl: process.env.VITE_APP_RESOURCE_BASE_URL,
   dialogType: '',
   // 发布弹窗显隐
@@ -365,6 +382,14 @@ const state = reactive({
 //   const userInfo = getActive('userInfo');
 //   return userInfo.id;
 // });
+const shareUrl = (shareCode) => {
+  const base = window.location.hash ? `${window.location.origin}/#` : window.location.origin;
+  return shareCode ? `${base}${state.shareBaseUrl}shareScreen/${shareCode}` : null;
+};
+// 获取配置发布地址
+const getPublishUrl = (url) => {
+  return `${state.baseUrl}${url}`;
+};
 const getList = () => {
   state.page.size = state.revealName === '平铺' ? 9 : 20;
   cityScenesList(state.page).then((res) => {
@@ -690,6 +715,12 @@ onMounted(() => {
               border: 1px solid transparent;
             }
             .status {
+              img {
+                width: 14px;
+                height: 14px;
+                padding-left: 6px;
+                cursor: pointer;
+              }
               span {
                 padding-left: 6px;
                 font-size: 14px;

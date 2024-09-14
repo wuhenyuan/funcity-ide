@@ -43,7 +43,7 @@
 </template>
 
 <script setup>
-import { onMounted, reactive, defineEmits } from 'vue';
+import { onMounted, reactive } from 'vue';
 import { getCityScenesList } from '@/api/display';
 import { ElMessage } from 'element-plus';
 import { setMinioUrl } from '@/config';
@@ -53,7 +53,7 @@ const state = reactive({
   currentIndex: 0,
   showMore: false
 });
-const emits = defineEmits('handleMore');
+// const emits = defineEmits('handleMore');
 const getList = async (current = 1) => {
   const res = await getCityScenesList({ size: 15, current });
   try {
@@ -72,8 +72,9 @@ const getList = async (current = 1) => {
 };
 
 const showMore = () => {
-  state.showMore = !state.showMore;
-  emits('handleMore', state.showMore);
+  return false;
+  // state.showMore = !state.showMore;
+  // emits('handleMore', state.showMore);
 };
 onMounted(() => {
   getList();
