@@ -7,6 +7,7 @@
  * @Description: In User Settings Edit
  * @FilePath: \funcity-ide\src\utils\util.js
  */
+import { ElMessage } from 'element-plus';
 import { ceil, round } from 'lodash';
 
 /**
@@ -289,4 +290,14 @@ export const mergeData = (data1, data2) => {
 };
 export const hasOwn = (obj, keyName) => {
   return Object.prototype.hasOwnProperty.call(obj, keyName);
+};
+// 写一段复制文本代码
+export const copyText = (text) => {
+  const oInput = document.createElement('input');
+  oInput.value = text;
+  document.body.appendChild(oInput);
+  oInput.select(); // 选择对象
+  document.execCommand('Copy'); // 执行浏览器复制命令
+  oInput.remove();
+  ElMessage.success('复制成功');
 };
