@@ -40,6 +40,8 @@ class FtHeatmap {
     this.eventBus = eventBus;
     this.type = type;
     this.lyr = this.createByThree(options.config);
+    this.toggle(options.config.enable);
+
     this.getExtent = () => {
       return new maptalks.Extent(...this.extent);
     };
@@ -105,6 +107,7 @@ class FtHeatmap {
           });
 
     heatmap.addTo(this.viewer.threeLayer);
+
     this.lyr = heatmap;
   }
 
