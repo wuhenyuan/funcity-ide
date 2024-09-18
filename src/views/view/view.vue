@@ -166,7 +166,7 @@ onMounted(() => {
   window.loading.showLoading({ progress: 1 });
   nextTick(() => {
     // 获取场景配置
-    initData(props.option.scenes);
+    initData(props.option.scenes || props.option);
   });
 });
 </script>

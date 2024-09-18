@@ -90,25 +90,47 @@ const setExportNotify = (isShow, name, progress) => {
 
 // 返回minio匹配的资源路径集合
 const returnMinioList = (str) => {
-  return [
-    ...new Set(
-      str.match(
-        /(?<=version-test\/)[^"']{1,100}\.(gif|svg|png|jpg|jpeg|webm|mp4|glb|gltf|hdr|CUBE|db|webp|mov|geojson|ftg|fbx|splat|ply|ksplat)(?=["'])/gi
-      )
-    ),
-    ...new Set(str.match(/(?<=metahuman\/public\/)[^"']{1,100}\.(webm|png)(?=["'])/gi))
-  ];
+  // 判断当前str是否是字符串 否则将其转换为字符串
+  const data = typeof str === 'string' ? str : JSON.stringify(str);
+  // 正则匹配version-test
+  const regex =
+    /version-test.*?\.(gif|svg|png|jpg|jpeg|webm|mp4|glb|gltf|hdr|CUBE|db|webp|mov|geojson|ftg|fbx|splat|ply|ksplat)/g;
+  // 正则匹配city-data
+  const regexCityData =
+    /city-data.*?\.(gif|svg|png|jpg|jpeg|webm|mp4|glb|gltf|hdr|CUBE|db|webp|mov|geojson|ftg|fbx|splat|ply|ksplat)/g;
+
+  return [...data.match(regex), ...data.match(regexCityData)];
+  // return [
+  //   ...new Set(
+  //     str.match(
+  //       /(?<=version-test\/)[^"']{1,100}\.(gif|svg|png|jpg|jpeg|webm|mp4|glb|gltf|hdr|CUBE|db|webp|mov|geojson|ftg|fbx|splat|ply|ksplat)(?=["'])/gi
+  //     )
+  //   ),
+  //   ...new Set(str.match(/(?<=metahuman\/public\/)[^"']{1,100}\.(webm|png)(?=["'])/gi))
+  // ];
 };
 
 // 下载资源文件zip包
-const resDownloadFile = async (folder, fileName) => {
+const resDownloadFile = async (folder, fileName, config) => {
   /**
-   * @param fileName 需要下载的文件名，多个文件，逗号隔开
-   * @param folder 需要下载的文件的上层目录
+   * @param fileName 需要下载的文件列表名，多个文件，逗号隔开
+   * @param type 类型：0-其他下载；1-导出
+   * @param id 场景id
+   * @param exportType 导出类型 0-应用文件；1-离线文件；2-本地Nginx服务器；3-客户端exe程序；4-三维场景
+   * @param domain 场景类型 scene-三维场景；large_screen-大屏应用;city 城市场景
+   * @param name 场景名称
    * @returns 输出一个zip包地址
    */
+  const params = {
+    fileName,
+    type: 1,
+    id: config.id,
+    exportType: config.exportType,
+    domain: 'city',
+    name: config.mame
+  };
   // eslint-disable-next-line no-return-await
-  return await downloadFile({ folder, fileName }).then(async (res) => {
+  return await downloadFile(params).then(async (res) => {
     if (!res?.data?.result) return;
     // eslint-disable-next-line consistent-return
     return getFile(res.data.result.replace('version-test/', '')).then((file) => file.data);
@@ -131,11 +153,12 @@ const getPackageAssetsDir = (field) => {
  */
 export const downloadFileForOffline = async ({
   zip,
+  config,
   fileNameList,
   publicFileLibrary,
   outputType
 }) => {
-  const resource = await resDownloadFile('', [...new Set(fileNameList)].join(','));
+  const resource = await resDownloadFile('', [...new Set(fileNameList)].join(','), config);
   setExportNotify(true, outputName, parseInt(String(Math.random() * 10 + 80), 10));
   // 存放资源的目录
   const assetsDir = zip.folder(getPackageAssetsDir(outputType));
@@ -184,14 +207,19 @@ export const downloadFileForOffline = async ({
 
 const outputZip = async (mode, outputType) => {
   const zip = new JSZip();
-  let modeStr = JSON.stringify(mode);
+  let modeStr = JSON.stringify(mode.scenes);
   const modeList = returnMinioList(modeStr); // 返回minio匹配的资源路径集合
-  modeStr = modeStr.replace(/version-test\//g, './assets/'); // 统一匹配资源路径
+  modeStr = modeStr.replaceAll(/(version-test\/)|(metahuman\/public\/)/g, './assets/'); // 统一匹配资源路径
   const publicFileLibrary = [...publicFileList];
   const cdnFile = await getFile('assets/public/cdn-city-draco.zip').then((res) => res.data);
   setExportNotify(true, outputName, parseInt(String(Math.random() * 10 + 50), 10));
+  let exportType = 1;
   switch (outputType) {
+    case 'package_file':
+      exportType = 0;
+      break;
     case 'package':
+      exportType = 1;
       zip.file(
         'view.js',
         `const option = ${modeStr}; window.allCptsData = option.component; window.isHiddenLoading = option.isHiddenLoading;`
@@ -204,6 +232,7 @@ const outputZip = async (mode, outputType) => {
         .catch(() => false);
       break;
     case 'package_exe':
+      exportType = 3;
       // eslint-disable-next-line no-case-declarations
       const electronFile = await getFile('assets/public/FrontopBI-win32-x64.zip').then(
         (res) => res.data
@@ -228,6 +257,7 @@ const outputZip = async (mode, outputType) => {
       zip.folder(dist).file(defaultPage, fileContent(outputName));
       break;
     case 'package_nginx':
+      exportType = 2;
       // eslint-disable-next-line no-case-declarations
       const nginxFile = await getFile('assets/public/FunBI-nginx-x64.zip').then((res) => res.data);
       setExportNotify(true, outputName, parseInt(String(Math.random() * 10 + 60), 10));
@@ -254,6 +284,7 @@ const outputZip = async (mode, outputType) => {
   }
   await downloadFileForOffline({
     zip,
+    config: { ...mode.config, exportType },
     fileNameList: modeList,
     publicFileLibrary,
     outputType
