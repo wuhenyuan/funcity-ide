@@ -113,7 +113,7 @@ const setInitCity = (configData) => {
   const maptalksCanvas = cityView.value;
   maptalksCanvas.width = maptalksCanvas.offsetWidth;
   maptalksCanvas.height = maptalksCanvas.offsetHeight;
-  console.log(configData);
+  console.log(maptalksCanvas, configData);
   map = new FTCity.Funcity(maptalksCanvas, configData, process.env.VITE_APP_MINIO_BASE_URL, [], {
     onloadprocess: (num) => {
       if (state.loadingProcess !== num) {
@@ -202,10 +202,10 @@ onMounted(() => {
 });
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .cityView {
-  width: 100%;
-  height: 100%;
+  width: 100vw;
+  height: 100vh;
 }
 .maptalks-canvas {
   width: 100%;
@@ -223,9 +223,9 @@ onMounted(() => {
   background: #101314;
   border-top-left-radius: 4px;
   border-top-right-radius: 4px;
-  div {
-    padding-right: 20px;
-  }
+}
+.mapInfo div {
+  padding-right: 20px;
 }
 #mapControl {
   right: 10px;
