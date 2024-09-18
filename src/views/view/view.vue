@@ -10,25 +10,34 @@
   <div class="cityView" ref="cityView">
     <canvas ref="maptalkcanvas" id="maptalkcanvas" class="maptalks-canvas"></canvas>
   </div>
-  <mapControl id="mapControl" :targetMap="state.targetMap" :bearing="bearing" />
   <div class="mapInfo flex flex-center" v-if="state.mapCenter">
     <div class="lot">经度：{{ state.mapCenter.center[0] }}</div>
     <div class="lat">纬度：{{ state.mapCenter.center[1] }}</div>
     <div class="pitch">俯仰角：{{ state.mapCenter.pitch.toFixed(2) }}</div>
     <div class="bearing">指北针角度：{{ round(state.mapCenter.bearing, 2) }}</div>
   </div>
-  <ftSelect
-    class="state-select"
-    v-model="state.activeState"
-    :dic="state.stateList"
-    @change="handleChange"
-  ></ftSelect>
+  <div class="state-select">
+    <div
+      :class="`active-state ${state.showList ? 'active' : ''}`"
+      @click="state.showList = !state.showList"
+    >
+      {{ state.activeStateName }}
+    </div>
+    <div class="state-list" v-if="state.showList">
+      <div
+        :class="`list-item ${item.label === state.activeStateName ? 'active' : ''}`"
+        v-for="item in state.stateList"
+        :key="item.id"
+        @click="handleChange(item)"
+      >
+        {{ item.label }}
+      </div>
+    </div>
+  </div>
 </template>
 
 <script setup>
-import { computed, onMounted, ref, reactive, defineProps, nextTick } from 'vue';
-import mapControl from '../build/components/mapControl.vue';
-import ftSelect from '../../components/ft-element/select.vue';
+import { onMounted, ref, reactive, defineProps, nextTick } from 'vue';
 
 const { ftcity } = window;
 
@@ -43,11 +52,13 @@ const cityView = ref(null);
 const maptalkcanvas = ref(null);
 
 const state = reactive({
+  showList: false,
   loadingProcess: 0,
   targetMap: null,
   mapCenter: null,
   stateList: [],
   activeState: '',
+  activeStateName: '',
   // 是否分享
   isShare: false,
   id: null
@@ -62,11 +73,6 @@ const round = (value, precision = 0) => {
   const factor = 10 ** precision;
   return Math.round(value * factor) / factor;
 };
-// 指北针角度
-const bearing = computed(() => {
-  const val = state.mapCenter?.bearing || 0;
-  return round(val, 2);
-});
 
 let map = null;
 // JSON.stringify to JSON.parse
@@ -150,6 +156,7 @@ const initData = (statelist) => {
     };
   });
   state.activeState = state.stateList[0].value;
+  state.activeStateName = state.stateList[0].label;
   const showstate = statelist.filter((st) => {
     return st.name !== '默认状态';
   });
@@ -157,7 +164,11 @@ const initData = (statelist) => {
   setInitCity(resultArr);
 };
 // 切换状态
-const handleChange = () => {
+const handleChange = (res) => {
+  if (res.value === state.activeState) return;
+  state.activeState = res.value;
+  state.activeStateName = res.label;
+  state.showList = false;
   if (map) {
     map.switchSceneById(state.activeState);
   }
@@ -205,5 +216,76 @@ onMounted(() => {
   position: fixed;
   right: 10px;
   bottom: 10px;
+  z-index: 1;
+
+  .active-state {
+    height: 34px;
+    line-height: 34px;
+    padding: 0 10px;
+    padding-right: 30px;
+    box-sizing: border-box;
+    background-color: #0f1014 !important;
+    color: #859094 !important;
+    border: 1px solid #393b4a !important;
+    border-radius: 4px !important;
+    cursor: pointer;
+    font-size: 14px;
+    text-align: left;
+    &:hover {
+      border-color: #642cff !important;
+    }
+    &::after {
+      content: '';
+      // 写一段下拉三角形的css
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 0;
+      height: 0;
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      border-top: 5px solid #393b4a;
+      border-bottom: none;
+    }
+    &.active {
+      &::after {
+        // 写一段上拉三角形的css
+        border-left: 5px solid transparent;
+        border-right: 5px solid transparent;
+        border-bottom: 5px solid #393b4a;
+        border-top: none;
+        top: 40%;
+        transform: translateY(0);
+      }
+    }
+  }
+  .state-list {
+    width: 100%;
+    position: absolute;
+    bottom: 36px;
+    background-color: #0f1014 !important;
+    color: #859094 !important;
+    border: 1px solid #393b4a !important;
+    border-radius: 4px !important;
+    box-sizing: border-box;
+    padding: 2px 0;
+    cursor: pointer;
+    .list-item {
+      height: 30px;
+      line-height: 30px;
+      // border-bottom: 1px solid #393b4a;
+      text-align: left;
+      padding: 0 14px;
+      box-shadow: border-box;
+      &.active {
+        background: linear-gradient(180deg, #8b58e7 0%, #642cff 100%);
+        color: #fff;
+      }
+      &:hover {
+        opacity: 0.8;
+      }
+    }
+  }
 }
 </style>
