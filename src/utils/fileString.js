@@ -44,6 +44,7 @@ export const fileContent = (title = 'Frontop') => {
                   display: block !important;
                   position: relative;
                 }
+                .cityView{width:100%;height:100%}  
               </style>
             </head>
             <body>

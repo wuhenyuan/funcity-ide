@@ -98,8 +98,10 @@ const returnMinioList = (str) => {
   // 正则匹配city-data
   const regexCityData =
     /city-data.*?\.(gif|svg|png|jpg|jpeg|webm|mp4|glb|gltf|hdr|CUBE|db|webp|mov|geojson|ftg|fbx|splat|ply|ksplat)/g;
-
-  return [...data.match(regex), ...data.match(regexCityData)];
+  // 去重
+  return [...new Set([...data.matchAll(regex), ...data.matchAll(regexCityData)])].map((match) =>
+    match[0].replaceAll('version-test', '')
+  );
   // return [
   //   ...new Set(
   //     str.match(

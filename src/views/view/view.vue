@@ -112,8 +112,8 @@ const getDataForParse = (data) => {
 };
 const setInitCity = (configData) => {
   const maptalksCanvas = cityView.value;
-  maptalksCanvas.width = maptalksCanvas.offsetWidth;
-  maptalksCanvas.height = maptalksCanvas.offsetHeight;
+  maptalksCanvas.width = window.screen.width;
+  maptalksCanvas.height = window.document.body.clientHeight;
   map = new ftcity.Funcity(maptalksCanvas, configData, './assets/', [], {
     onloadprocess: (num) => {
       if (state.loadingProcess !== num) {
@@ -173,8 +173,8 @@ onMounted(() => {
 
 <style lang="scss" scoped>
 .cityView {
-  width: 100%;
-  height: 100%;
+  width: 100vw;
+  height: 100vh;
 }
 .maptalks-canvas {
   width: 100%;
