@@ -120,7 +120,7 @@ class FtHeatmap {
     switch (key) {
       case 'maxZoom':
       case 'minZoom':
-        this.lyr.setOptions({ [key]: value });
+        this.lyr.setOption(key, value);
         break;
       case 'heatmapradius':
         this.lyr.setOption(key, value);

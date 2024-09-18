@@ -81,8 +81,8 @@ export default class FtThreeHeatmap extends BaseObject {
     this.calcPoints(opts.points, style);
     this.creatHeatMap({ ...opts, rightSideOptions });
 
-    this.options.minZoom = this.options.options.minZoom;
-    this.options.maxZoom = this.options.options.maxZoom;
+    this.options.minZoom = rightSideOptions.minZoom;
+    this.options.maxZoom = rightSideOptions.maxZoom;
   }
 
   creatHeatMap(options) {
@@ -204,6 +204,10 @@ export default class FtThreeHeatmap extends BaseObject {
     const heatmap = this.getObject3d();
     if (!heatmap) return;
     switch (type) {
+      case 'maxZoom':
+      case 'minZoom':
+        this.options[type] = value;
+        break;
       case 'gridSize':
         heatmap.material.uniforms.step.value = 10000 / value;
         this.step = 10000 / value;
