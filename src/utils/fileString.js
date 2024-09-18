@@ -21,6 +21,7 @@ export const fileContent = (title = 'Frontop') => {
               <script src="./view.js"></script>
               <script src="${basePath}/funcity-ide/ftcity.js"></script>
               <link rel="stylesheet" href="${basePath}/components/style.css" />
+              <link rel="stylesheet" href="${basePath}/lib/style.css" />
               <script src="${basePath}/cdn/vue/3.3.4/vue.global.min.js" charset="utf-8"></script>
               <script src="${basePath}/cdn/vuex/4.0.0/vuex.global.min.js" charset="utf-8"></script>
               <script src="${basePath}/components/components.umd.js"></script>
@@ -44,7 +45,33 @@ export const fileContent = (title = 'Frontop') => {
                   display: block !important;
                   position: relative;
                 }
-                .cityView{width:100%;height:100%}  
+                .cityView {
+                  width: 100vw;
+                  height: 100vh;
+                }
+                .maptalks-canvas {
+                  width: 100%;
+                  height: 100%;
+                }
+                .mapInfo {
+                  position: fixed;
+                  bottom: 0;
+                  padding: 5px 10px;
+                  color: #fbfbfb;
+                  font-size: 12px;
+                  overflow: visible;
+                  left: 50%;
+                  transform: translateX(-50%);
+                  background: #101314;
+                  border-top-left-radius: 4px;
+                  border-top-right-radius: 4px;
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                  div {
+                    padding-right: 20px;
+                  }
+                }
               </style>
             </head>
             <body>
@@ -92,6 +119,11 @@ export const publicFileList = [
     filename: 'style.css',
     filedir: 'public/components',
     filepath: `${publicPath}components/style.css`
+  },
+  {
+    filename: 'style.css',
+    filedir: 'public/lib',
+    filepath: `${publicPath}lib/style.css`
   },
   {
     filename: 'components.umd.js',
