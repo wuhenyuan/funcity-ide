@@ -26,11 +26,20 @@ export default () => {
         labor.update(curLayer.id, n.name, n.value);
         return;
       }
-      if (curLayer.type === 'TileLayer' || curLayer.type === '3DTilesLayer') {
+      if (
+        curLayer.type === 'TileLayer' ||
+        curLayer.type === '3DTilesLayer' ||
+        curLayer.type === 'BimLayer' ||
+        curLayer.type === 'pointcloudlayer'
+      ) {
         const labor = window.funcity.layerHandler.labor.tilelayers.find(
           (v) => v.options.id === curLayer.id
         );
-        if (labor && labor.options.layerType === 'geo3dTiles') {
+        if (
+          (labor && labor.options.layerType === 'geo3dTiles') ||
+          labor.options.layerType === 'BimTiles' ||
+          labor.options.layerType === 'PointCloudTiles'
+        ) {
           if (timer) clearTimeout(timer);
           timer = setTimeout(() => labor.update(n.name, n.value), 500);
         } else {
