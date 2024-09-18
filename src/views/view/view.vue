@@ -17,17 +17,18 @@
     <div class="pitch">俯仰角：{{ state.mapCenter.pitch.toFixed(2) }}</div>
     <div class="bearing">指北针角度：{{ round(state.mapCenter.bearing, 2) }}</div>
   </div>
-  <ft-select
+  <ftSelect
     class="state-select"
     v-model="state.activeState"
     :dic="state.stateList"
     @change="handleChange"
-  ></ft-select>
+  ></ftSelect>
 </template>
 
 <script setup>
 import { computed, onMounted, ref, reactive, defineProps, nextTick } from 'vue';
 import mapControl from '../build/components/mapControl.vue';
+import ftSelect from '../../components/ft-element/select.vue';
 
 const { ftcity } = window;
 

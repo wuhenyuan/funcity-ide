@@ -23,8 +23,8 @@ export const fileContent = (title = 'Frontop') => {
               <link rel="stylesheet" href="${basePath}/components/style.css" />
               <script src="${basePath}/cdn/vue/3.3.4/vue.global.min.js" charset="utf-8"></script>
               <script src="${basePath}/cdn/vuex/4.0.0/vuex.global.min.js" charset="utf-8"></script>
-              <script src="${basePath}/lib/index.umd.js"></script>
               <script src="${basePath}/components/components.umd.js"></script>
+              <script src="${basePath}/lib/index.umd.js"></script>
               <title>${title}</title>
               <style>
                 * {
