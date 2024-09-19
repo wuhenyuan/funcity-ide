@@ -1,9 +1,9 @@
 <template>
   <!-- 精选模板 -->
-  <div class="selected-templates" v-if="!state.showMore">
+  <div class="selected-templates" v-if="!showMore">
     <div class="template-header flex flex-justify-between">
       <span class="title fs-18">精选模板</span>
-      <span class="subtitle fs-14" @click="showMore">
+      <span class="subtitle fs-14" @click="showMoreFun">
         <span class="iconfont iconfont-zuoyouduiqi fs-14"></span> 更多模板</span
       >
     </div>
@@ -26,7 +26,7 @@
                 <img class="main-list-img" v-else src="@img/bg/default_content_item.png" alt="" />
                 <div class="content__menu flex-row" v-show="key._menu">
                   <div class="content__btn" @click="handleViews(key)">预览</div>
-                  <div class="content__btn" @click="handleEdits(key)">编辑</div>
+                  <div class="content__btn" @click="handleEdits(key)">创建</div>
                 </div>
               </div>
               <div class="flex main-list-footer">
@@ -39,30 +39,47 @@
     </div>
   </div>
   <!-- 更多模板 -->
-  <div class="template-content-more" v-else></div>
+  <div class="template-content-more" v-else>
+    <div class="template-header flex flex-justify-between">
+      <span class="title fs-18">更多模板</span>
+      <div class="subtitle flex flex-align-between">
+        <ft-input v-model="state.search" placeholder="请输入关键字搜索"></ft-input>
+        <el-button type="primary">搜索</el-button>
+        <el-button type="primary" @click="showMoreFun">返回</el-button>
+      </div>
+    </div>
+  </div>
 </template>
 
 <script setup>
-import { onMounted, reactive } from 'vue';
+import { onMounted, reactive, defineEmits, defineProps, ref } from 'vue';
 import { getCityScenesList } from '@/api/display';
 import { ElMessage } from 'element-plus';
 import { setMinioUrl } from '@/config';
 
+const props = defineProps({
+  modelValue: { type: Boolean, default: false }
+});
+const showMore = ref(props.modelValue);
 const state = reactive({
   list: [],
   currentIndex: 0,
-  showMore: false
+  moreList: []
 });
-// const emits = defineEmits('handleMore');
+const emits = defineEmits(['change', 'update:modelValue']);
 const getList = async (current = 1) => {
-  const res = await getCityScenesList({ size: 15, current });
+  const res = await getCityScenesList({ size: 100, current });
   try {
     const { code, result } = res.data;
     if (code === 200) {
+      const { records } = result;
       const chunkSize = 5;
-      for (let i = 0; i < result.records.length; i += chunkSize) {
-        result.records[i]._menu = false;
-        const chunk = result.records.slice(i, i + chunkSize);
+      state.moreList = records;
+      // 精选模板滚动列表仅展示15条数据
+      const len = records.length / 5 > 3 ? 15 : records.length;
+      for (let i = 0; i < len; i += chunkSize) {
+        records[i]._menu = false;
+        const chunk = records.slice(i, i + chunkSize);
         state.list.push(chunk);
       }
     }
@@ -71,10 +88,13 @@ const getList = async (current = 1) => {
   }
 };
 
-const showMore = () => {
-  return false;
-  // state.showMore = !state.showMore;
-  // emits('handleMore', state.showMore);
+const showMoreFun = () => {
+  showMore.value = !showMore.value;
+  emits('change', emits('update:modelValue', showMore.value));
+};
+
+const handleViews = (params) => {
+  window.open(`#/cityView/${params.id}`, '_blank');
 };
 onMounted(() => {
   getList();
