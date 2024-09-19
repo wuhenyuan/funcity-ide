@@ -38,6 +38,9 @@ export default {
     sceneId: null, // 当前场景ID
     hdrToImageMap: new Map(),
     videoToImageMap: new Map(),
+    autoSavePic: null, // 自动保存图片
+    viewSaving: null, // 视角保存方式（随保存更新true、固定false）
+    waterMark: {}, // 水印配置
     // 当前访问场景数据
     activeOption: {
       id: 1,

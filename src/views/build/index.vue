@@ -13,6 +13,7 @@
       @click="handleMenu"
       v-if="state.cloudData"
       @start-driver="state.beginnerGuide = true"
+      @proj-setting="state.showProjectSetting = true"
     />
     <div id="build-container" class="build-container flex">
       <layerDrawer
@@ -102,6 +103,13 @@
     @start-driver="handleStartDriver"
     @close-driver="state.beginnerGuide = false"
   />
+  <projectSetting
+    v-model="state.showProjectSetting"
+    v-if="state.showProjectSetting"
+    :data="state.maptalksMap"
+    @save-viewer="handleSaveViewer"
+    @save-project="(res) => buildMethod.saveProjectSetting(res)"
+  />
 </template>
 
 <script setup>
@@ -144,8 +152,9 @@ import {
   LineGeojsonRightOptions,
   PolygonGeojsonRightOptions
 } from '@/funcity/config/default';
-import { getLayerDataType } from '@/funcity/config/index';
+import { getLayerDataType } from '@/funcity/config';
 // import GeoJsonDecryptor from '@/funcity/utils/GeoJsonDecryptor';
+import projectSetting from '@/components/layer/projectSetting.vue';
 import * as funcityIde from '../../funcity';
 // 全局代理的数据
 const dom = ref();
@@ -208,6 +217,8 @@ const state = reactive({
   showLayerDialog: false,
   // 新手指南显隐
   beginnerGuide: false,
+  // 项目设置显隐
+  showProjectSetting: false,
   // 地图相关
   targetMap: undefined,
   envData: undefined,
@@ -317,6 +328,27 @@ const handleStartDriver = () => {
   state.beginnerGuide = false;
 };
 
+const handleSaveViewer = (val) => {
+  const mapCenter = val ?? window.funcity.map.getView();
+  state.maptalksMap.options.viewpoint.roams[0] = {
+    ...state.maptalksMap.options.viewpoint.roams[0],
+    ...mapCenter
+  };
+  const params = {
+    name: 'options',
+    type: 'maptalksMap',
+    moduleId: state.id ?? store.state.active.sceneId,
+    config: JSON.stringify({
+      ...state.maptalksMap.options,
+      updatedTime: formatDate()
+    }),
+    updatedTime: formatDate(),
+    historyName: '保存默认视角',
+    stateId: store.state.active.updateActiveState.tableId || 0
+  };
+  getAllCityLayersEdit(params);
+};
+
 // funcity方法
 const funcityMethod = {
   init: (params) => {
@@ -378,6 +410,20 @@ const buildMethod = {
       return canvas.toDataURL('image/jpg'); // 转base64
     });
   },
+  saveProjectSetting: (val) => {
+    cityScenesSave(
+      {
+        id: state.id,
+        updatedTime: formatDate(),
+        name: state.cloudData.name,
+        autoSavePic: val.autoSavePic,
+        viewSaving: val.viewSaving,
+        waterMark: JSON.stringify(val.waterMark),
+        stateId: store.state.active.updateActiveState.tableId || 0
+      },
+      false
+    );
+  },
   // 保存封面
   saveSceneImage: (scale) => {
     buildMethod.saveScenePic(scale).then((dataURL) => {
@@ -391,23 +437,28 @@ const buildMethod = {
       Object.keys(fileParams).forEach((item) => {
         formdata.append(item, fileParams[item]);
       });
-      vectorUploadFile(formdata).then((res) => {
+      vectorUploadFile(formdata).then(async (res) => {
         const { code, result } = res.data;
         if (code !== 200) return;
         // 封面地址缓存
-        setActive('thumbnail_url', result.url);
-        cityScenesSave({
-          id: state.id,
+        await setActive('thumbnail_url', result.url);
+        await cityScenesSave({
+          id: state.id ?? store.state.active.sceneId,
           updatedTime: formatDate(),
           name: state.cloudData.name,
           imgUrl: result.url,
           thumbnailUrl: result.url,
           stateId: store.state.active.updateActiveState.tableId || 0
         }).then((save) => {
-          if (save.data.code === 200) {
-            ElMessage.success('封面保存成功');
-          } else {
-            ElMessage.error('封面保存失败');
+          if (!store.state.active.autoSavePic) {
+            if (save.data.code === 200) {
+              ElMessage.success('封面保存成功');
+            } else {
+              ElMessage.error('封面保存失败');
+            }
+          }
+          if (store.state.active.autoSavePic) {
+            buildMethod.callbackScene();
           }
         });
       });
@@ -823,6 +874,34 @@ const buildMethod = {
           fields: ['styleType'],
           values: [result.styleType]
         });
+        store.commit('updateActiveField', {
+          fields: ['autoSavePic'],
+          values: result.autoSavePic ?? false
+        });
+        store.commit('updateActiveField', {
+          fields: ['viewSaving'],
+          values: result.viewSaving ?? false
+        });
+        store.commit('updateActiveField', {
+          fields: ['waterMark'],
+          values: JSON.parse(result.waterMark) ?? {
+            show: false,
+            fontStyle: 'normal', // 斜体
+            fontWeight: 'normal', // 加粗
+            width: 400,
+            height: 200,
+            rotate: -30,
+            contentType: 'text',
+            content: 'Frontop凡拓数创',
+            globalAlpha: 0.2, // 透明度
+            textType: 'fill',
+            lineHeight: 30,
+            fontSize: '30px',
+            fontFamily: 'sans-serif',
+            fontColor: '#646464',
+            textAlign: 'center'
+          }
+        });
       })
       .then(() => {
         // 获取效果模板列表
@@ -903,7 +982,12 @@ const handleMenu = (params) => {
     case '返回场景':
       break;
     case '退出场景':
-      buildMethod.callbackScene();
+      if (store.state.active.viewSaving) handleSaveViewer();
+      if (store.state.active.autoSavePic) {
+        buildMethod.saveSceneImage(0.2);
+      } else {
+        buildMethod.callbackScene();
+      }
       break;
     case '预览':
       // if (window.opener && window.opener.location.href.includes(`#/cityView/${state.id}`)) {
@@ -1102,7 +1186,6 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   state.id = null;
-  state.cloudData = null;
   if (window.funcity) {
     window.funcity.remove();
     localStorage.removeItem('thumbnail_url');

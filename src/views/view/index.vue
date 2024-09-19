@@ -22,17 +22,19 @@
     v-model="state.activeState"
     :dic="state.stateList"
     @change="handleChange"
-  ></ft-select>
+  />
 </template>
 
 <script setup>
 import { computed, nextTick, onMounted, ref, reactive, defineProps } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
-import { getCityLayersConfigList } from '@/api/build';
+import { cityScenesQueryById, getCityLayersConfigList } from '@/api/build';
 import { getOpenCity } from '@/api/visual';
 import { round } from 'lodash';
 import { useStore } from 'vuex';
 import * as FTCity from 'funcity-ide';
+// eslint-disable-next-line import/no-extraneous-dependencies
+import { Watermark } from 'watermark-js-plus';
 import mapControl from '../build/components/mapControl.vue';
 // const { ftcity } = window;
 // const { VITE_APP_MINIO_BASE_URL } = process.env;
@@ -59,7 +61,8 @@ const state = reactive({
   activeState: '',
   // 是否分享
   isShare: false,
-  id: null
+  id: null,
+  waterMark: {}
 });
 // 指北针角度
 const bearing = computed(() => {
@@ -174,6 +177,13 @@ const initByEditorId = (id) => {
       initData(res);
     });
   }
+  cityScenesQueryById(id.value).then((res) => {
+    state.waterMark = JSON.parse(res.data.result.waterMark);
+    if (state.waterMark.show) {
+      const watermark = new Watermark(state.waterMark);
+      watermark.create();
+    }
+  });
 };
 // 切换状态
 const handleChange = () => {
