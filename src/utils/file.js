@@ -16,7 +16,7 @@ import { fileContent, publicFileList } from '@/utils/fileString';
 import { deleteActive } from '@/utils/auth';
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { saveAs } from 'file-saver';
-import { getCityLayersConfigList, cityScenesQueryById } from '@/api/build';
+import { getCityConfig } from '@/api/build';
 
 export const downloadBase64Image = (base64, fileName) => {
   const a = document.createElement('a');
@@ -102,14 +102,6 @@ const returnMinioList = (str) => {
   return [...new Set([...data.matchAll(regex), ...data.matchAll(regexCityData)])].map((match) =>
     match[0].replaceAll('version-test', '')
   );
-  // return [
-  //   ...new Set(
-  //     str.match(
-  //       /(?<=version-test\/)[^"']{1,100}\.(gif|svg|png|jpg|jpeg|webm|mp4|glb|gltf|hdr|CUBE|db|webp|mov|geojson|ftg|fbx|splat|ply|ksplat)(?=["'])/gi
-  //     )
-  //   ),
-  //   ...new Set(str.match(/(?<=metahuman\/public\/)[^"']{1,100}\.(webm|png)(?=["'])/gi))
-  // ];
 };
 
 // 下载资源文件zip包
@@ -128,8 +120,8 @@ const resDownloadFile = async (folder, fileName, config) => {
     type: 1,
     id: config.id,
     exportType: config.exportType,
-    domain: 'city',
-    name: config.mame
+    domain: 'cityScene',
+    name: config.name
   };
   // eslint-disable-next-line no-return-await
   return await downloadFile(params).then(async (res) => {
@@ -138,7 +130,6 @@ const resDownloadFile = async (folder, fileName, config) => {
     return getFile(res.data.result.replace('version-test/', '')).then((file) => file.data);
   });
 };
-
 const getPackageAssetsDir = (field) => {
   const assetPaths = {
     package_exe: 'resources/app/dist/assets',
@@ -224,7 +215,10 @@ const outputZip = async (mode, outputType) => {
       exportType = 1;
       zip.file(
         'view.js',
-        `const option = ${modeStr}; window.allCptsData = option.component; window.isHiddenLoading = option.isHiddenLoading;`
+        `const option = ${JSON.stringify({
+          config: mode.config,
+          scenes: JSON.parse(modeStr)
+        })}; window.allCptsData = option.component; window.isHiddenLoading = option.isHiddenLoading;`
       );
       zip.file(defaultPage, fileContent(outputName));
       await zip
@@ -296,15 +290,19 @@ const outputZip = async (mode, outputType) => {
 export const outputExportFile = async (id, name, type) => {
   outputName = name || 'FunCity';
   const outputType = type || 'package';
-  const data = { config: '', scenes: [] };
+  let data = null;
   setExportNotify(true, outputName, 0);
-  await cityScenesQueryById(id).then(async (res) => {
-    data.config = res.data.result;
+  getCityConfig(id).then((res) => {
+    data = res.data.result;
+    outputZip(data, outputType);
   });
-  await getCityLayersConfigList(id).then(async (res) => {
-    data.scenes = Array.isArray(res.data.result) ? res.data.result : [res.data.result];
-    await outputZip(data, outputType);
-  });
+  // await cityScenesQueryById(id).then(async (res) => {
+  //   data.config = res.data.result;
+  // });
+  // await getCityLayersConfigList(id).then(async (res) => {
+  //   data.scenes = Array.isArray(res.data.result) ? res.data.result : [res.data.result];
+  //   await outputZip(data, outputType);
+  // });
 };
 
 /**
