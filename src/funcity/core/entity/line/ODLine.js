@@ -74,6 +74,7 @@ class ODLine {
       speed: config.speed / 5 || 0.2,
       curveNum: config.curveNum || 20,
       altitude: config.altitude || 1,
+      isRandom: config.random || false,
       texture,
       path: LineStrings,
       layer: this.lyr
@@ -142,7 +143,10 @@ class ODLine {
       this.destroy();
       this.create(this.lineStrings, this.configs.config);
     } else if (key === 'color') {
-      curMaterial.uniforms[key].value = new THREE.Color(val);
+      this.geoLine.object3d.children.forEach((item) => {
+        // eslint-disable-next-line no-param-reassign
+        item.material.uniforms[key].value = new THREE.Color(val);
+      });
     } else if (key === 'odFill') {
       if (!val) {
         curMaterial.uniforms.map.value = undefined;
@@ -163,10 +167,19 @@ class ODLine {
       curMaterial.uniforms.repeat.value.x = val;
     } else if (key === 'repeatY') {
       curMaterial.uniforms.repeat.value.y = val;
+    } else if (key === 'lineWidth') {
+      this.geoLine.object3d.children.forEach((item) => {
+        // eslint-disable-next-line no-param-reassign
+        item.material.uniforms[key].value = val;
+      });
     } else if (key === 'bloom') {
       this.setOptions({ key: 'bloom', value: val });
     } else if (key === 'speed') {
       this.setOptions({ key: 'speed', value: val / 5 });
+    } else if (key === 'random') {
+      this.setOptions({ key: 'random', value: val });
+      this.destroy();
+      this.create(this.lineStrings, this.configs.config);
     } else if (key === 'enable') {
       this.added = val;
     } else if (curMaterial.uniforms[key]) {

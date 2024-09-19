@@ -40,7 +40,6 @@ class FlowODLine extends BaseObject {
     this._createGroup();
 
     const geoutil = new GeoUtil();
-    this.setMaterial();
     this.clock = new THREE144.Clock();
     if (path[0].type !== 'MultiLineString') {
       this.entity = this.getObject3d();
@@ -68,7 +67,7 @@ class FlowODLine extends BaseObject {
   }
 
   setMaterial() {
-    const { lineWidth, color, layer, texture } = this.options;
+    const { lineWidth, color, layer, texture, isRandom } = this.options;
     this.material = new meshline.MeshLineMaterial({
       color,
       map: texture || undefined,
@@ -78,7 +77,7 @@ class FlowODLine extends BaseObject {
       lineWidth,
       transparent: true
     });
-    this.material.uniforms.time = { value: 0 };
+    this.material.uniforms.time = { value: isRandom ? Math.random() : 0 };
     const mt = this.getLineMaterial(lineWidth, color);
     this.material.fragmentShader = mt.fragmentShader;
   }
@@ -89,6 +88,7 @@ class FlowODLine extends BaseObject {
       if (v.x && v.y) return [v.x, v.y];
     });
     const geometry = this.createLineGeometry(coords, height, curveNum);
+    this.setMaterial();
     const glowPlaneLine = new THREE144.Mesh(geometry, this.material);
     glowPlaneLine.speed = speed / 200;
     glowPlaneLine.renderOrder = 20;
@@ -302,7 +302,7 @@ class FlowODLine extends BaseObject {
       return;
     }
     this.entity.children.forEach((item) => {
-      item.material.uniforms.time.value += item.speed || 0.01;
+      item.material.uniforms.time.value += item.speed * 7 || 0.01;
       // this.material.offset.x += item.speed * this.clock.getDelta();
     });
   }
