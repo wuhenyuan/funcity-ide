@@ -3,7 +3,7 @@
  * @Date: 2023-10-16 18:44:19
  * @LastEditTime: 2024-02-22 14:34:29
  * @LastEditors: su
- * @Description: 
+ * @Description:
  * @FilePath: \funcity-ide\src\components\addScene.vue
 -->
 <template>
@@ -61,7 +61,23 @@ const sceneModel = reactive({
     { label: '未分组', value: 0 }
   ]
 });
-
+const waterMarkInfo = {
+  show: false,
+  fontStyle: 'normal', // 斜体
+  fontWeight: 'normal', // 加粗
+  width: 400,
+  height: 200,
+  rotate: -30,
+  contentType: 'text',
+  content: 'Frontop凡拓数创',
+  globalAlpha: 0.2, // 透明度
+  textType: 'fill',
+  lineHeight: 30,
+  fontSize: '30px',
+  fontFamily: 'sans-serif',
+  fontColor: '#646464',
+  textAlign: 'center'
+};
 const handleClose = () => {
   sceneModel.sceneName = '未命名';
   emits('close', false);
@@ -83,7 +99,10 @@ const handleSubmit = () => {
     createdTime: formatDate(),
     updatedBy: userInfo.userName,
     updatedTime: formatDate(),
-    groupId: sceneModel.groupId
+    groupId: sceneModel.groupId,
+    autoSavePic: false,
+    viewSaving: false,
+    waterMark: JSON.stringify(waterMarkInfo)
   })
     .then((res) => {
       if (res.data.code !== 200) return;

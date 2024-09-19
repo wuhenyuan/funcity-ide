@@ -52,14 +52,18 @@ export const cityScenesSave = (
     imgUrl: '',
     thumbnailUrl: '',
     backgroundUrl: '',
-    styleType: 1
-  }
+    styleType: 1,
+    autoSavePic: false,
+    viewSaving: false,
+    waterMark: {}
+  },
+  showLoading = true
 ) => {
   return request({
     url: '/bi-system/tCityScenes/edit',
     method: 'post',
     data: params,
-    config: { showLoading: true }
+    config: { showLoading }
   });
 };
 

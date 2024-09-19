@@ -116,6 +116,10 @@ a {
   }
 }
 
+.el-popup-parent--hidden {
+  width: 100% !important;
+}
+
 .el-collapse-item__header.is-active {
   // color: #fff;
   color: #fafafa;

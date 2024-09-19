@@ -89,7 +89,7 @@
           <div
             :class="[`menu-operation-item`, { active: item.active }]"
             :title="item.label"
-            v-for="item in state.headData.common"
+            v-for="item in state.headData.showCommon"
             :key="item.id"
             @click="handleMenu(item)"
           >
@@ -176,6 +176,10 @@ const state = reactive({
           {
             label: '新手引导',
             value: 'helpGuide'
+          },
+          {
+            label: '项目设置',
+            value: 'projectSetting'
           }
         ]
       }
@@ -205,7 +209,8 @@ const state = reactive({
       // { id: 5, label: '导出场景', icon: 'iconfont-daochuwenjian', disabled: false, isSide: false }
       // { id: 5, label: '返回场景', icon: 'iconfont-scenes', disabled: false },
       // { id: 6, label: '保存', icon: 'iconfont-save1', disabled: false }
-    ]
+    ],
+    showCommon: []
   },
   activeLabel: null
 });
@@ -240,6 +245,8 @@ const handleMenu = (e, type) => {
 const dropDownHandler = (data) => {
   if (data === '新手引导') {
     emits('startDriver');
+  } else if (data === '项目设置') {
+    emits('projSetting');
   }
 };
 // 退出场景/状态
@@ -257,6 +264,17 @@ watch(
       state.activeHead = null;
     }
   }
+);
+watch(
+  () => store.state.active.autoSavePic,
+  (n) => {
+    if (n) {
+      state.headData.showCommon = [...state.headData.common.filter((item) => item.id !== 4)];
+    } else {
+      state.headData.showCommon = [...state.headData.common];
+    }
+  },
+  { immediate: true }
 );
 watch(
   () => store.state.active.isFullScreen,
