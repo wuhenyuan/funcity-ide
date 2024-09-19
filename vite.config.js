@@ -12,7 +12,6 @@ import { defineConfig, loadEnv } from 'vite';
 import vue from '@vitejs/plugin-vue';
 import { resolve } from 'path';
 import webWorkerLoader from 'rollup-plugin-web-worker-loader';
-import { file } from 'jszip';
 
 // https://vitejs.dev/config/
 export default ({ mode }) => {
@@ -27,8 +26,6 @@ export default ({ mode }) => {
     rollupOptions: {
       input: resolve(__dirname, 'src/views/view/view.vue'),
       output: {
-        // 使用 `file` 选项来指定单文件的输出路径
-        // file: resolve(__dirname, 'public/lib/index.js'),
         format: 'umd',
         name: 'frontopCloud',
         globals: {
