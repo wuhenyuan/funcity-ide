@@ -252,7 +252,7 @@ const dropDownHandler = (data) => {
 // 退出场景/状态
 const callbackScene = () => {
   if (state.activeHead === '场景状态') {
-    handleMenu(state.headData.list[1], 'headData');
+    handleMenu(state.headData.list[0], 'headData');
   } else {
     handleMenu({ label: '退出场景' });
   }
