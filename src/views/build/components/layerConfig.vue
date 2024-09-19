@@ -1022,6 +1022,12 @@
                   @change="handleChange('bloom', lineStyle.bloom, _)"
                 ></el-checkbox>
               </el-form-item>
+              <el-form-item label="随机">
+                <el-checkbox
+                  v-model="lineStyle.random"
+                  @change="handleChange('random', lineStyle.random, _)"
+                ></el-checkbox>
+              </el-form-item>
             </template>
             <template v-if="state.data.rightSideOptions.renderType === '3D围栏'">
               <el-tabs

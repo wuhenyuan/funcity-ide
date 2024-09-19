@@ -187,11 +187,11 @@ export const LineGeojsonRightOptions = {
     // 透明度
     opacity: 1,
     // 飞线高度
-    height: 5000,
+    height: 10,
     // 飞线段数
     curveNum: 20,
     // 线宽
-    lineWidth: 500,
+    lineWidth: 1,
     // 颜色
     color: '#fff',
     // 填充
@@ -203,7 +203,9 @@ export const LineGeojsonRightOptions = {
     // 速度
     speed: 1,
     // 发光
-    bloom: false
+    bloom: false,
+    // 随机
+    random: false
   },
   style_rippleWall: {
     // 透明度
