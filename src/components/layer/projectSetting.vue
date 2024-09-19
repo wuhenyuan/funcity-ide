@@ -1,13 +1,12 @@
 <template>
   <el-dialog
-    class="project-dialog"
     width="15%"
     destroy-on-close
     center
     :close-on-click-modal="false"
     :append-to-body="true"
     :modal="false"
-    modal-class="dialog-modal"
+    modal-class="dialog-modal project-dialog"
     title="项目设置"
   >
     <div class="project-setting-content">
@@ -166,160 +165,162 @@ watch(
 
 <style lang="scss">
 .project-dialog {
-  margin: 120px 350px 50px auto !important;
-  pointer-events: auto;
-  border: 1px solid #3e4049;
-  .el-dialog__header {
-    padding: 10px 16px;
-    position: relative;
-    background: #242630;
-    border-bottom: 1px solid #3e4049;
-    margin-right: 0;
-    .el-dialog__title {
-      opacity: 0.9;
-      font-family: PingFangSC-Medium, sans-serif;
-      font-weight: 500;
-      font-size: 12px;
-      color: #fff !important;
-      line-height: 12px;
-    }
-    .el-dialog__headerbtn {
-      top: 0;
-      width: 41px;
-      height: 41px;
-    }
-  }
-  .el-dialog__body {
-    padding: 10px 20px;
-    background: #242630;
-    .el-input {
-      border: 1px solid #393b4a !important;
-    }
-    .project-setting-content {
-      .setting-content-title {
-        color: hsla(0, 0%, 100%, 0.9);
-        line-height: 30px;
-        .switch-auto-save,
-        .el-checkbox {
-          margin-left: 20px;
-        }
+  .el-dialog--center {
+    margin: 120px 350px 50px auto !important;
+    pointer-events: auto;
+    border: 1px solid #3e4049;
+    .el-dialog__header {
+      padding: 10px 16px;
+      position: relative;
+      background: #242630;
+      border-bottom: 1px solid #3e4049;
+      margin-right: 0;
+      .el-dialog__title {
+        opacity: 0.9;
+        font-family: PingFangSC-Medium, sans-serif;
+        font-weight: 500;
+        font-size: 12px;
+        color: #fff !important;
+        line-height: 12px;
+      }
+      .el-dialog__headerbtn {
+        top: 0;
+        width: 41px;
+        height: 41px;
       }
     }
-    .radio-group {
-      display: block !important;
-      .el-radio {
+    .el-dialog__body {
+      padding: 10px 20px;
+      background: #242630;
+      .el-input {
+        border: 1px solid #393b4a !important;
+      }
+      .project-setting-content {
+        .setting-content-title {
+          color: hsla(0, 0%, 100%, 0.9);
+          line-height: 30px;
+          .switch-auto-save,
+          .el-checkbox {
+            margin-left: 20px;
+          }
+        }
+      }
+      .radio-group {
         display: block !important;
-        .el-radio__label {
+        .el-radio {
+          display: block !important;
+          .el-radio__label {
+            font-size: 12px;
+          }
+        }
+      }
+      .cameraView {
+        position: absolute;
+        top: 145px;
+        left: 120px;
+        border-radius: 5px !important;
+        padding: 0 20px;
+        height: 25px;
+        line-height: 25px;
+        font-size: 14px;
+        &:active {
+          transform: scale(0.8);
+        }
+      }
+      .perspective-info {
+        margin: 10px 0;
+      }
+      .perspective-info-item:not(:first-child) {
+        margin-top: 10px;
+      }
+      .el-input-number {
+        background-color: #1b1e25 !important;
+        box-sizing: border-box;
+        border-radius: 4px;
+        span[role='button'] {
+          width: 20px;
+          background: transparent !important;
+        }
+      }
+      .perspective-info-item {
+        display: flex;
+        .info-label {
+          margin-left: 22px;
+          display: inline-flex;
+          align-items: center;
+          width: 50px;
+          margin-right: 10px;
+          text-align: left;
+          opacity: 0.7;
           font-size: 12px;
+          font-family: PingFangSC, PingFangSC-Regular, sans-serif;
+          font-weight: 400;
+          color: #fff;
+          flex-shrink: 0;
+        }
+        .ft-input {
+          width: 10em;
+          .el-input__wrapper {
+            padding: 0 7px;
+          }
+        }
+        .el-input-number__decrease {
+          top: 11px;
+        }
+        .inputBox .unit {
+          top: 10% !important;
+          right: 20% !important;
         }
       }
-    }
-    .cameraView {
-      position: absolute;
-      top: 145px;
-      left: 120px;
-      border-radius: 5px !important;
-      padding: 0 20px;
-      height: 25px;
-      line-height: 25px;
-      font-size: 14px;
-      &:active {
-        transform: scale(0.8);
-      }
-    }
-    .perspective-info {
-      margin: 10px 0;
-    }
-    .perspective-info-item:not(:first-child) {
-      margin-top: 10px;
-    }
-    .el-input-number {
-      background-color: #1b1e25 !important;
-      box-sizing: border-box;
-      border-radius: 4px;
-      span[role='button'] {
-        width: 20px;
-        background: transparent !important;
-      }
-    }
-    .perspective-info-item {
-      display: flex;
-      .info-label {
-        margin-left: 22px;
-        display: inline-flex;
-        align-items: center;
-        width: 50px;
-        margin-right: 10px;
-        text-align: left;
-        opacity: 0.7;
-        font-size: 12px;
-        font-family: PingFangSC, PingFangSC-Regular, sans-serif;
-        font-weight: 400;
-        color: #fff;
-        flex-shrink: 0;
-      }
-      .ft-input {
-        width: 10em;
+      .el-form-item {
+        margin-bottom: 10px;
+        padding: 0;
+        .el-form-item__label {
+          padding-left: 0 !important;
+          justify-content: flex-start;
+          min-width: 4rem;
+          opacity: 0.7;
+          font-size: 12px;
+          font-family: PingFangSC, PingFangSC-Regular, sans-serif;
+          font-weight: 400;
+          color: #fff;
+        }
+        .el-form-item__content {
+          padding-right: 0;
+        }
         .el-input__wrapper {
-          padding: 0 7px;
+          padding-left: 10px;
+          .el-input__inner {
+            padding: 0 !important;
+          }
+        }
+        .el-select {
+          border: none !important;
+          background: #1b1e25 !important;
         }
       }
-      .el-input-number__decrease {
-        top: 11px;
-      }
-      .inputBox .unit {
-        top: 10% !important;
-        right: 20% !important;
-      }
-    }
-    .el-form-item {
-      margin-bottom: 10px;
-      padding: 0;
-      .el-form-item__label {
-        padding-left: 0 !important;
-        justify-content: flex-start;
-        min-width: 4rem;
-        opacity: 0.7;
-        font-size: 12px;
-        font-family: PingFangSC, PingFangSC-Regular, sans-serif;
-        font-weight: 400;
-        color: #fff;
-      }
-      .el-form-item__content {
-        padding-right: 0;
-      }
-      .el-input__wrapper {
-        padding-left: 10px;
-        .el-input__inner {
-          padding: 0 !important;
+      .el-slider {
+        width: 100%;
+        margin-right: 10px;
+        .el-slider__bar {
+          background: var(--system-linear-color);
+          opacity: 0.8;
+        }
+        .el-slider__button {
+          width: 10px;
+          height: 10px;
+          border-radius: 50%;
+          cursor: pointer;
+          border: 2px solid rgb(100, 44, 255);
         }
       }
-      .el-select {
-        border: none !important;
-        background: #1b1e25 !important;
-      }
-    }
-    .el-slider {
-      width: 100%;
-      margin-right: 10px;
-      .el-slider__bar {
-        background: var(--system-linear-color);
-        opacity: 0.8;
-      }
-      .el-slider__button {
-        width: 10px;
-        height: 10px;
-        border-radius: 50%;
-        cursor: pointer;
-        border: 2px solid rgb(100, 44, 255);
-      }
-    }
-    .direction-input {
-      .el-input__wrapper {
-        padding: 0 30px 0 10px;
-      }
-      .el-input-number__decrease {
-        top: 16px;
+      .direction-input {
+        .el-input__wrapper {
+          padding: 0 30px 0 10px;
+        }
+        .el-input-number__decrease {
+          top: 16px;
+        }
       }
     }
   }
