@@ -16,101 +16,106 @@
       <menuGroup @click="handleClickGroup" :update="state.updateGroup" />
       <div class="content-right">
         <!-- 精选模板 -->
-        <templateBox />
-        <div class="main-header flex">
-          <div class="flex">
-            <!-- 排序 -->
-            <el-dropdown
-              :teleported="false"
-              trigger="click"
-              @command="handleOrderClick"
-              @visible-change="handleOrderVisible"
-            >
-              <span class="el-dropdown-link">
-                {{ state.timeOrder }}
-                <i :class="`iconfont ${state.dropDownStatus}`"></i>
-              </span>
-              <template #dropdown>
-                <el-dropdown-menu>
-                  <el-dropdown-item
-                    v-model="state.page.sortType"
-                    :command="item.label"
-                    v-for="item in state.timeOrderList"
-                    :key="item.id"
-                  >
-                    {{ item.label }}
-                  </el-dropdown-item>
-                </el-dropdown-menu>
-              </template>
-            </el-dropdown>
-            <!-- 平铺、列表显示 -->
-            <div class="reveal-name" @click="handleClickReveal">
-              {{ state.revealName }}
-              <i
-                :class="`iconfont ${
-                  state.revealName === '平铺' ? 'iconfont-viewGrid-fill' : 'iconfont-viewList-fill'
-                }`"
-              ></i>
-            </div>
-          </div>
-          <div class="search-box flex flex-center">
-            <!-- <el-button type="primary" @click="state.showLayerDialog = true">新建</el-button> -->
-            <!-- 搜索 -->
-            <el-input
-              v-model="state.page.name"
-              class="w-50 m-2"
-              placeholder="请输入内容"
-              @input="handleSeach"
-            >
-              <template #suffix>
-                <span class="iconfont iconfont-sousuo fs-14"></span>
-              </template>
-            </el-input>
-          </div>
-        </div>
-        <div :class="['main-content', { 'flex flex-wrap flex-row': state.revealName === '平铺' }]">
-          <!-- 平铺 -->
-          <template v-if="state.revealName === '平铺'">
-            <div class="main-list" @click="state.showLayerDialog = true">
-              <div class="main-list__item">
-                <img class="main-list-img" src="@img/bg/default_content_item_add.jpg" alt="" />
-              </div>
-              <div class="flex main-list-footer">
-                <div class="name">新建空白场景</div>
+        <templateBox v-model="state.showMoreTemplate" />
+        <template v-if="!state.showMoreTemplate">
+          <div class="main-header flex">
+            <div class="flex">
+              <!-- 排序 -->
+              <el-dropdown
+                :teleported="false"
+                trigger="click"
+                @command="handleOrderClick"
+                @visible-change="handleOrderVisible"
+              >
+                <span class="el-dropdown-link">
+                  {{ state.timeOrder }}
+                  <i :class="`iconfont ${state.dropDownStatus}`"></i>
+                </span>
+                <template #dropdown>
+                  <el-dropdown-menu>
+                    <el-dropdown-item
+                      v-model="state.page.sortType"
+                      :command="item.label"
+                      v-for="item in state.timeOrderList"
+                      :key="item.id"
+                    >
+                      {{ item.label }}
+                    </el-dropdown-item>
+                  </el-dropdown-menu>
+                </template>
+              </el-dropdown>
+              <!-- 平铺、列表显示 -->
+              <div class="reveal-name" @click="handleClickReveal">
+                {{ state.revealName }}
+                <i
+                  :class="`iconfont ${
+                    state.revealName === '平铺'
+                      ? 'iconfont-viewGrid-fill'
+                      : 'iconfont-viewList-fill'
+                  }`"
+                ></i>
               </div>
             </div>
-            <div
-              class="main-list"
-              v-for="(item, index) in state.list"
-              :key="item.id"
-              @mouseover="item._menu = true"
-              @mouseout="item._menu = false"
-            >
-              <div class="main-list__item">
-                <img
-                  class="main-list-img"
-                  v-if="item.thumbnailUrl"
-                  :src="setMinioUrl(item.thumbnailUrl)"
-                  alt=""
-                />
-                <img class="main-list-img" v-else src="@img/bg/default_content_item.png" alt="" />
-                <div class="content__menu flex-row" v-show="item._menu">
-                  <div class="content__btn" @click="handleViews(item)">预览</div>
-                  <div class="content__btn" @click="handleEdits(item)">编辑</div>
-                  <div class="content__view">
-                    <el-tooltip content="发布配置">
-                      <span
-                        class="iconfont iconfont-fabu1 fs-18"
-                        @click="handleUtils(item, index, '发布')"
-                      ></span>
-                    </el-tooltip>
-                    <el-tooltip content="场景分享">
-                      <span
-                        class="iconfont iconfont-share fs-18"
-                        @click="handleUtils(item, index, '分享')"
-                      ></span>
-                    </el-tooltip>
-                    <!-- <el-tooltip content="多人协作">
+            <div class="search-box flex flex-center">
+              <!-- <el-button type="primary" @click="state.showLayerDialog = true">新建</el-button> -->
+              <!-- 搜索 -->
+              <el-input
+                v-model="state.page.name"
+                class="w-50 m-2"
+                placeholder="请输入内容"
+                @input="handleSeach"
+              >
+                <template #suffix>
+                  <span class="iconfont iconfont-sousuo fs-14"></span>
+                </template>
+              </el-input>
+            </div>
+          </div>
+          <div
+            :class="['main-content', { 'flex flex-wrap flex-row': state.revealName === '平铺' }]"
+          >
+            <!-- 平铺 -->
+            <template v-if="state.revealName === '平铺'">
+              <div class="main-list" @click="state.showLayerDialog = true">
+                <div class="main-list__item">
+                  <img class="main-list-img" src="@img/bg/default_content_item_add.jpg" alt="" />
+                </div>
+                <div class="flex main-list-footer">
+                  <div class="name">新建空白场景</div>
+                </div>
+              </div>
+              <div
+                class="main-list"
+                v-for="(item, index) in state.list"
+                :key="item.id"
+                @mouseover="item._menu = true"
+                @mouseout="item._menu = false"
+              >
+                <div class="main-list__item">
+                  <img
+                    class="main-list-img"
+                    v-if="item.thumbnailUrl"
+                    :src="setMinioUrl(item.thumbnailUrl)"
+                    alt=""
+                  />
+                  <img class="main-list-img" v-else src="@img/bg/default_content_item.png" alt="" />
+                  <div class="content__menu flex-row" v-show="item._menu">
+                    <div class="content__btn" @click="handleViews(item)">预览</div>
+                    <div class="content__btn" @click="handleEdits(item)">编辑</div>
+                    <div class="content__view">
+                      <el-tooltip content="发布配置">
+                        <span
+                          class="iconfont iconfont-fabu1 fs-18"
+                          @click="handleUtils(item, index, '发布')"
+                        ></span>
+                      </el-tooltip>
+                      <el-tooltip content="场景分享">
+                        <span
+                          class="iconfont iconfont-share fs-18"
+                          @click="handleUtils(item, index, '分享')"
+                        ></span>
+                      </el-tooltip>
+                      <!-- <el-tooltip content="多人协作">
                       <span
                         :class="{
                           'iconfont iconfont-yaoqingjiaru fs-14': true,
@@ -119,150 +124,151 @@
                         @click="handleMulti(item, index)"
                       ></span>
                     </el-tooltip> -->
-                    <el-tooltip content="传送">
-                      <span
-                        class="iconfont iconfont-chuansong fs-14"
-                        @click="handleUtils(item, index, '传送')"
-                      ></span>
-                    </el-tooltip>
-                    <el-tooltip content="复制">
-                      <span
-                        class="iconfont iconfont-copy fs-14"
-                        @click="handleUtils(item, index, '复制')"
-                      ></span>
-                    </el-tooltip>
-                    <el-tooltip content="编辑">
-                      <span
-                        class="iconfont iconfont-bianji fs-14"
-                        @click="handleUtils(item, index, '编辑')"
-                      ></span>
-                    </el-tooltip>
-                    <!-- <el-tooltip content="导出" v-if="userId == item.userId && item.type !== 3"> -->
-                    <el-tooltip content="导出">
-                      <span
-                        class="iconfont iconfont-clouddownload fs-14"
-                        @click="handleUtils(item, index, '导出')"
-                      ></span>
-                    </el-tooltip>
-                    <!-- <el-tooltip content="删除" v-if="userId == item.userId && item.type !== 3"> -->
-                    <el-tooltip content="删除">
-                      <span
-                        class="iconfont iconfont-shanchu1 fs-14"
-                        @click="handleDel(item, index)"
-                      ></span>
-                    </el-tooltip>
+                      <el-tooltip content="传送">
+                        <span
+                          class="iconfont iconfont-chuansong fs-14"
+                          @click="handleUtils(item, index, '传送')"
+                        ></span>
+                      </el-tooltip>
+                      <el-tooltip content="复制">
+                        <span
+                          class="iconfont iconfont-copy fs-14"
+                          @click="handleUtils(item, index, '复制')"
+                        ></span>
+                      </el-tooltip>
+                      <el-tooltip content="编辑">
+                        <span
+                          class="iconfont iconfont-bianji fs-14"
+                          @click="handleUtils(item, index, '编辑')"
+                        ></span>
+                      </el-tooltip>
+                      <!-- <el-tooltip content="导出" v-if="userId == item.userId && item.type !== 3"> -->
+                      <el-tooltip content="导出">
+                        <span
+                          class="iconfont iconfont-clouddownload fs-14"
+                          @click="handleUtils(item, index, '导出')"
+                        ></span>
+                      </el-tooltip>
+                      <!-- <el-tooltip content="删除" v-if="userId == item.userId && item.type !== 3"> -->
+                      <el-tooltip content="删除">
+                        <span
+                          class="iconfont iconfont-shanchu1 fs-14"
+                          @click="handleDel(item, index)"
+                        ></span>
+                      </el-tooltip>
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              <div class="flex main-list-footer">
-                <div class="name" :title="item.name">{{ item.name || '未命名' }}</div>
-                <div class="status">
-                  <img
-                    title="已发布"
-                    v-if="item.status"
-                    src="@img/icon/iconfont-yifabu.svg"
-                    alt=""
-                  />
-                  <img title="未发布" v-else src="@img/icon/iconfont-weifabu.svg" alt="" />
-                  <img
-                    title="已分享"
-                    v-if="item.shareStatus"
-                    src="@img/icon/iconfont-yifenxiang.svg"
-                    alt=""
-                  />
-                  <img title="未分享" v-else src="@img/icon/iconfont-weifenxiang.svg" alt="" />
+                <div class="flex main-list-footer">
+                  <div class="name" :title="item.name">{{ item.name || '未命名' }}</div>
+                  <div class="status">
+                    <img
+                      title="已发布"
+                      v-if="item.status"
+                      src="@img/icon/iconfont-yifabu.svg"
+                      alt=""
+                    />
+                    <img title="未发布" v-else src="@img/icon/iconfont-weifabu.svg" alt="" />
+                    <img
+                      title="已分享"
+                      v-if="item.shareStatus"
+                      src="@img/icon/iconfont-yifenxiang.svg"
+                      alt=""
+                    />
+                    <img title="未分享" v-else src="@img/icon/iconfont-weifenxiang.svg" alt="" />
+                  </div>
                 </div>
               </div>
-            </div>
+              <!-- </div> -->
+            </template>
+            <template v-else>
+              <div class="operation-btns">
+                <el-button @click="handleDeleteBatch" class="purple">
+                  <i class="iconfont iconfont-shanchu1"></i>
+                  删除
+                </el-button>
+                <!-- <el-button type="purple"><i class="iconfont iconfont-fabu1"></i> 发布</el-button> -->
+              </div>
+              <el-table
+                ref="multipleTableRef"
+                :data="state.list"
+                style="width: 100%"
+                @selection-change="handleSelectionChange"
+              >
+                <el-table-column type="selection" width="55" />
+                <el-table-column label="场景名称" width="130" show-overflow-tooltip>
+                  <template #default="scope">
+                    <i class="iconfont iconfont-wenjianjia"></i>
+                    {{ scope.row.name }}
+                  </template>
+                </el-table-column>
+                <el-table-column property="createdTime" label="创建时间" width="130" />
+                <el-table-column property="updatedTime" label="最后打开时间" width="130" />
+                <el-table-column property="size" label="场景分享地址">
+                  <template #default="scope">
+                    <div
+                      @dblclick="copyText(shareUrl(scope.row.shareCode, 'shareScreen'))"
+                      class="break-word"
+                      v-if="scope.row.shareStatus"
+                    >
+                      {{ shareUrl(scope.row.shareCode) || '--' }}
+                    </div>
+                  </template>
+                </el-table-column>
+                <el-table-column property="size" label="配置发布地址">
+                  <template #default="scope">
+                    <div
+                      @dblclick="copyText(getPublishUrl(scope.row.path))"
+                      class="break-word"
+                      v-if="scope.row.status"
+                    >
+                      {{ getPublishUrl(scope.row.path) }}
+                    </div>
+                  </template>
+                </el-table-column>
+                <el-table-column property="backgroundUrl" label="图片" width="80">
+                  <template #default="scope">
+                    <el-image
+                      class="list-item-img"
+                      :src="setMinioUrl(scope.row.thumbnailUrl)"
+                      :zoom-rate="1.2"
+                      :max-scale="7"
+                      :min-scale="0.2"
+                      :initial-index="400"
+                      fit="contain"
+                      v-if="scope.row.thumbnailUrl"
+                    />
+                  </template>
+                </el-table-column>
+                <el-table-column property="status" label="发布状态" width="80">
+                  <template #default="scope">
+                    <span :data-status="scope.row.status">
+                      {{ scope.row.status ? '已发布' : '未发布' }}
+                    </span>
+                  </template>
+                </el-table-column>
+                <el-table-column property="shareStatus" label="分享状态" width="80">
+                  <template #default="scope">
+                    <span :data-status="scope.row.shareStatus">
+                      {{ scope.row.shareStatus ? '已分享' : '未分享' }}
+                    </span>
+                  </template>
+                </el-table-column>
+              </el-table>
+            </template>
             <!-- </div> -->
-          </template>
-          <template v-else>
-            <div class="operation-btns">
-              <el-button @click="handleDeleteBatch" class="purple">
-                <i class="iconfont iconfont-shanchu1"></i>
-                删除
-              </el-button>
-              <!-- <el-button type="purple"><i class="iconfont iconfont-fabu1"></i> 发布</el-button> -->
-            </div>
-            <el-table
-              ref="multipleTableRef"
-              :data="state.list"
-              style="width: 100%"
-              @selection-change="handleSelectionChange"
-            >
-              <el-table-column type="selection" width="55" />
-              <el-table-column label="场景名称" width="130" show-overflow-tooltip>
-                <template #default="scope">
-                  <i class="iconfont iconfont-wenjianjia"></i>
-                  {{ scope.row.name }}
-                </template>
-              </el-table-column>
-              <el-table-column property="createdTime" label="创建时间" width="130" />
-              <el-table-column property="updatedTime" label="最后打开时间" width="130" />
-              <el-table-column property="size" label="场景分享地址">
-                <template #default="scope">
-                  <div
-                    @dblclick="copyText(shareUrl(scope.row.shareCode, 'shareScreen'))"
-                    class="break-word"
-                    v-if="scope.row.shareStatus"
-                  >
-                    {{ shareUrl(scope.row.shareCode) || '--' }}
-                  </div>
-                </template>
-              </el-table-column>
-              <el-table-column property="size" label="配置发布地址">
-                <template #default="scope">
-                  <div
-                    @dblclick="copyText(getPublishUrl(scope.row.path))"
-                    class="break-word"
-                    v-if="scope.row.status"
-                  >
-                    {{ getPublishUrl(scope.row.path) }}
-                  </div>
-                </template>
-              </el-table-column>
-              <el-table-column property="backgroundUrl" label="图片" width="80">
-                <template #default="scope">
-                  <el-image
-                    class="list-item-img"
-                    :src="setMinioUrl(scope.row.thumbnailUrl)"
-                    :zoom-rate="1.2"
-                    :max-scale="7"
-                    :min-scale="0.2"
-                    :initial-index="400"
-                    fit="contain"
-                    v-if="scope.row.thumbnailUrl"
-                  />
-                </template>
-              </el-table-column>
-              <el-table-column property="status" label="发布状态" width="80">
-                <template #default="scope">
-                  <span :data-status="scope.row.status">
-                    {{ scope.row.status ? '已发布' : '未发布' }}
-                  </span>
-                </template>
-              </el-table-column>
-              <el-table-column property="shareStatus" label="分享状态" width="80">
-                <template #default="scope">
-                  <span :data-status="scope.row.shareStatus">
-                    {{ scope.row.shareStatus ? '已分享' : '未分享' }}
-                  </span>
-                </template>
-              </el-table-column>
-            </el-table>
-          </template>
-          <!-- </div> -->
-        </div>
-        <el-pagination
-          @current-change="handleCurrentChange"
-          :page-size="state.page.size"
-          :current-page="state.page.current"
-          background
-          layout="prev, pager, next"
-          :total="state.page.total"
-          class="flex-center"
-        />
+          </div>
+          <el-pagination
+            @current-change="handleCurrentChange"
+            :page-size="state.page.size"
+            :current-page="state.page.current"
+            background
+            layout="prev, pager, next"
+            :total="state.page.total"
+            class="flex-center"
+          />
+        </template>
       </div>
     </div>
   </div>
@@ -333,6 +339,7 @@ const store = useStore();
 const state = reactive({
   shareBaseUrl: process.env.VITE_APP_PUBLIC_PATH,
   baseUrl: process.env.VITE_APP_RESOURCE_BASE_URL,
+  showMoreTemplate: false,
   dialogType: '',
   // 发布弹窗显隐
   isRelease: false,
