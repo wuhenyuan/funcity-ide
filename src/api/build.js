@@ -231,8 +231,8 @@ export const getCityLayersRelationDelete = (id) => {
   });
 };
 // 打包city配置
-export const getCityConfig = (moduleId, exportType = 0) =>
+export const getCityConfig = (moduleId) =>
   request({
-    url: `/bi-system/tCityScenes/package?moduleId=${moduleId}&exportType=${exportType}`,
+    url: `/bi-system/tCityScenes/offlineConfig?moduleId=${moduleId}`,
     method: 'get'
   });

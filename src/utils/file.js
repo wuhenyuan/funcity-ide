@@ -56,7 +56,7 @@ const dist = 'resources/app/dist';
 const defaultPage = 'index.html';
 
 // 通知提示
-const setExportNotify = (isShow, name, progress) => {
+export const setExportNotify = (isShow, name, progress) => {
   if (isShow) {
     if (progress) {
       document.querySelector('.notification-info').innerHTML = `<div>
@@ -304,7 +304,21 @@ export const outputExportFile = async (id, name, type) => {
   //   await outputZip(data, outputType);
   // });
 };
-
+/**
+ * 下载Blob
+ * @param {*} blob
+ * @param {*} name
+ */
+export const downloadBlob = (blob, name) => {
+  const blobURL = window.URL.createObjectURL(blob);
+  const tempLink = document.createElement('a');
+  tempLink.style.display = 'none';
+  tempLink.href = blobURL;
+  tempLink.setAttribute('download', name);
+  document.body.appendChild(tempLink);
+  tempLink.click();
+  tempLink.remove();
+};
 /**
  * base64压缩
  * @param {*} str
