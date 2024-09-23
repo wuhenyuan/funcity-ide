@@ -18,3 +18,4 @@ vite.config.js
 cytest\index.vue
 ftColHeatmap.js
 src/funcity/lib
+src/test_map/service
