@@ -6,7 +6,7 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-11-29 17:29:33
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-08-22 17:00:38
+ * @LastEditTime: 2024-09-23 10:35:44
  * @FilePath: \funcity-ide\src\funcity\core\entity\point\NormalPoint.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -103,7 +103,7 @@ class ClusterPoint {
       textSymbol: {
         textDy: clusterStyle?.textDy || 0,
         textDx: clusterStyle?.textDx || 0,
-        textSize: clusterStyle?.textSize || 12,
+        textSize: clusterStyle?.textSize === undefined ? 12 : clusterStyle.textSize,
         textWeight: ClusterPoint.getTextWeight(clusterStyle?.textWeight || 500),
         textFaceName: 'AlibabaPuHuiTiR,Microsoft YaHei,sans-serif',
         textFill: clusterStyle?.textFill || '#fff'
@@ -120,6 +120,7 @@ class ClusterPoint {
         this.map.fitExtent(layer.getExtent());
       }
     });
+    this.computeExtent(layer._geoList);
     layer.addTo(this.map);
     return layer;
   }
@@ -259,11 +260,20 @@ class ClusterPoint {
     this.lyr.setStyle([target]);
   }
 
+  computeExtent(markers) {
+    if (markers.length === 0) return;
+    let extent = new maptalks.Extent(markers[0].getCoordinates(), markers[0].getCoordinates());
+    markers.slice(1).forEach((marker) => {
+      extent = extent.combine(marker.getCoordinates());
+    });
+    this.extent = extent;
+  }
+
   /**
    * 适配视图到图层的范围
    */
   fitExtent() {
-    this.map.fitExtent(this.lyr.getExtent());
+    this.map.fitExtent(this.extent);
   }
 
   /**
