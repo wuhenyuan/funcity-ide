@@ -22,7 +22,7 @@
                 :key="item.id"
                 @click="handleMenu(item, 'headData')"
               >
-                <i :class="`iconfont fs-24 ${item.icon}`"></i>
+                <i :class="`iconfont ${item.fontSize} ${item.icon}`"></i>
                 <div class="control-item-description">
                   <div class="list-name">{{ item.label }}</div>
                   <div class="list-name-en">{{ item.enLabel }}</div>
@@ -47,7 +47,7 @@
                   :key="item.id"
                   @click="handleMenu(item, 'headData')"
                 >
-                  <i :class="`iconfont fs-24 ${item.icon}`"></i>
+                  <i :class="`iconfont ${item.fontSize} ${item.icon}`"></i>
                   <div class="control-item-description">
                     <div class="list-name">{{ item.label }}</div>
                     <div class="list-name-en">{{ item.enLabel }}</div>
@@ -136,7 +136,8 @@ const state = reactive({
         id: 4,
         label: '场景状态',
         enLabel: 'Scene status',
-        icon: 'iconfont-3zhuangtailan',
+        icon: 'iconfont-sceneTemp',
+        fontSize: 'fs-26',
         className: 'scene-status',
         disabled: true,
         isDropdown: false
@@ -145,7 +146,8 @@ const state = reactive({
         id: 5,
         label: '效果模板',
         enLabel: 'Effect template',
-        icon: 'iconfont-overseas',
+        icon: 'iconfont-effect',
+        fontSize: 'fs-24',
         className: 'effect-template',
         disabled: true,
         isDropdown: false
@@ -161,10 +163,16 @@ const state = reactive({
         id: 7,
         label: '帮助',
         enLabel: 'Help guide',
-        icon: 'iconfont-overseas',
+        icon: 'iconfont-help',
+        fontSize: 'fs-26',
+        className: 'help-guide',
         disabled: true,
         isDropdown: true,
         dropdownItem: [
+          {
+            label: '项目设置',
+            value: 'projectSetting'
+          },
           {
             label: '产品手册',
             value: 'productHandbook'
@@ -176,10 +184,6 @@ const state = reactive({
           {
             label: '新手引导',
             value: 'helpGuide'
-          },
-          {
-            label: '项目设置',
-            value: 'projectSetting'
           }
         ]
       }
@@ -367,11 +371,13 @@ onBeforeUnmount(() => {
           background-size: 100% 100%;
           min-width: 108px;
           height: 54px;
+          width: 140px;
           cursor: pointer;
           color: #b4b7c1;
           margin-top: 5px;
           .control-item-description {
             margin-left: 8px;
+            margin-bottom: 4px;
           }
         }
       }

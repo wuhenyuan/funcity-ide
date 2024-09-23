@@ -92,7 +92,7 @@ fontStyleProperties.forEach(({ key, name }) => {
 const { newFontFamily, newFontColor, newLetterSpacing, newLineHeight } = computedProperties;
 const newFontSize = computed({
   get() {
-    return Number(props.fontSize.slice(0, -2));
+    return Number(props?.fontSize.slice(0, -2));
   },
   set(val) {
     emit('update:fontStyle', { name: 'fontSize', value: `${val}px` });
