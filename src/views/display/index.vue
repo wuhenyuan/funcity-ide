@@ -264,7 +264,7 @@
             :page-size="state.page.size"
             :current-page="state.page.current"
             background
-            layout="prev, pager, next"
+            layout="total,prev, pager, next"
             :total="state.page.total"
             class="flex-center"
           />

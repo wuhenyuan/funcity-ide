@@ -254,3 +254,21 @@ export const downloadFile = (formData) =>
     timeout: 0,
     data: formData
   });
+// 打包City应用文件
+export const packageCityFile = (moduleId, exportType = 0) =>
+  request({
+    url: `/bi-system/tCityScenes/package?moduleId=${moduleId}&exportType=${exportType}`,
+    method: 'get'
+  });
+/**
+ * getZipFile
+ * @param {*} url
+ * @returns
+ */
+export const getZipFile = (url) =>
+  request({
+    url,
+    method: 'get',
+    timeout: 0,
+    responseType: 'blob'
+  });
