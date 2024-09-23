@@ -13,6 +13,7 @@
 import * as maptalks from 'maptalks';
 import { GroupGLLayer } from '@maptalks/gl-layers';
 import { ThreeLayer } from 'maptalks.three';
+import TWEEN from '@tweenjs/tween.js';
 import { addEventListener } from './eventHandle/eventHandle';
 import { ACESFilmicToneMapping, PCFSoftShadowMap, Vector3 } from '../lib/three144';
 import { Encrypt, Decrypt } from '../utils/crypto';
@@ -235,9 +236,12 @@ export class Funcity {
       sceneConfig: sceneConfigClone,
       onlyWebGL1: false
     });
-    // groupLayer.on('postprocessstart', () => {
-    //   console.log('开始后处理。。。。。。。。。');
-    // });
+    setTimeout(() => {
+      console.log(TWEEN);
+    }, 10000);
+    groupLayer.on('renderstart', () => {
+      TWEEN.update();
+    });
     groupLayer.addTo(map);
 
     Object.defineProperty(viewer, 'groupLayer', {

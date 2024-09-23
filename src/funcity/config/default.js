@@ -47,6 +47,15 @@ export const sceneConfig = {
     color: [0, 0, 0], // 阴影的颜色，归一化三位rgb颜色值
     blurOffset: 1 // 阴影模糊偏移量，值越高阴影越模糊
   },
+  weather: {
+    enable: false,
+    fog: {
+      enable: true,
+      start: 0.1,
+      end: 300,
+      color: [0.9, 0.9, 0.9]
+    }
+  },
   ground: {
     enable: true, // 是否开启地面绘制
     renderPlugin: {

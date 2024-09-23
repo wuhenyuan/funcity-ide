@@ -12,6 +12,7 @@
 
 import * as turf from '@turf/turf';
 import * as maptalks from 'maptalks';
+import TWEEN from '@tweenjs/tween.js';
 import BuildingBuffer from '../../../effects/geoutil/buildingbuffer';
 import PlanBuffer from '../../../effects/geoutil/planbuffer';
 import Building from '../../../effects/building';
@@ -164,6 +165,7 @@ export default class GeoPolygon {
 
       if (this.options.onload) {
         this.options.onload();
+        // this.addClipanimation(meshs);
       }
     } catch (error) {
       console.error('处理文件时发生错误:', error);
@@ -378,6 +380,42 @@ export default class GeoPolygon {
     }
     this.addWindowMat(meshs);
     return meshs;
+  }
+
+  addClipanimation(meshs) {
+    if (!meshs[0].getObject3d().material) return;
+    const renderer = this.viewer.threeLayer.getThreeRenderer();
+    const localPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+    renderer.localClippingEnabled = true;
+    const z = this.viewer.threeLayer.altitudeToVector3(-300, -300).x;
+    meshs.forEach((mesh) => {
+      mesh.getObject3d().material.clippingPlanes = [localPlane];
+      mesh.getObject3d().material.clipIntersection = true;
+      mesh.getObject3d().material.clipShadows = true;
+      mesh
+        .getObject3d()
+        .position.set(mesh.getObject3d().position.x, mesh.getObject3d().position.y, z);
+    });
+    this.tween = new TWEEN.Tween({
+      height: z
+    })
+      .to({ height: 0 }, 4000)
+      // 正在执行：动画片段tween正在执行的时候触发onUpdate
+      // tween动画执行期间，.onUpdate()重复执行
+      .onUpdate((obj) => {
+        console.log(obj.height);
+        meshs.forEach((mesh) => {
+          mesh
+            .getObject3d()
+            .position.set(mesh.getObject3d().position.x, mesh.getObject3d().position.y, obj.height);
+        });
+      })
+      // 执行完成：动画片段tween执行完成的时候触发onComplete
+      .onComplete(() => {
+        this.tween.stop();
+        this.tween = null;
+      })
+      .start();
   }
 
   createMaterialByopt() {
