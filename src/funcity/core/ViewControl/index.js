@@ -11,12 +11,12 @@
 
 import * as maptalks from 'maptalks';
 
-const FirstView = {
-  center: [112.46549843, 26.18689581],
-  zoom: 5.800502491819548,
-  pitch: 0,
-  bearing: -15.30000000000075
-};
+// const FirstView = {
+//   center: [112.46549843, 26.18689581],
+//   zoom: 5.800502491819548,
+//   pitch: 0,
+//   bearing: -15.30000000000075
+// };
 export default class ViewControl {
   constructor(map) {
     this.rotatePlayer = null;
@@ -66,7 +66,7 @@ export default class ViewControl {
       this._map.setView(views[0]);
       return;
     }
-    this._map.setView(FirstView);
+    this._map.setView(views[0]);
     const viewAnimation = (view) => {
       return new Promise((resolve) => {
         const { zoom, center, pitch, bearing, gap, duration } = view;
