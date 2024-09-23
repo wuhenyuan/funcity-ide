@@ -371,7 +371,6 @@ onBeforeUnmount(() => {
           background-size: 100% 100%;
           min-width: 108px;
           height: 54px;
-          width: 140px;
           cursor: pointer;
           color: #b4b7c1;
           margin-top: 5px;
