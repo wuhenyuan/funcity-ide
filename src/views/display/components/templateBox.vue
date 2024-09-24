@@ -146,7 +146,7 @@ const showMoreFun = () => {
 };
 
 const handleViews = (params) => {
-  window.open(`#/cityView/${params.id}`, '_blank');
+  window.open(`/cityView/${params.id}`, '_blank');
 };
 const handleEdits = (params) => {
   const data = {
