@@ -53,8 +53,8 @@ export const cityScenesSave = (
     thumbnailUrl: '',
     backgroundUrl: '',
     styleType: 1,
-    autoSavePic: false,
-    viewSaving: false,
+    autoSavePic: true,
+    viewSaving: true,
     waterMark: {}
   },
   showLoading = true

@@ -876,11 +876,11 @@ const buildMethod = {
         });
         store.commit('updateActiveField', {
           fields: ['autoSavePic'],
-          values: result.autoSavePic ?? false
+          values: result.autoSavePic ?? true
         });
         store.commit('updateActiveField', {
           fields: ['viewSaving'],
-          values: result.viewSaving ?? false
+          values: result.viewSaving ?? true
         });
         store.commit('updateActiveField', {
           fields: ['waterMark'],
