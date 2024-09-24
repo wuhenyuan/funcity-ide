@@ -4,7 +4,7 @@
  * @Author: Liu
  * @Date: 2024-05-11 15:40:35
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-08-29 17:16:26
+ * @LastEditTime: 2024-09-24 10:17:35
  */
 
 import { Geo3DTilesLayer } from '@maptalks/gl-layers';
@@ -74,7 +74,8 @@ class FTGeo3DTilesLayer {
           url,
           heightOffset,
           // ambientLight,
-          maximumScreenSpaceError
+          maximumScreenSpaceError,
+          unlit: false
         }
       ]
     };
@@ -108,15 +109,17 @@ class FTGeo3DTilesLayer {
     }
     this.layer = new Geo3DTilesLayer(this.options.id || generateRandom(), this.opts);
     this.layer.userdata = this.options;
-    const ftClickHandler = (e) => {
+    this.ftClickHandler = (e) => {
       const cp = { x: e.offsetX, y: e.offsetY };
       const pick = this.layer.identifyAtPoint(cp);
       if (pick[0]) {
         eventEmit('sendInfo', { ...pick[0], options: this.options });
+        // console.log(pick[0]);
+        // this.highlight('names', [pick[0].data.names], { color: '#ffeeff' });
       }
     };
-    this.viewer.map.removeEventListener('ft-click', ftClickHandler);
-    this.viewer.map.addEventListener('ft-click', ftClickHandler);
+    this.viewer.map.removeEventListener('ft-click', this.ftClickHandler);
+    this.viewer.map.addEventListener('ft-click', this.ftClickHandler);
 
     if (options.onload) {
       options.onload();
@@ -150,6 +153,7 @@ class FTGeo3DTilesLayer {
    */
   remove() {
     this.viewer.groupLayer.removeLayer(this.layer);
+    this.viewer.map.removeEventListener('ft-click', this.ftClickHandler);
     this.layer = null;
   }
 
@@ -202,10 +206,35 @@ class FTGeo3DTilesLayer {
         filter: (name) => {
           return name === v;
         },
+        bloom: true,
         opacity
       };
     });
-    this.layer.highlight(highlightList);
+    // this.layer.highlight(highlightList);
+    this.highlightSpark(highlightList, 6);
+  }
+
+  highlightSpark(highlightList, times) {
+    let t = 0;
+    if (this.timer) clearTimeout(this.timer);
+    this.layer.setOpacity(0.5);
+    const fn = (_pick) => {
+      this.timer = setTimeout(() => {
+        t += 1;
+        if (t % 2 === 0) {
+          this.layer.cancelAllHighlight();
+        } else {
+          this.layer.highlight(_pick);
+        }
+        if (times < t) {
+          this.layer.cancelAllHighlight();
+          this.layer.setOpacity(1);
+        } else {
+          fn.call(this, _pick);
+        }
+      }, 400);
+    };
+    fn(highlightList);
   }
 
   /**
