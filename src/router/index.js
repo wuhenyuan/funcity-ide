@@ -8,11 +8,11 @@
 import { createRouter, createWebHistory } from 'vue-router';
 
 const routes = [
-  {
-    path: '/',
-    name: 'Home',
-    component: import('@/views/display/index.vue')
-  },
+  // {
+  //   path: '/',
+  //   name: 'Home',
+  //   component: import('@/views/display/index.vue')
+  // },
   {
     path: '/test',
     name: 'test',
