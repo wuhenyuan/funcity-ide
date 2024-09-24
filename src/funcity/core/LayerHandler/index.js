@@ -566,20 +566,17 @@ export default class LayerHandler {
   remove(lyr) {
     switch (lyr.type) {
       case 'geojson':
+      case 'ModelLayer':
+      case 'GaussianSplatsLayer':
         this.getLaborByType(lyr).remove(lyr.id);
         break;
       case 'TileLayer':
+      case '3DTilesLayer':
         this.getTileByOpt(lyr).remove();
         this.labor.tilelayers.splice(
           this.labor.tilelayers.findIndex((v) => v.options.id === lyr.id),
           1
         );
-        break;
-      case 'ModelLayer':
-        this.getLaborByType(lyr).remove(lyr.id);
-        break;
-      case 'GaussianSplatsLayer':
-        this.getLaborByType(lyr).remove(lyr.id);
         break;
       default:
         break;
