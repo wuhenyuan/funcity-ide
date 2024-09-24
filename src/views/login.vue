@@ -65,7 +65,7 @@
             <el-button class="login-submit" type="primary" :loading="isLoading" @click="submit">
               登 录
             </el-button>
-            <!-- <el-button class="register-submit login-submit" @click="register"> 注 册 </el-button> -->
+            <el-button class="register-submit login-submit" @click="register"> 注 册 </el-button>
           </el-form-item>
         </el-form>
       </div>
@@ -184,9 +184,9 @@ const submit = () => {
     });
   });
 };
-// const register = () => {
-//   state.btnState = 'register';
-// };
+const register = () => {
+  state.btnState = 'register';
+};
 onMounted(() => {
   nextTick(() => {
     window.loading.hideLoading();
