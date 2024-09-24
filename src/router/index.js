@@ -5,7 +5,7 @@
  * @LastEditors: aoyaZY 3284002331@qq.com
  * @LastEditTime: 2024-03-14 16:02:11
  */
-import { createRouter, createWebHashHistory } from 'vue-router';
+import { createRouter, createWebHistory } from 'vue-router';
 
 const routes = [
   {
@@ -56,7 +56,10 @@ const routes = [
 ];
 
 const router = createRouter({
-  history: createWebHashHistory(),
+  // history: createWebHashHistory(),
+  history: createWebHistory(process.env.VITE_APP_PUBLIC_PATH),
+  scrollBehavior: () => ({ top: 0 }),
+  base: process.env.VITE_APP_PUBLIC_PATH,
   routes
 });
 // eslint-disable-next-line sonarjs/cognitive-complexity
@@ -66,21 +69,22 @@ router.beforeEach((to, from, next) => {
   // 绕过校验路由
   const whiteList = ['login', '404', 'test', 'shareScreen', 'linkLoseEfficacy'];
   // 测试用-非BI环境下
-  if (process.env.VITE_APP_PUBLIC_PATH === '/') {
-    // 当前to.name 包含whiteList时，不校验
-    if (whiteList.includes(to.name)) {
-      next();
-    } else if ((to.name !== 'Login' && !userName) || !to.name) {
-      next('/login');
-    }
+  // if (process.env.VITE_APP_PUBLIC_PATH === '/') {
+  // 当前to.name 包含whiteList时，不校验
+  if (whiteList.includes(to.name)) {
     next();
-  } else {
-    const baseurl = process.env.VITE_APP_FUNCITY_BASE_URL;
-    // // 从BI进入-未登录-回到登录页
-    if (!userName) {
-      window.open(`${baseurl}/login`, '_self');
-    }
-    next();
+  } else if ((to.name !== 'Login' && !userName) || !to.name) {
+    next('/login');
   }
+  next();
+  // } else {
+  //   // 区分BI环境以及citylink环境
+  //   const baseurl = process.env.VITE_APP_FUNCITY_BASE_URL;
+  //   // // 从BI进入-未登录-回到登录页
+  //   if (!userName && !window.location.href.includes('login')) {
+  //     window.open(`${baseurl}/login`, '_self');
+  //   }
+  //   next();
+  // }
 });
 export default router;

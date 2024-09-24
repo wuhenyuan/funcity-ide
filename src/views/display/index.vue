@@ -420,7 +420,7 @@ const handleClickReveal = () => {
 };
 // 预览
 const handleViews = (params) => {
-  window.open(`#/cityView/${params.id}`, '_blank');
+  window.open(`/cityView/${params.id}`, '_blank');
 };
 // 进入编辑页
 const handleEdits = (params) => {

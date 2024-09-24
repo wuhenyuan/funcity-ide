@@ -407,7 +407,7 @@ const buildMethod = {
     };
     return html2canvas(el, options).then((canvas) => {
       // 保存当前地图图像 用于列表页渲染
-      return canvas.toDataURL('image/jpg'); // 转base64
+      return canvas.toDataURL('image/png'); // 转base64
     });
   },
   saveProjectSetting: (val) => {
@@ -995,7 +995,7 @@ const handleMenu = (params) => {
       //   window.opener.location.href = `#/cityView/${state.id}`;
       //   window.close(); // 关闭当前窗口
       // } else
-      window.open(`#/cityView/${state.id}`, '_blank');
+      window.open(`/cityView/${state.id}`, '_blank');
       break;
     case '图标':
       break;
