@@ -100,8 +100,8 @@ const handleSubmit = () => {
     updatedBy: userInfo.userName,
     updatedTime: formatDate(),
     groupId: sceneModel.groupId,
-    autoSavePic: false,
-    viewSaving: false,
+    autoSavePic: true,
+    viewSaving: true,
     waterMark: JSON.stringify(waterMarkInfo)
   })
     .then((res) => {
