@@ -381,7 +381,7 @@ export const PointGeojsonRightOptions = {
     // 热力半径
     radius: 15,
     // 色带
-    colors: { 0.4: 'blue', 0.6: 'cyan', 0.7: 'lime', 0.8: 'yellow', 1.0: 'red' },
+    colors: { 0.1: '#85fff9', 0.3: '#beff85', 0.5: '#f0e47f', 0.7: '#ffa53d', 0.9: '#ff0000' },
     // 权重字段
     valuefield: '',
     blur: 30,
@@ -397,7 +397,7 @@ export const PointGeojsonRightOptions = {
     // 热力半径
     radius: 15,
     // 色带
-    colors: { 0.4: 'blue', 0.6: 'cyan', 0.7: 'lime', 0.8: 'yellow', 1.0: 'red' },
+    colors: { 0.1: '#85fff9', 0.3: '#beff85', 0.5: '#f0e47f', 0.7: '#ffa53d', 0.9: '#ff0000' },
     // 权重字段
     valuefield: '',
     blur: 30,
@@ -473,7 +473,7 @@ export const PolygonGeojsonRightOptions = {
   planStyle: {
     // 离地高度(defaultAltitude)
     altitudeAddkey: 'height', // 加上字段 跟拔高设置一样
-    altitude: 0,
+    altitude: 10,
     // 拔高(altitudeScale)
     heightKey: 'height',
     heightVal: 1,
@@ -812,7 +812,7 @@ export const GaussianSplatsDefault = {
     rotation: [0, 0, 0], // 轴旋转
     scale: [1, 1, 1],
     position: [0, 0, 0],
-    quaternion: [90, 0, 0] // 物体旋转
+    quaternion: [-90, 0, 0] // 物体旋转
   }
 };
 
