@@ -2,7 +2,7 @@
  * @ Author: Your name
  * @ Create Time: 2024-08-26 16:55:22
  * @ Modified by: Your name
- * @ Modified time: 2024-08-28 17:19:38
+ * @ Modified time: 2024-09-24 10:43:28
  * @ Description: 导出
  -->
 
@@ -48,7 +48,8 @@
 <script setup>
 import { defineEmits, reactive, defineProps } from 'vue';
 import { getAllCityLayers } from '@/api/build';
-import { exportFileJSON, outputExportFile } from '@/utils/file';
+import { packageCityFile } from '@/api/asset';
+import { outputExportFile } from '@/utils/file';
 
 const props = defineProps({
   exportData: {
@@ -106,19 +107,16 @@ const handleExport = (info) => {
 };
 
 const exportSubmit = () => {
-  getAllCityLayers(props.exportData.info.exportCityID).then(async (res) => {
-    const { environment, layers, maptalksMap } = res.data.result;
+  getAllCityLayers(props.exportData.info.exportCityID).then(async () => {
     const { exportCityID, exportCityName } = props.exportData.info;
+    const { VITE_APP_MINIO_BASE_URL, VITE_APP_MINIO_DEFAULT_PREFIX } = process.env;
     switch (state.exportType) {
       case 'package_file':
-        await exportFileJSON(
-          {
-            environment,
-            layers,
-            maptalksMap
-          },
-          `${exportCityID}.json`
-        );
+        packageCityFile(exportCityID).then((params) => {
+          const { exportFileName } = params.data.result;
+          const url = `${VITE_APP_MINIO_BASE_URL}${VITE_APP_MINIO_DEFAULT_PREFIX}${exportFileName}`;
+          window.exportData = { url, exportFileName };
+        });
         emit('closeExport');
         break;
       case 'package':

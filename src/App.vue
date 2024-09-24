@@ -11,43 +11,39 @@
 </template>
 
 <script setup>
-// import ScaleBox from '@/utils/scale';
-import { nextTick, onMounted } from 'vue';
-// This starter template is using Vue 3 experimental <script setup> SFCs
-// Check out https://github.com/vuejs/rfcs/blob/script-setup-2/active-rfcs/0000-script-setup.md
-// const token = window.localStorage.getItem('bi_token');
-// 自适应分辨率
-// const initScale = () => {
-//   const scale = new ScaleBox({
-//     width: 1920,
-//     height: window.innerHeight,
-//     element: document.querySelector('.app'),
-//     status: 'width'
-//   });
-//   scale.setScale();
-// };
-// const { proxy } = getCurrentInstance();
+import { nextTick, onMounted, watch } from 'vue';
+import { useRouter } from 'vue-router';
+import { systemNotice } from '@/utils/websocket';
+
+const router = useRouter();
+watch(
+  () => router.currentRoute.value,
+  (newValue) => {
+    const { name } = newValue;
+    if (name === 'Login') {
+      window.exportData = null;
+      // 关闭系统通知
+      systemNotice(false);
+    } else {
+      // 开启系统通知
+      systemNotice(true);
+    }
+  },
+  { immediate: true }
+);
 onMounted(() => {
-  nextTick(() => {
-    // window.loading = proxy.$Loading;
-    // console.log(
-    //   '%c [ window.loading ]-33',
-    //   'font-size:13px; background:#a39f44; color:#e7e388;',
-    //   window.loading
-    // );
-    // initScale();
-  });
+  nextTick(() => {});
 });
 </script>
 
 <style lang="scss">
 /* 增加禁止双击选中 */
-* {
-  -webkit-user-select: none; /* Chrome, Safari, Opera */
-  -moz-user-select: none; /* Firefox */
-  -ms-user-select: none; /* Internet Explorer/Edge */
-  user-select: none; /* Standard syntax */
-}
+// * {
+//   -webkit-user-select: none; /* Chrome, Safari, Opera */
+//   -moz-user-select: none; /* Firefox */
+//   -ms-user-select: none; /* Internet Explorer/Edge */
+//   user-select: none; /* Standard syntax */
+// }
 #app {
   font-family: Avenir, Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
