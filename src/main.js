@@ -11,6 +11,8 @@ import ElementPlus from 'element-plus';
 import zhCn from 'element-plus/dist/locale/zh-cn.mjs';
 // import { post, get } from '@/utils/http';
 import components from '@/components/ft-element';
+// 系统公告
+// import { systemNotice } from '@/utils/websocket';
 import router from './router/index';
 import store from './store/index';
 import App from './App.vue';
@@ -18,6 +20,8 @@ import App from './App.vue';
 import 'element-plus/theme-chalk/index.css';
 // 引入公共文件
 import './assets/scss/style.scss';
+
+// systemNotice(true);
 
 const app = createApp(App);
 // app.config.globalProperties.$axiosGet = get;

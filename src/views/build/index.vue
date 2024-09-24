@@ -1173,8 +1173,8 @@ onMounted(() => {
             'showGuide',
             JSON.stringify({ addCityGuide: true, editorGuide: true })
           );
-          window.cityGuideDriver.setSteps(state.stepsEditorGuide);
-          window.cityGuideDriver.drive();
+          window.cityGuideDriver?.setSteps(state.stepsEditorGuide);
+          window.cityGuideDriver?.drive();
           break;
         default:
           console.log('Unknown payload value:', payload);
