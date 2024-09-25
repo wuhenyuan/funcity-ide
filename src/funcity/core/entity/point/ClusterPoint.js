@@ -6,7 +6,7 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-11-29 17:29:33
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-09-23 10:35:44
+ * @LastEditTime: 2024-09-25 14:24:27
  * @FilePath: \funcity-ide\src\funcity\core\entity\point\NormalPoint.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -41,9 +41,8 @@ class ClusterPoint {
     this.markers = maptalks.GeoJSON.toGeometry(options.data);
     this.markers.forEach((marker) => {
       marker.setSymbol({
-        markerFile: this.setResUrl(
-          clusterStyle?.baseMarkerFile || 'version-test/ddb80328-78a2-408b-913e-14981e8ad13b.png'
-        ),
+        markerFile: this.setResUrl(clusterStyle?.baseMarkerFile),
+        //  || 'version-test/ddb80328-78a2-408b-913e-14981e8ad13b.png'
         markerWidth: clusterStyle?.baseMarkerWidth || 40,
         markerHeight: clusterStyle?.baseMarkerHeight || 40,
         markerOpacity: 1
@@ -81,7 +80,7 @@ class ClusterPoint {
       minZoom: rightSideOptions.minZoom,
       maxZoom: rightSideOptions.maxZoom,
       visible: config.enable,
-
+      crossOrigin: 'Anonymous',
       maxClusterZoom: clusterStyle?.maxClusterZoom || 18,
       symbol: {
         markerOpacity: clusterStyle?.markerOpacity || 1,
