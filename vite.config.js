@@ -122,8 +122,6 @@ export default ({ mode }) => {
         VITE_APP_DOCUMENT: loadEnv(mode, process.cwd()).VITE_APP_DOCUMENT,
         VITE_APP_RESOURCE_BASE_URL: loadEnv(mode, process.cwd()).VITE_APP_RESOURCE_BASE_URL,
         VITE_APP_FUNCITY_BASE_URL: loadEnv(mode, process.cwd()).VITE_APP_FUNCITY_BASE_URL,
-        VITE_APP_FUNCITY_SKYBOX_BASE_URL: loadEnv(mode, process.cwd())
-          .VITE_APP_FUNCITY_SKYBOX_BASE_URL,
         VITE_APP_PUBLIC_PATH: loadEnv(mode, process.cwd()).VITE_APP_PUBLIC_PATH
       }
     },
