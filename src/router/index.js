@@ -8,11 +8,6 @@
 import { createRouter, createWebHistory } from 'vue-router';
 
 const routes = [
-  // {
-  //   path: '/',
-  //   name: 'Home',
-  //   component: import('@/views/display/index.vue')
-  // },
   {
     path: '/test',
     name: 'test',
@@ -69,22 +64,22 @@ router.beforeEach((to, from, next) => {
   // 绕过校验路由
   const whiteList = ['login', '404', 'test', 'shareScreen', 'linkLoseEfficacy'];
   // 测试用-非BI环境下
-  // if (process.env.VITE_APP_PUBLIC_PATH === '/') {
-  // 当前to.name 包含whiteList时，不校验
-  if (whiteList.includes(to.name)) {
+  if (process.env.VITE_APP_PUBLIC_PATH === '/' || !process.env.VITE_APP_PUBLIC_PATH === 'funCity') {
+    // 当前to.name 包含whiteList时，不校验
+    if (whiteList.includes(to.name)) {
+      next();
+    } else if ((to.name !== 'Login' && !userName) || !to.name) {
+      next('/login');
+    }
     next();
-  } else if ((to.name !== 'Login' && !userName) || !to.name) {
-    next('/login');
+  } else {
+    // 区分BI环境以及citylink环境
+    const baseurl = process.env.VITE_APP_FUNCITY_BASE_URL;
+    // // 从BI进入-未登录-回到登录页
+    if (!userName && !window.location.href.includes('login')) {
+      window.open(`${baseurl}/login`, '_self');
+    }
+    next();
   }
-  next();
-  // } else {
-  //   // 区分BI环境以及citylink环境
-  //   const baseurl = process.env.VITE_APP_FUNCITY_BASE_URL;
-  //   // // 从BI进入-未登录-回到登录页
-  //   if (!userName && !window.location.href.includes('login')) {
-  //     window.open(`${baseurl}/login`, '_self');
-  //   }
-  //   next();
-  // }
 });
 export default router;
