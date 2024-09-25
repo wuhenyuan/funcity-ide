@@ -39,7 +39,7 @@
     </div>
   </div>
   <!-- 更多模板 -->
-  <div class="template-content-more" v-else>
+  <div :class="`template-content-more  vivify ${showMore ? 'fadeInRight' : 'fadeOutRight'}`" v-else>
     <div class="template-header flex flex-justify-between">
       <span class="title fs-18">更多模板</span>
       <div class="subtitle flex flex-align-between">
@@ -358,6 +358,10 @@ onMounted(() => {
 .template-content-more {
   .template-content {
     height: calc(100% - 70px);
+    padding-top: 0;
+    .main-list {
+      margin-top: 11px;
+    }
   }
 }
 </style>

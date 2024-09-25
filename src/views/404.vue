@@ -34,13 +34,6 @@ export default {
       const baseurl = process.env.VITE_APP_FUNCITY_BASE_URL;
       window.open(`${baseurl}/login`, '_self');
     }
-  },
-  mounted() {
-    console.log(
-      '%c [  ]-38',
-      'font-size:13px; background:#342083; color:#7864c7;',
-      'this is 404 page'
-    );
   }
 };
 </script>
