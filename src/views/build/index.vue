@@ -403,6 +403,7 @@ const buildMethod = {
       height: document.getElementById('map-container').clientHeight,
       useCORS: true, // 是否尝试使用 CORS 从服务器加载图像
       allowTaint: false, // 是否允许跨源图像污染画布
+      imageTimeout: 5000, // 设置图片的超时，设置0为禁用
       scale
     };
     return html2canvas(el, options).then((canvas) => {
@@ -950,7 +951,10 @@ const buildMethod = {
       if (res.data.code === 200) {
         // 2024/02/22 修改 默认跳转回city列表页
         // router.push({ path: '/display' });
-        if (process.env.VITE_APP_PUBLIC_PATH === '/') {
+        if (
+          process.env.VITE_APP_PUBLIC_PATH === '/' ||
+          process.env.VITE_APP_PUBLIC_PATH === '/funCity/'
+        ) {
           router.push({ path: '/display' });
         } else {
           window.open(`${process.env.VITE_APP_FUNCITY_BASE_URL}/cityMap`, '_self');
@@ -971,7 +975,7 @@ const handleMenu = (params) => {
       break;
     case '导出图片':
       buildMethod.saveScenePic().then((res) => {
-        downloadBase64Image(res, `${state.id}.jpg`);
+        downloadBase64Image(res, `${state.id}.png`);
       });
       break;
     case '保存缩略图':
