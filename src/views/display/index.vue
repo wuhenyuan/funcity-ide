@@ -113,7 +113,7 @@
                         @click="handleUtils(item, index, '发布')"
                       ></span>
                     </el-tooltip>
-                    <el-tooltip content="场景分享">
+                    <el-tooltip content="场景分享" v-if="isDev">
                       <span
                         class="iconfont iconfont-share fs-18"
                         @click="handleUtils(item, index, '分享')"
@@ -128,13 +128,13 @@
                         @click="handleMulti(item, index)"
                       ></span>
                     </el-tooltip> -->
-                    <el-tooltip content="传送">
+                    <el-tooltip content="传送" v-if="isDev">
                       <span
                         class="iconfont iconfont-chuansong fs-14"
                         @click="handleUtils(item, index, '传送')"
                       ></span>
                     </el-tooltip>
-                    <el-tooltip content="复制">
+                    <el-tooltip content="复制" v-if="isDev">
                       <span
                         class="iconfont iconfont-copy fs-14"
                         @click="handleUtils(item, index, '复制')"
@@ -147,7 +147,7 @@
                       ></span>
                     </el-tooltip>
                     <!-- <el-tooltip content="导出" v-if="userId == item.userId && item.type !== 3"> -->
-                    <el-tooltip content="导出">
+                    <el-tooltip content="导出" v-if="isDev">
                       <span
                         class="iconfont iconfont-clouddownload fs-14"
                         @click="handleUtils(item, index, '导出')"
@@ -329,7 +329,7 @@
 </template>
 
 <script setup>
-import { onMounted, reactive, watch } from 'vue';
+import { computed, onMounted, reactive, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useStore } from 'vuex';
 import { getActive } from '@/utils/auth';
@@ -408,6 +408,9 @@ const state = reactive({
 //   const userInfo = getActive('userInfo');
 //   return userInfo.id;
 // });
+const isDev = computed(() => {
+  return process.env.VITE_APP_PUBLIC_PATH === '/';
+});
 const shareUrl = (shareCode) => {
   const base = window.location.hash ? `${window.location.origin}/#` : window.location.origin;
   return shareCode ? `${base}${state.shareBaseUrl}shareScreen/${shareCode}` : null;
