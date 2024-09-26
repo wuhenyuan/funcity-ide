@@ -17,5 +17,8 @@ ftHeatmap.js
 vite.config.js
 cytest\index.vue
 ftColHeatmap.js
+RiseCloudNode.js
+SkyFlyLineNode.js
 src/funcity/lib
+src/funcity/utils
 src/test_map/service

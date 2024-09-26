@@ -7,7 +7,7 @@ import '@maptalks/transcoders.crn';
 import '@maptalks/transcoders.ktx2';
 import { ThreeLayer } from 'maptalks.three';
 import FTHeatmap from '../../funcity/core/entity/point/ftHeatmap';
-
+import SkyFlyLineNode from '../../funcity/effects/SkyFlyLineNode';
 // import { get } from '../../utils/http';
 import points from '../data/points.json';
 import GeoPolygon from '../../funcity/core/entity/polygon/GeoPolygon';
@@ -97,7 +97,16 @@ export default class TestMap {
       // });
 
       this.threeLayer.getThreeRenderer().shadowMap.enabled = true;
-      this.addHeatmap();
+      this.addRiseCloud(this.threeLayer);
+
+      // const bgeometry = new THREE.BoxGeometry(10, 10, 10);
+      // const bmaterial = new THREE.MeshStandardMaterial({ color: 0x00ff00 });
+      // const cube = new THREE.Mesh(bgeometry, bmaterial);
+      // cube.castShadow = true;
+      // cube.receiveShadow = true;
+      // cube.position.set(165037.69224533334, 34642.44330692385, 0);
+      // scene.add(cube);
+
       // const threePosition = this.threeLayer.coordinateToVector3([113.56923176, 23.1237926], 100);
       // console.log(threePosition);
       // const geometry = new THREE.PlaneGeometry(100, 100);
@@ -126,9 +135,18 @@ export default class TestMap {
     // this.addGltfMaker();
   }
 
+  addRiseCloud(layer) {
+    const riseCloud = new SkyFlyLineNode({ threeLayer: layer });
+
+    // setInterval(() => {
+    //   riseCloud.update();
+    // }, 10);
+    layer.addMesh(riseCloud);
+  }
+
   createMap(containerId) {
     return new maptalks.Map(containerId, {
-      center: [113.54787614, 22.80524484],
+      center: [113.34687858, 23.13583035],
       zoom: 12,
       baseLayer: this.createBaseLayer()
     });
@@ -230,13 +248,13 @@ export default class TestMap {
     plane.position.set(targetThreePosition.x, targetThreePosition.y, targetThreePosition.z);
     scene.add(plane);
 
-    // const bgeometry = new THREE.BoxGeometry(10, 10, 10);
-    // const bmaterial = new THREE.MeshStandardMaterial({ color: 0x00ff00 });
-    // const cube = new THREE.Mesh(bgeometry, bmaterial);
-    // cube.castShadow = true;
-    // cube.receiveShadow = true;
-    // cube.position.set(targetThreePosition.x, targetThreePosition.y, targetThreePosition.z + 10);
-    // scene.add(cube);
+    const bgeometry = new THREE.BoxGeometry(10, 10, 10);
+    const bmaterial = new THREE.MeshStandardMaterial({ color: 0x00ff00 });
+    const cube = new THREE.Mesh(bgeometry, bmaterial);
+    cube.castShadow = true;
+    cube.receiveShadow = true;
+    cube.position.set(165037.69224533334, 34642.44330692385);
+    scene.add(cube);
     targetObject.position.set(targetThreePosition.x, targetThreePosition.y, targetThreePosition.z);
     targetObject.updateMatrix();
     // targetObject.cid = `${index}-target`;
