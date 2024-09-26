@@ -49,13 +49,14 @@ class ODLine {
   }
 
   // 创建普通线
+  // eslint-disable-next-line sonarjs/cognitive-complexity
   create(LineStrings, configs) {
     const config = configs.rightSideOptions.style_od;
     let texture;
     if (config.odFill) {
       texture = new THREE.TextureLoader().load(
         setMinioUrl(
-          config.fill,
+          config.odFill,
           window.viewer ? window.viewer.baseUrl : window.funcity.viewer.baseUrl
         )
       );
@@ -96,6 +97,9 @@ class ODLine {
     this.lyr.addMesh(this.meshes);
     this.setAltitude(config.altitude);
     this.added = true;
+    if (config.bloom) {
+      this.setOptions({ key: 'bloom', value: config.bloom });
+    }
   }
 
   /**
@@ -149,24 +153,25 @@ class ODLine {
       });
     } else if (key === 'odFill') {
       if (!val) {
-        curMaterial.uniforms.map.value = undefined;
-        curMaterial.uniforms.useMap.value = false;
-        return;
+        this.geoLine.object3d.children.forEach((item) => {
+          // eslint-disable-next-line no-param-reassign
+          item.material.uniforms.map.value = null;
+          // eslint-disable-next-line no-param-reassign
+          item.material.uniforms.useMap.value = false;
+        });
       }
-      const texture = new THREE.TextureLoader().load(
-        setMinioUrl(val, window.viewer ? window.viewer.baseUrl : window.funcity.viewer.baseUrl)
-      );
-      texture.anisotropy = 16;
-      texture.wrapS = THREE.RepeatWrapping;
-      texture.wrapT = THREE.RepeatWrapping;
-      curMaterial.uniforms.useMap.value = true;
-      curMaterial.uniforms.map.value = texture;
       this.destroy();
       this.create(this.lineStrings, this.configs.config);
     } else if (key === 'repeatX') {
-      curMaterial.uniforms.repeat.value.x = val;
+      this.geoLine.object3d.children.forEach((item) => {
+        // eslint-disable-next-line no-param-reassign
+        item.material.uniforms.repeat.value.x = val;
+      });
     } else if (key === 'repeatY') {
-      curMaterial.uniforms.repeat.value.y = val;
+      this.geoLine.object3d.children.forEach((item) => {
+        // eslint-disable-next-line no-param-reassign
+        item.material.uniforms.repeat.value.y = val;
+      });
     } else if (key === 'lineWidth') {
       this.geoLine.object3d.children.forEach((item) => {
         // eslint-disable-next-line no-param-reassign
