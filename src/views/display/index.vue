@@ -445,7 +445,11 @@ const handleClickReveal = () => {
 };
 // 预览
 const handleViews = (params) => {
-  window.open(`/cityView/${params.id}`, '_blank');
+  if (process.env.VITE_APP_PUBLIC_PATH.includes('BICity')) {
+    window.open(`/cityView/${params.id}`, '_blank');
+  } else {
+    router.push({ path: `/cityView/${params.id}` });
+  }
 };
 // 进入编辑页
 const handleEdits = (params) => {
