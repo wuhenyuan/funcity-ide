@@ -47,7 +47,7 @@ export default class RippleWall extends BaseObject {
     const position = layer.coordinateToVector3(newPolygon.getCenter(), z);
     this.getObject3d().position.copy(position);
     this.getObject3d().name = options.name;
-    // this.getObject3d().renderOrder = 2;
+    this.getObject3d().renderOrder = 99;
   }
 
   static getDefaultOptions(type) {
