@@ -999,7 +999,7 @@ const handleMenu = (params) => {
       //   window.opener.location.href = `#/cityView/${state.id}`;
       //   window.close(); // 关闭当前窗口
       // } else
-      window.open(`/cityView/${state.id}`, '_blank');
+      window.open(`${process.env.VITE_APP_PUBLIC_PATH}cityView/${state.id}`, '_blank');
       break;
     case '图标':
       break;
