@@ -7,5 +7,6 @@
  */
 import DataGenerator from './DataGenerator';
 import Tools from './Tools';
+import MathTool from './MathTool';
 
-export { DataGenerator, Tools };
+export { DataGenerator, Tools, MathTool };
