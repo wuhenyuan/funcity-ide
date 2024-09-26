@@ -953,8 +953,8 @@
                   @change="handleChange('color', lineStyle.color, _)"
                 />
               </el-form-item>
-              <!--<el-form-item label="图片填充">
-                &lt;!&ndash; 需要先上传资源 &ndash;&gt;
+              <el-form-item label="图片填充">
+                <!-- 需要先上传资源 -->
                 <div class="upload-box">
                   <ft-upload
                     v-model="lineStyle.odFill"
@@ -976,7 +976,7 @@
                     showInput
                     v-model="lineStyle.repeatX"
                     @change="handleChange('repeatX', lineStyle.repeatX, _)"
-                  ></ft-slider-input>
+                  />
                 </el-form-item>
                 <el-form-item label="y轴缩放">
                   <ft-slider-input
@@ -986,19 +986,9 @@
                     showInput
                     v-model="lineStyle.repeatY"
                     @change="handleChange('repeatY', lineStyle.repeatY, _)"
-                  ></ft-slider-input>
+                  />
                 </el-form-item>
-                <el-form-item label="速度">
-                  <ft-slider-input
-                    :min="-10"
-                    :max="10"
-                    :step="0.1"
-                    showInput
-                    v-model="lineStyle.speed"
-                    @change="handleChange('speed', lineStyle.speed, _)"
-                  ></ft-slider-input>
-                </el-form-item>
-              </template>-->
+              </template>
               <el-form-item label="速度">
                 <ft-slider-input
                   :min="-10"
@@ -1007,14 +997,14 @@
                   showInput
                   v-model="lineStyle.speed"
                   @change="handleChange('speed', lineStyle.speed, _)"
-                ></ft-slider-input>
+                />
               </el-form-item>
               <el-form-item label="线宽">
                 <ft-input
                   v-model="lineStyle.lineWidth"
                   type="number"
                   @change="handleChange('lineWidth', lineStyle.lineWidth, _)"
-                ></ft-input>
+                />
               </el-form-item>
               <el-form-item label="发光">
                 <el-checkbox

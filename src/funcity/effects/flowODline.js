@@ -10,8 +10,9 @@
 import * as maptalks from 'maptalks';
 import { BaseObject } from 'maptalks.three';
 import * as THREE144 from '../lib/three144';
-import * as meshline from 'three.meshline';
+import * as meshline from '../effects/meshline/main';
 import { GeoUtil } from './geoutil';
+
 // 流动OD发光线
 class FlowODLine extends BaseObject {
   /**
@@ -37,6 +38,7 @@ class FlowODLine extends BaseObject {
     this._initOptions(opts);
     const { altitude } = opts;
     const { path, layer } = options;
+    this.options = options;
     this._createGroup();
 
     const geoutil = new GeoUtil();
@@ -72,14 +74,22 @@ class FlowODLine extends BaseObject {
       color,
       map: texture || undefined,
       useMap: !!texture,
-      resolution: new THREE.Vector2(layer.map.width, layer.map.height),
+      depthTest: false,
+      depthWrite: false,
+      resolution: new THREE144.Vector2(layer.map.width, layer.map.height),
       sizeAttenuation: 1,
       lineWidth,
       transparent: true
     });
-    this.material.uniforms.time = { value: isRandom ? Math.random() : 0 };
-    const mt = this.getLineMaterial(lineWidth, color);
-    this.material.fragmentShader = mt.fragmentShader;
+    if (isRandom) {
+      this.material.uniforms.offset.value.x += Math.random();
+    }
+    if (!texture) {
+      this.material.uniforms.time = { value: isRandom ? Math.random() : 0 };
+      const mt = this.getLineMaterial(lineWidth, color);
+      this.material.vertexShader = this.material.vertexShader.replace('vUV = uv+offset;', 'vUV = uv;');
+      this.material.fragmentShader = mt.fragmentShader;
+    }
   }
 
   createFlowGlowPlaneLine(path) {
@@ -302,8 +312,10 @@ class FlowODLine extends BaseObject {
       return;
     }
     this.entity.children.forEach((item) => {
-      item.material.uniforms.time.value += item.speed * 7 || 0.01;
-      // this.material.offset.x += item.speed * this.clock.getDelta();
+      if (this.options.texture)
+        item.material.offset.x -= item.speed * 7 || 0.01;
+      else
+        item.material.uniforms.time.value += item.speed * 7 || 0.01;
     });
   }
 }
