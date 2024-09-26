@@ -68,10 +68,10 @@ router.beforeEach((to, from, next) => {
 
   // 绕过校验路由
   const whiteList = ['login', '404', 'test', 'shareScreen', 'linkLoseEfficacy'];
-  // 测试用-非BI环境下
+  // 非BI环境下
   if (
     process.env.VITE_APP_PUBLIC_PATH === '/' ||
-    !process.env.VITE_APP_PUBLIC_PATH === '/funCity/'
+    process.env.VITE_APP_PUBLIC_PATH === '/funCity/'
   ) {
     // 当前to.name 包含whiteList时，不校验
     if (whiteList.includes(to.name)) {
