@@ -5158,10 +5158,10 @@ fsevents@~2.3.2, fsevents@~2.3.3:
   resolved "http://10.0.3.242:4837/fsevents/-/fsevents-2.3.3.tgz#cac6407785d03675a2a5e1a5305c697b347d90d6"
   integrity sha512-5xoDfX+fL7faATnagmWPpbFtwh/R77WmMMqqHGS65C3vvB0YHrgF+B1YmZ3441tMj5n63k0212XNoJwzlhffQw==
 
-funcity-ide@^1.4.12:
-  version "1.4.12"
-  resolved "http://10.0.3.242:4837/funcity-ide/-/funcity-ide-1.4.12.tgz#a9287d64d0954560f4aa7ceb07e369a281178b25"
-  integrity sha512-Is5Xk9OYu8YwwmfZFQgJFmuwTrYCkpo5m6KPl6KzQpYKxp2SxeBsS3JnUW0rhY8BqoK6orVULxSk735R3N0DRw==
+funcity-ide@^1.4.21:
+  version "1.4.21"
+  resolved "http://10.0.3.242:4837/funcity-ide/-/funcity-ide-1.4.21.tgz#fe6aaf5682a501824297182d74262803322da87a"
+  integrity sha512-RPZU/TyanvYxDzZdXiQN0jUAIhFgxsjpek7PeTQGwv9Egsgvcci6hcjTWOQQl4Xk9s3Zls6OEbFJW3SKrCS6/A==
   dependencies:
     patch-package "^8.0.0"
 
@@ -8994,6 +8994,11 @@ walk-back@^5.1.0:
   version "5.1.1"
   resolved "http://10.0.3.242:4837/walk-back/-/walk-back-5.1.1.tgz#80045191b3b3a05a8e3cc6fca066a2e495230d93"
   integrity sha512-e/FRLDVdZQWFrAzU6Hdvpm7D7m2ina833gIKLptQykRK49mmCYHLHq7UqjPDbxbKLZkTkW1rFqbengdE3sLfdw==
+
+watermark-js-plus@^1.5.6:
+  version "1.5.7"
+  resolved "http://10.0.3.242:4837/watermark-js-plus/-/watermark-js-plus-1.5.7.tgz#930d4e0dc237612fc4751aa1fea026a12cef4fa7"
+  integrity sha512-KaQEUnvBX5em2hBeuKcpAASpV+sO1j8NbXY7FL7jb0w1TCKmMSyn8nkj2e+KeleuQ1iwyXHEMFdSWXDIQsACYQ==
 
 wcwidth@^1.0.1:
   version "1.0.1"
