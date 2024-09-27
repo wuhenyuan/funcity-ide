@@ -36,15 +36,18 @@
 
 <script setup>
 import { defineEmits, defineProps } from 'vue';
+import insert from '@/assets/images/icon/insert.png';
+import edit from '@/assets/images/icon/edit.png';
+import upload from '@/assets/images/icon/upload.png';
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { driver } from 'driver.js';
 // eslint-disable-next-line import/no-extraneous-dependencies
 import 'driver.js/dist/driver.css';
 
 const steps = [
-  { info: '1.插入数据', img: 'src/assets/images/icon/insert.png' },
-  { info: '2.编辑数据和效果', img: 'src/assets/images/icon/edit.png' },
-  { info: '3.导出', img: 'src/assets/images/icon/upload.png' }
+  { info: '1.插入数据', img: insert },
+  { info: '2.编辑数据和效果', img: edit },
+  { info: '3.导出', img: upload }
 ];
 
 const props = defineProps({
