@@ -639,9 +639,19 @@ export class Funcity {
     });
   }
 
+  calculatePowerOfTwo(num, n) {
+    let result = num;
+    for (let i = 0; i < n; i += 1) {
+      result *= 2;
+    }
+    return result;
+  }
+
   updateShadow() {
+    const smallerZoom = 22;
+    const smallerWidth = 1.03;
     const curzoom = this.map.getZoom();
-    if (curzoom < 13) {
+    if (curzoom < 12) {
       this.overallLight.visible = false;
       return;
     }
@@ -652,7 +662,15 @@ export class Funcity {
     const righttop = this.viewer.threeLayer.coordinateToVector3([extent.xmax, extent.ymax], z);
     const width = lefttop.distanceTo(righttop);
     const height = lefttop.distanceTo(leftbottom);
-    const maxvalue = Math.max(width, height);
+    let maxvalue = Math.max(width, height);
+    if (maxvalue > 250) {
+      this.overallLight.visible = false;
+      return;
+    }
+    const curmaxwidth = this.calculatePowerOfTwo(smallerWidth, smallerZoom - curzoom) * 2;
+    maxvalue = maxvalue > curmaxwidth ? curmaxwidth : maxvalue;
+
+    console.log(maxvalue);
     const planewidth = maxvalue * 1.4;
     const planGeometry = new THREE.PlaneGeometry(planewidth, planewidth);
     const center = this.viewer.map.getCenter();
