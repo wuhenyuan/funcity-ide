@@ -651,7 +651,7 @@ export class Funcity {
     const smallerZoom = 22;
     const smallerWidth = 1.03;
     const curzoom = this.map.getZoom();
-    if (curzoom < 12) {
+    if (curzoom < 14) {
       this.overallLight.visible = false;
       return;
     }
@@ -663,10 +663,10 @@ export class Funcity {
     const width = lefttop.distanceTo(righttop);
     const height = lefttop.distanceTo(leftbottom);
     let maxvalue = Math.max(width, height);
-    if (maxvalue > 250) {
-      this.overallLight.visible = false;
-      return;
-    }
+    // if (maxvalue > 250) {
+    //   this.overallLight.visible = false;
+    //   return;
+    // }
     const curmaxwidth = this.calculatePowerOfTwo(smallerWidth, smallerZoom - curzoom) * 2;
     maxvalue = maxvalue > curmaxwidth ? curmaxwidth : maxvalue;
 
