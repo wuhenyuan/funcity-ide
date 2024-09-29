@@ -41,42 +41,7 @@ export default ({ mode }) => {
     outDir: 'public/lib',
     minify: 'terser' // 启用 Terser 最小化
   };
-  // 组件打包
-  const componentsPluginWc = {
-    lib: {
-      entry: resolve(__dirname, 'src/components/ft-element/common.js'),
-      name: 'Components',
-      fileName: 'components',
-      formats: ['umd']
-    },
-    rollupOptions: {
-      input: resolve(__dirname, 'src/components/ft-element/common.js'),
-      output: {
-        format: 'umd',
-        name: 'components',
-        globals: {
-          vue: 'Vue'
-        }
-      },
-      // 忽略的外部依赖
-      external: ['vue'],
-      // 可以使用插件来进一步确保只打包指定的文件夹内容
-      plugins: [
-        {
-          name: 'filter-folder',
-          resolveId(id) {
-            // 只允许特定文件夹内的文件
-            if (id.startsWith(resolve(__dirname, 'src/components/ft-element'))) {
-              return true; // 允许打包
-            }
-            return false; // 拒绝打包
-          }
-        }
-      ]
-    },
-    outDir: 'public/components',
-    minify: 'terser' // 启用 Terser 最小化
-  };
+
   // 打包配置
   const buildPlugin = {
     // minify为false时，不对代码格式压缩，minify为'terser'时，会对格式压缩，并改写类名
@@ -105,7 +70,7 @@ export default ({ mode }) => {
   };
   return defineConfig({
     plugins: [vue()],
-    build: mode === 'lib' ? componentsPluginLib : mode === 'wc' ? componentsPluginWc : buildPlugin,
+    build: mode === 'lib' ? componentsPluginLib : buildPlugin,
     resolve: {
       alias: {
         '@': resolve(__dirname, 'src'), // 设置 `@` 指向 `src` 目录

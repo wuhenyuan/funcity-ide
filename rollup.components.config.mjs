@@ -18,10 +18,7 @@ export default {
     name: 'components',
     globals: {
       vue: 'Vue',
-      loading: 'loading',
-      loadingVideo: 'loadingVideo',
-      progressBottom: 'progressBottom',
-      progressBg: 'progressBg'
+      loading: 'loading'
     }
   },
   plugins: [
@@ -57,15 +54,5 @@ export default {
       __buildDate__: () => JSON.stringify(new Date()),
       __buildVersion: 1
     })
-    // {
-    //   name: 'filter-folder',
-    //   resolveId(id) {
-    //     // 只允许特定文件夹内的文件
-    //     if (id.startsWith('src/components/ft-element')) {
-    //       return true; // 允许打包
-    //     }
-    //     return false; // 拒绝打包
-    //   }
-    // }
   ]
 };
