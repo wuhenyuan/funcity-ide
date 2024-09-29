@@ -148,7 +148,7 @@ const setInitCity = (configData) => {
 };
 const initData = (res) => {
   const statelist = res.data.result || res.data;
-  if (!res.data.environment || !res.data.maptalksMap) {
+  if (!statelist[0].environment || !statelist[0].maptalksMap) {
     window.loading.hideLoading();
     ElMessage.error('场景数据获取失败！');
     router.push('/404');
