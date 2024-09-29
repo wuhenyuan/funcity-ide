@@ -15,62 +15,34 @@ import webWorkerLoader from 'rollup-plugin-web-worker-loader';
 
 // https://vitejs.dev/config/
 export default ({ mode }) => {
-  // 组件打包
-  const componentsPluginLib = {
-    lib: {
-      entry: resolve(__dirname, 'src/views/view/view.vue'),
-      name: 'frontopCloud',
-      fileName: 'index',
-      formats: ['umd']
-    },
-    rollupOptions: {
-      input: resolve(__dirname, 'src/views/view/view.vue'),
-      output: {
-        format: 'umd',
-        name: 'frontopCloud',
-        globals: {
-          vue: 'Vue',
-          window: 'window'
-        }
-      },
-      // 忽略的外部依赖
-      external: ['vue']
-    },
-    // Vite 的 build.outDir 只是用于指定构建输出目录
-    // 在这种情况下，它应该与 `file` 路径一致
-    outDir: 'public/lib',
-    minify: 'terser' // 启用 Terser 最小化
-  };
-
   // 打包配置
-  const buildPlugin = {
-    // minify为false时，不对代码格式压缩，minify为'terser'时，会对格式压缩，并改写类名
-    // minify: false,
-    minify: 'terser',
-    terserOptions: {
-      compress: {
-        drop_console: true
-      },
-      keep_classnames: true // 保持类名，要和下面的manualChunks配合使用
-    },
-    rollupOptions: {
-      output: {
-        // 将某几个包单独打成一个文件
-        manualChunks: {
-          fusiongl: ['@maptalks/fusiongl']
-        }
-      },
-      plugins: [
-        webWorkerLoader()
-        // globals(),
-        // builtins()
-      ]
-    },
-    emptyoutDir: true
-  };
   return defineConfig({
     plugins: [vue()],
-    build: mode === 'lib' ? componentsPluginLib : buildPlugin,
+    build: {
+      // minify为false时，不对代码格式压缩，minify为'terser'时，会对格式压缩，并改写类名
+      // minify: false,
+      minify: 'terser',
+      terserOptions: {
+        compress: {
+          drop_console: true
+        },
+        keep_classnames: true // 保持类名，要和下面的manualChunks配合使用
+      },
+      rollupOptions: {
+        output: {
+          // 将某几个包单独打成一个文件
+          manualChunks: {
+            fusiongl: ['@maptalks/fusiongl']
+          }
+        },
+        plugins: [
+          webWorkerLoader()
+          // globals(),
+          // builtins()
+        ]
+      },
+      emptyoutDir: true
+    },
     resolve: {
       alias: {
         '@': resolve(__dirname, 'src'), // 设置 `@` 指向 `src` 目录
