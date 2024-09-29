@@ -30,6 +30,8 @@ export default {
       if (key.includes('loading')) {
         window.loading = {
           showLoading: (params) => {
+            if (!document.getElementById('funCity-loading-mask'))
+              document.body.appendChild($Loading.$el);
             Object.keys(params).forEach((item) => {
               $Loading.$data[item] = params[item];
             });

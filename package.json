@@ -21,6 +21,7 @@
     "publish": "cd public\\funcity-ide && npm version patch && npm publish",
     "rollup1": "rollup -c",
     "rollup": "rollup -c && yarn run output",
+    "lib": "rollup -c rollup.lib.config.mjs",
     "wc": "rollup -c rollup.components.config.mjs",
     "jsdocs2md": "vuepress-jsdoc --source ./src/funcity --dist . --folder ./docs --exclude=\"./src/funcity/lib/**/*.js\" -w",
     "docs:dev": "vitepress dev docs",
