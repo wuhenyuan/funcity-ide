@@ -8,12 +8,10 @@
  */
 import { upperFirst, camelCase } from 'lodash';
 import { createApp } from 'vue';
-import ftSelect from './select.vue';
-import ftInput from './input.vue';
 import loading from './loading.vue';
 
 // const components = import.meta.glob('./*.vue');
-const components = { ftSelect, ftInput, loading };
+const components = { loading };
 const $app = createApp(loading);
 const $Loading = $app.mount(document.createElement('div'));
 

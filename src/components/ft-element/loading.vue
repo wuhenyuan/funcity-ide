@@ -2,26 +2,30 @@
   <transition name="animation">
     <div id="funCity-loading-mask" v-if="visable" ref="loading">
       <div class="loading-container">
-        <video
-          class="custom-loading-video"
-          src="@/assets/images/loading/loading.webm"
-          autoplay
-          loop
-          muted
-        />
-        <!-- <div class="custom-loading-text">{{ state.text }}</div> -->
-        <div class="custom-loading-bar-box">
-          <div id="custom-loading-bar" v-if="progress" :style="{ width: `${progress}%` }"></div>
+        <video class="custom-loading-video" :src="loadingVideo" autoplay loop muted />
+        <div class="custom-loading-bar-box" :style="{ backgroundImage: `url(${progressBottom})` }">
+          <div
+            id="custom-loading-bar"
+            v-if="progress"
+            :style="{ width: `${progress}%`, backgroundImage: `url(${progressBg})` }"
+          ></div>
         </div>
       </div>
     </div>
   </transition>
 </template>
 <script>
+import loadingVideo from '../../assets/images/loading/loading.webm';
+import progressBottom from '../../assets/images/loading/progress-bottom.png';
+import progressBg from '../../assets/images/loading/progress.png';
+
 export default {
   name: 'loading-progress',
   data() {
     return {
+      loadingVideo,
+      progressBottom,
+      progressBg,
       visable: false,
       text: '拼命加载中...',
       background: 'rgba(0, 0, 0, 0.8)',
@@ -73,7 +77,7 @@ export default {
     overflow: hidden;
     width: 176px;
     height: 16px;
-    background-image: url('@img/loading/progress-bottom.png');
+    // background-image: url('@/assets/images/loading/progress-bottom.png');
     background-size: cover;
     background-repeat: no-repeat;
     background-position: center center;
@@ -86,7 +90,7 @@ export default {
       margin: 4px 0;
       box-sizing: border-box;
       border-radius: 8px;
-      background-image: url('@img/loading/progress.png');
+      // background-image: url('@/assets/images/loading/progress.png');
       background-size: cover;
       background-repeat: no-repeat;
       background-position: center center;
@@ -99,14 +103,6 @@ export default {
       -webkit-animation-delay: 0s;
       animation-delay: 0s;
       -webkit-animation-delay: 0s;
-      // @keyframes width {
-      //   0% {
-      //     width: 1%;
-      //   }
-      //   100% {
-      //     width: 100%;
-      //   }
-      // }
       &::after {
         content: '';
         position: absolute;
@@ -118,17 +114,6 @@ export default {
         background: linear-gradient(90deg, rgba(255, 255, 255, 0.1), rgba(0, 202, 188, 0.1));
         overflow: hidden;
         box-shadow: 0 0 20px 2px rgba(255, 255, 255, 0.2);
-        animation: loading 1s ease-in-out 0s infinite;
-        // -webkit-animation-duration: 0.5s;
-        // -webkit-animation-fill-mode: both;
-        // animation-duration: 0.85;
-        // animation-fill-mode: both;
-        // -webkit-animation-iteration-count: infinite;
-        // animation-iteration-count: infinite;
-        // -webkit-animation-name: popOutLeft;
-        // animation-name: popOutLeft;
-        // -webkit-animation-duration: 2;
-        // animation-duration: 2s;
       }
     }
   }
