@@ -147,6 +147,11 @@ const setInitCity = (configData) => {
   // const map = new funcityTools.MapInit(maptalksCanvas, configData[0], VITE_APP_MINIO_BASE_URL);
 };
 const initData = (statelist) => {
+  if (!statelist.data.environment || !statelist.data.maptalksMap) {
+    window.loading.hideLoading();
+    alert('场景数据获取失败！');
+    return;
+  }
   //   const statelist = res.data.result || res.data;
   state.stateList = statelist.map((item) => {
     return {

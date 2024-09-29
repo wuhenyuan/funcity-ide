@@ -33,6 +33,7 @@ import { getOpenCity } from '@/api/visual';
 import { round } from 'lodash';
 import { useStore } from 'vuex';
 import * as FTCity from 'funcity-ide';
+import { ElMessage } from 'element-plus';
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { Watermark } from 'watermark-js-plus';
 import mapControl from '../build/components/mapControl.vue';
@@ -147,6 +148,12 @@ const setInitCity = (configData) => {
 };
 const initData = (res) => {
   const statelist = res.data.result || res.data;
+  if (!res.data.environment || !res.data.maptalksMap) {
+    window.loading.hideLoading();
+    ElMessage.error('场景数据获取失败！');
+    router.push('/404');
+    return;
+  }
   state.stateList = statelist.map((item) => {
     return {
       id: item.tableId,

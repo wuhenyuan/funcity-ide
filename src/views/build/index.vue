@@ -651,12 +651,19 @@ const buildMethod = {
     }
   },
   // 初始化左侧树数据
+  // eslint-disable-next-line sonarjs/cognitive-complexity
   initLeftTree: (moduleId, callback = () => {}) => {
     if (!moduleId) return;
     getAllCityLayers(moduleId, state.activeState)
       .then((res) => {
         const { code, result } = res.data;
         if (code !== 200) return;
+        if (!result.environment || !result.maptalksMap) {
+          window.loading.hideLoading();
+          ElMessage.error('获取场景数据失败, 请联系管理员!');
+          router.push('/404');
+          return;
+        }
         const params = result;
         if (!result.environment && !result.maptalksMap) return;
         const { options } = params.maptalksMap;
@@ -917,6 +924,7 @@ const buildMethod = {
     getCityLayersRelationList(state.id).then((res) => {
       try {
         const { code, result } = res.data;
+
         if (code !== 200) return;
         store.commit('updateActiveField', {
           fields: ['updateActiveState'],
