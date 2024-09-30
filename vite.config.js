@@ -70,6 +70,12 @@ export default ({ mode }) => {
       host: '0.0.0.0',
       // 设置代理，根据我们项目实际情况配置
       proxy: {
+        '/user': {
+          target: loadEnv(mode, process.cwd()).VITE_APP_API_BASE_URL, // 代理地址 http://xxx.xxx.xxx.xxx:8000
+          changeOrigin: true,
+          secure: false
+          // rewrite: (path) => path.replace('/api/', '/')
+        },
         '/bi-system': {
           target: loadEnv(mode, process.cwd()).VITE_APP_API_BASE_URL, // 代理地址 http://xxx.xxx.xxx.xxx:8000
           changeOrigin: true,
