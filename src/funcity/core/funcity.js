@@ -282,7 +282,7 @@ export class Funcity {
     this.overallLight.position.copy(pos);
     this.overallLight.castShadow = true;
     this.overallLight.shadow.radius = 500;
-    this.overallLight.shadow.bias = -0.0001;
+    this.overallLight.shadow.bias = -0.0003;
     this.overallLight.shadow.focus = 1;
 
     // 大场景增大近平面
@@ -655,7 +655,7 @@ export class Funcity {
       this.overallLight.visible = false;
       return;
     }
-    const z = this.viewer.threeLayer.altitudeToVector3(2, 2).x;
+    const z = this.viewer.threeLayer.altitudeToVector3(1, 1).x;
     const extent = this.viewer.map.getExtent();
     const lefttop = this.viewer.threeLayer.coordinateToVector3([extent.xmin, extent.ymax], z);
     const leftbottom = this.viewer.threeLayer.coordinateToVector3([extent.xmin, extent.ymin], z);
@@ -670,7 +670,7 @@ export class Funcity {
     const curmaxwidth = this.calculatePowerOfTwo(smallerWidth, smallerZoom - curzoom) * 2;
     maxvalue = maxvalue > curmaxwidth ? curmaxwidth : maxvalue;
 
-    console.log(maxvalue);
+    // console.log(maxvalue);
     const planewidth = maxvalue * 1.4;
     const planGeometry = new THREE.PlaneGeometry(planewidth, planewidth);
     const center = this.viewer.map.getCenter();
