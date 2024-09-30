@@ -410,7 +410,7 @@ const state = reactive({
 // });
 // 是否是线上环境(腾讯云、联通云、阿里云)
 const isDev = computed(() => {
-  return process.env.NODE_ENV === 'production';
+  return process.env.VITE_APP_ENV === 'production';
 });
 const shareUrl = (shareCode) => {
   const base = window.location.hash ? `${window.location.origin}/#` : window.location.origin;
