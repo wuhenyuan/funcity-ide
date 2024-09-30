@@ -112,7 +112,11 @@ const state = reactive({
 const validateForm = ref(null);
 const loginForm = reactive({
   username: '',
-  password: ''
+  password: '',
+  phone: '',
+  smsCode: '',
+  // 登录类型 | smsCode-短信登录，usernamePassword-用户密码登录，wechat-微信扫码登录
+  loginType: 'usernamePassword'
 });
 const rules = reactive({
   username: [
@@ -135,15 +139,6 @@ const changeActive = (info) => {
   loginForm.username = username || '';
   loginForm.password = password || '';
 };
-// const handlePassword = () => {
-//   if (state.passType === 'password') {
-//     state.passType = 'text';
-//     state.passIcon = 'yanjing';
-//   } else {
-//     state.passType = 'password';
-//     state.passIcon = 'iconfont-biyanjing';
-//   }
-// };
 const submit = () => {
   state.btnState = 'submit';
   validateForm.value.validate((flag) => {
@@ -155,10 +150,11 @@ const submit = () => {
     });
     state.isLoading = !!state.isLoading;
     const formInfo = Encrypt(JSON.stringify(loginForm));
-    const { username, password } = loginForm;
+    const { username, password, loginType } = loginForm;
     loginApi({
       username,
-      password: Encrypt(password)
+      password: Encrypt(password),
+      loginType
     }).then((res) => {
       const { result, message } = res.data;
       if (state.rememberActive) setActive('formInfo', 'rememberActive');
