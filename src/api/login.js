@@ -7,16 +7,6 @@
  * @FilePath: \funcity-ide\src\api\login.js
  */
 import request from '@/utils/axios';
-
-// export const login = (data) => {
-// console.log('%c [ data ]-12', 'font-size:13px; background:#c0ee2e; color:#ffff72;', data);
-// return request({
-//   url: '/bi-system/user/login',
-//   method: 'post',
-//   data,
-//   config: { showLoading: true }
-// });
-// };
 /**
  * 发起用户登录请求的API函数
  *
@@ -28,7 +18,7 @@ import request from '@/utils/axios';
  */
 export function loginApi(data) {
   return request({
-    url: '/bi-system/user/login',
+    url: '/user/user/login',
     method: 'post',
     data: { ...data },
     config: { showLoading: true }
