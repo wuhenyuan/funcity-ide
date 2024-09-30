@@ -113,9 +113,9 @@
                         @click="handleUtils(item, index, '发布')"
                       ></span>
                     </el-tooltip>
-                    <el-tooltip content="场景分享" v-if="isDev">
+                    <el-tooltip content="场景分享">
                       <span
-                        class="iconfont iconfont-share fs-18"
+                        :class="[`iconfont iconfont-share fs-18`, { disabled: isDev }]"
                         @click="handleUtils(item, index, '分享')"
                       ></span>
                     </el-tooltip>
@@ -128,15 +128,15 @@
                         @click="handleMulti(item, index)"
                       ></span>
                     </el-tooltip> -->
-                    <el-tooltip content="传送" v-if="isDev">
+                    <el-tooltip content="传送">
                       <span
-                        class="iconfont iconfont-chuansong fs-14"
+                        :class="[`iconfont iconfont-chuansong fs-14`, { disabled: isDev }]"
                         @click="handleUtils(item, index, '传送')"
                       ></span>
                     </el-tooltip>
-                    <el-tooltip content="复制" v-if="isDev">
+                    <el-tooltip content="复制">
                       <span
-                        class="iconfont iconfont-copy fs-14"
+                        :class="[`iconfont iconfont-copy fs-14`, { disabled: isDev }]"
                         @click="handleUtils(item, index, '复制')"
                       ></span>
                     </el-tooltip>
@@ -147,9 +147,9 @@
                       ></span>
                     </el-tooltip>
                     <!-- <el-tooltip content="导出" v-if="userId == item.userId && item.type !== 3"> -->
-                    <el-tooltip content="导出" v-if="isDev">
+                    <el-tooltip content="导出">
                       <span
-                        class="iconfont iconfont-clouddownload fs-14"
+                        :class="[`iconfont iconfont-clouddownload fs-14`, { disabled: isDev }]"
                         @click="handleUtils(item, index, '导出')"
                       ></span>
                     </el-tooltip>
@@ -408,8 +408,9 @@ const state = reactive({
 //   const userInfo = getActive('userInfo');
 //   return userInfo.id;
 // });
+// 是否是线上环境(腾讯云、联通云、阿里云)
 const isDev = computed(() => {
-  return process.env.VITE_APP_PUBLIC_PATH === '/';
+  return process.env.NODE_ENV === 'production';
 });
 const shareUrl = (shareCode) => {
   const base = window.location.hash ? `${window.location.origin}/#` : window.location.origin;
@@ -508,6 +509,10 @@ const handleDeleteBatch = () => {
     });
 };
 const handleUtils = (params, index, type) => {
+  const data = ['分享', '传送', '复制', '导出'];
+  if (data.some((item) => item === type) && isDev.value) {
+    return;
+  }
   state.activeInfo = params;
   state.activeIndex = index;
   switch (type) {
@@ -859,6 +864,11 @@ onMounted(() => {
       margin-right: 10px;
       cursor: pointer;
       position: relative;
+      &.disabled {
+        opacity: 0.5;
+        cursor: no-drop;
+        // pointer-events: none;
+      }
     }
   }
 }
