@@ -54,6 +54,7 @@ export default ({ mode }) => {
       'process.env': {
         BASE_URL: loadEnv(mode, process.cwd()).VITE_APP_API_BASE_URL,
         NODE_ENV: loadEnv(mode, process.cwd()).VITE_NODE_ENV,
+        VITE_APP_ENV: loadEnv(mode, process.cwd()).VITE_APP_ENV,
         VITE_APP_MINIO_BASE_URL: loadEnv(mode, process.cwd()).VITE_APP_MINIO_BASE_URL,
         VITE_APP_MINIO_DEFAULT_PREFIX: loadEnv(mode, process.cwd()).VITE_APP_MINIO_DEFAULT_PREFIX,
         VITE_APP_DOCUMENT: loadEnv(mode, process.cwd()).VITE_APP_DOCUMENT,
