@@ -268,7 +268,7 @@ export class Funcity {
   }
 
   createOverallLight(threeLayer) {
-    this.overallLight = new THREE.DirectionalLight('#ffffff', 1);
+    this.overallLight = new THREE.DirectionalLight('#ffffff', 0.1);
     this.overallLight.name = 'overalllight';
     this.overallLight.cid = 'overalllight';
     const threePosition = threeLayer.coordinateToVector3([113.386909, 23.140792], 0);
@@ -282,7 +282,7 @@ export class Funcity {
     this.overallLight.position.copy(pos);
     this.overallLight.castShadow = true;
     this.overallLight.shadow.radius = 500;
-    this.overallLight.shadow.bias = -0.0003;
+    this.overallLight.shadow.bias = -0.0000001;
     this.overallLight.shadow.focus = 1;
 
     // 大场景增大近平面
@@ -663,7 +663,7 @@ export class Funcity {
     const width = lefttop.distanceTo(righttop);
     const height = lefttop.distanceTo(leftbottom);
     let maxvalue = Math.max(width, height);
-    // if (maxvalue > 250) {
+    // if (maxvalue > 300) {
     //   this.overallLight.visible = false;
     //   return;
     // }
