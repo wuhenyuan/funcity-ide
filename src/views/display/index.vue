@@ -140,10 +140,10 @@
                         @click="handleUtils(item, index, '复制')"
                       ></span>
                     </el-tooltip>
-                    <el-tooltip content="编辑">
+                    <el-tooltip content="修改">
                       <span
                         class="iconfont iconfont-bianji fs-14"
-                        @click="handleUtils(item, index, '编辑')"
+                        @click="handleUtils(item, index, '修改')"
                       ></span>
                     </el-tooltip>
                     <!-- <el-tooltip content="导出" v-if="userId == item.userId && item.type !== 3"> -->
