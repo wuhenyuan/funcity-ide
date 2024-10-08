@@ -19,7 +19,7 @@ export const getCityScenesOpen = (sceneId, largeScreenId, versionCode, showLoadi
 // 场景-传送
 export const getCityScenesSend = (params, showLoading = true) => {
   return request({
-    url: `/bi-system/tCityScenes/transmission`,
+    url: `/online/tCityScenesAgg/transmission`,
     method: 'post',
     data: params,
     // timeout: 1000,

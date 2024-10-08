@@ -15,6 +15,21 @@ import webWorkerLoader from 'rollup-plugin-web-worker-loader';
 
 // https://vitejs.dev/config/
 export default ({ mode }) => {
+  const config = ['/bi-system', '/user', '/order', 'online', 'Agg', 'BI'];
+  function createProxyConfig(config) {
+    const result = {};
+    config.forEach((key) => {
+      result[key] = {
+        target: loadEnv(mode, process.cwd()).VITE_APP_API_BASE_URL,
+        changeOrigin: true,
+        secure: false
+      };
+    });
+    return result;
+  }
+
+  const proxyConfig = createProxyConfig(config);
+  console.log(proxyConfig);
   // 打包配置
   return defineConfig({
     plugins: [vue()],
@@ -70,18 +85,17 @@ export default ({ mode }) => {
       host: '0.0.0.0',
       // 设置代理，根据我们项目实际情况配置
       proxy: {
-        '/user': {
-          target: loadEnv(mode, process.cwd()).VITE_APP_API_BASE_URL, // 代理地址 http://xxx.xxx.xxx.xxx:8000
-          changeOrigin: true,
-          secure: false
-          // rewrite: (path) => path.replace('/api/', '/')
-        },
-        '/bi-system': {
-          target: loadEnv(mode, process.cwd()).VITE_APP_API_BASE_URL, // 代理地址 http://xxx.xxx.xxx.xxx:8000
-          changeOrigin: true,
-          secure: false
-          // rewrite: (path) => path.replace('/api/', '/')
-        },
+        ...proxyConfig,
+        // '/user': {
+        //   target: loadEnv(mode, process.cwd()).VITE_APP_API_BASE_URL,
+        //   changeOrigin: true,
+        //   secure: false
+        // },
+        // '/bi-system': {
+        //   target: loadEnv(mode, process.cwd()).VITE_APP_API_BASE_URL,
+        //   changeOrigin: true,
+        //   secure: false
+        // },
         '/test': {
           target: 'http://10.0.3.10/', // 代理地址 http://xxx.xxx.xxx.xxx:8000
           changeOrigin: true,
