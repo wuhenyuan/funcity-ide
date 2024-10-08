@@ -16,12 +16,12 @@ const routes = [
   {
     path: '/',
     name: 'Login',
-    component: () => import('@/views/login.vue')
+    component: () => import('@/views/login/login.vue')
   },
   {
     path: '/login',
     name: 'Login',
-    component: () => import('@/views/login.vue')
+    component: () => import('@/views/login/login.vue')
   },
   {
     path: '/display',
@@ -46,12 +46,13 @@ const routes = [
   {
     path: '/linkLoseEfficacy',
     name: 'linkLoseEfficacy',
-    component: () => import(/* webpackChunkName: "fail-1" */ '@/views/linkLoseEfficacy.vue')
+    component: () =>
+      import(/* webpackChunkName: "linkLoseEfficacy" */ '@/views/login/linkLoseEfficacy.vue')
   },
   {
     path: '/404',
     name: 'notfound',
-    component: () => import(/* webpackChunkName: "fail-1" */ '@/views/404.vue')
+    component: () => import(/* webpackChunkName: "404" */ '@/views/login/404.vue')
   }
 ];
 
@@ -68,26 +69,15 @@ router.beforeEach((to, from, next) => {
 
   // 绕过校验路由
   const whiteList = ['login', '404', 'test', 'shareScreen', 'linkLoseEfficacy'];
-  // 非BI环境下
-  if (
-    process.env.VITE_APP_PUBLIC_PATH === '/' ||
-    process.env.VITE_APP_PUBLIC_PATH === '/funCity/'
-  ) {
-    // 当前to.name 包含whiteList时，不校验
-    if (whiteList.includes(to.name)) {
-      next();
-    } else if ((to.name !== 'Login' && !userName) || !to.name) {
-      next('/login');
-    }
+
+  // 当前to.name 包含whiteList时，不校验
+  if (whiteList.includes(to.name)) {
     next();
-  } else {
-    // 区分BI环境以及citylink环境
-    const baseurl = process.env.VITE_APP_FUNCITY_BASE_URL;
-    // // 从BI进入-未登录-回到登录页
-    if (!userName && !window.location.href.includes('login')) {
-      window.open(`${baseurl}/login`, '_self');
-    }
-    next();
+  } else if ((to.name !== 'Login' && !userName) || !to.name) {
+    next('/login');
+  } else if (to.name === 'Login' && userName) {
+    next('/display');
   }
+  next();
 });
 export default router;

@@ -29,7 +29,6 @@ export default ({ mode }) => {
   }
 
   const proxyConfig = createProxyConfig(config);
-  console.log(proxyConfig);
   // 打包配置
   return defineConfig({
     plugins: [vue()],

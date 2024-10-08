@@ -37,7 +37,7 @@ export const getRoleRight = () => {
   return request({
     url: '/user/roleEquities/infoByApplicationCode/City',
     method: 'get',
-    config: { showLoading: false }
+    config: { showLoading: true }
   });
 };
 // 获取应用下用户菜单树
@@ -45,7 +45,7 @@ export const getUserMenuTree = () => {
   return request({
     url: '/user/menu/application/userTree/City',
     method: 'post',
-    config: { showLoading: false }
+    config: { showLoading: true }
   });
 };
 /* ------------------------ 分割线 ------------------------ */

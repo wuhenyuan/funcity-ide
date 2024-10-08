@@ -93,10 +93,10 @@ import { loginApi, getUserMenuTree, getRoleRight } from '@/api/login';
 import { Encrypt, Decrypt } from '@/utils/crypto';
 import { setToken, setActive, getActive, deleteActive, deleteSession } from '@/utils/auth';
 import { ElLoading, ElMessage } from 'element-plus';
-import registerVue from '@/views/register.vue';
-import forgetPassword from '@/views/forgetPassword.vue';
+import registerVue from '@/views/login/register.vue';
+import forgetPassword from '@/views/login/forgetPassword.vue';
 import guohui from '@/assets/images/icon/guohui.d0289dc0.png';
-import { cloneDeep } from 'lodash';
+import { cloneDeep, debounce } from 'lodash';
 
 const store = useStore();
 const route = useRoute();
@@ -183,43 +183,49 @@ const loginMethod = {
     state.btnState = 'register';
   }
 };
-const submit = () => {
-  state.btnState = 'submit';
-  validateForm.value.validate((flag) => {
-    if (!flag) return;
-    state.loadingInstance = ElLoading.service({
-      text: '',
-      spinner: 'el-icon-loading',
-      background: 'rgba(0,0,0,0.5)'
+const submit = debounce(
+  () => {
+    state.btnState = 'submit';
+    validateForm.value.validate((flag) => {
+      if (!flag) return;
+      state.loadingInstance = ElLoading.service({
+        text: '',
+        spinner: 'el-icon-loading',
+        background: 'rgba(0,0,0,0.5)'
+      });
+      state.isLoading = !!state.isLoading;
+      const formInfo = Encrypt(JSON.stringify(loginForm));
+      const { username, password, loginType } = loginForm;
+      loginApi({
+        username,
+        password: Encrypt(password),
+        loginType
+      }).then((res) => {
+        const { result, message } = res.data;
+        if (state.rememberActive) setActive('formInfo', 'rememberActive');
+        else deleteActive('formInfo');
+        setActive('publishInfo', formInfo);
+        if (result) {
+          deleteSession('copiedNav');
+          setToken(result.token);
+          setActive('userInfo', result.userInfo);
+          deleteActive('teamInfo');
+          store.commit('updateActiveField', {
+            fields: ['userInfo'],
+            values: [{ ...result.userInfo }]
+          });
+          loginMethod.getRole(loginMethod.getTree);
+        } else {
+          ElMessage.error(`提示：${message}`);
+        }
+      });
     });
-    state.isLoading = !!state.isLoading;
-    const formInfo = Encrypt(JSON.stringify(loginForm));
-    const { username, password, loginType } = loginForm;
-    loginApi({
-      username,
-      password: Encrypt(password),
-      loginType
-    }).then((res) => {
-      const { result, message } = res.data;
-      if (state.rememberActive) setActive('formInfo', 'rememberActive');
-      else deleteActive('formInfo');
-      setActive('publishInfo', formInfo);
-      if (result) {
-        deleteSession('copiedNav');
-        setToken(result.token);
-        setActive('userInfo', result.userInfo);
-        deleteActive('teamInfo');
-        store.commit('updateActiveField', {
-          fields: ['userInfo'],
-          values: [{ ...result.userInfo }]
-        });
-        loginMethod.getRole(loginMethod.getTree);
-      } else {
-        ElMessage.error(`提示：${message}`);
-      }
-    });
-  });
-};
+  },
+  500,
+  {
+    leading: true
+  }
+);
 onMounted(() => {
   nextTick(() => {
     window.loading.hideLoading();
