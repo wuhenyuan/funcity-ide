@@ -65,7 +65,9 @@
             <el-button class="login-submit" type="primary" :loading="isLoading" @click="submit">
               登 录
             </el-button>
-            <el-button class="register-submit login-submit" @click="register"> 注 册 </el-button>
+            <el-button class="register-submit login-submit" @click="loginMethod.register">
+              注 册
+            </el-button>
           </el-form-item>
         </el-form>
       </div>
@@ -87,13 +89,14 @@
 import { nextTick, onMounted, reactive, ref } from 'vue';
 import { useStore } from 'vuex';
 import { useRoute, useRouter } from 'vue-router';
-import { loginApi } from '@/api/login';
+import { loginApi, getUserMenuTree, getRoleRight } from '@/api/login';
 import { Encrypt, Decrypt } from '@/utils/crypto';
 import { setToken, setActive, getActive, deleteActive, deleteSession } from '@/utils/auth';
 import { ElLoading, ElMessage } from 'element-plus';
 import registerVue from '@/views/register.vue';
 import forgetPassword from '@/views/forgetPassword.vue';
 import guohui from '@/assets/images/icon/guohui.d0289dc0.png';
+import { cloneDeep } from 'lodash';
 
 const store = useStore();
 const route = useRoute();
@@ -139,6 +142,47 @@ const changeActive = (info) => {
   loginForm.username = username || '';
   loginForm.password = password || '';
 };
+const loginMethod = {
+  // 获取角色权益
+  getRole(callback) {
+    getRoleRight().then((res) => {
+      const { result, message, code } = res.data;
+      if (code === 200) {
+        const params = cloneDeep(result);
+        delete params.userInfo;
+        store.commit('updateActiveField', {
+          fields: ['infoByApplication'],
+          values: [params]
+        });
+        callback();
+      } else {
+        ElMessage.error(message);
+      }
+    });
+  },
+  // 获取用户菜单
+  getTree() {
+    getUserMenuTree().then((res) => {
+      const { result, message, code } = res.data;
+      if (code === 200) {
+        store.commit('updateActiveField', {
+          fields: ['userTree'],
+          values: [...result]
+        });
+        const { redirect } = route.query;
+        const setPath =
+          redirect && redirect !== '/' && !redirect.includes('login') ? redirect : '/display';
+        router.push({ path: setPath });
+        state.loadingInstance.close();
+      } else {
+        ElMessage.error(message);
+      }
+    });
+  },
+  register() {
+    state.btnState = 'register';
+  }
+};
 const submit = () => {
   state.btnState = 'submit';
   validateForm.value.validate((flag) => {
@@ -169,19 +213,12 @@ const submit = () => {
           fields: ['userInfo'],
           values: [{ ...result.userInfo }]
         });
-        const { redirect } = route.query;
-        const setPath =
-          redirect && redirect !== '/' && !redirect.includes('login') ? redirect : '/display';
-        router.push({ path: setPath });
-        state.loadingInstance.close();
+        loginMethod.getRole(loginMethod.getTree);
       } else {
         ElMessage.error(`提示：${message}`);
       }
     });
   });
-};
-const register = () => {
-  state.btnState = 'register';
 };
 onMounted(() => {
   nextTick(() => {
