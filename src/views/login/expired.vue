@@ -7,7 +7,7 @@
   </div>
 </template>
 <script>
-const { VUE_APP_WEBSITE_PAY } = process.env;
+const { VITE_APP_WEBSITE_PAY } = process.env;
 export default {
   name: '',
   data() {
@@ -18,7 +18,7 @@ export default {
   },
   methods: {
     gotoHome() {
-      if (VUE_APP_WEBSITE_PAY) window.open(VUE_APP_WEBSITE_PAY, '_self');
+      if (VITE_APP_WEBSITE_PAY) window.open(VITE_APP_WEBSITE_PAY, '_self');
     }
   }
 };
@@ -42,7 +42,7 @@ export default {
   .expired-logo {
     width: 185px;
     height: 155px;
-    background: url('~@/assets/expired-logo.png') no-repeat;
+    background: url('@img/expired-logo.png') no-repeat;
     background-size: 100%;
   }
   .expired-title {

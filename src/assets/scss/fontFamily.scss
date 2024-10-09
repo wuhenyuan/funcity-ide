@@ -22,6 +22,10 @@
   font-family: '优设标题黑';
   src: url('../font/优设标题黑.ttf');
 }
+@font-face {
+  font-family: 'siayuan-normal';
+  src: url('../font/SourceHanSansCN-Normal.otf');
+}
 $font-list: (
   'YouSheBiaoTiHei',
   'AlibabaPuHuiTiR',
@@ -29,7 +33,8 @@ $font-list: (
   'DigifaceWide',
   'PangMenZhengDaoBiaoTiTi',
   'LcdD',
-  '优设标题黑'
+  '优设标题黑',
+  'siayuan-normal'
 );
 @each $family in $font-list {
   .#{$family} {

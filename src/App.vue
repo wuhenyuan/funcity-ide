@@ -14,19 +14,44 @@
 import { nextTick, onMounted, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { systemNotice } from '@/utils/websocket';
+import { getUserMenuTree } from '@/api/login';
+import { getToken } from '@/utils/auth';
+import { useStore } from 'vuex';
 
 const router = useRouter();
+const store = useStore();
+// 获取菜单列表
+const getMenuTree = () => {
+  const { userTree } = store.state.active;
+  const token = getToken();
+  if (!userTree && token) {
+    getUserMenuTree().then((res) => {
+      const { result, code } = res.data;
+      if (code === 200) {
+        store.commit('updateActiveField', {
+          fields: ['userTree'],
+          values: [...result]
+        });
+      } else if (code === 983) {
+        router.push('/expired');
+      }
+    });
+  }
+};
 watch(
   () => router.currentRoute.value,
   (newValue) => {
     const { name } = newValue;
+    if (!name) return;
     if (name === 'Login') {
+      localStorage.clear();
       window.exportData = null;
       // 关闭系统通知
       systemNotice(false);
     } else {
       // 开启系统通知
       systemNotice(true);
+      getMenuTree();
     }
   },
   { immediate: true }
