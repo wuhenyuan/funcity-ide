@@ -53,6 +53,11 @@ const routes = [
     path: '/404',
     name: 'notfound',
     component: () => import(/* webpackChunkName: "404" */ '@/views/login/404.vue')
+  },
+  {
+    path: '/expired',
+    name: 'expired',
+    component: () => import(/* webpackChunkName: "expired" */ '@/views/login/expired.vue')
   }
 ];
 
@@ -66,14 +71,16 @@ const router = createRouter({
 // eslint-disable-next-line sonarjs/cognitive-complexity
 router.beforeEach((to, from, next) => {
   const userName = localStorage.getItem('userInfo');
-
   // 绕过校验路由
   const whiteList = ['login', '404', 'test', 'shareScreen', 'linkLoseEfficacy'];
-
+  if (to.name === 'Login') {
+    localStorage.clear();
+  }
   // 当前to.name 包含whiteList时，不校验
   if (whiteList.includes(to.name)) {
     next();
   } else if ((to.name !== 'Login' && !userName) || !to.name) {
+    localStorage.clear();
     next('/login');
   } else if (to.name === 'Login' && userName) {
     next('/display');

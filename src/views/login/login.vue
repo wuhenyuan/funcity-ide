@@ -89,7 +89,7 @@
 import { nextTick, onMounted, reactive, ref } from 'vue';
 import { useStore } from 'vuex';
 import { useRoute, useRouter } from 'vue-router';
-import { loginApi, getUserMenuTree, getRoleRight } from '@/api/login';
+import { loginApi, getRoleRight } from '@/api/login';
 import { Encrypt, Decrypt } from '@/utils/crypto';
 import { setToken, setActive, getActive, deleteActive, deleteSession } from '@/utils/auth';
 import { ElLoading, ElMessage } from 'element-plus';
@@ -144,7 +144,7 @@ const changeActive = (info) => {
 };
 const loginMethod = {
   // 获取角色权益
-  getRole(callback) {
+  getRole() {
     getRoleRight().then((res) => {
       const { result, message, code } = res.data;
       if (code === 200) {
@@ -154,26 +154,13 @@ const loginMethod = {
           fields: ['infoByApplication'],
           values: [params]
         });
-        callback();
-      } else {
-        ElMessage.error(message);
-      }
-    });
-  },
-  // 获取用户菜单
-  getTree() {
-    getUserMenuTree().then((res) => {
-      const { result, message, code } = res.data;
-      if (code === 200) {
-        store.commit('updateActiveField', {
-          fields: ['userTree'],
-          values: [...result]
-        });
         const { redirect } = route.query;
         const setPath =
           redirect && redirect !== '/' && !redirect.includes('login') ? redirect : '/display';
         router.push({ path: setPath });
         state.loadingInstance.close();
+      } else if (code === 983) {
+        router.push({ path: '/expired' });
       } else {
         ElMessage.error(message);
       }
@@ -214,7 +201,7 @@ const submit = debounce(
             fields: ['userInfo'],
             values: [{ ...result.userInfo }]
           });
-          loginMethod.getRole(loginMethod.getTree);
+          loginMethod.getRole();
         } else {
           ElMessage.error(`提示：${message}`);
         }

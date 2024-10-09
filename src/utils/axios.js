@@ -10,6 +10,7 @@ import Axios from 'axios';
 import { getToken, setToken, deleteStorageAll } from '@/utils/auth';
 import { ElMessage, ElLoading } from 'element-plus';
 import { throttle } from 'lodash';
+// eslint-disable-next-line import/no-cycle
 import router from '@/router';
 
 let loadingInstance = '';

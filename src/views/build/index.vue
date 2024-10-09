@@ -964,6 +964,7 @@ const buildMethod = {
           process.env.VITE_APP_PUBLIC_PATH === '/funCity/'
         ) {
           router.push({ path: '/display' });
+          localStorage.removeItem('routePath');
         } else {
           window.open(`${process.env.VITE_APP_FUNCITY_BASE_URL}/cityMap`, '_self');
         }
