@@ -68,13 +68,15 @@ export default ({ mode }) => {
       'process.env': {
         BASE_URL: loadEnv(mode, process.cwd()).VITE_APP_API_BASE_URL,
         NODE_ENV: loadEnv(mode, process.cwd()).VITE_NODE_ENV,
+        VITE_APP_API_BASE_URL: loadEnv(mode, process.cwd()).VITE_APP_API_BASE_URL,
         VITE_APP_ENV: loadEnv(mode, process.cwd()).VITE_APP_ENV,
         VITE_APP_MINIO_BASE_URL: loadEnv(mode, process.cwd()).VITE_APP_MINIO_BASE_URL,
         VITE_APP_MINIO_DEFAULT_PREFIX: loadEnv(mode, process.cwd()).VITE_APP_MINIO_DEFAULT_PREFIX,
         VITE_APP_DOCUMENT: loadEnv(mode, process.cwd()).VITE_APP_DOCUMENT,
         VITE_APP_RESOURCE_BASE_URL: loadEnv(mode, process.cwd()).VITE_APP_RESOURCE_BASE_URL,
         VITE_APP_FUNCITY_BASE_URL: loadEnv(mode, process.cwd()).VITE_APP_FUNCITY_BASE_URL,
-        VITE_APP_PUBLIC_PATH: loadEnv(mode, process.cwd()).VITE_APP_PUBLIC_PATH
+        VITE_APP_PUBLIC_PATH: loadEnv(mode, process.cwd()).VITE_APP_PUBLIC_PATH,
+        VITE_APP_WEBSITE_PAY: loadEnv(mode, process.cwd()).VITE_APP_WEBSITE_PAY
       }
     },
     server: {
@@ -85,16 +87,6 @@ export default ({ mode }) => {
       // 设置代理，根据我们项目实际情况配置
       proxy: {
         ...proxyConfig,
-        // '/user': {
-        //   target: loadEnv(mode, process.cwd()).VITE_APP_API_BASE_URL,
-        //   changeOrigin: true,
-        //   secure: false
-        // },
-        // '/bi-system': {
-        //   target: loadEnv(mode, process.cwd()).VITE_APP_API_BASE_URL,
-        //   changeOrigin: true,
-        //   secure: false
-        // },
         '/test': {
           target: 'http://10.0.3.10/', // 代理地址 http://xxx.xxx.xxx.xxx:8000
           changeOrigin: true,
