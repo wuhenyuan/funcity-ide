@@ -837,3 +837,34 @@ export const ModelConfig = {
     colorSpace: 'srgb' // 颜色空间 ['srgb', 'srgb-linear']
   }
 };
+
+// 天气参数
+export const WeatherConfig = {
+  type: 'Weather',
+  dataType: 'rain',
+  name: 'rain',
+  id: 'weather1',
+  enable: true,
+  minZoom: 0, // 最小缩放层级显示
+  maxZoom: 25, // 最大缩放层级显示
+  rightSideOptions: {}
+};
+export const RainConfig = {
+  count: 15000, // 密度
+  area: 1000, // 范围
+  speed: 0.1, // 速度
+  isThunder: false, // 打雷
+  isCloud: false,
+  position: [113.3730678, 23.15760121, 10000], // 位置
+  width: 8 / 90, // 宽度
+  height: 8, // 长度
+  sizeAttenuation: false
+};
+export const SnowConfig = {
+  count: 15000, // 密度
+  area: 1000, // 范围
+  speed: 0.1, // 速度
+  position: [113.3730678, 23.15760121, 10000], // 位置
+  size: 8, // 尺寸
+  sizeAttenuation: false
+};
