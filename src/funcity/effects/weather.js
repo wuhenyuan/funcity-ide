@@ -3,7 +3,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-07-27 11:08:25
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-05-09 11:16:31
+ * @LastEditTime: 2024-10-10 19:35:48
  * @FilePath: \ftthree\src\Entity\Other\weather.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -12,12 +12,13 @@ import * as THREE from 'three';
 import { BaseObject } from 'maptalks.three';
 import cloud from '../data/map/cloud.png';
 import rain from '../data/map/rain.png';
-import snow1 from '../data/map/snowflake1.png';
-import snow2 from '../data/map/snowflake2.png';
-import snow3 from '../data/map/snowflake3.png';
-import snow4 from '../data/map/snowflake4.png';
-import snow5 from '../data/map/snowflake5.png';
+import snow1 from '../data/map/1.png';
+import snow2 from '../data/map/2.png';
+import snow3 from '../data/map/3.png';
+import snow4 from '../data/map/4.png';
+import snow5 from '../data/map/5.png';
 
+const SNOWCOUNT = 5;
 /**
  * @description 降雨天气或者降雪天气
  * @returns {Weather} -返回降雨天气或者降雪天气
@@ -27,7 +28,7 @@ class Weather extends BaseObject {
   /**
    * @description 粒子特效
    * @param {object} options - 参数
-   * @param {string} options.type - 粒子类型
+   * @param {string} options.dataType - 粒子类型
    * @param {number} options.count - 粒子数量
    * @param {number} options.area - 粒子范围
    * @param {number} options.speed - 粒子速度
@@ -43,23 +44,24 @@ class Weather extends BaseObject {
       count: 15000,
       area: 1000,
       speed: 0.1,
-      isThunder: false,
+      isThunder: true,
       isCloud: false,
       position: [],
       size: 8,
       width: 8 / 90,
       height: 8,
-      sizeAttenuation: false
+      sizeAttenuation: false,
+      enable: true
     };
 
     super();
     const p = layer.coordinateToVector3(
       options.position || [114.05430127922068, 22.541505031612218, 400]
     );
-    // eslint-disable-next-line no-param-reassign
-    options.position = [p.x, p.y, options.position ? options.position[2] : 400];
-    this.position = options.position;
-    // eslint-disable-next-line no-param-reassign
+    let alt = options.position ? options.position[2] : 400;
+    alt = layer.altitudeToVector3(alt, alt).x;
+    this.position = [0, 0, alt];
+    // this.position = options.position;
     options = maptalks.Util.extend({}, baseOpt, options, {
       layer
     });
@@ -75,12 +77,18 @@ class Weather extends BaseObject {
     };
     this.time = 0;
     this.clock = new THREE.Clock();
-    this.isUpdate = false;
 
     this._createGroup();
     this.getObject3d().name = 'Weather';
     this.entities = [];
+    this.power = 50000;
     this.add();
+    this.getObject3d().position.set(p.x, p.y, 0);
+    this.getObject3d().renderOrder = 100;
+
+    if (options.onload) {
+      options.onload();
+    }
   }
 
   addCloud() {
@@ -114,39 +122,44 @@ class Weather extends BaseObject {
   }
 
   addThunder() {
-    this.point = new THREE.PointLight(0xffffff, 30, this.options.area, 1.7);
-    this.point.position.set(this.position[0] + 200, this.position[1] + 100, this.position[2]);
-    this.getObject3d().add(this.point);
+    this.point = new THREE.PointLight(0xffffff, 3000, this.options.area, 1.7);
+    const position = this.options.layer.coordinateToVector3(this.options.position);
+    // const alt =
+    //   this.options.layer.altitudeToVector3(this.options.position[2], this.options.position[2]).x ||
+    //   1000;
+    this.point.position.set(position.x, position.y, 100);
+    this.options.layer.getScene().add(this.point);
     this.entities.push(this.point);
   }
 
-  createGeometry(colorAttr, typeNum) {
+  createSnowGeometry(colorAttr, typeNum) {
     // 通过自定义几何体设置粒子位置
     const geoms = [];
     for (let k = 0; k < typeNum; k += 1) {
       const geometry = new THREE.BufferGeometry();
       const vertices = [];
       this.positions = [];
-      const colors = [];
+      // const colors = [];
       const velocities = [];
       for (let i = 0; i < this.options.count; i += 1) {
         vertices.push(
           this.position[0] + Math.random() * this.options.area - this.options.area / 2,
           this.position[1] + Math.random() * this.options.area - this.options.area / 2,
-          this.position[2] + Math.random() * this.options.area
+          this.position[2] * Math.random()
+          // this.position[2] + Math.random() * this.options.area
         );
         velocities.push(Math.random() - 0.5 / 3, this.options.speed + Math.random() / 5);
 
-        // 颜色随机明暗度
-        const color = new THREE.Color(colorAttr);
-        const asHSL = {};
-        color.getHSL(asHSL);
-        color.setHSL(asHSL.h, asHSL.s, asHSL.l * Math.random());
-        colors.push(color.r, color.g, color.b);
+        // // 颜色随机明暗度
+        // const color = new THREE.Color(colorAttr);
+        // const asHSL = {};
+        // color.getHSL(asHSL);
+        // color.setHSL(asHSL.h, asHSL.s, asHSL.l * Math.random());
+        // colors.push(color.r, color.g, color.b);
       }
       this.positions = vertices;
       geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
-      geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+      // geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
       geometry.setAttribute('velocity', new THREE.Float32BufferAttribute(velocities, 2)); // xy两个方向上的偏移量
       geoms.push(geometry);
     }
@@ -154,7 +167,7 @@ class Weather extends BaseObject {
     return geoms;
   }
 
-  createMaterial(texturePath, typeNum) {
+  createSnowMaterial(texturePath, typeNum) {
     // 使用图片纹理材质
     const materials = [];
     for (let i = 0; i < typeNum; i += 1) {
@@ -165,41 +178,33 @@ class Weather extends BaseObject {
         transparent: true, // 透明
         opacity: 0.6, // 透明度
         depthTest: false, // 可以去掉texture的黑色背景
+        depthWrite: false, // 可以去掉texture的黑色背景
         blending: THREE.AdditiveBlending, // 融合模式
-        sizeAttenuation: this.options.sizeAttenuation // 粒子远小近大
+        sizeAttenuation: this.options.sizeAttenuation, // 粒子远小近大
+        alphaTest: 0.1
       });
       materials.push(material);
     }
     return materials;
   }
 
-  addParticle(texturePath, typeNum) {
-    this.geometrys = this.createGeometry(0xcccccc, typeNum);
-    const materials = this.createMaterial(texturePath, typeNum);
+  addSnow(texturePath, typeNum) {
+    this.snowGeometrys = this.createSnowGeometry(0xcccccc, typeNum);
+    if (!this.snowMaterial) {
+      this.snowMaterial = this.createSnowMaterial(texturePath, typeNum);
+    }
     // 点云
     // eslint-disable-next-line sonarjs/no-unused-collection
-    const clouds = [];
+    this.snow = [];
     for (let i = 0; i < typeNum; i += 1) {
-      const points = new THREE.Points(this.geometrys[i], materials[i]);
-      clouds.push(points);
+      const points = new THREE.Points(this.snowGeometrys[i], this.snowMaterial[i]);
+      this.snow.push(points);
+      this.entities.push(points);
       this.getObject3d().add(points);
     }
   }
 
   createRainGeometry() {
-    // 创建包围盒设置范围
-    const box = new THREE.Box3(
-      new THREE.Vector3(
-        this.position[0] - this.options.area,
-        this.position[1] - this.options.area,
-        -this.position[2]
-      ),
-      new THREE.Vector3(
-        this.position[0] + this.options.area,
-        this.position[1] + this.options.area,
-        this.position[2]
-      )
-    );
     const geometry = new THREE.BufferGeometry();
     const vertices = [];
     const normals = [];
@@ -208,9 +213,9 @@ class Weather extends BaseObject {
 
     for (let i = 0; i < this.options.count; i += 1) {
       const pos = new THREE.Vector3();
-      pos.x = Math.random() * (box.max.x - box.min.x) + box.min.x;
-      pos.y = Math.random() * (box.max.y - box.min.y) + box.min.y;
-      pos.z = Math.random() * (box.max.z - box.min.z) + box.min.z;
+      pos.x = this.position[0] + Math.random() * this.options.area - this.options.area / 2;
+      pos.y = this.position[1] + Math.random() * this.options.area - this.options.area / 2;
+      pos.z = Math.random() * this.position[2];
       //  const height = (box.max.y - box.min.y) / this.options.size;
       const { height, width } = this.options;
 
@@ -265,7 +270,8 @@ class Weather extends BaseObject {
       depthWrite: false,
       depthTest: false,
       blending: THREE.AdditiveBlending,
-      side: THREE.DoubleSide
+      side: THREE.DoubleSide,
+      sizeAttenuation: this.options.sizeAttenuation
     });
     material.format = THREE.RGBAFormat;
 
@@ -320,7 +326,6 @@ class Weather extends BaseObject {
       // const frag1 = `
       //     gl_FragColor = vec4(pp, 1.0);
       // `;
-      // eslint-disable-next-line no-param-reassign
       shader.vertexShader = shader.vertexShader.replace('#include <common>', getFoot);
       // shader.fragmentShader = shader.fragmentShader.replace('#include <common>', frag);
       // shader.fragmentShader = shader.fragmentShader.replace('#include <dithering_fragment>', frag1);
@@ -337,7 +342,7 @@ class Weather extends BaseObject {
       };
       // eslint-disable-next-line no-param-reassign
       shader.uniforms.bottom = {
-        value: -this.position[2]
+        value: 0
       };
       // eslint-disable-next-line no-param-reassign
       shader.uniforms.time = {
@@ -349,23 +354,28 @@ class Weather extends BaseObject {
   }
 
   addRain() {
-    this.rainGeometry = this.createRainGeometry();
-    this.material = this.createRainMaterial();
-    const mesh = new THREE.Mesh(this.rainGeometry, this.material);
+    const rainGeometry = this.createRainGeometry();
+    const material = this.createRainMaterial();
+    const mesh = new THREE.Mesh(rainGeometry, material);
+    this.rain = mesh;
     this.entities.push(mesh);
+    // mesh.position.z = this.options.layer.altitudeToVector3(
+    //   this.options.position[2],
+    //   this.options.position[2]
+    // ).x;
     this.getObject3d().add(mesh);
   }
 
   add() {
-    const texturePath = this.texturePath[this.options.type];
-    switch (this.options.type) {
+    switch (this.options.dataType) {
       case 'rain':
         // if (this.options.isCloud) this.addCloud();
         if (this.options.isThunder) this.addThunder();
         this.addRain();
         break;
       case 'snow':
-        this.addParticle(texturePath, 5);
+        this.options.isThunder = false;
+        this.addSnow(this.texturePath[this.options.dataType], SNOWCOUNT);
         break;
       default:
         break;
@@ -374,12 +384,23 @@ class Weather extends BaseObject {
 
   remove() {
     for (let i = 0; i < this.entities.length; i += 1) {
-      this.disposeHierarchy(this.entities[i], this.dispose);
+      if (this.entities[i].type === 'PointLight') {
+        this.options.layer.getScene().remove(this.entities[i]);
+        // eslint-disable-next-line no-continue
+        continue;
+      }
       this.getObject3d().remove(this.entities[i]);
+      this.entities[i].geometry.dispose();
+      this.entities[i].material.dispose();
     }
+    this.entities = [];
   }
 
-  updateGeometry(geometry) {
+  updateRainGeometry() {
+    if (!this.rain) {
+      console.error('当前无雨实体');
+    }
+    const { geometry } = this.rain;
     // 创建包围盒设置范围
     const box = new THREE.Box3(
       new THREE.Vector3(
@@ -448,12 +469,97 @@ class Weather extends BaseObject {
     geometry.setIndex(new THREE.BufferAttribute(new Uint32Array(indices), 1));
     // eslint-disable-next-line no-param-reassign
     geometry.needsUpdate = true;
-    this.isUpdate = !this.isUpdate;
+  }
+
+  updateSnowGeometry() {
+    const geoms = this.createSnowGeometry(0xcccccc, SNOWCOUNT);
+    this.snow.forEach((mesh, i) => {
+      mesh.geometry.setAttribute('position', geoms[i].getAttribute('position'));
+      mesh.geometry.setAttribute('velocity', geoms[i].getAttribute('velocity'));
+      mesh.geometry.needsUpdate = true;
+    });
+  }
+
+  updateGeometry() {
+    if (this.options.dataType === 'rain') {
+      this.updateRainGeometry();
+    } else {
+      this.updateSnowGeometry();
+    }
+  }
+
+  setPosition(position) {
+    const p = this.options.layer.coordinateToVector3(position);
+    this.getObject3d().position.set(p.x, p.y, 0);
+  }
+
+  switchThunder(isShow) {
+    if (isShow) {
+      this.addThunder();
+    } else {
+      const scene = this.options.layer.getScene();
+      scene.remove(this.point);
+    }
+  }
+
+  update(key, value) {
+    // 更新位置：
+    if (key === 'position') {
+      const p = this.options.layer.coordinateToVector3(value);
+      const alt = this.options.layer.altitudeToVector3(value[2], value[2]).x;
+      this.position = [0, 0, alt];
+      if (value[2] !== this.options.position[2]) {
+        this.options.position = JSON.parse(JSON.stringify(value));
+        this.remove();
+        this.add();
+      }
+      // if (this.options.dataType === 'rain') {
+      //   this.rain.position.z = alt;
+      // }
+      this.getObject3d().position.set(p.x, p.y, 0);
+      this.options.position = JSON.parse(JSON.stringify(value));
+      return;
+    }
+    // eslint-disable-next-line no-prototype-builtins
+    if (this.options.hasOwnProperty(key)) {
+      this.options[key] = value;
+    }
+    switch (key) {
+      case 'type':
+        this.remove();
+        this.add();
+        break;
+      case 'count':
+      case 'area':
+      case 'width':
+      case 'height':
+        this.updateGeometry();
+        break;
+      case 'size':
+        this.updateSnowMaterial();
+        break;
+      case 'isThunder':
+        this.switchThunder(value);
+        break;
+      case 'maxZoom':
+      case 'minZoom':
+        this.options.layer.map.fire('zoomend');
+        break;
+      default:
+        break;
+    }
+  }
+
+  updateSnowMaterial() {
+    this.snowMaterial.forEach((material) => {
+      material.size = this.options.size;
+    });
   }
 
   // eslint-disable-next-line sonarjs/cognitive-complexity
   _animation() {
-    if (this.options.type === 'rain') {
+    if (!this.options.enable) return;
+    if (this.options.dataType === 'rain') {
       // if (this.options.isCloud) {
       //   this.cloudParticles.forEach((i) => {
       //     const j = i;
@@ -461,51 +567,57 @@ class Weather extends BaseObject {
       //   });
       // }
       // eslint-disable-next-line sonarjs/no-collapsible-if
+      const delta = this.clock.getDelta();
+      const elapseTime = this.clock.getElapsedTime();
       if (this.options.isThunder) {
-        if (Math.random() > 0.93 || this.point.power > 100) {
-          if (this.point.power < 100)
+        if (elapseTime % 10 > 6 * Math.random()) {
+          this.point.visible = false;
+        } else {
+          this.point.visible = true;
+        }
+        if ((Math.random() > 0.93 || this.point.power > this.power * 1.5) && this.point.visible) {
+          if (this.point.power < this.power + 300) {
+            const p = this.options.layer.coordinateToVector3(this.options.position);
             this.point.position.set(
-              this.position[0] + Math.random() * 400,
-              this.position[1] + 100,
-              this.position[2] - 300 + Math.random() * 200
+              p.x + (Math.random() - 0.5) * this.options.area,
+              p.y + (Math.random() - 0.5) * this.options.area,
+              100 - 30 + (Math.random() - 0.5) * 20
             );
-          this.point.power = 50 + Math.random() * 500;
+          }
+          this.point.power = this.power + (Math.random() - 0.5) * this.power;
         }
       }
 
-      if (this.isUpdate) {
-        this.updateGeometry(this.rainGeometry);
-      }
+      this.time = (this.time + delta * this.options.speed) % 1;
+      this.rain.material.cameraPosition = this.options.layer.map.cameraPosition;
 
-      this.time = (this.time + this.clock.getDelta() * this.options.speed) % 1;
-
-      this.material.cameraPosition = this.options.layer.map.cameraPosition;
-
-      if (this.material.uniforms) {
-        this.material.uniforms.cameraPosition.value = this.options.layer.map.cameraPosition;
-        this.material.uniforms.time.value = this.time;
+      if (this.rain.material.uniforms) {
+        this.rain.material.uniforms.cameraPosition.value = this.options.layer.map.cameraPosition;
+        this.rain.material.uniforms.time.value = this.time;
       }
     }
-    if (this.options.type === 'snow') {
-      this.geometrys.forEach((points) => {
-        const postBufferAttr = points.getAttribute('position');
-        const velBufferAttr = points.getAttribute('velocity');
+    if (this.options.dataType === 'snow') {
+      this.snow.forEach((points) => {
+        const { geometry } = points;
+        const postBufferAttr = geometry.getAttribute('position');
+        const velBufferAttr = geometry.getAttribute('velocity');
         for (let i = 0; i < postBufferAttr.count; i += 1) {
-          let posX = postBufferAttr.getX(i);
+          // let posX = postBufferAttr.getX(i);
           let posY = postBufferAttr.getZ(i);
 
-          let velX = velBufferAttr.getX(i);
+          // let velX = velBufferAttr.getX(i);
           const velY = velBufferAttr.getY(i);
 
-          posX -= velX;
-          posY -= velY;
+          // posX -= velX;
+          posY -= velY * this.options.speed;
 
-          if (posX <= -20 || posX >= 20) velX *= -1;
-          if (posY <= 0) posY = this.options.area;
+          // if (posX <= -20 || posX >= 20) velX *= -1;
+          // eslint-disable-next-line prefer-destructuring
+          if (posY <= 0) posY = this.position[2];
 
-          postBufferAttr.setX(i, posX);
+          // postBufferAttr.setX(i, posX);
           postBufferAttr.setZ(i, posY);
-          velBufferAttr.setX(i, velX);
+          // velBufferAttr.setX(i, velX);
         }
         postBufferAttr.needsUpdate = true;
         velBufferAttr.needsUpdate = true;

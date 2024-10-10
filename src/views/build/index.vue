@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2024-08-07 15:04:50
+ * @LastEditTime: 2024-10-10 18:23:52
  * @LastEditors: chris.c Chris.C@frontop.cn
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -503,6 +503,9 @@ const buildMethod = {
       },
       GaussianSplatsLayer: () => {
         layerHandler.loadGussain(layerInfo);
+      },
+      Weather: () => {
+        layerHandler.loadWeatherLayer(layerInfo);
       }
     };
     handle[type]();
