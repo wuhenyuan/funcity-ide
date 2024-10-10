@@ -208,7 +208,6 @@ const getUrlKey = (item) => {
 const getResourceList = (list) => {
   const { systemResouce } = props;
   const resList = typeof systemResouce === 'object' ? systemResouce : JSON.parse(systemResouce);
-  console.log('%c [ resList ]-199', 'font-size:13px; background:#e82571; color:#ff69b5;', resList);
   resList.forEach((item) => {
     if (systemResourceMap[item]) {
       const { path, label, name, index = -1 } = systemResourceMap[item];
@@ -692,7 +691,8 @@ onMounted(() => {
       cursor: pointer;
       box-sizing: border-box;
       position: relative;
-      border-radius: 5px;
+      border-radius: 6px;
+      overflow: hidden;
       &.active {
         border: 1px solid #642cff;
       }

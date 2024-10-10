@@ -881,6 +881,7 @@ export const riseNodeConfig = {
   effectsType: 'riseNode',
   name: 'riseNode1',
   id: 'riseNode',
+  enable: true,
   minZoom: 0, // 最小缩放层级显示
   maxZoom: 25, // 最大缩放层级显示
   rightSideOptions: {
@@ -890,25 +891,17 @@ export const riseNodeConfig = {
     size: 1, // 粒子大小 0-100
     speed: 1, // 粒子上升速度 0-100
     count: 1, // 粒子数量 0-5000 以100为单位
-    colors: [
-      {
-        color: 'rgba(0, 200, 255, 1)',
-        per: 30
-      },
-      {
-        color: 'rgba(200, 0, 255, 1)',
-        per: 70
-      }
-    ]
+    colors: { 0.3: 'rgba(0, 200, 255, 1)', 0.7: 'rgba(200, 0, 255, 1)' }
   }
 };
 
-// 上升粒子
+// 上升飞线
 export const flylineConfig = {
   type: 'spaceEffects',
   effectsType: 'SkyFlyLine',
   name: 'SkyFlyLine1',
   id: 'SkyFlyLine2132',
+  enable: true,
   minZoom: 0, // 最小缩放层级显示
   maxZoom: 25, // 最大缩放层级显示
   rightSideOptions: {

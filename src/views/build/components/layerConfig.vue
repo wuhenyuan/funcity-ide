@@ -143,6 +143,7 @@
           </el-form-item>
         </ft-collapse-item>
       </el-collapse>
+      <!-- geo3dTiles -->
       <el-collapse
         v-else-if="state.data.layerType === 'geo3dTiles'"
         v-model="state.layerActive"
@@ -611,6 +612,174 @@
             </el-form-item>
           </template>
         </ft-collapse-item>
+      </el-collapse>
+      <!-- 上升粒子 -->
+      <el-collapse
+        v-else-if="state.data.layerType === 'riseNodeConfig'"
+        v-model="state.layerActive"
+        class="layer-collapse"
+      >
+        <el-collapse-item title="基础设置">
+          <el-form-item label="中心点">
+            <div class="flex">
+              <ft-input
+                type="number"
+                v-model="state.data.rightSideOptions.center.x"
+                unit="X"
+                @change="handleChange('center', state.data.rightSideOptions.center, _)"
+                :controls="false"
+              />
+              <ft-input
+                type="number"
+                v-model="state.data.rightSideOptions.center.y"
+                unit="Y"
+                @change="handleChange('center', state.data.rightSideOptions.center, _)"
+                :controls="false"
+              />
+              <ft-input
+                type="number"
+                v-model="state.data.rightSideOptions.center.z"
+                unit="Z"
+                @change="handleChange('center', state.data.rightSideOptions.center, _)"
+                :controls="false"
+              />
+            </div>
+          </el-form-item>
+          <el-form-item label="水平范围(公里)">
+            <ft-slider-input
+              v-model="state.data.rightSideOptions.range"
+              :min="0"
+              :max="300"
+              :showInput="true"
+              @change="handleChange('range', state.data.rightSideOptions.range, _)"
+            ></ft-slider-input>
+          </el-form-item>
+          <el-form-item label="垂直范围(公里)">
+            <ft-slider-input
+              v-model="state.data.rightSideOptions.height"
+              :min="0"
+              :max="100"
+              :showInput="true"
+              @change="handleChange('height', state.data.rightSideOptions.height, _)"
+            ></ft-slider-input>
+          </el-form-item>
+          <el-form-item label="粒子数量">
+            <ft-slider-input
+              v-model="state.data.rightSideOptions.count"
+              :min="0"
+              :max="5000"
+              :step="100"
+              :showInput="true"
+              @change="handleChange('count', state.data.rightSideOptions.count, _)"
+            ></ft-slider-input>
+          </el-form-item>
+          <el-form-item label="粒子大小">
+            <ft-slider-input
+              v-model="state.data.rightSideOptions.size"
+              :min="0"
+              :max="100"
+              :showInput="true"
+              @change="handleChange('size', state.data.rightSideOptions.size, _)"
+            ></ft-slider-input>
+          </el-form-item>
+          <el-form-item label="粒子速度">
+            <ft-slider-input
+              v-model="state.data.rightSideOptions.speed"
+              :min="0"
+              :max="100"
+              :showInput="true"
+              @change="handleChange('speed', state.data.rightSideOptions.speed, _)"
+            ></ft-slider-input>
+          </el-form-item>
+          <el-form-item label="粒子颜色">
+            <color-ribbon
+              v-model="state.data.rightSideOptions.colors"
+              @change="handleChange('colors', state.data.rightSideOptions.colors, _)"
+            />
+          </el-form-item>
+        </el-collapse-item>
+      </el-collapse>
+      <!-- 上升飞线 -->
+      <el-collapse
+        v-else-if="state.data.layerType === 'flylineConfig'"
+        v-model="state.layerActive"
+        class="layer-collapse"
+      >
+        <el-collapse-item title="基础设置">
+          <el-form-item label="中心点">
+            <div class="flex">
+              <ft-input
+                v-model="state.data.rightSideOptions.center.x"
+                type="number"
+                unit="X"
+                @change="handleChange('center', state.data.rightSideOptions.center, _)"
+                :controls="false"
+              />
+              <ft-input
+                v-model="state.data.rightSideOptions.center.y"
+                type="number"
+                unit="Y"
+                @change="handleChange('center', state.data.rightSideOptions.center, _)"
+                :controls="false"
+              />
+              <ft-input
+                v-model="state.data.rightSideOptions.center.z"
+                type="number"
+                unit="Z"
+                @change="handleChange('center', state.data.rightSideOptions.center, _)"
+                :controls="false"
+              />
+            </div>
+          </el-form-item>
+          <el-form-item label="特效贴图">
+            <div class="upload-box">
+              <ft-upload
+                v-model="state.data.rightSideOptions.imgurl"
+                :multiple="false"
+                :accept="['.jpg', '.jpeg', '.png']"
+                :showFileList="true"
+                :resouceUpload="true"
+                resourceType="1"
+                systemResouce="[2,5]"
+                @change="handleChange('imgurl', state.data.rightSideOptions.imgurl, _)"
+              />
+            </div>
+          </el-form-item>
+          <el-form-item label="范围(公里)">
+            <ft-slider-input
+              v-model="state.data.rightSideOptions.range"
+              :min="0"
+              :max="300"
+              :showInput="true"
+              @change="handleChange('range', state.data.rightSideOptions.range, _)"
+            />
+          </el-form-item>
+          <el-form-item label="密度">
+            <ft-slider-input
+              v-model="state.data.rightSideOptions.count"
+              :min="0"
+              :max="5000"
+              :step="100"
+              :showInput="true"
+              @change="handleChange('count', state.data.rightSideOptions.count, _)"
+          /></el-form-item>
+          <el-form-item label="速度">
+            <ft-slider-input
+              v-model="state.data.rightSideOptions.speed"
+              :min="0"
+              :max="100"
+              :showInput="true"
+              @change="handleChange('speed', state.data.rightSideOptions.speed, _)"
+          /></el-form-item>
+          <el-form-item label="线长度">
+            <ft-slider-input
+              v-model="state.data.rightSideOptions.size"
+              :min="0"
+              :max="100"
+              :showInput="true"
+              @change="handleChange('size', state.data.rightSideOptions.size, _)"
+          /></el-form-item>
+        </el-collapse-item>
       </el-collapse>
       <el-collapse v-else v-model="state.layerActive" class="layer-collapse">
         <template v-if="state.data.type === 'TileLayer'">

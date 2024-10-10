@@ -140,6 +140,7 @@ const props = defineProps({
 });
 const inputRef = ref(null);
 const isClearable = computed(() => props.clearable);
+const controls = computed(() => props.controls);
 
 const emits = defineEmits(['change', 'blur', 'update:modelValue']);
 const modelData = ref(props.modelValue);
