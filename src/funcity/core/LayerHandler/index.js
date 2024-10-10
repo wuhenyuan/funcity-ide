@@ -24,6 +24,7 @@ import { setMinioUrl } from '../../config';
 import { LineGeojsonRightOptions, PolygonGeojsonRightOptions } from '../../config/default';
 import GuassainLayer from './GuassainLayer';
 import WeatherLayer from './WeatherLayer';
+import SpaceEffectsLayer from './spaceEffectsLayer';
 
 export default class LayerHandler {
   constructor(viewer, styleList, options) {
@@ -242,6 +243,9 @@ export default class LayerHandler {
       case 'Weather':
         this.loadWeatherLayer(config);
         break;
+      case 'spaceEffects':
+        this.loadSpaceEffectsLayer(config);
+        break;
       default:
         break;
     }
@@ -378,6 +382,17 @@ export default class LayerHandler {
     });
   }
 
+  loadSpaceEffectsLayer(data) {
+    this.curLayers[data.id] = data;
+    const _this = this;
+    this.labor.SpaceEffectslabor.initLayerByConfig({
+      ...data,
+      onload: () => {
+        _this.curproecess += 1;
+      }
+    });
+  }
+
   // labor是不同图层的主管集合，有需要可以加
   initLabor() {
     const threeLayer = this.map.getLayer('group').getLayer('threeLayer');
@@ -387,6 +402,7 @@ export default class LayerHandler {
     this.labor.modelLabor = new ModelLayer(this.viewer);
     this.labor.gussainLabor = new GuassainLayer(this.viewer);
     this.labor.weatherLabor = new WeatherLayer(this.viewer);
+    this.labor.SpaceEffectslabor = new SpaceEffectsLayer(this.viewer);
   }
 
   // 根据数据类型获取主管labor
@@ -409,6 +425,9 @@ export default class LayerHandler {
     }
     if (lyr.type === 'Weather') {
       labor = this.labor.weatherLabor;
+    }
+    if (lyr.type === 'spaceEffects') {
+      labor = this.labor.SpaceEffectslabor;
     }
     return labor;
   }
@@ -458,6 +477,9 @@ export default class LayerHandler {
           this.getLaborByType(curlayer).fitExtent(layer);
           break;
         case 'GaussianSplatsLayer':
+          this.getLaborByType(curlayer).fitExtent(layer);
+          break;
+        case 'spaceEffects':
           this.getLaborByType(curlayer).fitExtent(layer);
           break;
         case '瓦片图层':
@@ -511,6 +533,9 @@ export default class LayerHandler {
           this.getLaborByType(curlayer).toggle(curlayer.id, isBool);
           break;
         case 'Weather':
+          this.getLaborByType(curlayer).toggle(curlayer.id, isBool);
+          break;
+        case 'spaceEffects':
           this.getLaborByType(curlayer).toggle(curlayer.id, isBool);
           break;
         default:
@@ -594,6 +619,7 @@ export default class LayerHandler {
       case 'ModelLayer':
       case 'GaussianSplatsLayer':
       case 'Weather':
+      case 'spaceEffects':
         this.getLaborByType(lyr).remove(lyr.id);
         break;
       case 'TileLayer':

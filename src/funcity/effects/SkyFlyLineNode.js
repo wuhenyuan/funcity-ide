@@ -24,7 +24,7 @@ export default class SkyFlyLineNode extends BaseObject {
    * @param {string} options.imgurl - 贴图相对路径
    */
 
-  constructor(options) {
+  constructor(threelayer, options) {
     const baseOpt = {
       type: 'skyFlyLine',
       bounds: [113.32239, 23.1318, 113.4157, 23.17487],
@@ -40,7 +40,7 @@ export default class SkyFlyLineNode extends BaseObject {
     this._imgUrl = curOpt.imgurl;
     this._entities = [];
     this._numMap = [];
-    this.layer = options.threeLayer;
+    this.layer = threelayer;
     this._initOptions(curOpt);
     this.getPositions();
     this.object3d = this.createLineGroup(curOpt);
@@ -144,14 +144,13 @@ export default class SkyFlyLineNode extends BaseObject {
   }
 
   getPositions() {
-    const { bounds, height, threeLayer } = this.options;
+    const { bounds, height } = this.options;
+    const threeLayer = this.layer;
     this.pLineHeight = threeLayer.distanceToVector3(height, height).x;
     const z = threeLayer.distanceToVector3(0, 0).x;
     const minpoint = threeLayer.coordinateToVector3([bounds[0], bounds[1]], z);
-    console.log(minpoint);
     const maxpoint = threeLayer.coordinateToVector3([bounds[2], bounds[3]], z);
     this.positionBounds = [minpoint.x, minpoint.y, maxpoint.x, maxpoint.y];
-    console.log(this.positionBounds);
   }
 
   setNumMap(i) {
@@ -182,7 +181,7 @@ export default class SkyFlyLineNode extends BaseObject {
     this.imgUrl = imgurl;
     this.numMap = new Array(this.lineNum);
     const lineGroup = new Group();
-    lineGroup.id = 'lineGroup';
+    lineGroup.name = 'lineGroup';
     for (let i = 0; i < this.lineNum; i += 1) {
       const planeheight = this.layer.distanceToVector3(128 * this.count, 128 * this.count).x;
       const geometry = new PlaneGeometry(0.01, planeheight);
@@ -209,17 +208,18 @@ export default class SkyFlyLineNode extends BaseObject {
   update(data) {
     // dispose
     this.entities.pop();
-    this.app.disposeMesh(this.lineGroup);
     this.remove(this.lineGroup);
     this.lineGroup = null;
     this.numMap = null;
     // create
     if (data) {
-      const lineGroup = this.createLineGroup(data);
+      this.options = { ...this.options, ...data };
+      this.getPositions();
+      const lineGroup = this.createLineGroup(this.options);
       this.entities.push(lineGroup);
       const scene = this.layer.getScene();
       scene.traverse((group) => {
-        if (group.isGroup && group.id === 'lineGroup') {
+        if (group.isGroup && group.name === 'lineGroup') {
           scene.remove(group);
         }
       });
