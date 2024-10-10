@@ -3,7 +3,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-07-27 11:08:25
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-10-10 19:35:48
+ * @LastEditTime: 2024-10-10 20:19:36
  * @FilePath: \ftthree\src\Entity\Other\weather.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -267,8 +267,8 @@ class Weather extends BaseObject {
       transparent: true,
       opacity: 0.8,
       map: new THREE.TextureLoader().load(rain),
-      depthWrite: false,
-      depthTest: false,
+      depthWrite: true,
+      depthTest: true,
       blending: THREE.AdditiveBlending,
       side: THREE.DoubleSide,
       sizeAttenuation: this.options.sizeAttenuation
