@@ -878,7 +878,7 @@ export const riseNodeConfig = {
   type: 'spaceEffects',
   effectsType: 'riseNode',
   layerType: 'riseNode',
-  name: 'riseNode',
+  name: '上升粒子',
   id: 'riseNode',
   enable: true,
   minZoom: 0, // 最小缩放层级显示
@@ -899,7 +899,7 @@ export const flylineConfig = {
   type: 'spaceEffects',
   effectsType: 'SkyFlyLine',
   layerType: 'SkyFlyLine',
-  name: 'SkyFlyLine',
+  name: '上升飞线',
   id: 'SkyFlyLine2132',
   enable: true,
   minZoom: 0, // 最小缩放层级显示

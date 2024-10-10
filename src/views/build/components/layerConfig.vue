@@ -619,32 +619,37 @@
         v-model="state.layerActive"
         class="layer-collapse"
       >
-        <el-collapse-item title="基础设置">
-          <el-form-item label="中心点">
-            <div class="flex">
+        <el-collapse-item title="基础设置" name="基础设置">
+          <el-collapse-item name="中心点" title="中心点">
+            <el-form-item label="X">
               <ft-input
                 type="number"
+                :min="-180"
+                :max="180"
                 v-model="state.data.rightSideOptions.center.x"
-                unit="X"
                 @change="handleChange('center', state.data.rightSideOptions.center, _)"
                 :controls="false"
               />
+            </el-form-item>
+            <el-form-item label="Y">
               <ft-input
                 type="number"
+                :min="-180"
+                :max="180"
                 v-model="state.data.rightSideOptions.center.y"
-                unit="Y"
                 @change="handleChange('center', state.data.rightSideOptions.center, _)"
                 :controls="false"
               />
+            </el-form-item>
+            <el-form-item label="Z">
               <ft-input
                 type="number"
                 v-model="state.data.rightSideOptions.center.z"
-                unit="Z"
                 @change="handleChange('center', state.data.rightSideOptions.center, _)"
                 :controls="false"
               />
-            </div>
-          </el-form-item>
+            </el-form-item>
+          </el-collapse-item>
           <el-form-item label="水平范围(公里)">
             <ft-slider-input
               v-model="state.data.rightSideOptions.range"
@@ -705,32 +710,36 @@
         v-model="state.layerActive"
         class="layer-collapse"
       >
-        <el-collapse-item title="基础设置">
-          <el-form-item label="中心点">
-            <div class="flex">
+        <el-collapse-item title="基础设置" name="基础设置">
+          <el-collapse-item name="中心点" title="中心点">
+            <el-form-item label="X">
               <ft-input
                 v-model="state.data.rightSideOptions.center.x"
                 type="number"
-                unit="X"
+                :min="-180"
                 @change="handleChange('center', state.data.rightSideOptions.center, _)"
                 :controls="false"
               />
+            </el-form-item>
+            <el-form-item label="Y">
               <ft-input
                 v-model="state.data.rightSideOptions.center.y"
                 type="number"
-                unit="Y"
+                :max="180"
                 @change="handleChange('center', state.data.rightSideOptions.center, _)"
                 :controls="false"
               />
+            </el-form-item>
+            <el-form-item label="Z">
               <ft-input
                 v-model="state.data.rightSideOptions.center.z"
                 type="number"
-                unit="Z"
                 @change="handleChange('center', state.data.rightSideOptions.center, _)"
                 :controls="false"
               />
-            </div>
-          </el-form-item>
+            </el-form-item>
+          </el-collapse-item>
+
           <el-form-item label="特效贴图">
             <div class="upload-box">
               <ft-upload
@@ -3393,7 +3402,7 @@ const initActive = (n) => {
       state.data.rightSideOptions.renderOrder = 1;
     }
   } else {
-    state.layerActive = ['基础设置', '效果设置'];
+    state.layerActive = ['基础设置', '效果设置', '参数设置', '中心点'];
   }
 };
 watch(
