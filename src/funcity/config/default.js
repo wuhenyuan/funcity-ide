@@ -850,6 +850,8 @@ export const WeatherConfig = {
   rightSideOptions: {}
 };
 export const RainConfig = {
+  minZoom: 0, // 最小缩放层级显示
+  maxZoom: 25, // 最大缩放层级显示
   count: 15000, // 密度
   area: 1000, // 范围
   speed: 0.1, // 速度
@@ -861,6 +863,8 @@ export const RainConfig = {
   sizeAttenuation: false
 };
 export const SnowConfig = {
+  minZoom: 0, // 最小缩放层级显示
+  maxZoom: 25, // 最大缩放层级显示
   count: 15000, // 密度
   area: 1000, // 范围
   speed: 0.1, // 速度
