@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-11-27 16:39:39
- * @LastEditTime: 2024-08-09 16:39:07
+ * @LastEditTime: 2024-10-10 19:39:08
  * @LastEditors: chris.c Chris.C@frontop.cn
  * @Description: 图层设置
  * @FilePath: \funcity-ide\src\views\build\components\layerConfig.vue
@@ -457,7 +457,7 @@
                   type="number"
                   :step="0.1"
                   v-model="state.data.rightSideOptions.position[0]"
-                  @change="handleChange('position[0]', state.data.rightSideOptions.position[0], _)"
+                  @change="handleChange('position', state.data.rightSideOptions.position, _)"
                 />
               </el-form-item>
               <el-form-item label="Y">
@@ -465,7 +465,7 @@
                   type="number"
                   :step="0.1"
                   v-model="state.data.rightSideOptions.position[1]"
-                  @change="handleChange('position[1]', state.data.rightSideOptions.position[1], _)"
+                  @change="handleChange('position', state.data.rightSideOptions.position, _)"
                 ></ft-input>
               </el-form-item>
               <el-form-item label="Z">
@@ -473,7 +473,7 @@
                   type="number"
                   :step="0.1"
                   v-model="state.data.rightSideOptions.position[2]"
-                  @change="handleChange('position[2]', state.data.rightSideOptions.position[2], _)"
+                  @change="handleChange('position', state.data.rightSideOptions.position, _)"
                 />
               </el-form-item>
             </ft-collapse-item>
@@ -546,7 +546,7 @@
                   type="number"
                   :step="0.1"
                   v-model="state.data.rightSideOptions.position[0]"
-                  @change="handleChange('position[0]', state.data.rightSideOptions.position[0], _)"
+                  @change="handleChange('position', state.data.rightSideOptions.position, _)"
                 />
               </el-form-item>
               <el-form-item label="Y">
@@ -554,7 +554,7 @@
                   type="number"
                   :step="0.1"
                   v-model="state.data.rightSideOptions.position[1]"
-                  @change="handleChange('position[1]', state.data.rightSideOptions.position[1], _)"
+                  @change="handleChange('position', state.data.rightSideOptions.position, _)"
                 ></ft-input>
               </el-form-item>
               <el-form-item label="Z">
@@ -562,7 +562,7 @@
                   type="number"
                   :step="0.1"
                   v-model="state.data.rightSideOptions.position[2]"
-                  @change="handleChange('position[2]', state.data.rightSideOptions.position[2], _)"
+                  @change="handleChange('position', state.data.rightSideOptions.position, _)"
                 />
               </el-form-item>
             </ft-collapse-item>
@@ -579,7 +579,7 @@
             </el-form-item>
             <el-form-item label="雪量">
               <ft-slider-input
-                :min="0"
+                :min="100"
                 :max="100000"
                 :step="1"
                 type="input"
@@ -602,8 +602,8 @@
             <el-form-item label="雪花尺寸">
               <ft-slider-input
                 :min="0"
-                :max="10"
-                :step="0.01"
+                :max="25"
+                :step="1"
                 type="input"
                 showInput
                 v-model="state.data.rightSideOptions.size"

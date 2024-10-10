@@ -23,6 +23,7 @@ import IndexDBCache from './indexDBCache';
 import { setMinioUrl } from '../../config';
 import { LineGeojsonRightOptions, PolygonGeojsonRightOptions } from '../../config/default';
 import GuassainLayer from './GuassainLayer';
+import WeatherLayer from './WeatherLayer';
 
 export default class LayerHandler {
   constructor(viewer, styleList, options) {
@@ -238,6 +239,9 @@ export default class LayerHandler {
       case 'GaussianSplatsLayer':
         this.loadGussain(config);
         break;
+      case 'Weather':
+        this.loadWeatherLayer(config);
+        break;
       default:
         break;
     }
@@ -363,6 +367,17 @@ export default class LayerHandler {
     });
   }
 
+  loadWeatherLayer(data) {
+    this.curLayers[data.id] = data;
+    const _this = this;
+    this.labor.weatherLabor.initLayerByConfig({
+      ...data,
+      onload: () => {
+        _this.curproecess += 1;
+      }
+    });
+  }
+
   // labor是不同图层的主管集合，有需要可以加
   initLabor() {
     const threeLayer = this.map.getLayer('group').getLayer('threeLayer');
@@ -371,6 +386,7 @@ export default class LayerHandler {
     this.labor.geoPointLabor = new GeoPointLayer(this.viewer);
     this.labor.modelLabor = new ModelLayer(this.viewer);
     this.labor.gussainLabor = new GuassainLayer(this.viewer);
+    this.labor.weatherLabor = new WeatherLayer(this.viewer);
   }
 
   // 根据数据类型获取主管labor
@@ -390,6 +406,9 @@ export default class LayerHandler {
     }
     if (lyr.type === 'GaussianSplatsLayer') {
       labor = this.labor.gussainLabor;
+    }
+    if (lyr.type === 'Weather') {
+      labor = this.labor.weatherLabor;
     }
     return labor;
   }
@@ -435,6 +454,7 @@ export default class LayerHandler {
           this.getLaborByType(curlayer).fitExtent(curlayer);
           break;
         case 'ModelLayer':
+        case 'Weather':
           this.getLaborByType(curlayer).fitExtent(layer);
           break;
         case 'GaussianSplatsLayer':
@@ -488,6 +508,9 @@ export default class LayerHandler {
           this.terrainLayer.toggle(isBool);
           break;
         case 'GaussianSplatsLayer':
+          this.getLaborByType(curlayer).toggle(curlayer.id, isBool);
+          break;
+        case 'Weather':
           this.getLaborByType(curlayer).toggle(curlayer.id, isBool);
           break;
         default:
@@ -549,6 +572,8 @@ export default class LayerHandler {
       this.getTileByOpt(config).update(config.id, 'rightSideOptions', config.rightSideOptions);
     } else if (config.type === 'GaussianSplatsLayer') {
       this.getLaborByType(config).update(config.id, 'rightSideOptions', config.rightSideOptions);
+    } else if (config.type === 'Weather') {
+      this.getLaborByType(config).update(config.id, 'rightSideOptions', config.rightSideOptions);
     }
     this.curLayers[config.id] = config;
   }
@@ -568,6 +593,7 @@ export default class LayerHandler {
       case 'geojson':
       case 'ModelLayer':
       case 'GaussianSplatsLayer':
+      case 'Weather':
         this.getLaborByType(lyr).remove(lyr.id);
         break;
       case 'TileLayer':
