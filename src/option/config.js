@@ -252,3 +252,16 @@ export const systemResourceMap = {
   },
   8: { label: '系统页面资产', name: 'systemPageGroups', path: '/minioLargeSystem' }
 };
+// 后台返回状态码
+export const codeMessage = {
+  200: '服务器成功返回请求的数据。',
+  400: '发出的请求有错误，服务器没有进行新建或修改数据的操作。',
+  401: 'token过期',
+  500: '服务器发生错误，请检查服务器。',
+  944: '无权访问',
+  946: '链接失效',
+  983: '用户权益已到期',
+  984: '导出超限错误码',
+  985: '导入|创建超限错误码',
+  986: 'minio上传超限错误码'
+};

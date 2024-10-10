@@ -17,10 +17,7 @@ let loadingInstance = '';
 let isExpire = false;
 const loadOption = { text: '', background: 'rgba(0,0,0,0.5)', spinner: '' };
 const BASEURL = process.env.VITE_APP_API_BASE_URL;
-// const BASEURL =
-//   process.env.NODE_ENV === 'development'
-//     ? process.env.VITE_APP_API_BASE_URL
-//     : 'https://www.frontop.cloud/54321/';
+
 // 开放api 无需token校验
 const freeAPI = [
   '/bi-system/user/login',
@@ -38,6 +35,7 @@ const freeAPI = [
   '/bi-system/tCityScenes/open',
   '/bi-system/tCityScenes/auth/open/city'
 ];
+
 const setRefreshToken = throttle(async (error, code, msg) => {
   // if (isExpire) true;
   if ([401, 403].includes(code)) {
