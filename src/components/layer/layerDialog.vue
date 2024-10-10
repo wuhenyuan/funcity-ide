@@ -142,8 +142,8 @@ const state = reactive({
       disabled: true,
       systemResouce: [],
       effectList: [
-        { id: 1, label: '雨', value: 'rain', url: rain },
-        { id: 2, label: '雪', value: 'snow', url: snow }
+        { id: 1, label: '雨', value: 'Rain', url: rain },
+        { id: 2, label: '雪', value: 'Snow', url: snow }
       ]
     },
     {

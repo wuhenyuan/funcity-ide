@@ -178,7 +178,9 @@ const menu = {
   点云: 'pointcloudlayer',
   高斯溅射: 'gaussianLayer',
   地形服务: '地形服务',
-  model: 'model'
+  model: 'model',
+  雨: 'Rain',
+  雪: 'Snow'
 };
 
 const state = reactive({

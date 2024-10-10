@@ -842,7 +842,7 @@ export const ModelConfig = {
 export const WeatherConfig = {
   type: 'Weather',
   dataType: 'rain',
-  name: 'rain',
+  name: '雨',
   id: 'weather1',
   enable: true,
   minZoom: 0, // 最小缩放层级显示

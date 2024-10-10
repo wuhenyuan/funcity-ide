@@ -11,14 +11,15 @@ import { cloneDeep } from 'lodash';
 import { GeoJSONUtil } from 'maptalks.three';
 import {
   ArcTilesDefault,
+  BimDefault,
   GaussianSplatsDefault,
   Geo3DTilesDefault,
-  PointCloudDefault,
-  BimDefault,
   LineGeojsonRightOptions,
+  PointCloudDefault,
   PointGeojsonRightOptions,
-  PolygonGeojsonRightOptions,
+  PolygonGeojsonRightOptions, RainConfig, SnowConfig,
   Tiledefault,
+  WeatherConfig,
   WmsTilesDefault
 } from '../config/default';
 
@@ -165,6 +166,21 @@ export default class DataGenerator {
   static generateGaussianDefault(data) {
     const defaultData = cloneDeep(GaussianSplatsDefault);
     defaultData.rightSideOptions.url = data.url;
+    return defaultData;
+  }
+
+  static generateRainDefault() {
+    const defaultData = cloneDeep(WeatherConfig);
+    defaultData.rightSideOptions = cloneDeep(RainConfig);
+    console.log(defaultData);
+    return defaultData;
+  }
+
+  static generateSnowDefault() {
+    const defaultData = cloneDeep(WeatherConfig);
+    defaultData.dataType = 'snow';
+    defaultData.name = '雪';
+    defaultData.rightSideOptions = cloneDeep(SnowConfig);
     return defaultData;
   }
 }
