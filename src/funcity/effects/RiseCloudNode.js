@@ -34,7 +34,6 @@ export default class RiseCloudNode extends BaseObject {
     this._maxHeight = 1000;
     this._minHeight = -200;
     this._size = 20;
-    this._speed = 1;
     this._count = 100;
     this._color = {
       type: 'linear-gradient',

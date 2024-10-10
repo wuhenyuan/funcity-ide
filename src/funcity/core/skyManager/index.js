@@ -8,6 +8,7 @@ import { MathTool } from '../../utils';
  */
 const Config = {
   type: 'sky',
+  // skyType: 'dynamic', // 动态云
   skyType: 'dynamic', // 动态云
   cloudType: 2, // 0: 高层云 1: 双层云 2：积云 3：积雨云
   cloudy: 0.5, // 云层密度 范围[0, 1]

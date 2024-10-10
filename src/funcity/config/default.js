@@ -868,3 +868,51 @@ export const SnowConfig = {
   size: 8, // 尺寸
   sizeAttenuation: false
 };
+
+// 空间特效配置
+
+// 上升粒子
+export const riseNodeConfig = {
+  type: 'spaceEffects',
+  effectsType: 'riseNode',
+  name: 'riseNode1',
+  id: 'riseNode',
+  minZoom: 0, // 最小缩放层级显示
+  maxZoom: 25, // 最大缩放层级显示
+  rightSideOptions: {
+    center: { x: 114.54522188, y: 26.79936353, z: 0 },
+    range: 10, // 0-300 单位公里
+    height: 10, // 垂直范围 0-100 单位公里
+    size: 1, // 粒子大小 0-100
+    speed: 1, // 粒子上升速度 0-100
+    count: 1, // 粒子数量 0-5000 以100为单位
+    colors: [
+      {
+        color: 'rgba(0, 200, 255, 1)',
+        per: 30
+      },
+      {
+        color: 'rgba(200, 0, 255, 1)',
+        per: 70
+      }
+    ]
+  }
+};
+
+// 上升粒子
+export const flylineConfig = {
+  type: 'spaceEffects',
+  effectsType: 'SkyFlyLine',
+  name: 'SkyFlyLine1',
+  id: 'SkyFlyLine2132',
+  minZoom: 0, // 最小缩放层级显示
+  maxZoom: 25, // 最大缩放层级显示
+  rightSideOptions: {
+    center: { x: 114.54522188, y: 26.79936353, z: 0 },
+    range: 10, // 0-300 单位公里
+    size: 1, // 长度 0-100
+    speed: 1, // 上升速度 0-100
+    count: 1, // 飞线密度 0-5000 以100为单位
+    imgurl: ''
+  }
+};

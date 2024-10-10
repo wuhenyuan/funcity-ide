@@ -396,7 +396,7 @@ export default class Sky extends EventDispatcher {
       staticSky.uniforms.iResolution.value = this.skyResolution;
       staticSky.uniforms.cameraPos.value = camera.position;
       staticSky.uniforms.cameraTarget.value = this.cameraTarget;
-      staticSky.uniforms.cameraFov.value = MathUtils.degToRad(camera.fov);
+      staticSky.uniforms.cameraFov.value = camera.fov;
       staticSky.uniforms.skyTexture.value = this.skyTexture ?? textures[0];
       staticSky.uniforms.skyLevel.value = this.skyTexture ? this.skyTextureIntensity : 0;
       staticSky.uniforms.skyColor.value = this._skyColor;
