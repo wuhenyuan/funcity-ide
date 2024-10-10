@@ -180,7 +180,9 @@ const menu = {
   地形服务: '地形服务',
   model: 'model',
   雨: 'Rain',
-  雪: 'Snow'
+  雪: 'Snow',
+  上升粒子: '上升粒子',
+  上升飞线: '上升飞线'
 };
 
 const state = reactive({

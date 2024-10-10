@@ -246,6 +246,7 @@ watch(
   box-sizing: border-box;
   position: relative;
   background: #1d262e;
+  overflow: hidden;
   img,
   video {
     width: 100%;
@@ -269,7 +270,7 @@ watch(
     align-items: center;
     position: absolute;
     bottom: 0;
-    background: #1d262e;
+    background: #344350;
     -webkit-box-sizing: border-box;
     box-sizing: border-box;
     padding: 0 10px;
