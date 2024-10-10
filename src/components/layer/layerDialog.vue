@@ -35,6 +35,7 @@
         :resourceType="state.active?.resourceType || 0"
         :accept="state.active.accept"
         :systemResouce="state.active.systemResouce"
+        :effectList="state.active.effectList"
         v-model="state.layerInfo"
         @change="handleChange"
       />
@@ -55,6 +56,11 @@ import { getFileUrl, getFileType } from '@/utils/file';
 import DataGenerator from '@/funcity/utils/DataGenerator';
 import { ModelConfig } from '@/funcity/config/default';
 import { useStore } from 'vuex';
+import EffectLayer from '@/components/layer/components/effectLayer.vue';
+import rain from '@/assets/images/effectImg/rain.png';
+import snow from '@/assets/images/effectImg/snow.png';
+import risingParticles from '@/assets/images/effectImg/risingParticle.png';
+import risingLine from '@/assets/images/effectImg/risingLine.png';
 import { get } from '../../utils/http';
 
 const store = useStore();
@@ -127,6 +133,30 @@ const state = reactive({
       template: BimLayerForm,
       disabled: true,
       systemResouce: []
+    },
+    {
+      id: 7,
+      label: '天气',
+      name: 'weatherLayer',
+      template: EffectLayer,
+      disabled: true,
+      systemResouce: [],
+      effectList: [
+        { id: 1, label: '雨', value: 'rain', url: rain },
+        { id: 2, label: '雪', value: 'snow', url: snow }
+      ]
+    },
+    {
+      id: 8,
+      label: '空间特效',
+      name: 'spaceEffectLayer',
+      template: EffectLayer,
+      disabled: true,
+      systemResouce: [],
+      effectList: [
+        { id: 1, label: '上升粒子', value: 'risingParticles', url: risingParticles },
+        { id: 2, label: '上升飞线', value: 'risingLine', url: risingLine }
+      ]
     }
     // {
     //   id: 3,

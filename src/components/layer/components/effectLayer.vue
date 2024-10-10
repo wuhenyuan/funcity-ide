@@ -1,0 +1,96 @@
+<!--
+ * @Author: hebaodan
+ * @Date: 2024-09-12 16:53:13
+ * @LastEditTime: 2024-09-13 17:49:18
+ * @LastEditors: hebaodan
+ * @Description: BIM图层
+ * @FilePath: \funcity-ide\src\components\layer\components\BimLayer.vue
+-->
+<template>
+  <div class="content-card">
+    <div class="img-list flex flex-wrap">
+      <ft-image
+        :class="[`img-item`, { active: state.chooseImg.id === item.id }]"
+        v-for="item in state.effectData"
+        :key="item"
+        :fullInfo="item"
+        @click="handleChoose(item)"
+        @dblclick="handleSetEffect(item)"
+        :chooseID="state.chooseImg.id"
+        :staticUrl="item.url"
+        :data="item"
+        :resourceType="state.activeHeader"
+        :name="item.name || item.label"
+        :fileName="item.label"
+      />
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { onMounted, reactive, defineProps, watch } from 'vue';
+
+const props = defineProps({
+  effectList: Array
+});
+const state = reactive({
+  chooseImg: '',
+  activeHeader: 0,
+  effectData: []
+});
+const handleChoose = (res) => {
+  state.chooseImg = res;
+};
+// 添加进场景
+const handleSetEffect = (item) => {
+  console.log(item);
+};
+watch(
+  () => props.effectList,
+  () => {
+    state.effectData = props.effectList;
+  },
+  { immediate: true, deep: true }
+);
+onMounted(() => {});
+</script>
+
+<style lang="scss" scoped>
+@import '../scss/index.scss';
+.content-card {
+  height: calc(100% - 30px);
+  overflow: auto;
+  padding: 20px;
+  box-sizing: border-box;
+  .img-list {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    .card-info {
+      height: 30px;
+    }
+  }
+  .img-item {
+    // width: 160px;
+    // height: 98px;
+    width: 180px;
+    height: 157px;
+    margin: 7px 8px;
+    cursor: pointer;
+    box-sizing: border-box;
+    position: relative;
+    border-radius: 5px;
+    &.active {
+      border: 1px solid #642cff;
+    }
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+  }
+}
+</style>

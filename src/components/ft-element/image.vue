@@ -12,6 +12,7 @@
       <img v-if="state.jsonUrl" src="@/assets/images/json.png" alt="" />
       <img v-else-if="state.imgUrl" :src="state.imgUrl" alt="" />
       <video v-else-if="state.videoUrl" :src="state.videoUrl" :muted="false" :loop="true"></video>
+      <img v-else-if="props.staticUrl" :src="props.staticUrl" alt="" />
       <img class="main-list-img" v-else src="@img/bg/default_content_item.png" alt="" />
       <!-- <img v-else :src="getFileUrl(cardUrl)" alt="" /> -->
       <!-- 是否显示右上角图标 -->
@@ -85,7 +86,8 @@ const props = defineProps({
   // 是否显示右上角图标
   showTipImg: { type: Boolean, default: true },
   resourceType: { type: Number },
-  chooseID: { type: Number }
+  chooseID: { type: Number },
+  staticUrl: { type: String, default: '' }
 });
 const inputComp = ref();
 
