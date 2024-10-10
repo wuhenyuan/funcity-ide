@@ -615,7 +615,7 @@
       </el-collapse>
       <!-- 上升粒子 -->
       <el-collapse
-        v-else-if="state.data.layerType === 'riseNodeConfig'"
+        v-else-if="state.data.layerType === 'riseNode'"
         v-model="state.layerActive"
         class="layer-collapse"
       >
@@ -701,7 +701,7 @@
       </el-collapse>
       <!-- 上升飞线 -->
       <el-collapse
-        v-else-if="state.data.layerType === 'flylineConfig'"
+        v-else-if="state.data.layerType === 'SkyFlyLine'"
         v-model="state.layerActive"
         class="layer-collapse"
       >

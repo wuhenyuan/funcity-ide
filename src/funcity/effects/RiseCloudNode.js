@@ -293,7 +293,6 @@ export default class RiseCloudNode extends BaseObject {
   // 动画更新
   update() {
     const postBufferAttr = this.geometry.getAttribute('position');
-    console.log(this);
     for (let i = 0; i < postBufferAttr.count; i += 1) {
       let posY = postBufferAttr.getZ(i);
       if (posY >= this.pMaxHeight) {
