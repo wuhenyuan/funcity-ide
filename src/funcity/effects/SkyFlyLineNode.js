@@ -182,6 +182,7 @@ export default class SkyFlyLineNode extends BaseObject {
     this.imgUrl = imgurl;
     this.numMap = new Array(this.lineNum);
     const lineGroup = new Group();
+    lineGroup.id = 'lineGroup';
     for (let i = 0; i < this.lineNum; i += 1) {
       const planeheight = this.layer.distanceToVector3(128 * this.count, 128 * this.count).x;
       const geometry = new PlaneGeometry(0.01, planeheight);
@@ -216,6 +217,14 @@ export default class SkyFlyLineNode extends BaseObject {
     if (data) {
       const lineGroup = this.createLineGroup(data);
       this.entities.push(lineGroup);
+      const scene = this.layer.getScene();
+      scene.traverse((group) => {
+        if (group.isGroup && group.id === 'lineGroup') {
+          scene.remove(group);
+        }
+      });
+      scene.add(lineGroup);
+      this.object3d = lineGroup;
       this.lineGroup = lineGroup;
     }
   }
