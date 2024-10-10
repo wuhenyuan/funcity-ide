@@ -506,6 +506,9 @@ const buildMethod = {
       },
       Weather: () => {
         layerHandler.loadWeatherLayer(layerInfo);
+      },
+      spaceEffects: () => {
+        layerHandler.loadSpaceEffectsLayer(layerInfo);
       }
     };
     handle[type]();
