@@ -56,7 +56,7 @@
                 ></i>
               </div>
             </div>
-            <div class="search-box flex flex-center">
+            <div class="search-box flex flex-center" v-if="roleIncludes('查询')">
               <!-- <el-button type="primary" @click="state.showLayerDialog = true">新建</el-button> -->
               <!-- 搜索 -->
               <el-input
@@ -80,7 +80,11 @@
             ]"
             v-if="state.revealName === '平铺'"
           >
-            <div class="main-list" @click="state.showLayerDialog = true">
+            <div
+              class="main-list"
+              @click="state.showLayerDialog = true"
+              v-if="roleIncludes('新建')"
+            >
               <div class="main-list__item">
                 <img class="main-list-img" src="@img/bg/default_content_item_add.jpg" alt="" />
               </div>
@@ -104,20 +108,24 @@
                 />
                 <img class="main-list-img" v-else src="@img/bg/default_content_item.png" alt="" />
                 <div class="content__menu flex-row" v-show="item._menu">
-                  <div class="content__btn" @click="handleViews(item)">预览</div>
-                  <div class="content__btn" @click="handleEdits(item)">编辑</div>
+                  <div class="content__btn" @click="handleViews(item)" v-if="roleIncludes('预览')">
+                    预览
+                  </div>
+                  <div class="content__btn" @click="handleEdits(item)" v-if="roleIncludes('编辑')">
+                    编辑
+                  </div>
                   <div class="content__view">
-                    <el-tooltip content="发布配置">
+                    <el-tooltip content="发布配置" v-if="roleIncludes('发布')">
                       <span
                         class="iconfont iconfont-fabu1 fs-18"
                         @click="handleUtils(item, index, '发布')"
-                      ></span>
+                      />
                     </el-tooltip>
-                    <el-tooltip content="场景分享">
+                    <el-tooltip content="场景分享" v-if="roleIncludes('分享')">
                       <span
                         :class="[`iconfont iconfont-share fs-18`, { disabled: isDev }]"
                         @click="handleUtils(item, index, '分享')"
-                      ></span>
+                      />
                     </el-tooltip>
                     <!-- <el-tooltip content="多人协作">
                       <span
@@ -128,37 +136,37 @@
                         @click="handleMulti(item, index)"
                       ></span>
                     </el-tooltip> -->
-                    <el-tooltip content="传送">
+                    <el-tooltip content="传送" v-if="roleIncludes('传送')">
                       <span
                         :class="[`iconfont iconfont-chuansong fs-14`, { disabled: isDev }]"
                         @click="handleUtils(item, index, '传送')"
-                      ></span>
+                      />
                     </el-tooltip>
-                    <el-tooltip content="复制">
+                    <el-tooltip content="复制" v-if="roleIncludes('复制')">
                       <span
                         :class="[`iconfont iconfont-copy fs-14`, { disabled: isDev }]"
                         @click="handleUtils(item, index, '复制')"
-                      ></span>
+                      />
                     </el-tooltip>
-                    <el-tooltip content="修改">
+                    <el-tooltip content="修改" v-if="roleIncludes('修改')">
                       <span
                         class="iconfont iconfont-bianji fs-14"
                         @click="handleUtils(item, index, '修改')"
-                      ></span>
+                      />
                     </el-tooltip>
                     <!-- <el-tooltip content="导出" v-if="userId == item.userId && item.type !== 3"> -->
-                    <el-tooltip content="导出">
+                    <el-tooltip content="导出" v-if="roleIncludes('导出')">
                       <span
                         :class="[`iconfont iconfont-clouddownload fs-14`, { disabled: isDev }]"
                         @click="handleUtils(item, index, '导出')"
-                      ></span>
+                      />
                     </el-tooltip>
                     <!-- <el-tooltip content="删除" v-if="userId == item.userId && item.type !== 3"> -->
-                    <el-tooltip content="删除">
+                    <el-tooltip content="删除" v-if="roleIncludes('删除')">
                       <span
                         class="iconfont iconfont-shanchu1 fs-14"
                         @click="handleDel(item, index)"
-                      ></span>
+                      />
                     </el-tooltip>
                   </div>
                 </div>
@@ -290,14 +298,18 @@
       </div>
     </div>
   </div>
-  <addScene v-model="state.showLayerDialog" @close="state.showLayerDialog = false" />
+  <addScene
+    v-model="state.showLayerDialog"
+    :page="state.page"
+    @close="state.showLayerDialog = false"
+  />
   <!-- 分享 -->
   <shareScene
     v-if="state.isShare"
     :visible="state.isShare"
     @close="handleCloseDialog"
     :info="state.activeInfo"
-  ></shareScene>
+  />
   <!-- 发布 -->
   <release-scene
     v-if="state.isRelease"
@@ -345,6 +357,7 @@ import { formatDate, copyText } from '@/utils/util';
 import { setMinioUrl } from '@/config';
 import { cloneDeep } from 'lodash';
 import ExportComp from '@/views/display/components/export.vue';
+import { getUserRole, roleEquitiesMessage } from '@/option/applicationConfig';
 import shareScene from './components/shareScene.vue';
 import releaseScene from './components/releaseScene.vue';
 import UserInfoVue from './components/UserInfo.vue';
@@ -402,7 +415,8 @@ const state = reactive({
   },
   activeMenu: 0,
   checkedArr: '',
-  list: []
+  list: [],
+  userTree: []
 });
 // const userId = computed(() => {
 //   const userInfo = getActive('userInfo');
@@ -415,6 +429,9 @@ const isDev = computed(() => {
 const shareUrl = (shareCode) => {
   const base = window.location.hash ? `${window.location.origin}/#` : window.location.origin;
   return shareCode ? `${base}${state.shareBaseUrl}shareScreen/${shareCode}` : null;
+};
+const roleIncludes = (role) => {
+  return state.userTree.includes(role);
 };
 // 获取配置发布地址
 const getPublishUrl = (url) => {
@@ -532,8 +549,15 @@ const handleUtils = (params, index, type) => {
         confirmButtonText: '确定',
         type: 'warning'
       }).then(() => {
+        const { cityScenesNum } = store.state.active.infoByApplication;
+        const { total } = state.page;
+        if (cityScenesNum <= total) {
+          roleEquitiesMessage();
+          return;
+        }
         cityScenesCopy({
           ...params,
+          applicationCode: 'City',
           status: false,
           hasPassword: false,
           password: '',
@@ -546,9 +570,13 @@ const handleUtils = (params, index, type) => {
           updatedTime: formatDate()
         }).then((res) => {
           // try {
-          ElMessage.success(res.data.message);
-          state.page.current = 1;
-          getList();
+          if (res.data.code === 985) {
+            roleEquitiesMessage();
+          } else {
+            ElMessage.success(res.data.message);
+            state.page.current = 1;
+            getList();
+          }
           // } catch {
           //   ElMessage.error('复制场景失败！');
           // }
@@ -607,13 +635,37 @@ const updateEdit = () => {
   state.updateGroup = Date.now();
 };
 watch(
+  () => store.state.active.userTree,
+  (n) => {
+    if (n) {
+      const resList = [];
+      n?.children.forEach((item) => {
+        resList.push(item.name);
+      });
+      state.userTree = resList;
+    }
+  },
+  { immediate: true, deep: true }
+);
+watch(
   () => store.state.active.activeOption,
   (n) => {
     state.list.push(n);
   },
   { immediate: true, deep: true }
 );
-onMounted(() => {
+onMounted(async () => {
+  if (!store.state.active.infoByApplication) {
+    const userRole = await getUserRole();
+    if (!userRole.message) {
+      store.commit('updateActiveField', {
+        fields: ['infoByApplication'],
+        values: [userRole.params]
+      });
+    } else {
+      ElMessage.error('获取用户权益失败！');
+    }
+  }
   state.list = [];
   store.commit('updateActiveField', {
     fields: ['displayList'],

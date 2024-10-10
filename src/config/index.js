@@ -22,3 +22,17 @@ export const setMinioUrl = (url) => {
   if (url && url.slice(0, 2) === './') return url;
   return pattern.test(url) ? url : VITE_APP_MINIO_BASE_URL + url;
 };
+
+/**
+ * 统一接口base名称：bi-system|user|online
+ * @param {*} params
+ * @remarks bi-system | online
+ */
+export const setBaseName = {
+  system: '/bi-system',
+  user: '/user',
+  order: '/order',
+  online: '/online',
+  suffix: 'Agg',
+  appCode: 'City'
+};

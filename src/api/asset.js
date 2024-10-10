@@ -85,7 +85,7 @@ export const addVisualAssetsDetail = (data, base = '/minio') =>
 // 更新素材
 export const updateVisualAssetsDetail = (data, base = '/minio') =>
   request({
-    url: `/bi-system${base}/updateFile`,
+    url: `/online${base}Agg/updateFile`,
     method: 'post',
     timeout: 0,
     data,
@@ -257,7 +257,7 @@ export const downloadFile = (formData) =>
 // 打包City应用文件
 export const packageCityFile = (moduleId, exportType = 0) =>
   request({
-    url: `/bi-system/tCityScenes/package?moduleId=${moduleId}&exportType=${exportType}`,
+    url: `/online/tCityScenesAgg/package?moduleId=${moduleId}&exportType=${exportType}&applicationCode=City`,
     method: 'get'
   });
 /**

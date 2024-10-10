@@ -100,7 +100,7 @@
     </div>
     <div class="header-right control-list flex flex-center">
       <div
-        v-if="state.activeHead !== '场景状态'"
+        v-if="state.activeHead !== '场景状态' && state.viewRole"
         @click="handleMenu({ label: '预览' })"
         class="save-btn flex flex-center control-list-item"
       >
@@ -124,10 +124,15 @@ import { useStore } from 'vuex';
 const emits = defineEmits(['click', 'startDriver']);
 const store = useStore();
 const props = defineProps({
-  data: { type: [Array, Object] }
+  data: { type: [Array, Object] },
+  viewRole: {
+    type: String,
+    default: ''
+  }
 });
 const state = reactive({
   isFullScreen: false,
+  viewRole: true,
   cloudData: props.data,
   activeHead: '',
   headData: {
@@ -262,6 +267,17 @@ const callbackScene = () => {
   }
 };
 watch(
+  () => props.viewRole,
+  (n) => {
+    const resList = [];
+    n.children.forEach((item) => {
+      resList.push(item.name);
+    });
+    state.viewRole = resList.includes('预览');
+  },
+  { immediate: true, deep: true }
+);
+watch(
   () => store.state.active.layerActive,
   (n) => {
     if (n && state.activeHead === '效果模板') {
@@ -317,7 +333,8 @@ onBeforeUnmount(() => {
   align-items: center;
   border-bottom: 1px solid #000000;
   .header-left {
-    width: calc(100% - 200px);
+    width: 100%;
+    padding-right: 20px;
     height: 60px;
     cursor: default;
     .scene-label {

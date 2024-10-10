@@ -7,11 +7,14 @@
  * @FilePath: \funcity-ide\src\api\display.js
  */
 import request from '@/utils/axios';
+import { setBaseName } from '@/config';
+
+const { online, suffix } = setBaseName;
 
 // 场景-添加
 export const cityScenesAdd = (params) => {
   return request({
-    url: '/bi-system/tCityScenes/add',
+    url: `${online}/tCityScenes${suffix}/add`,
     method: 'post',
     data: params,
     config: { showLoading: true }
@@ -20,7 +23,7 @@ export const cityScenesAdd = (params) => {
 // 场景-复制
 export const cityScenesCopy = (params) => {
   return request({
-    url: '/bi-system/tCityScenes/copy',
+    url: `${online}/tCityScenes${suffix}/copy`,
     method: 'post',
     data: params,
     config: { showLoading: true }

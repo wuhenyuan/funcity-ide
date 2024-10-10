@@ -50,6 +50,7 @@ import { defineEmits, reactive, defineProps } from 'vue';
 import { getAllCityLayers } from '@/api/build';
 import { packageCityFile } from '@/api/asset';
 import { outputExportFile } from '@/utils/file';
+import { ElNotification } from 'element-plus';
 
 const props = defineProps({
   exportData: {
@@ -110,14 +111,26 @@ const exportSubmit = () => {
   getAllCityLayers(props.exportData.info.exportCityID).then(async () => {
     const { exportCityID, exportCityName } = props.exportData.info;
     const { VITE_APP_MINIO_BASE_URL, VITE_APP_MINIO_DEFAULT_PREFIX } = process.env;
+    let exportFileName = '';
     switch (state.exportType) {
       case 'package_file':
         packageCityFile(exportCityID).then((params) => {
-          const { exportFileName } = params.data.result;
+          exportFileName = params.data.result.exportFileName;
           const url = `${VITE_APP_MINIO_BASE_URL}${VITE_APP_MINIO_DEFAULT_PREFIX}${exportFileName}`;
           window.exportData = { url, exportFileName };
         });
         emit('closeExport');
+        ElNotification({
+          title: '',
+          dangerouslyUseHTMLString: true,
+          message: `<div>
+                    <div style="color: #555c75; font-size: 16px; font-weight: 600">导出中</div>
+                    ${exportFileName} 后台正在处理中。可离开当前页面 <br> 并在用户中心的导出记录中查看处理结果!
+                  </div>`,
+          customClass: 'el-notification-custom',
+          position: 'bottom-right',
+          duration: 5000 // 显示时间, 毫秒。设为 0 则不会自动关闭
+        });
         break;
       case 'package':
       case 'package_exe':

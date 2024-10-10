@@ -10,6 +10,7 @@
   <div class="fun-container">
     <mapTop
       :data="state.cloudData"
+      :view-role="store.state.active.userTree"
       @click="handleMenu"
       v-if="state.cloudData"
       @start-driver="state.beginnerGuide = true"
@@ -155,6 +156,7 @@ import {
 import { getLayerDataType } from '@/funcity/config';
 // import GeoJsonDecryptor from '@/funcity/utils/GeoJsonDecryptor';
 import projectSetting from '@/components/layer/projectSetting.vue';
+import { getUserRole } from '@/option/applicationConfig';
 import * as funcityIde from '../../funcity';
 // 全局代理的数据
 const dom = ref();
@@ -893,7 +895,6 @@ const buildMethod = {
         store.commit('updateActiveField', {
           fields: ['waterMark'],
           values: JSON.parse(result.waterMark) ?? {
-            show: false,
             fontStyle: 'normal', // 斜体
             fontWeight: 'normal', // 加粗
             width: 400,
@@ -1167,7 +1168,19 @@ onMounted(() => {
   //   'http://10.0.3.243:60034/version-test/test/point1.ftg'
   // );
   // console.log(decrypte, decryptTime);
-  nextTick(() => {
+  nextTick(async () => {
+    // 权益
+    if (!store.state.active.infoByApplication) {
+      const userRole = await getUserRole();
+      if (!userRole.message) {
+        store.commit('updateActiveField', {
+          fields: ['infoByApplication'],
+          values: [userRole.params]
+        });
+      } else {
+        ElMessage.error('获取用户权益失败！');
+      }
+    }
     // 保存当前场景id
     state.id = Number(route.params.id);
     buildMethod.getLayersRelationList();
