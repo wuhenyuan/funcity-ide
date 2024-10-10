@@ -24,31 +24,33 @@ import lightSpot from '../data/texture/lightSpot1.png';
 import { MathTool } from '../utils';
 
 export default class RiseCloudNode extends BaseObject {
-  constructor(threelayer) {
+  constructor(threelayer, config) {
     super();
     this.isSpaceEffectNode = true; // 标识
     this.geometry = undefined;
     this.layer = threelayer;
-    this._bounds = [113.32239, 23.1318, 113.4157, 23.17487];
-    this._speed = 1;
-    this._maxHeight = 1000;
-    this._minHeight = -200;
-    this._size = 20;
-    this._count = 100;
-    this._color = {
-      type: 'linear-gradient',
-      angle: '0',
-      colors: [
-        {
-          color: 'rgba(0, 200, 255, 1)',
-          per: 30
-        },
-        {
-          color: 'rgba(200, 0, 255, 1)',
-          per: 70
-        }
-      ]
-    };
+    this._bounds = config.bounds ? config.bounds : [113.32239, 23.1318, 113.4157, 23.17487];
+    this._speed = config.speed ? config.speed : 1;
+    this._maxHeight = config.maxHeight ? config.maxHeight : 1000;
+    this._minHeight = config.minHeight ? config.minHeight : -200;
+    this._size = config.size ? config.size : 20;
+    this._count = config.count ? config.count : 100;
+    this._color = config.color
+      ? config.color
+      : {
+          type: 'linear-gradient',
+          angle: '0',
+          colors: [
+            {
+              color: 'rgba(0, 200, 255, 1)',
+              per: 30
+            },
+            {
+              color: 'rgba(200, 0, 255, 1)',
+              per: 70
+            }
+          ]
+        };
     const texture = new TextureLoader().load(lightSpot);
     this.material = new PointsMaterial({
       size: this.size || 50,
@@ -62,9 +64,10 @@ export default class RiseCloudNode extends BaseObject {
       vertexColors: true // 矢量随机颜色关键
     });
     this.points = undefined;
-    this._initOptions({ layer: threelayer });
+    this._initOptions({ layer: threelayer, ...config });
     this.getPositions();
     this.createPoint();
+    this.color = this._color;
   }
 
   get color() {
