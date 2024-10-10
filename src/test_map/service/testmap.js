@@ -8,10 +8,12 @@ import '@maptalks/transcoders.ktx2';
 import { ThreeLayer } from 'maptalks.three';
 import FTHeatmap from '../../funcity/core/entity/point/ftHeatmap';
 import SkyFlyLineNode from '../../funcity/effects/SkyFlyLineNode';
+import SkyManager from '../../funcity/core/skyManager';
 // import { get } from '../../utils/http';
 import points from '../data/points.json';
 import GeoPolygon from '../../funcity/core/entity/polygon/GeoPolygon';
 import * as THREE from '../../funcity/lib/three144';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 const {
   Group,
   HemisphereLight,
@@ -75,6 +77,7 @@ const sceneConfig = {
 export default class TestMap {
   constructor(containerId) {
     this.map = this.createMap(containerId);
+
     this.threeLayer = new ThreeLayer('threeLayer', {
       forceRenderOnMoving: true,
       forceRenderOnRotating: true,
@@ -82,13 +85,24 @@ export default class TestMap {
       // geometryEvents: false,
       // hitDetect: false,
       fps: 60,
-      zIndex: 1000
+      zIndex: -1
+    });
+    this.map.on('click', (e) => {
+      const z = this.threeLayer.distanceToVector3(0, 0).x;
+      const centetpoint = this.threeLayer.coordinateToVector3([e.coordinate.x, e.coordinate.y], z);
+      console.log(centetpoint);
     });
     this.threeLayer.prepareToDraw = () => {
       const scene = this.threeLayer.getScene();
       window.scenee = scene;
       const camera = this.threeLayer.getCamera();
       const renderder = this.threeLayer.getThreeRenderer();
+      const controls = new OrbitControls(camera, renderder.domElement);
+      controls.minPolarAngle = 0;
+      controls.maxDistance = 14000;
+      controls.update();
+      const helper = new THREE.CameraHelper(camera);
+      scene.add(helper);
       // const planeMaterial = new THREE.MeshBasicMaterial({
       //   map: renderTarget.texture,
       //   opacity: 1,
@@ -97,15 +111,16 @@ export default class TestMap {
       // });
 
       this.threeLayer.getThreeRenderer().shadowMap.enabled = true;
-      this.addRiseCloud(this.threeLayer);
-
-      // const bgeometry = new THREE.BoxGeometry(10, 10, 10);
-      // const bmaterial = new THREE.MeshStandardMaterial({ color: 0x00ff00 });
-      // const cube = new THREE.Mesh(bgeometry, bmaterial);
-      // cube.castShadow = true;
-      // cube.receiveShadow = true;
-      // cube.position.set(165037.69224533334, 34642.44330692385, 0);
-      // scene.add(cube);
+      this.threeLayer.cameracontrol = controls;
+      // this.addRiseCloud(this.threeLayer);
+      this.addSky(this.threeLayer);
+      const bgeometry = new THREE.BoxGeometry(10, 10, 10);
+      const bmaterial = new THREE.MeshStandardMaterial({ color: 0x00ff00 });
+      const cube = new THREE.Mesh(bgeometry, bmaterial);
+      cube.castShadow = true;
+      cube.receiveShadow = true;
+      cube.position.set(165037.69224533334, 34642.44330692385, -50);
+      scene.add(cube);
 
       // const threePosition = this.threeLayer.coordinateToVector3([113.56923176, 23.1237926], 100);
       // console.log(threePosition);
@@ -122,7 +137,8 @@ export default class TestMap {
       // this.addBuilding();
     };
     window.testmap = this;
-    const groupLayer = new GroupGLLayer('group', [this.threeLayer], {
+    const tileLayer = this.createBaseLayer();
+    const groupLayer = new GroupGLLayer('group', [this.threeLayer, tileLayer], {
       onlyWebGL1: false,
       sceneConfig
     });
@@ -133,6 +149,12 @@ export default class TestMap {
     this.groupLayer = groupLayer;
     // // this.add3dtiles();
     // this.addGltfMaker();
+  }
+
+  addSky(layer) {
+    const skym = new SkyManager(layer);
+    this.sky = skym;
+    layer.addMesh(skym);
   }
 
   addRiseCloud(layer) {
@@ -146,9 +168,8 @@ export default class TestMap {
 
   createMap(containerId) {
     return new maptalks.Map(containerId, {
-      center: [113.34687858, 23.13583035],
-      zoom: 12,
-      baseLayer: this.createBaseLayer()
+      center: [0, 0],
+      zoom: 19
     });
   }
 

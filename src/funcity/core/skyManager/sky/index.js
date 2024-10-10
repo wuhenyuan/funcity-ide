@@ -51,9 +51,9 @@ import EffectRenderer from './EffectRenderer';
 import ObjectUtils from '../../../utils/ObjectUtils';
 import { DirectY } from '../../../constants';
 
-const EarthBottomRadiusKm = 6360;
+const EarthBottomRadiusKm = 25440;
 
-const EarthTopRadiusKm = 6420;
+const EarthTopRadiusKm = 25680;
 
 const OzoneAbsorptionScale = new Vector3(0.00065, 0.001881, 0.000085);
 
@@ -363,9 +363,9 @@ export default class Sky extends EventDispatcher {
       dynamicSky.uniforms.cameraTarget.value = this._renderForCapture
         ? this.captureCameraTarget
         : this.cameraTarget;
-      dynamicSky.uniforms.cameraFov.value = MathUtils.degToRad(
-        this._renderForCapture ? this.captureCamerafov : camera.fov
-      );
+      dynamicSky.uniforms.cameraFov.value = this._renderForCapture
+        ? MathUtils.degToRad(this.captureCamerafov)
+        : camera.fov;
       dynamicSky.uniforms.lunarPhase.value = this.lunarPhase;
       dynamicSky.uniforms.nightExposure.value = this.nightExposure;
       dynamicSky.uniforms.skyExposure.value = this.skyExposure;
@@ -1062,7 +1062,7 @@ class Cloud extends EventDispatcher {
       cloudTrace.uniforms.iResolution.value = this.traceResolution;
       cloudTrace.uniforms.cameraPos.value = camera.position;
       cloudTrace.uniforms.cameraTarget.value = this._sky.cameraTarget;
-      cloudTrace.uniforms.cameraFov.value = MathUtils.degToRad(this._sky.camera.fov);
+      cloudTrace.uniforms.cameraFov.value = this._sky.camera.fov;
       cloudTrace.uniforms._AccumulationFrameIndex.value = this._accumulationFrameIndex;
       cloudTrace.uniforms._SubPixelIndex.value = this._subPixelIndex;
       cloudTrace.uniforms.cameraClip.value = this._sky.cameraClip;

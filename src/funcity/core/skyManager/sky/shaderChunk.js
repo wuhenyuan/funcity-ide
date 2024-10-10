@@ -300,8 +300,8 @@ ShaderChunk.AtmosphereCommon = `
 #define KILOMETER_TO_CENTIMETER\t(KILOMETER_TO_METER * METER_TO_CENTIMETER)
 #define CENTIMETER_TO_KILOMETER\t(1.0f / KILOMETER_TO_CENTIMETER)
 
-const float EarthBottomRadiusKm = 6360.0f;
-const float EarthTopRadiusKm = 6420.0f;
+const float EarthBottomRadiusKm = 25440.0f;
+const float EarthTopRadiusKm = 25680.0f;
 uniform float gEarthRayleighScaleHeight;//瑞利衰减
 uniform float gEarthMieScaleHeight;//米氏衰减
 
@@ -327,7 +327,7 @@ const vec3 OzoneAbsorptionScale = vec3(0.000650f, 0.001881f, 0.000085f);
 const int numScatteringSteps = 32;
 
 // 100M above the ground.
-vec3 viewPos = vec3(0.0, EarthBottomRadiusKm, 0.0);
+vec3 viewPos = vec3(0.0,  0.0,EarthBottomRadiusKm);
 
 const vec2 tLUTRes = vec2(256.0, 64.0);
 const vec2 msLUTRes = vec2(32.0, 32.0);
@@ -417,7 +417,7 @@ vec3 getSphericalDir(float theta, float phi) {
 }
 
 vec3 getValFromDistantSkyLUT(sampler2D tex, vec3 sunDir){
-vec3 up = vec3(0.,1.,0.);
+vec3 up = vec3(0.,0.,1.);
 \tfloat sunCosZenithAngle = dot(sunDir, up);
 vec2 uv = vec2(clamp(0.5 + 0.5*sunCosZenithAngle, 0.0, 1.0), 0.5);
 return texture(tex, uv).rgb;
@@ -735,7 +735,7 @@ half4 GetExponentialHeightFog(float3 WorldPositionRelativeToCamera, float Exclud
 \thalf MinFogOpacity = ExponentialFogColorParameter.w;
 \tfloat MaxWorldObserverHeight = ExponentialFogParameters.z;
 
-\tfloat3 WorldObserverOrigin = float3(cameraPos.x, min(cameraPos.y, MaxWorldObserverHeight),cameraPos.z); // Clamp z to max height
+\tfloat3 WorldObserverOrigin = float3(cameraPos.x, cameraPos.y,min(cameraPos.z, MaxWorldObserverHeight)); // Clamp z to max height
 
 
 
@@ -829,7 +829,7 @@ half4 CalculateHeightFog(float3 WorldPositionRelativeToCamera)
 
 \tvec3 targetPosition = cameraPos + WorldPositionRelativeToCamera;
 \t//重新计算高度
-\ttargetPosition.y = length(targetPosition + vec3(0, _EarthRadius, 0)) - _EarthRadius;
+\ttargetPosition.y = length(targetPosition + vec3(0, 0, _EarthRadius)) - _EarthRadius;
 
 \tWorldPositionRelativeToCamera = targetPosition - cameraPos;
 \tfloat4 FogInscatteringAndOpacity = GetExponentialHeightFog(WorldPositionRelativeToCamera, ExcludeDistance);
@@ -995,7 +995,7 @@ return SampleSH9(SHCoefficients, normalWS);
 // Function that interects a ray with a sphere (optimized for very large sphere), returns up to two positives distances.
 int RaySphereIntersection(float3 startWS, float3 dir, float radius, out float2 result)
 {
-float3 startPS = startWS + float3(0, _EarthRadius, 0);
+float3 startPS = startWS + float3(0, 0, _EarthRadius);
 float a = dot(dir, dir);
 float b = 2.0 * dot(dir, startPS);
 float c = dot(startPS, startPS) - (radius * radius);
@@ -1025,7 +1025,7 @@ return numSolutions;
 // Function that interects a ray with a sphere (optimized for very large sphere), and says if there is at least one intersection
 bool RaySphereIntersection(float3 startWS, float3 dir, float radius)
 {
-float3 startPS = startWS + float3(0, _EarthRadius, 0);
+float3 startPS = startWS + float3(0, 0, _EarthRadius);
 float a = dot(dir, dir);
 float b = 2.0 * dot(dir, startPS);
 float c = dot(startPS, startPS) - (radius * radius);
@@ -1045,7 +1045,7 @@ return flag;
 // Function that intersects a ray with a plane and returns a flag and the intersection point
 bool IntersectPlane(float3 ray_originWS, float3 ray_dir, float3 pos, float3 normal, out float t)
 {
-float3 ray_originPS = ray_originWS + float3(0, _EarthRadius, 0);
+float3 ray_originPS = ray_originWS + float3(0, 0, _EarthRadius);
 float denom = dot(normal, ray_dir);
 bool flag = false;
 t = -1.0f;
@@ -1301,22 +1301,22 @@ return (length(positionPS) - (_LowestCloudAltitude + _EarthRadius)) / ((_Highest
 // Animation of the cloud map position
 float3 AnimateCloudMapPosition(float3 positionPS)
 {
-return positionPS + float3(_WindVector.x, 0.0, _WindVector.y) * _LargeWindSpeed;
+return positionPS + float3(_WindVector.x, _WindVector.y , 0.0) * _LargeWindSpeed;
 }
 
 // Animation of the cloud shape position
 float3 AnimateShapeNoisePosition(float3 positionPS)
 {
 // We reduce the top-view repetition of the pattern
-positionPS.y += (positionPS.x / 3.0f + positionPS.z / 7.0f);
+positionPS.z += (positionPS.x / 3.0f + positionPS.y / 7.0f);
 // We add the contribution of the wind displacements
-return positionPS + float3(_WindVector.x, 0.0, _WindVector.y) * _MediumWindSpeed + float3(0.0, _VerticalShapeWindDisplacement, 0.0);
+return positionPS + float3(_WindVector.x,  _WindVector.y,0.0) * _MediumWindSpeed + float3(0.0,0.0 , _VerticalShapeWindDisplacement);
 }
 
 // Animation of the cloud erosion position
 float3 AnimateErosionNoisePosition(float3 positionPS)
 {
-return positionPS + float3(_WindVector.x, 0.0, _WindVector.y) * _SmallWindSpeed + float3(0.0, _VerticalErosionWindDisplacement, 0.0);
+return positionPS + float3(_WindVector.x, _WindVector.y, 0.0) * _SmallWindSpeed + float3(0.0, 0.0, _VerticalErosionWindDisplacement);
 }
 
 struct CloudProperties
@@ -1371,7 +1371,7 @@ void EvaluateCloudProperties(float3 positionWS, float noiseMipOffset, float eros
                         out CloudProperties properties)
 {
 // Convert to planet space
-float3 positionPS = positionWS + float3(0, _EarthRadius, 0);
+float3 positionPS = positionWS + float3(0, 0 , _EarthRadius);
 
 // Initliaze all the values to 0 in case
 properties.density = 0.;
@@ -1382,7 +1382,7 @@ properties.sigmaT = 0.;
 properties.ambientOcclusion = 1.0;
 
 // If the next sampling point is not inside the coud volume the density
-if ((!isFirstSample && !PointInsideCloudVolume(positionPS)) || positionPS.y < 0.0f){
+if ((!isFirstSample && !PointInsideCloudVolume(positionPS)) || positionPS.z < 0.0f){
     return;
 }
 
@@ -1393,10 +1393,10 @@ float3 normalizedPos = positionPS / _NormalizationFactor;
 properties.height = EvaluateNormalizedCloudHeight(positionPS);
 
 // Evaluate the generic sampling coordinates
-float3 baseNoiseSamplingCoordinates = float3(AnimateShapeNoisePosition(positionPS).xzy / NOISE_TEXTURE_NORMALIZATION_FACTOR) * _ShapeScale - float3(_ShapeNoiseOffset.x, _ShapeNoiseOffset.y, _VerticalShapeNoiseOffset);
+float3 baseNoiseSamplingCoordinates = float3(AnimateShapeNoisePosition(positionPS).xzy / NOISE_TEXTURE_NORMALIZATION_FACTOR) * _ShapeScale - float3(_ShapeNoiseOffset.x, _VerticalShapeNoiseOffset, _ShapeNoiseOffset.y);
 
 // Evaluate the coordinates at which the noise will be sampled and apply wind displacement
-baseNoiseSamplingCoordinates += properties.height * float3(_WindDirection.x, _WindDirection.y, 0.0f) * _AltitudeDistortion;
+baseNoiseSamplingCoordinates += properties.height * float3(_WindDirection.x, 0.0f, _WindDirection.y) * _AltitudeDistortion;
 
 // Read the low frequency Perlin-Worley and Worley noises
 float lowFrequencyNoise = texture(_Worley128RGBA, baseNoiseSamplingCoordinates.xyz, noiseMipOffset).r;
@@ -2702,7 +2702,7 @@ void mainImage( out vec4 fragColor, in vec2 fragCoord )
     float altitudeAngle = adjV*0.5*PI_sky - horizonAngle;
 
     float cosAltitude = cos(altitudeAngle);
-    vec3 rayDir = vec3(cosAltitude*sin(azimuthAngle), sin(altitudeAngle), -cosAltitude*cos(azimuthAngle));
+    vec3 rayDir = vec3(cosAltitude*sin(azimuthAngle),-cosAltitude*cos(azimuthAngle) , sin(altitudeAngle));
 
 
     vec3 lightDir = sunDirection;
@@ -2711,7 +2711,7 @@ void mainImage( out vec4 fragColor, in vec2 fragCoord )
     }
 
     float sunAltitude = (0.5*PI_sky) - acos(dot(lightDir, up));
-    vec3 sunDir = vec3(0.0, sin(sunAltitude), -cos(sunAltitude));
+    vec3 sunDir = vec3(0.0, -cos(sunAltitude), sin(sunAltitude));
 
     float atmoDist = rayIntersectSphere(viewPos, rayDir, EarthTopRadiusKm);
     float groundDist = rayIntersectSphere(viewPos, rayDir, EarthBottomRadiusKm);
@@ -2732,9 +2732,9 @@ void mainImage( out vec4 fragColor, in vec2 fragCoord )
 }
 
 void main() {
-    //viewPos += max(cameraPos/1e3,vec3(0.,0.01,0.));
+    //viewPos += max(cameraPos/1e3,vec3(0.,0.,0.01));
     vec3 cameraPositionKm = cameraPos/1e3;
-    cameraPositionKm.y = max(cameraPositionKm.y, 0.01);
+    cameraPositionKm.z = max(cameraPositionKm.z, 0.01);
     viewPos += cameraPositionKm;
 
     vec4 color = vec4(1e20);
@@ -2881,11 +2881,11 @@ void mainImage( out vec4 fragColor, in vec3 fragCoord )
     float camHeightScale = tan(camFOVHeight/2.0);;
     float camWidthScale = camHeightScale*iResolution.x/iResolution.y;
 
-    vec3 camRight = normalize(cross(vec3(0.0, 1.0, 0.0), camDir));
+    vec3 camRight = normalize(cross(vec3(0.0, 0.0, 1.0), camDir));
     if (dot(camRight, camRight) == 0.0) {
         camDir.x += 0.0001;
         camDir = normalize(camDir);
-        camRight = cross(vec3(0.0, 1.0, 0.0), camDir);
+        camRight = cross(vec3(0.0, 0.0, 1.0), camDir);
     }
     vec3 camUp = normalize(cross(camDir, camRight));
 
@@ -2984,7 +2984,7 @@ void mainImage( out vec4 fragColor, in vec3 fragCoord )
 
 void main() {
     vec3 cameraPositionKm = cameraPos/1e3;
-    cameraPositionKm.y = max(cameraPositionKm.y, 0.01);
+    cameraPositionKm.z = max(cameraPositionKm.z, 0.01);
     viewPos += cameraPositionKm;
     //viewPos.y += max(0.001,cameraPos.y/1e3);
 
@@ -3027,7 +3027,7 @@ uniform vec3 sunDirection;
 uniform float skyExposure;
 
 #define KILOMETER_TO_METER  \t1000.0f
-const float EarthBottomRadiusKm = 6360.0f;
+const float EarthBottomRadiusKm = 25440.0f;
 const float _EarthRadius = EarthBottomRadiusKm * KILOMETER_TO_METER;
 vec3 viewPos = vec3(0.0, EarthBottomRadiusKm, 0.0);
 
@@ -3224,7 +3224,7 @@ CloudRay BuildRay(vec3 direction, vec3 origin, float integrationNoise)
     ray.originWS = origin.xyz;
 
     // 计算到地心的距离
-    ray.toEarthCenter = length(ray.originWS + float3(0, _EarthRadius, 0));
+    ray.toEarthCenter = length(ray.originWS + float3(0, 0, _EarthRadius));
 
     //计算点的位置
     // -2.0的意思是在地球表面之下
@@ -3272,19 +3272,19 @@ void mainImage( out vec4 fragColor, in vec2 fragCoord )
     float camWidthScale = camHeightScale*iResolution.x/iResolution.y;
 
 
-    vec3 camRight = normalize(cross(vec3(0.0, 1.0, 0.0), camDir));
+    vec3 camRight = normalize(cross(vec3(0.0, 0.0, 1.0), camDir));
 
     if (dot(camRight, camRight) == 0.0) {
         camDir.x += 0.0001;
         camDir = normalize(camDir);
-        camRight = cross(vec3(0.0, 1.0, 0.0), camDir);
+        camRight = cross(vec3(0.0,0.0, 1.0), camDir);
     }
     vec3 camUp = normalize(cross(camDir, camRight));
 
     vec2 uv = fragCoord.xy / iResolution.xy;
     vec2 xy = 2.0 * uv - 1.0;
     vec3 rayDir = normalize(camDir + camRight*xy.x*useRightHandedSystem*camWidthScale + camUp*xy.y*camHeightScale);
-    // float angle = dot(rayDir,vec3(0.,1.,0.));
+    // float angle = dot(rayDir,vec3(0.,0.,1.));
     
 
     float offset = 0.;
@@ -3346,7 +3346,7 @@ void main() {
     //viewPos += max(cameraPos/1e3,vec3(0.,0.01,0.));
 
     vec3 cameraPositionKm = cameraPos/1e3;
-    cameraPositionKm.y = max(cameraPositionKm.y, 0.01);
+    cameraPositionKm.z = max(cameraPositionKm.z, 0.01);
     viewPos += cameraPositionKm;
 
     vec4 color = vec4(1e20);
