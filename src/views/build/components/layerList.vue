@@ -227,6 +227,7 @@ const layers = {
   getNodeIcon: (res) => {
     const { type, dataType } = res;
     let params = null;
+    const modelType = ['ModelLayer', 'GaussianSplatsLayer', 'spaceEffects', 'Weather'];
     // 底图
     if (type === 'TileLayer') {
       params = 'iconfont-exportPic';
@@ -244,7 +245,7 @@ const layers = {
         default:
           break;
       }
-    } else if (type === 'ModelLayer' || type === 'GaussianSplatsLayer') {
+    } else if (modelType.includes(type)) {
       params = 'iconfont-model';
     } else if (res.layers) {
       params = 'iconfont-folder-close';
