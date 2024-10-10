@@ -29,7 +29,10 @@
 
 <script setup>
 import { onMounted, reactive, defineProps, watch } from 'vue';
+import { useStore } from 'vuex';
+import DataGenerator from '@/funcity/utils/DataGenerator';
 
+const store = useStore();
 const props = defineProps({
   effectList: Array
 });
@@ -43,7 +46,21 @@ const handleChoose = (res) => {
 };
 // 添加进场景
 const handleSetEffect = (item) => {
-  console.log(item);
+  let data;
+  switch (item.value) {
+    case 'Rain':
+      data = DataGenerator.generateRainDefault();
+      break;
+    case 'Snow':
+      data = DataGenerator.generateSnowDefault();
+      break;
+    default:
+      break;
+  }
+  store.commit('updateActiveField', {
+    fields: ['layerInfo'],
+    values: [{ name: item.label, data }]
+  });
 };
 watch(
   () => props.effectList,
