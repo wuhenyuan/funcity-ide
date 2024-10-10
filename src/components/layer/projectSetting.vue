@@ -45,7 +45,7 @@
           />
         </div>
       </div>
-      <div class="setting-content-title">
+      <div class="setting-content-title" v-if="false">
         启动水印
         <el-switch
           class="switch-auto-save"

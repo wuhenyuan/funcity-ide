@@ -84,8 +84,8 @@
               </template>
               <div v-else class="el-upload__text flex flex-center flex-wrap">
                 <img src="@/assets/images/assets-upload.png" />
-                <span class="upload-tip flex-100"
-                  >单击或拖放文件至此处进行上传 <br />
+                <span class="upload-tip flex-100">
+                  单击或拖放文件至此处进行上传 <br />
                   <span class="tip" v-if="state.tip">{{ state.tip }}</span>
                 </span>
               </div>
@@ -176,6 +176,7 @@ import { acceptList, acceptTypeList } from '@/option/config';
 import { ElMessage } from 'element-plus';
 import { uniq, without, intersection } from 'lodash';
 import { getImageFromHdr } from '@/utils/hdrToImage';
+import { roleEquitiesMessage } from '@/option/applicationConfig';
 
 const emits = defineEmits(['update:modelValue', 'close']);
 const props = defineProps({
@@ -377,23 +378,25 @@ const handleSubmit = () => {
     groupId: Number(formData.uploadSrc) >= 0 ? formData.uploadSrc : '',
     // 资源类型 0.三维模型,1.图片,2.视频，3.材质贴图，4.GEOJSON ，5：天空盒
     resourceType: String(formData.resourceType),
-    fileType: '4' // 4 城市编辑器
+    fileType: '4', // 4 城市编辑器
+    applicationCode: 'City'
   };
   if (state.hdrPreview) params = { ...params, hdrPreviewImg: state.hdrPreview };
   Object.keys(params).forEach((item) => {
     formdata.append(item, params[item]);
   });
   minioUploadFile(formdata, true).then((res) => {
-    const { result } = res.data;
-
-    try {
+    const { result, code } = res.data;
+    if (code === 200) {
       if (Array.isArray(props.accept)) {
         result.forEach((item) => {
           emits('change', emits(`update:modelValue`, item.url));
         });
       } else emits('change', emits(`update:modelValue`, result.url));
       emits('close');
-    } catch {
+    } else if (code === 986) {
+      roleEquitiesMessage({ msg: res.data.message, btn: '立即升级' });
+    } else {
       ElMessage.error(res.data.message);
     }
   });

@@ -444,6 +444,7 @@ const handleSave = ({ id, name }) => {
   const formdata = new FormData();
   formdata.append('id', id);
   formdata.append('name', name);
+  formdata.append('applicationCode', 'City');
   updateVisualAssetsDetail(formdata)
     .then((res) => {
       if (res?.data.success) {

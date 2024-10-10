@@ -40,7 +40,7 @@
 
 <script setup>
 // import { cloneDeep } from 'lodash';
-import { reactive, defineEmits, onMounted, watch } from 'vue';
+import { reactive, defineEmits, onMounted, watch, defineProps } from 'vue';
 import { useRouter } from 'vue-router';
 import { useStore } from 'vuex';
 import { formatDate } from '@/utils/util';
@@ -48,9 +48,16 @@ import { cityScenesAdd, cityLayersinit } from '@/api/display';
 import { getActive } from '@/utils/auth';
 import { ElMessage } from 'element-plus';
 import { cityData } from '@/config/funcity';
+import { roleEquitiesMessage } from '@/option/applicationConfig';
 
 // 对接后台后删除
 const store = useStore();
+const props = defineProps({
+  page: {
+    type: Object,
+    default: () => {}
+  }
+});
 const emits = defineEmits(['close']);
 const router = useRouter();
 const sceneModel = reactive({
@@ -62,7 +69,6 @@ const sceneModel = reactive({
   ]
 });
 const waterMarkInfo = {
-  show: false,
   fontStyle: 'normal', // 斜体
   fontWeight: 'normal', // 加粗
   width: 400,
@@ -88,7 +94,15 @@ const handleSubmit = () => {
     return;
   }
   const userInfo = getActive('userInfo');
+  const { cityScenesNum } = store.state.active.infoByApplication;
+  const { total } = props.page;
+  if (cityScenesNum <= total) {
+    roleEquitiesMessage();
+    handleClose();
+    return;
+  }
   cityScenesAdd({
+    applicationCode: 'City',
     config: '',
     versionCode: '',
     versionDesc: '',
@@ -118,6 +132,7 @@ const handleSubmit = () => {
     })
     .catch(() => {
       ElMessage.error('新建场景失败!');
+      roleEquitiesMessage();
     });
 };
 watch(

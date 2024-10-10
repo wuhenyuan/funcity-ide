@@ -82,17 +82,18 @@ const handleSubmit = () => {
     const params = {
       username: state.userName,
       moduleId: props.info.id,
-      status: props.info.status
+      status: props.info.status,
+      applicationCode: 'City'
       // stateIds: state.status
     };
     getCityScenesSend(params).then((res) => {
-      const { message } = res.data;
-      try {
+      const { message, code } = res.data;
+      if (code !== 985) {
         ElMessage.success('传送场景成功!');
-        onClose();
-      } catch {
+      } else {
         ElMessage.error(message);
       }
+      onClose();
     });
   }
 };

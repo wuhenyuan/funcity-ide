@@ -21,7 +21,7 @@ import request from '@/utils/axios';
  * */
 export const minioUploadFile = (params, loading = true) =>
   request({
-    url: `/bi-system/minio/uploadFile`,
+    url: `/online/minioAgg/uploadFile`,
     method: 'post',
     data: params,
     config: { showLoading: loading }
