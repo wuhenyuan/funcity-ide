@@ -9,7 +9,7 @@ import { createRouter, createWebHistory } from 'vue-router';
 
 const routes = [
   {
-    path: '/test',
+    path: '/cytest',
     name: 'test',
     component: import('@/views/cytest/index.vue')
   },
