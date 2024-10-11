@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-11-27 16:39:39
- * @LastEditTime: 2024-10-10 19:39:08
- * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2024-10-11 10:13:05
+ * @LastEditors: aoyaZY 3284002331@qq.com
  * @Description: 图层设置
  * @FilePath: \funcity-ide\src\views\build\components\layerConfig.vue
 -->
@@ -491,7 +491,7 @@
             <el-form-item label="雨量">
               <ft-slider-input
                 :min="0"
-                :max="100000"
+                :max="10000"
                 :step="1"
                 type="input"
                 showInput
@@ -513,7 +513,7 @@
             <el-form-item label="雨滴长度">
               <ft-slider-input
                 :min="0"
-                :max="10"
+                :max="1"
                 :step="0.01"
                 type="input"
                 showInput
@@ -524,7 +524,7 @@
             <el-form-item label="雨滴宽度">
               <ft-slider-input
                 :min="0"
-                :max="10"
+                :max="1"
                 :step="0.01"
                 type="input"
                 showInput
@@ -569,7 +569,7 @@
             <el-form-item label="范围">
               <ft-slider-input
                 :min="0"
-                :max="5000"
+                :max="50000"
                 :step="1"
                 type="input"
                 showInput
@@ -580,7 +580,7 @@
             <el-form-item label="雪量">
               <ft-slider-input
                 :min="100"
-                :max="100000"
+                :max="10000"
                 :step="1"
                 type="input"
                 showInput
