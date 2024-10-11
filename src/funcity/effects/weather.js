@@ -3,7 +3,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-07-27 11:08:25
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-10-10 20:19:36
+ * @LastEditTime: 2024-10-11 09:24:40
  * @FilePath: \ftthree\src\Entity\Other\weather.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -82,6 +82,7 @@ class Weather extends BaseObject {
     this.getObject3d().name = 'Weather';
     this.entities = [];
     this.power = 50000;
+    this.elapseTime = 0;
     this.add();
     this.getObject3d().position.set(p.x, p.y, 0);
     this.getObject3d().renderOrder = 100;
@@ -568,9 +569,10 @@ class Weather extends BaseObject {
       // }
       // eslint-disable-next-line sonarjs/no-collapsible-if
       const delta = this.clock.getDelta();
-      const elapseTime = this.clock.getElapsedTime();
+      this.elapseTime += delta;
+      // const elapseTime = this.clock.getElapsedTime();
       if (this.options.isThunder) {
-        if (elapseTime % 10 > 6 * Math.random()) {
+        if (this.elapseTime % 10 > 6 * Math.random()) {
           this.point.visible = false;
         } else {
           this.point.visible = true;
