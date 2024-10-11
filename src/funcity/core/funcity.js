@@ -24,6 +24,7 @@ import PostEffect from './PostEffect';
 import EventHandle from './eventHandle';
 import LayerHandler from './LayerHandler';
 import SkyBox from './skybox/SkyBox';
+import SkyManager from './skyManager';
 import LightHandler from './ThreeManager/LightHandler';
 import LayerClickHandle from './LayerHandler/LayerClickHandle';
 import DrawTool from './interactive/DrawTool';
@@ -217,6 +218,15 @@ export class Funcity {
         writable: false,
         configurable: false
       });
+      // 动态天空和图层
+      this.sky = new SkyManager(threeLayer);
+      threeLayer.addMesh(this.sky);
+      Object.defineProperty(viewer, 'sky', {
+        value: this.sky,
+        enumerable: false,
+        writable: false,
+        configurable: false
+      });
       window.layerClickHandle = this.layerClickHandle;
       if (handler) handler(viewer);
       this.eventHandle = new EventHandle(viewer, {
@@ -391,6 +401,7 @@ export class Funcity {
 
       // 天空盒图层
       this.skyboxLayer = new SkyBox(viewer, config.skyBox);
+
       // 环境模块
       this.envManager = new EnvManager(viewer);
       Object.keys(this.envManager).forEach((key) => {

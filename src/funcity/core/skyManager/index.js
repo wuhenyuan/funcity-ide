@@ -16,9 +16,9 @@ const Config = {
   angle: 0, // 风向角度 范围[0, 360]
   enableSunLight: true, // 是否启用太阳光
   enableCloud: true, // 是否启用云效果
-  time: 12.5, // 时间（单位时） 范围[0, 24] 日出6， 日落18
+  time: 15, // 时间（单位时） 范围[0, 24] 日出6， 日落18
   exposure: 1, // 曝光等级
-  height: 3100, // 云层高度
+  height: 1100, // 云层高度
   thickness: 0.1 // 云厚度 范围[0, 10]
 };
 
@@ -29,9 +29,10 @@ export default class SkyManager extends BaseObject {
     this.renderer = threeLayer.getThreeRenderer();
     this.scene = threeLayer.getScene();
     this.camera = threeLayer.getCamera();
-    this.node = new Group();
-    this.node.isSkyGroup = true;
-    this.node.ignoreRaycast = true;
+    this._createGroup();
+
+    this.getObject3d().isSkyGroup = true;
+    this.getObject3d().ignoreRaycast = true;
     this.sky = new Sky(
       this.renderer,
       this.scene,
@@ -40,18 +41,20 @@ export default class SkyManager extends BaseObject {
         ? `${publicPath}version-test/assets/scene/skyTextures/`
         : `http://10.0.3.243:60034/version-test/assets/scene/skyTextures/`
     );
-    this.node.add(this.skyMesh);
-    this.node.add(this.cloudMesh);
-    this.node.add(this.sky.sunLight);
-    this._initOptions({ layer: threeLayer, ...params });
+    this.skyMesh.bloom = false;
+    this.getObject3d().add(this.skyMesh);
+    this.cloudMesh.bloom = false;
+    this.getObject3d().add(this.cloudMesh);
+    this.sky.sunLight.bloom = false;
+    this.getObject3d().add(this.sky.sunLight);
+    this._initOptions({ layer: threeLayer, bloom: false, ...params });
     this.update({ enabled: true, ...params });
     this.resize(threeLayer.map.width, threeLayer.map.height);
-    this.object3d = this.node;
   }
 
   set enabled(value) {
     this._enabled = !!value;
-    this.node.visible = !!value;
+    this.getObject3d().visible = !!value;
   }
 
   get enabled() {
@@ -60,11 +63,14 @@ export default class SkyManager extends BaseObject {
 
   render() {
     if (!this.sky || !this.enabled) return;
-    this.scene.traverse((child) => {
-      if (child.isMesh) {
-        child.visible = false;
-      }
-    });
+    // this.layer.getMeshes().forEach((mesh) => {
+    //   mesh.getObject3d().visible = false;
+    // });
+    // this.scene.traverse((child) => {
+    //   if (child.isMesh) {
+    //     child.visible = false;
+    //   }
+    // });
     const z = this.layer.distanceToVector3(0, 0).x;
     const center = this.layer.map.getCenter();
     const centetpoint = this.layer.coordinateToVector3([center.x, center.y], z);
@@ -73,11 +79,15 @@ export default class SkyManager extends BaseObject {
     const formerposition = new Vector3().setFromMatrixPosition(this.sky.camera.matrix);
     this.sky.camera.position.set(formerposition.x, formerposition.y, formerposition.z);
     this.sky.render();
-    this.scene.traverse((child) => {
-      if (child.isMesh) {
-        child.visible = true;
-      }
-    });
+    // this.scene.traverse((child) => {
+    //   if (child.isMesh) {
+    //     child.visible = true;
+    //   }
+    // });
+    // this.layer.getMeshes().forEach((mesh) => {
+    //   mesh.getObject3d().visible = true;
+    //   mesh.getObject3d().visible = mesh.isVisible();
+    // });
   }
 
   _animation() {
