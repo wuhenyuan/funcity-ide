@@ -284,76 +284,76 @@
           ></el-switch>
         </el-form-item> -->
         <!-- 2024/03/05  新增水体配置-->
-        <el-form-item label="环境贴图">
-          <div class="flex flex-100 uvFilter-content">
-            <div class="upload-box upload-box-small flex-50">
+        <el-form-item label="基础贴图">
+          <div class="flex flex-100">
+            <div class="upload-box">
               <ft-upload
                 v-model="polygonStyle.reflectionMap"
                 :multiple="false"
-                size="small"
-                :accept="['.jpg', '.jpeg', '.png']"
-                bottomLabel="反射"
-                resourceType="1"
                 :showFileList="false"
                 :resouceUpload="true"
+                size="small"
+                :accept="['.jpg', '.jpeg', '.png']"
+                resourceType="1"
                 @change="handleChange('reflectionMap', polygonStyle.reflectionMap)"
               />
             </div>
-            &nbsp;
-            <div class="upload-box upload-box-small flex-50">
-              <ft-upload
-                v-model="polygonStyle.refractionMap"
-                :multiple="false"
-                :showFileList="false"
-                :resouceUpload="true"
-                size="small"
-                :accept="['.jpg', '.jpeg', '.png']"
-                bottomLabel="折射"
-                resourceType="1"
-                @change="handleChange('refractionMap', polygonStyle.refractionMap)"
-              />
-            </div>
           </div>
         </el-form-item>
-        <el-form-item label="法向图">
-          <div class="flex flex-100 uvFilter-content">
-            <div class="upload-box upload-box-small flex-50">
-              <ft-upload
-                v-model="polygonStyle.reflectionNormal"
-                :multiple="false"
-                size="small"
-                :accept="['.jpg', '.jpeg', '.png']"
-                bottomLabel="反射"
-                resourceType="1"
-                :showFileList="false"
-                :resouceUpload="true"
-                @change="handleChange('reflectionNormal', polygonStyle.reflectionNormal)"
-              />
-            </div>
-            &nbsp;
-            <div class="upload-box upload-box-small flex-50">
-              <ft-upload
-                v-model="polygonStyle.refractionNormal"
-                :multiple="false"
-                :showFileList="false"
-                :resouceUpload="true"
-                size="small"
-                :accept="['.jpg', '.jpeg', '.png']"
-                bottomLabel="折射"
-                resourceType="1"
-                @change="handleChange('refractionNormal', polygonStyle.refractionNormal)"
-              />
-            </div>
-          </div>
-        </el-form-item>
-        <el-form-item label="重复倍数">
+        <el-form-item label="基础贴图强度">
           <ft-slider-input
             :min="0"
             :max="10"
             :step="0.1"
             showInput
-            v-model="polygonStyle.waterScale"
-            @change="handleChange('waterScale', polygonStyle.waterScale)"
+            v-model="polygonStyle.baseStrength"
+            @change="handleChange('baseStrength', polygonStyle.baseStrength)"
+          />
+        </el-form-item>
+        <el-form-item label="法向图">
+          <div class="flex flex-100">
+            <div class="upload-box">
+              <ft-upload
+                v-model="polygonStyle.reflectionNormal"
+                :multiple="false"
+                :showFileList="false"
+                :resouceUpload="true"
+                size="small"
+                :accept="['.jpg', '.jpeg', '.png']"
+                resourceType="1"
+                @change="handleChange('reflectionNormal', polygonStyle.reflectionNormal)"
+              />
+            </div>
+          </div>
+        </el-form-item>
+        <!-- <el-form-item label="法线强度">
+          <ft-slider-input
+            :min="0"
+            :max="10"
+            :step="0.1"
+            showInput
+            v-model="polygonStyle.normalStrength"
+            @change="handleChange('normalStrength', polygonStyle.normalStrength)"
+          />
+        </el-form-item> -->
+        <el-form-item label="波浪密度">
+          <ft-slider-input
+            :min="0"
+            :max="100"
+            :step="0.1"
+            showInput
+            v-model="polygonStyle.waveDensity"
+            @change="handleChange('waveDensity', polygonStyle.waveDensity)"
+          />
+        </el-form-item>
+        <el-form-item label="波浪深度">
+          <ft-slider-input
+            :min="0"
+            :max="500"
+            :step="0.1"
+            showInput
+            v-model="polygonStyle.waveDepth"
+            @change="handleChange('waveDepth', polygonStyle.waveDepth)"
           />
         </el-form-item>
         <el-form-item label="颜色叠加">

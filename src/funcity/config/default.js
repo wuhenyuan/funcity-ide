@@ -630,18 +630,16 @@ export const PolygonGeojsonRightOptions = {
     // 离地高度(defaultAltitude)
     altitudeAddkey: '无', // 加上字段 跟拔高设置一样
     altitude: 0,
-    opacity: 1, // 透明度
-    waterScale: 1.5, // 重复倍数，取值范围，0.1-10
-    waterSpeed: 0.2, // 水体速度，取值范围，0-1
-    waterDirection: 0, // 水体方向，取值范围，0-360，单位度
-    // [可选] 默认为 [0.1451, 0.2588, 0.4863, 1]
-    waterColor: 'rgb(40,180,233)', // 水体基础色，归一化的4位数组 颜色叠加
-    reflectionNormal: '', // 反射法线纹理地址 法相图
-    refractionNormal: '', // 折射法线纹理地址 法相图
-    reflectionMap: '', // 反射纹理 环境贴图
-    refractionMap: '' // 折射纹理  环境贴图
-    // flowMap: water // 流动贴图
+    waveDensity: 0.3, // 波浪密度
+    waveDepth: 1, // 波浪深度
+    baseStrength: 0.01, // 基础贴图强度
+    waterSpeed: 0.03, // 水体速度，取值范围，0-1 替换默认值
+    waterDirection: 180, // 水体方向，取值范围，0-360，单位度 替换默认值
+    waterColor: 'rgb(53,53,53)', // 水体基础色，归一化的4位数组 颜色叠加 替换默认值
+    reflectionNormal: '', // 反射法线纹理地址 替换默认值
+    reflectionMap: '' // 基础贴图 替换默认值
   },
+  // 没有使用
   oceanStyle: {
     textureWidth: 512,
     textureHeight: 512,
