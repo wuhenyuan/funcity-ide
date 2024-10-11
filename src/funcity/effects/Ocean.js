@@ -330,7 +330,7 @@ class Ocean extends BaseObject {
       reflectionNormal, // 反射法线纹理地址
       reflectionMap // 基础贴图
     } = opts.options;
-
+    window.opts = opts;
     // 初始化纹理加载器
     const textureLoader = new THREE.TextureLoader();
 
@@ -355,33 +355,32 @@ class Ocean extends BaseObject {
       this.waterMaterial.map = tReflectionMap;
     }
 
-    // 设置水体颜色，处理颜色的默认值
-    const newWaterColor = waterColor !== undefined ? waterColor : [0.21, 0.21, 0.21, 1];
-    this.setWaterColor(newWaterColor);
-
-    // 设置波浪密度和深度，处理默认值
-    const newWaveDensity = waveDensity !== undefined ? waveDensity : 0.03;
-    this.waterMaterial.normalMap.repeat.set(newWaveDensity, newWaveDensity);
-
-    const newWaveDepth = waveDepth !== undefined ? waveDepth : 1;
-    this.waterMaterial.normalScale.set(newWaveDepth, newWaveDepth);
-
-    // 设置基础贴图强度
-    const newBaseStrength = baseStrength !== undefined ? baseStrength : 1;
-    this.waterMaterial.map.repeat.set(newBaseStrength, newBaseStrength);
-
     // 加载并设置反射法线贴图
     if (reflectionNormal) {
       const nMap0 = this.loadTexture(reflectionNormal);
       this.waterMaterial.normalMap = nMap0;
     }
+    // 设置水体颜色，处理颜色的默认值
+    const newWaterColor = waterColor ?? [0.21, 0.21, 0.21, 1];
+    this.setWaterColor(newWaterColor);
+
+    // 设置波浪密度和深度，处理默认值
+    const newWaveDensity = waveDensity ?? 0.02;
+    this.waterMaterial.normalMap.repeat.set(newWaveDensity, newWaveDensity);
+
+    const newWaveDepth = waveDepth ?? 0.5;
+    this.waterMaterial.normalScale.set(newWaveDepth, newWaveDepth);
+
+    // 设置基础贴图强度
+    const newBaseStrength = baseStrength ?? 1;
+    this.waterMaterial.map.repeat.set(newBaseStrength, newBaseStrength);
 
     // 设置水体方向，处理默认值
-    const newWaterDirection = waterDirection !== undefined ? waterDirection : 180;
+    const newWaterDirection = waterDirection ?? 180;
     this.setWaterDirection(newWaterDirection);
 
     // 设置水体流速，处理默认值
-    const newWaterSpeed = waterSpeed !== undefined ? waterSpeed : 0.003;
+    const newWaterSpeed = waterSpeed / 1000 ?? 1;
     this.setWaterSpeed(newWaterSpeed);
 
     return waters;
@@ -424,90 +423,6 @@ class Ocean extends BaseObject {
       waterElements._speed = waterSpeed;
     }
   }
-
-  // createWater(geometry, opts) {
-  //   // 从opts.options中解构出水体效果所需的各种参数
-  //   const {
-  //     waveDensity, // 波浪密度
-  //     waveDepth, // 波浪深度
-  //     baseStrength, // 基础贴图强度
-  //     waterSpeed, // 水体速度，取值范围，0-1
-  //     waterDirection, // 水体方向，取值范围，0-360，单位度
-  //     waterColor, // 水体基础色，归一化的4位数组 颜色叠加
-  //     reflectionNormal, // 反射法线纹理地址 法相图
-  //     reflectionMap // 基础贴图
-  //   } = opts.options;
-  //   window.opts = opts;
-  //   const textureLoader = new THREE.TextureLoader();
-  //   this.waterMaterial = new MeshWaterMaterial(
-  //     {
-  //       map: textureLoader.load(waterMap),
-  //       normalMap: textureLoader.load(waterNormal)
-  //     },
-  //     this.viewer
-  //   );
-
-  //   const waters = new THREE.Mesh(geometry, this.waterMaterial);
-  //   // 设置水流缩放
-  //   waters.material = this.waterMaterial;
-  //   // 法线贴图
-  //   waters.material.normalMap.wrapS = THREE.RepeatWrapping;
-  //   waters.material.normalMap.wrapT = THREE.RepeatWrapping;
-  //   waters.material.map.wrapS = THREE.RepeatWrapping;
-  //   waters.material.map.wrapT = THREE.RepeatWrapping;
-  //   // 基础贴图
-  //   let tReflectionMap = null;
-  //   if (reflectionMap) {
-  //     tReflectionMap = textureLoader.load(setMinioUrl(reflectionMap, this.viewer.baseUrl));
-  //     tReflectionMap.wrapS = THREE.RepeatWrapping;
-  //     tReflectionMap.wrapT = THREE.RepeatWrapping;
-  //     this.waterMaterial.map = tReflectionMap;
-  //   }
-  //   // 颜色缓存处理
-  //   if (waterColor) {
-  //     const newColor =
-  //       waterColor !== undefined ? new THREE.Color(waterColor) : new THREE.Color(0x353535);
-  //     this.waterMaterial.setRampColor(newColor);
-  //     this.waterMaterial.needsUpdate = true;
-  //   }
-  //   // 波浪密度
-  //   if (waveDensity) {
-  //     const nwewaveDensity = waveDensity !== undefined ? waveDensity : 0.03;
-  //     this.waterMaterial.normalMap.repeat.set(nwewaveDensity, nwewaveDensity);
-  //   }
-  //   // 波浪密度
-  //   if (waveDepth) {
-  //     const nwewaveDepth = waveDepth !== undefined ? waveDepth : 1;
-  //     this.waterMaterial.normalScale.set(nwewaveDepth, nwewaveDepth);
-  //   }
-  //   // 波浪密度
-  //   if (baseStrength) {
-  //     const newbaseStrength = baseStrength !== undefined ? baseStrength : 1;
-  //     this.waterMaterial.map.repeat.set(newbaseStrength, newbaseStrength);
-  //   }
-  //   let nMap0 = null;
-  //   // 凹凸法线贴图
-  //   if (reflectionNormal) {
-  //     nMap0 = textureLoader.load(setMinioUrl(reflectionNormal, this.viewer.baseUrl));
-  //     nMap0.wrapS = THREE.RepeatWrapping;
-  //     nMap0.wrapT = THREE.RepeatWrapping;
-  //     this.waterMaterial.normalMap = nMap0;
-  //   }
-  //   // 方向
-  //   if (waterDirection) {
-  //     const newwaterDirection = waterDirection !== undefined ? waterDirection : 180;
-  //     const radian = THREE.MathUtils.degToRad(newwaterDirection);
-  //     this.waterMaterial.normalMap.rotation = radian;
-  //     // this.water.material.needsUpdate = true;
-  //   }
-  //   if (waterSpeed) {
-  //     const newwaterSpeed = waterSpeed !== undefined ? waterSpeed : 0.003;
-  //     const plugins = this.waterMaterial._pluginManager._activePlugins;
-  //     const waterElements = plugins.find((element) => element.name === 'WaterFlowPlugin');
-  //     waterElements._speed = newwaterSpeed;
-  //   }
-  //   return waters;
-  // }
 
   loadEnvironmentMap(envMapConfig) {
     const { path, environmentIntensity } = envMapConfig;
@@ -580,7 +495,8 @@ class Ocean extends BaseObject {
    * @param {number} value -流速
    */
   setFlowSpeed(value) {
-    this.waterElement._speed = value;
+    const scalar = 1000;
+    this.waterElement._speed = value / scalar;
   }
 
   /**
@@ -665,24 +581,6 @@ class Ocean extends BaseObject {
       default:
         break;
     }
-  }
-
-  /**
-   * 获取当前水体的材质对象。
-   * @returns {THREE.Material} 水体的材质对象。
-   */
-  getSymbol() {
-    return this.water.material;
-  }
-
-  /**
-   * 设置水体的材质。
-   * @param {THREE.Material} material - 新的材质对象。
-   * @returns {Ocean} 当前实例，以支持链式调用。
-   */
-  setSymbol(material) {
-    this.water.material = material;
-    return this;
   }
 }
 

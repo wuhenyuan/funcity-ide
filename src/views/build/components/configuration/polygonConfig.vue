@@ -369,7 +369,7 @@
         <el-form-item label="水流速度">
           <ft-slider-input
             :min="0"
-            :max="1"
+            :max="100"
             :step="0.1"
             showInput
             v-model="polygonStyle.waterSpeed"
