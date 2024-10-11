@@ -22,6 +22,7 @@ import {
 import { BaseObject } from 'maptalks.three';
 import lightSpot from '../data/texture/lightSpot1.png';
 import { MathTool } from '../utils';
+import { de } from 'element-plus/es/locale/index.mjs';
 
 export default class RiseCloudNode extends BaseObject {
   constructor(threelayer, config) {
@@ -57,7 +58,8 @@ export default class RiseCloudNode extends BaseObject {
       map: texture, // 纹理
       transparent: true, // 透明
       opacity: 0.8, // 透明度
-      depthTest: false, // 可以去掉texture的黑色背景
+      depthTest: true,
+      depthWrite: false,
       blending: AdditiveBlending, // 融合模式
       sizeAttenuation: true, // 粒子远小近大
       fog: false,
@@ -65,6 +67,7 @@ export default class RiseCloudNode extends BaseObject {
     });
     this.points = undefined;
     this._initOptions({ layer: threelayer, ...config });
+    this._createGroup();
     this.getPositions();
     this.createPoint();
     this.color = this._color;
@@ -122,7 +125,8 @@ export default class RiseCloudNode extends BaseObject {
     if (this._bounds !== value) {
       this._bounds = value;
       this.getPositions();
-      this.updateGeometry();
+      this.getObject3d().clear();
+      this.createPoint();
     }
   }
 
@@ -177,13 +181,13 @@ export default class RiseCloudNode extends BaseObject {
   }
 
   getPositions() {
-    const { bounds, maxHeight, minHeight, layer } = this;
-    this.pMaxHeight = layer.distanceToVector3(maxHeight, maxHeight).x;
-    this.pMinHeight = layer.distanceToVector3(minHeight, minHeight).x;
-    const z = layer.distanceToVector3(0, 0).x;
-    const minpoint = layer.coordinateToVector3([bounds[0], bounds[1]], z);
+    const { bounds, maxHeight, minHeight, options } = this;
+    this.pMaxHeight = options.layer.distanceToVector3(maxHeight, maxHeight).x;
+    this.pMinHeight = options.layer.distanceToVector3(minHeight, minHeight).x;
+    const z = options.layer.distanceToVector3(0, 0).x;
+    const minpoint = options.layer.coordinateToVector3([bounds[0], bounds[1]], z);
     console.log(minpoint);
-    const maxpoint = layer.coordinateToVector3([bounds[2], bounds[3]], z);
+    const maxpoint = options.layer.coordinateToVector3([bounds[2], bounds[3]], z);
     this.positionBounds = [minpoint.x, minpoint.y, maxpoint.x, maxpoint.y];
     console.log(this.positionBounds);
   }
@@ -191,7 +195,8 @@ export default class RiseCloudNode extends BaseObject {
   createPoint() {
     this.geometry = this.createGeometry(0xcccccc, this.count);
     this.points = new Points(this.geometry, this.material);
-    this.object3d = this.points;
+    this.points.renderOrder = 1;
+    this.getObject3d().add(this.points);
   }
 
   createGeometry() {
