@@ -905,6 +905,7 @@ const buildMethod = {
         store.commit('updateActiveField', {
           fields: ['waterMark'],
           values: JSON.parse(result.waterMark) ?? {
+            show: true,
             fontStyle: 'normal', // 斜体
             fontWeight: 'normal', // 加粗
             width: 400,

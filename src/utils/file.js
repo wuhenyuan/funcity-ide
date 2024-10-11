@@ -17,6 +17,7 @@ import { deleteActive } from '@/utils/auth';
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { saveAs } from 'file-saver';
 import { getCityConfig } from '@/api/build';
+import { roleEquitiesMessage } from '@/option/applicationConfig';
 
 export const downloadBase64Image = (base64, fileName) => {
   const a = document.createElement('a');
@@ -113,6 +114,7 @@ const resDownloadFile = async (folder, fileName, config) => {
    * @param exportType 导出类型 0-应用文件；1-离线文件；2-本地Nginx服务器；3-客户端exe程序；4-三维场景
    * @param domain 场景类型 scene-三维场景；large_screen-大屏应用;city 城市场景
    * @param name 场景名称
+   * @param applicationCode 应用编码
    * @returns 输出一个zip包地址
    */
   const params = {
@@ -121,7 +123,8 @@ const resDownloadFile = async (folder, fileName, config) => {
     id: config.id,
     exportType: config.exportType,
     domain: 'cityScene',
-    name: config.name
+    name: config.name,
+    applicationCode: 'City'
   };
   // eslint-disable-next-line no-return-await
   return await downloadFile(params).then(async (res) => {
@@ -287,10 +290,19 @@ const outputZip = async (mode, outputType) => {
   });
 };
 
-export const outputExportFile = async (id, name, type) => {
+export const outputExportFile = async (id, name, type, application) => {
   outputName = name || 'FunCity';
   const outputType = type || 'package';
   let data = null;
+  const { exportCity, userName } = application.userInfo;
+  const { exportCityScenesNum } = application;
+  if (JSON.parse(exportCity).length === exportCityScenesNum && !exportCity.includes(id)) {
+    await roleEquitiesMessage({
+      msg: `当前该用户【${userName}】已无导出City次数！`,
+      btn: '立即升级'
+    });
+    return;
+  }
   setExportNotify(true, outputName, 0);
   getCityConfig(id).then((res) => {
     data = res.data.result;

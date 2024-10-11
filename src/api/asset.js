@@ -249,7 +249,7 @@ export const getJSFile = (url) =>
  */
 export const downloadFile = (formData) =>
   request({
-    url: '/bi-system/minio/downloadFile',
+    url: '/online/minioAgg/downloadFile',
     method: 'post',
     timeout: 0,
     data: formData

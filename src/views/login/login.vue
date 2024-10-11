@@ -149,7 +149,7 @@ const loginMethod = {
       const { result, message, code } = res.data;
       if (code === 200) {
         const params = cloneDeep(result);
-        delete params.userInfo;
+        // delete params.userInfo;
         store.commit('updateActiveField', {
           fields: ['infoByApplication'],
           values: [params]

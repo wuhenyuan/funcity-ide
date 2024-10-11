@@ -172,7 +172,8 @@ export default class DataGenerator {
   static generateRainDefault() {
     const defaultData = cloneDeep(WeatherConfig);
     defaultData.rightSideOptions = cloneDeep(RainConfig);
-    console.log(defaultData);
+    const { x, y } = window.map.getCenter();
+    defaultData.rightSideOptions.position = [x, y, 10000]
     return defaultData;
   }
 
@@ -181,6 +182,8 @@ export default class DataGenerator {
     defaultData.dataType = 'snow';
     defaultData.name = '雪';
     defaultData.rightSideOptions = cloneDeep(SnowConfig);
+    const { x, y } = window.map.getCenter();
+    defaultData.rightSideOptions.position = [x, y, 10000]
     return defaultData;
   }
 }
