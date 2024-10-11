@@ -27,7 +27,7 @@ export const getUserRole = () => {
     let params = {};
     if (code === 200) {
       params = cloneDeep(result);
-      delete params.userInfo;
+      // delete params.userInfo;
     } else {
       ElMessage.error(message);
     }

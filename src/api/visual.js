@@ -48,7 +48,7 @@ export const getOpenCheck = (params, showLoading = false) => {
 // 访问分享的city
 export const getOpenCity = (params, showLoading = false) => {
   return request({
-    url: `/bi-system/tCityScenes/auth/open/city`,
+    url: `/online/tCityScenesAgg/auth/open/city`,
     method: 'post',
     data: params,
     config: { showLoading }
