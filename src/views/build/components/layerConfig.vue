@@ -627,7 +627,7 @@
                 :min="-180"
                 :max="180"
                 v-model="state.data.rightSideOptions.center.x"
-                @change="handleChange('center', state.data.rightSideOptions.center, _)"
+                @change="handleChange('center', state.data.rightSideOptions, _)"
                 :controls="false"
               />
             </el-form-item>
@@ -637,7 +637,7 @@
                 :min="-180"
                 :max="180"
                 v-model="state.data.rightSideOptions.center.y"
-                @change="handleChange('center', state.data.rightSideOptions.center, _)"
+                @change="handleChange('center', state.data.rightSideOptions, _)"
                 :controls="false"
               />
             </el-form-item>
@@ -645,7 +645,7 @@
               <ft-input
                 type="number"
                 v-model="state.data.rightSideOptions.center.z"
-                @change="handleChange('center', state.data.rightSideOptions.center, _)"
+                @change="handleChange('center', state.data.rightSideOptions, _)"
                 :controls="false"
               />
             </el-form-item>
@@ -656,7 +656,7 @@
               :min="0"
               :max="300"
               :showInput="true"
-              @change="handleChange('range', state.data.rightSideOptions.range, _)"
+              @change="handleChange('range', state.data.rightSideOptions, _)"
             ></ft-slider-input>
           </el-form-item>
           <el-form-item label="垂直范围">
@@ -665,7 +665,7 @@
               :min="0"
               :max="100"
               :showInput="true"
-              @change="handleChange('height', state.data.rightSideOptions.height, _)"
+              @change="handleChange('height', state.data.rightSideOptions, _)"
             ></ft-slider-input>
           </el-form-item>
           <el-form-item label="粒子数量">
@@ -717,7 +717,7 @@
                 v-model="state.data.rightSideOptions.center.x"
                 type="number"
                 :min="-180"
-                @change="handleChange('center', state.data.rightSideOptions.center, _)"
+                @change="handleChange('center', state.data.rightSideOptions, _)"
                 :controls="false"
               />
             </el-form-item>
@@ -726,7 +726,7 @@
                 v-model="state.data.rightSideOptions.center.y"
                 type="number"
                 :max="180"
-                @change="handleChange('center', state.data.rightSideOptions.center, _)"
+                @change="handleChange('center', state.data.rightSideOptions, _)"
                 :controls="false"
               />
             </el-form-item>
@@ -734,7 +734,7 @@
               <ft-input
                 v-model="state.data.rightSideOptions.center.z"
                 type="number"
-                @change="handleChange('center', state.data.rightSideOptions.center, _)"
+                @change="handleChange('center', state.data.rightSideOptions, _)"
                 :controls="false"
               />
             </el-form-item>
@@ -750,7 +750,7 @@
                 :resouceUpload="true"
                 resourceType="1"
                 systemResouce="[2,5]"
-                @change="handleChange('imgurl', state.data.rightSideOptions.imgurl, _)"
+                @change="handleChange('imgurl', state.data.rightSideOptions, _)"
               />
             </div>
           </el-form-item>
@@ -760,33 +760,43 @@
               :min="0"
               :max="300"
               :showInput="true"
-              @change="handleChange('range', state.data.rightSideOptions.range, _)"
+              @change="handleChange('range', state.data.rightSideOptions, _)"
             />
           </el-form-item>
           <el-form-item label="密度">
             <ft-slider-input
               v-model="state.data.rightSideOptions.count"
               :min="0"
-              :max="5000"
-              :step="100"
+              :max="100"
+              :step="1"
               :showInput="true"
-              @change="handleChange('count', state.data.rightSideOptions.count, _)"
+              @change="handleChange('count', state.data.rightSideOptions, _)"
           /></el-form-item>
           <el-form-item label="速度">
             <ft-slider-input
               v-model="state.data.rightSideOptions.speed"
               :min="0"
-              :max="100"
+              :max="1"
+              :step="0.01"
               :showInput="true"
-              @change="handleChange('speed', state.data.rightSideOptions.speed, _)"
+              @change="handleChange('speed', state.data.rightSideOptions, _)"
           /></el-form-item>
-          <el-form-item label="线长度">
+          <el-form-item label="线大小">
             <ft-slider-input
               v-model="state.data.rightSideOptions.size"
               :min="0"
               :max="100"
+              :step="1"
               :showInput="true"
-              @change="handleChange('size', state.data.rightSideOptions.size, _)"
+              @change="handleChange('speed', state.data.rightSideOptions, _)"
+          /></el-form-item>
+          <el-form-item label="线长度">
+            <ft-slider-input
+              v-model="state.data.rightSideOptions.lineLength"
+              :min="0"
+              :max="100"
+              :showInput="true"
+              @change="handleChange('size', state.data.rightSideOptions, _)"
           /></el-form-item>
         </el-collapse-item>
       </el-collapse>

@@ -11,6 +11,7 @@ import {
 import { MathTool } from '../utils';
 import { BaseObject } from 'maptalks.three';
 import skyFlyLine from '../data/texture/skyFlyLine.png';
+import { setMinioUrl } from '../config';
 
 export default class SkyFlyLineNode extends BaseObject {
   /**
@@ -31,7 +32,7 @@ export default class SkyFlyLineNode extends BaseObject {
       imgurl: skyFlyLine,
       count: 2,
       lineNum: 200,
-      scale: 5,
+      scale: 50,
       height: 0
     };
     const curOpt = { ...baseOpt, ...options };
@@ -43,7 +44,13 @@ export default class SkyFlyLineNode extends BaseObject {
     this.layer = threelayer;
     this._initOptions(curOpt);
     this.getPositions();
-    this.object3d = this.createLineGroup(curOpt);
+    this.lineGroup = new Group();
+    this.lineGroup.name = 'lineGroup';
+    this.createLineGroup(curOpt).forEach((mesh) => {
+      this.lineGroup.add(mesh);
+    });
+    this.object3d = this.lineGroup;
+    console.log(this.object3d);
   }
 
   get entities() {
@@ -61,7 +68,7 @@ export default class SkyFlyLineNode extends BaseObject {
   set lineGroup(value) {
     this._lineGroup = value;
     if (value) {
-      this.add(value);
+      // this.add(value);
       this._isReady = true;
     }
   }
@@ -157,7 +164,7 @@ export default class SkyFlyLineNode extends BaseObject {
     this.numMap[i] = new TextureLoader().load(this.imgUrl);
     this.numMap[i].wrapS = RepeatWrapping;
     this.numMap[i].wrapT = RepeatWrapping;
-    this.numMap[i].repeat.set(1, this.count);
+    this.numMap[i].repeat.set(1, 150 / this.lineLenght);
     this.numMap[i].offset.y = Math.random();
   }
 
@@ -174,16 +181,20 @@ export default class SkyFlyLineNode extends BaseObject {
   }
 
   createLineGroup(data) {
-    const { count, lineNum, scale, imgurl, height } = data;
+    const { count, lineNum, scale, imgurl, height, lineLength } = data;
     this.count = count;
     this.lineNum = lineNum;
     this.lineScale = scale;
-    this.imgUrl = imgurl;
+    this.lineLenght = lineLength;
+    this.imgUrl = setMinioUrl(
+      imgurl,
+      window.viewer ? window.viewer.baseUrl : window.funcity.viewer.baseUrl
+    );
     this.numMap = new Array(this.lineNum);
-    const lineGroup = new Group();
-    lineGroup.name = 'lineGroup';
+
+    const linearr = [];
     for (let i = 0; i < this.lineNum; i += 1) {
-      const planeheight = this.layer.distanceToVector3(128 * this.count, 128 * this.count).x;
+      const planeheight = this.layer.distanceToVector3(height, height).x;
       const geometry = new PlaneGeometry(0.01, planeheight);
       const material = this.getMaterial(i);
       const [x1, y1, x2, y2] = this.positionBounds;
@@ -191,48 +202,36 @@ export default class SkyFlyLineNode extends BaseObject {
       const positionz = MathTool.randomNum(y1, y2, 6);
       const mesh = new Mesh(geometry, material);
       mesh.rotation.set(Math.PI / 2, 0, 0);
-      const z = this.layer.distanceToVector3(
-        height + 64 * this.count * this.lineScale,
-        height + 64 * this.count * this.lineScale
-      ).x;
+      const z = this.layer.distanceToVector3(0, 0).x;
       mesh.position.set(positionx, positionz, z); // 相机y轴
       mesh.scale.set(this.lineScale, this.lineScale, this.lineScale);
       mesh.renderOrder = 21;
       mesh.layers.enable(1);
-      lineGroup.add(mesh);
+      linearr.push(mesh);
     }
-    console.log(lineGroup);
-    return lineGroup;
+    return linearr;
   }
 
   update(data) {
     // dispose
-    this.entities.pop();
-    this.remove(this.lineGroup);
-    this.lineGroup = null;
+    console.log(1111);
+    this.lineGroup.clear();
     this.numMap = null;
     // create
     if (data) {
       this.options = { ...this.options, ...data };
+      this.options.rightSideOptions = data;
       this.getPositions();
-      const lineGroup = this.createLineGroup(this.options);
-      this.entities.push(lineGroup);
-      const scene = this.layer.getScene();
-      scene.traverse((group) => {
-        if (group.isGroup && group.name === 'lineGroup') {
-          scene.remove(group);
-        }
+      this.createLineGroup(this.options).forEach((mesh) => {
+        this.lineGroup.add(mesh);
       });
-      scene.add(lineGroup);
-      this.object3d = lineGroup;
-      this.lineGroup = lineGroup;
     }
   }
 
   _animation() {
     if (this.numMap && this.numMap.length === this.lineNum) {
       for (let i = 0; i < this.lineNum; i += 1) {
-        this.numMap[i].offset.y += -0.005;
+        this.numMap[i].offset.y += -(0.01 * this.options.speed);
       }
     }
   }

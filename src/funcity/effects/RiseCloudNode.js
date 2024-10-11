@@ -131,11 +131,9 @@ export default class RiseCloudNode extends BaseObject {
   }
 
   set minHeight(value) {
-    if (this._minHeight !== value) {
-      this._minHeight = value;
-      this.getPositions();
-      this.updateGeometry();
-    }
+    this._minHeight = value;
+    this.getPositions();
+    this.updateGeometry();
   }
 
   get count() {
@@ -146,6 +144,7 @@ export default class RiseCloudNode extends BaseObject {
     if (this._count !== value) {
       this._count = value;
       this.updateGeometry();
+      this.updateColor();
     }
   }
 
@@ -154,11 +153,9 @@ export default class RiseCloudNode extends BaseObject {
   }
 
   set maxHeight(value) {
-    if (this._maxHeight !== value) {
-      this.getPositions();
-      this.updateGeometry();
-    }
     this._maxHeight = value;
+    this.getPositions();
+    this.updateGeometry();
   }
 
   get size() {

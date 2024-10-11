@@ -46,7 +46,7 @@ export default () => {
           labor.update(n.name, n.value);
         }
       }
-      if (['ModelLayer', 'Weather'].includes(curLayer.type)) {
+      if (['ModelLayer', 'Weather', 'spaceEffects'].includes(curLayer.type)) {
         const labor = window.funcity.layerHandler.getLaborByType(curLayer);
         labor.update(curLayer.id, n.name, n.value);
       }
