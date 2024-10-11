@@ -83,8 +83,10 @@ class SpaceEffectsLayer {
       ],
       imgurl: rightSideOptions.imgurl,
       speed: rightSideOptions.speed,
-      count: rightSideOptions.count,
-      size: rightSideOptions.size
+      lineNum: rightSideOptions.count,
+      scale: rightSideOptions.size,
+      lineLength: rightSideOptions.lineLength,
+      height: 300
     };
     return new SkyFlyLineNode(this.viewer.threeLayer, newConfig);
   }
@@ -99,11 +101,26 @@ class SpaceEffectsLayer {
     const curLayer = this.effects[id];
     if (!curLayer) return;
     if (curLayer.options.layerType === 'SkyFlyLine') {
-      curLayer.update(value);
+      const newConfig = {
+        ...value,
+        bounds: [
+          value.center.x - value.range / 1000,
+          value.center.y - value.range / 1000,
+          value.center.x + value.range / 1000,
+          value.center.y + value.range / 1000
+        ],
+        imgurl: value.imgurl,
+        speed: value.speed,
+        lineNum: value.count,
+        lineLength: value.lineLength,
+        scale: value.size,
+        height: 300
+      };
+      curLayer.update(newConfig);
     } else {
       let newConfig = null;
-      const center = value.center;
       if (value.range) {
+        const center = value.center;
         newConfig = {
           bounds: [
             center.x - value.range / 1000,
@@ -118,12 +135,12 @@ class SpaceEffectsLayer {
           size: value.size
         };
       }
-
+      console.log(newConfig);
       let curcolor = null;
-      if (key === 'color') {
-        const newcolor = Object.keys(value.colors).map((colorkey) => {
+      if (key === 'colors') {
+        const newcolor = Object.keys(value).map((colorkey) => {
           return {
-            color: value.colors[key],
+            color: value[colorkey],
             per: colorkey * 100
           };
         });
@@ -136,6 +153,7 @@ class SpaceEffectsLayer {
       switch (key) {
         case 'center':
           curLayer.bounds = newConfig.bounds;
+          curLayer.options.rightSideOptions.center = value.center;
           break;
         case 'range':
           curLayer.bounds = newConfig.bounds;
@@ -145,16 +163,17 @@ class SpaceEffectsLayer {
           curLayer.maxHeight = newConfig.maxHeight;
           break;
         case 'size':
-          curLayer.size = newConfig.size;
+          curLayer.size = value;
           break;
         case 'speed':
-          curLayer.speed = newConfig.speed;
+          curLayer.speed = value;
           break;
         case 'count':
-          curLayer.count = newConfig.count;
+          curLayer.count = value;
           break;
-        case 'color':
+        case 'colors':
           curLayer.color = curcolor;
+          this._color = curcolor;
           break;
         default:
           break;
@@ -222,7 +241,12 @@ class SpaceEffectsLayer {
     const model = this.effects[id];
     if (!model) return;
     this.viewer.threeLayer.removeMesh(model);
-    model.getObject3d().children[0].dispose();
+    model.getObject3d().traverse((child) => {
+      if (child.isMesh) {
+        child.geometry.dispose();
+        child.material.dispose();
+      }
+    });
     delete this.effects[id];
   }
 }
