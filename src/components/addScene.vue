@@ -69,6 +69,7 @@ const sceneModel = reactive({
   ]
 });
 const waterMarkInfo = {
+  show: true,
   fontStyle: 'normal', // 斜体
   fontWeight: 'normal', // 加粗
   width: 400,
