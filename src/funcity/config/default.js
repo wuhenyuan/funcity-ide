@@ -630,10 +630,10 @@ export const PolygonGeojsonRightOptions = {
     // 离地高度(defaultAltitude)
     altitudeAddkey: '无', // 加上字段 跟拔高设置一样
     altitude: 0,
-    waveDensity: 0.3, // 波浪密度
+    waveDensity: 0.02, // 波浪密度
     waveDepth: 1, // 波浪深度
     baseStrength: 0.01, // 基础贴图强度
-    waterSpeed: 0.03, // 水体速度，取值范围，0-1 替换默认值
+    waterSpeed: 1, // 水体速度，取值范围，0-1 替换默认值
     waterDirection: 180, // 水体方向，取值范围，0-360，单位度 替换默认值
     waterColor: 'rgb(53,53,53)', // 水体基础色，归一化的4位数组 颜色叠加 替换默认值
     reflectionNormal: '', // 反射法线纹理地址 替换默认值
