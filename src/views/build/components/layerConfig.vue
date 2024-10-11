@@ -650,7 +650,7 @@
               />
             </el-form-item>
           </el-collapse-item>
-          <el-form-item label="水平范围(公里)">
+          <el-form-item label="水平范围">
             <ft-slider-input
               v-model="state.data.rightSideOptions.range"
               :min="0"
@@ -659,7 +659,7 @@
               @change="handleChange('range', state.data.rightSideOptions.range, _)"
             ></ft-slider-input>
           </el-form-item>
-          <el-form-item label="垂直范围(公里)">
+          <el-form-item label="垂直范围">
             <ft-slider-input
               v-model="state.data.rightSideOptions.height"
               :min="0"
@@ -754,7 +754,7 @@
               />
             </div>
           </el-form-item>
-          <el-form-item label="范围(公里)">
+          <el-form-item label="范围">
             <ft-slider-input
               v-model="state.data.rightSideOptions.range"
               :min="0"
