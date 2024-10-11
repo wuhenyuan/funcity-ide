@@ -2,8 +2,8 @@
 /*
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-07-27 11:08:25
- * @LastEditors: aoyaZY 3284002331@qq.com
- * @LastEditTime: 2024-10-11 11:27:59
+ * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2024-10-11 12:11:00
  * @FilePath: \ftthree\src\Entity\Other\weather.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -58,7 +58,7 @@ class Weather extends BaseObject {
     const p = layer.coordinateToVector3(
       options.position || [114.05430127922068, 22.541505031612218, 400]
     );
-    let alt = options.position ? options.position[2] : 400;
+    let alt = (options.position ? options.position[2] : 400) * 1000;
     alt = layer.altitudeToVector3(alt, alt).x;
     this.position = [0, 0, alt];
     // this.position = options.position;
@@ -181,8 +181,8 @@ class Weather extends BaseObject {
         map: texture, // 纹理
         transparent: true, // 透明
         opacity: 0.6, // 透明度
-        depthTest: false, // 可以去掉texture的黑色背景
-        depthWrite: false, // 可以去掉texture的黑色背景
+        depthTest: true, // 可以去掉texture的黑色背景
+        depthWrite: true, // 可以去掉texture的黑色背景
         blending: THREE.AdditiveBlending, // 融合模式
         sizeAttenuation: this.options.sizeAttenuation, // 粒子远小近大
         alphaTest: 0.1
@@ -510,7 +510,7 @@ class Weather extends BaseObject {
     // 更新位置：
     if (key === 'position') {
       const p = this.options.layer.coordinateToVector3(value);
-      const alt = this.options.layer.altitudeToVector3(value[2], value[2]).x;
+      const alt = this.options.layer.altitudeToVector3(value[2] * 1000, value[2] * 1000).x;
       this.position = [0, 0, alt];
       if (value[2] !== this.options.position[2]) {
         this.options.position = JSON.parse(JSON.stringify(value));
@@ -586,7 +586,7 @@ class Weather extends BaseObject {
       this.elapseTime += delta;
       // const elapseTime = this.clock.getElapsedTime();
       if (this.options.isThunder) {
-        if (this.elapseTime % 10 > 6 * Math.random()) {
+        if (this.elapseTime % 10 > 3 * Math.random()) {
           this.point.visible = false;
         } else {
           this.point.visible = true;
@@ -639,6 +639,17 @@ class Weather extends BaseObject {
         velBufferAttr.needsUpdate = true;
       });
     }
+  }
+
+  destroy() {
+    this.object3d.traverse((v) => {
+      if (v.geometry) {
+        v.geometry.dispose();
+      }
+      if (v.material) {
+        v.material.dispose();
+      }
+    });
   }
 }
 
