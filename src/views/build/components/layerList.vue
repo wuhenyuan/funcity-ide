@@ -227,7 +227,10 @@ const layers = {
   getNodeIcon: (res) => {
     const { type, dataType } = res;
     let params = null;
-    const modelType = ['ModelLayer', 'GaussianSplatsLayer', 'spaceEffects', 'Weather'];
+    // 模型类型
+    const modelType = ['ModelLayer', 'GaussianSplatsLayer'];
+    // 特效类型
+    const effectType = ['spaceEffects', 'Weather'];
     // 底图
     if (type === 'TileLayer') {
       params = 'iconfont-exportPic';
@@ -247,6 +250,8 @@ const layers = {
       }
     } else if (modelType.includes(type)) {
       params = 'iconfont-model';
+    } else if (effectType.includes(type)) {
+      params = 'iconfont-xiaoguo';
     } else if (res.layers) {
       params = 'iconfont-folder-close';
     }
@@ -520,7 +525,7 @@ onMounted(() => {
   padding-right: 10px;
 }
 :deep(.node-icon) {
-  font-size: 10px;
+  font-size: 13px;
   margin-right: 6px;
   color: var(--system-color);
 }
