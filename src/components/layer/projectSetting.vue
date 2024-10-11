@@ -45,7 +45,7 @@
           />
         </div>
       </div>
-      <div class="setting-content-title" v-if="false">
+      <div class="setting-content-title" v-if="store.state.active.infoByApplication.cityWatermark">
         启动水印
         <el-switch
           class="switch-auto-save"
@@ -53,7 +53,16 @@
           @change="handleSave('waterMark', 'show', state.waterMark.show)"
         />
       </div>
-      <template v-if="state.waterMark.show">
+      <div v-else>
+        <el-button
+          class="purple watermark-button"
+          @click="window.open(process.env.VITE_APP_WEBSITE_PAY)"
+        >
+          <span class="iconfont iconfont-qushuiyin fs-12"></span>
+          去水印
+        </el-button>
+      </div>
+      <template v-if="store.state.active.infoByApplication.cityWatermark">
         <el-form-item label="内容">
           <ft-input
             :controls="false"
@@ -203,6 +212,11 @@ watch(
           .el-checkbox {
             margin-left: 20px;
           }
+        }
+        .watermark-button {
+          padding: 0 5px;
+          border-radius: 5px;
+          height: 26px;
         }
       }
       .radio-group {
