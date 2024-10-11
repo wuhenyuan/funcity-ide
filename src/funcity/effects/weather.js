@@ -3,7 +3,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-07-27 11:08:25
  * @LastEditors: aoyaZY 3284002331@qq.com
- * @LastEditTime: 2024-10-11 10:29:55
+ * @LastEditTime: 2024-10-11 11:27:59
  * @FilePath: \ftthree\src\Entity\Other\weather.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -67,7 +67,7 @@ class Weather extends BaseObject {
     });
 
     // 适配场景大小
-    options.area /= 74;
+    options.area *= 13.5;
     options.width /= 10;
     // Initialize internal configuration
     // https://github.com/maptalks/maptalks.three/blob/1e45f5238f500225ada1deb09b8bab18c1b52cf2/src/BaseObject.js#L135
@@ -529,7 +529,7 @@ class Weather extends BaseObject {
       // 适配场景大小
       switch (key) {
         case 'area':
-          this.options[key] = value / 74;
+          this.options[key] = value * 13.5;
           break;
         case 'width':
           this.options[key] = value / 10;
