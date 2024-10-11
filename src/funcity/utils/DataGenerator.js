@@ -1,8 +1,8 @@
 /*
  * @Author: Su
  * @Date: 2023-11-24 14:23:35
- * @LastEditTime: 2024-03-26 10:52:47
- * @LastEditors: su
+ * @LastEditTime: 2024-10-11 15:04:17
+ * @LastEditors: chris.c Chris.C@frontop.cn
  * @Description:
  * @FilePath: \funcity-ide\src\funcity\utils\DataGenerator.js
  */
@@ -173,7 +173,7 @@ export default class DataGenerator {
     const defaultData = cloneDeep(WeatherConfig);
     defaultData.rightSideOptions = cloneDeep(RainConfig);
     const { x, y } = window.map.getCenter();
-    defaultData.rightSideOptions.position = [x, y, 10000]
+    defaultData.rightSideOptions.position = [x, y, RainConfig.position[2]]
     return defaultData;
   }
 
@@ -183,7 +183,7 @@ export default class DataGenerator {
     defaultData.name = '雪';
     defaultData.rightSideOptions = cloneDeep(SnowConfig);
     const { x, y } = window.map.getCenter();
-    defaultData.rightSideOptions.position = [x, y, 10000]
+    defaultData.rightSideOptions.position = [x, y, SnowConfig.position[2]]
     return defaultData;
   }
 }
