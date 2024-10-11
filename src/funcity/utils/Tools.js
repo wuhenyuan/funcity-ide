@@ -327,4 +327,39 @@ export default class Tools {
       img.src = imageUrl;
     });
   }
+
+  /**
+   * 解析浮点数值
+   *
+   * @param {number|string} value - 要解析的值
+   * @param {number} defaultValue - 如果解析失败时返回的默认值
+   * @param {number} [fixed] - 可选参数，指定小数位数
+   * @returns {number} 解析后的浮点数或默认值
+   */
+  static parseFloat(value, defaultValue, fixed) {
+    // 如果指定了小数位数
+    if (Tools.isNumber(fixed)) {
+      // 先解析为浮点数，然后固定小数位数，最后再次解析为浮点数
+      return parseFloat(parseFloat(value).toFixed(fixed));
+    }
+    // 如果值是数字或数字字符串
+    if (Tools.isNumber(value) || Tools.isNumberString(value)) {
+      // 直接解析为浮点数
+      return parseFloat(value);
+    }
+    // 如果无法解析，返回默认值
+    return defaultValue;
+  }
+
+  static isNumber(value) {
+    return typeof value === 'number';
+  }
+
+  static isNumberString(value) {
+    const reg = /^(\+|-)?\d+($|\.\d+$)/;
+    if (reg.test(value)) {
+      return true;
+    }
+    return false;
+  }
 }

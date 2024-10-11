@@ -304,14 +304,17 @@ class GeoPolygonLayer {
     };
     if (
       [
-        'waterScale',
+        'waveDensity',
+        'waveDepth',
+        'baseStrength',
         'waterSpeed',
         'waterDirection',
         'waterColor',
         'reflectionNormal',
-        'refractionNormal',
         'reflectionMap',
-        'refractionMap'
+        'refractionNormal',
+        'refractionMap',
+        'waterScale'
       ].includes(name)
     ) {
       this.entities.get(id).updateWaterParams(name, value);
