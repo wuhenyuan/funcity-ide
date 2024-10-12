@@ -48,7 +48,6 @@ const handleClick = (val) => {
   const checkedItem = props.state.template[0].list[0];
   if (checkedItem.id !== val.id) emits('handleEffect', val);
 };
-
 onMounted(() => {});
 </script>
 
@@ -117,7 +116,7 @@ onMounted(() => {});
           justify-content: space-between;
           position: relative;
           z-index: 1;
-
+          overflow: hidden;
           .thumbnail {
             height: 100%;
             width: 100%;
@@ -156,5 +155,20 @@ onMounted(() => {});
       }
     }
   }
+}
+.map-template-type {
+  width: 66px;
+  height: 24px;
+  position: absolute;
+  right: 0;
+  top: 0px;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+.map-template-type-free {
+  background-image: url('@img/icon/free.png');
+}
+.map-template-type-vip {
+  background-image: url('@img/icon/VIP.png');
 }
 </style>
