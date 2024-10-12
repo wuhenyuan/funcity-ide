@@ -158,3 +158,11 @@ $endIndex: 100;
 .zip-icon {
   background: url('@/assets/images/assets-icon-zip.png');
 }
+.vc-colorpicker {
+  .point {
+    cursor: pointer;
+    &.active {
+      border-width: 3px;
+    }
+  }
+}

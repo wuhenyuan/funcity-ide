@@ -817,8 +817,7 @@ const buildMethod = {
       const styleList = result.records.map((v) => {
         return {
           ...v,
-          isDefault: String(v.id) === store.state.active.styleType,
-          needRole: 'free'
+          isDefault: String(v.id) === store.state.active.styleType
         };
       });
       state.cityTemplate.template[0].list = styleList.filter((item) => item.isDefault);
