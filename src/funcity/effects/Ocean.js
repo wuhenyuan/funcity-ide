@@ -2,6 +2,7 @@
 /* eslint-disable no-multi-assign */
 /* eslint-disable no-param-reassign */
 import earcut from 'earcut';
+import * as turf from '@turf/turf';
 import * as maptalks from 'maptalks';
 import { BaseObject } from 'maptalks.three';
 import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
@@ -12,6 +13,9 @@ import * as THREE from '../lib/three144.js';
 import MeshWaterMaterial from '../lib/materials/MeshWaterMaterial.js';
 import waterMap from '../../assets/texture/water3.png';
 import waterNormal from '../../assets/texture/waterNormal1.jpg';
+// import jsts from 'jsts';
+// import jsts from '../lib/jsts.min.js';
+window.turf = turf;
 // 定义水面效果的默认选项
 const OPTIONS = {
   textureWidth: 512, // 纹理宽度
@@ -216,6 +220,15 @@ function loadHDREnvMap(renderer, path) {
     );
   });
 }
+function turfCombineGeojson(geojson) {
+  let mergedPolygon = geojson.features[0]; // 初始化为第一个多边形
+
+  // 遍历多边形，合并相连的部分
+  for (let i = 1; i < geojson.features.length; i += 1) {
+    mergedPolygon = turf.union(mergedPolygon, geojson.features[i]);
+  }
+  return mergedPolygon;
+}
 /**
  * Ocean 类用于创建、配置和管理水体效果。该类支持根据 GeoJSON 数据生成水体几何，并通过多种选项自定义水体的视觉效果，包括颜色、透明度、流动速度等。
  */
@@ -253,10 +266,11 @@ class Ocean extends BaseObject {
     this._isEnabled = false;
     // 将中心点坐标转换为三维向量
     const centerPt = layer.coordinateToVector3(this.options.center);
+    const mergeGeojson = turfCombineGeojson(geojson);
     // 1.将 GeoJSON 数据转换为几何对象
-    const polygons = maptalks.GeoJSON.toGeometry(geojson);
+    const polygons = maptalks.GeoJSON.toGeometry(mergeGeojson);
     // 合并多个几何体
-    const geometryMerged = Ocean.mergeGeometries(polygons, layer, centerPt);
+    const geometryMerged = Ocean.mergeGeometries([polygons], layer, centerPt);
     // 创建水体对象c
     const water = this.createWater(geometryMerged, options);
     // 创建一个组来容纳水体对象
