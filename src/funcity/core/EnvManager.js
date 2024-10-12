@@ -3,7 +3,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-17 09:57:06
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-09-05 16:11:28
+ * @LastEditTime: 2024-10-12 17:22:52
  * @Description: 环境效果管理器
  */
 /* eslint-disable prefer-destructuring */
@@ -251,7 +251,14 @@ export default class EnvManager {
           texture.mapping = THREE.EquirectangularReflectionMapping;
           texture.needsUpdate = true;
           // 应用HDR环境贴图到场景中的所有物体
-          scene.environment = texture;
+          // scene.environment = texture;
+          scene.envMap = texture;
+          scene.traverse((mes) => {
+            if (mes.layertype === 'modelLayer') {
+              mes.material.envMap = texture;
+              mes.material.envMapRotation = new THREE.Euler(Math.PI, 0, 0, 'XYZ');
+            }
+          });
           texture.dispose();
         }
       );
