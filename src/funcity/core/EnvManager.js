@@ -255,7 +255,7 @@ export default class EnvManager {
         scene.traverse((mes) => {
           if (mes.layertype === 'modelLayer') {
             mes.material.envMap = envMap;
-            mes.material.envMapRotation = new THREE.Euler(Math.PI, 0, 0, 'XYZ');
+            // mes.material.envMapRotation = new THREE.Euler(Math.PI, 0, 0, 'XYZ');
           }
         });
       });
