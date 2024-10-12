@@ -101,8 +101,8 @@ class WeatherLayer {
   remove(id) {
     const model = this.resource[id];
     if (!model) return;
+    model.remove();
     this.viewer.threeLayer.removeMesh(model);
-    this.resource[id].destroy();
     delete this.resource[id];
   }
 }
