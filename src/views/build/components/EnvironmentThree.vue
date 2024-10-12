@@ -357,7 +357,7 @@
                     :key="optionKey.id"
                     :label="optionKey.label"
                     :value="optionKey.value"
-                  ></el-option>
+                  />
                 </el-select>
                 <template v-if="config.type === 'hdr' || config.type === 'upload'">
                   <div class="upload-box">
@@ -377,6 +377,184 @@
             </div>
           </ft-collapse-item>
         </div>
+        <ft-collapse-item title="天空类型">
+          <el-tabs
+            class="sky-tabs"
+            v-model="state.skyType"
+            @tab-click="(e) => handleChange('skyType', null, e.paneName, `天空类型`)"
+          >
+            <el-tab-pane label="动态天空" name="skyCloud">
+              <el-form-item label="启用">
+                <el-checkbox
+                  v-model="state.skyCloud.isOpen"
+                  @change="handleChange('skyCloud', 'isOpen', state.skyCloud, '动态天空-启用状态')"
+                />
+              </el-form-item>
+              <el-form-item label="云层类型">
+                <el-select
+                  v-model="state.skyBox.skyType"
+                  @change="handleChange('skyCloud', 'skyType', state.skyCloud, '动态天空-云层类型')"
+                >
+                  <el-option
+                    v-for="optionKey in cloudType"
+                    :key="optionKey.label"
+                    :label="optionKey.label"
+                    :value="optionKey.value"
+                  />
+                </el-select>
+              </el-form-item>
+              <el-form-item label="云层密度">
+                <ft-slider-input
+                  v-model="state.skyCloud.cloudy"
+                  :min="0"
+                  :max="1"
+                  :step="0.1"
+                  type="input"
+                  showInput
+                  @change="handleChange('skyCloud', 'cloudy', state.skyCloud, `动态天空-云层密度`)"
+                />
+              </el-form-item>
+              <el-form-item label="云层高度">
+                <ft-input
+                  type="number"
+                  v-model.number="state.skyCloud.height"
+                  :controls="false"
+                  @change="handleChange('skyCloud', 'height', state.skyCloud, `动态天空-云层高度`)"
+                />
+              </el-form-item>
+              <el-form-item label="速度">
+                <ft-slider-input
+                  v-model="state.skyCloud.speed"
+                  :min="0"
+                  :max="1"
+                  :step="0.1"
+                  type="input"
+                  showInput
+                  @change="handleChange('skyCloud', 'speed', state.skyCloud, `动态天空-速度`)"
+                />
+              </el-form-item>
+              <el-form-item label="风向角度">
+                <ft-slider-input
+                  v-model="state.skyCloud.angle"
+                  :min="0"
+                  :max="360"
+                  :step="1"
+                  type="input"
+                  showInput
+                  @change="handleChange('skyCloud', 'angle', state.skyCloud, `动态天空-风向角度`)"
+                />
+              </el-form-item>
+              <el-form-item label="曝光等级">
+                <ft-slider-input
+                  v-model="state.skyCloud.exposure"
+                  :min="0"
+                  :max="20"
+                  :step="0.1"
+                  type="input"
+                  showInput
+                  @change="
+                    handleChange('skyCloud', 'exposure', state.skyCloud, `动态天空-曝光等级`)
+                  "
+                />
+              </el-form-item>
+              <el-form-item label="启动云效果">
+                <el-switch
+                  v-model="state.skyCloud.enableCloud"
+                  @change="
+                    handleChange('skyCloud', 'enableCloud', state.skyCloud, `空间特效-启动云效果`)
+                  "
+                />
+              </el-form-item>
+              <el-form-item label="时间(单位时)">
+                <ft-slider-input
+                  v-model="state.skyCloud.time"
+                  :min="0"
+                  :max="24"
+                  :step="0.01"
+                  type="input"
+                  showInput
+                  @change="
+                    handleChange('skyCloud', 'time', state.skyCloud, `动态天空-时间(单位时)`)
+                  "
+                />
+              </el-form-item>
+              <el-form-item label="启用太阳光">
+                <el-switch
+                  v-model="state.skyCloud.enableSunLight"
+                  @change="
+                    handleChange(
+                      'skyCloud',
+                      'enableSunLight',
+                      state.skyCloud,
+                      `空间特效-启用太阳光`
+                    )
+                  "
+                />
+              </el-form-item>
+              <el-form-item label="云层厚度">
+                <ft-slider-input
+                  v-model="state.skyCloud.thickness"
+                  :min="0"
+                  :max="24"
+                  :step="0.01"
+                  type="input"
+                  showInput
+                  @change="
+                    handleChange('skyCloud', 'thickness', state.skyCloud, `动态天空-云层厚度`)
+                  "
+                />
+              </el-form-item>
+            </el-tab-pane>
+            <el-tab-pane label="天空盒" name="skyBox">
+              <el-form-item label="启用">
+                <el-checkbox
+                  v-model="state.skyBox.enable"
+                  @change="handleChange('skyBox', 'enable', state.skyBox, `天空盒-启用状态`)"
+                />
+              </el-form-item>
+              <el-form-item label="背景类型">
+                <el-select
+                  v-model="state.skyBox.backgroundType"
+                  @change="
+                    handleChange('skyBox', 'backgroundType', state.skyBox, '天空盒-背景类型')
+                  "
+                >
+                  <el-option
+                    v-for="optionKey in backgroundType"
+                    :key="optionKey.label"
+                    :label="optionKey.label"
+                    :value="optionKey.value"
+                  />
+                </el-select>
+              </el-form-item>
+              <el-form-item label="背景样式">
+                <ft-color-picker
+                  v-if="state.skyBox.backgroundType === '颜色'"
+                  v-model="state.skyBox.backgroundColor"
+                  :format="rgb"
+                  showInput
+                  @change="
+                    handleChange('skyBox', 'backgroundColor', state.skyBox, '天空盒-背景样式')
+                  "
+                />
+                <div class="upload-box" v-else>
+                  <ft-upload
+                    v-model="state.skyBox.backgroundUrl"
+                    :multiple="false"
+                    :showFileList="true"
+                    accept="[.zip]"
+                    :resourceType="5"
+                    :resouceUpload="true"
+                    systemResouce="[2,5,6]"
+                    @change="
+                      handleChange('skyBox', 'backgroundUrl', state.skyBox, '天空盒-背景样式')
+                    "
+                  />
+                </div>
+              </el-form-item>
+            </el-tab-pane>
+          </el-tabs>
+        </ft-collapse-item>
       </template>
       <template v-if="state.sceneActiveTabs === '特效'">
         <template v-if="state.effectTabs === '空间特效'">
@@ -784,7 +962,9 @@ import {
   mapSize,
   spaceEffectType,
   defaultLight,
-  defaultSpaceEffect
+  defaultSpaceEffect,
+  backgroundType,
+  cloudType
 } from '@/option/layerConfig';
 
 import _, { cloneDeep } from 'lodash';
@@ -846,8 +1026,24 @@ const handleLightTabClick = (params) => {
 // 接口更新
 const handleChange = (name, key, config, historyName) => {
   let result = state[name];
+  const envData = ref(props.envData);
   if (name === 'lights') {
     result = Object.values(state[name]).map((item) => item);
+    window.funcity.lightHandler.update(key, config);
+  } else {
+    // 单独处理天空盒图片
+    if (key === 'backgroundUrl') {
+      const skyUpload = store.state.active.uploadUpdate;
+      if (skyUpload && skyUpload.dropList.length > 6) {
+        ElMessage.error('压缩包内容错误');
+        return;
+      }
+      envData.value[name].skyboxData.name = skyUpload?.name || '';
+      envData.value[name].skyboxData.img = skyUpload?.dropList || [];
+      state.envConfig[name].skyboxData = envData.value[key]?.skyboxData;
+    }
+    // eslint-disable-next-line no-unused-expressions
+    key ? (envData.value[name][key] = state[name][key]) : (envData.value[name] = state[name]);
   }
   const params = {
     name,
@@ -859,7 +1055,6 @@ const handleChange = (name, key, config, historyName) => {
     stateId: store.state.active.updateActiveState.tableId || 0
   };
   getAllCityLayersEdit(params);
-  window.funcity.lightHandler.update(key, config);
 };
 const handleLights = (type) => {
   const lastLight = state.lights[state.lights.length - 1] || { tabsName: '灯光0' };
@@ -1011,25 +1206,20 @@ onMounted(() => {
 
 <style lang="scss" scoped>
 @import './scss/index.scss';
-
 .light-list {
   width: 100%;
 }
-
 .upload-box {
   margin-top: 15px;
   box-sizing: border-box;
-
   .avatar-uploader {
     width: 100%;
     height: 100%;
   }
 }
-
 :deep(.el-upload) {
   width: 100%;
   height: 100%;
-
   .el-upload-dragger {
     height: 100px;
     padding: 0;
@@ -1038,7 +1228,6 @@ onMounted(() => {
     box-sizing: border-box;
   }
 }
-
 :deep(.cameraView) {
   border-radius: 5px !important;
   padding: 0 20px;
@@ -1050,19 +1239,30 @@ onMounted(() => {
     transform: scale(0.8);
   }
 }
-
 .form-img {
   width: 100px;
   height: 100px;
 }
-
+.sky-tabs {
+  width: 100%;
+  margin: 0 auto;
+  :deep(.el-tabs__header) {
+    width: fit-content !important;
+    margin: 0 auto;
+  }
+  :deep(.el-tabs__item) {
+    width: 100px;
+    border-radius: 0 !important;
+    flex-grow: unset !important;
+    padding: 0;
+  }
+}
 :deep(.el-tabs__item) {
   height: 30px;
   line-height: 30px;
   border-radius: 5px 5px 0px 0px !important;
   border-bottom: 2px solid #642cff;
 }
-
 :deep(.el-tabs__content) {
   height: calc(100% - 44px) !important;
   overflow: auto;
