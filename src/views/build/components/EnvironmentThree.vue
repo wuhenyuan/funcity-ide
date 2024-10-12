@@ -381,7 +381,11 @@
           <el-tabs
             class="sky-tabs"
             v-model="state.skyType"
-            @tab-click="(e) => handleChange('skyType', null, e.paneName, `天空类型`)"
+            @tab-click="
+              (e) => (
+                (state.skyType = e.paneName), handleChange('skyType', null, e.paneName, `天空类型`)
+              )
+            "
           >
             <el-tab-pane label="动态天空" name="skyCloud">
               <el-form-item label="启用">
