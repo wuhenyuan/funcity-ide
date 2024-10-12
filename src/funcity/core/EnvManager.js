@@ -39,8 +39,22 @@ export default class EnvManager {
       writable: false,
       configurable: false
     });
-
+    this._skyType = 'skyBox';
     this.init();
+  }
+
+  get skyType() {
+    return this._skyType;
+  }
+
+  set skyType(value) {
+    this._skyType = value;
+    if (this.skyBox) {
+      this.skyBox.enable = this._skyType === 'skyBox';
+    }
+    if (this.skyCloud) {
+      this.skyCloud.enable = this._skyType === 'skyCloud';
+    }
   }
 
   init() {
@@ -52,6 +66,8 @@ export default class EnvManager {
     this.ambient = this.proxyAmbientLight();
     // 天空盒
     this.skyBox = this.proxyThreeSkybox();
+    // 体积云
+    this.skyCloud = this.proxySkyCloud();
   }
 
   // 有向光
@@ -318,6 +334,43 @@ export default class EnvManager {
         const skyboxLayer = this._map.getLayer('skyBox');
         if (!skyboxLayer) return 'cannot find skybox Layer';
         skyboxLayer.setSkyBox(target);
+        return true;
+      }
+    });
+  }
+
+  proxySkyCloud() {
+    const skyCloudConfig = {
+      isOpen: true,
+      enabled: true,
+      type: 'sky',
+      skyType: 'dynamic', // 动态云
+      cloudType: 2, // 0: 高层云 1: 双层云 2：积云 3：积雨云
+      cloudy: 0.5, // 云层密度 范围[0, 1]
+      speed: 0.04, // 速度 风速 范围[0, 1]
+      angle: 0, // 风向角度 范围[0, 360]
+      enableSunLight: true, // 是否启用太阳光
+      enableCloud: true, // 是否启用云效果
+      time: 15, // 时间（单位时） 范围[0, 24] 日出6， 日落18
+      exposure: 1, // 曝光等级
+      height: 1100, // 云层高度
+      thickness: 0.9 // 云厚度 范围[0, 10]
+    };
+    return new Proxy(skyCloudConfig, {
+      get: (target, property) => target[property],
+      set: (target, property, value) => {
+        target[property] = value;
+        // if (property === 'backgroundUrl') return true;
+        const skymanager = this.viewer.sky;
+        if (!skymanager) return 'cannot find skyLayer';
+        if (property === 'enable' || property === 'isOpen') {
+          skymanager.enabled = value && target.isOpen;
+        } else {
+          if (property === 'time') {
+            target.time = value - 6;
+          }
+          skymanager.update(target);
+        }
         return true;
       }
     });

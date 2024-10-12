@@ -100,7 +100,7 @@ export class Funcity {
     const params = config;
 
     const { lights, shadow, viewpoint, specialEffects } = params.maptalksMap.options;
-    const { ambient, skyBox } = params.environment;
+    const { ambient, skyBox, skyCloud, skyType } = params.environment;
 
     const data = {
       defaultView: {
@@ -114,6 +114,8 @@ export class Funcity {
       lights,
       shadow,
       skyBox,
+      skyCloud,
+      skyType,
       viewpoint,
       specialEffects
     };
@@ -219,7 +221,7 @@ export class Funcity {
         configurable: false
       });
       // 动态天空和图层
-      this.sky = new SkyManager(threeLayer);
+      this.sky = new SkyManager(threeLayer, config.skyCloud);
       threeLayer.addMesh(this.sky);
       Object.defineProperty(viewer, 'sky', {
         value: this.sky,

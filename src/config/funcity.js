@@ -159,18 +159,19 @@ export const cityData = [
       },
       skyCloud: {
         isOpen: false,
+        enabled: true,
         type: 'sky',
-        skyType: 'dynamic',
-        cloudType: 1,
-        cloudy: 0.52,
-        speed: 0.04,
-        angle: 0,
-        enableSunLight: true,
-        enableCloud: true,
-        time: 9.5,
-        exposure: 1,
-        height: 1500,
-        thickness: 0.8
+        skyType: 'dynamic', // 动态云
+        cloudType: 2, // 0: 高层云 1: 双层云 2：积云 3：积雨云
+        cloudy: 0.5, // 云层密度 范围[0, 1]
+        speed: 0.04, // 速度 风速 范围[0, 1]
+        angle: 0, // 风向角度 范围[0, 360]
+        enableSunLight: true, // 是否启用太阳光
+        enableCloud: true, // 是否启用云效果
+        time: 15, // 时间（单位时） 范围[0, 24] 日出6， 日落18
+        exposure: 1, // 曝光等级
+        height: 1100, // 云层高度
+        thickness: 0.9 // 云厚度 范围[0, 10]
       },
       skyType: 'skyCloud',
       renderer: {
