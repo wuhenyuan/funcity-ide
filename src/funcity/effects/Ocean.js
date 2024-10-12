@@ -203,6 +203,8 @@ function loadHDREnvMap(renderer, path) {
     new RGBELoader().setDataType(THREE.HalfFloatType).load(
       path,
       (texture) => {
+        // 反转纹理
+        texture.flipY = false; // 反转Y轴
         // const envMap = pmremGenerator.fromEquirectangular(texture).texture;
         // pmremGenerator.dispose();
         texture.mapping = THREE.EquirectangularReflectionMapping;
@@ -303,10 +305,14 @@ class Ocean extends BaseObject {
     if (!renderer) {
       console.warn('无法获取有效的 Three.js 渲染器，环境贴图可能无法正确加载');
     }
+    // const path =
+    // http://10.0.3.243:60034/version-test/assets/publicResource/publicCity/material/15/e690689c-336f-416c-a6d4-bec6d69b3f1f.hdr
+    //   'http://10.0.3.243:60034/version-test/assets/publicResource/othersAssets/43/772eded1-4e8f-4636-b09c-a4f943fad59d.hdr';
+    const path =
+      'http://10.0.3.243:60034/version-test/assets/publicResource/othersAssets/43/0b9aa502-0c0a-4ce7-84b5-de32b7d571c5.hdr';
     // 加载环境贴图
     this.loadEnvironmentMap({
-      path: 'http://10.0.3.243:60034/version-test/cityScene/1407970245/ddfa5f0b-e270-4fe1-84c1-13ec033717f2.hdr',
-      // path: 'http://10.0.3.243:60034/version-test/assets/scene/water/environment.hdr',
+      path,
       environmentIntensity: 1
     });
   }
@@ -445,8 +451,8 @@ class Ocean extends BaseObject {
         // 更新水材质的环境贴图
         if (this.water && this.water.material) {
           this.water.material.envMap = envMap;
-          this.water.material.envMapIntensity =
-            environmentIntensity !== undefined ? environmentIntensity : 1;
+          this.water.material.envMapIntensity = environmentIntensity ?? 1;
+          // this.water.material.envMapRotation = new THREE.Euler(Math.PI, 0, 0, 'XYZ');
           this.water.material.needsUpdate = true;
         }
       })
