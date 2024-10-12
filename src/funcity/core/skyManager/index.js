@@ -19,7 +19,7 @@ const Config = {
   time: 15, // 时间（单位时） 范围[0, 24] 日出6， 日落18
   exposure: 1, // 曝光等级
   height: 1100, // 云层高度
-  thickness: 0.1 // 云厚度 范围[0, 10]
+  thickness: 0.9 // 云厚度 范围[0, 10]
 };
 
 export default class SkyManager extends BaseObject {
