@@ -349,7 +349,7 @@
         <el-form-item label="波浪深度">
           <ft-slider-input
             :min="0"
-            :max="500"
+            :max="100"
             :step="0.1"
             showInput
             v-model="polygonStyle.waveDepth"

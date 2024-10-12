@@ -365,7 +365,7 @@ class Ocean extends BaseObject {
     this.setWaterColor(newWaterColor);
 
     // 设置波浪密度和深度，处理默认值
-    const newWaveDensity = waveDensity ?? 0.02;
+    const newWaveDensity = waveDensity / 100 ?? 2;
     this.waterMaterial.normalMap.repeat.set(newWaveDensity, newWaveDensity);
 
     const newWaveDepth = waveDepth ?? 0.5;
@@ -504,7 +504,8 @@ class Ocean extends BaseObject {
    * @param {number} value -流速
    */
   setwaveDensity(value) {
-    this.water.material.normalMap.repeat.set(value, value);
+    const scalarDensity = 100;
+    this.water.material.normalMap.repeat.set(value / scalarDensity, value / scalarDensity);
   }
 
   /**

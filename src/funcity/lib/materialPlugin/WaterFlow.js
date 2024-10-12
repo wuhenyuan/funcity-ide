@@ -7,20 +7,31 @@ export default class WaterFlow extends MaterialPluginBase {
 
   static defaultTextureMatrix = new Matrix4();
 
+  /**
+   * 构造函数
+   * @param {Object} app 应用程序对象
+   * @param {Object} material 材质对象
+   */
   constructor(app, material) {
+    // 调用父类的构造函数，传入必要的参数
     super(app, material, `WaterFlowPlugin`, 200, {
       WATERFLOW: false,
       USEFLOWMAP: false
     });
-    this._speed = 0.003; // 0.005 0.02 0.003
+    // 初始化水流速度
+    this._speed = 0.003; // 可以调整的水流速度值
+    // 初始化是否使用流动贴图的标志
     this._useFlowMap = false;
+    // 初始化流动贴图和流动贴图矩阵
     this.flowMap = undefined;
     this.flowMapMatrix = undefined;
+    // 初始化法线混合等级
     this._normalMixLevel = 0.6;
+    // 初始化动画对象和动画观察者
     this._animatable = undefined;
     this._animation = undefined;
     this._bumpTextureObserver = undefined;
-
+    // 初始化插件的启用和动画启用状态
     this.isEnabled = true;
     this.enableAnimation = true;
   }
