@@ -1,4 +1,3 @@
-import { backgroundType } from '@/option/layerConfig';
 import { acceptList } from '@/option/config';
 
 // 外部场景
@@ -19,42 +18,42 @@ export const sceneForm = [
         showFileList: true
       }
     ]
-  },
-  {
-    name: '天空盒',
-    disabled: true,
-    model: 'skyBox',
-    subModel: 'enable',
-    type: 'collapse',
-    config: [
-      {
-        type: 'select',
-        name: '背景类型',
-        model: 'backgroundType',
-        data: backgroundType
-      },
-      {
-        type: 'color',
-        name: '背景样式',
-        model: 'backgroundColor',
-        format: 'rgb',
-        concat: 'backgroundType',
-        concatResult: '颜色'
-      },
-      {
-        type: 'upload',
-        name: '背景样式',
-        model: 'backgroundUrl',
-        accept: ['.zip'],
-        // accept: ['.png', '.jpg'],
-        resourceType: 5,
-        showFileList: true,
-        resouceUpload: true,
-        concat: 'backgroundType',
-        concatResult: '天空盒'
-      }
-    ]
   }
+  // {
+  //   name: '天空盒',
+  //   disabled: true,
+  //   model: 'skyBox',
+  //   subModel: 'enable',
+  //   type: 'collapse',
+  //   config: [
+  //     {
+  //       type: 'select',
+  //       name: '背景类型',
+  //       model: 'backgroundType',
+  //       data: backgroundType
+  //     },
+  //     {
+  //       type: 'color',
+  //       name: '背景样式',
+  //       model: 'backgroundColor',
+  //       format: 'rgb',
+  //       concat: 'backgroundType',
+  //       concatResult: '颜色'
+  //     },
+  //     {
+  //       type: 'upload',
+  //       name: '背景样式',
+  //       model: 'backgroundUrl',
+  //       accept: ['.zip'],
+  //       // accept: ['.png', '.jpg'],
+  //       resourceType: 5,
+  //       showFileList: true,
+  //       resouceUpload: true,
+  //       concat: 'backgroundType',
+  //       concatResult: '天空盒'
+  //     }
+  //   ]
+  // }
 ];
 // 特效
 export const specialEffectsForm = [

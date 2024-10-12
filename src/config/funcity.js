@@ -172,6 +172,7 @@ export const cityData = [
         height: 1500,
         thickness: 0.8
       },
+      skyType: 'skyCloud',
       renderer: {
         toneMapping: 'Linear',
         colorSpace: 'SRGBTransfer',
