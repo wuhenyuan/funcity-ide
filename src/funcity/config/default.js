@@ -763,6 +763,8 @@ export const BimDefault = {
   enable: true,
   layerType: 'BimTiles',
   rightSideOptions: {
+    minZoom: 0, // 最小缩放层级显示
+    maxZoom: 22, // 最大缩放层级显示
     maxGPUMemory: 4096,
     maximumScreenSpaceError: 8,
     offset: [0, 0],
@@ -778,6 +780,8 @@ export const PointCloudDefault = {
   enable: true,
   layerType: 'PointCloudTiles',
   rightSideOptions: {
+    minZoom: 0, // 最小缩放层级显示
+    maxZoom: 22, // 最大缩放层级显示
     maxGPUMemory: 4096,
     maximumScreenSpaceError: 8,
     offset: [0, 0],
@@ -792,6 +796,8 @@ export const Geo3DTilesDefault = {
   enable: true,
   layerType: 'geo3dTiles',
   rightSideOptions: {
+    minZoom: 0, // 最小缩放层级显示
+    maxZoom: 22, // 最大缩放层级显示
     maxGPUMemory: 4096,
     maximumScreenSpaceError: 8,
     offset: [0, 0],
@@ -806,6 +812,8 @@ export const GaussianSplatsDefault = {
   enable: true,
   layerType: 'gaussianSplats',
   rightSideOptions: {
+    minZoom: 0, // 最小缩放层级显示
+    maxZoom: 22, // 最大缩放层级显示
     url: '',
     rotation: [0, 0, 0], // 轴旋转
     scale: [1, 1, 1],
@@ -822,9 +830,9 @@ export const ModelConfig = {
   name: 'model1',
   id: 'model1',
   enable: true,
-  minZoom: 0, // 最小缩放层级显示
-  maxZoom: 25, // 最大缩放层级显示
   rightSideOptions: {
+    minZoom: 0, // 最小缩放层级显示
+    maxZoom: 22, // 最大缩放层级显示
     renderOrder: 1, // 渲染层级，用来解决一些显示方面的问题
     position: [114.54522188, 26.79936353, 0], // 位置 x-y-z x:-180~180 y:-90~90
     // 0.01309732046294789
@@ -847,7 +855,7 @@ export const WeatherConfig = {
 };
 export const RainConfig = {
   minZoom: 0, // 最小缩放层级显示
-  maxZoom: 25, // 最大缩放层级显示
+  maxZoom: 22, // 最大缩放层级显示
   count: 20000, // 密度
   area: 10, // 范围
   speed: 0.3, // 速度
@@ -860,13 +868,15 @@ export const RainConfig = {
 };
 export const SnowConfig = {
   minZoom: 0, // 最小缩放层级显示
-  maxZoom: 25, // 最大缩放层级显示
+  maxZoom: 22, // 最大缩放层级显示
   count: 10000, // 密度
   area: 10, // 范围
   speed: 0.2, // 速度
   position: [113.3730678, 23.15760121, 10], // 位置
   size: 10, // 尺寸
-  sizeAttenuation: false
+  sizeAttenuation: false,
+  // 随视图缩放
+  fitView: false
 };
 
 // 空间特效配置
@@ -879,16 +889,18 @@ export const riseNodeConfig = {
   name: '上升粒子',
   id: 'riseNode',
   enable: true,
-  minZoom: 0, // 最小缩放层级显示
-  maxZoom: 25, // 最大缩放层级显示
   rightSideOptions: {
+    minZoom: 0, // 最小缩放层级显示
+    maxZoom: 22, // 最大缩放层级显示
     center: { x: 114.54522188, y: 26.79936353, z: 0 },
     range: 100, // 0-300 单位公里
     height: 10, // 垂直范围 0-100 单位公里
     size: 30, // 粒子大小 0-100
     speed: 1, // 粒子上升速度 0-100
     count: 3000, // 粒子数量 0-5000 以100为单位
-    colors: { 0.3: 'rgba(0, 200, 255, 1)', 0.7: 'rgba(200, 0, 255, 1)' }
+    colors: { 0.3: 'rgba(0, 200, 255, 1)', 0.7: 'rgba(200, 0, 255, 1)' },
+    // 随视图缩放
+    fitView: false
   }
 };
 
@@ -900,9 +912,9 @@ export const flylineConfig = {
   name: '上升飞线',
   id: 'SkyFlyLine2132',
   enable: true,
-  minZoom: 0, // 最小缩放层级显示
-  maxZoom: 25, // 最大缩放层级显示
   rightSideOptions: {
+    minZoom: 0, // 最小缩放层级显示
+    maxZoom: 22, // 最大缩放层级显示
     center: { x: 114.54522188, y: 26.79936353, z: 0 },
     range: 100, // 0-300 单位公里
     size: 10, // 长度 0-100
