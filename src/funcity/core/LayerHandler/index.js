@@ -474,11 +474,7 @@ export default class LayerHandler {
           break;
         case 'ModelLayer':
         case 'Weather':
-          this.getLaborByType(curlayer).fitExtent(layer);
-          break;
         case 'GaussianSplatsLayer':
-          this.getLaborByType(curlayer).fitExtent(layer);
-          break;
         case 'spaceEffects':
           this.getLaborByType(curlayer).fitExtent(layer);
           break;
@@ -510,18 +506,15 @@ export default class LayerHandler {
           this.getLaborByType(curlayer).toggle(curlayer.id, isBool);
           break;
         case 'TileLayer':
-          this.getTileByOpt(curlayer).switchVisible(isBool);
-          break;
+        case 'pointcloudlayer':
+        case 'BimLayer':
         case '3DTilesLayer':
           this.getTileByOpt(curlayer).switchVisible(isBool);
           break;
-        case 'BimLayer':
-          this.getTileByOpt(curlayer).switchVisible(isBool);
-          break;
-        case 'pointcloudlayer':
-          this.getTileByOpt(curlayer).switchVisible(isBool);
-          break;
         case 'ModelLayer':
+        case 'GaussianSplatsLayer':
+        case 'Weather':
+        case 'spaceEffects':
           this.getLaborByType(curlayer).toggle(curlayer.id, isBool);
           break;
         case '矢量切片':
@@ -529,15 +522,7 @@ export default class LayerHandler {
         case '地形服务':
           this.terrainLayer.toggle(isBool);
           break;
-        case 'GaussianSplatsLayer':
-          this.getLaborByType(curlayer).toggle(curlayer.id, isBool);
-          break;
-        case 'Weather':
-          this.getLaborByType(curlayer).toggle(curlayer.id, isBool);
-          break;
-        case 'spaceEffects':
-          this.getLaborByType(curlayer).toggle(curlayer.id, isBool);
-          break;
+
         default:
           break;
       }
