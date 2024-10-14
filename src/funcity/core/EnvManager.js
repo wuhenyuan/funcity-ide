@@ -245,7 +245,7 @@ export default class EnvManager {
       // 加载HDR环境贴图
       loader.load(`${setMinioUrl(HDR, this.viewer.baseUrl)}`, (texture) => {
         // 获取旋转后的纹理
-        this.cubeRenderTarget = EnvManager.rotateHdr(lyr, texture, {
+        this.cubeRenderTarget = EnvManager.rotateHdr(lyr.getThreeRenderer(), texture, {
           x: -Math.PI / 2,
           y: 0,
           z: 0
@@ -265,7 +265,7 @@ export default class EnvManager {
         `${setMinioUrl(HDR, this.viewer.baseUrl)}`,
         (texture) => {
           // 获取旋转后的纹理
-          this.cubeRenderTarget = EnvManager.rotateHdr(lyr, texture, {
+          this.cubeRenderTarget = EnvManager.rotateHdr(lyr.getThreeRenderer(), texture, {
             x: -Math.PI / 2,
             y: 0,
             z: 0
@@ -283,7 +283,7 @@ export default class EnvManager {
     }
   }
 
-  static rotateHdr(lyr, texture, rotation) {
+  static rotateHdr(renderer, texture, rotation) {
     let hdrScene = new THREE.Scene();
     hdrScene.rotation.x = rotation.x;
     hdrScene.rotation.y = rotation.y;
@@ -295,7 +295,7 @@ export default class EnvManager {
     // 将立方体相机添加到辅助场景中
     hdrScene.add(cubeCamera);
     // 渲染立方体贴图
-    cubeCamera.update(lyr.getThreeRenderer(), hdrScene);
+    cubeCamera.update(renderer, hdrScene);
     // 获取旋转后的纹理
     // const rotatedHDRTexture = cubeRenderTarget.texture;
 
