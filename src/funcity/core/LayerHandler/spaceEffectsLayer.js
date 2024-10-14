@@ -40,7 +40,9 @@ class SpaceEffectsLayer {
 
   addriseNode(options) {
     const rightSideOptions = options.rightSideOptions;
-    const center = rightSideOptions.center;
+    const center = this.viewer.map.getCenter()
+      ? this.viewer.map.getCenter()
+      : rightSideOptions.center;
     const newcolor = Object.keys(rightSideOptions.colors).map((key) => {
       return {
         color: rightSideOptions.colors[key],
@@ -74,7 +76,9 @@ class SpaceEffectsLayer {
 
   addSkyFlyLine(options) {
     const rightSideOptions = options.rightSideOptions;
-    const center = rightSideOptions.center;
+    const center = this.viewer.map.getCenter()
+      ? this.viewer.map.getCenter()
+      : rightSideOptions.center;
     const { threeLayer } = this.viewer;
     const z = threeLayer.distanceToVector3(0, 0).x;
     const centerPoint = threeLayer.coordinateToVector3([center.x, center.y], z);
@@ -109,7 +113,6 @@ class SpaceEffectsLayer {
     if (!curLayer) return;
     if (curLayer.options.layerType === 'SkyFlyLine') {
       const centerPoint = threeLayer.coordinateToVector3([value.center.x, value.center.y], z);
-
       const newConfig = {
         ...value,
         bounds: [
@@ -180,6 +183,15 @@ class SpaceEffectsLayer {
           break;
         case 'count':
           curLayer.count = value;
+          break;
+        case 'maxZoom':
+          curLayer.maxZoom = value;
+          break;
+        case 'minZoom':
+          curLayer.minZoom = value;
+          break;
+        case 'fitView':
+          curLayer.fitView = value;
           break;
         case 'colors':
           curLayer.color = curcolor;

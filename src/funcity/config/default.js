@@ -894,11 +894,11 @@ export const riseNodeConfig = {
     minZoom: 0, // 最小缩放层级显示
     maxZoom: 22, // 最大缩放层级显示
     center: { x: 114.54522188, y: 26.79936353, z: 0 },
-    range: 100, // 0-300 单位公里
+    range: 10, // 0-300 单位公里
     height: 10, // 垂直范围 0-100 单位公里
     size: 30, // 粒子大小 0-100
-    speed: 1, // 粒子上升速度 0-100
-    count: 3000, // 粒子数量 0-5000 以100为单位
+    speed: 0.5, // 粒子上升速度 0-100
+    count: 10000, // 粒子数量 0-5000 以100为单位
     colors: { 0.3: 'rgba(0, 200, 255, 1)', 0.7: 'rgba(200, 0, 255, 1)' },
     // 随视图缩放
     fitView: false
@@ -917,7 +917,7 @@ export const flylineConfig = {
     minZoom: 0, // 最小缩放层级显示
     maxZoom: 22, // 最大缩放层级显示
     center: { x: 114.54522188, y: 26.79936353, z: 0 },
-    range: 100, // 0-300 单位公里
+    range: 10, // 0-300 单位公里
     size: 10, // 长度 0-100
     lineLength: 100,
     speed: 1, // 上升速度 0-100

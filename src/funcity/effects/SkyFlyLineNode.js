@@ -72,6 +72,24 @@ export default class SkyFlyLineNode extends BaseObject {
     }
   }
 
+  get maxZoom() {
+    return this.options.maxZoom;
+  }
+
+  set maxZoom(value) {
+    this.options.maxZoom = value;
+    this.options.layer.map.fire('zoomend');
+  }
+
+  get minZoom() {
+    return this.options.minZoom;
+  }
+
+  set minZoom(value) {
+    this.options.minZoom = value;
+    this.options.layer.map.fire('zoomend');
+  }
+
   get app() {
     return this._app;
   }

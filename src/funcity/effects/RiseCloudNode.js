@@ -36,6 +36,7 @@ export default class RiseCloudNode extends BaseObject {
     this._minHeight = config.minHeight ? config.minHeight : -200;
     this._size = config.size ? config.size : 20;
     this._count = config.count ? config.count : 100;
+    this._fitView = config.fitView;
     this._color = config.color
       ? config.color
       : {
@@ -71,6 +72,24 @@ export default class RiseCloudNode extends BaseObject {
     this.getPositions();
     this.createPoint();
     this.color = this._color;
+  }
+
+  get maxZoom() {
+    return this.options.maxZoom;
+  }
+
+  set maxZoom(value) {
+    this.options.maxZoom = value;
+    this.options.layer.map.fire('zoomend');
+  }
+
+  get minZoom() {
+    return this.options.minZoom;
+  }
+
+  set minZoom(value) {
+    this.options.minZoom = value;
+    this.options.layer.map.fire('zoomend');
   }
 
   get color() {
@@ -178,6 +197,16 @@ export default class RiseCloudNode extends BaseObject {
 
   set speed(value) {
     this._speed = value;
+  }
+
+  get fitView() {
+    return this._fitView;
+  }
+
+  set fitView(value) {
+    this._fitView = value;
+    this.material.sizeAttenuation = value;
+    this.material.needsUpdate = true;
   }
 
   getPositions() {
