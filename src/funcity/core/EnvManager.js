@@ -3,7 +3,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-17 09:57:06
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-10-14 14:14:51
+ * @LastEditTime: 2024-10-14 16:42:28
  * @Description: 环境效果管理器
  */
 /* eslint-disable prefer-destructuring */
@@ -221,10 +221,6 @@ export default class EnvManager {
 
     const scene = lyr.getScene();
     if (!scene) return;
-    if (!this.pmremGenerator) {
-      const pmremGenerator = new THREE.PMREMGenerator(lyr.getThreeRenderer());
-      this.pmremGenerator = pmremGenerator;
-    }
     if (scene.envMap) {
       // 释放资源
       scene.envMap.dispose();
@@ -240,43 +236,40 @@ export default class EnvManager {
     }
     // 根据类型添加hdr
     const isHdr = HDR.slice(HDR.length - 3, HDR.length) === 'hdr';
+    if (this.cubeRenderTarget) {
+      this.cubeRenderTarget.dispose();
+      this.cubeRenderTarget = null;
+    }
     if (isHdr) {
       const loader = new RGBELoader();
       // 加载HDR环境贴图
       loader.load(`${setMinioUrl(HDR, this.viewer.baseUrl)}`, (texture) => {
-        texture.mapping = THREE.EquirectangularReflectionMapping;
-        // 创建一个立方体贴图
-        this.pmremGenerator.compileEquirectangularShader();
-        const envMap = this.pmremGenerator.fromEquirectangular(texture).texture;
-        // 应用HDR环境贴图到场景中的所有物体
-        // scene.environment = envMap;
+        // 获取旋转后的纹理
+        this.cubeRenderTarget = EnvManager.rotateHdr(lyr, texture, {
+          x: -Math.PI / 2,
+          y: 0,
+          z: 0
+        });
+        const envMap = this.cubeRenderTarget.texture;
         scene.envMap = envMap;
         scene.traverse((mes) => {
           if (mes.layertype === 'modelLayer') {
             mes.material.envMap = envMap;
           }
         });
-        this.pmremGenerator.dispose();
+        texture.dispose();
       });
     } else {
-      // 创建一个辅助场景
-      let hdrScene = new THREE.Scene();
-      hdrScene.rotation.x = -Math.PI / 2;
-      if (!this.cubeRenderTarget) {
-        this.cubeRenderTarget = new THREE.WebGLCubeRenderTarget(1024);
-      }
       // 加载 HDR 贴图
       const hdrTexture = new THREE.TextureLoader().load(
         `${setMinioUrl(HDR, this.viewer.baseUrl)}`,
         (texture) => {
-          texture.mapping = THREE.EquirectangularReflectionMapping;
-          hdrScene.background = texture;
-          let cubeCamera = new THREE.CubeCamera(0.1, 10000, this.cubeRenderTarget);
-          // 将立方体相机添加到辅助场景中
-          hdrScene.add(cubeCamera);
-          // 渲染立方体贴图
-          cubeCamera.update(lyr.getThreeRenderer(), hdrScene);
           // 获取旋转后的纹理
+          this.cubeRenderTarget = EnvManager.rotateHdr(lyr, texture, {
+            x: -Math.PI / 2,
+            y: 0,
+            z: 0
+          });
           const rotatedHDRTexture = this.cubeRenderTarget.texture;
           scene.envMap = rotatedHDRTexture;
           scene.traverse((mes) => {
@@ -284,33 +277,33 @@ export default class EnvManager {
               mes.material.envMap = rotatedHDRTexture;
             }
           });
-
-          // 销毁
-          hdrScene.remove(cubeCamera);
-          hdrScene = null;
-          cubeCamera = null;
           hdrTexture.dispose();
         }
       );
-
-      // const jpgLoader = new HDRJPGLoader(lyr.getThreeRenderer()).load(
-      //   `${setMinioUrl(HDR, this.viewer.baseUrl)}`,
-      //   () => {
-      //     const texture = jpgLoader.renderTarget.texture;
-      //     texture.mapping = THREE.EquirectangularReflectionMapping;
-      //     texture.needsUpdate = true;
-      //     // 应用HDR环境贴图到场景中的所有物体
-      //     // scene.environment = texture;
-      //     scene.envMap = texture;
-      //     scene.traverse((mes) => {
-      //       if (mes.layertype === 'modelLayer') {
-      //         mes.material.envMap = texture;
-      //       }
-      //     });
-      //     texture.dispose();
-      //   }
-      // );
     }
+  }
+
+  static rotateHdr(lyr, texture, rotation) {
+    let hdrScene = new THREE.Scene();
+    hdrScene.rotation.x = rotation.x;
+    hdrScene.rotation.y = rotation.y;
+    hdrScene.rotation.z = rotation.z;
+    const cubeRenderTarget = new THREE.WebGLCubeRenderTarget(1024);
+    texture.mapping = THREE.EquirectangularReflectionMapping;
+    hdrScene.background = texture;
+    let cubeCamera = new THREE.CubeCamera(0.1, 10000, cubeRenderTarget);
+    // 将立方体相机添加到辅助场景中
+    hdrScene.add(cubeCamera);
+    // 渲染立方体贴图
+    cubeCamera.update(lyr.getThreeRenderer(), hdrScene);
+    // 获取旋转后的纹理
+    // const rotatedHDRTexture = cubeRenderTarget.texture;
+
+    // 销毁
+    hdrScene.remove(cubeCamera);
+    hdrScene = null;
+    cubeCamera = null;
+    return cubeRenderTarget;
   }
 
   updateHSV(index, value) {
