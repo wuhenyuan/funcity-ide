@@ -43,7 +43,6 @@ export default class SkyFlyLineNode extends BaseObject {
     this._numMap = [];
     this.layer = threelayer;
     this._initOptions(curOpt);
-    this.getPositions();
     this.lineGroup = new Group();
     this.lineGroup.name = 'lineGroup';
     this.createLineGroup(curOpt).forEach((mesh) => {
@@ -150,16 +149,6 @@ export default class SkyFlyLineNode extends BaseObject {
     super.deserialize(data);
   }
 
-  getPositions() {
-    const { bounds, height } = this.options;
-    const threeLayer = this.layer;
-    this.pLineHeight = threeLayer.distanceToVector3(height, height).x;
-    const z = threeLayer.distanceToVector3(0, 0).x;
-    const minpoint = threeLayer.coordinateToVector3([bounds[0], bounds[1]], z);
-    const maxpoint = threeLayer.coordinateToVector3([bounds[2], bounds[3]], z);
-    this.positionBounds = [minpoint.x, minpoint.y, maxpoint.x, maxpoint.y];
-  }
-
   setNumMap(i) {
     this.numMap[i] = new TextureLoader().load(this.imgUrl);
     this.numMap[i].wrapS = RepeatWrapping;
@@ -198,7 +187,7 @@ export default class SkyFlyLineNode extends BaseObject {
       const planeheight = this.layer.distanceToVector3(height, height).x;
       const geometry = new PlaneGeometry(0.01, planeheight);
       const material = this.getMaterial(i);
-      const [x1, y1, x2, y2] = this.positionBounds;
+      const [x1, y1, x2, y2] = this.options.bounds;
       const positionx = MathTool.randomNum(x1, x2, 6);
       const positionz = MathTool.randomNum(y1, y2, 6);
       const mesh = new Mesh(geometry, material);
@@ -222,7 +211,6 @@ export default class SkyFlyLineNode extends BaseObject {
     if (data) {
       this.options = { ...this.options, ...data };
       this.options.rightSideOptions = data;
-      this.getPositions();
       this.createLineGroup(this.options).forEach((mesh) => {
         this.lineGroup.add(mesh);
       });

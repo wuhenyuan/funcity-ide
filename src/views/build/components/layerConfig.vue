@@ -657,7 +657,7 @@
             <ft-slider-input
               v-model="state.data.rightSideOptions.range"
               :min="0"
-              :max="300"
+              :max="100"
               :showInput="true"
               @change="handleChange('range', state.data.rightSideOptions, _)"
             ></ft-slider-input>
@@ -675,7 +675,7 @@
             <ft-slider-input
               v-model="state.data.rightSideOptions.count"
               :min="0"
-              :max="5000"
+              :max="50000"
               :step="100"
               :showInput="true"
               @change="handleChange('count', state.data.rightSideOptions.count, _)"
@@ -694,7 +694,8 @@
             <ft-slider-input
               v-model="state.data.rightSideOptions.speed"
               :min="0"
-              :max="100"
+              :max="1"
+              :step="0.01"
               :showInput="true"
               @change="handleChange('speed', state.data.rightSideOptions.speed, _)"
             ></ft-slider-input>
