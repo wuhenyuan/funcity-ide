@@ -307,6 +307,7 @@ class GeoPolygonLayer {
         'waveDensity',
         'waveDepth',
         'baseStrength',
+        'baseOpacity',
         'waterSpeed',
         'waterDirection',
         'waterColor',

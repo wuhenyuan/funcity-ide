@@ -633,6 +633,7 @@ export const PolygonGeojsonRightOptions = {
     waveDensity: 0.02, // 波浪密度
     waveDepth: 1, // 波浪深度
     baseStrength: 0.01, // 基础贴图强度
+    baseOpacity: 1, // 基础贴图强度
     waterSpeed: 1, // 水体速度，取值范围，0-1 替换默认值
     waterDirection: 180, // 水体方向，取值范围，0-360，单位度 替换默认值
     waterColor: 'rgb(53,53,53)', // 水体基础色，归一化的4位数组 颜色叠加 替换默认值

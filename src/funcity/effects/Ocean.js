@@ -205,14 +205,10 @@ function loadHDREnvMap(renderer, path) {
       (texture) => {
         // 反转纹理
         texture.flipY = false; // 反转Y轴
-        // const envMap = pmremGenerator.fromEquirectangular(texture).texture;
-        // pmremGenerator.dispose();
         texture.mapping = THREE.EquirectangularReflectionMapping;
         texture.magFilter = THREE.LinearFilter;
-
         const rt = pmremGenerator.fromEquirectangular(texture);
         const envMap = rt.texture;
-        // resolve({ envMap, renderTarget: rt });
         texture.dispose();
         texture.source.data = null;
         resolve(envMap);
@@ -344,6 +340,7 @@ class Ocean extends BaseObject {
       waveDensity, // 波浪密度
       waveDepth, // 波浪深度
       baseStrength, // 基础贴图强度
+      baseOpacity,
       waterSpeed, // 水体速度
       waterDirection, // 水体方向
       waterColor, // 水体颜色
@@ -394,7 +391,9 @@ class Ocean extends BaseObject {
     // 设置基础贴图强度
     const newBaseStrength = baseStrength ?? 1;
     this.waterMaterial.map.repeat.set(newBaseStrength, newBaseStrength);
-
+    const newbaseOpacity = baseOpacity ?? 1;
+    this.waterMaterial.transparent = true;
+    this.waterMaterial.opacity = newbaseOpacity;
     // 设置水体方向，处理默认值
     const newWaterDirection = waterDirection ?? 180;
     this.setWaterDirection(newWaterDirection);
@@ -545,6 +544,15 @@ class Ocean extends BaseObject {
   }
 
   /**
+   * @description 设置/获取波浪深度
+   * @param {number} value -流速
+   */
+  setbaseOpacity(value) {
+    this.waterMaterial.transparent = true;
+    this.waterMaterial.opacity = value;
+  }
+
+  /**
    * 更新水体的属性，如颜色、透明度、流动速度等。
    * @param {string} key - 要更新的属性名称。
    * @param {*} value - 新的属性值。
@@ -572,6 +580,9 @@ class Ocean extends BaseObject {
         break;
       case 'baseStrength':
         this.setbaseStrength(value);
+        break;
+      case 'baseOpacity':
+        this.setbaseOpacity(value);
         break;
       case 'reflectionMap':
         // 更新折射贴图
