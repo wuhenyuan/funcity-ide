@@ -396,8 +396,10 @@
               </el-form-item>
               <el-form-item label="云层类型">
                 <el-select
-                  v-model="state.skyBox.skyType"
-                  @change="handleChange('skyCloud', 'skyType', state.skyCloud, '动态天空-云层类型')"
+                  v-model="state.skyCloud.cloudType"
+                  @change="
+                    handleChange('skyCloud', 'cloudType', state.skyCloud, '动态天空-云层类型')
+                  "
                 >
                   <el-option
                     v-for="optionKey in cloudType"

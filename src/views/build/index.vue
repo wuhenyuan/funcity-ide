@@ -1171,6 +1171,12 @@ watch(
   },
   { immediate: true, deep: true }
 );
+watch(
+  () => state.envData?.skyType,
+  (n) => {
+    state.environment.skyType = n;
+  }
+);
 onMounted(() => {
   window.loading.showLoading({ progress: 1 });
   // const decryptor = new GeoJsonDecryptor();
