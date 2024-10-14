@@ -43,7 +43,7 @@
         v-model="state.layerActive"
         class="layer-collapse"
       >
-        <el-form-item label="渲染层级">
+        <el-form-item label="渲染优先级">
           <ft-slider-input
             :min="0"
             :max="10"
@@ -53,7 +53,7 @@
             @change="handleChange('renderOrder', state.data.rightSideOptions.renderOrder, _)"
           />
         </el-form-item>
-        <el-form-item label="最小缩放层级">
+        <!-- <el-form-item label="最小缩放层级">
           <ft-slider-input
             :min="0"
             :max="25"
@@ -72,7 +72,7 @@
             v-model="state.data.maxZoom"
             @change="handleChange('maxZoom', state.data.maxZoom, _)"
           />
-        </el-form-item>
+        </el-form-item> -->
         <el-form-item label="色彩空间">
           <ft-select
             v-model="state.data.rightSideOptions.colorSpace"
@@ -610,6 +610,12 @@
                 @change="handleChange('size', state.data.rightSideOptions.size, _)"
               />
             </el-form-item>
+            <el-form-item label="随视图缩放">
+              <el-checkbox
+                v-model="state.data.rightSideOptions.fitView"
+                @change="handleChange('fitView', state.data.rightSideOptions.fitView, _)"
+              ></el-checkbox>
+            </el-form-item>
           </template>
         </ft-collapse-item>
       </el-collapse>
@@ -628,7 +634,6 @@
                 :max="180"
                 v-model="state.data.rightSideOptions.center.x"
                 @change="handleChange('center', state.data.rightSideOptions, _)"
-                :controls="false"
               />
             </el-form-item>
             <el-form-item label="Y">
@@ -638,7 +643,6 @@
                 :max="180"
                 v-model="state.data.rightSideOptions.center.y"
                 @change="handleChange('center', state.data.rightSideOptions, _)"
-                :controls="false"
               />
             </el-form-item>
             <el-form-item label="Z">
@@ -646,7 +650,6 @@
                 type="number"
                 v-model="state.data.rightSideOptions.center.z"
                 @change="handleChange('center', state.data.rightSideOptions, _)"
-                :controls="false"
               />
             </el-form-item>
           </el-collapse-item>
@@ -702,6 +705,12 @@
               @change="handleChange('colors', state.data.rightSideOptions.colors, _)"
             />
           </el-form-item>
+          <el-form-item label="随视图缩放">
+            <el-checkbox
+              v-model="state.data.rightSideOptions.fitView"
+              @change="handleChange('fitView', state.data.rightSideOptions.fitView, _)"
+            ></el-checkbox>
+          </el-form-item>
         </el-collapse-item>
       </el-collapse>
       <!-- 上升飞线 -->
@@ -718,7 +727,6 @@
                 type="number"
                 :min="-180"
                 @change="handleChange('center', state.data.rightSideOptions, _)"
-                :controls="false"
               />
             </el-form-item>
             <el-form-item label="Y">
@@ -727,7 +735,6 @@
                 type="number"
                 :max="180"
                 @change="handleChange('center', state.data.rightSideOptions, _)"
-                :controls="false"
               />
             </el-form-item>
             <el-form-item label="Z">
@@ -735,7 +742,6 @@
                 v-model="state.data.rightSideOptions.center.z"
                 type="number"
                 @change="handleChange('center', state.data.rightSideOptions, _)"
-                :controls="false"
               />
             </el-form-item>
           </el-collapse-item>

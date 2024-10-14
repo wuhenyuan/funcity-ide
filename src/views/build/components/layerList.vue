@@ -228,7 +228,7 @@ const layers = {
     const { type, dataType } = res;
     let params = null;
     // 模型类型
-    const modelType = ['ModelLayer', 'GaussianSplatsLayer'];
+    const modelType = ['ModelLayer', 'GaussianSplatsLayer', 'BimLayer'];
     // 特效类型
     const effectType = ['spaceEffects', 'Weather'];
     // 底图
