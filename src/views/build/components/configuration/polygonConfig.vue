@@ -300,7 +300,7 @@
             </div>
           </div>
         </el-form-item>
-        <el-form-item label="基础贴图强度">
+        <el-form-item label="重复次数">
           <ft-slider-input
             :min="0"
             :max="10"
@@ -308,6 +308,16 @@
             showInput
             v-model="polygonStyle.baseStrength"
             @change="handleChange('baseStrength', polygonStyle.baseStrength)"
+          />
+        </el-form-item>
+        <el-form-item label="透明度">
+          <ft-slider-input
+            :min="0"
+            :max="1"
+            :step="0.1"
+            showInput
+            v-model="polygonStyle.baseOpacity"
+            @change="handleChange('baseOpacity', polygonStyle.baseOpacity)"
           />
         </el-form-item>
         <el-form-item label="法向图">
