@@ -47,13 +47,16 @@ class SpaceEffectsLayer {
         per: key * 100
       };
     });
+    const { threeLayer } = this.viewer;
+    const z = threeLayer.distanceToVector3(0, 0).x;
+    const centerPoint = threeLayer.coordinateToVector3([center.x, center.y], z);
     const newConfig = {
       ...options,
       bounds: [
-        center.x - rightSideOptions.range / 1000,
-        center.y - rightSideOptions.range / 1000,
-        center.x + rightSideOptions.range / 1000,
-        center.y + rightSideOptions.range / 1000
+        centerPoint.x - rightSideOptions.range * 6.75,
+        centerPoint.y - rightSideOptions.range * 6.75,
+        centerPoint.x + rightSideOptions.range * 6.75,
+        centerPoint.y + rightSideOptions.range * 6.75
       ],
       maxHeight: center.z + rightSideOptions.height * 1000,
       minHeight: center.z - rightSideOptions.height * 1000,
@@ -72,14 +75,16 @@ class SpaceEffectsLayer {
   addSkyFlyLine(options) {
     const rightSideOptions = options.rightSideOptions;
     const center = rightSideOptions.center;
-
+    const { threeLayer } = this.viewer;
+    const z = threeLayer.distanceToVector3(0, 0).x;
+    const centerPoint = threeLayer.coordinateToVector3([center.x, center.y], z);
     const newConfig = {
       ...options,
       bounds: [
-        center.x - rightSideOptions.range / 1000,
-        center.y - rightSideOptions.range / 1000,
-        center.x + rightSideOptions.range / 1000,
-        center.y + rightSideOptions.range / 1000
+        centerPoint.x - rightSideOptions.range * 6.75,
+        centerPoint.y - rightSideOptions.range * 6.75,
+        centerPoint.x + rightSideOptions.range * 6.75,
+        centerPoint.y + rightSideOptions.range * 6.75
       ],
       imgurl: rightSideOptions.imgurl,
       speed: rightSideOptions.speed,
@@ -99,15 +104,19 @@ class SpaceEffectsLayer {
    */
   updateMesh(id, key, value) {
     const curLayer = this.effects[id];
+    const { threeLayer } = this.viewer;
+    const z = threeLayer.distanceToVector3(0, 0).x;
     if (!curLayer) return;
     if (curLayer.options.layerType === 'SkyFlyLine') {
+      const centerPoint = threeLayer.coordinateToVector3([value.center.x, value.center.y], z);
+
       const newConfig = {
         ...value,
         bounds: [
-          value.center.x - value.range / 1000,
-          value.center.y - value.range / 1000,
-          value.center.x + value.range / 1000,
-          value.center.y + value.range / 1000
+          centerPoint.x - value.range * 6.75,
+          centerPoint.y - value.range * 6.75,
+          centerPoint.x + value.range * 6.75,
+          centerPoint.y + value.range * 6.75
         ],
         imgurl: value.imgurl,
         speed: value.speed,
@@ -121,12 +130,13 @@ class SpaceEffectsLayer {
       let newConfig = null;
       if (value.range) {
         const center = value.center;
+        const centerPoint = threeLayer.coordinateToVector3([center.x, center.y], z);
         newConfig = {
           bounds: [
-            center.x - value.range / 1000,
-            center.y - value.range / 1000,
-            center.x + value.range / 1000,
-            center.y + value.range / 1000
+            centerPoint.x - value.range * 6.75,
+            centerPoint.y - value.range * 6.75,
+            centerPoint.x + value.range * 6.75,
+            centerPoint.y + value.range * 6.75
           ],
           maxHeight: center.z + value.height * 1000,
           minHeight: center.z - value.height * 1000,

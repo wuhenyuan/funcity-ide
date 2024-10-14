@@ -181,21 +181,15 @@ export default class RiseCloudNode extends BaseObject {
   }
 
   getPositions() {
-    const { bounds, maxHeight, minHeight, options } = this;
+    const { maxHeight, minHeight, options } = this;
     this.pMaxHeight = options.layer.distanceToVector3(maxHeight, maxHeight).x;
     this.pMinHeight = options.layer.distanceToVector3(minHeight, minHeight).x;
-    const z = options.layer.distanceToVector3(0, 0).x;
-    const minpoint = options.layer.coordinateToVector3([bounds[0], bounds[1]], z);
-    console.log(minpoint);
-    const maxpoint = options.layer.coordinateToVector3([bounds[2], bounds[3]], z);
-    this.positionBounds = [minpoint.x, minpoint.y, maxpoint.x, maxpoint.y];
-    console.log(this.positionBounds);
   }
 
   createPoint() {
     this.geometry = this.createGeometry(0xcccccc, this.count);
     this.points = new Points(this.geometry, this.material);
-    this.points.renderOrder = 1;
+    this.points.renderOrder = 10;
     this.getObject3d().add(this.points);
   }
 
@@ -205,7 +199,7 @@ export default class RiseCloudNode extends BaseObject {
     const vertices = [];
     this.positions = [];
     const colors = [];
-    const [x1, y1, x2, y2] = this.positionBounds;
+    const [x1, y1, x2, y2] = this.bounds;
 
     for (let i = 0; i < this.count; i += 1) {
       const positionx = MathTool.randomNum(x1, x2, 6);
@@ -217,12 +211,10 @@ export default class RiseCloudNode extends BaseObject {
       const color1 = this.setColorByTime(
         (y - this.pMinHeight) / (this.pMaxHeight - this.pMinHeight)
       );
-      console.log(color1);
 
       color.setRGB(color1.r, color1.g, color1.b, SRGBColorSpace);
       colors.push(color.r, color.g, color.b);
     }
-    console.log(vertices);
     this.positions = vertices;
     geometry.setAttribute('position', new Float32BufferAttribute(vertices, 3));
     geometry.setAttribute('color', new Float32BufferAttribute(colors, 3));
@@ -234,7 +226,7 @@ export default class RiseCloudNode extends BaseObject {
   updateGeometry() {
     const vertices = [];
     this.positions = [];
-    const [x1, y1, x2, y2] = this.positionBounds;
+    const [x1, y1, x2, y2] = this.bounds;
     for (let i = 0; i < this.count; i += 1) {
       const positionx = MathTool.randomNum(x1, x2, 6);
       const positiony = MathTool.randomNum(y1, y2, 6);
@@ -300,7 +292,7 @@ export default class RiseCloudNode extends BaseObject {
       if (posY >= this.pMaxHeight) {
         posY = Math.random() * (this.pMaxHeight - this.pMinHeight) + this.pMinHeight; // 重置出生点
       } else {
-        posY += this.speed / 100;
+        posY += this.speed;
       }
       postBufferAttr.setZ(i, posY);
     }
