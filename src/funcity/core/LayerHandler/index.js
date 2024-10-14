@@ -4,7 +4,7 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-11-28 14:36:33
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-09-12 14:19:58
+ * @LastEditTime: 2024-10-14 15:36:02
  * @FilePath: \funcity-ide\src\funcity\core\LayerHandler\index.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -502,9 +502,6 @@ export default class LayerHandler {
       const curlayer = this.curLayers[layer.id];
       // }
       switch (curlayer.type) {
-        case 'geojson':
-          this.getLaborByType(curlayer).toggle(curlayer.id, isBool);
-          break;
         case 'TileLayer':
         case 'pointcloudlayer':
         case 'BimLayer':
@@ -515,6 +512,7 @@ export default class LayerHandler {
         case 'GaussianSplatsLayer':
         case 'Weather':
         case 'spaceEffects':
+        case 'geojson':
           this.getLaborByType(curlayer).toggle(curlayer.id, isBool);
           break;
         case '矢量切片':
@@ -561,29 +559,19 @@ export default class LayerHandler {
           );
           break;
         case 'line':
-          this.getLaborByType(config).update(config.id, 'renderType', config);
-          break;
         case 'point':
           this.getLaborByType(config).update(config.id, 'renderType', config);
           break;
         default:
           break;
       }
-    } else if (config.type === 'ModelLayer') {
+    } else if (['ModelLayer', 'GaussianSplatsLayer', 'Weather'].includes(config.type)) {
       this.getLaborByType(config).update(config.id, 'rightSideOptions', config.rightSideOptions);
     } else if (config.type === 'TileLayer' && config.layerType === 'geo3dTiles') {
       this.getTileByOpt(config).update(config.id, 'rightSideOptions', config.rightSideOptions);
       // this.getLaborByType(config).update(config.id, 'rightSideOptions', config.rightSideOptions);
-    } else if (config.type === '3DTilesLayer') {
+    } else if (['3DTilesLayer', 'pointcloudlayer', 'BimLayer'].includes(config.type)) {
       this.getTileByOpt(config).update(config.id, 'rightSideOptions', config.rightSideOptions);
-    } else if (config.type === 'pointcloudlayer') {
-      this.getTileByOpt(config).update(config.id, 'rightSideOptions', config.rightSideOptions);
-    } else if (config.type === 'BimLayer') {
-      this.getTileByOpt(config).update(config.id, 'rightSideOptions', config.rightSideOptions);
-    } else if (config.type === 'GaussianSplatsLayer') {
-      this.getLaborByType(config).update(config.id, 'rightSideOptions', config.rightSideOptions);
-    } else if (config.type === 'Weather') {
-      this.getLaborByType(config).update(config.id, 'rightSideOptions', config.rightSideOptions);
     }
     this.curLayers[config.id] = config;
   }
