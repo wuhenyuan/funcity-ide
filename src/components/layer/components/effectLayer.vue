@@ -31,7 +31,6 @@
 import { onMounted, reactive, defineProps, watch } from 'vue';
 import { useStore } from 'vuex';
 import DataGenerator from '@/funcity/utils/DataGenerator';
-import { riseNodeConfig, flylineConfig } from '@/funcity/config/default';
 
 const store = useStore();
 const props = defineProps({
@@ -56,10 +55,10 @@ const handleSetEffect = (item) => {
       data = DataGenerator.generateSnowDefault();
       break;
     case 'risingParticles':
-      data = riseNodeConfig;
+      data = DataGenerator.generateRiseNodeDefault();
       break;
     case 'risingLine':
-      data = flylineConfig;
+      data = DataGenerator.generateFlyLineDefault();
       break;
     default:
       break;

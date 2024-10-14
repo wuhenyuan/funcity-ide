@@ -11,13 +11,13 @@ import { cloneDeep } from 'lodash';
 import { GeoJSONUtil } from 'maptalks.three';
 import {
   ArcTilesDefault,
-  BimDefault,
+  BimDefault, flylineConfig,
   GaussianSplatsDefault,
   Geo3DTilesDefault,
   LineGeojsonRightOptions,
   PointCloudDefault,
   PointGeojsonRightOptions,
-  PolygonGeojsonRightOptions, RainConfig, SnowConfig,
+  PolygonGeojsonRightOptions, RainConfig, riseNodeConfig, SnowConfig,
   Tiledefault,
   WeatherConfig,
   WmsTilesDefault
@@ -184,6 +184,22 @@ export default class DataGenerator {
     defaultData.rightSideOptions = cloneDeep(SnowConfig);
     const { x, y } = window.viewer.map.getCenter();
     defaultData.rightSideOptions.position = [x, y, SnowConfig.position[2]]
+    return defaultData;
+  }
+
+  static generateRiseNodeDefault() {
+    const defaultData = cloneDeep(riseNodeConfig);
+    const { x, y } = window.viewer.map.getCenter();
+    defaultData.rightSideOptions.center.x = x;
+    defaultData.rightSideOptions.center.y = y;
+    return defaultData;
+  }
+
+  static generateFlyLineDefault() {
+    const defaultData = cloneDeep(flylineConfig);
+    const { x, y } = window.viewer.map.getCenter();
+    defaultData.rightSideOptions.center.x = x;
+    defaultData.rightSideOptions.center.y = y;
     return defaultData;
   }
 }
