@@ -39,7 +39,7 @@ export default class EnvManager {
       writable: false,
       configurable: false
     });
-    this._skyType = 'skyBox';
+    this._skyType = '';
     this.init();
   }
 
