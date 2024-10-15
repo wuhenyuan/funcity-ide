@@ -394,6 +394,53 @@
                   @change="handleChange('skyCloud', 'isOpen', state.skyCloud, '动态天空-启用状态')"
                 />
               </el-form-item>
+              <el-form-item label="启用太阳光">
+                <el-switch
+                  v-model="state.skyCloud.enableSunLight"
+                  @change="
+                    handleChange(
+                      'skyCloud',
+                      'enableSunLight',
+                      state.skyCloud,
+                      `空间特效-启用太阳光`
+                    )
+                  "
+                />
+              </el-form-item>
+              <el-form-item label="时间(单位时)">
+                <ft-slider-input
+                  v-model="state.skyCloud.time"
+                  :min="0"
+                  :max="24"
+                  :step="1"
+                  type="input"
+                  showInput
+                  @change="
+                    handleChange('skyCloud', 'time', state.skyCloud, `动态天空-时间(单位时)`)
+                  "
+                />
+              </el-form-item>
+              <el-form-item label="曝光等级">
+                <ft-slider-input
+                  v-model="state.skyCloud.exposure"
+                  :min="0"
+                  :max="20"
+                  :step="0.1"
+                  type="input"
+                  showInput
+                  @change="
+                    handleChange('skyCloud', 'exposure', state.skyCloud, `动态天空-曝光等级`)
+                  "
+                />
+              </el-form-item>
+              <el-form-item label="启动云效果">
+                <el-switch
+                  v-model="state.skyCloud.enableCloud"
+                  @change="
+                    handleChange('skyCloud', 'enableCloud', state.skyCloud, `空间特效-启动云效果`)
+                  "
+                />
+              </el-form-item>
               <el-form-item label="云层类型">
                 <el-select
                   v-model="state.skyCloud.cloudType"
@@ -418,6 +465,19 @@
                   type="input"
                   showInput
                   @change="handleChange('skyCloud', 'cloudy', state.skyCloud, `动态天空-云层密度`)"
+                />
+              </el-form-item>
+              <el-form-item label="云层厚度">
+                <ft-slider-input
+                  v-model="state.skyCloud.thickness"
+                  :min="0"
+                  :max="1"
+                  :step="0.01"
+                  type="input"
+                  showInput
+                  @change="
+                    handleChange('skyCloud', 'thickness', state.skyCloud, `动态天空-云层厚度`)
+                  "
                 />
               </el-form-item>
               <el-form-item label="云层高度">
@@ -448,66 +508,6 @@
                   type="input"
                   showInput
                   @change="handleChange('skyCloud', 'angle', state.skyCloud, `动态天空-风向角度`)"
-                />
-              </el-form-item>
-              <el-form-item label="曝光等级">
-                <ft-slider-input
-                  v-model="state.skyCloud.exposure"
-                  :min="0"
-                  :max="20"
-                  :step="0.1"
-                  type="input"
-                  showInput
-                  @change="
-                    handleChange('skyCloud', 'exposure', state.skyCloud, `动态天空-曝光等级`)
-                  "
-                />
-              </el-form-item>
-              <el-form-item label="启动云效果">
-                <el-switch
-                  v-model="state.skyCloud.enableCloud"
-                  @change="
-                    handleChange('skyCloud', 'enableCloud', state.skyCloud, `空间特效-启动云效果`)
-                  "
-                />
-              </el-form-item>
-              <el-form-item label="时间(单位时)">
-                <ft-slider-input
-                  v-model="state.skyCloud.time"
-                  :min="0"
-                  :max="24"
-                  :step="1"
-                  type="input"
-                  showInput
-                  @change="
-                    handleChange('skyCloud', 'time', state.skyCloud, `动态天空-时间(单位时)`)
-                  "
-                />
-              </el-form-item>
-              <el-form-item label="启用太阳光">
-                <el-switch
-                  v-model="state.skyCloud.enableSunLight"
-                  @change="
-                    handleChange(
-                      'skyCloud',
-                      'enableSunLight',
-                      state.skyCloud,
-                      `空间特效-启用太阳光`
-                    )
-                  "
-                />
-              </el-form-item>
-              <el-form-item label="云层厚度">
-                <ft-slider-input
-                  v-model="state.skyCloud.thickness"
-                  :min="0"
-                  :max="1"
-                  :step="0.01"
-                  type="input"
-                  showInput
-                  @change="
-                    handleChange('skyCloud', 'thickness', state.skyCloud, `动态天空-云层厚度`)
-                  "
                 />
               </el-form-item>
             </el-tab-pane>
