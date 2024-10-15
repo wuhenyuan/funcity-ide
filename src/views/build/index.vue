@@ -1174,7 +1174,7 @@ watch(
 watch(
   () => state.envData?.skyType,
   (n) => {
-    state.environment.skyType = n;
+    if (n) state.environment.skyType = n;
   }
 );
 onMounted(() => {
