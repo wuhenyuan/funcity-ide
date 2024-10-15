@@ -157,8 +157,8 @@ onMounted(() => {});
   }
 }
 .map-template-type {
-  width: 66px;
-  height: 24px;
+  width: 55px;
+  height: 20px;
   position: absolute;
   right: 0;
   top: 0px;
