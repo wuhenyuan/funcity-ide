@@ -761,7 +761,7 @@
               />
             </div>
           </el-form-item>
-          <el-form-item label="范围">
+          <el-form-item label="水平范围">
             <ft-slider-input
               v-model="state.data.rightSideOptions.range"
               :min="0"
@@ -770,6 +770,15 @@
               @change="handleChange('range', state.data.rightSideOptions, _)"
             />
           </el-form-item>
+          <el-form-item label="垂直范围">
+            <ft-slider-input
+              v-model="state.data.rightSideOptions.heightRange"
+              :min="0"
+              :max="100"
+              :step="1"
+              :showInput="true"
+              @change="handleChange('speed', state.data.rightSideOptions, _)"
+          /></el-form-item>
           <el-form-item label="密度">
             <ft-slider-input
               v-model="state.data.rightSideOptions.count"
@@ -794,15 +803,6 @@
               :min="0"
               :max="10"
               :step="0.1"
-              :showInput="true"
-              @change="handleChange('speed', state.data.rightSideOptions, _)"
-          /></el-form-item>
-          <el-form-item label="线高度">
-            <ft-slider-input
-              v-model="state.data.rightSideOptions.heightRange"
-              :min="0"
-              :max="100"
-              :step="1"
               :showInput="true"
               @change="handleChange('speed', state.data.rightSideOptions, _)"
           /></el-form-item>
