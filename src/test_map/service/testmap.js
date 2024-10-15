@@ -113,7 +113,7 @@ export default class TestMap {
       this.threeLayer.getThreeRenderer().shadowMap.enabled = true;
       this.threeLayer.cameracontrol = controls;
       // this.addRiseCloud(this.threeLayer);
-      // this.addSky(this.threeLayer);
+      this.addSky(this.threeLayer);
       const bgeometry = new THREE.BoxGeometry(10, 10, 10);
       const bmaterial = new THREE.MeshStandardMaterial({ color: 0x00ff00 });
       const cube = new THREE.Mesh(bgeometry, bmaterial);

@@ -35,7 +35,13 @@ export default class SkyFlyLineNode extends BaseObject {
       scale: 50,
       height: 0
     };
-    const curOpt = { ...baseOpt, ...options, layer: threelayer };
+    const curOpt = {
+      ...baseOpt,
+      ...options,
+      layer: threelayer,
+      maxZoom: options.rightSideOptions.maxZoom,
+      minZoom: options.rightSideOptions.minZoom
+    };
     super(curOpt);
     this.isSpaceEffectNode = true; // 标识
     this._imgUrl = curOpt.imgurl;
@@ -230,6 +236,15 @@ export default class SkyFlyLineNode extends BaseObject {
       });
       this.getObject3d().position.set(0, 0, data.mtZ + data.height / 2);
     }
+  }
+
+  dispose() {
+    this.getObject3d().traverse((child) => {
+      if (child.isMesh) {
+        child.geometry.dispose();
+        child.material.dispose();
+      }
+    });
   }
 
   _animation() {

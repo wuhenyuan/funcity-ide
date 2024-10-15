@@ -71,9 +71,9 @@ export default class SkyManager extends BaseObject {
     //     child.visible = false;
     //   }
     // });
-    const z = this.layer.distanceToVector3(0, 0).x;
-    const center = this.layer.map.getCenter();
-    const centetpoint = this.layer.coordinateToVector3([center.x, center.y], z);
+    const z = this.options.layer.distanceToVector3(0, 0).x;
+    const center = this.options.layer.map.getCenter();
+    const centetpoint = this.options.layer.coordinateToVector3([center.x, center.y], z);
     // console.log(centetpoint);
     this.sky.cameraTarget.copy(centetpoint);
     const formerposition = new Vector3().setFromMatrixPosition(this.sky.camera.matrix);

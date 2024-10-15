@@ -108,37 +108,42 @@ class SpaceEffectsLayer {
    * @param {string} key - 需要更新的属性名称。
    * @param {*} value - 需要更新的属性值。
    */
+  // eslint-disable-next-line sonarjs/cognitive-complexity
   updateMesh(id, key, value) {
     const curLayer = this.effects[id];
     const { threeLayer } = this.viewer;
     const z = threeLayer.altitudeToVector3(0, 0).x;
     if (!curLayer) return;
     if (curLayer.options.layerType === 'SkyFlyLine') {
-      const centerPoint = threeLayer.coordinateToVector3([value.center.x, value.center.y], z);
-      const realZ = value.center.z ? value.center.z : 0;
-      const mtZ = threeLayer.altitudeToVector3(realZ, realZ).x;
-      const height = threeLayer.altitudeToVector3(
-        value.heightRange * 1000,
-        value.heightRange * 1000
-      ).x;
-      const newConfig = {
-        ...value,
-        center: value.center,
-        bounds: [
-          centerPoint.x - value.range * 6.75,
-          centerPoint.y - value.range * 6.75,
-          centerPoint.x + value.range * 6.75,
-          centerPoint.y + value.range * 6.75
-        ],
-        imgurl: value.imgurl,
-        speed: value.speed,
-        lineNum: value.count,
-        lineLength: value.lineLength,
-        scale: value.size,
-        height,
-        mtZ
-      };
-      curLayer.update(newConfig);
+      if (key === 'maxZoom' || key === 'minZoom') {
+        curLayer[key] = value;
+      } else {
+        const centerPoint = threeLayer.coordinateToVector3([value.center.x, value.center.y], z);
+        const realZ = value.center.z ? value.center.z : 0;
+        const mtZ = threeLayer.altitudeToVector3(realZ, realZ).x;
+        const height = threeLayer.altitudeToVector3(
+          value.heightRange * 1000,
+          value.heightRange * 1000
+        ).x;
+        const newConfig = {
+          ...value,
+          center: value.center,
+          bounds: [
+            centerPoint.x - value.range * 6.75,
+            centerPoint.y - value.range * 6.75,
+            centerPoint.x + value.range * 6.75,
+            centerPoint.y + value.range * 6.75
+          ],
+          imgurl: value.imgurl,
+          speed: value.speed,
+          lineNum: value.count,
+          lineLength: value.lineLength,
+          scale: value.size,
+          height,
+          mtZ
+        };
+        curLayer.update(newConfig);
+      }
     } else {
       let newConfig = null;
       if (value.range) {
@@ -272,6 +277,7 @@ class SpaceEffectsLayer {
   remove(id) {
     const model = this.effects[id];
     if (!model) return;
+    model.dispose();
     this.viewer.threeLayer.removeMesh(model);
     model.getObject3d().traverse((child) => {
       if (child.isMesh) {
