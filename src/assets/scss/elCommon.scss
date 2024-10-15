@@ -563,6 +563,9 @@ textarea,
     rgba(138, 88, 231, 1) 0%,
     rgba(100, 44, 255, 1) 100%
   ) !important;
+  .node-icon {
+    color: #fff;
+  }
 }
 .el-tree-node__content:hover,
 .el-tree-node__content:active,
