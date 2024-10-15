@@ -893,7 +893,7 @@ export const riseNodeConfig = {
   rightSideOptions: {
     minZoom: 0, // 最小缩放层级显示
     maxZoom: 22, // 最大缩放层级显示
-    center: {},
+    center: { z: 0 },
     range: 10, // 0-300 单位公里
     height: 10, // 垂直范围 0-100 单位公里
     size: 30, // 粒子大小 0-100
