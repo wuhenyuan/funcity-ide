@@ -40,9 +40,7 @@ class SpaceEffectsLayer {
 
   addriseNode(options) {
     const rightSideOptions = options.rightSideOptions;
-    const center = this.viewer.map.getCenter()
-      ? this.viewer.map.getCenter()
-      : rightSideOptions.center;
+    const center = rightSideOptions.center ? rightSideOptions.center : this.viewer.map.getCenter();
     const newcolor = Object.keys(rightSideOptions.colors).map((key) => {
       return {
         color: rightSideOptions.colors[key],
@@ -50,7 +48,7 @@ class SpaceEffectsLayer {
       };
     });
     const { threeLayer } = this.viewer;
-    const z = threeLayer.distanceToVector3(0, 0).x;
+    const z = threeLayer.altitudeToVector3(0, 0).x;
     const centerPoint = threeLayer.coordinateToVector3([center.x, center.y], z);
     const newConfig = {
       ...options,
@@ -61,7 +59,7 @@ class SpaceEffectsLayer {
         centerPoint.y + rightSideOptions.range * 6.75
       ],
       maxHeight: center.z + rightSideOptions.height * 1000,
-      minHeight: center.z - rightSideOptions.height * 1000,
+      minHeight: center.z,
       speed: rightSideOptions.speed,
       count: rightSideOptions.count,
       size: rightSideOptions.size,
@@ -76,14 +74,17 @@ class SpaceEffectsLayer {
 
   addSkyFlyLine(options) {
     const rightSideOptions = options.rightSideOptions;
-    const center = this.viewer.map.getCenter()
-      ? this.viewer.map.getCenter()
-      : rightSideOptions.center;
+    const center = rightSideOptions.center ? rightSideOptions.center : this.viewer.map.getCenter();
+    const heightRange = rightSideOptions.heightRange ? rightSideOptions.heightRange : 0;
     const { threeLayer } = this.viewer;
-    const z = threeLayer.distanceToVector3(0, 0).x;
+    const z = threeLayer.altitudeToVector3(0, 0).x;
     const centerPoint = threeLayer.coordinateToVector3([center.x, center.y], z);
+    const realZ = center.z ? center.z : 0;
+    const mtZ = threeLayer.altitudeToVector3(realZ, realZ).x;
+    const height = threeLayer.altitudeToVector3(heightRange * 1000, heightRange * 1000).x;
     const newConfig = {
       ...options,
+      center,
       bounds: [
         centerPoint.x - rightSideOptions.range * 6.75,
         centerPoint.y - rightSideOptions.range * 6.75,
@@ -95,7 +96,8 @@ class SpaceEffectsLayer {
       lineNum: rightSideOptions.count,
       scale: rightSideOptions.size,
       lineLength: rightSideOptions.lineLength,
-      height: 300
+      height,
+      mtZ
     };
     return new SkyFlyLineNode(this.viewer.threeLayer, newConfig);
   }
@@ -109,12 +111,19 @@ class SpaceEffectsLayer {
   updateMesh(id, key, value) {
     const curLayer = this.effects[id];
     const { threeLayer } = this.viewer;
-    const z = threeLayer.distanceToVector3(0, 0).x;
+    const z = threeLayer.altitudeToVector3(0, 0).x;
     if (!curLayer) return;
     if (curLayer.options.layerType === 'SkyFlyLine') {
       const centerPoint = threeLayer.coordinateToVector3([value.center.x, value.center.y], z);
+      const realZ = value.center.z ? value.center.z : 0;
+      const mtZ = threeLayer.altitudeToVector3(realZ, realZ).x;
+      const height = threeLayer.altitudeToVector3(
+        value.heightRange * 1000,
+        value.heightRange * 1000
+      ).x;
       const newConfig = {
         ...value,
+        center: value.center,
         bounds: [
           centerPoint.x - value.range * 6.75,
           centerPoint.y - value.range * 6.75,
@@ -126,7 +135,8 @@ class SpaceEffectsLayer {
         lineNum: value.count,
         lineLength: value.lineLength,
         scale: value.size,
-        height: 300
+        height,
+        mtZ
       };
       curLayer.update(newConfig);
     } else {
@@ -142,7 +152,7 @@ class SpaceEffectsLayer {
             centerPoint.y + value.range * 6.75
           ],
           maxHeight: center.z + value.height * 1000,
-          minHeight: center.z - value.height * 1000,
+          minHeight: center.z,
           speed: value.speed,
           count: value.count,
           size: value.size

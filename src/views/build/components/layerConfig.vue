@@ -774,8 +774,8 @@
             <ft-slider-input
               v-model="state.data.rightSideOptions.count"
               :min="0"
-              :max="100"
-              :step="1"
+              :max="1000"
+              :step="10"
               :showInput="true"
               @change="handleChange('count', state.data.rightSideOptions, _)"
           /></el-form-item>
@@ -792,11 +792,21 @@
             <ft-slider-input
               v-model="state.data.rightSideOptions.size"
               :min="0"
+              :max="10"
+              :step="0.1"
+              :showInput="true"
+              @change="handleChange('speed', state.data.rightSideOptions, _)"
+          /></el-form-item>
+          <el-form-item label="线高度">
+            <ft-slider-input
+              v-model="state.data.rightSideOptions.heightRange"
+              :min="0"
               :max="100"
               :step="1"
               :showInput="true"
               @change="handleChange('speed', state.data.rightSideOptions, _)"
           /></el-form-item>
+
           <el-form-item label="线长度">
             <ft-slider-input
               v-model="state.data.rightSideOptions.lineLength"
