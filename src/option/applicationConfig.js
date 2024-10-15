@@ -1,6 +1,7 @@
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { getRoleRight } from '@/api/login';
 import { cloneDeep } from 'lodash';
+import { getVisualAssetUsedSize } from '@/api/build';
 
 const { VITE_APP_WEBSITE_PAY } = process.env;
 /**
@@ -32,5 +33,16 @@ export const getUserRole = () => {
       ElMessage.error(message);
     }
     return { params, message };
+  });
+};
+
+export const getUsedSize = () => {
+  return getVisualAssetUsedSize('City').then((res) => {
+    const resData = res.data;
+    let data = null;
+    if ([0, 200].includes(resData.code)) {
+      data = { useSize: resData.result.useSize, totalSize: resData.result.size };
+    }
+    return data;
   });
 };

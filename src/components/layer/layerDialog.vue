@@ -8,28 +8,39 @@
     :close-on-click-modal="false"
     :draggable="true"
   >
-    <el-menu
-      active-text-color="#bfbfbf"
-      background-color="#333333"
-      class="el-menu-vertical-demo"
-      :default-active="state.menuActive"
-      text-color="#bfbfbf"
-      @select="handleSelectMenu"
-    >
-      <div
-        @click="handleClickMenu(item)"
-        class="menu-list"
-        v-for="item in state.menuList"
-        :key="item.id"
+    <div class="menu-background">
+      <el-menu
+        active-text-color="#bfbfbf"
+        background-color="#111318"
+        class="el-menu-vertical-demo"
+        :default-active="state.menuActive"
+        text-color="#bfbfbf"
+        @select="handleSelectMenu"
       >
-        <el-menu-item :index="item.id" v-if="item.disabled">
-          <span>{{ item.label }}</span>
-        </el-menu-item>
+        <div
+          @click="handleClickMenu(item)"
+          class="menu-list"
+          v-for="item in state.menuList"
+          :key="item.id"
+        >
+          <el-menu-item :index="item.id" v-if="item.disabled">
+            <span>{{ item.label }}</span>
+          </el-menu-item>
+        </div>
+      </el-menu>
+      <div class="user-asset">
+        <i class="iconfont iconfont-rongliang" />
+        <span>
+          {{
+            `${store.state.active.userAssetSize?.useSize}/${store.state.active.userAssetSize?.totalSize}`
+          }}
+        </span>
       </div>
-    </el-menu>
+    </div>
     <div class="container">
       <component
         :is="state.activeTemplate"
+        :isAddLayer="true"
         :type="state.active.type"
         :active="state.active"
         :resourceType="state.active?.resourceType || 0"
@@ -61,10 +72,13 @@ import rain from '@/assets/images/effectImg/rain.png';
 import snow from '@/assets/images/effectImg/snow.png';
 import risingParticles from '@/assets/images/effectImg/risingParticle.png';
 import risingLine from '@/assets/images/effectImg/risingLine.png';
+import { getUsedSize } from '@/option/applicationConfig';
 import { get } from '../../utils/http';
 
 const store = useStore();
 const state = reactive({
+  useSize: '',
+  totalSize: '',
   layerInfo: null,
   layerVisible: false,
   menuActive: 1,
@@ -228,7 +242,14 @@ const handleChange = (result) => {
     getJsonData(result, fullFileUrl);
   }
 };
-onMounted(() => {});
+onMounted(() => {
+  getUsedSize().then((res) => {
+    store.commit('updateActiveField', {
+      fields: ['userAssetSize'],
+      values: [{ useSize: res.useSize, totalSize: res.totalSize }]
+    });
+  });
+});
 </script>
 
 <style lang="scss">
@@ -256,8 +277,23 @@ onMounted(() => {});
     padding: 0;
     height: calc(100% - 45px);
     display: flex;
+    .menu-background {
+      height: 100%;
+      background: #111318;
+      color: #707174;
+      .iconfont-rongliang {
+        font-size: 14px;
+        margin-right: 2px;
+      }
+      .user-asset {
+        text-align: center;
+        font-size: 12px;
+        line-height: 2em;
+      }
+    }
     .el-menu {
       width: 150px;
+      height: calc(100% - 2em);
       border-right: 1px solid #000;
       .el-menu-item {
         height: 36px;

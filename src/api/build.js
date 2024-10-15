@@ -43,6 +43,11 @@ export const vectorUploadFile = (params) =>
       'Content-Type': 'multipart/form-data'
     }
   });
+export const getVisualAssetUsedSize = (data, base = '/minioAgg') =>
+  request({
+    url: `/online${base}/size/${data}`,
+    method: 'get'
+  });
 export const cityScenesSave = (
   params = {
     id: 0,

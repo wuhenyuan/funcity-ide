@@ -168,6 +168,7 @@
 
 <script setup>
 import { computed, defineEmits, defineProps, onBeforeUnmount, reactive, watch } from 'vue';
+import { useStore } from 'vuex';
 import { fileToBase64, getFileUrl, getVideoBase64, readAndUnzip } from '@/utils/file';
 import { getFileType } from '@/utils/util';
 import { minioUploadFile } from '@/api/build';
@@ -176,8 +177,9 @@ import { acceptList, acceptTypeList } from '@/option/config';
 import { ElMessage } from 'element-plus';
 import { uniq, without, intersection } from 'lodash';
 import { getImageFromHdr } from '@/utils/hdrToImage';
-import { roleEquitiesMessage } from '@/option/applicationConfig';
+import { getUsedSize, roleEquitiesMessage } from '@/option/applicationConfig';
 
+const store = useStore();
 const emits = defineEmits(['update:modelValue', 'close']);
 const props = defineProps({
   modelValue: { type: String },
@@ -394,6 +396,12 @@ const handleSubmit = () => {
         });
       } else emits('change', emits(`update:modelValue`, result.url));
       emits('close');
+      getUsedSize().then((assetData) => {
+        store.commit('updateActiveField', {
+          fields: ['userAssetSize'],
+          values: [{ useSize: assetData.useSize, totalSize: assetData.totalSize }]
+        });
+      });
     } else if (code === 986) {
       roleEquitiesMessage({ msg: res.data.message, btn: '立即升级' });
     } else {
