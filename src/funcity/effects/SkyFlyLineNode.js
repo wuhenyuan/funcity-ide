@@ -35,21 +35,19 @@ export default class SkyFlyLineNode extends BaseObject {
       scale: 50,
       height: 0
     };
-    const curOpt = { ...baseOpt, ...options };
+    const curOpt = { ...baseOpt, ...options, layer: threelayer };
     super(curOpt);
     this.isSpaceEffectNode = true; // 标识
     this._imgUrl = curOpt.imgurl;
     this._entities = [];
     this._numMap = [];
-    this.layer = threelayer;
     this._initOptions(curOpt);
-    this.lineGroup = new Group();
-    this.lineGroup.name = 'lineGroup';
+    this._createGroup();
+
     this.createLineGroup(curOpt).forEach((mesh) => {
-      this.lineGroup.add(mesh);
+      this.getObject3d().add(mesh);
     });
-    this.object3d = this.lineGroup;
-    console.log(this.object3d);
+    this.getObject3d().position.set(0, 0, options.mtZ + options.height / 2);
   }
 
   get entities() {
@@ -202,17 +200,16 @@ export default class SkyFlyLineNode extends BaseObject {
 
     const linearr = [];
     for (let i = 0; i < this.lineNum; i += 1) {
-      const planeheight = this.layer.distanceToVector3(height, height).x;
-      const geometry = new PlaneGeometry(0.01, planeheight);
+      const geometry = new PlaneGeometry(0.01, height);
       const material = this.getMaterial(i);
       const [x1, y1, x2, y2] = this.options.bounds;
       const positionx = MathTool.randomNum(x1, x2, 6);
       const positionz = MathTool.randomNum(y1, y2, 6);
       const mesh = new Mesh(geometry, material);
       mesh.rotation.set(Math.PI / 2, 0, 0);
-      const z = this.layer.distanceToVector3(0, 0).x;
+      const z = this.options.layer.distanceToVector3(0, 0).x;
       mesh.position.set(positionx, positionz, z); // 相机y轴
-      mesh.scale.set(this.lineScale, this.lineScale, this.lineScale);
+      mesh.scale.set(this.lineScale * 30, 1, 1);
       mesh.renderOrder = 0;
       mesh.layers.enable(1);
       linearr.push(mesh);
@@ -222,16 +219,16 @@ export default class SkyFlyLineNode extends BaseObject {
 
   update(data) {
     // dispose
-    console.log(1111);
-    this.lineGroup.clear();
+    this.getObject3d().clear();
     this.numMap = null;
     // create
     if (data) {
       this.options = { ...this.options, ...data };
       this.options.rightSideOptions = data;
       this.createLineGroup(this.options).forEach((mesh) => {
-        this.lineGroup.add(mesh);
+        this.getObject3d().add(mesh);
       });
+      this.getObject3d().position.set(0, 0, data.mtZ + data.height / 2);
     }
   }
 

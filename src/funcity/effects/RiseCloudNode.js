@@ -211,8 +211,8 @@ export default class RiseCloudNode extends BaseObject {
 
   getPositions() {
     const { maxHeight, minHeight, options } = this;
-    this.pMaxHeight = options.layer.distanceToVector3(maxHeight, maxHeight).x;
-    this.pMinHeight = options.layer.distanceToVector3(minHeight, minHeight).x;
+    this.pMaxHeight = options.layer.altitudeToVector3(maxHeight, maxHeight).x;
+    this.pMinHeight = options.layer.altitudeToVector3(minHeight, minHeight).x;
   }
 
   createPoint() {
@@ -281,6 +281,11 @@ export default class RiseCloudNode extends BaseObject {
     this.geometry.setAttribute('color', new Float32BufferAttribute(colors, 3));
   }
 
+  /**
+   * 根据时间(0-1)设置颜色
+   * @param {number} value - 0-1
+   * @returns {Color} - 三维颜色对象
+   */
   setColorByTime(value) {
     const backupcolor = this.color.isColor ? this.color : new Color('#ff0000');
     if (typeof this.color === 'string' || !JSON.stringify(this.color).includes('{')) {
