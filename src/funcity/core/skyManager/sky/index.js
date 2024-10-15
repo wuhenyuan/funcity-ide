@@ -510,7 +510,7 @@ export default class Sky extends EventDispatcher {
   offset = new Vector3();
   sunlightSphericalSurfaceMoving(phi) {
     const { spherical, sunLight, offset } = this;
-    spherical.phi = phi;
+    spherical.theta = phi;
     offset.setFromSpherical(spherical);
     const t = sunLight.target.position;
     if (this.dayTime > this.sunriseTime && this.dayTime < this.sunsetTime)

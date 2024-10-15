@@ -476,7 +476,7 @@
                   v-model="state.skyCloud.time"
                   :min="0"
                   :max="24"
-                  :step="0.01"
+                  :step="1"
                   type="input"
                   showInput
                   @change="

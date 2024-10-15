@@ -391,9 +391,9 @@ export default class EnvManager {
         if (property === 'enable' || property === 'isOpen') {
           skymanager.enabled = value && target.isOpen;
         } else {
-          if (property === 'time') {
-            target.time = value - 6;
-          }
+          // if (property === 'time') {
+          //   target.time = value - 6;
+          // }
           skymanager.update(target);
         }
         return true;

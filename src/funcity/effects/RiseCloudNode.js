@@ -67,7 +67,12 @@ export default class RiseCloudNode extends BaseObject {
       vertexColors: true // 矢量随机颜色关键
     });
     this.points = undefined;
-    this._initOptions({ layer: threelayer, ...config });
+    this._initOptions({
+      layer: threelayer,
+      ...config,
+      maxZoom: options.rightSideOptions.maxZoom,
+      minZoom: options.rightSideOptions.minZoom
+    });
     this._createGroup();
     this.getPositions();
     this.createPoint();
