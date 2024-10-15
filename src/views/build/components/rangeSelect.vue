@@ -239,7 +239,7 @@ function getHotCityFun() {
       state.hotCity = result;
     })
     .then(() => {
-      state.hotCity.forEach((item, index) => {
+      state.hotCity?.forEach((item, index) => {
         const code = isLastFourDigitsZero(item.code) ? item.code + 100 : item.code;
         getCityDistrict(code).then((params) => {
           state.hotCity[index].properties = params.data.result;

@@ -20,37 +20,49 @@
     </div>
     <div class="resouce-body flex">
       <!-- 左侧菜单 -->
-      <div class="menu">
-        <div
-          @click.stop="handleClickMenu(item)"
-          :class="[
-            `menu-list`,
-            { active: state.menuActive === item.id || state.menuActive?.id === item.id }
-          ]"
-          v-for="item in state.headerData[state.activeHeader].list"
-          :key="item.id"
-          :title="item.label"
-        >
-          <div class="menu-label text-overflow">
-            <span class="iconfont iconfont-folder-close fs-12"></span> {{ item.label || item.name }}
-          </div>
-          <div class="subMenu" v-if="item.list">
-            <div
-              @click.stop="handleClickMenu(subItem)"
-              :class="[
-                `subMenu-list text-overflow`,
-                {
-                  active:
-                    state.menuActive === `${subItem.id}` || state.menuActive?.id === `${subItem.id}`
-                }
-              ]"
-              v-for="subItem in item.list"
-              :key="subItem.id"
-            >
+      <div class="menu-background-asset">
+        <div :class="`menu ${props.isAddLayer ? 'menu-is-add-layer' : ''}`">
+          <div
+            @click.stop="handleClickMenu(item)"
+            :class="[
+              `menu-list`,
+              { active: state.menuActive === item.id || state.menuActive?.id === item.id }
+            ]"
+            v-for="item in state.headerData[state.activeHeader].list"
+            :key="item.id"
+            :title="item.label"
+          >
+            <div class="menu-label text-overflow">
               <span class="iconfont iconfont-folder-close fs-12"></span>
-              {{ subItem.label || subItem.name }}
+              {{ item.label || item.name }}
+            </div>
+            <div class="subMenu" v-if="item.list">
+              <div
+                @click.stop="handleClickMenu(subItem)"
+                :class="[
+                  `subMenu-list text-overflow`,
+                  {
+                    active:
+                      state.menuActive === `${subItem.id}` ||
+                      state.menuActive?.id === `${subItem.id}`
+                  }
+                ]"
+                v-for="subItem in item.list"
+                :key="subItem.id"
+              >
+                <span class="iconfont iconfont-folder-close fs-12"></span>
+                {{ subItem.label || subItem.name }}
+              </div>
             </div>
           </div>
+        </div>
+        <div class="user-asset" v-if="!props.isAddLayer">
+          <i class="iconfont iconfont-rongliang" />
+          <span>
+            {{
+              `${store.state.active.userAssetSize?.useSize}/${store.state.active.userAssetSize?.totalSize}`
+            }}
+          </span>
         </div>
       </div>
       <!-- 右侧列表 -->
@@ -85,8 +97,7 @@
             />
           </div>
         </div>
-
-        <div class="flex flex-center">
+        <div class="flex flex-center page-num">
           共{{ state.pageQuery.pageTotal }}条
           <el-pagination
             background
@@ -124,6 +135,7 @@ import { acceptList, acceptName, systemResourceMap } from '@/option/config';
 import uploadResouce from '@/components/resouceDialog/uploadResouce.vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { useStore } from 'vuex';
+import { getUsedSize } from '@/option/applicationConfig';
 
 const emits = defineEmits(['update:modelValue', 'clsoe', 'change']);
 const store = useStore();
@@ -135,7 +147,8 @@ const props = defineProps({
   visible: { type: Boolean, default: false },
   accept: { type: [String, Array], default: () => [] },
   resourceType: { type: [String, Number], default: 0 },
-  systemResouce: { type: Array, default: () => [2, 5] }
+  systemResouce: { type: Array, default: () => [2, 5] },
+  isAddLayer: { type: Boolean, default: false }
 });
 const state = reactive({
   chooseImg: '',
@@ -427,6 +440,12 @@ const handleChangeInfo = (item, type) => {
           if (res?.data.success) {
             ElMessage.success('操作成功');
             getAssetDetailList();
+            getUsedSize().then((assetData) => {
+              store.commit('updateActiveField', {
+                fields: ['userAssetSize'],
+                values: [{ useSize: assetData.useSize, totalSize: assetData.totalSize }]
+              });
+            });
           } else {
             ElMessage.error(res?.data?.message || '操作失败');
           }
@@ -541,6 +560,12 @@ onMounted(() => {
   getIconData().then(() => {
     if (state.headerData[0].list.length > 0) handleChangeTab(state.headerData[0]);
   });
+  getUsedSize().then((res) => {
+    store.commit('updateActiveField', {
+      fields: ['userAssetSize'],
+      values: [{ useSize: res.useSize, totalSize: res.totalSize }]
+    });
+  });
 });
 </script>
 
@@ -550,7 +575,7 @@ onMounted(() => {
   height: 100%;
 }
 .header {
-  height: 40px;
+  height: 36px;
   line-height: 40px;
   position: relative;
   &::after {
@@ -588,22 +613,38 @@ onMounted(() => {
   }
 }
 .resouce-body {
-  height: calc(100% - 44px);
+  height: calc(100% - 36px);
   box-sizing: border-box;
   //padding-top: 4px;
   // background: #181a24;
   // padding: 10px 0;
-  .menu {
-    // width: 96px;
+  .menu-background-asset {
     width: 150px;
     height: 100%;
+    .iconfont-rongliang {
+      font-size: 14px;
+      margin-right: 2px;
+    }
+    .user-asset {
+      text-align: center;
+      font-size: 12px;
+      line-height: 34px;
+    }
+    .menu-is-add-layer {
+      width: 140px;
+      height: 100%;
+    }
+  }
+  .menu {
+    width: 140px;
+    height: calc(100% - 36px);
     overflow: auto;
     // text-align: center;
     border-right: 1px solid rgba(255, 255, 255, 0.4);
     &-list {
-      min-height: 32px;
+      min-height: 35px;
       height: fit-content;
-      line-height: 32px;
+      line-height: 35px;
       font-size: 14px;
       // overflow: hidden;
       text-overflow: ellipsis;
@@ -642,6 +683,9 @@ onMounted(() => {
       box-sizing: border-box;
       // display: flex;
       // justify-content: center;
+    }
+    .page-num {
+      padding: 2px 0;
     }
     .img-list {
       // height: 100%;
