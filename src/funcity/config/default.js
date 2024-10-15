@@ -918,11 +918,11 @@ export const flylineConfig = {
     maxZoom: 22, // 最大缩放层级显示
     center: { z: 0 },
     range: 10, // 0-300 单位公里
-    size: 10, // 长度 0-100
-    lineLength: 100,
-    speed: 1, // 上升速度 0-100
-    count: 200, // 飞线密度 0-5000 以100为单位
-    heightRange: 30, // 垂直范围 0-100 单位公里
+    size: 0.5, // 长度 0-100
+    lineLength: 77.8,
+    speed: 0.5, // 上升速度 0-100
+    count: 80, // 飞线密度 0-5000 以100为单位
+    heightRange: 5, // 垂直范围 0-100 单位公里
     imgurl: 'version-test/cityScene/1407970254/0d36d961-137c-414b-a41e-48f610dd97ff.png'
   }
 };
