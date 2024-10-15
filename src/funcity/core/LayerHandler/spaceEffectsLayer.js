@@ -163,7 +163,6 @@ class SpaceEffectsLayer {
           size: value.size
         };
       }
-      console.log(newConfig);
       let curcolor = null;
       if (key === 'colors') {
         const newcolor = Object.keys(value).map((colorkey) => {
@@ -181,6 +180,8 @@ class SpaceEffectsLayer {
       switch (key) {
         case 'center':
           curLayer.bounds = newConfig.bounds;
+          curLayer.minHeight = newConfig.minHeight;
+          curLayer.maxHeight = newConfig.maxHeight;
           curLayer.options.rightSideOptions.center = value.center;
           break;
         case 'range':

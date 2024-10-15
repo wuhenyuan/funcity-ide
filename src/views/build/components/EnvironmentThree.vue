@@ -501,7 +501,7 @@
                 <ft-slider-input
                   v-model="state.skyCloud.thickness"
                   :min="0"
-                  :max="24"
+                  :max="1"
                   :step="0.01"
                   type="input"
                   showInput
