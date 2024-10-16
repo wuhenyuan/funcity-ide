@@ -409,13 +409,20 @@ export default class LayerHandler {
   // 处理对图层的事件
   initEvent() {
     addEventListener('getDataProps', (res) => {
-      const curlayer = this.curLayers[res.id];
+      const curlayer = this.getLayerById(res.id);
       if (curlayer && curlayer.dataProps) {
         eventEmit('sendDataProps', curlayer.dataProps);
       } else {
         eventEmit('sendDataProps', new Error('无法找到该图层或该图层无属性值'));
       }
     });
+  }
+
+  getLayerById(id) {
+    const curlayer = this.curLayers[id];
+    if (curlayer) {
+      this.getLaborByType(curlayer).getEntityById(id);
+    }
   }
 
   // 根据数据类型获取主管labor

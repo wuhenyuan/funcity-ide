@@ -338,6 +338,10 @@ class GeoPolygonLayer {
       this.entities.get(id).toggle(isBool);
     }
   }
+
+  getEntityById(id) {
+    return this.entities.get(id);
+  }
 }
 
 export default GeoPolygonLayer;
