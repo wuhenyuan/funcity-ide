@@ -86,9 +86,10 @@
                 </div>
               </div>
               <layerConfig
+                :polygonKey="state.polygonKey"
                 :disabled="state.isSceneStatus"
                 :name="state.layerConfig.name"
-              ></layerConfig>
+              />
             </template>
           </el-tab-pane>
         </el-tabs>
@@ -216,6 +217,7 @@ const state = reactive({
     { id: 2, label: '全局设置', name: 'Environment', icon: 'iconfont-yemianshezhi' }
   ],
   layerTabs: [{ id: 1, label: '图层设置', name: 'Rendering', icon: 'iconfont-interactive_btn' }],
+  polygonKey: null,
   tabsData: [],
   isPostProcessing: true,
   layerInfo: {},
@@ -1203,6 +1205,13 @@ onMounted(() => {
     store.commit('updateActiveField', {
       fields: ['sceneId'],
       values: state.id
+    });
+
+    addEventListener('sendDataProps', (res) => {
+      state.polygonKey = Object.values(res).map((item) => ({
+        label: item,
+        value: item
+      }));
     });
 
     addEventListener('openGuide', (payload) => {

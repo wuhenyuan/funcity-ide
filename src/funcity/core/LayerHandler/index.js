@@ -421,8 +421,9 @@ export default class LayerHandler {
   getLayerById(id) {
     const curlayer = this.curLayers[id];
     if (curlayer) {
-      this.getLaborByType(curlayer).getEntityById(id);
+      return this.getLaborByType(curlayer).getEntityById(id);
     }
+    return null;
   }
 
   // 根据数据类型获取主管labor

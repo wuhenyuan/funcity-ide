@@ -34,6 +34,7 @@
       <polygon-config
         class="layer-collapse"
         :data="state.data"
+        :polygonKey="props.polygonKey"
         @change="handleChange"
         v-if="state.data.dataType === 'polygon'"
       />
@@ -3327,6 +3328,9 @@ const props = defineProps({
   disabled: {
     type: Boolean,
     default: false
+  },
+  polygonKey: {
+    type: Array
   }
 });
 const state = reactive({

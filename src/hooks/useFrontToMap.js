@@ -9,6 +9,7 @@
 import { cloneDeep } from 'lodash';
 import { watch } from 'vue';
 import { useStore } from 'vuex';
+import { eventEmit } from '@/funcity/core/eventHandle/eventHandle';
 
 export default () => {
   const store = useStore();
@@ -56,7 +57,9 @@ export default () => {
   watch(
     () => store.state.active.layerActive,
     (n) => {
-      console.log(n);
+      if (n && n.dataType === 'polygon') {
+        eventEmit('getDataProps', n);
+      }
       const { funcity } = window;
       if (!funcity) return;
       window.funcity.layerClickHandle.triggerLayerClick(n);

@@ -22,8 +22,9 @@
       </el-form-item>
       <el-form-item label="离地高度">
         <div class="flex">
-          <ft-input
+          <ft-select
             v-model="polygonStyle.altitudeAddkey"
+            :dic="props.polygonKey"
             @change="handleChange('GeometryByOpt', state.data.rightSideOptions)"
           />
           <span class="item-label">+</span>
@@ -37,8 +38,9 @@
       </el-form-item>
       <el-form-item label="拔高设置" v-if="state.data.rightSideOptions.renderType !== '水体效果'">
         <div class="flex">
-          <ft-input
+          <ft-select
             v-model="polygonStyle.heightKey"
+            :dic="props.polygonKey"
             @change="handleChange('GeometryByOpt', state.data.rightSideOptions)"
           />
           <span class="item-label">×</span>
@@ -60,10 +62,16 @@
             <template v-if="polygonStyle.fill.ftMarkerType === 0">
               <el-form-item label="填充">
                 <div class="flex">
-                  <ft-input
+                  <!--<ft-input
                     @change="handleChange('resetStyle', state.data.rightSideOptions)"
                     style="margin-right: 6px"
                     v-model="polygonStyle.fill['0'].fillByKey"
+                  />-->
+                  <ft-select
+                    :style="{ marginRight: '10px' }"
+                    v-model="polygonStyle.fill['0'].fillByKey"
+                    :dic="props.polygonKey"
+                    @change="handleChange('resetStyle', state.data.rightSideOptions)"
                   />
                   <ft-color-picker
                     v-if="!polygonStyle.fill['0'].fillByKey"
@@ -107,9 +115,10 @@
             <template v-if="polygonStyle.fill.ftMarkerType === 1">
               <el-form-item label="填充类型">
                 <div class="flex flex-100">
-                  <ft-input
-                    :style="{ marginRight: polygonStyle.fill['1'].fillByKey ? '10px' : '0' }"
+                  <ft-select
+                    :style="{ marginRight: '10px' }"
                     v-model="polygonStyle.fill['1'].fillByKey"
+                    :dic="props.polygonKey"
                     @change="handleChange('resetStyle', state.data.rightSideOptions)"
                   />
                   <ft-select
@@ -409,9 +418,10 @@
       >
         <el-form-item label="填充类型">
           <div class="flex flex-100">
-            <ft-input
-              :style="{ marginRight: polygonStyle.windowFill.fillByKey ? '10px' : '0' }"
+            <ft-select
+              :style="{ marginRight: '10px' }"
               v-model="polygonStyle.windowFill.fillByKey"
+              :dic="props.polygonKey"
               @change="handleChange('fillByKey', state.data.rightSideOptions)"
             />
             <ft-select
@@ -579,7 +589,8 @@ import { layerPolygonsDic, UVType } from '@/option/layerConfig';
 
 const emits = defineEmits(['change']);
 const props = defineProps({
-  data: { type: [Object, Array] }
+  data: { type: [Object, Array] },
+  polygonKey: { type: Array }
 });
 const state = reactive({
   active: ['基础设置', '填充效果'],
