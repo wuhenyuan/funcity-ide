@@ -370,10 +370,10 @@ class Ocean extends BaseObject {
     const waters = new THREE.Mesh(geometry, this.waterMaterial);
     const sceneConfig = this.viewer.threeLayer.getScene();
     if (sceneConfig.envMap) {
-      this.water.material.envMap = sceneConfig.envMap;
-      this.water.material.envMapIntensity = 1;
+      this.waterMaterial.envMap = sceneConfig.envMap;
+      this.waterMaterial.envMapIntensity = 1;
       // // this.water.material.envMapRotation = new THREE.Euler(Math.PI, 0, 0, 'XYZ');
-      this.water.material.needsUpdate = true;
+      this.waterMaterial.needsUpdate = true;
     }
     // 设置法线贴图和基础贴图的重复模式
     Ocean.setWrapRepeat(this.waterMaterial.normalMap);
