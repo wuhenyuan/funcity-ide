@@ -629,16 +629,16 @@ export const PolygonGeojsonRightOptions = {
   waterStyle: {
     // 离地高度(defaultAltitude)
     altitudeAddkey: '无', // 加上字段 跟拔高设置一样
-    altitude: 0,
-    waveDensity: 0.02, // 波浪密度
-    waveDepth: 1, // 波浪深度
+    altitude: 5,
+    waveDensity: 2, // 波浪密度
+    waveDepth: 0.5, // 波浪深度
     baseStrength: 0.01, // 基础贴图强度
     baseOpacity: 1, // 基础贴图强度
     waterSpeed: 1, // 水体速度，取值范围，0-1 替换默认值
     waterDirection: 180, // 水体方向，取值范围，0-360，单位度 替换默认值
     waterColor: 'rgb(53,53,53)', // 水体基础色，归一化的4位数组 颜色叠加 替换默认值
-    reflectionNormal: '', // 反射法线纹理地址 替换默认值
-    reflectionMap: '' // 基础贴图 替换默认值
+    reflectionNormal: 'version-test/cityScene/1407970246/34b8655b-84bd-43cf-949e-2af41fbc2e86.jpg', // 反射法线纹理地址 替换默认值
+    reflectionMap: 'version-test/cityScene/1407970246/7b9b6bea-d826-4d0c-8d3b-0ebfde9be1a2.png' // 基础贴图 替换默认值
   },
   // 没有使用
   oceanStyle: {
