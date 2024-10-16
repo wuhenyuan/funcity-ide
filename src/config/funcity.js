@@ -158,7 +158,7 @@ export const cityData = [
         far: 10000
       },
       skyCloud: {
-        isOpen: false,
+        isOpen: true,
         enabled: true,
         type: 'sky',
         skyType: 'dynamic', // 动态云
@@ -166,7 +166,7 @@ export const cityData = [
         cloudy: 0.5, // 云层密度 范围[0, 1]
         speed: 0.05, // 速度 风速 范围[0, 1]
         angle: 0, // 风向角度 范围[0, 360]
-        enableSunLight: true, // 是否启用太阳光
+        enableSunLight: false, // 是否启用太阳光
         enableCloud: true, // 是否启用云效果
         time: 10, // 时间（单位时） 范围[0, 24] 日出6， 日落18
         exposure: 2, // 曝光等级
