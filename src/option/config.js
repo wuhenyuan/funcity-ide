@@ -265,3 +265,5 @@ export const codeMessage = {
   985: '导入|创建超限错误码',
   986: 'minio上传超限错误码'
 };
+// 路由白名单
+export const whiteList = ['login', '404', 'test', 'shareScreen', 'linkLoseEfficacy'];

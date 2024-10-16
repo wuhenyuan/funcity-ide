@@ -6,13 +6,9 @@
  * @LastEditTime: 2024-03-14 16:02:11
  */
 import { createRouter, createWebHistory } from 'vue-router';
+import { whiteList } from '@/option/config';
 
 const routes = [
-  {
-    path: '/cytest',
-    name: 'test',
-    component: import('@/views/cytest/index.vue')
-  },
   {
     path: '/',
     name: 'Login',
@@ -58,11 +54,15 @@ const routes = [
     path: '/expired',
     name: 'expired',
     component: () => import(/* webpackChunkName: "expired" */ '@/views/login/expired.vue')
+  },
+  {
+    path: '/test',
+    name: 'test',
+    component: import('@/views/testPage.vue')
   }
 ];
 
 const router = createRouter({
-  // history: createWebHashHistory(),
   history: createWebHistory(process.env.VITE_APP_PUBLIC_PATH),
   scrollBehavior: () => ({ top: 0 }),
   base: process.env.VITE_APP_PUBLIC_PATH,
@@ -72,7 +72,6 @@ const router = createRouter({
 router.beforeEach((to, from, next) => {
   const userName = localStorage.getItem('userInfo');
   // 绕过校验路由
-  const whiteList = ['login', '404', 'test', 'shareScreen', 'linkLoseEfficacy'];
   if (to.name === 'Login') {
     localStorage.clear();
   }
@@ -80,6 +79,7 @@ router.beforeEach((to, from, next) => {
   if (whiteList.includes(to.name)) {
     next();
   } else if ((to.name !== 'Login' && !userName) || !to.name) {
+    // 未知页面 返回登录并清空缓存
     localStorage.clear();
     next('/login');
   } else if (to.name === 'Login' && userName) {

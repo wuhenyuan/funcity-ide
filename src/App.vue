@@ -17,9 +17,11 @@ import { systemNotice } from '@/utils/websocket';
 import { getUserMenuTree } from '@/api/login';
 import { getToken } from '@/utils/auth';
 import { useStore } from 'vuex';
+import { whiteList } from '@/option/config';
 
 const router = useRouter();
 const store = useStore();
+// 路由白名单
 // 获取菜单列表
 const getMenuTree = () => {
   const { userTree } = store.state.active;
@@ -48,7 +50,7 @@ watch(
       window.exportData = null;
       // 关闭系统通知
       systemNotice(false);
-    } else {
+    } else if (!whiteList.includes(name)) {
       // 开启系统通知
       systemNotice(true);
       getMenuTree();
