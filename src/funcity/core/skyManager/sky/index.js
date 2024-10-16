@@ -49,7 +49,7 @@ import {
 import DepthRenderer from './DepthRenderer';
 import EffectRenderer from './EffectRenderer';
 import ObjectUtils from '../../../utils/ObjectUtils';
-import { DirectY } from '../../../constants';
+import { DirectZ } from '../../../constants';
 
 const EarthBottomRadiusKm = 25440;
 
@@ -117,12 +117,12 @@ function getSunColorScale(dir) {
     return d;
   };
 
-  let raduis = new Vector3(0, EarthBottomRadiusKm + 0.5, 0);
+  let raduis = new Vector3(0, 0, EarthBottomRadiusKm + 0.5);
   if (inclusionRelation(raduis, dir, new Vector3(), EarthBottomRadiusKm) > 0) {
     return new Color(0x000);
   }
   let n = C(raduis, dir);
-  return new Color(Math.exp(-n.x), Math.exp(-n.y), Math.exp(-n.z));
+  return new Color(Math.exp(-n.x) * 1.4, Math.exp(-n.y) * 1.6, Math.exp(-n.z) * 1.6);
 }
 
 let fsGeometry;
@@ -319,7 +319,8 @@ export default class Sky extends EventDispatcher {
 
     this._sunLight = new DirectionalLight();
     this._sunLight.name = '__skyLight';
-    this._sunLight.position.set(-21213, 0, 21213);
+    this._sunLight.position.set(246000, 0, 0);
+    window.sunlight = this._sunLight;
     scene.add(this._sunLight);
     this.spherical.setFromVector3(
       this._sunLight.position.clone().sub(this._sunLight.target.position)
@@ -510,7 +511,7 @@ export default class Sky extends EventDispatcher {
   offset = new Vector3();
   sunlightSphericalSurfaceMoving(phi) {
     const { spherical, sunLight, offset } = this;
-    spherical.theta = phi;
+    spherical.theta = -phi;
     offset.setFromSpherical(spherical);
     const t = sunLight.target.position;
     if (this.dayTime > this.sunriseTime && this.dayTime < this.sunsetTime)
@@ -550,7 +551,7 @@ Object.defineProperties(Sky.prototype, {
           .sub(this.sunLight.position)
           .normalize();
 
-      if (ObjectUtils.utilsPointEqual(this.sunLight._direction, DirectY)) {
+      if (ObjectUtils.utilsPointEqual(this.sunLight._direction, DirectZ)) {
         this.sunLight._direction.x += 0.001;
         this.sunLight._direction.normalize();
       }
