@@ -394,7 +394,7 @@
                   @change="handleChange('skyCloud', 'isOpen', state.skyCloud, '动态天空-启用状态')"
                 />
               </el-form-item>
-              <el-form-item label="启用太阳光">
+              <!--<el-form-item label="启用太阳光">
                 <el-switch
                   v-model="state.skyCloud.enableSunLight"
                   @change="
@@ -406,7 +406,7 @@
                     )
                   "
                 />
-              </el-form-item>
+              </el-form-item>-->
               <el-form-item label="时间(单位时)">
                 <ft-slider-input
                   v-model="state.skyCloud.time"
