@@ -39,7 +39,7 @@ export const getCityScenesShare = (params, showLoading = false) => {
 // 场景-发布后访问校验
 export const getOpenCheck = (params, showLoading = false) => {
   return request({
-    url: `/bi-system/tCityScenes/openCheck`,
+    url: `/online/tCityScenesAgg/openCheck`,
     method: 'post',
     data: params,
     config: { showLoading }
