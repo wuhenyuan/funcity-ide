@@ -227,8 +227,9 @@ export default class EnvManager {
     }
     if (!HDR) {
       scene.envMap = null;
+      // children[0].name
       scene.traverse((mes) => {
-        if (mes.layertype === 'modelLayer') {
+        if (mes.layertype === 'modelLayer' || mes.name === '水系') {
           mes.material.envMap = null;
         }
       });
@@ -253,7 +254,7 @@ export default class EnvManager {
         const envMap = this.cubeRenderTarget.texture;
         scene.envMap = envMap;
         scene.traverse((mes) => {
-          if (mes.layertype === 'modelLayer') {
+          if (mes.layertype === 'modelLayer' || mes.name === '水系') {
             mes.material.envMap = envMap;
           }
         });
@@ -273,7 +274,7 @@ export default class EnvManager {
           const rotatedHDRTexture = this.cubeRenderTarget.texture;
           scene.envMap = rotatedHDRTexture;
           scene.traverse((mes) => {
-            if (mes.layertype === 'modelLayer') {
+            if (mes.layertype === 'modelLayer' || mes.name === '水系') {
               mes.material.envMap = rotatedHDRTexture;
             }
           });

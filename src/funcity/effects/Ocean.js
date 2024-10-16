@@ -310,17 +310,14 @@ class Ocean extends BaseObject {
     if (!renderer) {
       console.warn('无法获取有效的 Three.js 渲染器，环境贴图可能无法正确加载');
     }
-    const path =
-      'http://10.0.3.243:60034/version-test/assets/publicResource/othersAssets/43/772eded1-4e8f-4636-b09c-a4f943fad59d.hdr';
-
-    //   'http://10.0.3.243:60034/version-test/assets/publicResource/othersAssets/43/772eded1-4e8f-4636-b09c-a4f943fad59d.hdr';
     // const path =
-    //   'http://10.0.3.243:60034/version-test/assets/publicResource/othersAssets/43/0b9aa502-0c0a-4ce7-84b5-de32b7d571c5.hdr';
+    //   this.viewer.funcity.envManager.ambient.HDR ||
+    //   'http://10.0.3.243:60034/version-test/assets/publicResource/othersAssets/43/772eded1-4e8f-4636-b09c-a4f943fad59d.hdr';
     // 加载环境贴图
-    this.loadEnvironmentMap({
-      path,
-      environmentIntensity: 1
-    });
+    // this.loadEnvironmentMap({
+    //   path,
+    //   environmentIntensity: 1
+    // });
   }
 
   updateEnvMap(newEnvMap) {
@@ -371,7 +368,13 @@ class Ocean extends BaseObject {
     );
 
     const waters = new THREE.Mesh(geometry, this.waterMaterial);
-
+    const sceneConfig = this.viewer.threeLayer.getScene();
+    if (sceneConfig.envMap) {
+      this.water.material.envMap = sceneConfig.envMap;
+      this.water.material.envMapIntensity = 1;
+      // // this.water.material.envMapRotation = new THREE.Euler(Math.PI, 0, 0, 'XYZ');
+      this.water.material.needsUpdate = true;
+    }
     // 设置法线贴图和基础贴图的重复模式
     Ocean.setWrapRepeat(this.waterMaterial.normalMap);
     Ocean.setWrapRepeat(this.waterMaterial.map);
