@@ -9,7 +9,6 @@
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
 import FTArcGISLayer from '../tileLayer/arcTilesLayer';
-import { eventEmit } from '../eventHandle/eventHandle';
 import FTGeo3DTilesLayer from '../tileLayer/3dTilesLayer';
 // eslint-disable-next-line import/no-cycle
 import GeoLineLayer from '../vtLayer/geoLineLayer';
@@ -25,6 +24,7 @@ import { LineGeojsonRightOptions, PolygonGeojsonRightOptions } from '../../confi
 import GuassainLayer from './GuassainLayer';
 import WeatherLayer from './WeatherLayer';
 import SpaceEffectsLayer from './spaceEffectsLayer';
+import { eventEmit, addEventListener } from '../eventHandle/eventHandle';
 
 export default class LayerHandler {
   constructor(viewer, styleList, options) {
@@ -37,6 +37,7 @@ export default class LayerHandler {
     };
     this.citys = [];
     this.initLabor();
+    this.initEvent();
     this.terrainLayer = new TerrainLayer(this.map.getLayer('group'));
     this.curLayers = {};
   }
@@ -403,6 +404,18 @@ export default class LayerHandler {
     this.labor.gussainLabor = new GuassainLayer(this.viewer);
     this.labor.weatherLabor = new WeatherLayer(this.viewer);
     this.labor.SpaceEffectslabor = new SpaceEffectsLayer(this.viewer);
+  }
+
+  // 处理对图层的事件
+  initEvent() {
+    addEventListener('getDataProps', (res) => {
+      const curlayer = this.curLayers[res.id];
+      if (curlayer && curlayer.dataProps) {
+        eventEmit('sendDataProps', curlayer.dataProps);
+      } else {
+        eventEmit('sendDataProps', new Error('无法找到该图层或该图层无属性值'));
+      }
+    });
   }
 
   // 根据数据类型获取主管labor

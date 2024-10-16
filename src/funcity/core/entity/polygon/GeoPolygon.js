@@ -128,7 +128,7 @@ export default class GeoPolygon {
       // }
       const { features } = decryptedData;
       this.jsondata = decryptedData;
-
+      this.dataProps = GeoPolygon.getPropsByjson(this.jsondata);
       const bbox = turf.bbox(decryptedData);
       const center = turf.center(decryptedData);
       this.center = center.geometry.coordinates;
@@ -233,6 +233,16 @@ export default class GeoPolygon {
   //     return null;
   //   });
   // }
+
+  static getPropsByjson(json) {
+    const { features } = json;
+    let props = {};
+    for (let index = 0; index < 3; index += 1) {
+      const element = features[index];
+      props = { ...Object.keys(element.properties), ...props };
+    }
+    return props;
+  }
 
   createWaterGeometryByopt(rightSideOptions) {
     const feakeys = Object.keys(this.feaByOpts);
