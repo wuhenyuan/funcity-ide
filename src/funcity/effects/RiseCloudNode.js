@@ -31,11 +31,11 @@ export default class RiseCloudNode extends BaseObject {
     this.geometry = undefined;
     this.layer = threelayer;
     this._bounds = config.bounds ? config.bounds : [113.32239, 23.1318, 113.4157, 23.17487];
-    this._speed = config.speed ? config.speed : 1;
-    this._maxHeight = config.maxHeight ? config.maxHeight : 1000;
-    this._minHeight = config.minHeight ? config.minHeight : -200;
-    this._size = config.size ? config.size : 20;
-    this._count = config.count ? config.count : 100;
+    this._speed = config.speed || config.speed === 0 ? config.speed : 1;
+    this._maxHeight = config.maxHeight || config.maxHeight === 0 ? config.maxHeight : 1000;
+    this._minHeight = config.minHeight || config.minHeight === 0 ? config.minHeight : -200;
+    this._size = config.size || config.size === 0 ? config.size : 20;
+    this._count = config.count || config.count === 0 ? config.count : 100;
     this._fitView = config.fitView;
     this._color = config.color
       ? config.color

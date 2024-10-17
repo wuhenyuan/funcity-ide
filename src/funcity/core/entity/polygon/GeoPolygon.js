@@ -239,7 +239,9 @@ export default class GeoPolygon {
     let props = {};
     for (let index = 0; index < 3; index += 1) {
       const element = features[index];
-      props = { ...Object.keys(element.properties), ...props };
+      if (element) {
+        props = { ...Object.keys(element.properties), ...props };
+      }
     }
     return props;
   }
