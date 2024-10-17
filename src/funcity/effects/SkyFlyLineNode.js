@@ -216,7 +216,7 @@ export default class SkyFlyLineNode extends BaseObject {
       const z = this.options.layer.distanceToVector3(0, 0).x;
       mesh.position.set(positionx, positionz, z); // 相机y轴
       mesh.scale.set(this.lineScale * 30, 1, 1);
-      mesh.renderOrder = 0;
+      mesh.renderOrder = 1;
       mesh.layers.enable(1);
       linearr.push(mesh);
     }
