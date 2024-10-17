@@ -264,10 +264,12 @@ const mouseAction = {
         percent === 0 ? `0px` : `calc(${percent * 100}% - 16px)`;
       pointArr.find((item) => item.id === activePoint.value).percent = percent;
     }
-    colorPoint.setBGColor();
   },
   onMouseUp() {
-    isDragging.value = false;
+    if (isDragging.value) {
+      colorPoint.setBGColor(true);
+      isDragging.value = false;
+    }
   },
   initMouseEvent() {
     // 拖拽
@@ -316,6 +318,7 @@ const openRibbon = () => {
 };
 
 const handleChange = (params) => {
+  console.log('%c [ params ]-319', 'font-size:13px; background:#82aea9; color:#c6f2ed;', params);
   if (!activePoint.value) activePoint.value = pointArr[0].id;
   pointArr.find((item) => item.id === activePoint.value).color = params;
   const point = colorPicker.value.pickerRef.querySelector(`#point-${activePoint.value}`);
