@@ -24,7 +24,7 @@
         <div class="flex">
           <ft-select
             v-model="polygonStyle.altitudeAddkey"
-            :dic="props.polygonKey"
+            :dic="polygonKeys"
             @change="handleChange('GeometryByOpt', state.data.rightSideOptions)"
           />
           <span class="item-label">+</span>
@@ -40,7 +40,7 @@
         <div class="flex">
           <ft-select
             v-model="polygonStyle.heightKey"
-            :dic="props.polygonKey"
+            :dic="polygonKeys"
             @change="handleChange('GeometryByOpt', state.data.rightSideOptions)"
           />
           <span class="item-label">×</span>
@@ -70,7 +70,7 @@
                   <ft-select
                     :style="{ marginRight: '10px' }"
                     v-model="polygonStyle.fill['0'].fillByKey"
-                    :dic="props.polygonKey"
+                    :dic="polygonKeys"
                     @change="handleChange('resetStyle', state.data.rightSideOptions)"
                   />
                   <ft-color-picker
@@ -118,7 +118,7 @@
                   <ft-select
                     :style="{ marginRight: '10px' }"
                     v-model="polygonStyle.fill['1'].fillByKey"
-                    :dic="props.polygonKey"
+                    :dic="polygonKeys"
                     @change="handleChange('resetStyle', state.data.rightSideOptions)"
                   />
                   <ft-select
@@ -421,7 +421,7 @@
             <ft-select
               :style="{ marginRight: '10px' }"
               v-model="polygonStyle.windowFill.fillByKey"
-              :dic="props.polygonKey"
+              :dic="polygonKeys"
               @change="handleChange('fillByKey', state.data.rightSideOptions)"
             />
             <ft-select
@@ -591,6 +591,9 @@ const emits = defineEmits(['change']);
 const props = defineProps({
   data: { type: [Object, Array] },
   polygonKey: { type: Array }
+});
+const polygonKeys = computed(() => {
+  return [{ label: '无', value: null }, ...props.polygonKey];
 });
 const state = reactive({
   active: ['基础设置', '填充效果'],
