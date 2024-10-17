@@ -605,12 +605,14 @@ textarea,
   .chrome-sliders {
     margin-left: 0 !important;
   }
-  .slider-color {
+  .slider-color,
+  .slider-color-ribbon {
     height: 16px;
     width: 100%;
     margin-bottom: 15px;
     border-radius: 6px;
-    .slider-content {
+    .slider-content,
+    .slider-content-ribbon {
       width: calc(100% - 16px);
       height: 100%;
       margin-left: 14px;
@@ -621,6 +623,11 @@ textarea,
       border-radius: 100%;
       border: 2px solid white;
       position: absolute;
+    }
+  }
+  .slider-color-ribbon {
+    .slider-content-ribbon {
+      margin-left: 0 !important;
     }
   }
 }

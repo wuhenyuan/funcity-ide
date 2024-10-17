@@ -1,7 +1,6 @@
 <template>
   <div id="container">
     <div class="box">
-      <!-- <ft-linearColor v-model="state.colors" /> -->
       <ft-color-ribbon v-model="state.colors" />
     </div>
   </div>

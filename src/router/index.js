@@ -74,6 +74,8 @@ router.beforeEach((to, from, next) => {
   // 绕过校验路由
   if (to.name === 'Login') {
     localStorage.clear();
+  } else if (to.name === 'test' && process.env.NODE_ENV !== 'development') {
+    next('/404');
   }
   // 当前to.name 包含whiteList时，不校验
   if (whiteList.includes(to.name)) {
