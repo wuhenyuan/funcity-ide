@@ -1018,7 +1018,8 @@ const state = reactive({
   camerasTabs: '视角1',
   lightIconType: ['spotLight', 'directionalLight', 'pointLight'],
   lightIconPrefix: 'lightIcon-',
-  envConfig: {}
+  envConfig: {},
+  skyType: 'skyCloud'
 });
 
 // tab名称
