@@ -30,10 +30,15 @@
       </el-menu>
       <div class="user-asset">
         <i class="iconfont iconfont-rongliang" />
-        <span>
+        <!-- <span>
           {{
             `${store.state.active.userAssetSize?.useSize}/${store.state.active.userAssetSize?.totalSize}`
           }}
+        </span> -->
+        <span>
+          {{ store.state.active.userAssetSize?.useSize }}
+          <span class="font-bold fs-16">/</span>
+          {{ store.state.active.userAssetSize?.totalSize }}
         </span>
       </div>
     </div>

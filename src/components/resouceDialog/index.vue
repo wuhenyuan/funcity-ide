@@ -59,9 +59,9 @@
         <div class="user-asset" v-if="!props.isAddLayer">
           <i class="iconfont iconfont-rongliang" />
           <span>
-            {{
-              `${store.state.active.userAssetSize?.useSize}/${store.state.active.userAssetSize?.totalSize}`
-            }}
+            {{ store.state.active.userAssetSize?.useSize }}
+            <span class="font-bold fs-16">/</span>
+            {{ store.state.active.userAssetSize?.totalSize }}
           </span>
         </div>
       </div>

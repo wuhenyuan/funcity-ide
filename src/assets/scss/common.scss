@@ -465,6 +465,7 @@ textarea,
   border: 1px solid #333543;
   box-sizing: border-box;
   position: relative;
+  overflow: hidden;
   &:hover {
     border-color: #642cff;
   }
