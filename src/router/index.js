@@ -20,6 +20,11 @@ const routes = [
     component: () => import('@/views/login/login.vue')
   },
   {
+    path: '/cytest',
+    name: 'cytest',
+    component: () => import('@/views/cytest/index.vue')
+  },
+  {
     path: '/display',
     name: 'Display',
     component: () => import('@/views/display/index.vue')

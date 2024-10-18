@@ -64,7 +64,10 @@ export default class SkyManager extends BaseObject {
   }
 
   render() {
-    if (!this.sky || !this.enabled) return;
+    if (!this.sky || !this.enabled) {
+      this.getObject3d().visible = false;
+      return;
+    }
     // this.layer.getMeshes().forEach((mesh) => {
     //   mesh.getObject3d().visible = false;
     // });
@@ -102,7 +105,7 @@ export default class SkyManager extends BaseObject {
       ...config
     };
 
-    this.enabled = _config.enabled;
+    this.enabled = _config.enabled && _config.isOpen;
 
     const scaleFactor = 10000.0; // 缩放因子
 

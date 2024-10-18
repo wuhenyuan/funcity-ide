@@ -138,7 +138,7 @@ export default class TestMap {
     };
     window.testmap = this;
     const tileLayer = this.createBaseLayer();
-    const groupLayer = new GroupGLLayer('group', [this.threeLayer, tileLayer], {
+    const groupLayer = new GroupGLLayer('group', [this.threeLayer], {
       onlyWebGL1: false,
       sceneConfig
     });

@@ -50,10 +50,13 @@ export default class EnvManager {
   set skyType(value) {
     this._skyType = value;
     if (this.skyBox) {
-      this.skyBox.enable = this._skyType === 'skyBox';
+      // if (this.skyBox.isOpen === undefined) {
+      //   this.skyBox.isOpen = true;
+      // }
+      this.skyBox.enable = this._skyType === 'skyBox' && this.skyBox.isOpen;
     }
     if (this.skyCloud) {
-      this.skyCloud.enable = this._skyType === 'skyCloud';
+      this.skyCloud.enabled = this._skyType === 'skyCloud';
     }
   }
 
@@ -357,8 +360,11 @@ export default class EnvManager {
       set: (target, property, value) => {
         target[property] = value;
         // if (property === 'backgroundUrl') return true;
-        const skyboxLayer = this._map.getLayer('skyBox');
+        const skyboxLayer = this.viewer.skyBox;
         if (!skyboxLayer) return 'cannot find skybox Layer';
+        if (property === 'isOpen' && value) {
+          target.enable = this._skyType === 'skyBox';
+        }
         skyboxLayer.setSkyBox(target);
         return true;
       }

@@ -64,6 +64,7 @@ export const cityData = [
       },
       skyBox: {
         enable: true,
+        isOpen: true,
         skyboxData: {
           img: [
             'version-test/cityScene/1407968381/right_81e70256-20b9-4d44-bdc0-623db58d1ffe.jpg',
