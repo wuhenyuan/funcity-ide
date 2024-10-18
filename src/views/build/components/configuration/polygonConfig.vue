@@ -10,7 +10,7 @@
         >
         </ft-select>
       </el-form-item>
-      <el-form-item label="透明度" v-if="state.data.rightSideOptions.renderType !== '区域面'">
+      <el-form-item label="透明度" v-if="state.data.rightSideOptions.renderType === '建筑效果'">
         <ft-slider-input
           :min="0"
           :max="1"

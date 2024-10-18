@@ -629,7 +629,7 @@ export const PolygonGeojsonRightOptions = {
   waterStyle: {
     // 离地高度(defaultAltitude)
     altitudeAddkey: '无', // 加上字段 跟拔高设置一样
-    altitude: 5,
+    altitude: 2,
     waveDensity: 2, // 波浪密度
     waveDepth: 0.5, // 波浪深度
     baseStrength: 0.01, // 基础贴图强度
