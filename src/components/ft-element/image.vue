@@ -7,56 +7,68 @@
  * @FilePath: \funcity-ide\src\components\ft-element\image.vue
 -->
 <template>
-  <div class="ft-card-box">
-    <div class="card-content" :style="{ height: name ? `calc(100% - 40px)` : `100%` }">
-      <img v-if="state.jsonUrl" src="@/assets/images/json.png" alt="" />
-      <img v-else-if="state.imgUrl" :src="state.imgUrl" alt="" />
-      <video v-else-if="state.videoUrl" :src="state.videoUrl" :muted="false" :loop="true"></video>
-      <img v-else-if="props.staticUrl" :src="props.staticUrl" alt="" />
-      <img class="main-list-img" v-else src="@img/bg/default_content_item.png" alt="" />
-      <!-- <img v-else :src="getFileUrl(cardUrl)" alt="" /> -->
-      <!-- 是否显示右上角图标 -->
-      <div v-if="showTipImg" :class="`tip-img ${state.tipIcon}`"></div>
-      <el-tooltip content="复制">
-        <div class="card-icon icon-copy" v-if="props.resourceType === 1">
-          <span class="iconfont iconfont-copy fs-14" @click.stop="emit('handleCopy')" />
-        </div>
-      </el-tooltip>
-      <el-tooltip content="删除">
-        <div class="card-icon icon-delete" v-if="props.resourceType === 1">
-          <span class="iconfont iconfont-shanchu1 fs-14" @click.stop="emit('handleDelete')" />
-        </div>
-      </el-tooltip>
-    </div>
-    <div class="card-info flex flex-wrap flex-center" v-if="name">
-      <el-input
-        v-if="state.editableNode"
-        class="node-label text-overflow"
-        v-model="state.editableNode"
-        @change="handleChangeLabel(state.editableNode)"
-        @blur="
-          state.editableNode = null;
-          state.activeEdit = null;
-        "
-        size="small"
-        ref="inputComp"
-      />
+  <div
+    class="ft-card-box"
+    :style="{ boxShadow: isAddDialog ? '8px 8px 6.3px rgba(27, 29, 39, 0.2' : '' }"
+  >
+    <div class="card-box-border" :style="{ padding: props.isAddDialog ? '1px' : '0' }">
       <div
-        class="card-item card-label text-overflow flex"
-        v-else
-        @mouseover="state.activeEdit = name"
-        @mouseleave="state.activeEdit = null"
+        class="card-content"
+        :style="{
+          height: name ? `calc(100% - 40px)` : `100%`,
+          width: props.isAddDialog ? 'calc(100% - 2px)' : '100%',
+          borderRadius: props.isAddDialog ? '4px 4px 0 0' : '0'
+        }"
       >
-        <span class="text-overflow">{{ name }}</span>
-        <el-tooltip content="编辑">
-          <div
-            class="iconfont iconfont-bianji"
-            v-if="state.activeEdit === name && props.resourceType === 1"
-            @click="showInput(name)"
-          />
+        <img v-if="state.jsonUrl" src="@/assets/images/json.png" alt="" />
+        <img v-else-if="state.imgUrl" :src="state.imgUrl" alt="" />
+        <video v-else-if="state.videoUrl" :src="state.videoUrl" :muted="false" :loop="true"></video>
+        <img v-else-if="props.staticUrl" :src="props.staticUrl" alt="" />
+        <img class="main-list-img" v-else src="@img/bg/default_content_item.png" alt="" />
+        <!-- <img v-else :src="getFileUrl(cardUrl)" alt="" /> -->
+        <!-- 是否显示右上角图标 -->
+        <div v-if="showTipImg" :class="`tip-img ${state.tipIcon}`"></div>
+        <el-tooltip content="复制">
+          <div class="card-icon icon-copy" v-if="props.resourceType === 1">
+            <span class="iconfont iconfont-copy fs-14" @click.stop="emit('handleCopy')" />
+          </div>
+        </el-tooltip>
+        <el-tooltip content="删除">
+          <div class="card-icon icon-delete" v-if="props.resourceType === 1">
+            <span class="iconfont iconfont-shanchu1 fs-14" @click.stop="emit('handleDelete')" />
+          </div>
         </el-tooltip>
       </div>
-      <div class="card-item card-time text-overflow">{{ time.split(' ')[0] }}</div>
+      <div class="card-info flex flex-wrap flex-center" v-if="name">
+        <el-input
+          v-if="state.editableNode"
+          class="node-label text-overflow"
+          v-model="state.editableNode"
+          @change="handleChangeLabel(state.editableNode)"
+          @blur="
+            state.editableNode = null;
+            state.activeEdit = null;
+          "
+          size="small"
+          ref="inputComp"
+        />
+        <div
+          class="card-item card-label text-overflow flex"
+          v-else
+          @mouseover="state.activeEdit = name"
+          @mouseleave="state.activeEdit = null"
+        >
+          <span class="text-overflow">{{ name }}</span>
+          <el-tooltip content="编辑">
+            <div
+              class="iconfont iconfont-bianji"
+              v-if="state.activeEdit === name && props.resourceType === 1"
+              @click="showInput(name)"
+            />
+          </el-tooltip>
+        </div>
+        <div class="card-item card-time text-overflow">{{ time.split(' ')[0] }}</div>
+      </div>
     </div>
   </div>
 </template>
@@ -87,7 +99,8 @@ const props = defineProps({
   showTipImg: { type: Boolean, default: true },
   resourceType: { type: Number },
   chooseID: { type: Number },
-  staticUrl: { type: String, default: '' }
+  staticUrl: { type: String, default: '' },
+  isAddDialog: { type: Boolean, default: false }
 });
 const inputComp = ref();
 
@@ -245,8 +258,14 @@ watch(
   height: 100%;
   box-sizing: border-box;
   position: relative;
-  background: #1d262e;
   overflow: hidden;
+  .card-box-border {
+    background: #fff;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(rgba(220, 225, 255, 0.15), rgba(220, 225, 255, 0.4));
+    padding: 1px;
+  }
   img,
   video {
     width: 100%;
@@ -254,23 +273,26 @@ watch(
     object-fit: contain;
   }
   .card-content {
-    height: calc(100% - 40px);
+    height: calc(100% - 42px);
+    width: calc(100% - 2px);
+    border-radius: 4px 4px 0 0;
     background: #292b38;
   }
   .card-info {
     color: var(--font-color);
     text-align: left;
-    font-size: 14px;
     font-size: 12px;
-    width: 100%;
+    width: calc(100% - 2px);
     height: 40px;
     display: flex;
     -webkit-box-align: center;
     -ms-flex-align: center;
     align-items: center;
     position: absolute;
-    bottom: 0;
-    background: #344350;
+    bottom: 1px;
+    background: #1d262e
+      radial-gradient(circle at 50% 100%, rgba(214, 134, 255, 8%), rgba(214, 134, 255, 0));
+    border-radius: 0 0 4px 4px;
     -webkit-box-sizing: border-box;
     box-sizing: border-box;
     padding: 0 10px;

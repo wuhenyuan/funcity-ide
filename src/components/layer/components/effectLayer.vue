@@ -14,6 +14,7 @@
         v-for="item in state.effectData"
         :key="item"
         :fullInfo="item"
+        :isAddDialog="true"
         @click="handleChoose(item)"
         @dblclick="handleSetEffect(item)"
         :chooseID="state.chooseImg.id"

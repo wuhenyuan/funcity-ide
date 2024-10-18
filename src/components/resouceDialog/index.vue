@@ -82,6 +82,7 @@
               v-for="item in state.menuData"
               :key="item"
               :fullInfo="item"
+              :isAddDialog="true"
               @click="handleChoose(item)"
               @dblclick="handleSetModel(item)"
               @handle-copy="handleChangeInfo(item, 'copy')"
