@@ -1,40 +1,168 @@
+// *************全局字体导入 通过类名获取字体**************
 @font-face {
-  font-family: 'YouSheBiaoTiHei';
-  src: url('../font/YouSheBiaoTiHei-2.ttf');
+  font-family: 'siayuan-normal';
+  src: url('../font/SourceHanSansCN-Normal.otf');
 }
 @font-face {
-  font-family: 'AlibabaPuHuiTiB';
-  src: url('../font/Alibaba-PuHuiTi-Bold.ttf');
+  font-family: 'siayuan-regular';
+  src: url('../font/SourceHanSansCN-Regular.otf');
 }
 @font-face {
-  font-family: 'DigifaceWide';
-  src: url('../font/digifacewide.ttf');
+  font-family: 'siayuan-blod';
+  src: url('../font/SourceHanSansCN-Bold.otf');
 }
 @font-face {
-  font-family: 'PangMenZhengDaoBiaoTiTi';
+  font-family: 'DIN-Bold';
+  src: url('../font/DIN-Bold.otf');
+}
+@font-face {
+  font-family: 'DIN-Bold-Medium';
+  src: url('../font/DINCond-Medium.otf');
+}
+@font-face {
+  font-family: 'DIN-Black';
+  src: url('../font/DIN-Black.otf');
+}
+@font-face {
+  font-family: 'DIN-BlackItalic';
+  src: url('../font/DIN-BlackItalic.otf');
+}
+@font-face {
+  font-family: 'DIN-BoldItalic';
+  src: url('../font/DIN-BoldItalic.otf');
+}
+@font-face {
+  font-family: 'DINCond-Bold';
+  src: url('../font/DINCond-Bold.otf');
+}
+@font-face {
+  font-family: 'DINCond-Light';
+  src: url('../font/DINCond-Light.otf');
+}
+@font-face {
+  font-family: 'DIN-Light';
+  src: url('../font/DIN-Light.otf');
+}
+@font-face {
+  font-family: 'DIN-LightItalic';
+  src: url('../font/DIN-LightItalic.otf');
+}
+@font-face {
+  font-family: 'DIN-MediumItalic';
+  src: url('../font/DIN-MediumItalic.otf');
+}
+@font-face {
+  font-family: 'DIN-Regular';
+  src: url('../font/DIN-Regular.otf');
+}
+@font-face {
+  font-family: 'DIN-RegularItalic';
+  src: url('../font/DIN-RegularItalic.otf');
+}
+@font-face {
+  font-family: 'D-DINCondensed';
+  src: url('../font/D-DINCondensed.otf');
+}
+@font-face {
+  font-family: 'D-DINCondensed-Bold';
+  src: url('../font/D-DINCondensed-Bold.otf');
+}
+@font-face {
+  font-family: 'PangMenZhengDaoBiaoTiTi-1';
   src: url('../font/PangMenZhengDaoBiaoTiTi-1.ttf');
 }
 @font-face {
-  font-family: 'LcdD';
-  src: url('../font/LcdD.ttf');
+  font-family: 'PangMenZhengDaoCuShuTi-2';
+  src: url('../font/PangMenZhengDaoCuShuTi-2.ttf');
+}
+@font-face {
+  font-family: 'Alibaba-PuHuiTi-Regular';
+  src: url('../font/Alibaba-PuHuiTi-Regular.ttf');
+}
+@font-face {
+  font-family: 'OPPOSans-R-2';
+  src: url('../font/OPPOSans-R-2.ttf');
+}
+@font-face {
+  font-family: '造字工房悦黑';
+  src: url('../font/造字工房悦黑.otf');
+}
+@font-face {
+  font-family: 'DY追光体';
+  src: url('../font/DY追光体2.0.ttf');
+}
+@font-face {
+  font-family: 'GrtskTera-Light';
+  src: url('../font/GrtskTera-Light.ttf');
+}
+@font-face {
+  font-family: 'GrtskTera-Medium';
+  src: url('../font/GrtskTera-Medium.ttf');
+}
+@font-face {
+  font-family: 'GrtskTera-Semibold';
+  src: url('../font/GrtskTera-Semibold.ttf');
+}
+@font-face {
+  font-family: 'GrtskTera-Thin';
+  src: url('../font/GrtskTera-Thin.ttf');
+}
+@font-face {
+  font-family: 'DingTalk_JinBuTi_Regular';
+  src: url('../font/DingTalk_JinBuTi_Regular.ttf');
 }
 @font-face {
   font-family: '优设标题黑';
   src: url('../font/优设标题黑.ttf');
 }
 @font-face {
-  font-family: 'siayuan-normal';
-  src: url('../font/SourceHanSansCN-Normal.otf');
+  font-family: 'DigifaceWide_Regular';
+  src: url('../font/DigifaceWide_Regular.ttf');
+}
+@font-face {
+  font-family: 'DOUYU_Font';
+  src: url('../font/DOUYU_Font.ttf');
+}
+@font-face {
+  font-family: '方正兰亭中黑_简体';
+  src: url('../font/方正兰亭中黑_简体.otf');
+}
+@font-face {
+  font-family: 'FZLTZHJW';
+  src: url('../font/FZLTZHJW.ttf');
+}
+@font-face {
+  font-family: '方正兰亭黑简体';
+  src: url('../font/方正兰亭黑简体.ttf');
+}
+@font-face {
+  font-family: '方正兰亭纤黑简体';
+  src: url('../font/方正兰亭纤黑简体.ttf');
+}
+@font-face {
+  font-family: 'ChuangKeTieJinGangTi';
+  src: url('../font/ChuangKeTieJinGangTi.otf');
 }
 $font-list: (
-  'YouSheBiaoTiHei',
-  'AlibabaPuHuiTiR',
-  'AlibabaPuHuiTiB',
-  'DigifaceWide',
-  'PangMenZhengDaoBiaoTiTi',
-  'LcdD',
+  'siayuan-normal',
+  'DIN-Bold',
+  'DIN-Bold-Medium',
+  'D-DINCondensed',
+  'D-DINCondensed-Bold',
+  'OPPOSans-R-2',
+  'PangMenZhengDaoBiaoTiTi-1',
+  'PangMenZhengDaoCuShuTi-2',
+  'Alibaba-PuHuiTi-Regular',
+  '造字工房悦黑',
+  'DingTalk_JinBuTi_Regular',
   '优设标题黑',
-  'siayuan-normal'
+  'DigifaceWide_Regular',
+  'DOUYU_Font',
+  '方正兰亭中黑_简体',
+  'FZLTZHJW',
+  '方正兰亭黑简体',
+  '方正兰亭纤黑简体',
+  'ChuangKeTieJinGangTi'
 );
 @each $family in $font-list {
   .#{$family} {
