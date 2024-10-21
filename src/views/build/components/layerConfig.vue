@@ -1633,6 +1633,72 @@
                   />
                 </div>
               </el-form-item>
+              <el-form-item label="图片偏移">
+                <div class="flex">
+                  <ft-input
+                    type="number"
+                    v-model="state.data.rightSideOptions.normalStyle.markerOffsetX"
+                    bottomLabel="水平"
+                    @change="
+                      handleChange('markerOffsetX', state.data.rightSideOptions.normalStyle, _)
+                    "
+                  />
+                  <ft-input
+                    type="number"
+                    v-model="state.data.rightSideOptions.normalStyle.markerOffsetY"
+                    bottomLabel="垂直"
+                    @change="
+                      handleChange('markerOffsetY', state.data.rightSideOptions.normalStyle, _)
+                    "
+                  />
+                </div>
+              </el-form-item>
+              <el-form-item label="填充字段">
+                <ft-select
+                  v-model="state.data.rightSideOptions.normalStyle.markerTextKey"
+                  :dic="pointKeys || []"
+                  @change="
+                    handleChange('markerTextKey', state.data.rightSideOptions.normalStyle, _)
+                  "
+                />
+              </el-form-item>
+              <el-form-item label="文字偏移">
+                <div class="flex">
+                  <ft-input
+                    type="number"
+                    v-model="state.data.rightSideOptions.normalStyle.markerTextOffsetX"
+                    bottomLabel="水平"
+                    @change="
+                      handleChange('markerTextOffsetX', state.data.rightSideOptions.normalStyle, _)
+                    "
+                  />
+                  <ft-input
+                    type="number"
+                    v-model="state.data.rightSideOptions.normalStyle.markerTextOffsetY"
+                    bottomLabel="垂直"
+                    @change="
+                      handleChange('markerTextOffsetY', state.data.rightSideOptions.normalStyle, _)
+                    "
+                  />
+                </div>
+              </el-form-item>
+              <el-form-item label="字体样式">
+                <ft-label-type
+                  class="normal-point_fontStyle"
+                  :font-family="state.data.rightSideOptions.normalStyle.markerText.fontFamily"
+                  :font-size="state.data.rightSideOptions.normalStyle.markerText.fontSize"
+                  :font-color="state.data.rightSideOptions.normalStyle.markerText.fontColor"
+                  :global-alpha="state.data.rightSideOptions.normalStyle.markerText.globalAlpha"
+                  :font-style="state.data.rightSideOptions.normalStyle.markerText.fontStyle"
+                  :font-weight="state.data.rightSideOptions.normalStyle.markerText.fontWeight"
+                  @update:fontStyle="
+                    (res) => (
+                      (state.data.rightSideOptions.normalStyle.markerText[res.name] = res.value),
+                      handleChange('markerText', state.data.rightSideOptions.normalStyle, _)
+                    )
+                  "
+                />
+              </el-form-item>
               <el-form-item label="碰撞检测">
                 <el-checkbox
                   v-model="state.data.rightSideOptions.normalStyle.collision"
@@ -3331,6 +3397,9 @@ const props = defineProps({
   },
   polygonKey: {
     type: Array
+  },
+  pointKey: {
+    type: Array
   }
 });
 const state = reactive({
@@ -3360,6 +3429,9 @@ const dateTypeArr = {
 };
 const dataTypeDic = computed(() => {
   return dateTypeArr[state.data.dataType];
+});
+const pointKeys = computed(() => {
+  return [{ label: '无', value: null }, ...props.pointKey];
 });
 const lineStyle = computed(() => {
   const style = {
@@ -3541,6 +3613,11 @@ watch(
     height: 30px !important;
     line-height: 30px !important;
     padding: 0 30px !important;
+  }
+}
+.normal-point_fontStyle .layer-type .mid-line {
+  :deep(.el-input__wrapper) {
+    padding: 0 25px 0 10px !important;
   }
 }
 </style>

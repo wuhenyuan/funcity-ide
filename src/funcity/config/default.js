@@ -344,10 +344,29 @@ export const PointGeojsonRightOptions = {
     markerWidth: 40,
     // 高度
     markerHeight: 40,
+    // 图片水平偏移
+    markerOffsetX: 0,
+    // 图片垂直偏移
+    markerOffsetY: 0,
     // 碰撞监测
     collision: false,
     // 随视图缩放
-    fitView: false
+    fitView: false,
+    // 填充字段
+    markerTextKey: null,
+    // 字体样式
+    markerText: {
+      fontFamily: 'Microsoft YaHei',
+      fontStyle: 'normal',
+      fontColor: '#fff',
+      globalAlpha: 1,
+      fontSize: '14px',
+      fontWeight: 500
+    },
+    // 文字水平偏移
+    markerTextOffsetX: 0,
+    // 文字垂直偏移
+    markerTextOffsetY: 0
   },
   // 聚合点配置
   clusterStyle: {

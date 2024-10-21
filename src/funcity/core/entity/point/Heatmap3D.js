@@ -47,7 +47,7 @@ class Heatmap3D {
     const markerList = maptalks.GeoJSON.toGeometry(options.data);
     // 计算extent
     this.computeExtent(markerList);
-
+    this.dataProps = Object.keys(markerList[0].properties);
     const hasCountProperty = !!style.countProperty;
     const data = options.data.features.slice(0, Infinity).map(function (dataItem) {
       return {

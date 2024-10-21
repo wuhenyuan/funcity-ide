@@ -41,6 +41,7 @@ class ModelPoint {
     const { features } = options.data;
     const markerList = maptalks.GeoJSON.toGeometry(options.data);
     this.computeExtent(markerList);
+    this.dataProps = Object.keys(markerList[0].properties);
     const gltfLayer = new GLTFLayer(config.id, {
       maxZoom,
       minZoom,

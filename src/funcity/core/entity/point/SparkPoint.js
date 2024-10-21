@@ -57,6 +57,7 @@ class SparkPoint {
     } = config.rightSideOptions.sparkStyle;
     const markerList = maptalks.GeoJSON.toGeometry(options.data);
     this.computeExtent(markerList);
+    this.dataProps = Object.keys(markerList[0].properties);
     this.center = this.extent.getCenter();
     this.layer = new SparkPointMesh(
       options.data,

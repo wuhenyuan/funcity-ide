@@ -33,6 +33,7 @@ class ClusterPoint {
     this.map = viewer.map;
     this.eventBus = eventBus;
     this.lyr = this._create(options.config, options.options);
+    this.dataProps = Object.keys(maptalks.GeoJSON.toGeometry(options.options.data)[0].properties);
   }
 
   createMarkers(config, options) {

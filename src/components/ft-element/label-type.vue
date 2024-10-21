@@ -165,14 +165,8 @@ const changeFontStyle = () => {
         top: 3px;
         right: 30% !important;
       }
-      .el-input__wrapper {
-        padding: 0 40px 0 10px !important;
-      }
     }
     .font-size-input {
-      .el-input__wrapper {
-        padding: 0 40px 0 10px !important;
-      }
       & .unit {
         top: 2px;
         right: 30% !important;

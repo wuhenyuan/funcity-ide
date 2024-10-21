@@ -33,6 +33,7 @@ class UIPoint {
     this.map = viewer.map;
     this.eventBus = eventBus;
     this.markers = [];
+    this.dataProps = [];
     this._create(options.config, options.options);
   }
 
@@ -63,12 +64,47 @@ class UIPoint {
     const markeFile = this.setResUrl(style.markerFile);
     const markerWidth = style.markerWidth || 40;
     const markerHeight = style.markerHeight || 40;
+    const markerOffsetX = style.markerTextOffsetX || 0;
+    const markerOffsetY = style.markerOffsetY || 0;
+    const markerTextKey = style.markerTextKey || '';
+    const markerTextColor = style.markerText.fontColor || '#fff';
+    const markerTextSize = style.markerText.fontSize || '14px';
+    const markerTextOffsetX = style.markerTextOffsetX || 0;
+    const markerTextOffsetY = style.markerTextOffsetY || 0;
+    const markerTextWeight = style.markerText.fontWeight || 500;
+    const markerTextFontStyle = style.markerText.fontStyle || 'normal';
+    const markerTextFontFamily = style.markerText.fontFamily || 'Microsoft YaHei';
+    const markerTextFontOpacity = style.markerText.globalAlpha || 1;
+    this.dataProps = Object.keys(markerList[0].properties);
     markerList.forEach((marker) => {
       const uiMarker = new maptalks.ui.UIMarker(marker.getCoordinates(), {
         minZoom: rightSideOptions.minZoom || 0,
         maxZoom: rightSideOptions.maxZoom || 22,
         altitude: rightSideOptions.altitude || 0,
-        content: `<div style='background: url(${markeFile}); width: ${markerWidth}px; height: ${markerHeight}px; background-size: 100% 100%; background-repeat: no-repeat; background-position: center;' />`,
+        content: `<div style="width: 150px; height: 150px; display: flex; justify-content: center; align-items: center">
+                    <div
+                       style='background: url(${markeFile}) no-repeat;
+                       transform: translate(${markerOffsetX}px, ${markerOffsetY}px);
+                       width: ${markerWidth}px;
+                       height: ${markerHeight}px;
+                       position: relative;
+                       background-size: 100% 100%;'
+                      >
+                    </div>
+                    <span
+                         style="position: absolute;
+                         text-align: center;
+                         transform: translate(${-markerTextOffsetX}px, ${-markerTextOffsetY}px);
+                         font-size: ${markerTextSize};
+                         font-weight: ${markerTextWeight};
+                         font-style: ${markerTextFontStyle};
+                         font-family: ${markerTextFontFamily};
+                         color: ${markerTextColor};
+                         opacity: ${markerTextFontOpacity}"
+                      >
+                      ${marker.properties[markerTextKey] ?? ''}
+                    </span>
+                  </div>`,
         // content: `<img src=${markeFile} style='width: ${markerWidth}px; height: ${markerHeight}px;'/>`,
         verticalAlignment: 'middle',
         horizontalAlignment: 'middle',
@@ -76,6 +112,7 @@ class UIPoint {
         collisionFadeIn: false
       });
       uiMarker.properties = config;
+      uiMarker.fillKeys = marker.properties;
       uiMarker.on('click', (e) => {
         if (this.eventBus) {
           this.eventBus.activeInfo = {
@@ -135,6 +172,12 @@ class UIPoint {
       case 'markerWidth':
       case 'markerHeight':
       case 'markerFile':
+      case 'markerTextKey':
+      case 'markerTextOffsetX':
+      case 'markerTextOffsetY':
+      case 'markerOffsetX':
+      case 'markerOffsetY':
+      case 'markerText':
         this.setContent(val);
         break;
       default:
@@ -159,12 +202,42 @@ class UIPoint {
    */
   setContent(val) {
     const markeFile = this.setResUrl(val.markerFile);
-    const { markerWidth, markerHeight } = val;
-
-    const content = `<div style='background: url(${markeFile}); width: ${markerWidth}px; height: ${markerHeight}px; background-size: 100% 100%; background-repeat: no-repeat; background-position: center;' />`;
+    const {
+      markerWidth,
+      markerHeight,
+      markerOffsetX,
+      markerOffsetY,
+      markerTextOffsetX,
+      markerTextOffsetY,
+      markerTextKey
+    } = val;
+    const { fontFamily, fontStyle, fontColor, globalAlpha, fontSize, fontWeight } = val.markerText;
     // const content = `<img src=${markeFile} style='width: ${markerWidth}px; height: ${markerHeight}px;'/>`;
     this.markers.forEach((marker) => {
-      marker.setContent(content);
+      marker.setContent(`<div style="width: 150px; height: 150px; display: flex; justify-content: center; align-items: center">
+          <div
+             style='background: center / contain  url(${markeFile}) no-repeat;
+             transform: translate(${-markerOffsetX}px, ${-markerOffsetY}px);
+             width: ${markerWidth}px;
+             height: ${markerHeight}px;
+             position: relative;
+             background-size: 100% 100%;'
+            >
+          </div>
+          <span
+               style="position: absolute;
+               text-align: center;
+               transform: translate(${-markerTextOffsetX}px, ${-markerTextOffsetY}px);
+               font-size: ${fontSize};
+               font-weight: ${fontWeight};
+               color: ${fontColor};
+               font-family: ${fontFamily};
+               font-style: ${fontStyle};
+               opacity: ${globalAlpha}"
+            >
+            ${marker.fillKeys[markerTextKey] ?? ''}
+          </span>
+         </div>`);
     });
   }
 

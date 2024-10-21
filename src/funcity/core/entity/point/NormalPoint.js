@@ -120,8 +120,9 @@ class NormalPoint {
     this.markerWidth = symbol.markerWidth;
     this.markerHeight = symbol.markerHeight;
     layer.config({ altitude: rightSideOptions.altitude });
-
-    maptalks.GeoJSON.toGeometry(options.data).forEach((marker) => {
+    const markerList = maptalks.GeoJSON.toGeometry(options.data);
+    this.dataProps = Object.keys(markerList[0].properties);
+    markerList.forEach((marker) => {
       marker
         .on('mouseenter', (e) => {
           const { target } = e;

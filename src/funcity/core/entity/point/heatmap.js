@@ -41,7 +41,7 @@ class FtHeatmap {
     this.type = type;
     this.lyr = this.createByThree(options.config);
     this.toggle(options.config.enable);
-
+    this.dataProps = Object.keys(maptalks.GeoJSON.toGeometry(options.options.data)[0].properties);
     this.getExtent = () => {
       return new maptalks.Extent(...this.extent);
     };

@@ -248,6 +248,10 @@ class GeoPointLayer {
     this.resource[id].destroy();
     delete this.resource[id];
   }
+
+  getEntityById(id) {
+    return this.resource[id];
+  }
 }
 
 export default GeoPointLayer;
