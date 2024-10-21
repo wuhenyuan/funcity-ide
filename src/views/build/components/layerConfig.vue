@@ -444,6 +444,28 @@
           </div>
         </ft-collapse-item>
       </el-collapse>
+      <el-collapse
+        v-else-if="state.data.type === 'TerrainService'"
+        v-model="state.layerActive"
+        class="layer-collapse"
+      >
+        <el-form-item label="url">
+          <ft-input
+            type="textarea"
+            v-model="state.data.rightSideOptions.url"
+            placeholder="请输入url"
+            @change="handleChange('url', state.data.rightSideOptions.url, _)"
+          />
+        </el-form-item>
+        <el-form-item label="token">
+          <ft-input
+            type="textarea"
+            v-model="state.data.rightSideOptions.token"
+            placeholder="请输入token"
+            @change="handleChange('token', state.data.rightSideOptions.token, _)"
+          />
+        </el-form-item>
+      </el-collapse>
       <!-- 天气 -->
       <el-collapse
         v-else-if="state.data.type === 'Weather'"

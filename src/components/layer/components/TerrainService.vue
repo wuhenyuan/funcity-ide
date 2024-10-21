@@ -8,21 +8,10 @@
 -->
 <template>
   <el-form ref="formData" class="layerForm" :model="vectorData" :rules="rules">
-    <el-form-item label="数据源" :rules="rules.isRequired">
-      <el-input v-model="vectorData.name"></el-input>
+    <el-form-item label="url" :rules="rules.isRequired">
+      <el-input v-model="vectorData.url" placeholder="请输入数据源地址"></el-input>
     </el-form-item>
-    <el-form-item label="数据源地址" :rules="rules.isRequired">
-      <el-input
-        type="textarea"
-        v-model="vectorData.urlTemplate"
-        placeholder="请输入数据源地址"
-      ></el-input>
-    </el-form-item>
-    <el-form-item
-      label="token"
-      :rules="rules.isRequired"
-      v-if="vectorData.dataSource === 'mapbox矢量底图服务'"
-    >
+    <el-form-item label="token" :rules="rules.isRequired">
       <el-input v-model="vectorData.token" placeholder="请输入token"></el-input>
     </el-form-item>
   </el-form>
@@ -35,14 +24,15 @@
 import { reactive, ref } from 'vue';
 import { useStore } from 'vuex';
 import { rules } from '@/option/layerConfig';
+import DataGenerator from '../../../funcity/utils/DataGenerator';
 
 const formData = ref(null);
 const store = useStore();
 
 // 矢量切片
 const vectorData = reactive({
-  name: '基础地形', // 数据源
-  urlTemplate: '' // 数据源地址
+  url: '', // 数据源
+  token: ''
 });
 
 const handleSubmit = () => {
@@ -50,7 +40,7 @@ const handleSubmit = () => {
     if (!flag) return;
     store.commit('updateActiveField', {
       fields: ['layerInfo'],
-      values: [{ name: '地形服务', data: vectorData }]
+      values: [{ name: '地形服务', data: DataGenerator.generateTerrainDefault(vectorData) }]
     });
   });
 };

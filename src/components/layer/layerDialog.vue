@@ -78,6 +78,7 @@ import snow from '@/assets/images/effectImg/snow.png';
 import risingParticles from '@/assets/images/effectImg/risingParticle.png';
 import risingLine from '@/assets/images/effectImg/risingLine.png';
 import { getUsedSize } from '@/option/applicationConfig';
+import terrainService from '@/components/layer/components/TerrainService.vue';
 import { get } from '../../utils/http';
 
 const store = useStore();
@@ -95,6 +96,14 @@ const state = reactive({
       label: '瓦片图层',
       name: 'tilelayer',
       template: tileLayerCom,
+      disabled: true,
+      systemResouce: []
+    },
+    {
+      id: 9,
+      label: '地形服务',
+      name: 'terrainService',
+      template: terrainService,
       disabled: true,
       systemResouce: []
     },

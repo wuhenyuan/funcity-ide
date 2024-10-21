@@ -775,6 +775,19 @@ export const ArcTilesDefault = {
     }
   }
 };
+// 地形服务
+export const TerrainDefault = {
+  type: 'TerrainService',
+  name: '地形服务',
+  id: 'Terrain',
+  enable: true,
+  layerType: 'terrain',
+  rightSideOptions: {
+    url: '',
+    token: ''
+  }
+};
+
 // bim
 export const BimDefault = {
   type: 'BimLayer',

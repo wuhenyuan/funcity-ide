@@ -17,7 +17,7 @@ import {
   LineGeojsonRightOptions,
   PointCloudDefault,
   PointGeojsonRightOptions,
-  PolygonGeojsonRightOptions, RainConfig, riseNodeConfig, SnowConfig,
+  PolygonGeojsonRightOptions, RainConfig, riseNodeConfig, SnowConfig, TerrainDefault,
   Tiledefault,
   WeatherConfig,
   WmsTilesDefault
@@ -154,6 +154,13 @@ export default class DataGenerator {
   static generatePointCloudDefault(data) {
     const defaultData = cloneDeep(PointCloudDefault);
     defaultData.rightSideOptions.url = data.url;
+    return defaultData;
+  }
+
+  static generateTerrainDefault(data) {
+    const defaultData = cloneDeep(TerrainDefault);
+    defaultData.rightSideOptions.url = data.url;
+    defaultData.rightSideOptions.token = data.token;
     return defaultData;
   }
 
