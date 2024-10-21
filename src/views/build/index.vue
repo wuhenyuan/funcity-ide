@@ -87,6 +87,7 @@
               </div>
               <layerConfig
                 :polygonKey="state.polygonKey"
+                :pointKey="state.pointKey"
                 :disabled="state.isSceneStatus"
                 :name="state.layerConfig.name"
               />
@@ -218,6 +219,7 @@ const state = reactive({
   ],
   layerTabs: [{ id: 1, label: '图层设置', name: 'Rendering', icon: 'iconfont-interactive_btn' }],
   polygonKey: null,
+  pointKey: null,
   tabsData: [],
   isPostProcessing: true,
   layerInfo: {},
@@ -1208,7 +1210,8 @@ onMounted(() => {
     });
 
     addEventListener('sendDataProps', (res) => {
-      state.polygonKey = Object.values(res).map((item) => ({
+      if (!res.dataType) return;
+      state[`${res.dataType}Key`] = Object.values(res.dataProps).map((item) => ({
         label: item,
         value: item
       }));

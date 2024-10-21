@@ -411,7 +411,7 @@ export default class LayerHandler {
     addEventListener('getDataProps', (res) => {
       const curlayer = this.getLayerById(res.id);
       if (curlayer && curlayer.dataProps) {
-        eventEmit('sendDataProps', curlayer.dataProps);
+        eventEmit('sendDataProps', { dataType: res.dataType, dataProps: curlayer.dataProps });
       } else {
         eventEmit('sendDataProps', new Error('无法找到该图层或该图层无属性值'));
       }
@@ -423,7 +423,7 @@ export default class LayerHandler {
     if (curlayer) {
       return this.getLaborByType(curlayer).getEntityById(id);
     }
-    return null;
+    return {};
   }
 
   // 根据数据类型获取主管labor

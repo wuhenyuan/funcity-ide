@@ -57,7 +57,7 @@ export default () => {
   watch(
     () => store.state.active.layerActive,
     (n) => {
-      if (n && n.dataType === 'polygon') {
+      if (n && (n.dataType === 'polygon' || n.dataType === 'point')) {
         eventEmit('getDataProps', n);
       }
       const { funcity } = window;
