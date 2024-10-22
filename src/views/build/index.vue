@@ -27,7 +27,7 @@
       />
       <div id="map-container" class="map-container" ref="dom"></div>
       <rangeSelect
-        v-if="!state.isSceneStatus"
+        v-show="!state.isSceneStatus"
         @click="handleRangeClick"
         :style="{ left: state.layerDrawer ? '320px' : '20px' }"
       />
@@ -648,7 +648,7 @@ const buildMethod = {
    * @param targetTableId Array 粘贴的状态ID集合
    * */
   initStateLayers: () => {
-    if ((state.isAddCity || state.isAddCustom) && state.stateList.length > 0) {
+    if ((state.isAddCity || state.isAddCustom) && state.stateList.length > 1) {
       state.isAddCity = false;
       state.isAddCustom = false;
       const targetTableId = state.stateList
