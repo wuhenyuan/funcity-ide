@@ -44,17 +44,11 @@
                   </el-dropdown-menu>
                 </template>
               </el-dropdown>
-              <!-- 平铺、列表显示 -->
-              <div class="reveal-name" @click="handleClickReveal">
-                {{ state.revealName }}
-                <i
-                  :class="`iconfont ${
-                    state.revealName === '平铺'
-                      ? 'iconfont-viewGrid-fill'
-                      : 'iconfont-viewList-fill'
-                  }`"
-                ></i>
-              </div>
+              <span class="template-num">
+                {{ state.page.total }}
+                <span class="font-bold fs-16">/</span>
+                {{ store.state.active.infoByApplication?.cityScenesNum }}
+              </span>
             </div>
             <div class="search-box flex flex-center" v-if="roleIncludes('查询')">
               <!-- <el-button type="primary" @click="state.showLayerDialog = true">新建</el-button> -->
@@ -69,6 +63,17 @@
                   <span class="iconfont iconfont-sousuo fs-14"></span>
                 </template>
               </el-input>
+              <!-- 平铺、列表显示 -->
+              <div class="reveal-name flex flex-center" @click="handleClickReveal">
+                {{ state.revealName }}
+                <i
+                  :class="`iconfont ${
+                    state.revealName === '平铺'
+                      ? 'iconfont-viewGrid-fill'
+                      : 'iconfont-viewList-fill'
+                  }`"
+                ></i>
+              </div>
             </div>
           </div>
 
@@ -709,11 +714,22 @@ onMounted(async () => {
       .main-header {
         justify-content: space-between;
         align-items: center;
+        .template-num {
+          margin-left: 20px;
+          font-size: 14px;
+          color: #606266;
+          text-align: right;
+          font-weight: bold;
+        }
         .reveal-name {
-          padding-left: 30px;
+          padding-left: 20px;
+          width: 100px;
           color: var(--system-text-color);
           font-size: 14px;
           cursor: pointer;
+          .iconfont {
+            padding-left: 5px;
+          }
         }
         .project-operate {
           .list {
