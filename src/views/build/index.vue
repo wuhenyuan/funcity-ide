@@ -1027,19 +1027,9 @@ const handleMenu = (params) => {
       }
       break;
     case '预览':
-      // if (window.opener && window.opener.location.href.includes(`#/cityView/${state.id}`)) {
-      //   // 如果是，直接将用户重定向到已打开的窗口
-      //   window.opener.location.href = `#/cityView/${state.id}`;
-      //   window.close(); // 关闭当前窗口
-      // } else
       window.open(`${process.env.VITE_APP_PUBLIC_PATH}cityView/${state.id}`, '_blank');
       break;
     case '导至大屏':
-      console.log(
-        '%c [  ]-1022',
-        'font-size:13px; background:#ea99c3; color:#ffddff;',
-        state.cloudData
-      );
       buildMethod.exportToScreen();
       break;
     case '效果模板':
