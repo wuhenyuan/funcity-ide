@@ -15,7 +15,7 @@ import webWorkerLoader from 'rollup-plugin-web-worker-loader';
 
 // https://vitejs.dev/config/
 export default ({ mode }) => {
-  const config = ['/bi-system', '/user', '/order', '/online', 'Agg', 'BI'];
+  const config = ['/bi-system', '/bi-system-new', '/user', '/order', '/online', 'Agg', 'BI'];
   function createProxyConfig(config) {
     const result = {};
     config.forEach((key) => {
@@ -68,6 +68,7 @@ export default ({ mode }) => {
       'process.env': {
         BASE_URL: loadEnv(mode, process.cwd()).VITE_APP_API_BASE_URL,
         NODE_ENV: loadEnv(mode, process.cwd()).VITE_NODE_ENV,
+        VITE_APP_BASE_API: loadEnv(mode, process.cwd()).VITE_APP_BASE_API,
         VITE_APP_API_BASE_URL: loadEnv(mode, process.cwd()).VITE_APP_API_BASE_URL,
         VITE_APP_ENV: loadEnv(mode, process.cwd()).VITE_APP_ENV,
         VITE_APP_MINIO_BASE_URL: loadEnv(mode, process.cwd()).VITE_APP_MINIO_BASE_URL,

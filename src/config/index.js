@@ -30,6 +30,7 @@ export const setMinioUrl = (url) => {
  */
 export const setBaseName = {
   system: '/bi-system',
+  systemNew: '/bi-system-new',
   user: '/user',
   order: '/order',
   online: '/online',

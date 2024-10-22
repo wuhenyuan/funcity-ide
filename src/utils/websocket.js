@@ -171,7 +171,7 @@ export const systemNotice = (isOpen) => {
       return inputString.replace(/http:/g, 'ws:').replace(/https:/g, 'wss:');
     }
     const url = replaceHttpsWithWs(BASE_URL);
-    const pathname = url.startsWith('ws:') ? '/bi-system' : '';
+    const pathname = url.startsWith('ws:') ? process.env.VITE_APP_BASE_API : '';
     noticeWebsocket = new Websocketconfig({
       src: `${url}${pathname}/webSocket?auth=${token}`
     });
@@ -179,7 +179,3 @@ export const systemNotice = (isOpen) => {
     if (noticeWebsocket) noticeWebsocket.localSocket(receivedMsg);
   }, 5000);
 };
-
-window.addEventListener('reload', () => {
-  console.log('%c [ reload ]-200', 'font-size:13px; background:#0e004f; color:#524493;');
-});
