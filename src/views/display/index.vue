@@ -429,8 +429,7 @@ const state = reactive({
 // });
 // 是否是线上环境(腾讯云、联通云、阿里云)
 const isDev = computed(() => {
-  // eslint-disable-next-line no-unused-expressions
-  process.env.VITE_APP_ENV === 'production';
+  // process.env.VITE_APP_ENV === 'production';
   return false;
 });
 const shareUrl = (shareCode) => {
