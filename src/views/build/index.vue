@@ -500,7 +500,7 @@ const buildMethod = {
       geojson: () => {
         layerHandler.loadGeojson(JSON.parse(JSON.stringify(layerInfo)), { isinit: false });
       },
-      地形服务: () => {
+      TerrainService: () => {
         layerHandler.loadTerrain(layerInfo);
       },
       ModelLayer: () => {

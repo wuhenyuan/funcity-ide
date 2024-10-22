@@ -1,5 +1,4 @@
-import * as maptalks from 'maptalks';
-import { Geo3DTilesLayer, GroupGLLayer, GLTFMarker, GLTFLayer } from '@maptalks/gl-layers';
+import { Geo3DTilesLayer, GroupGLLayer, GLTFMarker, GLTFLayer, Map, TileLayer } from 'maptalks-gl';
 import '@maptalks/transcoders.draco';
 // eslint-disable-next-line import/no-extraneous-dependencies
 import '@maptalks/transcoders.crn';
@@ -140,6 +139,7 @@ export default class TestMap {
     const terrain = {
       type: 'mapbox',
       tileSize: 256,
+      debug: true,
       urlTemplate: `http://localhost:4580/tile/{z}/{x}/{y}.png`
     };
     const tileLayer = this.createBaseLayer();
@@ -173,7 +173,8 @@ export default class TestMap {
   }
 
   createMap(containerId) {
-    return new maptalks.Map(containerId, {
+    console.log(Map);
+    return new Map(containerId, {
       center: [113.56923176, 23.1237926],
       zoom: 19
     });
@@ -201,10 +202,11 @@ export default class TestMap {
   }
 
   createBaseLayer() {
-    return new maptalks.TileLayer('base', {
+    return new TileLayer('base', {
+      debug: true,
       urlTemplate:
-        'http://t0.tianditu.gov.cn/img_w/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=img&STYLE=default&TILEMATRIXSET=w&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&tk=0e018e8c8af00c9073d72c6e4def7729',
-      subdomains: ['a', 'b', 'c', 'd'],
+        'http://t{s}.tianditu.gov.cn/img_w/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=img&STYLE=default&TILEMATRIXSET=w&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&tk=0e018e8c8af00c9073d72c6e4def7729',
+      subdomains: ['0', '1', '2', '3', '4', '5', '6', '7'],
       attribution:
         '&copy; <a href="http://osm.org">OpenStreetMap</a> contributors, &copy; <a href="https://carto.com/">CARTO</a>'
     });

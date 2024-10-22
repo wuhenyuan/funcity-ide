@@ -38,7 +38,6 @@ export default class LayerHandler {
     this.citys = [];
     this.initLabor();
     this.initEvent();
-    this.terrainLayer = new TerrainLayer(this.map.getLayer('group'));
     this.curLayers = {};
   }
 
@@ -247,6 +246,9 @@ export default class LayerHandler {
       case 'spaceEffects':
         this.loadSpaceEffectsLayer(config);
         break;
+      case 'TerrainService':
+        this.loadTerrain(config);
+        break;
       default:
         break;
     }
@@ -358,7 +360,15 @@ export default class LayerHandler {
 
   // 加载地形服务
   loadTerrain(data) {
-    this.terrainLayer.initTerrain(data);
+    const _this = this;
+    this.labor.terrainLabor.initLayerByConfig({
+      ...data,
+      onload: () => {
+        _this.curproecess += 1;
+      }
+    });
+
+    // this.terrainLayer.initTerrain(data);
   }
 
   loadGussain(data) {
@@ -404,6 +414,7 @@ export default class LayerHandler {
     this.labor.gussainLabor = new GuassainLayer(this.viewer);
     this.labor.weatherLabor = new WeatherLayer(this.viewer);
     this.labor.SpaceEffectslabor = new SpaceEffectsLayer(this.viewer);
+    this.labor.terrainLabor = new TerrainLayer(this.viewer);
   }
 
   // 处理对图层的事件
@@ -449,6 +460,9 @@ export default class LayerHandler {
     }
     if (lyr.type === 'spaceEffects') {
       labor = this.labor.SpaceEffectslabor;
+    }
+    if (lyr.type === 'TerrainService') {
+      labor = this.labor.terrainLabor;
     }
     return labor;
   }
@@ -538,8 +552,8 @@ export default class LayerHandler {
           break;
         case '矢量切片':
           break;
-        case '地形服务':
-          this.terrainLayer.toggle(isBool);
+        case 'TerrainService':
+          this.getLaborByType(curlayer).toggle(isBool);
           break;
 
         default:
@@ -623,6 +637,9 @@ export default class LayerHandler {
           this.labor.tilelayers.findIndex((v) => v.options.id === lyr.id),
           1
         );
+        break;
+      case 'TerrainService':
+        this.getLaborByType(lyr).remove();
         break;
       default:
         break;
