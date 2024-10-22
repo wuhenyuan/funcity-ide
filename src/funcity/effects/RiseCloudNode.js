@@ -70,8 +70,8 @@ export default class RiseCloudNode extends BaseObject {
     this._initOptions({
       layer: threelayer,
       ...config,
-      maxZoom: config.maxZoom,
-      minZoom: config.minZoom
+      maxZoom: config.maxZoom ? config.maxZoom : 21,
+      minZoom: config.minZoom ? config.minZoom : 0
     });
     this._createGroup();
     this.getPositions();
