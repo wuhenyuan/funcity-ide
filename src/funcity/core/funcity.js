@@ -222,6 +222,8 @@ export class Funcity {
       });
       // 动态天空和图层
       this.sky = new SkyManager(threeLayer, config.skyCloud);
+      this.sky.enabled = config.skyType === 'skyCloud' && config.isOpen;
+
       threeLayer.addMesh(this.sky);
       Object.defineProperty(viewer, 'sky', {
         value: this.sky,
@@ -352,6 +354,7 @@ export class Funcity {
     });
   }
 
+  // eslint-disable-next-line sonarjs/cognitive-complexity
   init(dom, config, threeConfig, baseUrl) {
     if (!(dom instanceof HTMLElement)) return undefined;
     // 初始化完threeLayer，初始化图层；
@@ -403,17 +406,28 @@ export class Funcity {
 
       // 天空盒图层
       this.skyboxLayer = new SkyBox(viewer, config.skyBox);
-
+      Object.defineProperty(viewer, 'skyBox', {
+        value: this.skyboxLayer,
+        enumerable: false,
+        writable: false,
+        configurable: false
+      });
       // 环境模块
       this.envManager = new EnvManager(viewer);
+      this.envManager.skyBox.enable = config.skyType === 'skyBox';
       Object.keys(this.envManager).forEach((key) => {
         Object.keys(this.envManager[key]).forEach((subKey) => {
           if (key === 'ambient' || key === 'dirctionLight') return;
           if (config[key]) {
-            this.envManager[key][subKey] = config[key][subKey];
+            if (key === 'skyBox' && subKey === 'enable') {
+              this.envManager[key][subKey] = config.skyType === 'skyBox';
+            } else {
+              this.envManager[key][subKey] = config[key][subKey];
+            }
           }
         });
       });
+
       // 视角模块
       this.viewControl = new ViewControl(map);
       // 后处理

@@ -40,10 +40,12 @@ class SkyBox {
   constructor(viewer, options) {
     this.viewer = viewer;
     this.options = options;
+    this.isReady = false;
     this.skyboxLayer = this.addDefaultSkyBoxLayer(viewer.map, options);
   }
 
   addDefaultSkyBoxLayer(map, options) {
+    const _that = this;
     const threeLayerSky = new ThreeLayer('skyBox', {
       forceRenderOnMoving: false,
       forceRenderOnRotating: false,
@@ -51,21 +53,28 @@ class SkyBox {
       geometryEvents: false,
       hitDetect: false,
       fps: 1,
-      zIndex: -1000
+      zIndex: -1
     });
     // eslint-disable-next-line sonarjs/no-identical-functions
     threeLayerSky.prepareToDraw = function (gl, scene) {
       scene.rotation.x = -Math.PI / 2;
+      _that.isReady = true;
       this.setSkyBox(options);
     };
     const { baseUrl } = this.viewer;
     // eslint-disable-next-line func-names
     threeLayerSky.setSkyBox = function (skyBoxConfig) {
-      const { enable, backgroundColor, backgroundUrl, skyboxData, backgroundType } = skyBoxConfig;
+      if (!_that.isReady) return;
+      if (skyBoxConfig.isOpen === undefined) {
+        skyBoxConfig.isOpen = true;
+      }
+      const { enable, backgroundColor, backgroundUrl, skyboxData, backgroundType, isOpen } =
+        skyBoxConfig;
       const scene = this.getScene();
       if (!scene) return;
-      if (!enable) {
-        scene.background = null;
+      scene.background = null;
+
+      if (!enable || !isOpen) {
         return;
       }
       // 颜色

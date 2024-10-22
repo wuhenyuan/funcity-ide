@@ -42,8 +42,10 @@ export default class SkyManager extends BaseObject {
         : `http://10.0.3.243:60034/version-test/assets/scene/skyTextures/`
     );
     this.skyMesh.bloom = false;
+    this.skyMesh.renderOrder = -1;
     this.getObject3d().add(this.skyMesh);
     this.cloudMesh.bloom = false;
+    this.cloudMesh.renderOrder = -1;
     this.getObject3d().add(this.cloudMesh);
     this.sky.sunLight.bloom = false;
     this.getObject3d().add(this.sky.sunLight);
@@ -62,15 +64,18 @@ export default class SkyManager extends BaseObject {
   }
 
   render() {
-    if (!this.sky || !this.enabled) return;
+    if (!this.sky || !this.enabled) {
+      this.getObject3d().visible = false;
+      return;
+    }
     // this.layer.getMeshes().forEach((mesh) => {
     //   mesh.getObject3d().visible = false;
     // });
-    // this.scene.traverse((child) => {
-    //   if (child.isMesh) {
-    //     child.visible = false;
-    //   }
-    // });
+    // // this.scene.traverse((child) => {
+    // //   if (child.isMesh) {
+    // //     child.visible = false;
+    // //   }
+    // // });
     const z = this.options.layer.distanceToVector3(0, 0).x;
     const center = this.options.layer.map.getCenter();
     const centetpoint = this.options.layer.coordinateToVector3([center.x, center.y], z);
@@ -100,7 +105,7 @@ export default class SkyManager extends BaseObject {
       ...config
     };
 
-    this.enabled = _config.enabled;
+    this.enabled = _config.enabled && _config.isOpen;
 
     const scaleFactor = 10000.0; // 缩放因子
 
