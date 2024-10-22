@@ -15,7 +15,7 @@ const routes = [
   },
   {
     path: '/',
-    name: 'Login',
+    name: 'LoginPath',
     component: () => import('@/views/login/login.vue')
   },
   {
@@ -69,22 +69,26 @@ const router = createRouter({
   routes
 });
 // eslint-disable-next-line sonarjs/cognitive-complexity
+const whiteList = ['login', '404', 'test', 'shareScreen', 'linkLoseEfficacy'];
+
 router.beforeEach((to, from, next) => {
   const userName = localStorage.getItem('userInfo');
-  // 绕过校验路由
-  const whiteList = ['login', '404', 'test', 'shareScreen', 'linkLoseEfficacy'];
-  if (to.name === 'Login') {
-    localStorage.clear();
+  const token = localStorage.getItem('bi_token');
+  if (to.name === 'test' && process.env.NODE_ENV !== 'development') {
+    next('/404');
   }
   // 当前to.name 包含whiteList时，不校验
-  if (whiteList.includes(to.name)) {
+  const isWhitelisted = whiteList.includes(to.name);
+  const isUnknownPage = !to.name && !to.path;
+  if (isWhitelisted || (to.path === '/' && to.name === 'Login')) {
     next();
-  } else if ((to.name !== 'Login' && !userName) || !to.name) {
+  } else if ((to.name.includes('Login') || to.path === '/') && userName && token) {
+    next('/display');
+  } else if (isUnknownPage) {
     localStorage.clear();
     next('/login');
-  } else if (to.name === 'Login' && userName) {
-    next('/display');
   }
+
   next();
 });
 export default router;
