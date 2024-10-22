@@ -16,24 +16,24 @@ import router from '@/router';
 let loadingInstance = '';
 let isExpire = false;
 const loadOption = { text: '', background: 'rgba(0,0,0,0.5)', spinner: '' };
-const BASEURL = process.env.VITE_APP_API_BASE_URL;
+const { VITE_APP_BASE_API, VITE_APP_API_BASE_URL } = process.env;
 
 // 开放api 无需token校验
 const freeAPI = [
-  '/bi-system/user/login',
-  '/bi-system/user/register',
-  '/bi-system/largeScreen/open',
-  '/bi-system/largeScreen/autoPassword',
-  '/bi-system/data/local/getLocalData',
-  '/bi-system/data/db/executeSql',
-  '/bi-system/data/api/connect',
-  '/bi-system/scene/open',
-  '/bi-system/largeScreen/openQuote',
-  '/bi-system/application/isExists',
-  '/bi-system/application/isSuperAdmin',
-  '/bi-system/tCityScenes/open/web/item',
-  '/bi-system/tCityScenes/open',
-  '/bi-system/tCityScenes/auth/open/city'
+  `${VITE_APP_BASE_API}/user/login`,
+  `${VITE_APP_BASE_API}/user/register`,
+  `${VITE_APP_BASE_API}/largeScreen/open`,
+  `${VITE_APP_BASE_API}/largeScreen/autoPassword`,
+  `${VITE_APP_BASE_API}/data/local/getLocalData`,
+  `${VITE_APP_BASE_API}/data/db/executeSql`,
+  `${VITE_APP_BASE_API}/data/api/connect`,
+  `${VITE_APP_BASE_API}/scene/open`,
+  `${VITE_APP_BASE_API}/largeScreen/openQuote`,
+  `${VITE_APP_BASE_API}/application/isExists`,
+  `${VITE_APP_BASE_API}/application/isSuperAdmin`,
+  `${VITE_APP_BASE_API}/tCityScenes/open/web/item`,
+  `${VITE_APP_BASE_API}/tCityScenes/open`,
+  `${VITE_APP_BASE_API}/tCityScenes/auth/open/city`
 ];
 
 const setRefreshToken = throttle(async (error, code, msg) => {
@@ -57,8 +57,7 @@ const setRefreshToken = throttle(async (error, code, msg) => {
 }, 200);
 
 const axios = Axios.create({
-  // baseURL: 'https://www.frontop.cloud/54321/',
-  baseURL: BASEURL
+  baseURL: VITE_APP_API_BASE_URL
   // timeout: 1000 * 60 * 10000 // 请求超时 10分钟
 });
 // 前置拦截器-发起请求之前的拦截

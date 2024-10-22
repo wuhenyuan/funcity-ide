@@ -7,6 +7,8 @@
  * @FilePath: \funcity-ide\src\api\login.js
  */
 import request from '@/utils/axios';
+
+const { VITE_APP_BASE_API } = process.env;
 /**
  * 发起用户登录请求的API函数
  *
@@ -27,7 +29,7 @@ export function loginApi(data) {
 
 export const logout = () => {
   return request({
-    url: '/bi-system/user/logout',
+    url: `${VITE_APP_BASE_API}/user/logout`,
     method: 'post',
     config: { showLoading: true }
   });
@@ -55,7 +57,7 @@ export const getUserMenuTree = () => {
  */
 // export function registerUser(params) {
 //   return request({
-//     url: '/bi-system/user/register',
+//     url: '${VITE_APP_BASE_API}/user/register',
 //     method: 'post',
 //     data: params,
 //     config: { showLoading: true }
@@ -63,7 +65,7 @@ export const getUserMenuTree = () => {
 // }
 export function registerUser(params) {
   return request({
-    url: '/bi-system/application/register',
+    url: `${VITE_APP_BASE_API}/application/register`,
     method: 'put',
     data: params,
     config: { showLoading: true }
@@ -71,14 +73,14 @@ export function registerUser(params) {
 }
 export function updateUserPassword(params) {
   return request({
-    url: `/bi-system/user/modifyPassword`,
+    url: `${VITE_APP_BASE_API}/user/modifyPassword`,
     method: 'post',
     data: params
   });
 }
 export function sendCaptcha(params) {
   return request({
-    url: '/bi-system/user/sendCaptcha',
+    url: `${VITE_APP_BASE_API}/user/sendCaptcha`,
     method: 'post',
     data: {
       ...params
@@ -87,7 +89,7 @@ export function sendCaptcha(params) {
 }
 export function resetPassword(params) {
   return request({
-    url: '/bi-system/user/resetPassword',
+    url: `${VITE_APP_BASE_API}/user/resetPassword`,
     method: 'post',
     data: {
       ...params
@@ -96,7 +98,7 @@ export function resetPassword(params) {
 }
 export function isExists(params) {
   return request({
-    url: '/bi-system/application/isExists',
+    url: `${VITE_APP_BASE_API}/application/isExists`,
     method: 'post',
     data: {
       ...params

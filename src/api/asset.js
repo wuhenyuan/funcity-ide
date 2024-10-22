@@ -10,6 +10,7 @@ import request from '@/utils/axios';
 
 const {
   NODE_ENV,
+  VITE_APP_BASE_API,
   VITE_APP_MINIO_BASE_URL,
   VITE_APP_MINIO_DEFAULT_PREFIX,
   VITE_APP_RESOURCE_BASE_URL
@@ -20,14 +21,14 @@ const { WEB_APP_MINIO_BASE_URL, WEB_APP_MINIO_DEFAULT_PREFIX, WEB_APP_RESOURCE_B
 // 分组列表数据
 export const getAssetsGroup = (base = `/minioGroup`) =>
   request({
-    url: `/bi-system${base}/list`,
+    url: `${VITE_APP_BASE_API}${base}/list`,
     method: 'get'
   });
 
 // 新增分组
 export const addAssetsGroup = (data, base = `/minioGroup`) =>
   request({
-    url: `/bi-system${base}/add`,
+    url: `${VITE_APP_BASE_API}${base}/add`,
     method: 'post',
     data: {
       ...data
@@ -36,7 +37,7 @@ export const addAssetsGroup = (data, base = `/minioGroup`) =>
 // 更新分组
 export const editAssetsGroup = (data, base = `/minioGroup`) =>
   request({
-    url: `/bi-system${base}/edit`,
+    url: `${VITE_APP_BASE_API}${base}/edit`,
     method: 'post',
     data: {
       ...data
@@ -45,13 +46,13 @@ export const editAssetsGroup = (data, base = `/minioGroup`) =>
 // 删除分组
 export const deleteAssetsGroup = (data, base = `/minioGroup`) =>
   request({
-    url: `/bi-system${base}/delete/${data.id || ''}`,
+    url: `${VITE_APP_BASE_API}${base}/delete/${data.id || ''}`,
     method: 'delete'
   });
 // 批量删除分组
 export const deleteBatchGroup = (data, base = `/minioGroup`) =>
   request({
-    url: `/bi-system${base}/deleteBatch`,
+    url: `${VITE_APP_BASE_API}${base}/deleteBatch`,
     method: 'delete',
     data: {
       ...data
@@ -60,7 +61,7 @@ export const deleteBatchGroup = (data, base = `/minioGroup`) =>
 // 素材列表数据
 export const getVisualAssetDetailList = (data, base = '/minio') =>
   request({
-    url: `/bi-system${base}/page`,
+    url: `${VITE_APP_BASE_API}${base}/page`,
     method: 'post',
     data: {
       ...data
@@ -70,13 +71,13 @@ export const getVisualAssetDetailList = (data, base = '/minio') =>
 // 获取某个素材详情
 export const getVisualAssetsDetail = (data, base = '/minio') =>
   request({
-    url: `/bi-system${base}/info/${data.id || ''}`,
+    url: `${VITE_APP_BASE_API}${base}/info/${data.id || ''}`,
     method: 'get'
   });
 // 上传素材
 export const addVisualAssetsDetail = (data, base = '/minio') =>
   request({
-    url: `/bi-system${base}/uploadFile`,
+    url: `${VITE_APP_BASE_API}${base}/uploadFile`,
     method: 'post',
     timeout: 0,
     data,
@@ -94,14 +95,14 @@ export const updateVisualAssetsDetail = (data, base = '/minio') =>
 // 删除素材
 export const deleteVisualAssetDetail = (data, base = '/minio') =>
   request({
-    url: `/bi-system${base}/deleteFile/${data.id || ''}`,
+    url: `${VITE_APP_BASE_API}${base}/deleteFile/${data.id || ''}`,
     method: 'delete',
     config: { showLoading: true }
   });
 // 批量删除素材
 export const deleteBatchVisualAssetDetail = (data, base = '/minio') =>
   request({
-    url: `/bi-system${base}/deleteBatch`,
+    url: `${VITE_APP_BASE_API}${base}/deleteBatch`,
     method: 'delete',
     data,
     config: { showLoading: true }
@@ -109,14 +110,14 @@ export const deleteBatchVisualAssetDetail = (data, base = '/minio') =>
 // 复制资产
 export const copyVisualAssetDetail = (data, base = '/minio') =>
   request({
-    url: `/bi-system${base}/copy/${data.id || ''}`,
+    url: `${VITE_APP_BASE_API}${base}/copy/${data.id || ''}`,
     method: 'post',
     config: { showLoading: true }
   });
 // 复制文件到某个应用下
 export const copyFile = (data, base = '/avue/largeScreen') =>
   request({
-    url: `/bi-system${base}/copyFile`,
+    url: `${VITE_APP_BASE_API}${base}/copyFile`,
     method: 'post',
     data: {
       ...data
@@ -127,14 +128,14 @@ export const copyFile = (data, base = '/avue/largeScreen') =>
 // 文件解压
 export const copyFileToVector = (data, base = '/vector-data') =>
   request({
-    url: `/bi-system${base}/copyFile?${data}`,
+    url: `${VITE_APP_BASE_API}${base}/copyFile?${data}`,
     method: 'post',
     config: { showLoading: true }
   });
 // 解析文件-返回GeoJson格式
 export const analysisFile = (data, base = '/vector-data') =>
   request({
-    url: `/bi-system${base}/analysisFile`,
+    url: `${VITE_APP_BASE_API}${base}/analysisFile`,
     method: 'post',
     data,
     config: { showLoading: true }
@@ -143,13 +144,13 @@ export const analysisFile = (data, base = '/vector-data') =>
 // 大屏系统资产-系统资产分组列表
 export const getMinioLargeSystemGroupList = (data, base = '/minioLargeSystem') =>
   request({
-    url: `/bi-system${base}/groupList`,
+    url: `${VITE_APP_BASE_API}${base}/groupList`,
     method: 'post'
   });
 // 大屏系统资产-系统资产分页
 export const getMinioLargeSystemPage = (data, base = '/minioLargeSystem') => {
   request({
-    url: `/bi-system${base}/page`,
+    url: `${VITE_APP_BASE_API}${base}/page`,
     method: 'post',
     data,
     config: { showLoading: false }
@@ -159,7 +160,7 @@ export const getMinioLargeSystemPage = (data, base = '/minioLargeSystem') => {
 // minio三维场景中间表-增加
 export const addMinioScene = (data, base = `/minioScene`) => {
   request({
-    url: `/bi-system${base}/add`,
+    url: `${VITE_APP_BASE_API}${base}/add`,
     method: 'post',
     data: {
       ...data
@@ -169,19 +170,19 @@ export const addMinioScene = (data, base = `/minioScene`) => {
 // minio三维场景中间表-复制
 export const copyMinioScene = (data, base = `/minioScene`) =>
   request({
-    url: `/bi-system${base}/copy/${data?.id || ''}`,
+    url: `${VITE_APP_BASE_API}${base}/copy/${data?.id || ''}`,
     method: 'post'
   });
 // minio三维场景中间表-删除
 export const deleteMinioScene = (data, base = `/minioScene`) =>
   request({
-    url: `/bi-system${base}/delete/${data?.id || ''}`,
+    url: `${VITE_APP_BASE_API}${base}/delete/${data?.id || ''}`,
     method: 'post'
   });
 // minio获取文件大屏使用情况-删除
 export const minioGetLargeUse = (data, base = '/minio') =>
   request({
-    url: `/bi-system${base}/getLargeUse/${data?.id || ''}`,
+    url: `${VITE_APP_BASE_API}${base}/getLargeUse/${data?.id || ''}`,
     method: 'get',
     data: {
       ...data
@@ -191,7 +192,7 @@ export const minioGetLargeUse = (data, base = '/minio') =>
 // 三维系统资产-查询列表-分页
 export const getPublicResourcePage = (data, base = '/scene') =>
   request({
-    url: `/bi-system${base}/publicResource/page`,
+    url: `${VITE_APP_BASE_API}${base}/publicResource/page`,
     method: 'post',
     data: {
       ...data
@@ -200,7 +201,7 @@ export const getPublicResourcePage = (data, base = '/scene') =>
 // 资产-拷贝--新增为场景资产
 export const getObjectSave = (data, loading = false) =>
   request({
-    url: `/bi-system/city/object/save`,
+    url: `${VITE_APP_BASE_API}/city/object/save`,
     method: 'post',
     data: {
       ...data

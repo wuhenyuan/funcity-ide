@@ -8,10 +8,11 @@
  */
 import request from '@/utils/axios';
 
+const { VITE_APP_BASE_API } = process.env;
 // 城市风格列表
 export const cityStyleList = (params) =>
   request({
-    url: `/bi-system/cityStyle/list`,
+    url: `${VITE_APP_BASE_API}/cityStyle/list`,
     method: 'post',
     data: params
   });
@@ -19,6 +20,6 @@ export const cityStyleList = (params) =>
 // 城市风格查询
 export const cityStyleChat = (id) =>
   request({
-    url: `/bi-system/cityStyle/queryById?id=${id}`,
+    url: `${VITE_APP_BASE_API}/cityStyle/queryById?id=${id}`,
     method: 'get'
   });

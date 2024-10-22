@@ -8,6 +8,7 @@
  */
 import request from '@/utils/axios';
 
+const { VITE_APP_BASE_API } = process.env;
 /**
  *  大屏封面-上传资源 关联资产库
  * fileType 文件类型 1.个人大屏文件,2.个人页面资产,3.个人场景资产,4.城市编辑器资产
@@ -36,7 +37,7 @@ export const minioUploadFile = (params, loading = true) =>
  */
 export const vectorUploadFile = (params) =>
   request({
-    url: `/bi-system/vector-data/uploadFile`,
+    url: `${VITE_APP_BASE_API}/vector-data/uploadFile`,
     method: 'post',
     data: params,
     headers: {
@@ -65,7 +66,7 @@ export const cityScenesSave = (
   showLoading = true
 ) => {
   return request({
-    url: '/bi-system/tCityScenes/edit',
+    url: `${VITE_APP_BASE_API}/tCityScenes/edit`,
     method: 'post',
     data: params,
     config: { showLoading }
@@ -75,7 +76,7 @@ export const cityScenesSave = (
 // 场景表-通过id查询
 export const cityScenesQueryById = (params) => {
   return request({
-    url: `/bi-system/tCityScenes/queryById?id=${params}`,
+    url: `${VITE_APP_BASE_API}/tCityScenes/queryById?id=${params}`,
     method: 'get',
     config: { showLoading: false }
   });
@@ -83,7 +84,7 @@ export const cityScenesQueryById = (params) => {
 // 城市编辑器图层-获取所有树列表
 export const getAllCityLayers = (moduleId = '65c33cd916eb443488832d0368813aac', stateId = 0) => {
   return request({
-    url: `/bi-system/cityLayers/getAllCityLayers?moduleId=${moduleId}&stateId=${stateId}`,
+    url: `${VITE_APP_BASE_API}/cityLayers/getAllCityLayers?moduleId=${moduleId}&stateId=${stateId}`,
     method: 'get',
     config: { showLoading: false }
   });
@@ -91,7 +92,7 @@ export const getAllCityLayers = (moduleId = '65c33cd916eb443488832d0368813aac', 
 // 城市编辑器图层-编辑---我的数据
 export const getAllCityLayersEdit = (params, loading = false) => {
   return request({
-    url: `/bi-system/cityLayers/edit`,
+    url: `${VITE_APP_BASE_API}/cityLayers/edit`,
     method: 'post',
     data: params,
     config: { showLoading: loading }
@@ -100,7 +101,7 @@ export const getAllCityLayersEdit = (params, loading = false) => {
 // 城市编辑器图层-复制
 export const getAllCityLayersCopy = (id, stateId = 0) => {
   return request({
-    url: `/bi-system/cityLayers/copy?id=${id}&stateId=${stateId}&historyName=复制图层`,
+    url: `${VITE_APP_BASE_API}/cityLayers/copy?id=${id}&stateId=${stateId}&historyName=复制图层`,
     method: 'post',
     config: { showLoading: true }
   });
@@ -108,7 +109,7 @@ export const getAllCityLayersCopy = (id, stateId = 0) => {
 // 城市编辑器图层历史-按时间倒序查询
 export const getQueryByTimeList = (params) => {
   return request({
-    url: `/bi-system/cityLayersHistory/queryByTimeList`,
+    url: `${VITE_APP_BASE_API}/cityLayersHistory/queryByTimeList`,
     method: 'post',
     data: params,
     config: { showLoading: false }
@@ -117,7 +118,7 @@ export const getQueryByTimeList = (params) => {
 // 城市编辑器图层-添加
 export const getLayersAdd = (params) => {
   return request({
-    url: `/bi-system/cityLayers/add`,
+    url: `${VITE_APP_BASE_API}/cityLayers/add`,
     method: 'post',
     data: params,
     config: { showLoading: true }
@@ -126,7 +127,7 @@ export const getLayersAdd = (params) => {
 // 城市编辑器图层-通过id删除
 export const getLayersDelete = (params) => {
   return request({
-    url: `/bi-system/cityLayers/delete`,
+    url: `${VITE_APP_BASE_API}/cityLayers/delete`,
     method: 'post',
     data: params,
     config: { showLoading: false }
@@ -135,7 +136,7 @@ export const getLayersDelete = (params) => {
 // 排序
 export const getLayersSort = (params) => {
   return request({
-    url: `/bi-system/cityLayers/sort`,
+    url: `${VITE_APP_BASE_API}/cityLayers/sort`,
     method: 'post',
     data: params,
     config: { showLoading: false }
@@ -144,7 +145,7 @@ export const getLayersSort = (params) => {
 // 查询区域数据
 export const getCityDistrict = (params) => {
   return request({
-    url: `/bi-system/cityCode/getCityDistrict?areaCode=${params}`,
+    url: `${VITE_APP_BASE_API}/cityCode/getCityDistrict?areaCode=${params}`,
     method: 'post',
     config: { showLoading: false }
   });
@@ -152,7 +153,7 @@ export const getCityDistrict = (params) => {
 // 查询热门城市数据
 export const getHotCity = () => {
   return request({
-    url: `/bi-system/cityCode/hotCity`,
+    url: `${VITE_APP_BASE_API}/cityCode/hotCity`,
     method: 'post',
     config: { showLoading: false }
   });
@@ -161,7 +162,7 @@ export const getHotCity = () => {
 // // 场景-查询详细状态列表
 // export const getCityLayersSceneList = (moduleId) => {
 //   return request({
-//     url: `/bi-system/tCityLayersRelation/list?moduleId=${moduleId}`,
+//     url: `${VITE_APP_BASE_API}/tCityLayersRelation/list?moduleId=${moduleId}`,
 //     method: 'get',
 //     config: { showLoading: false }
 //   });
@@ -169,7 +170,7 @@ export const getHotCity = () => {
 // 场景-查询状态列表
 export const getCityLayersConfigList = (moduleId) => {
   return request({
-    url: `/bi-system/cityLayers/getAllStateCityLayers?moduleId=${moduleId}`,
+    url: `${VITE_APP_BASE_API}/cityLayers/getAllStateCityLayers?moduleId=${moduleId}`,
     method: 'get',
     config: { showLoading: false }
   });
@@ -178,7 +179,7 @@ export const getCityLayersConfigList = (moduleId) => {
 // 场景-查询状态配置列表
 export const getCityLayersRelationList = (moduleId) => {
   return request({
-    url: `/bi-system/tCityLayersRelation/list?moduleId=${moduleId}`,
+    url: `${VITE_APP_BASE_API}/tCityLayersRelation/list?moduleId=${moduleId}`,
     method: 'get',
     config: { showLoading: false }
   });
@@ -187,7 +188,7 @@ export const getCityLayersRelationList = (moduleId) => {
 // 场景-状态改名
 export const getCityLayersRelationEdit = (data) => {
   return request({
-    url: `/bi-system/tCityLayersRelation/edit`,
+    url: `${VITE_APP_BASE_API}/tCityLayersRelation/edit`,
     data,
     method: 'put',
     config: { showLoading: false }
@@ -196,7 +197,7 @@ export const getCityLayersRelationEdit = (data) => {
 // 场景-新增状态
 export const getCityLayersRelationAdd = (data) => {
   return request({
-    url: `/bi-system/cityLayers/copyStateInfo`,
+    url: `${VITE_APP_BASE_API}/cityLayers/copyStateInfo`,
     method: 'post',
     data,
     config: { showLoading: true }
@@ -205,7 +206,7 @@ export const getCityLayersRelationAdd = (data) => {
 // 场景-状态排序
 export const getCityLayersRelationSort = (data) => {
   return request({
-    url: `/bi-system/tCityLayersRelation/sort`,
+    url: `${VITE_APP_BASE_API}/tCityLayersRelation/sort`,
     method: 'post',
     data,
     config: { showLoading: false }
@@ -213,7 +214,7 @@ export const getCityLayersRelationSort = (data) => {
 };
 export const getCopyLayers2StateTable = (data) => {
   return request({
-    url: `/bi-system/cityLayers/copyLayers2StateTable`,
+    url: `${VITE_APP_BASE_API}/cityLayers/copyLayers2StateTable`,
     method: 'post',
     data,
     config: { showLoading: true }
@@ -222,7 +223,7 @@ export const getCopyLayers2StateTable = (data) => {
 // 场景-查询状态详情
 export const getCityLayersRelationSearch = (id) => {
   return request({
-    url: `/bi-system/tCityLayersRelation/queryById?id=${id}`,
+    url: `${VITE_APP_BASE_API}/tCityLayersRelation/queryById?id=${id}`,
     method: 'get',
     config: { showLoading: false }
   });
@@ -230,7 +231,7 @@ export const getCityLayersRelationSearch = (id) => {
 // 场景-删除状态及其内容
 export const getCityLayersRelationDelete = (id) => {
   return request({
-    url: `/bi-system/tCityLayersRelation/delete?id=${id}`,
+    url: `${VITE_APP_BASE_API}/tCityLayersRelation/delete?id=${id}`,
     method: 'delete',
     config: { showLoading: false }
   });
@@ -238,6 +239,6 @@ export const getCityLayersRelationDelete = (id) => {
 // 打包city配置
 export const getCityConfig = (moduleId) =>
   request({
-    url: `/bi-system/tCityScenes/offlineConfig?moduleId=${moduleId}`,
+    url: `${VITE_APP_BASE_API}/tCityScenes/offlineConfig?moduleId=${moduleId}`,
     method: 'get'
   });
