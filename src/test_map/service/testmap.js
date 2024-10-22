@@ -113,7 +113,7 @@ export default class TestMap {
       this.threeLayer.getThreeRenderer().shadowMap.enabled = true;
       this.threeLayer.cameracontrol = controls;
       // this.addRiseCloud(this.threeLayer);
-      this.addSky(this.threeLayer);
+      // this.addSky(this.threeLayer);
       const bgeometry = new THREE.BoxGeometry(10, 10, 10);
       const bmaterial = new THREE.MeshStandardMaterial({ color: 0x00ff00 });
       const cube = new THREE.Mesh(bgeometry, bmaterial);
@@ -137,8 +137,14 @@ export default class TestMap {
       // this.addBuilding();
     };
     window.testmap = this;
+    const terrain = {
+      type: 'mapbox',
+      tileSize: 256,
+      urlTemplate: `http://localhost:4580/tile/{z}/{x}/{y}.png`
+    };
     const tileLayer = this.createBaseLayer();
-    const groupLayer = new GroupGLLayer('group', [this.threeLayer], {
+    const groupLayer = new GroupGLLayer('group', [this.threeLayer, tileLayer], {
+      terrain,
       onlyWebGL1: false,
       sceneConfig
     });
@@ -168,7 +174,7 @@ export default class TestMap {
 
   createMap(containerId) {
     return new maptalks.Map(containerId, {
-      center: [0, 0],
+      center: [113.56923176, 23.1237926],
       zoom: 19
     });
   }
@@ -196,7 +202,8 @@ export default class TestMap {
 
   createBaseLayer() {
     return new maptalks.TileLayer('base', {
-      urlTemplate: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png',
+      urlTemplate:
+        'http://t0.tianditu.gov.cn/img_w/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=img&STYLE=default&TILEMATRIXSET=w&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&tk=0e018e8c8af00c9073d72c6e4def7729',
       subdomains: ['a', 'b', 'c', 'd'],
       attribution:
         '&copy; <a href="http://osm.org">OpenStreetMap</a> contributors, &copy; <a href="https://carto.com/">CARTO</a>'
