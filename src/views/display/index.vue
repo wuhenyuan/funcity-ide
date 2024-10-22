@@ -589,7 +589,7 @@ const handleUtils = (params, index, type) => {
       });
 
       break;
-    case '编辑':
+    case '修改':
       state.isEdit = true;
       break;
     case '导出':
