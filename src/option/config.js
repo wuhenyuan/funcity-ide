@@ -1,5 +1,3 @@
-const { VITE_APP_BASE_API } = process.env;
-
 // 各个页面左侧菜单
 export const menuTag = {
   // 数据管理
@@ -250,7 +248,7 @@ export const systemResourceMap = {
     label: '材质库',
     name: 'systemOtherAssetsGroups',
     index: 1,
-    path: `${VITE_APP_BASE_API}/assets/others`
+    path: `bi-system/assets/others`
   },
   8: { label: '系统页面资产', name: 'systemPageGroups', path: '/minioLargeSystem' }
 };
