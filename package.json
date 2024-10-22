@@ -64,7 +64,7 @@
     "events": "^3.3.0",
     "fast-deep-equal": "^2.0.1",
     "file-saver": "^2.0.5",
-    "funcity-ide": "^1.4.28",
+    "funcity-ide": "^1.4.29",
     "heatmap.js": "^2.0.5",
     "html2canvas": "^1.4.1",
     "javascript-obfuscator": "^4.1.0",
