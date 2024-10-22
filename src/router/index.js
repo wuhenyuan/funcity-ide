@@ -76,10 +76,10 @@ const router = createRouter({
 // eslint-disable-next-line sonarjs/cognitive-complexity
 router.beforeEach((to, from, next) => {
   const userName = localStorage.getItem('userInfo');
-  const token = localStorage.getItem('bi_token');
-  if (userName && token) {
-    next('/display');
-  }
+  // const token = localStorage.getItem('bi_token');
+  // if (userName && token) {
+  //   next('/display');
+  // }
   // 绕过校验路由
   if (to.name === 'Login') {
     localStorage.clear();
