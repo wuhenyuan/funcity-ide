@@ -222,7 +222,7 @@ export class Funcity {
       });
       // 动态天空和图层
       this.sky = new SkyManager(threeLayer, config.skyCloud);
-      this.sky.enabled = config.skyType === 'skyCloud' && config.isOpen;
+      this.sky.enabled = config.skyType === 'skyCloud' && config.skyCloud.isOpen;
 
       threeLayer.addMesh(this.sky);
       Object.defineProperty(viewer, 'sky', {
