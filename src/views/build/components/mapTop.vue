@@ -99,7 +99,21 @@
       </div>
     </div>
     <div class="header-right control-list flex flex-center">
-      <div
+      <template v-if="state.activeHead !== '场景状态' && state.viewRole">
+        <div
+          v-for="item in state.rightMenu"
+          :key="item.id"
+          @click="handleMenu({ label: item.label })"
+          class="save-btn flex flex-center control-list-item"
+        >
+          <i :class="`iconfont fs-24 ${item.icon}`"></i>
+          <div class="control-item-description">
+            <div class="list-name">{{ item.label }}</div>
+            <div class="list-name-en">{{ item.enLabel }}</div>
+          </div>
+        </div>
+      </template>
+      <!-- <div
         v-if="state.activeHead !== '场景状态' && state.viewRole"
         @click="handleMenu({ label: '预览' })"
         class="save-btn flex flex-center control-list-item"
@@ -109,7 +123,7 @@
           <div class="list-name">预览</div>
           <div class="list-name-en">preview</div>
         </div>
-      </div>
+      </div> -->
       <div @click="callbackScene" class="close-btn right-item" title="退出">
         <i class="iconfont iconfont-closeToHomepage fs-18"></i>
       </div>
@@ -221,6 +235,11 @@ const state = reactive({
     ],
     showCommon: []
   },
+  rightMenu: [
+    { id: 1, label: '预览', enLabel: 'preview', icon: 'iconfont-preview' },
+    { id: 2, label: '导至大屏', enLabel: 'exportToBI', icon: 'iconfont-dapingguanli' }
+  ],
+
   activeLabel: null
 });
 const handleVisible = (visible) => {

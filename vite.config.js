@@ -75,6 +75,7 @@ export default ({ mode }) => {
         VITE_APP_MINIO_DEFAULT_PREFIX: loadEnv(mode, process.cwd()).VITE_APP_MINIO_DEFAULT_PREFIX,
         VITE_APP_DOCUMENT: loadEnv(mode, process.cwd()).VITE_APP_DOCUMENT,
         VITE_APP_RESOURCE_BASE_URL: loadEnv(mode, process.cwd()).VITE_APP_RESOURCE_BASE_URL,
+        VITE_APP_BI_BASE_URL: loadEnv(mode, process.cwd()).VITE_APP_BI_BASE_URL,
         VITE_APP_FUNCITY_BASE_URL: loadEnv(mode, process.cwd()).VITE_APP_FUNCITY_BASE_URL,
         VITE_APP_PUBLIC_PATH: loadEnv(mode, process.cwd()).VITE_APP_PUBLIC_PATH,
         VITE_APP_WEBSITE_PAY: loadEnv(mode, process.cwd()).VITE_APP_WEBSITE_PAY
