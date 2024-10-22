@@ -3,7 +3,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-07-27 11:08:25
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-10-11 12:11:00
+ * @LastEditTime: 2024-10-22 18:35:32
  * @FilePath: \ftthree\src\Entity\Other\weather.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -184,7 +184,7 @@ class Weather extends BaseObject {
         depthTest: true, // 可以去掉texture的黑色背景
         depthWrite: true, // 可以去掉texture的黑色背景
         blending: THREE.AdditiveBlending, // 融合模式
-        sizeAttenuation: this.options.sizeAttenuation, // 粒子远小近大
+        sizeAttenuation: this.options.fitView, // 粒子远小近大
         alphaTest: 0.1
       });
       materials.push(material);
@@ -551,7 +551,10 @@ class Weather extends BaseObject {
         this.updateGeometry();
         break;
       case 'size':
-        this.updateSnowMaterial();
+        this.updateSnowMaterial('size');
+        break;
+      case 'fitView':
+        this.updateSnowFitView();
         break;
       case 'isThunder':
         this.switchThunder(value);
@@ -565,9 +568,19 @@ class Weather extends BaseObject {
     }
   }
 
-  updateSnowMaterial() {
+  updateSnowFitView() {
+    this.snowMaterial.forEach((v) => {
+      v.dispose();
+    });
+    this.snowMaterial = this.createSnowMaterial(this.texturePath[this.options.dataType], SNOWCOUNT);
+    this.snow.forEach((v, i) => {
+      v.material = this.snowMaterial[i];
+    });
+  }
+
+  updateSnowMaterial(type) {
     this.snowMaterial.forEach((material) => {
-      material.size = this.options.size;
+      material[type] = this.options[type];
     });
   }
 
