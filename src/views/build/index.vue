@@ -143,6 +143,7 @@ import {
   getCityLayersRelationList,
   getCopyLayers2StateTable
 } from '@/api/build';
+import { cityScenePublish } from '@/api/visual';
 import { cityStyleList, cityStyleChat } from '@/api/style';
 import { formatDate, uuid, mergeData } from '@/utils/util';
 import { downloadBase64Image, base64ToFile, exportFileJSON } from '@/utils/file';
@@ -973,18 +974,26 @@ const buildMethod = {
     }).then((res) => {
       if (res.data.code === 200) {
         // 2024/02/22 修改 默认跳转回city列表页
-        // router.push({ path: '/display' });
-        if (
-          process.env.VITE_APP_PUBLIC_PATH === '/' ||
-          process.env.VITE_APP_PUBLIC_PATH === '/funCity/'
-        ) {
-          router.push({ path: '/display' });
-          localStorage.removeItem('routePath');
-        } else {
-          window.open(`${process.env.VITE_APP_FUNCITY_BASE_URL}/cityMap`, '_self');
-        }
+        router.push({ path: '/display' });
+        localStorage.removeItem('routePath');
       }
     });
+  },
+  // 导至大屏
+  exportToScreen() {
+    const { status, id } = state.cloudData;
+    if (status) {
+      window.open(`${process.env.VITE_APP_BI_BASE_URL}/display`, '_blank');
+    } else {
+      cityScenePublish(id, true).then((res) => {
+        const { code } = res.data;
+        if (code === 200) {
+          window.open(`${process.env.VITE_APP_BI_BASE_URL}/display`, '_blank');
+        } else {
+          ElMessage.error(res.data.message);
+        }
+      });
+    }
   }
 };
 
@@ -1025,7 +1034,13 @@ const handleMenu = (params) => {
       // } else
       window.open(`${process.env.VITE_APP_PUBLIC_PATH}cityView/${state.id}`, '_blank');
       break;
-    case '图标':
+    case '导至大屏':
+      console.log(
+        '%c [  ]-1022',
+        'font-size:13px; background:#ea99c3; color:#ffddff;',
+        state.cloudData
+      );
+      buildMethod.exportToScreen();
       break;
     case '效果模板':
       state.activeMenu = state.activeMenu === 'effect' ? 'scene' : 'effect';

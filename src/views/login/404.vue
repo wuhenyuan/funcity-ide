@@ -29,8 +29,6 @@ export default {
   },
   methods: {
     onBack() {
-      // this.$router.go(-1)// 返回BI登录页
-      // this.$router.replace({ path: '/login' });
       const baseurl = process.env.VITE_APP_FUNCITY_BASE_URL;
       window.open(`${baseurl}/login`, '_self');
     }
