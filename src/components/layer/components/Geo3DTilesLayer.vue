@@ -26,7 +26,7 @@ import { rules } from '@/option/layerConfig';
 const store = useStore();
 const Geo3DTilesLayerForm = ref(null);
 const tilesLayerForm = reactive({
-  url: 'http://10.0.3.10/huanong_university/3dtile/final/01/tileset.json'
+  url: ''
 });
 
 // 倾斜摄影图层
