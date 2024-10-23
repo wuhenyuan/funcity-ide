@@ -1028,6 +1028,7 @@ const handleMenu = (params) => {
       //   window.opener.location.href = `#/cityView/${state.id}`;
       //   window.close(); // 关闭当前窗口
       // } else
+      if (store.state.active.viewSaving) handleSaveViewer();
       window.open(`${process.env.VITE_APP_PUBLIC_PATH}cityView/${state.id}`, '_blank');
       break;
     case '图标':
@@ -1036,6 +1037,7 @@ const handleMenu = (params) => {
       state.activeMenu = state.activeMenu === 'effect' ? 'scene' : 'effect';
       break;
     case '导至大屏':
+      if (store.state.active.viewSaving) handleSaveViewer();
       buildMethod.exportToScreen();
       break;
     case '导出场景':
