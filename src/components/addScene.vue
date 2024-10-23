@@ -118,23 +118,23 @@ const handleSubmit = () => {
     autoSavePic: true,
     viewSaving: true,
     waterMark: JSON.stringify(waterMarkInfo)
-  })
-    .then((res) => {
-      if (res.data.code !== 200) return;
-      emits('close', false);
-      // 新建场景-发送默认场景数据
-      const { id } = res.data.result;
-      cityLayersinit(id, cityData).then((params) => {
-        if (params.data.code === 200) {
-          router.push({ path: `/cityBuild/${res.data.result.id}` });
-        }
+  }).then((res) => {
+    if (res.data.code === 985) {
+      roleEquitiesMessage({
+        msg: `${res.data.message}`,
+        btn: '立即升级'
       });
-      //
-    })
-    .catch(() => {
-      ElMessage.error('新建场景失败!');
-      roleEquitiesMessage();
+    }
+    emits('close', false);
+    if (res.data.code !== 200) return;
+    // 新建场景-发送默认场景数据
+    const { id } = res.data.result;
+    cityLayersinit(id, cityData).then((params) => {
+      if (params.data.code === 200) {
+        router.push({ path: `/cityBuild/${res.data.result.id}` });
+      }
     });
+  });
 };
 watch(
   () => store.state.active.groupList,
