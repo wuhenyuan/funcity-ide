@@ -106,6 +106,7 @@ export default {
             renderer: parseJSON('renderer'),
             skyBox: parseJSON('skyBox'),
             skyCloud: parseJSON('skyCloud'),
+            skyType: parseJSON('skyType'),
             spaceEffect: parseArrayJSON('spaceEffect')
           },
           maptalksMap: {
