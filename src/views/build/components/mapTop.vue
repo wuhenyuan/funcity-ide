@@ -105,6 +105,7 @@
           :key="item.id"
           @click="handleMenu({ label: item.label })"
           class="save-btn flex flex-center control-list-item"
+          :class="{ export_scene: item.label === '导至大屏' }"
         >
           <i :class="`iconfont fs-24 ${item.icon}`"></i>
           <div class="control-item-description">
