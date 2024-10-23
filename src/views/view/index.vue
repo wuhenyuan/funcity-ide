@@ -193,8 +193,8 @@ const initByEditorId = (id) => {
       initData(res);
     });
   }
-  cityScenesQueryById(id.value).then((res) => {
-    state.waterMark = JSON.parse(res.data.result.waterMark);
+  cityScenesQueryById(id.value || id).then((res) => {
+    state.waterMark = JSON.parse(res.data.result?.waterMark);
     if (state.waterMark?.show) {
       const watermark = new Watermark(state.waterMark);
       watermark.create();
