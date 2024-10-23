@@ -62,6 +62,12 @@ export default class EventHandle {
               this.envManager.skyBox[v] = formatresult.skyBox[v];
             });
           }
+          if (formatresult.skyCloud) {
+            Object.keys(formatresult.skyCloud).forEach((v) => {
+              this.envManager.skyCloud[v] = formatresult.skyCloud[v];
+            });
+          }
+          this.envManager.skyType = formatresult.skyType;
           let data = [];
           // eslint-disable-next-line sonarjs/cognitive-complexity
           config.layers.forEach((lyr) => {
@@ -191,7 +197,7 @@ export default class EventHandle {
     const params = config;
 
     const { dirctionLight, shadow, viewpoint, specialEffects } = params.maptalksMap.options;
-    const { ambient, skyBox } = params.environment;
+    const { ambient, skyBox, skyCloud, skyType } = params.environment;
 
     const data = {
       defaultView: {
@@ -205,6 +211,8 @@ export default class EventHandle {
       dirctionLight,
       shadow,
       skyBox,
+      skyCloud,
+      skyType,
       viewpoint,
       specialEffects
     };
