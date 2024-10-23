@@ -105,11 +105,12 @@
           :key="item.id"
           @click="handleMenu({ label: item.label })"
           class="save-btn flex flex-center control-list-item"
+          :class="{ export_scene: item.label === '导至大屏' }"
         >
           <i :class="`iconfont fs-24 ${item.icon}`"></i>
           <div class="control-item-description">
             <div class="list-name">{{ item.label }}</div>
-            <div class="list-name-en">preview</div>
+            <div class="list-name-en">{{ item.enLabel }}</div>
           </div>
         </div>
       </template>
@@ -227,7 +228,7 @@ const state = reactive({
   },
   rightMenu: [
     { id: 1, label: '预览', enLabel: 'preview', icon: 'iconfont-preview' },
-    { id: 2, label: '导至大屏', enLabel: 'preview', icon: 'iconfont-dapingguanli' }
+    { id: 2, label: '导至大屏', enLabel: 'export', icon: 'iconfont-dapingguanli' }
   ],
   activeLabel: null
 });
