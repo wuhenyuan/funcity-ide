@@ -21,6 +21,7 @@
         :class="`layerDrawer vivify ${state.layerDrawer ? 'fadeInLeft' : 'fadeOutLeft'}`"
         :data="state.layers"
         :stateList="state.stateList"
+        v-model="state.stateList"
         :moduleId="state.id"
         @handleSort="buildMethod.getLayersRelationList()"
         @handleBtn="layerDrawerFun"

@@ -127,8 +127,10 @@ import draggable from 'vuedraggable';
 import contentMenu from './contentMenu.vue';
 import store from '../../../store';
 
-const emits = defineEmits(['handleBtn', 'handleSort']);
+// eslint-disable-next-line sonarjs/no-duplicate-string
+const emits = defineEmits(['handleBtn', 'handleSort', 'update:modelValue']);
 const props = defineProps({
+  modelValue: { type: Array },
   moduleId: { type: Number },
   data: { type: Array },
   stateList: { type: Array }
@@ -213,6 +215,7 @@ const addType = (type) => {
     const { result } = res.data;
     try {
       state.typeList.push(result);
+      emits('update:modelValue', state.typeList);
       // state.activeType = { ...state.typeList[state.typeList.length - 1] };
       if (type === 'init') {
         state.activeType = { ...state.typeList[1] };
@@ -303,6 +306,7 @@ const handleClickMenu = (params) => {
         .then((res) => {
           try {
             state.typeList = res;
+            emits('update:modelValue', state.typeList);
             handleClickType('list', state.typeList[1]);
           } catch {
             ElMessage.warning(`删除状态失败`);
@@ -320,7 +324,7 @@ watch(
   { deep: true }
 );
 watch(
-  () => props.stateList,
+  () => props.modelValue,
   (n) => {
     if (n.length === 0) return;
     state.typeList = n;
