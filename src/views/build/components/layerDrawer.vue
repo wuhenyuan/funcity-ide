@@ -277,8 +277,8 @@ const handleClickMenu = (params) => {
     getCityLayersRelationAdd({
       name: `${activeNode.name}-副本`,
       moduleId: props.moduleId,
-      sourceStateId: params.tableId,
-      sourceStyleType: Number(params.styleType)
+      sourceStateId: activeNode.tableId,
+      sourceStyleType: Number(activeNode.styleType)
     }).then((copyData) => {
       const { result } = copyData.data;
       try {

@@ -1020,6 +1020,7 @@ const handleMenu = (params) => {
     case '返回场景':
       break;
     case '退出场景':
+      // 1.自动保存缩略图退出 2.自动保存视角退出 3.直接退出
       if (store.state.active.viewSaving) handleSaveViewer();
       if (store.state.active.autoSavePic) {
         buildMethod.saveSceneImage(0.2);
