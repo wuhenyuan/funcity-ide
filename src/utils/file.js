@@ -224,7 +224,13 @@ const updataOldConfig = (scenes) => {
 const outputZip = async (mode, outputType) => {
   const zip = new JSZip();
   let modeStr = JSON.stringify(updataOldConfig(mode.scenes));
-  const modeList = [...returnMinioList(modeStr), ...skytexture]; // 返回minio匹配的资源路径集合
+
+  const modeList = [
+    ...returnMinioList(modeStr).filter((minomode) => {
+      return !minomode.includes('/scene/skyTextures/');
+    }),
+    ...skytexture
+  ]; // 返回minio匹配的资源路径集合
   modeStr = modeStr.replaceAll(/(version-test\/)|(metahuman\/public\/)/g, './assets/'); // 统一匹配资源路径
   const publicFileLibrary = [...publicFileList];
   const cdnFile = await getFile('assets/public/cdn-city-draco.zip').then((res) => res.data);
