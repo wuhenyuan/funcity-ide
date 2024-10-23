@@ -62,7 +62,7 @@
           去水印
         </el-button>
       </div>
-      <template v-if="store.state.active.infoByApplication.cityWatermark">
+      <template v-if="store.state.active.infoByApplication.cityWatermark && state.waterMark.show">
         <el-form-item label="内容">
           <ft-input
             :controls="false"
