@@ -272,16 +272,21 @@ class Ocean extends BaseObject {
     const layer = viewer.threeLayer;
     this._isEnabled = false;
     // 将中心点坐标转换为三维向量
+    this._createGroup();
     const centerPt = layer.coordinateToVector3(this.options.center);
-    const mergeGeojson = turfCombineGeojson(geojson);
-    // 1.将 GeoJSON 数据转换为几何对象
-    const polygons = maptalks.GeoJSON.toGeometry(mergeGeojson);
+    let polygons = null;
+    if (geojson.features.length < 1000) {
+      const mergeGeojson = turfCombineGeojson(geojson);
+      // 1.将 GeoJSON 数据转换为几何对象
+      polygons = maptalks.GeoJSON.toGeometry([mergeGeojson]);
+    } else {
+      polygons = maptalks.GeoJSON.toGeometry(geojson);
+    }
     // 合并多个几何体
-    const geometryMerged = Ocean.mergeGeometries([polygons], layer, centerPt);
-    // 创建水体对象c
+    const geometryMerged = Ocean.mergeGeometries(polygons, layer, centerPt);
+    // 创建水体对象
     const water = this.createWater(geometryMerged, options);
     // 创建一个组来容纳水体对象
-    this._createGroup();
     // 设置水体对象的名称
     water.name = '水系';
     // 将选项数据存储在水体对象的userData中，以便后续访问
