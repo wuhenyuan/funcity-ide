@@ -1027,9 +1027,11 @@ const handleMenu = (params) => {
       }
       break;
     case '预览':
+      if (store.state.active.viewSaving) handleSaveViewer();
       window.open(`${process.env.VITE_APP_PUBLIC_PATH}cityView/${state.id}`, '_blank');
       break;
     case '导至大屏':
+      if (store.state.active.viewSaving) handleSaveViewer();
       buildMethod.exportToScreen();
       break;
     case '效果模板':
