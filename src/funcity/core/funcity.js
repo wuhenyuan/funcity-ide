@@ -224,7 +224,11 @@ export class Funcity {
       this.sky = new SkyManager(
         threeLayer,
         config.skyCloud,
-        `${baseUrl + config.skyCloud.imageUrl}`
+        `${
+          baseUrl + config.skyCloud.imageUrl
+            ? config.skyCloud.imageUrl
+            : 'version-test/assets/scene/skyTextures/'
+        }`
       );
       this.sky.enabled = config.skyType === 'skyCloud' && config.skyCloud.isOpen;
 

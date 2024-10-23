@@ -92,6 +92,14 @@ const getDataForParse = (data) => {
 
     const { layers } = item;
 
+    const updateoldSkyType = (config) => {
+      const curconfig = config;
+      if (!curconfig.imageUrl) {
+        curconfig.imageUrl = 'version-test/assets/scene/skyTextures/';
+      }
+      return curconfig;
+    };
+
     return {
       ...item,
       layers,
@@ -103,8 +111,8 @@ const getDataForParse = (data) => {
         postProcessing: parseJSON('postProcessing'),
         renderer: parseJSON('renderer'),
         skyBox: parseJSON('skyBox'),
-        skyCloud: parseJSON('skyCloud'),
-        skyType: parseJSON('skyType'),
+        skyCloud: updateoldSkyType(parseJSON('skyCloud')),
+        skyType: parseJSON('skyType') ? parseJSON('skyType') : 'skyBox',
         spaceEffect: parseArrayJSON('spaceEffect')
       },
       maptalksMap: {

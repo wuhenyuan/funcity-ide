@@ -1,6 +1,6 @@
 {
   "name": "funcity-ide",
-  "version": "1.4.30",
+  "version": "1.4.32",
   "description": "城市编辑器私有库",
   "main": "./src/ftcity.js",
   "scripts": {
