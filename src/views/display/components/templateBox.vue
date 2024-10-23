@@ -146,7 +146,7 @@ const showMoreFun = () => {
 };
 
 const handleViews = (params) => {
-  window.open(`${process.env.VITE_APP_PUBLIC_PATH}/cityView/${params.id}`, '_blank');
+  window.open(`${process.env.VITE_APP_PUBLIC_PATH}cityView/${params.id}`, '_blank');
 };
 const handleEdits = (params) => {
   const data = {
