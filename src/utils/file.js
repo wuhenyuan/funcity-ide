@@ -129,6 +129,13 @@ const resDownloadFile = async (folder, fileName, config) => {
   // eslint-disable-next-line no-return-await
   return await downloadFile(params).then(async (res) => {
     if (!res?.data?.result) return;
+    if (res.data.code === 984) {
+      await roleEquitiesMessage({
+        msg: `当前该用户已无导出City次数！`,
+        btn: '立即升级'
+      });
+      return;
+    }
     // eslint-disable-next-line consistent-return
     return getFile(res.data.result.replace('version-test/', '')).then((file) => file.data);
   });
@@ -309,7 +316,7 @@ export const outputExportFile = async (id, name, type, application) => {
   let data = null;
   const { exportCity, userName } = application.userInfo;
   const { exportCityScenesNum } = application;
-  if (JSON.parse(exportCity).length === exportCityScenesNum && !exportCity.includes(id)) {
+  if (JSON.parse(exportCity).length >= exportCityScenesNum && !exportCity.includes(id)) {
     await roleEquitiesMessage({
       msg: `当前该用户【${userName}】已无导出City次数！`,
       btn: '立即升级'
