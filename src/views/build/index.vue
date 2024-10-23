@@ -27,7 +27,7 @@
       />
       <div id="map-container" class="map-container" ref="dom"></div>
       <rangeSelect
-        v-if="!state.isSceneStatus"
+        v-show="!state.isSceneStatus"
         @click="handleRangeClick"
         :style="{ left: state.layerDrawer ? '320px' : '20px' }"
       />

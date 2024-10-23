@@ -152,7 +152,8 @@ const handleEdits = (params) => {
   const data = {
     username: JSON.parse(localStorage.getItem('userInfo')).userName,
     moduleId: params.id,
-    status: false
+    status: false,
+    applicationCode: 'City'
   };
 
   getCityScenesSend(data).then((res) => {
