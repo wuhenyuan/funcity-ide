@@ -294,7 +294,7 @@ const state = reactive({
       }
     },
     {
-      element: '.menu-operation',
+      element: '.export_scene',
       popover: {
         title: '3.输出 -- 恭喜您，已经完成3D场景创建。后续输出至BI大屏中创建您的数字孪生业务',
         side: 'left',
