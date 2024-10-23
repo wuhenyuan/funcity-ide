@@ -29,6 +29,7 @@ export default {
   },
   methods: {
     onBack() {
+      localStorage.clear();
       const baseurl = process.env.VITE_APP_FUNCITY_BASE_URL;
       window.open(`${baseurl}/login`, '_self');
     }
