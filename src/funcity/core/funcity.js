@@ -220,12 +220,14 @@ export class Funcity {
         writable: false,
         configurable: false
       });
+      // 导出之后不需要添加baseUrl
+      const skybaseUrl = baseUrl.includes('./assets/') ? '' : baseUrl;
       // 动态天空和图层
       this.sky = new SkyManager(
         threeLayer,
         config.skyCloud,
         `${
-          baseUrl +
+          skybaseUrl +
           (config.skyCloud.imageUrl
             ? config.skyCloud.imageUrl
             : 'version-test/assets/scene/skyTextures/')

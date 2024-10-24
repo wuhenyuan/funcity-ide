@@ -152,5 +152,7 @@ export const skytexture = [
   '/assets/scene/skyTextures/moon/moon_py.jpg',
   '/assets/scene/skyTextures/moon/moon_ny.jpg',
   '/assets/scene/skyTextures/moon/moon_pz.jpg',
-  '/assets/scene/skyTextures/moon/moon_nz.jpg'
+  '/assets/scene/skyTextures/moon/moon_nz.jpg',
+  '/assets/scene/skyTextures/worleyNoise.icon',
+  '/assets/scene/skyTextures/perlinNoise.icon'
 ];
