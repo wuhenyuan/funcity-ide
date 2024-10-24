@@ -99,10 +99,6 @@ const returnMinioList = (str) => {
   // 正则匹配city-data
   const regexCityData =
     /city-data.*?\.(gif|svg|png|jpg|jpeg|webm|mp4|glb|gltf|hdr|CUBE|db|webp|mov|geojson|ftg|fbx|splat|ply|ksplat)/g;
-
-  console.log('%c [  ]-104', 'font-size:13px; background:#009ab4; color:#44def8;', [
-    ...new Set([...data.matchAll(regex), ...data.matchAll(regexCityData)])
-  ]);
   // 筛选并去重，排除天空盒中资源地址未结束的情况
   return [...new Set([...data.matchAll(regex), ...data.matchAll(regexCityData)])]
     .filter((item) => !item[0].includes('version-test/assets/scene/skyTextures/'))
