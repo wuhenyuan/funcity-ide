@@ -14,7 +14,9 @@
   &:hover {
     border: 1px solid #642cff !important;
   }
-  &:hover:not(.el-select--disabled) .el-input__wrapper {
+  &:hover:not(.el-select--disabled) .el-input__wrapper,
+  .el-input.is-focus .el-input__wrapper,
+  .el-input__wrapper.is-focus {
     box-shadow: none !important;
   }
 }
