@@ -267,3 +267,6 @@ export const codeMessage = {
 };
 // 路由白名单
 export const whiteList = ['login', '404', 'test', 'shareScreen', 'linkLoseEfficacy'];
+
+// 单独处理资源文件夹
+export const resourceMap = ['version-test/assets/scene/skyTextures/'];
