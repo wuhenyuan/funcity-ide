@@ -292,7 +292,7 @@ export const PointGeojsonRightOptions = {
   // 透明度
   markerFillOpacity: 1,
   // 离地高度
-  altitude: 0,
+  altitude: 5,
   // 效果设置
   ftMarkerType: 0, // 0矢量/1图片/2模型
   // 海量点
