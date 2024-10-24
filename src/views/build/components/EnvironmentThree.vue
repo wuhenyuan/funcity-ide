@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-31 14:20:50
- * @LastEditTime: 2024-09-05 16:16:28
+ * @LastEditTime: 2024-10-24 11:22:42
  * @LastEditors: chris.c Chris.C@frontop.cn
  * @Description: 场景设置
  * @FilePath: \funcity-ide\src\views\build\components\EnvironmentThree.vue
@@ -514,8 +514,8 @@
             <el-tab-pane label="天空盒" name="skyBox">
               <el-form-item label="启用">
                 <el-checkbox
-                  v-model="state.skyBox.isOpen"
-                  @change="handleChange('skyBox', 'isOpen', state.skyBox, `天空盒-启用状态`)"
+                  v-model="state.skyBox.enable"
+                  @change="handleChange('skyBox', 'enable', state.skyBox, `天空盒-启用状态`)"
                 />
               </el-form-item>
               <el-form-item label="背景类型">
