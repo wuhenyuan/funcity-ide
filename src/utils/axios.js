@@ -37,7 +37,7 @@ const freeAPI = [
 
 const setRefreshToken = throttle(async (error, code, msg) => {
   // if (isExpire) true;
-  if ([401, 403].includes(code)) {
+  if ([401].includes(code)) {
     if (isExpire) return;
     isExpire = true;
     ElMessage.error(`提示: ${msg}`);
