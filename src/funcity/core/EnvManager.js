@@ -3,7 +3,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-17 09:57:06
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-10-14 16:42:28
+ * @LastEditTime: 2024-10-24 11:14:32
  * @Description: 环境效果管理器
  */
 /* eslint-disable prefer-destructuring */
@@ -49,12 +49,12 @@ export default class EnvManager {
 
   set skyType(value) {
     this._skyType = value;
-    if (this.skyBox) {
-      // if (this.skyBox.isOpen === undefined) {
-      //   this.skyBox.isOpen = true;
-      // }
-      this.skyBox.enable = this._skyType === 'skyBox' && this.skyBox.isOpen;
-    }
+    // if (this.skyBox) {
+    //   // if (this.skyBox.isOpen === undefined) {
+    //   //   this.skyBox.isOpen = true;
+    //   // }
+    //   this.skyBox.enable = this._skyType === 'skyBox' && this.skyBox.isOpen;
+    // }
     if (this.skyCloud) {
       this.skyCloud.enabled = this._skyType === 'skyCloud';
     }
@@ -362,9 +362,9 @@ export default class EnvManager {
         // if (property === 'backgroundUrl') return true;
         const skyboxLayer = this.viewer.skyBox;
         if (!skyboxLayer) return 'cannot find skybox Layer';
-        if (property === 'isOpen' && value) {
-          target.enable = this._skyType === 'skyBox';
-        }
+        // if (property === 'isOpen' && value) {
+        //   target.enable = this._skyType === 'skyBox';
+        // }
         skyboxLayer.setSkyBox(target);
         return true;
       }
