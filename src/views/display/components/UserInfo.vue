@@ -35,13 +35,15 @@
 </template>
 <script setup>
 import { defineProps, onMounted, reactive } from 'vue';
-import { getActive, deleteStorageAll } from '@/utils/auth';
+import { logout } from '@/api/login';
+import { getActive, deleteStorageAll, setActive } from '@/utils/auth';
 import { useStore } from 'vuex';
 import { ElMessage } from 'element-plus';
 import { useRouter } from 'vue-router';
 
 const store = useStore();
 const router = useRouter();
+const { VITE_APP_WEBSITE_HOME, VITE_APP_PUBLIC_PATH } = process.env;
 defineProps({
   visible: {
     type: Boolean,
@@ -61,15 +63,19 @@ const handleCommand = (command) => {
       ElMessage.warning('功能完善中...');
       break;
     case 'logout':
-      // logout().then(() => {
-      deleteStorageAll();
-      localStorage.clear();
-      store.commit('updateActiveField', {
-        fields: ['userInfo'],
-        value: ['']
+      logout().then(() => {
+        deleteStorageAll();
+        store.commit('updateActiveField', {
+          fields: ['userInfo'],
+          value: ['']
+        });
+        if (VITE_APP_WEBSITE_HOME) {
+          setActive('routePath', `${VITE_APP_PUBLIC_PATH}`);
+          window.open(`${VITE_APP_WEBSITE_HOME}`, '_self');
+        } else
+          router.replace({ path: '/login', query: { redirect: router.currentRoute.fullPath } });
       });
-      router.replace({ path: '/login', query: { redirect: router.currentRoute.fullPath } });
-      // });
+
       break;
     // case 'docuemnt':
     //   break;
