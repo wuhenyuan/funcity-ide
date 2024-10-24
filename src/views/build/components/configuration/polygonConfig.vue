@@ -584,7 +584,7 @@
 
 <script setup>
 /* eslint-disable prefer-destructuring */
-import { computed, nextTick, onMounted, reactive, watch, defineProps, defineEmits } from 'vue';
+import { computed, nextTick, onMounted, reactive, watch, defineProps, defineEmits, ref } from 'vue';
 import { layerPolygonsDic, UVType } from '@/option/layerConfig';
 
 const emits = defineEmits(['change']);
@@ -608,17 +608,28 @@ const fillType = [
   { id: 1, label: 'Number', value: 'number' },
   { id: 2, label: 'String', value: 'string' }
 ];
+const style = {
+  区域面: 'planStyle',
+  建筑效果: 'buildingStyle',
+  水体效果: 'waterStyle'
+};
 const renderType = computed(() => {
   return state.data.rightSideOptions.renderType;
 });
-const polygonStyle = computed(() => {
-  const style = {
-    区域面: 'planStyle',
-    建筑效果: 'buildingStyle',
-    水体效果: 'waterStyle'
-  };
-  return state.data.rightSideOptions[style[state.data.rightSideOptions.renderType]];
-});
+const polygonStyle = ref(null);
+watch(
+  () => renderType.value,
+  (n, v) => {
+    const newData = state.data.rightSideOptions[style[n]];
+    const oldData = state.data.rightSideOptions[style[v]];
+
+    if (oldData && oldData?.fill.ftMarkerType !== newData?.fill.ftMarkerType) {
+      newData.fill.ftMarkerType = oldData?.fill.ftMarkerType;
+    }
+    polygonStyle.value = newData;
+  },
+  { immediate: true }
+);
 const handleChangeType = (key, label = 'colorFilter', type) => {
   const params = key;
   let value = {};
@@ -636,11 +647,6 @@ const handleChangeType = (key, label = 'colorFilter', type) => {
       params[label].filterArr.other = params[label].filterArr[0];
       delete params[label].filterArr[0];
     }
-    // value =
-    //   label === 'colorFilter' ? { color: 'rgb(233,133,233)' } : { topUrl: null, sideUrl: null };
-    // params[label].filterArr = {
-    //   [params[label].fieldType === 'number' ? 0 : 'other']: value
-    // };
     emits('change', 'resetStyle', state.data.rightSideOptions);
   }
 
