@@ -514,8 +514,8 @@
             <el-tab-pane label="天空盒" name="skyBox">
               <el-form-item label="启用">
                 <el-checkbox
-                  v-model="state.skyBox.isOpen"
-                  @change="handleChange('skyBox', 'isOpen', state.skyBox, `天空盒-启用状态`)"
+                  v-model="state.skyBox.enable"
+                  @change="handleChange('skyBox', 'enable', state.skyBox, `天空盒-启用状态`)"
                 />
               </el-form-item>
               <el-form-item label="背景类型">
