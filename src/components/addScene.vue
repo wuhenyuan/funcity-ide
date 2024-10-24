@@ -98,7 +98,10 @@ const handleSubmit = () => {
   const { cityScenesNum } = store.state.active.infoByApplication;
   const { total } = props.page;
   if (cityScenesNum <= total) {
-    roleEquitiesMessage();
+    roleEquitiesMessage({
+      msg: `当前该用户【${userInfo.userName}】已无创建City次数！`,
+      btn: '立即升级'
+    });
     handleClose();
     return;
   }

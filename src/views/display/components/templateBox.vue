@@ -89,6 +89,7 @@ import { getCityScenesList } from '@/api/display';
 import { getCityScenesSend } from '@/api/visual';
 import { ElMessage } from 'element-plus';
 import { setMinioUrl } from '@/config';
+import { roleEquitiesMessage } from '@/option/applicationConfig';
 
 const router = useRouter();
 const props = defineProps({
@@ -157,9 +158,11 @@ const handleEdits = (params) => {
   };
 
   getCityScenesSend(data).then((res) => {
-    const { code, result } = res.data;
+    const { code, result, message } = res.data;
     if (code === 200) {
       router.push({ path: `/cityBuild/${result.id}` });
+    } else if (code === 985) {
+      roleEquitiesMessage({ msg: message, btn: '立即升级' });
     } else {
       ElMessage.warning('获取模板失败！');
     }
