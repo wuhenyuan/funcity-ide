@@ -606,13 +606,18 @@ const polygonStyle = ref(null);
 watch(
   () => renderType.value,
   (n, v) => {
-    const newData = state.data.rightSideOptions[style[n]];
-    const oldData = state.data.rightSideOptions[style[v]];
+    const currentStyle = state.data.rightSideOptions[style[n]];
+    const previousStyle = state.data.rightSideOptions[style[v]];
 
-    if (oldData && oldData?.fill.ftMarkerType !== newData?.fill.ftMarkerType) {
-      newData.fill.ftMarkerType = oldData?.fill.ftMarkerType;
+    if (
+      previousStyle &&
+      currentStyle.fill &&
+      previousStyle?.fill?.ftMarkerType !== currentStyle?.fill?.ftMarkerType
+    ) {
+      currentStyle.fill.ftMarkerType =
+        previousStyle?.fill?.ftMarkerType || currentStyle.fill.ftMarkerType;
     }
-    polygonStyle.value = newData;
+    polygonStyle.value = currentStyle;
   },
   { immediate: true }
 );
