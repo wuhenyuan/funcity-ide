@@ -195,10 +195,14 @@ export default class Model extends BaseObject {
   }
 
   setPosition(position) {
-    // const height = this.viewer.threeLayer.altitudeToVector3(position[2], position[2]).x;
+    let height = this.viewer.threeLayer.altitudeToVector3(position[2], position[2]).x;
+    if (position.zType !== 'tureHeight') {
+      // eslint-disable-next-line prefer-destructuring
+      height = position[2];
+    }
     // 更新物体的位置
     const p = this.viewer.threeLayer.coordinateToVector3([position[0], position[1]]);
-    this.object3d.position.set(p.x, p.y, position[2]);
+    this.object3d.position.set(p.x, p.y, height);
   }
 
   // 处理位置变化
