@@ -34,6 +34,7 @@
       <polygon-config
         class="layer-collapse"
         :data="state.data"
+        :polygonKey="props.polygonKey"
         @change="handleChange"
         v-if="state.data.dataType === 'polygon'"
       />
@@ -87,7 +88,7 @@
             :key="i"
           >
             <ft-input
-              :step="i === 2 ? 1 : 0.0001"
+              :step="1"
               type="number"
               showInput
               v-model="state.data.rightSideOptions.position[i]"
@@ -442,6 +443,28 @@
             </ft-collapse-item>
           </div>
         </ft-collapse-item>
+      </el-collapse>
+      <el-collapse
+        v-else-if="state.data.type === 'TerrainService'"
+        v-model="state.layerActive"
+        class="layer-collapse"
+      >
+        <el-form-item label="url">
+          <ft-input
+            type="textarea"
+            v-model="state.data.rightSideOptions.url"
+            placeholder="请输入url"
+            @change="handleChange('url', state.data.rightSideOptions.url, _)"
+          />
+        </el-form-item>
+        <el-form-item label="token">
+          <ft-input
+            type="textarea"
+            v-model="state.data.rightSideOptions.token"
+            placeholder="请输入token"
+            @change="handleChange('token', state.data.rightSideOptions.token, _)"
+          />
+        </el-form-item>
       </el-collapse>
       <!-- 天气 -->
       <el-collapse
@@ -1631,6 +1654,72 @@
                     "
                   />
                 </div>
+              </el-form-item>
+              <el-form-item label="图片偏移">
+                <div class="flex">
+                  <ft-input
+                    type="number"
+                    v-model="state.data.rightSideOptions.normalStyle.markerOffsetX"
+                    bottomLabel="水平"
+                    @change="
+                      handleChange('markerOffsetX', state.data.rightSideOptions.normalStyle, _)
+                    "
+                  />
+                  <ft-input
+                    type="number"
+                    v-model="state.data.rightSideOptions.normalStyle.markerOffsetY"
+                    bottomLabel="垂直"
+                    @change="
+                      handleChange('markerOffsetY', state.data.rightSideOptions.normalStyle, _)
+                    "
+                  />
+                </div>
+              </el-form-item>
+              <el-form-item label="填充字段">
+                <ft-select
+                  v-model="state.data.rightSideOptions.normalStyle.markerTextKey"
+                  :dic="pointKeys || []"
+                  @change="
+                    handleChange('markerTextKey', state.data.rightSideOptions.normalStyle, _)
+                  "
+                />
+              </el-form-item>
+              <el-form-item label="文字偏移">
+                <div class="flex">
+                  <ft-input
+                    type="number"
+                    v-model="state.data.rightSideOptions.normalStyle.markerTextOffsetX"
+                    bottomLabel="水平"
+                    @change="
+                      handleChange('markerTextOffsetX', state.data.rightSideOptions.normalStyle, _)
+                    "
+                  />
+                  <ft-input
+                    type="number"
+                    v-model="state.data.rightSideOptions.normalStyle.markerTextOffsetY"
+                    bottomLabel="垂直"
+                    @change="
+                      handleChange('markerTextOffsetY', state.data.rightSideOptions.normalStyle, _)
+                    "
+                  />
+                </div>
+              </el-form-item>
+              <el-form-item label="字体样式">
+                <ft-label-type
+                  class="normal-point_fontStyle"
+                  :font-family="state.data.rightSideOptions.normalStyle.markerText.fontFamily"
+                  :font-size="state.data.rightSideOptions.normalStyle.markerText.fontSize"
+                  :font-color="state.data.rightSideOptions.normalStyle.markerText.fontColor"
+                  :global-alpha="state.data.rightSideOptions.normalStyle.markerText.globalAlpha"
+                  :font-style="state.data.rightSideOptions.normalStyle.markerText.fontStyle"
+                  :font-weight="state.data.rightSideOptions.normalStyle.markerText.fontWeight"
+                  @update:fontStyle="
+                    (res) => (
+                      (state.data.rightSideOptions.normalStyle.markerText[res.name] = res.value),
+                      handleChange('markerText', state.data.rightSideOptions.normalStyle, _)
+                    )
+                  "
+                />
               </el-form-item>
               <el-form-item label="碰撞检测">
                 <el-checkbox
@@ -3330,6 +3419,12 @@ const props = defineProps({
   disabled: {
     type: Boolean,
     default: false
+  },
+  polygonKey: {
+    type: Array
+  },
+  pointKey: {
+    type: Array
   }
 });
 const state = reactive({
@@ -3359,6 +3454,9 @@ const dateTypeArr = {
 };
 const dataTypeDic = computed(() => {
   return dateTypeArr[state.data.dataType];
+});
+const pointKeys = computed(() => {
+  return [{ label: '无', value: null }, ...props.pointKey];
 });
 const lineStyle = computed(() => {
   const style = {
@@ -3540,6 +3638,11 @@ watch(
     height: 30px !important;
     line-height: 30px !important;
     padding: 0 30px !important;
+  }
+}
+.normal-point_fontStyle .layer-type .mid-line {
+  :deep(.el-input__wrapper) {
+    padding: 0 25px 0 10px !important;
   }
 }
 </style>
