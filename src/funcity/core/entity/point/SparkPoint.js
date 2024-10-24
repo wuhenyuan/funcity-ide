@@ -83,6 +83,7 @@ class SparkPoint {
       this.viewer.threeLayer
     );
     this.viewer.threeLayer.addMesh(this.layer);
+    this.toggle(config.enable);
   }
 
   computeExtent(markers) {
