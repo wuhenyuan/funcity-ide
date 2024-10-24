@@ -2033,7 +2033,10 @@
                   "
                 ></el-checkbox>
               </el-form-item>
-              <el-form-item label="网格大小">
+              <el-form-item
+                label="网格大小"
+                v-if="state.data.rightSideOptions.heatmapStyle.gridPattern"
+              >
                 <ft-slider-input
                   :min="0"
                   :max="300"
