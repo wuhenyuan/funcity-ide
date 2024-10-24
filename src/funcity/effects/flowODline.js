@@ -84,6 +84,7 @@ class FlowODLine extends BaseObject {
     if (isRandom) {
       this.material.uniforms.offset.value.x += Math.random();
     }
+    this.material.uniforms.time = { value: 0 };
     if (!texture) {
       this.material.uniforms.time = { value: isRandom ? Math.random() : 0 };
       const mt = this.getLineMaterial(lineWidth, color);

@@ -68,9 +68,9 @@ class ODLine {
     }
     this.meshes = [];
     this.geoLine = new FlowODLine({
-      lineWidth: config.lineWidth || 500,
+      lineWidth: config.lineWidth || 1,
       color: config.color || '#fff',
-      height: config.height || 10000,
+      height: config.height || 10,
       isClose: config.isClose || false,
       speed: config.speed / 5 || 0.2,
       curveNum: config.curveNum || 20,
