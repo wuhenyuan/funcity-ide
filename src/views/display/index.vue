@@ -414,7 +414,7 @@ const state = reactive({
     stockType: 0,
     name: '',
     sortType: '2',
-    userId: getActive('userInfo').id,
+    userId: null,
     groupId: -2,
     total: 1
   },
@@ -661,6 +661,11 @@ watch(
   { immediate: true, deep: true }
 );
 onMounted(async () => {
+  if (getActive('userInfo')) {
+    state.page.userId = getActive('userInfo').id;
+  } else {
+    await router.push('/login');
+  }
   if (!store.state.active.infoByApplication) {
     const userRole = await getUserRole();
     if (!userRole.message) {
