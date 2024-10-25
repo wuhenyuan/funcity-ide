@@ -59,15 +59,15 @@
           </el-form-item>
           <div class="flex flex-justify-between">
             <el-checkbox v-model="state.rememberActive">记住密码</el-checkbox>
-            <span class="forget" @click="state.btnState = 'forget'">忘记密码</span>
+            <!-- <span class="forget" @click="state.btnState = 'forget'">忘记密码</span> -->
           </div>
           <el-form-item class="login-body-button login-button">
             <el-button class="login-submit" type="primary" :loading="isLoading" @click="submit">
               登 录
             </el-button>
-            <el-button class="register-submit login-submit" @click="loginMethod.register">
+            <!-- <el-button class="register-submit login-submit" @click="loginMethod.register">
               注 册
-            </el-button>
+            </el-button> -->
           </el-form-item>
         </el-form>
       </div>

@@ -26,7 +26,8 @@ import { rules } from '@/option/layerConfig';
 const store = useStore();
 const BimLayerForm = ref(null);
 const tilesLayerForm = reactive({
-  url: 'http://data.mars3d.cn/3dtiles/bim-qiaoliang/tileset.json'
+  url: ''
+  // url: 'http://data.mars3d.cn/3dtiles/bim-qiaoliang/tileset.json'
 });
 
 // BimLayer

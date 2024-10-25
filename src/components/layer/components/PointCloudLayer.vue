@@ -26,7 +26,8 @@ import { rules } from '@/option/layerConfig';
 const store = useStore();
 const PointCloudLayerForm = ref(null);
 const tilesLayerForm = reactive({
-  url: 'http://data.mars3d.cn/3dtiles/max-shihua/tileset.json'
+  url: ''
+  // url: 'http://data.mars3d.cn/3dtiles/max-shihua/tileset.json'
 });
 
 // 点云图层

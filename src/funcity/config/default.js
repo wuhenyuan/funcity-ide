@@ -595,7 +595,7 @@ export const PolygonGeojsonRightOptions = {
         UVType: '拉伸', // 贴图样式 所在类型：【1】
         UVHeight: 1, // 贴图高度 所在类型：【1】
         UVOffset: [0, 0], // 贴图滚动 所在类型：【1】
-        ColorAdd: null, // 颜色叠加  所在类型：【1】
+        ColorAdd: false, // 颜色叠加  所在类型：【1】
         lightAdd: false // 亮度叠加 所在类型：【1】
       }
     },

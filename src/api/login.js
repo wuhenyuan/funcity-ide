@@ -27,9 +27,21 @@ export function loginApi(data) {
   });
 }
 
+// export const logout = () => {
+//   return request({
+//     url: `${VITE_APP_BASE_API}/user/logout`,
+//     method: 'post',
+//     config: { showLoading: true }
+//   });
+// };
+/**
+ * 登出
+ * @param {*}
+ * @remarks bi-system | user
+ */
 export const logout = () => {
   return request({
-    url: `${VITE_APP_BASE_API}/user/logout`,
+    url: `user/user/logout`,
     method: 'post',
     config: { showLoading: true }
   });

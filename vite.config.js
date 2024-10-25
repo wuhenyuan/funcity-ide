@@ -78,7 +78,8 @@ export default ({ mode }) => {
         VITE_APP_BI_BASE_URL: loadEnv(mode, process.cwd()).VITE_APP_BI_BASE_URL,
         VITE_APP_FUNCITY_BASE_URL: loadEnv(mode, process.cwd()).VITE_APP_FUNCITY_BASE_URL,
         VITE_APP_PUBLIC_PATH: loadEnv(mode, process.cwd()).VITE_APP_PUBLIC_PATH,
-        VITE_APP_WEBSITE_PAY: loadEnv(mode, process.cwd()).VITE_APP_WEBSITE_PAY
+        VITE_APP_WEBSITE_PAY: loadEnv(mode, process.cwd()).VITE_APP_WEBSITE_PAY,
+        VITE_APP_WEBSITE_HOME: loadEnv(mode, process.cwd()).VITE_APP_WEBSITE_HOME
       }
     },
     server: {

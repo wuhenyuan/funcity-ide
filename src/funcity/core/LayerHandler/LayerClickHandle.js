@@ -38,6 +38,7 @@ export default class LayerClickHandle {
         viewer.threeLayer.vector3ToCoordinate(this.transformControls.controls.object.position)
       );
       position.z = this.transformControls.controls.object.position.z;
+      position.zType = 'tureHeight';
       eventEmit('modelMove', position);
       // 拖动完成时，恢复map点击事件、拖动事件
       setTimeout(() => {
