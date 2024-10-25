@@ -284,7 +284,7 @@ class Ocean extends BaseObject {
     }
     // 合并多个几何体
     const geometryMerged = Ocean.mergeGeometries(polygons, layer, centerPt);
-    // 创建水体对象
+    // 创建水体对象c
     const water = this.createWater(geometryMerged, options);
     // 创建一个组来容纳水体对象
     // 设置水体对象的名称

@@ -6,7 +6,7 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-11-29 17:29:33
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-09-25 14:24:27
+ * @LastEditTime: 2024-10-24 14:31:54
  * @FilePath: \funcity-ide\src\funcity\core\entity\point\NormalPoint.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -101,7 +101,7 @@ class ClusterPoint {
         markerLineColor: '#fff'
       },
       textSymbol: {
-        textDy: clusterStyle?.textDy || 0,
+        textDy: -1 * clusterStyle?.textDy || 0,
         textDx: clusterStyle?.textDx || 0,
         textSize: clusterStyle?.textSize === undefined ? 12 : clusterStyle.textSize,
         textWeight: ClusterPoint.getTextWeight(clusterStyle?.textWeight || 500),
@@ -205,6 +205,10 @@ class ClusterPoint {
     if (key === 'textWeight') {
       // eslint-disable-next-line no-param-reassign
       val = ClusterPoint.getTextWeight(val);
+    }
+    if (key === 'textDy') {
+      // eslint-disable-next-line no-param-reassign
+      val = -val;
     }
     symbol[key] = val;
     this.lyr.config({ textSymbol: symbol });
