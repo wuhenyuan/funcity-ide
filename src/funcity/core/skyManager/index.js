@@ -37,9 +37,7 @@ export default class SkyManager extends BaseObject {
       this.renderer,
       this.scene,
       this.camera,
-      publicPath
-        ? `${publicPath}version-test/assets/scene/skyTextures/`
-        : `http://10.0.3.243:60034/version-test/assets/scene/skyTextures/`
+      publicPath ? publicPath : `http://10.0.3.243:60034/version-test/assets/scene/skyTextures/`
     );
     this.skyMesh.bloom = false;
     this.skyMesh.renderOrder = -1;

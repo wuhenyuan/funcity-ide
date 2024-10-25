@@ -136,3 +136,23 @@ export const publicFileList = [
     filepath: `${publicPath}lib/index.umd.js`
   }
 ];
+
+export const skytexture = [
+  '/assets/scene/skyTextures/owenScrambledNoise.png',
+  '/assets/scene/skyTextures/rankingTile8SPP.png',
+  '/assets/scene/skyTextures/scramblingTile8SPP.png',
+  '/assets/scene/skyTextures/stars/stars_px.jpg',
+  '/assets/scene/skyTextures/stars/stars_nx.jpg',
+  '/assets/scene/skyTextures/stars/stars_py.jpg',
+  '/assets/scene/skyTextures/stars/stars_ny.jpg',
+  '/assets/scene/skyTextures/stars/stars_pz.jpg',
+  '/assets/scene/skyTextures/stars/stars_nz.jpg',
+  '/assets/scene/skyTextures/moon/moon_px.jpg',
+  '/assets/scene/skyTextures/moon/moon_nx.jpg',
+  '/assets/scene/skyTextures/moon/moon_py.jpg',
+  '/assets/scene/skyTextures/moon/moon_ny.jpg',
+  '/assets/scene/skyTextures/moon/moon_pz.jpg',
+  '/assets/scene/skyTextures/moon/moon_nz.jpg',
+  '/assets/scene/skyTextures/worleyNoise.icon',
+  '/assets/scene/skyTextures/perlinNoise.icon'
+];

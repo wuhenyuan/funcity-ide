@@ -220,9 +220,24 @@ export class Funcity {
         writable: false,
         configurable: false
       });
+
+      // 导出之后不需要添加baseUrl
+      const skybaseUrl = baseUrl.includes('./assets/') ? '' : baseUrl;
+
       // 动态天空和图层
-      this.sky = new SkyManager(threeLayer, config.skyCloud);
-      this.sky.enabled = config.skyType === 'skyCloud' && config.isOpen;
+
+      this.sky = new SkyManager(
+        threeLayer,
+        config.skyCloud,
+        `${
+          skybaseUrl +
+          (config.skyCloud.imageUrl
+            ? config.skyCloud.imageUrl
+            : 'version-test/assets/scene/skyTextures/')
+        }`
+      );
+
+      this.sky.enabled = config.skyType === 'skyCloud' && config.skyCloud.isOpen;
       threeLayer.addMesh(this.sky);
       Object.defineProperty(viewer, 'sky', {
         value: this.sky,

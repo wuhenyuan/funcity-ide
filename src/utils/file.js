@@ -12,7 +12,7 @@ import { setMinioUrl } from '@/config';
 import { ElMessage, ElNotification } from 'element-plus';
 import JSZip from 'jszip';
 import { downloadFile, getFile, getJSFile } from '@/api/asset';
-import { fileContent, publicFileList } from '@/utils/fileString';
+import { fileContent, publicFileList, skytexture } from '@/utils/fileString';
 import { deleteActive } from '@/utils/auth';
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { saveAs } from 'file-saver';
@@ -203,10 +203,23 @@ export const downloadFileForOffline = async ({
   await addPublicFileLibrary();
 };
 
+// city特制，为了解决老旧模版没有skycloud的IMGURL字段的问题
+const updataOldConfig = (scenes) => {
+  return scenes.map((scene) => {
+    const newscene = scene;
+    const skycloudconfig = JSON.parse(newscene.environment.skyCloud);
+    skycloudconfig.imageUrl = skycloudconfig.imageUrl
+      ? skycloudconfig.imageUrl
+      : 'version-test/assets/scene/skyTextures/';
+    newscene.environment.skyCloud = JSON.stringify(skycloudconfig);
+    return newscene;
+  });
+};
+
 const outputZip = async (mode, outputType) => {
   const zip = new JSZip();
-  let modeStr = JSON.stringify(mode.scenes);
-  const modeList = returnMinioList(modeStr); // 返回minio匹配的资源路径集合
+  let modeStr = JSON.stringify(updataOldConfig(mode.scenes));
+  const modeList = [...returnMinioList(modeStr), ...skytexture]; // 返回minio匹配的资源路径集合
   modeStr = modeStr.replaceAll(/(version-test\/)|(metahuman\/public\/)/g, './assets/'); // 统一匹配资源路径
   const publicFileLibrary = [...publicFileList];
   const cdnFile = await getFile('assets/public/cdn-city-draco.zip').then((res) => res.data);
