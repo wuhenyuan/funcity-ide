@@ -84,18 +84,11 @@ export default class Model extends BaseObject {
       }
       this.getObject3d().cid = id;
       this.getObject3d().name = '模型';
-      // 记录用户输入值
-      this.getInputOrChangedPosition(position);
-      this.getInputOrChangedScale(scale);
-      this.setScale(scale);
+      // 设置初始缩放值
+      this.applyScaleChange(scale);
+      // 设置位置，并根据需求决定是否更新缩放
+      this.updatePositionAndScale(position, true);
       this.setRotation(rotation);
-      this.setPosition(position);
-      // 模型加载前计算缩放因子
-      const calculateScaleFactors = this.calculateScalingFactor(position);
-      const scaledValues = Model.updateScale(scale, calculateScaleFactors);
-      // 更新缩放
-      this.setScale(scaledValues);
-      // 模型加载后需要乘以缩放倍
       const { animations } = model;
       if (animations.length > 0) {
         const mixer = new THREE.AnimationMixer(child);
@@ -205,30 +198,6 @@ export default class Model extends BaseObject {
     this.object3d.position.set(p.x, p.y, height);
   }
 
-  // 处理位置变化
-  handlePositionChange(position) {
-    // 计算缩放因子
-    const calculateScaleFactors = this.calculateScalingFactor(position);
-    // 拿到缩放输入值
-    const initscale = this.currentScale;
-    // 计算缩放值
-    const scaleValue = Model.updateScale(initscale, calculateScaleFactors);
-    // 更新缩放
-    this.setScale(scaleValue);
-  }
-
-  // 处理缩放变化
-  handleScaleChange(scale) {
-    // 拿到输入或者改变的位置
-    const initialPosition = this.currentPosition;
-    // 拿到输入或者改变的位置
-    const calculateScaleFactors = this.calculateScalingFactor(initialPosition);
-    // 计算缩放值
-    const scaleValue = Model.updateScale(scale, calculateScaleFactors);
-    // 重新设置缩放
-    this.setScale(scaleValue);
-  }
-
   setRenderOrder(renderorder) {
     this.object3d.traverse((v) => {
       v.renderOrder = renderorder;
@@ -237,14 +206,6 @@ export default class Model extends BaseObject {
 
   setScale(scale) {
     this.object3d.scale.set(...scale);
-  }
-
-  getInputOrChangedScale(scale) {
-    this.currentScale = scale;
-  }
-
-  getInputOrChangedPosition(position) {
-    this.currentPosition = position;
   }
 
   setRotation(rotation) {
@@ -283,19 +244,42 @@ export default class Model extends BaseObject {
     });
   }
 
+  // 合并了位置和缩放的更新逻辑
+  updatePositionAndScale(position, updateScale = false) {
+    this.currentPosition = position;
+    let height = this.viewer.threeLayer.altitudeToVector3(position[2], position[2]).x;
+    if (position.zType !== 'tureHeight')
+      // eslint-disable-next-line prefer-destructuring
+      height = position[2];
+
+    const p = this.viewer.threeLayer.coordinateToVector3([position[0], position[1]]);
+    this.object3d.position.set(p.x, p.y, height);
+
+    if (updateScale) {
+      const scaleFactors = this.calculateScalingFactor(position);
+      const scaleValue = Model.updateScale(this.currentScale, scaleFactors);
+      this.setScale(scaleValue);
+    }
+  }
+
+  // 单独处理缩放变化
+  applyScaleChange(scale) {
+    this.currentScale = scale;
+    const scaleFactors = this.calculateScalingFactor(this.currentPosition);
+    const scaleValue = Model.updateScale(scale, scaleFactors);
+    this.setScale(scaleValue);
+  }
+
   update(key, val) {
     switch (key) {
       case 'rightSideOptions':
         this.reset(val);
         break;
       case 'position':
-        this.getInputOrChangedPosition(val);
-        this.setPosition(val);
-        this.handlePositionChange(val);
+        this.updatePositionAndScale(val, true);
         break;
       case 'scale':
-        this.getInputOrChangedScale(val);
-        this.handleScaleChange(val);
+        this.applyScaleChange(val);
         break;
       case 'rotation':
         this.setRotation(val);
