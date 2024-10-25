@@ -313,8 +313,6 @@ class GeoPolygonLayer {
         'waterColor',
         'reflectionNormal',
         'reflectionMap',
-        'refractionNormal',
-        'refractionMap',
         'waterScale'
       ].includes(name)
     ) {

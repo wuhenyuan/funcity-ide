@@ -622,11 +622,20 @@ class Ocean extends BaseObject {
         this.setwaveDepth(value);
         break;
       case 'reflectionNormal':
-        // 更新反射法线贴图
-        texture = textureLoader.load(setMinioUrl(value, this.viewer.baseUrl));
-        this.water.material.map.wrapS = THREE.RepeatWrapping;
-        this.water.material.map.wrapT = THREE.RepeatWrapping;
-        this.water.material.normalMap = texture;
+        texture = textureLoader.load(
+          setMinioUrl(value, this.viewer.baseUrl),
+          (newTexture) => {
+            console.log('新贴图加载成功:', newTexture);
+            this.water.material.normalMap = texture;
+            this.water.material.normalMap.wrapS = THREE.RepeatWrapping;
+            this.water.material.normalMap.wrapT = THREE.RepeatWrapping;
+            this.water.material.needsUpdate = true;
+          },
+          undefined,
+          (error) => {
+            console.error('新贴图加载失败:', error);
+          }
+        );
         break;
       default:
         break;
