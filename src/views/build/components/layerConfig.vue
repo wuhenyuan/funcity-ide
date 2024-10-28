@@ -88,7 +88,7 @@
             :key="i"
           >
             <ft-input
-              :step="1"
+              :step="i === 2 ? 0.01 : 0.0001"
               type="number"
               showInput
               v-model="state.data.rightSideOptions.position[i]"
