@@ -482,6 +482,7 @@ export default class LayerHandler {
   }
 
   // 跳转到图层范围
+  // eslint-disable-next-line sonarjs/cognitive-complexity
   fitExtentToLayer(layer) {
     if (!layer) return;
 
@@ -491,6 +492,7 @@ export default class LayerHandler {
       // let curlayer = layer;
       // if (!layer.type) {
       const curlayer = this.curLayers[layer.id];
+      if (!curlayer) return;
       // }
       switch (curlayer.type) {
         case 'TileLayer':

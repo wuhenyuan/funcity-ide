@@ -66,7 +66,7 @@
         </div>
       </div>
       <!-- 右侧列表 -->
-      <div class="content">
+      <div class="content" v-loading="state.loading">
         <div class="content-card">
           <div class="img-list flex flex-wrap">
             <div
@@ -152,6 +152,7 @@ const props = defineProps({
   isAddLayer: { type: Boolean, default: false }
 });
 const state = reactive({
+  loading: true,
   chooseImg: '',
   pageQuery: {
     pageSize: 11,
@@ -240,62 +241,68 @@ const getResourceList = (list) => {
       }
     }
   });
+  state.loading = false;
 };
-// 获取图标资源
-const getIconData = async () => {
-  state.headerData = await getAssetsGroup().then((res) => {
-    const { success, result } = res.data;
-    if (!success) return false;
-    // 系统资产分组列表赋值
-    state.headerData.forEach((item, index) => {
-      const { mode, name } = item;
-      if (name === '系统资产') {
-        getResourceList(result);
-        // if (props.systemResouce.length > 0) {
-        //   return;
-        // }
-
-        // state.headerData[index].list = result[mode]?.list.filter(
-        //   (key) => key.type === props.type
-        // )[0].list;
-        // switch (props.resourceType) {
-        //   // 图标
-        //   case 1:
-        //   case '1':
-        //     state.headerData[0].list.push({
-        //       id: String(result.systemModelGroups.list[1].ids).replaceAll(',', ''),
-        //       label: '图标',
-        //       ...result.systemModelGroups.list[1]
-        //     });
-        //     break;
-        //   // HDR
-        //   case 3:
-        //   case '3':
-        //     state.headerData[0].list.push({
-        //       id: String(result.systemOtherAssetsGroups.list[0].ids).replaceAll(',', ''),
-        //       ...result.systemOtherAssetsGroups.list[0]
-        //     });
-        //     break;
-
-        //   default:
-        //     break;
-        // }
-      } else if (result[mode].list.length > 0) {
-        state.headerData[index].list = [
-          ...result[mode].list,
-          {
-            id: -2,
-            pid: 6, // 对应场景资产的groupId
-            label: '未分组',
-            name: '未分组',
-            outsider: true
-          }
-        ];
-      }
+const getIconData = () => {
+  if (state.headerData[0].list.length > 0) return false;
+  return new Promise((resolve) => {
+    // eslint-disable-next-line consistent-return
+    getAssetsGroup().then((res) => {
+      const { success, result } = res.data;
+      if (!success) return false;
+      // 系统资产分组列表赋值
+      state.headerData.forEach((item, index) => {
+        const { mode, name } = item;
+        if (name === '系统资产') {
+          getResourceList(result);
+        } else if (result[mode].list.length > 0) {
+          state.headerData[index].list = [
+            ...result[mode].list,
+            {
+              id: -2,
+              pid: 6, // 对应场景资产的groupId
+              label: '未分组',
+              name: '未分组',
+              outsider: true
+            }
+          ];
+        }
+      });
+      resolve();
     });
-    return state.headerData;
   });
 };
+// 获取图标资源
+// const getIconData = async () => {
+//   state.headerData = await getAssetsGroup().then((res) => {
+//     const { success, result } = res.data;
+//     if (!success) return false;
+//     // 系统资产分组列表赋值
+//     state.headerData.forEach((item, index) => {
+//       const { mode, name } = item;
+//       if (name === '系统资产') {
+//         getResourceList(result);
+//         console.log(
+//           '%c [ result ]-262',
+//           'font-size:13px; background:#3599f8; color:#79ddff;',
+//           result
+//         );
+//       } else if (result[mode].list.length > 0) {
+//         state.headerData[index].list = [
+//           ...result[mode].list,
+//           {
+//             id: -2,
+//             pid: 6, // 对应场景资产的groupId
+//             label: '未分组',
+//             name: '未分组',
+//             outsider: true
+//           }
+//         ];
+//       }
+//     });
+//     return state.headerData;
+//   });
+// };
 
 const getParamsAndBase = (current, type) => {
   const resourceType = Number(type);
@@ -545,6 +552,7 @@ watch(
   () => props.active,
   (n) => {
     if (!n) return;
+    state.loading = true;
     state.resourceType = n.resourceType;
     state.headerData[0].list = [];
     if (n.mode) state.headerData[0].mode = n.mode;

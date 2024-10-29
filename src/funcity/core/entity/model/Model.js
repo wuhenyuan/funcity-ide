@@ -128,13 +128,13 @@ export default class Model extends BaseObject {
       this.setColorSpace(colorSpace);
     }
     if (scale) {
-      this.setScale(scale);
+      this.applyScaleChange(scale);
     }
     if (rotation) {
       this.setRotation(rotation);
     }
     if (position) {
-      this.setPosition(position);
+      this.updatePositionAndScale(position, true);
     }
 
     if (this.animationPlayer) {

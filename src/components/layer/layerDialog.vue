@@ -18,7 +18,7 @@
         @select="handleSelectMenu"
       >
         <div
-          @click="handleClickMenu(item)"
+          @click.stop="handleClickMenu(item)"
           class="menu-list"
           v-for="item in state.menuList"
           :key="item.id"
@@ -82,6 +82,7 @@ import risingParticles from '@/assets/images/effectImg/risingParticle.png';
 import risingLine from '@/assets/images/effectImg/risingLine.png';
 import { getUsedSize } from '@/option/applicationConfig';
 import terrainService from '@/components/layer/components/TerrainService.vue';
+import { debounce } from 'lodash';
 import { get } from '../../utils/http';
 
 const store = useStore();
@@ -202,13 +203,21 @@ const state = reactive({
 });
 
 // 菜单选择
-const handleSelectMenu = (params) => {
-  state.menuActive = params;
-};
-const handleClickMenu = (res) => {
-  state.activeTemplate = res.template || '';
-  state.active = res;
-};
+const handleSelectMenu = debounce(
+  (params) => {
+    state.menuActive = params;
+  },
+  500,
+  { leading: true }
+);
+const handleClickMenu = debounce(
+  (res) => {
+    state.activeTemplate = res.template || '';
+    state.active = res;
+  },
+  500,
+  { leading: true }
+);
 const getJsonData = async (result, url) => {
   const geojson = await get(url);
   const data = {

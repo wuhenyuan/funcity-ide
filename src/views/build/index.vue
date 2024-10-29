@@ -816,19 +816,26 @@ const buildMethod = {
       size: 100,
       current: 1
     };
-    return cityStyleList(params).then((res) => {
-      const { code, result } = res.data;
-      if (code !== 200) return;
-      const styleList = result.records.map((v) => {
-        return {
-          ...v,
-          isDefault: String(v.id) === store.state.active.styleType
-        };
+    return new Promise((resolve) => {
+      cityStyleList(params).then((res) => {
+        const { code, result } = res.data;
+        if (code !== 200) return;
+        const styleList = result.records.map((v) => {
+          return {
+            ...v,
+            isDefault: String(v.id) === store.state.active.styleType
+          };
+        });
+        state.cityTemplate.template[0].list = styleList.filter((item) => item.isDefault);
+        state.cityTemplate.template[1].list = styleList;
+        if (state.cityStart) {
+          callback(state.cityTemplate.template[0].list[0]).then(() => {
+            resolve();
+          });
+        } else {
+          resolve();
+        }
       });
-      state.cityTemplate.template[0].list = styleList.filter((item) => item.isDefault);
-      state.cityTemplate.template[1].list = styleList;
-
-      if (state.cityStart) callback(state.cityTemplate.template[0].list[0]);
     });
   },
   // 新增城市图层
@@ -844,46 +851,51 @@ const buildMethod = {
   },
   // 获取城市效果模板数据、更新图层配置数据
   getCityStyle: (val, type) => {
-    cityStyleChat(val?.id || 1).then((res) => {
-      const { code, result } = res.data;
-      if (code !== 200 || !result) return;
-      state.cityResult = JSON.parse(result.mapJson);
-      if (window.funcity && window.funcity.map) {
-        window.funcity.switchStyle(state, state.layers, state.cityResult, () => {
-          state.layers.forEach((item) => {
-            if (item.name !== '我的数据' && item.layers.length > 0) {
-              // 更新layers数据
-              buildMethod.initFuncityStyle(item.layers, item.name === '底图' ? 'base' : 'system');
-            }
-          });
-          // TODO 更新 全局设置
-          buildMethod.cityLayersEdit({
-            name: 'options',
-            type: 'maptalksMap',
-            config: state.maptalksMap.options,
-            historyName: '更新maptalksMap'
-          });
-          Object.keys(state.environment).forEach((item) => {
+    // eslint-disable-next-line sonarjs/cognitive-complexity
+    return new Promise((resolve) => {
+      cityStyleChat(val?.id || 1).then((res) => {
+        const { code, result } = res.data;
+        if (code !== 200 || !result) return;
+        state.cityResult = JSON.parse(result.mapJson);
+
+        if (window.funcity && window.funcity.map) {
+          window.funcity.switchStyle(state, state.layers, state.cityResult, () => {
+            state.layers.forEach((item) => {
+              if (item.name !== '我的数据' && item.layers.length > 0) {
+                // 更新layers数据
+                buildMethod.initFuncityStyle(item.layers, item.name === '底图' ? 'base' : 'system');
+              }
+            });
+            // TODO 更新 全局设置
             buildMethod.cityLayersEdit({
-              name: item,
-              type: 'environment',
-              config: state.environment[item],
-              historyName: '更新environment'
+              name: 'options',
+              type: 'maptalksMap',
+              config: state.maptalksMap.options,
+              historyName: '更新maptalksMap'
+            });
+            Object.keys(state.environment).forEach((item) => {
+              buildMethod.cityLayersEdit({
+                name: item,
+                type: 'environment',
+                config: state.environment[item],
+                historyName: '更新environment'
+              });
+            });
+            // 更新后台模板选中id
+            cityScenesSave({
+              id: state.id,
+              updatedTime: formatDate(),
+              name: state.cloudData.name,
+              styleType: Number(store.state.active.styleType),
+              stateId: store.state.active.updateActiveState.tableId
+            }).then(() => {
+              buildMethod.getLayersRelationList(type);
             });
           });
-          // 更新后台模板选中id
-          cityScenesSave({
-            id: state.id,
-            updatedTime: formatDate(),
-            name: state.cloudData.name,
-            styleType: Number(store.state.active.styleType),
-            stateId: store.state.active.updateActiveState.tableId
-          }).then(() => {
-            buildMethod.getLayersRelationList(type);
-          });
-        });
-      }
-      state.cityStart = false;
+        }
+        resolve();
+        state.cityStart = false;
+      });
     });
   },
   // 查询场景表

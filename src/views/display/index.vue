@@ -64,7 +64,7 @@
                 </template>
               </el-input>
               <!-- 平铺、列表显示 -->
-              <div class="reveal-name flex flex-center" @click="handleClickReveal">
+              <!-- <div class="reveal-name flex flex-center" @click="handleClickReveal">
                 {{ state.revealName }}
                 <i
                   :class="`iconfont ${
@@ -73,7 +73,7 @@
                       : 'iconfont-viewList-fill'
                   }`"
                 ></i>
-              </div>
+              </div> -->
             </div>
           </div>
 
@@ -371,6 +371,8 @@ import transmission from './components/transmission.vue';
 import editScene from './components/editScene.vue';
 import templateBox from './components/templateBox.vue';
 
+const { VITE_APP_WEBSITE_HOME } = process.env;
+
 const router = useRouter();
 const store = useStore();
 const state = reactive({
@@ -462,11 +464,11 @@ const getList = () => {
 const handleOrderVisible = (params) => {
   state.dropDownStatus = params ? 'iconfont-xiajiantou' : 'iconfont-shangjiantou';
 };
-const handleClickReveal = () => {
-  state.revealName = state.revealName === '平铺' ? '列表' : '平铺';
-  state.page.current = 1;
-  getList();
-};
+// const handleClickReveal = () => {
+//   state.revealName = state.revealName === '平铺' ? '列表' : '平铺';
+//   state.page.current = 1;
+//   getList();
+// };
 // 预览
 const handleViews = (params) => {
   window.open(`${process.env.VITE_APP_PUBLIC_PATH}cityView/${params.id}`, '_blank');
@@ -664,7 +666,7 @@ onMounted(async () => {
   if (getActive('userInfo')) {
     state.page.userId = getActive('userInfo').id;
   } else {
-    await router.push('/login');
+    window.open(`${VITE_APP_WEBSITE_HOME}`, '_self');
   }
   if (!store.state.active.infoByApplication) {
     const userRole = await getUserRole();
