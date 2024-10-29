@@ -10,7 +10,7 @@ export * from './core';
 export * from './utils';
 export * from 'maptalks';
 export * from 'maptalks.three';
-export * from '@maptalks/gl-layers';
+export * from 'maptalks-gl';
 export * from 'maptalks.markercluster';
 export * from './lib/three144';
 export { ftthree };

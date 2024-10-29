@@ -8,7 +8,7 @@
  * @LastEditTime: 2024-01-29 18:56:05
  * @Description:  Geojson 数据
  */
-// import { GeoJSONVectorTileLayer } from '@maptalks/gl-layers';
+// import { GeoJSONVectorTileLayer } from 'maptalks-gl';
 
 import * as turf from '@turf/turf';
 import * as maptalks from 'maptalks';

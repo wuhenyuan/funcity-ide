@@ -8,7 +8,7 @@
  */
 
 import * as maptalks from 'maptalks';
-import { PointLayer } from '@maptalks/gl-layers';
+import { PointLayer } from 'maptalks-gl';
 import ModelPoint from '../entity/point/ModelPoint';
 import { setMinioUrl } from '../../config';
 import NormalPoint from '../entity/point/NormalPoint';

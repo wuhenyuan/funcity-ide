@@ -5,13 +5,13 @@
  * @Author: 苏东鹏
  * @Date: 2023-11-29 15:54:21
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-07-24 15:43:33
+ * @LastEditTime: 2024-10-16 16:43:38
  * @Description:Funcity 根模块，用于挂载各个组件
  */
 /* eslint-disable class-methods-use-this */
-
+// eslint-disable-next-line import/no-extraneous-dependencies
 import * as maptalks from 'maptalks';
-import { GroupGLLayer } from '@maptalks/gl-layers';
+import { GroupGLLayer } from 'maptalks-gl';
 import { ThreeLayer } from 'maptalks.three';
 import TWEEN from '@tweenjs/tween.js';
 import { addEventListener } from './eventHandle/eventHandle';
@@ -154,7 +154,10 @@ export class Funcity {
       dragRotate: viewpoint.isRotate,
       touchRotate: viewpoint.isRotate,
       seamlessZoom: false,
-      panAnimation: false
+      panAnimation: false,
+      attribution: {
+        content: 'ftcity'
+      }
     });
     Object.defineProperty(viewer, 'map', {
       value: map,

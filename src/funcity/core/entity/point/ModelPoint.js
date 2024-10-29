@@ -1,4 +1,4 @@
-import { MultiGLTFMarker, GLTFLayer } from '@maptalks/gl-layers';
+import { MultiGLTFMarker, GLTFLayer } from 'maptalks-gl';
 import * as maptalks from 'maptalks';
 import { setMinioUrl } from '../../../config';
 

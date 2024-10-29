@@ -4,10 +4,10 @@
  * @Author: Liu
  * @Date: 2024-05-11 15:40:35
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-09-24 10:17:35
+ * @LastEditTime: 2024-10-29 15:38:58
  */
 
-import { Geo3DTilesLayer } from '@maptalks/gl-layers';
+import { Geo3DTilesLayer } from 'maptalks-gl';
 import '@maptalks/transcoders.draco';
 // eslint-disable-next-line import/no-extraneous-dependencies
 import '@maptalks/transcoders.crn';
@@ -113,9 +113,10 @@ class FTGeo3DTilesLayer {
       const cp = { x: e.offsetX, y: e.offsetY };
       const pick = this.layer.identifyAtPoint(cp);
       if (pick[0]) {
+        console.log(pick);
         eventEmit('sendInfo', { ...pick[0], options: this.options });
         // console.log(pick[0]);
-        // this.highlight('names', [pick[0].data.names], { color: '#ffeeff' });
+        this.highlight('id', [pick[0].data.id], { color: '#ffeeff' });
       }
     };
     this.viewer.map.removeEventListener('ft-click', this.ftClickHandler);
@@ -125,6 +126,7 @@ class FTGeo3DTilesLayer {
       options.onload();
     }
     this.layer.castomClick = (e) => {
+      console.log(e);
       eventEmit('sendInfo', e);
     };
     this.layer.addTo(this.viewer.groupLayer);

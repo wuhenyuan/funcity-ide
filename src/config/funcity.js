@@ -250,7 +250,7 @@ export const cityData = [
           type: 'esm',
           enable: true,
           quality: 'high',
-          opacity: 1,
+          opacity: 0.6,
           color: 'rgb(0,0,0)',
           blurOffset: 1
         },

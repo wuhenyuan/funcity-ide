@@ -8,7 +8,7 @@
  * @LastEditTime: 2024-03-26 17:18:25
  * @Description:  Geojson 数据
  */
-import { GeoJSONVectorTileLayer } from '@maptalks/gl-layers';
+import { GeoJSONVectorTileLayer } from 'maptalks-gl';
 import { setMinioUrl } from '../../../config';
 
 // import Building from '../../../effects/building';

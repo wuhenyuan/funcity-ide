@@ -2,7 +2,7 @@
 /*
  * @Author: your name
  * @Date: 2020-12-30 11:49:12
- * @LastEditTime: 2024-09-09 17:16:42
+ * @LastEditTime: 2024-10-25 17:49:45
  * @LastEditors: chris.c Chris.C@frontop.cn
  * @Description: In User Settings Edit
  * @FilePath: \3d_bigdata_visualization\src\mapeffects\flowGlowParabolaLine.js
@@ -115,6 +115,9 @@ class SparkPointMesh extends BaseObject {
 
     const geometry = this.createGeometry(geojson);
     this.material = SparkPointMesh.createMaterial(options);
+    this.material.onBeforeCompile = (shader) => {
+      console.log(shader)
+    }
     const mesh = new THREE144.Points(geometry, this.material);
     this.getObject3d().add(mesh);
     //set object3d position

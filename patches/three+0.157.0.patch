@@ -1,0 +1,13 @@
+diff --git a/node_modules/three/build/three.module.js b/node_modules/three/build/three.module.js
+index ec4b0e8..2ac4836 100644
+--- a/node_modules/three/build/three.module.js
++++ b/node_modules/three/build/three.module.js
+@@ -15654,7 +15654,7 @@ function WebGLCapabilities( gl, extensions, parameters ) {
+ 
+ 	}
+ 
+-	const isWebGL2 = typeof WebGL2RenderingContext !== 'undefined' && gl.constructor.name === 'WebGL2RenderingContext';
++	const isWebGL2 = typeof WebGL2RenderingContext !== 'undefined' && gl.constructor.name.includes('WebGL2RenderingContext');
+ 
+ 	let precision = parameters.precision !== undefined ? parameters.precision : 'highp';
+ 	const maxPrecision = getMaxPrecision( precision );

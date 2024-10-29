@@ -1,6 +1,6 @@
 /* eslint-disable sonarjs/no-identical-functions */
 
-import { GeoJSONVectorTileLayer } from '@maptalks/gl-layers';
+import { GeoJSONVectorTileLayer } from 'maptalks-gl';
 import { setMinioUrl } from '../../../config';
 
 /**
@@ -113,10 +113,10 @@ class TubeLine {
       // };
       lineWidth = {
         default: 10,
-        type: 'calculate-interpolate',
+        type: 'calculate-expression',
         // String 可选，属性名。如果设置了property，则会读取feature的属性作为输入值，如果不设置，则会用map的zoom作为输入值。
         property: lineWidthKey,
-        stops: ['*', lineWidthKey, lineWidthVal]
+        expression: ['*', lineWidthKey, lineWidthVal]
       };
     } else {
       lineWidth = lineWidthVal;
