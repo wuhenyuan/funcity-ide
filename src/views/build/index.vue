@@ -110,7 +110,7 @@
     v-model="state.showProjectSetting"
     v-if="state.showProjectSetting"
     :data="state.maptalksMap"
-    @save-viewer="handleSaveViewer"
+    @save-viewer="(res) => handleSaveViewer(res)"
     @save-project="(res) => buildMethod.saveProjectSetting(res)"
   />
 </template>
@@ -340,7 +340,16 @@ const handleStartDriver = () => {
 };
 
 const handleSaveViewer = (val) => {
-  const mapCenter = val ?? window.funcity.map.getView();
+  let mapCenter;
+  // eslint-disable-next-line no-prototype-builtins
+  if (val && val.hasOwnProperty('longitude')) {
+    mapCenter = {
+      center: [val.longitude, val.latitude],
+      bearing: val.rotation,
+      zoom: val.scalingLevels,
+      pitch: Number(val.pitch)
+    };
+  } else mapCenter = window.funcity.map.getView();
   state.maptalksMap.options.viewpoint.roams[0] = {
     ...state.maptalksMap.options.viewpoint.roams[0],
     ...mapCenter

@@ -41,7 +41,7 @@
             :controls="true"
             size="small"
             v-model="state.perspectiveInfo[item.value]"
-            @change="emit('saveViewer', state.mapCenter)"
+            @change="emit('saveViewer', state.perspectiveInfo)"
           />
         </div>
       </div>
