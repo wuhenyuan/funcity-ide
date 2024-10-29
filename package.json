@@ -26,7 +26,7 @@
     "jsdocs2md": "vuepress-jsdoc --source ./src/funcity --dist . --folder ./docs --exclude=\"./src/funcity/lib/**/*.js\" -w",
     "docs:dev": "vitepress dev docs",
     "docs:build": "vitepress build docs",
-    "output": "javascript-obfuscator public/vendor/funcityTools.js --output public/vendor --compact true --self-defending false --debug-protection false --disable-console-output true --string-array true"
+    "output": "javascript-obfuscator public/funcity-ide/src/ftcity.js --output public/funcity-ide/src --debug-protection true"
   },
   "lint-staged": {
     "*.{vue,js,ts}": "eslint --fix"
@@ -64,7 +64,7 @@
     "events": "^3.3.0",
     "fast-deep-equal": "^2.0.1",
     "file-saver": "^2.0.5",
-    "funcity-ide": "^1.4.37",
+    "funcity-ide": "^1.4.41",
     "heatmap.js": "^2.0.5",
     "html2canvas": "^1.4.1",
     "javascript-obfuscator": "^4.1.0",

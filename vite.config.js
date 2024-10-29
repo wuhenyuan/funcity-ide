@@ -38,10 +38,19 @@ export default ({ mode }) => {
       minify: 'terser',
       terserOptions: {
         compress: {
-          drop_console: true
+          drop_console: true,
+          keep_fnames: false,
+          passes: 3
         },
-        keep_classnames: true // 保持类名，要和下面的manualChunks配合使用
+        format: {
+          comments: false,
+          ascii_only: true
+        },
+        toplevel: true,
+        keep_fnames: false,
+        keep_classnames: /^WebGL2RenderingContext$/ // 保持类名，要和下面的manualChunks配合使用
       },
+
       rollupOptions: {
         output: {
           // 将某几个包单独打成一个文件

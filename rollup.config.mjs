@@ -62,9 +62,16 @@ export default {
     file: 'public/funcity-ide/src/ftcity.js',
     plugins: [
       terser({
+        toplevel: true,
+        keep_fnames: false,
         compress: {
           drop_console: true,
+          keep_fnames: false,
           keep_classnames: /^WebGL2RenderingContext$/
+        },
+        format: {
+          comments: false,
+          ascii_only: true
         },
         mangle: {
           keep_classnames: /^WebGL2RenderingContext$/

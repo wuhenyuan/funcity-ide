@@ -5175,10 +5175,10 @@ fsevents@~2.3.2, fsevents@~2.3.3:
   resolved "http://10.0.3.242:4837/fsevents/-/fsevents-2.3.3.tgz#cac6407785d03675a2a5e1a5305c697b347d90d6"
   integrity sha512-5xoDfX+fL7faATnagmWPpbFtwh/R77WmMMqqHGS65C3vvB0YHrgF+B1YmZ3441tMj5n63k0212XNoJwzlhffQw==
 
-funcity-ide@^1.4.37:
-  version "1.4.37"
-  resolved "http://10.0.3.242:4837/funcity-ide/-/funcity-ide-1.4.37.tgz#3c455e869b4e58b2aaab694372923d996674300d"
-  integrity sha512-8IIigXumGHyjYoTDRVCeFF1s2V8YhGHM5yj8uwzdKBqt3TOmqI2+rxEzTmWzK6tuLe8xgpFx/2QV3754RPzdiQ==
+funcity-ide@^1.4.41:
+  version "1.4.41"
+  resolved "http://10.0.3.242:4837/funcity-ide/-/funcity-ide-1.4.41.tgz#cffb439e5864db35437d63eba2107a652f2b1d25"
+  integrity sha512-+26cBymGOtGxYgDhyxdRs94rzNKagB+6YeO+P1aJpW06CUUZS7ij0HaK/7bPd+8L8k/duzaNE9WB1ktbXCwD0Q==
   dependencies:
     patch-package "^8.0.0"
 

@@ -1,6 +1,6 @@
-import { TGALoader } from 'three/examples/jsm/loaders/TGALoader';
+import { TGALoader } from '../../../lib/examples/jsm/loaders/TGALoader';
 
-import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass';
+import { FullScreenQuad } from '../../../lib/examples/jsm/postprocessing/Pass';
 
 import {
   DirectionalLight,
