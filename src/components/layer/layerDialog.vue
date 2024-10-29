@@ -23,7 +23,10 @@
           v-for="item in state.menuList"
           :key="item.id"
         >
-          <el-menu-item :index="item.id" v-if="item.disabled">
+          <el-menu-item
+            :index="item.id"
+            v-if="item.disabled && state.userTree.includes(item.label)"
+          >
             <span>{{ item.label }}</span>
           </el-menu-item>
         </div>
@@ -90,6 +93,7 @@ const state = reactive({
   menuActive: 1,
   activeTemplate: tileLayerCom,
   active: {},
+  userTree: ['天气', '空间特效'],
   menuList: [
     {
       id: 1,
@@ -262,6 +266,9 @@ onMounted(() => {
       fields: ['userAssetSize'],
       values: [{ useSize: res.useSize, totalSize: res.totalSize }]
     });
+  });
+  store.state.active.userTree.children.forEach((item) => {
+    state.userTree.push(item.name);
   });
 });
 </script>
