@@ -10,7 +10,6 @@
   <div class="fun-container">
     <mapTop
       :data="state.cloudData"
-      :view-role="store.state.active.userTree"
       @click="handleMenu"
       v-if="state.cloudData"
       @start-driver="state.beginnerGuide = true"
@@ -981,7 +980,7 @@ const buildMethod = {
     });
   },
   // 导至大屏
-  exportToScreen() {
+  exportToScrene() {
     const { status, id } = state.cloudData;
     if (status) {
       window.open(`${process.env.VITE_APP_BI_BASE_URL}/display`, '_blank');
@@ -1034,7 +1033,7 @@ const handleMenu = (params) => {
       break;
     case '导至大屏':
       if (store.state.active.viewSaving) handleSaveViewer();
-      buildMethod.exportToScreen();
+      buildMethod.exportToScrene();
       break;
     case '效果模板':
       state.activeMenu = state.activeMenu === 'effect' ? 'scene' : 'effect';

@@ -270,3 +270,114 @@ export const whiteList = ['login', '404', 'test', 'shareScreen', 'linkLoseEffica
 
 // 单独处理资源文件夹
 export const resourceMap = ['version-test/assets/scene/skyTextures/'];
+
+// 编辑顶部菜单列表
+export const menuList = [
+  {
+    id: 1,
+    label: '场景状态',
+    status: 'list',
+    enLabel: 'Scene status',
+    icon: 'iconfont-sceneTemp',
+    fontSize: 'fs-26',
+    className: 'scene-status',
+    disabled: true,
+    isDropdown: false
+  },
+  {
+    id: 2,
+    label: '效果模板',
+    status: 'list',
+    enLabel: 'Effect template',
+    icon: 'iconfont-effect',
+    fontSize: 'fs-24',
+    className: 'effect-template',
+    disabled: true,
+    isDropdown: false
+  },
+  // {
+  //   id: 3,
+  //   label: '接口调试器',
+  // status: 'list',
+  //   enLabel: 'Interface debug',
+  //   icon: 'iconfont-jiekousheji',
+  //   disabled: true
+  // },
+  {
+    id: 4,
+    label: '帮助',
+    status: 'list',
+    enLabel: 'Help guide',
+    icon: 'iconfont-help',
+    fontSize: 'fs-26',
+    className: 'help-guide',
+    disabled: true,
+    isDropdown: true,
+    dropdownItem: [
+      {
+        label: '项目设置',
+        value: 'projectSetting'
+      },
+      {
+        label: '产品手册',
+        value: 'productHandbook'
+      },
+      {
+        label: '问题反馈',
+        value: 'feedback'
+      },
+      {
+        label: '新手引导',
+        value: 'helpGuide'
+      }
+    ]
+  },
+  {
+    id: 5,
+    label: '左侧栏',
+    status: 'common',
+    icon: 'iconfont-zuoce',
+    active: true,
+    disabled: true,
+    // 是否侧边栏
+    isSide: true
+  },
+  {
+    id: 6,
+    label: '右侧栏',
+    status: 'common',
+    icon: 'iconfont-youce',
+    active: true,
+    disabled: true,
+    // 是否侧边栏
+    isSide: true
+  },
+  {
+    id: 7,
+    label: '导出图片',
+    status: 'common',
+    icon: 'iconfont-daochutupian',
+    disabled: false,
+    isSide: false
+  },
+  {
+    id: 8,
+    label: '保存缩略图',
+    status: 'common',
+    icon: 'iconfont-picture',
+    disabled: false,
+    isSide: false
+  },
+  // { id: 9, label: '导入场景', status: 'common',icon: 'iconfont-daoru1', disabled: false },
+  // { id: 10, label: '导出场景', status: 'common',icon: 'iconfont-daochuwenjian', disabled: false, isSide: false }
+  // { id: 11, label: '返回场景',status: 'common', icon: 'iconfont-scenes', disabled: false },
+  // { id: 12, label: '保存',status: 'common', icon: 'iconfont-save1', disabled: false }
+  { id: 13, label: '预览', status: 'rightMenu', enLabel: 'preview', icon: 'iconfont-preview' },
+  {
+    id: 14,
+    label: '导至大屏',
+    status: 'rightMenu',
+    enLabel: 'export',
+    icon: 'iconfont-dapingguanli'
+  }
+];

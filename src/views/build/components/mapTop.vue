@@ -9,7 +9,7 @@
           </div>
         </div>
       </div>
-      <div class="menu flex flex-justify-between">
+      <div class="menu flex flex-justify-between" v-if="state.headData">
         <div class="control-list flex">
           <div v-for="item in state.headData.list" :key="item.id">
             <div v-if="!item.isDropdown">
@@ -98,10 +98,10 @@
         </div>
       </div>
     </div>
-    <div class="header-right control-list flex flex-center">
+    <div class="header-right control-list flex flex-center" v-if="state.headData">
       <template v-if="state.activeHead !== '场景状态' && state.viewRole">
         <div
-          v-for="item in state.rightMenu"
+          v-for="item in state.headData.rightMenu"
           :key="item.id"
           @click="handleMenu({ label: item.label })"
           class="save-btn flex flex-center control-list-item"
@@ -125,6 +125,8 @@
 <script setup>
 import { reactive, defineProps, defineEmits, watch, onMounted, onBeforeUnmount } from 'vue';
 import { useStore } from 'vuex';
+import { menuList } from '@/option/config';
+import { classifiedArray } from '@/utils/util';
 
 const emits = defineEmits(['click', 'startDriver']);
 const store = useStore();
@@ -140,96 +142,12 @@ const state = reactive({
   viewRole: true,
   cloudData: props.data,
   activeHead: '',
-  headData: {
-    list: [
-      {
-        id: 4,
-        label: '场景状态',
-        enLabel: 'Scene status',
-        icon: 'iconfont-sceneTemp',
-        fontSize: 'fs-26',
-        className: 'scene-status',
-        disabled: true,
-        isDropdown: false
-      },
-      {
-        id: 5,
-        label: '效果模板',
-        enLabel: 'Effect template',
-        icon: 'iconfont-effect',
-        fontSize: 'fs-24',
-        className: 'effect-template',
-        disabled: true,
-        isDropdown: false
-      },
-      // {
-      //   id: 6,
-      //   label: '接口调试器',
-      //   enLabel: 'Interface debug',
-      //   icon: 'iconfont-jiekousheji',
-      //   disabled: true
-      // },
-      {
-        id: 7,
-        label: '帮助',
-        enLabel: 'Help guide',
-        icon: 'iconfont-help',
-        fontSize: 'fs-26',
-        className: 'help-guide',
-        disabled: true,
-        isDropdown: true,
-        dropdownItem: [
-          {
-            label: '项目设置',
-            value: 'projectSetting'
-          },
-          {
-            label: '产品手册',
-            value: 'productHandbook'
-          },
-          {
-            label: '问题反馈',
-            value: 'feedback'
-          },
-          {
-            label: '新手引导',
-            value: 'helpGuide'
-          }
-        ]
-      }
-    ],
-    common: [
-      {
-        id: 1,
-        label: '左侧栏',
-        icon: 'iconfont-zuoce',
-        active: true,
-        disabled: true,
-        // 是否侧边栏
-        isSide: true
-      },
-      {
-        id: 2,
-        label: '右侧栏',
-        icon: 'iconfont-youce',
-        active: true,
-        disabled: true,
-        // 是否侧边栏
-        isSide: true
-      },
-      { id: 3, label: '导出图片', icon: 'iconfont-daochutupian', disabled: false, isSide: false },
-      { id: 4, label: '保存缩略图', icon: 'iconfont-picture', disabled: false, isSide: false }
-      // { id: 4, label: '导入场景', icon: 'iconfont-daoru1', disabled: false },
-      // { id: 5, label: '导出场景', icon: 'iconfont-daochuwenjian', disabled: false, isSide: false }
-      // { id: 5, label: '返回场景', icon: 'iconfont-scenes', disabled: false },
-      // { id: 6, label: '保存', icon: 'iconfont-save1', disabled: false }
-    ],
-    showCommon: []
-  },
-  rightMenu: [
-    { id: 1, label: '预览', enLabel: 'preview', icon: 'iconfont-preview' },
-    { id: 2, label: '导至大屏', enLabel: 'export', icon: 'iconfont-dapingguanli' }
-  ],
+  roleList: [],
+  headData: null,
+  // rightMenu: [
+  //   { id: 1, label: '预览', enLabel: 'preview', icon: 'iconfont-preview' },
+  //   { id: 2, label: '导至大屏', enLabel: 'export', icon: 'iconfont-dapingguanli' }
+  // ],
   activeLabel: null
 });
 const handleVisible = (visible) => {
@@ -276,13 +194,14 @@ const callbackScene = () => {
   }
 };
 watch(
-  () => props.viewRole,
+  () => store.state.active.userTree,
   (n) => {
-    const resList = [];
-    n.children.forEach((item) => {
-      resList.push(item.name);
-    });
-    state.viewRole = resList.includes('预览');
+    const mapTop = n.children.find((item) => item.component === 'mapTop')?.children || [];
+    const roleListName = mapTop.map((item) => item.name) || [];
+    const roleList = menuList.filter((item) => roleListName.includes(item.label));
+    state.headData = classifiedArray(roleList, 'status').data;
+
+    state.viewRole = roleListName.includes('预览');
   },
   { immediate: true, deep: true }
 );
