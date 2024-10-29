@@ -267,7 +267,10 @@ onMounted(() => {
       values: [{ useSize: res.useSize, totalSize: res.totalSize }]
     });
   });
-  store.state.active.userTree.children.forEach((item) => {
+  const addDialogMenu = store.state.active.userTree.children.find(
+    (item) => item.name === 'addDialog'
+  );
+  addDialogMenu.children.forEach((item) => {
     state.userTree.push(item.name);
   });
 });
