@@ -108,9 +108,16 @@ const layers = {
   initTreeData: (res, i) => {
     return res.map((item, index) => {
       const list = item.layers
-        ? item.layers.map((subItem) => {
-            return typeof subItem === 'string' ? JSON.parse(subItem) : subItem;
-          })
+        ? item.layers
+            .filter((key) => key.fileName !== '区划')
+            .map((subItem) => {
+              console.log(
+                '%c [ subItem ]-114',
+                'font-size:13px; background:#275603; color:#6b9a47;',
+                subItem
+              );
+              return typeof subItem === 'string' ? JSON.parse(subItem) : subItem;
+            })
         : [];
       const newIndex = i >= 0 ? `${i}-${index}` : index;
       const result = { ...item, index: newIndex, id: item.id || (list ? newIndex : index) };
