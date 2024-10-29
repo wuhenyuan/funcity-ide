@@ -5175,10 +5175,10 @@ fsevents@~2.3.2, fsevents@~2.3.3:
   resolved "http://10.0.3.242:4837/fsevents/-/fsevents-2.3.3.tgz#cac6407785d03675a2a5e1a5305c697b347d90d6"
   integrity sha512-5xoDfX+fL7faATnagmWPpbFtwh/R77WmMMqqHGS65C3vvB0YHrgF+B1YmZ3441tMj5n63k0212XNoJwzlhffQw==
 
-funcity-ide@^1.4.23:
-  version "1.4.23"
-  resolved "http://10.0.3.242:4837/funcity-ide/-/funcity-ide-1.4.23.tgz#a55236c439602241d7ee7a825cb12c842abab2c0"
-  integrity sha512-AypQ1nxnAEd+NmYjAiTk6k8FgNsPMorIhblXXC/8/YM+lvVBCfwWk/Qq6iD3FCwB0XMIr38+rME1wJN+oyo2dw==
+funcity-ide@^1.4.37:
+  version "1.4.37"
+  resolved "http://10.0.3.242:4837/funcity-ide/-/funcity-ide-1.4.37.tgz#3c455e869b4e58b2aaab694372923d996674300d"
+  integrity sha512-8IIigXumGHyjYoTDRVCeFF1s2V8YhGHM5yj8uwzdKBqt3TOmqI2+rxEzTmWzK6tuLe8xgpFx/2QV3754RPzdiQ==
   dependencies:
     patch-package "^8.0.0"
 
@@ -7701,7 +7701,17 @@ reflect-metadata@0.1.13:
   resolved "http://10.0.3.242:4837/reflect-metadata/-/reflect-metadata-0.1.13.tgz#67ae3ca57c972a2aa1642b10fe363fe32d49dc08"
   integrity sha512-Ts1Y/anZELhSsjMcU605fU9RE4Oi3p5ORujwbIKXfWa+0Zxs510Qrmrce5/Jowq3cHSZSJqBjypxmHarc+vEWg==
 
-regexp.prototype.flags@^1.5.1, regexp.prototype.flags@^1.5.2:
+regexp.prototype.flags@^1.5.1:
+  version "1.5.3"
+  resolved "http://10.0.3.242:4837/regexp.prototype.flags/-/regexp.prototype.flags-1.5.3.tgz#b3ae40b1d2499b8350ab2c3fe6ef3845d3a96f42"
+  integrity sha512-vqlC04+RQoFalODCbCumG2xIOvapzVMHwsyIGM/SIE8fRhFFsXeH8/QQ+s0T0kDAhKc4k30s73/0ydkHQz6HlQ==
+  dependencies:
+    call-bind "^1.0.7"
+    define-properties "^1.2.1"
+    es-errors "^1.3.0"
+    set-function-name "^2.0.2"
+
+regexp.prototype.flags@^1.5.2:
   version "1.5.2"
   resolved "http://10.0.3.242:4837/regexp.prototype.flags/-/regexp.prototype.flags-1.5.2.tgz#138f644a3350f981a858c44f6bb1a61ff59be334"
   integrity sha512-NcDiDkTLuPR+++OCKB0nWafEmhg/Da8aUPLPMQbK+bxKKCm1/S5he+AqYa4PlMCVBalb4/yxIRub6qkEx5yJbw==
@@ -8081,7 +8091,7 @@ set-function-length@^1.2.1:
     gopd "^1.0.1"
     has-property-descriptors "^1.0.2"
 
-set-function-name@^2.0.1:
+set-function-name@^2.0.1, set-function-name@^2.0.2:
   version "2.0.2"
   resolved "http://10.0.3.242:4837/set-function-name/-/set-function-name-2.0.2.tgz#16a705c5a0dc2f5e638ca96d8a8cd4e1c2b90985"
   integrity sha512-7PGFlmtwsEADb0WYyvCMa1t+yke6daIG4Wirafur5kcf+MhUnPms1UeR0CKQdTZD81yESwMHbtn+TR+dMviakQ==

@@ -129,7 +129,10 @@ export default class LayerHandler {
               param.enable = false;
             }
             if (param) {
-              if (!this.citys.includes(city.name) || type === 'update') {
+              if (
+                !this.citys.filter((curcity) => curcity.name === city.name)[0] ||
+                type === 'update'
+              ) {
                 data.push(param);
               }
               layerconfig.push(param);
@@ -138,7 +141,12 @@ export default class LayerHandler {
           // eslint-disable-next-line no-param-reassign
           city.layers = layerconfig;
           if (type !== 'reset') {
-            this.citys.push(city.name);
+            this.citys.push({
+              name: city.name,
+              data: city.layers.filter((ly) => {
+                return ly.name === '区划';
+              })[0]
+            });
           }
         });
       } else if (lyr?.dataType === 'base') {
@@ -535,6 +543,7 @@ export default class LayerHandler {
       // let curlayer = layer;
       // if (!layer.type) {
       const curlayer = this.curLayers[layer.id];
+      if (!curlayer) return;
       // }
       switch (curlayer.type) {
         case 'TileLayer':
@@ -568,7 +577,7 @@ export default class LayerHandler {
         this.remove(layer);
       });
       this.citys = this.citys.filter((item) => {
-        return item !== lyr.name;
+        return item.name !== lyr.name;
       });
     } else {
       this.remove(lyr);
@@ -577,6 +586,7 @@ export default class LayerHandler {
 
   updateLayerStyle(config) {
     const curlayer = this.curLayers[config.id];
+    if (!curlayer) return;
     this.toggleLayer(config, config.enable);
     if (
       curlayer &&

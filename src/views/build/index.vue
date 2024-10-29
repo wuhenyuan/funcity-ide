@@ -249,7 +249,7 @@ const state = reactive({
   },
   cityResult: undefined,
   cityStart: true,
-  layersCity: ['建筑', '绿地', '水系', '高速公路', '国道', '省道'],
+  layersCity: ['建筑', '绿地', '水系', '高速公路', '国道', '省道', '区划'],
   mapCenter: null,
   // 编辑器引导
   stepsEditorGuide: [

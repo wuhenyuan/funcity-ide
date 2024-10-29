@@ -420,6 +420,15 @@ class MathTool {
         return Math.random();
     }
   }
+
+  //计算一个数乘2的N次方
+  static calculatePowerOfTwo(num, n) {
+    let result = num;
+    for (let i = 0; i < n; i += 1) {
+      result *= 2;
+    }
+    return result;
+  }
 }
 
 export default MathTool;

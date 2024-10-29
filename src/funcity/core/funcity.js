@@ -29,7 +29,9 @@ import LightHandler from './ThreeManager/LightHandler';
 import LayerClickHandle from './LayerHandler/LayerClickHandle';
 import DrawTool from './interactive/DrawTool';
 import FTToolTips from '../effects/tooltips';
+import { MathTool } from '../utils';
 import * as THREE from '../lib/three144';
+// import TileMaskManager from './tileMaskManager';
 // import ExportUtil from '../utils/exportUtil';
 console.clear();
 
@@ -254,6 +256,7 @@ export class Funcity {
         layerHandler: this.layerHandler,
         onLoadProcess: this.options.onLoadProcess
       });
+      // this.tileMaskManager = new TileMaskManager(viewer, this.layerHandler);
     };
 
     const sceneConfigClone = JSON.parse(JSON.stringify(sceneConfig));
@@ -679,14 +682,6 @@ export class Funcity {
     });
   }
 
-  calculatePowerOfTwo(num, n) {
-    let result = num;
-    for (let i = 0; i < n; i += 1) {
-      result *= 2;
-    }
-    return result;
-  }
-
   updateShadow() {
     const smallerZoom = 22;
     const smallerWidth = 1.03;
@@ -707,7 +702,7 @@ export class Funcity {
     //   this.overallLight.visible = false;
     //   return;
     // }
-    const curmaxwidth = this.calculatePowerOfTwo(smallerWidth, smallerZoom - curzoom) * 2;
+    const curmaxwidth = MathTool.calculatePowerOfTwo(smallerWidth, smallerZoom - curzoom) * 2;
     maxvalue = maxvalue > curmaxwidth ? curmaxwidth : maxvalue;
 
     // console.log(maxvalue);
