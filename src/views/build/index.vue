@@ -159,7 +159,6 @@ import {
 import { getLayerDataType } from '@/funcity/config';
 // import GeoJsonDecryptor from '@/funcity/utils/GeoJsonDecryptor';
 import projectSetting from '@/components/layer/projectSetting.vue';
-import { getUserRole } from '@/option/applicationConfig';
 import * as funcityIde from '../../funcity';
 // 全局代理的数据
 const dom = ref();
@@ -1218,18 +1217,6 @@ onMounted(() => {
   // );
   // console.log(decrypte, decryptTime);
   nextTick(async () => {
-    // 权益
-    if (!store.state.active.infoByApplication) {
-      const userRole = await getUserRole();
-      if (!userRole.message) {
-        store.commit('updateActiveField', {
-          fields: ['infoByApplication'],
-          values: [userRole.params]
-        });
-      } else {
-        ElMessage.error('获取用户权益失败！');
-      }
-    }
     // 保存当前场景id
     state.id = Number(route.params.id);
     buildMethod.getLayersRelationList();

@@ -14,19 +14,20 @@
 import { nextTick, onMounted, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { systemNotice } from '@/utils/websocket';
-import { getUserMenuTree } from '@/api/login';
+import { getRoleRight, getUserMenuTree } from '@/api/login';
 import { getToken } from '@/utils/auth';
 import { useStore } from 'vuex';
 import { whiteList } from '@/option/config';
+import { ElMessage } from 'element-plus';
 
 const router = useRouter();
 const store = useStore();
 // 路由白名单
 // 获取菜单列表
 const getMenuTree = () => {
-  const { userTree } = store.state.active;
+  const { userTree, infoByApplication } = store.state.active;
   const token = getToken();
-  if (!userTree && token) {
+  if (!userTree && token && !infoByApplication) {
     getUserMenuTree().then((res) => {
       const { result, code } = res.data;
       if (code === 200) {
@@ -36,6 +37,17 @@ const getMenuTree = () => {
         });
       } else if (code === 983) {
         router.push('/expired');
+      }
+    });
+    getRoleRight().then((res) => {
+      const { result, code, message } = res.data;
+      if (code === 200) {
+        store.commit('updateActiveField', {
+          fields: ['infoByApplication'],
+          values: [result]
+        });
+      } else {
+        ElMessage.error(message);
       }
     });
   }

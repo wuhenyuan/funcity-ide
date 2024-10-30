@@ -362,7 +362,7 @@ import { formatDate, copyText } from '@/utils/util';
 import { setMinioUrl } from '@/config';
 import { cloneDeep } from 'lodash';
 import ExportComp from '@/views/display/components/export.vue';
-import { getUserRole, roleEquitiesMessage } from '@/option/applicationConfig';
+import { roleEquitiesMessage } from '@/option/applicationConfig';
 import shareScene from './components/shareScene.vue';
 import releaseScene from './components/releaseScene.vue';
 import UserInfoVue from './components/UserInfo.vue';
@@ -667,17 +667,6 @@ onMounted(async () => {
     state.page.userId = getActive('userInfo').id;
   } else {
     window.open(`${VITE_APP_WEBSITE_HOME}`, '_self');
-  }
-  if (!store.state.active.infoByApplication) {
-    const userRole = await getUserRole();
-    if (!userRole.message) {
-      store.commit('updateActiveField', {
-        fields: ['infoByApplication'],
-        values: [userRole.params]
-      });
-    } else {
-      ElMessage.error('获取用户权益失败！');
-    }
   }
   state.list = [];
   store.commit('updateActiveField', {

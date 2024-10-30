@@ -1,6 +1,4 @@
-import { ElMessage, ElMessageBox } from 'element-plus';
-import { getRoleRight } from '@/api/login';
-import { cloneDeep } from 'lodash';
+import { ElMessageBox } from 'element-plus';
 import { getVisualAssetUsedSize } from '@/api/build';
 
 const { VITE_APP_WEBSITE_PAY } = process.env;
@@ -20,20 +18,6 @@ export const roleEquitiesMessage = (
       if (VITE_APP_WEBSITE_PAY) window.open(VITE_APP_WEBSITE_PAY);
     })
     .catch(() => {});
-};
-
-export const getUserRole = () => {
-  return getRoleRight().then((res) => {
-    const { result, message, code } = res.data;
-    let params = {};
-    if (code === 200) {
-      params = cloneDeep(result);
-      // delete params.userInfo;
-    } else {
-      ElMessage.error(message);
-    }
-    return { params, message };
-  });
 };
 
 export const getUsedSize = () => {
