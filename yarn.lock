@@ -964,11 +964,6 @@
   resolved "http://10.0.3.242:4837/@mapbox%2fshelf-pack/-/shelf-pack-3.2.0.tgz#df3630ecce8c042817c9a365b88078412963de64"
   integrity sha512-dyQxe6ukILV6qaEvxoKCIwhblgRjYp1ZGlClo4xvfbmxzFO5LYu7Tnrg2AZrRgN7VsSragsGcNjzUe9kCdKHYQ==
 
-"@mapbox/tiny-sdf@^1.1.0":
-  version "1.2.5"
-  resolved "http://10.0.3.242:4837/@mapbox%2ftiny-sdf/-/tiny-sdf-1.2.5.tgz#424c620a96442b20402552be70a7f62a8407cc59"
-  integrity sha512-cD8A/zJlm6fdJOk6DqPUV8mcpyJkRz2x2R+/fYcWDYG3oWbG7/L7Yl/WqQ1VZCjnL9OTIMAn6c+BC5Eru4sQEw==
-
 "@mapbox/vector-tile@^1.3.1":
   version "1.3.1"
   resolved "http://10.0.3.242:4837/@mapbox%2fvector-tile/-/vector-tile-1.3.1.tgz#d3a74c90402d06e89ec66de49ec817ff53409666"
@@ -976,46 +971,46 @@
   dependencies:
     "@mapbox/point-geometry" "~0.1.0"
 
-"@maptalks/3dtiles@^0.97.1":
-  version "0.97.4"
-  resolved "http://10.0.3.242:4837/@maptalks%2f3dtiles/-/3dtiles-0.97.4.tgz#f41ea5f5cc80424a1688eb9edafbb629824f225c"
-  integrity sha512-ZfH3T+Rb6i+IUMr1sJf0SZccjrElt9xzqTS7P/gjYpn31oENttJEdLzqAbcyfy8IaQ49n5/4aTD3BoARKcFJdQ==
+"@maptalks/3dtiles@0.102.0":
+  version "0.102.0"
+  resolved "http://10.0.3.242:4837/@maptalks%2f3dtiles/-/3dtiles-0.102.0.tgz#fba8e3efea44546bab0152d5dd34814baef679ff"
+  integrity sha512-81P+LRW3PXbgY/QWCCv/InK3QjPpNs2DXKwau5ReuXVJzHPfO8eRxvmVos41fR2U7dmNpzT56E36ASIyVIAM/g==
   dependencies:
-    "@maptalks/function-type" "^1.3.1"
-    "@maptalks/gltf-loader" "^0.97.2"
+    "@maptalks/function-type" "^1.4.0"
+    "@maptalks/gltf-loader" "0.98.3"
     "@maptalks/tbn-packer" "^1.4.5"
+    color "^3.0.0"
     frustum-intersects "^0.2.4"
-    gl-matrix "^2.6.1"
+    gl-matrix "^3.4.0"
     pako "^2.0.4"
     parse-dds "^1.2.1"
 
-"@maptalks/analysis@^0.97.1":
-  version "0.97.4"
-  resolved "http://10.0.3.242:4837/@maptalks%2fanalysis/-/analysis-0.97.4.tgz#da4d6549b5755876c35b84044298de1881192d67"
-  integrity sha512-yQYVbHk1yjyqhuvDbLh/m9oNDsk8lJtQLPjxbLDYIhLQkNHGaoucIatG6g9UwN6XnibhGzYKGscCxx5zl910yw==
+"@maptalks/analysis@0.98.3":
+  version "0.98.3"
+  resolved "http://10.0.3.242:4837/@maptalks%2fanalysis/-/analysis-0.98.3.tgz#798ef0ce9fbc2e282c12d9a583919cb81e63e0ac"
+  integrity sha512-97P6KA3zIU98RIOMRBUTm0d4etv9fwI5ScqvwMsODBrWoJ7B0Z8WapDTSEpJFY6UEK3O1ilCymRmFbCqcSTXTw==
   dependencies:
     "@turf/along" "^6.5.0"
     "@turf/buffer" "^6.5.0"
     "@turf/distance" "^6.5.0"
     "@turf/helpers" "^6.5.0"
-    earcut "^2.2.4"
 
 "@maptalks/feature-filter@^1.3.0":
   version "1.3.0"
   resolved "http://10.0.3.242:4837/@maptalks%2ffeature-filter/-/feature-filter-1.3.0.tgz#dd004d65783e7310696d8eabf8bb5a8618dd6097"
   integrity sha512-O6GcFzPuCbz6bO4TNBnmP8VunS0GexTzZ4m36A4HbYQICY1cplpFgntX2fyB/TY3cZrFRGoeMePBeMZFMOOhcQ==
 
-"@maptalks/function-type@^1.2.3", "@maptalks/function-type@^1.3.1":
-  version "1.3.1"
-  resolved "http://10.0.3.242:4837/@maptalks%2ffunction-type/-/function-type-1.3.1.tgz#d5b15bf972ce1e77bd2c19f1a765bdb979189048"
-  integrity sha512-VoKE84IDhAn1Co25IVggptNzZdQ3fPUCRlw8+SBxyW8ATT45kFDqYECktqnNW445h44tT+3Ge5fyP+dHVCDP6g==
+"@maptalks/function-type@^1.4.0":
+  version "1.4.0"
+  resolved "http://10.0.3.242:4837/@maptalks%2ffunction-type/-/function-type-1.4.0.tgz#a62e63c89613e36dc03f87ecc3e5c27cd66e0931"
+  integrity sha512-T6Ss+EyBdMhTMoD8z4KVyX9NVGQ/pu2asBcAP1T6Bzl+fgnmGZu8T2meO8MfBDyvqjqgQhAb+/RAYtSMQLeVEg==
   dependencies:
-    colorin "^0.2.0"
+    colorin "^0.5.0"
 
-"@maptalks/fusiongl@^0.6.13":
-  version "0.6.13"
-  resolved "http://10.0.3.242:4837/@maptalks%2ffusiongl/-/fusiongl-0.6.13.tgz#06742dc134434e300e777ba5a5b2bf34b0f167fe"
-  integrity sha512-aiT+a28K4+2dybBnbl4l5H9ni0L7/yjUywwCWRSu7YbDNUoGzTMGSoomnJx1ho5qPKbiEEK9mt9sqHVSUnSNuQ==
+"@maptalks/fusiongl@^0.7.2":
+  version "0.7.2"
+  resolved "http://10.0.3.242:4837/@maptalks%2ffusiongl/-/fusiongl-0.7.2.tgz#2c027abdc1f61b13c79c5fe069bdf35d5b245804"
+  integrity sha512-y3RjqQ0Uu4+wRhDb+gobMSp+Q02cuCRsSKTMnABgm1mYvYjdqlHcydMy/6Y2Bk5Hma4Z215xTPy7/nJcc00nIg==
   dependencies:
     fast-deep-equal "^2.0.1"
 
@@ -1029,49 +1024,35 @@
   resolved "http://10.0.3.242:4837/@maptalks%2fgeojson-vt/-/geojson-vt-3.5.0.tgz#ed6e68c7f28bb9b989d3122acf41b845d6da826a"
   integrity sha512-7c/SXnGv6CSXimu7wFrYv3Tn+HO+P/hdV+bWihMqDcN1ln/SS75jPgrR8cXXSsPGOY1Q8JnvbV1KrpHTRrZyww==
 
-"@maptalks/gl-layers@^0.33.0":
-  version "0.33.0"
-  resolved "http://10.0.3.242:4837/@maptalks%2fgl-layers/-/gl-layers-0.33.0.tgz#8503c176cb2b82f38261d366741d5b7d2fed962d"
-  integrity sha512-r7PA+Vs9nPuUimoUJNGnVtYAjEh9DUCvQNJ6bJ8TF2fA6/s4cmAWzIzy+IVbRENA8NgruPzjwPTdqZnqIF1ZLA==
+"@maptalks/gl@0.102.0":
+  version "0.102.0"
+  resolved "http://10.0.3.242:4837/@maptalks%2fgl/-/gl-0.102.0.tgz#cd6b075a75eac1ffbc5e67fce32028de9bc7e5a1"
+  integrity sha512-qpTQUGmrEy8Bb6kJsw9oORcQM2OQ+xsILCgeWFhRX3oPPZXCpmHdJA2HBT8hgNxNLMfLjRNEgEiqCPYbwgSXTw==
   dependencies:
-    "@maptalks/3dtiles" "^0.97.1"
-    "@maptalks/analysis" "^0.97.1"
-    "@maptalks/gl" "^0.97.1"
-    "@maptalks/gltf-layer" "^0.97.1"
-    "@maptalks/msd-json-loader" "^0.1.0"
-    "@maptalks/transform-control" "^0.97.1"
-    "@maptalks/video-layer" "^0.97.1"
-    "@maptalks/vt" "^0.94.0"
-
-"@maptalks/gl@^0.97.1", "@maptalks/gl@^0.97.4":
-  version "0.97.4"
-  resolved "http://10.0.3.242:4837/@maptalks%2fgl/-/gl-0.97.4.tgz#76dddb52ac32e1829b86d4b78cc42fcfaa4673e1"
-  integrity sha512-R2pr5F1nb7vIV8RIZj/mFOmD1BUugHhT1HZMiFpySYmGd25K7xffFznZLXNpomu1VC9vRmNe/b2QFhJUNIyt7w==
-  dependencies:
-    "@maptalks/fusiongl" "^0.6.13"
-    "@maptalks/gltf-loader" "^0.97.2"
+    "@maptalks/fusiongl" "^0.7.2"
+    "@maptalks/gltf-loader" "0.98.3"
     "@maptalks/martini" "^0.4.0"
-    "@maptalks/regl" "^3.3.5"
-    "@maptalks/reshader.gl" "^0.97.4"
+    "@maptalks/regl" "^3.4.0"
+    "@maptalks/reshader.gl" "0.101.0"
     color "^3.0.0"
-    gl-matrix "^2.6.1"
+    colorin "^0.6.0"
 
-"@maptalks/gltf-layer@^0.97.1":
-  version "0.97.4"
-  resolved "http://10.0.3.242:4837/@maptalks%2fgltf-layer/-/gltf-layer-0.97.4.tgz#c4fdf1cebab5c127ff51635404537d87fc142ee2"
-  integrity sha512-JvdFrlAEsRKdj+l2Oy7D/74jPW0aA/ef88D+ek1Jjkraw3UUNDiVQzq5UfIYAN5GaezZPmLyrYfP1SC5uyJNUQ==
+"@maptalks/gltf-layer@0.101.0":
+  version "0.101.0"
+  resolved "http://10.0.3.242:4837/@maptalks%2fgltf-layer/-/gltf-layer-0.101.0.tgz#a28e29d70dd3ec99c716c65e96572d1b2bfb93b0"
+  integrity sha512-oxGMVgUPLf1I9P1odjZnUd3C01cn6YsPDK/1I5lqknEE6IkwittA98n1Vz7GpwpxkuDb9Ms/uG6QK626U5ucJw==
   dependencies:
     "@maptalks/feature-filter" "^1.3.0"
-    "@maptalks/function-type" "^1.3.1"
-    "@maptalks/gltf-loader" "^0.97.2"
+    "@maptalks/function-type" "^1.4.0"
+    "@maptalks/gltf-loader" "0.98.3"
     frustum-intersects "^0.2.4"
 
-"@maptalks/gltf-loader@^0.97.2":
-  version "0.97.2"
-  resolved "http://10.0.3.242:4837/@maptalks%2fgltf-loader/-/gltf-loader-0.97.2.tgz#0fd12c576437449d1b70b89aabc9150d943d7867"
-  integrity sha512-kyWUscSTuc66MFvTKz7OsOkMp9e0o7Lztmtpz3ge61hdXklQQJcgAvixmQCDXB4ZjqCBQ3eR9toJSxhAUUuc0A==
+"@maptalks/gltf-loader@0.98.3":
+  version "0.98.3"
+  resolved "http://10.0.3.242:4837/@maptalks%2fgltf-loader/-/gltf-loader-0.98.3.tgz#c2101d2b3770caf55a6c618d3c7cbc4870dc3ddc"
+  integrity sha512-3QgHZPXX24zXTxKEfeZUuZLIn1BVhnAsxUzIAYyrdut0NFTjwy9m1t1kEAanITpWChLkFqHO5XZLVZjnDYiODQ==
   dependencies:
-    gl-matrix "^2.6.1"
+    gl-matrix "^3.4.0"
 
 "@maptalks/martini@^0.4.0":
   version "0.4.0"
@@ -1083,22 +1064,23 @@
   resolved "http://10.0.3.242:4837/@maptalks%2fmsd-json-loader/-/msd-json-loader-0.1.0.tgz#bc732ec762bbc0df4726347582ea3adb36b6167f"
   integrity sha512-PV1l9WlmndsaZzhFiiI7lhlRPT9+5XFx3YtGQqowInry5DcWVb27HukF51AAGYbO2W+KhUjV8Rj6fvEpxWYK+g==
 
-"@maptalks/regl@^3.3.5":
-  version "3.3.5"
-  resolved "http://10.0.3.242:4837/@maptalks%2fregl/-/regl-3.3.5.tgz#1eae418606050b9c5565af17e5173b5bca554542"
-  integrity sha512-ild/6zDMJFeJ0XmbsyxN08nnsrjJt4xkYQlyPkFkfHMnw2mX7FKhVTyO0lmFVsKWJ+Zm02oyNzq1mrcCfM4vxg==
+"@maptalks/regl@^3.4.0":
+  version "3.4.0"
+  resolved "http://10.0.3.242:4837/@maptalks%2fregl/-/regl-3.4.0.tgz#0119180c1243756ea407202f719fed8793344dbc"
+  integrity sha512-vir0oI5PXlLfxp1/B5TOOkmQfy7qeCwnx16uALViXfwo/ZJ79OLwePYENxwGLkbEV3HxETpdTm3dDU3Et9O4kw==
 
-"@maptalks/reshader.gl@^0.97.4":
-  version "0.97.4"
-  resolved "http://10.0.3.242:4837/@maptalks%2freshader.gl/-/reshader.gl-0.97.4.tgz#5fdb21f606c4cf6ee307e9508b2994348669c145"
-  integrity sha512-+vDJV7JCyIWg2KY55BTi83fLcR4RkHnMln5jaq4A92iLMNmmR4rEoP1mLdHEr2I7/Ic8XmU+NciJVwMiEPyXow==
+"@maptalks/reshader.gl@0.101.0":
+  version "0.101.0"
+  resolved "http://10.0.3.242:4837/@maptalks%2freshader.gl/-/reshader.gl-0.101.0.tgz#830fd7588d9bb48a39e9321412baf01469dd44b0"
+  integrity sha512-xDThB3HHzyrtN1IzopskXyuw545bP8bR4y8ALUCmQ0N592eSVqosRYXdaN2+f0he2Y3pZAfMogieF3cZGEz++g==
   dependencies:
-    "@maptalks/gltf-loader" "^0.97.2"
+    "@maptalks/gltf-loader" "0.98.3"
+    "@maptalks/regl" "^3.4.0"
     "@maptalks/tbn-packer" "^1.4.5"
     earcut "^2.2.4"
-    gl-matrix "^2.6.1"
+    gl-matrix "^3.4.0"
 
-"@maptalks/tbn-packer@^1.4.1", "@maptalks/tbn-packer@^1.4.5":
+"@maptalks/tbn-packer@^1.4.5":
   version "1.4.5"
   resolved "http://10.0.3.242:4837/@maptalks%2ftbn-packer/-/tbn-packer-1.4.5.tgz#7b40479b01a34fbc78418e740ab80dd44e54117c"
   integrity sha512-miZF0diQ0Zf5bs4FNrBXp3ifdii6MUuW7lKxp+TZdzcj4Gs53BLX/rKLH24e1UbJJzQXjcxK37x6du5fXBCWNg==
@@ -1120,63 +1102,47 @@
   resolved "http://10.0.3.242:4837/@maptalks%2ftranscoders.ktx2/-/transcoders.ktx2-0.97.1.tgz#9085801ad3d3b896965be21978b0790efe8f6e1d"
   integrity sha512-/I8wV4GE/i/39AIXKYB4SOiNRIL6tPoXRvrdFQCxAo6x4KR7J3sWeyRTWvljjyMHEoa/cr6VkwHkyaf60jA9qg==
 
-"@maptalks/transform-control@^0.97.1":
-  version "0.97.4"
-  resolved "http://10.0.3.242:4837/@maptalks%2ftransform-control/-/transform-control-0.97.4.tgz#db0f6d677813c9f9ae6638f1d2682ab69f5ae963"
-  integrity sha512-yYylzbYqag7uk4y2jRcjPOwoIFaXwTb5MFdw38jdRp3JFnP8rQLmL2mNjRpZmrzwHIWkEz85td2uS3EJ7eAiKQ==
+"@maptalks/transform-control@0.102.0":
+  version "0.102.0"
+  resolved "http://10.0.3.242:4837/@maptalks%2ftransform-control/-/transform-control-0.102.0.tgz#4e4953b89c8d4c1d8ebb17c94e0581d69b2f9abc"
+  integrity sha512-A+RvArDOYoyD5JmBIur/TVTA2GjldNfZqZqWmWvW2kAOK/nZOqmgMNH2V30jsk9TsNHRtvg5Da14fk/KuriKdw==
   dependencies:
-    "@maptalks/gl" "^0.97.4"
-    "@maptalks/gltf-loader" "^0.97.2"
+    "@maptalks/gl" "0.102.0"
+    "@maptalks/gltf-layer" "0.101.0"
+    "@maptalks/gltf-loader" "0.98.3"
 
-"@maptalks/vector-packer@^0.94.0":
-  version "0.94.0"
-  resolved "http://10.0.3.242:4837/@maptalks%2fvector-packer/-/vector-packer-0.94.0.tgz#ee379f9c3a4dabb026454610d81a5571720dc859"
-  integrity sha512-WCilijBJUmlU84ddOyFfLQqQyzo9wvP5ocm/77+c+hynmIsYWFjbROlrr7dZsqxF+4YIGcZMdhqgIzoDqJCPxQ==
-  dependencies:
-    "@mapbox/point-geometry" "^0.1.0"
-    "@mapbox/shelf-pack" "^3.1.0"
-    "@mapbox/tiny-sdf" "^1.1.0"
-    "@maptalks/feature-filter" "^1.3.0"
-    "@maptalks/function-type" "^1.2.3"
-    "@maptalks/tbn-packer" "^1.4.1"
-    color "^3.0.0"
-    earcut "^2.2.4"
-    gl-matrix "^2.6.1"
-    quickselect "^1.0.0"
-    tinyqueue "^2.0.3"
-
-"@maptalks/video-layer@^0.97.1":
-  version "0.97.4"
-  resolved "http://10.0.3.242:4837/@maptalks%2fvideo-layer/-/video-layer-0.97.4.tgz#790938515ac49cf7af9f5c15f4e59678cb50e89e"
-  integrity sha512-hJpz9yxoq+cy24riXHMmtaP51dkmhhCelLmak9fr6H4ROkne4ijNmCtXwc9X/ZEB2+4HFZxWwN2W/8kGUsmfWQ==
+"@maptalks/video-layer@0.98.3":
+  version "0.98.3"
+  resolved "http://10.0.3.242:4837/@maptalks%2fvideo-layer/-/video-layer-0.98.3.tgz#aab1aa25796088d37b30251944f7d04ef0da3ee6"
+  integrity sha512-ElcYkna4iuJWjM/Zs55Bmqz1MF595/RRxabwVOKLaCP96g/px4sczNfl2pKNpwZhj8KPOJPVP86B/WineplhRg==
   dependencies:
     frustum-intersects "^0.2.4"
 
-"@maptalks/vt-plugin@^0.94.0":
-  version "0.94.0"
-  resolved "http://10.0.3.242:4837/@maptalks%2fvt-plugin/-/vt-plugin-0.94.0.tgz#8db03547f63f4e7e9340f92a459fc89204cb15de"
-  integrity sha512-xAoX2Dp9nmn+rJZSY6qQzFttpcWH0p4BrBUBYqVKpyauwnASqzxUCFAWsoI/GiM/6s1UY0PYVn/LFtGnv37Gpw==
+"@maptalks/vt-plugin@0.96.3":
+  version "0.96.3"
+  resolved "http://10.0.3.242:4837/@maptalks%2fvt-plugin/-/vt-plugin-0.96.3.tgz#ba9967ec3b39d73f1c052189d3551b90450df14e"
+  integrity sha512-ZAeEsdBDGM3dGN6leqY9LkafIDWM9Y68U2rUgQCnJhYBUuQwyOXpmaZgyehDnB2y1Ug5VA+3ev2jRTax7PpF2A==
 
-"@maptalks/vt@^0.94.0":
-  version "0.94.0"
-  resolved "http://10.0.3.242:4837/@maptalks%2fvt/-/vt-0.94.0.tgz#9dccba2b0c36fdb588f2a25613dae13486f629a5"
-  integrity sha512-7kuIQ2gk2VOz3nM1fLc5WQpHhA4U2euq3c+R/suO7iGd4XZ6QasiET4jr2KeB7DNj94aBWZ1LSPLD8igALyyew==
+"@maptalks/vt@0.101.0":
+  version "0.101.0"
+  resolved "http://10.0.3.242:4837/@maptalks%2fvt/-/vt-0.101.0.tgz#fd2299d30da592c4617fce97fc4f7d739e48d1cc"
+  integrity sha512-gf3Z/1rXKOvSSJihFntP9W7sqAzgxl/lGLtMZYsacq23bOXdcyhdC5Eo5l9X+xAbOA8Y2XgPqJH9uq41Vgip8Q==
   dependencies:
     "@mapbox/point-geometry" "^0.1.0"
+    "@mapbox/shelf-pack" "^3.1.0"
     "@mapbox/vector-tile" "^1.3.1"
     "@maptalks/feature-filter" "^1.3.0"
-    "@maptalks/function-type" "^1.2.3"
+    "@maptalks/function-type" "^1.4.0"
     "@maptalks/geojson-bbox" "^1.0.4"
     "@maptalks/geojson-vt" "^3.5.0"
-    "@maptalks/gl" "^0.97.1"
-    "@maptalks/tbn-packer" "^1.4.1"
-    "@maptalks/vector-packer" "^0.94.0"
-    "@maptalks/vt-plugin" "^0.94.0"
+    "@maptalks/gl" "0.102.0"
+    "@maptalks/tbn-packer" "^1.4.5"
+    "@maptalks/vt-plugin" "0.96.3"
     animation-easings "^0.1.0"
     color "^3.0.0"
     earcut "^2.2.4"
     fast-deep-equal "^2.0.1"
-    gl-matrix "^2.6.1"
+    gl-matrix "^3.4.0"
     pbf "^3.2.1"
     point-in-polygon "^1.1.0"
     quickselect "^1.0.0"
@@ -1306,6 +1272,11 @@
   resolved "http://10.0.3.242:4837/@rollup%2frollup-darwin-x64/-/rollup-darwin-x64-4.21.1.tgz#897f8d47b115ea84692a29cf2366899499d4d915"
   integrity sha512-dO0BIz/+5ZdkLZrVgQrDdW7m2RkrLwYTh2YMFG9IpBtlC1x1NPNSXkfczhZieOlOLEqgXOFH3wYHB7PmBtf+Bg==
 
+"@rollup/rollup-darwin-x64@^4.13.0":
+  version "4.24.3"
+  resolved "http://10.0.3.242:4837/@rollup%2frollup-darwin-x64/-/rollup-darwin-x64-4.24.3.tgz#4e98120a1c4cda7d4043ccce72347cee53784140"
+  integrity sha512-KO0pN5x3+uZm1ZXeIfDqwcvnQ9UEGN8JX5ufhmgH5Lz4ujjZMAnxQygZAVGemFWn+ZZC0FQopruV4lqmGMshow==
+
 "@rollup/rollup-linux-arm-gnueabihf@4.21.1":
   version "4.21.1"
   resolved "http://10.0.3.242:4837/@rollup%2frollup-linux-arm-gnueabihf/-/rollup-linux-arm-gnueabihf-4.21.1.tgz#7d1e2a542f3a5744f5c24320067bd5af99ec9d62"
@@ -1345,6 +1316,11 @@
   version "4.21.1"
   resolved "http://10.0.3.242:4837/@rollup%2frollup-linux-x64-gnu/-/rollup-linux-x64-gnu-4.21.1.tgz#790ae96118cc892464e9f10da358c0c8a6b9acdd"
   integrity sha512-kXQVcWqDcDKw0S2E0TmhlTLlUgAmMVqPrJZR+KpH/1ZaZhLSl23GZpQVmawBQGVhyP5WXIsIQ/zqbDBBYmxm5w==
+
+"@rollup/rollup-linux-x64-gnu@^4.13.0":
+  version "4.24.3"
+  resolved "http://10.0.3.242:4837/@rollup%2frollup-linux-x64-gnu/-/rollup-linux-x64-gnu-4.24.3.tgz#e86172a407b2edd41540ec2ae636e497fadccff6"
+  integrity sha512-mnEOh4iE4USSccBOtcrjF5nj+5/zm6NcNhbSEfR3Ot0pxBwvEn5QVUXcuOwwPkapDtGZ6pT02xLoPaNv06w7KQ==
 
 "@rollup/rollup-linux-x64-musl@4.21.1":
   version "4.21.1"
@@ -3684,10 +3660,15 @@ colorette@^2.0.16:
   resolved "http://10.0.3.242:4837/colorette/-/colorette-2.0.20.tgz#9eb793e6833067f7235902fcd3b09917a000a95a"
   integrity sha512-IfEDxwoWIjkeXL1eXcDiow4UbKjhLdq6/EuSVR9GMN7KVH3r9gQ83e73hsz1Nd1T3ijd5xv1wcWRYO+D6kCI2w==
 
-colorin@^0.2.0:
-  version "0.2.0"
-  resolved "http://10.0.3.242:4837/colorin/-/colorin-0.2.0.tgz#5bbd10d7359ce5a93772ba621d0e6199cf1d1a43"
-  integrity sha512-sdsDdBwR1PF5fMABS1p7tyy0LRk4mAkw4BUI+zjXlmhQ9nQnjnHOOe9e099F4FxfJl0DHCbvgabR2w4/zTajyw==
+colorin@^0.5.0:
+  version "0.5.0"
+  resolved "http://10.0.3.242:4837/colorin/-/colorin-0.5.0.tgz#cad0574275bb82d9bcf830a3921113aeb465d043"
+  integrity sha512-gN6fIMCehYUonAhbmm5+ZHeFunG75u77hI2tRlVndNthO6v0wZMV2G2FwYSi8Ws4b4lpFJK1ql2a/MlW9z/Vhg==
+
+colorin@^0.6.0:
+  version "0.6.0"
+  resolved "http://10.0.3.242:4837/colorin/-/colorin-0.6.0.tgz#a92094b040d5126330cb6c599ad93b1ae94ea8c9"
+  integrity sha512-huI54MwKNMP6eypurqzxGf7rvTA3pNWdXZopQbN7v3TDxXYWyyGQ3CtQndNZ2Z0Gy6HDWqA7sRYxbjRDO2FZMA==
 
 command-line-args@^5.0.0:
   version "5.2.1"
@@ -5323,6 +5304,11 @@ gl-matrix@^2.6.1:
   resolved "http://10.0.3.242:4837/gl-matrix/-/gl-matrix-2.8.1.tgz#1c7873448eac61d2cd25803a074e837bd42581a3"
   integrity sha512-0YCjVpE3pS5XWlN3J4X7AiAx65+nqAI54LndtVFnQZB6G/FVLkZH8y8V6R3cIoOQR4pUdfwQGd1iwyoXHJ4Qfw==
 
+gl-matrix@^3.4.0:
+  version "3.4.3"
+  resolved "http://10.0.3.242:4837/gl-matrix/-/gl-matrix-3.4.3.tgz#fc1191e8320009fd4d20e9339595c6041ddc22c9"
+  integrity sha512-wcCp8vu8FT22BnvKVPjXa/ICBWRq/zjFfdofZy1WSpQZpphblv12/bOQLBC1rMM7SGOFS9ltVmKOHil5+Ml7gA==
+
 glob-parent@^5.0.0, glob-parent@~5.1.2:
   version "5.1.2"
   resolved "http://10.0.3.242:4837/glob-parent/-/glob-parent-5.1.2.tgz#869832c58034fe68a4093c17dc15e8340d8401c4"
@@ -6413,6 +6399,11 @@ lie@^3.0.2, lie@~3.3.0:
   dependencies:
     immediate "~3.0.5"
 
+lineclip@^1.1.5:
+  version "1.1.5"
+  resolved "http://10.0.3.242:4837/lineclip/-/lineclip-1.1.5.tgz#2bf26067d94354feabf91e42768236db5616fd13"
+  integrity sha1-K/JgZ9lDVP6r+R5CdoI221YW/RM=
+
 lines-and-columns@^1.1.6:
   version "1.2.4"
   resolved "http://10.0.3.242:4837/lines-and-columns/-/lines-and-columns-1.2.4.tgz#eca284f75d2965079309dc0ad9255abb2ebc1632"
@@ -6640,6 +6631,21 @@ map-obj@^4.0.0:
   resolved "http://10.0.3.242:4837/map-obj/-/map-obj-4.3.0.tgz#9304f906e93faae70880da102a9f1df0ea8bb05a"
   integrity sha512-hdN1wVrZbb29eBGiGjJbeP8JbKjq1urkHJ/LIP/NY48MZ1QVXUsQBV1G1zvYFHn1XE06cwjBsOI2K3Ulnj1YXQ==
 
+maptalks-gl@^0.103.0:
+  version "0.103.0"
+  resolved "http://10.0.3.242:4837/maptalks-gl/-/maptalks-gl-0.103.0.tgz#f0912352f4f2d0aba12f191d2e82f84dc0d2fbf9"
+  integrity sha512-oXIz0Ja7cld4NKImfLCf8i52eCfutpaS3dDUN1EvKhOwbQ/OoiCKO7IA0tr6Ut9WN+RHftbLAx06XRL564WiKg==
+  dependencies:
+    "@maptalks/3dtiles" "0.102.0"
+    "@maptalks/analysis" "0.98.3"
+    "@maptalks/gl" "0.102.0"
+    "@maptalks/gltf-layer" "0.101.0"
+    "@maptalks/msd-json-loader" "^0.1.0"
+    "@maptalks/transform-control" "0.102.0"
+    "@maptalks/video-layer" "0.98.3"
+    "@maptalks/vt" "0.101.0"
+    maptalks "^1.0.0-rc.39"
+
 maptalks.markercluster@^0.8.8:
   version "0.8.8"
   resolved "http://10.0.3.242:4837/maptalks.markercluster/-/maptalks.markercluster-0.8.8.tgz#38b30c8fa6f7e0e4a8749a27735f0615bcea7c95"
@@ -6653,17 +6659,21 @@ maptalks.three@0.38.1:
     deyihu-geometry-extrude "0.1.10"
     poly-extrude "^0.3.0"
 
-maptalks@1.0.0-rc.32:
-  version "1.0.0-rc.32"
-  resolved "http://10.0.3.242:4837/maptalks/-/maptalks-1.0.0-rc.32.tgz#6df46c05440659fc3358ec4d1bbb32b70727a764"
-  integrity sha512-Q2SJa9sLCHXKIS//XbOYC2JUWRBhAL0izFjQFD8xyOfUuj9udq5D5+B2CXl6S5zj5gYyWRBbmeYgylD74/wuGg==
+maptalks@^1.0.0-rc.39:
+  version "1.0.0-rc.39"
+  resolved "http://10.0.3.242:4837/maptalks/-/maptalks-1.0.0-rc.39.tgz#5ef3f93c8feaa5ac67187e84720cc3e7c5c6baf3"
+  integrity sha512-zaPHJzK1PstvahMVSb9fzLTHSy7tlJU07oqmyzazJGee4oCdEa7p/eWiFtSMkf9Px4+qE12BjsKNTolW1WoZsw==
   dependencies:
     "@maptalks/feature-filter" "^1.3.0"
-    "@maptalks/function-type" "^1.3.1"
+    "@maptalks/function-type" "^1.4.0"
+    colorin "^0.6.0"
     frustum-intersects "^0.1.0"
+    lineclip "^1.1.5"
     rbush "^2.0.2"
     simplify-js "^1.2.1"
-    zousan "^2.3.3"
+  optionalDependencies:
+    "@rollup/rollup-darwin-x64" "^4.13.0"
+    "@rollup/rollup-linux-x64-gnu" "^4.13.0"
 
 mark.js@8.11.1:
   version "8.11.1"
@@ -8312,7 +8322,7 @@ string-template@1.0.0:
   resolved "http://10.0.3.242:4837/string-template/-/string-template-1.0.0.tgz#9e9f2233dc00f218718ec379a28a5673ecca8b96"
   integrity sha1-np8iM9wA8hhxjsN5oopWc+zKi5Y=
 
-"string-width-cjs@npm:string-width@^4.2.0":
+"string-width-cjs@npm:string-width@^4.2.0", string-width@^4.1.0, string-width@^4.2.0, string-width@^4.2.3:
   version "4.2.3"
   resolved "http://10.0.3.242:4837/string-width/-/string-width-4.2.3.tgz#269c7117d27b05ad2e536830a8ec895ef9c6d010"
   integrity sha512-wKyQRQpjJ0sIp62ErSZdGsjMJWsap5oRNihHhu6G7JVO/9jIB6UyevL+tXuOqrng8j/cxKTWyWUwvSTriiZz/g==
@@ -8328,15 +8338,6 @@ string-width@^2.1.0:
   dependencies:
     is-fullwidth-code-point "^2.0.0"
     strip-ansi "^4.0.0"
-
-string-width@^4.1.0, string-width@^4.2.0, string-width@^4.2.3:
-  version "4.2.3"
-  resolved "http://10.0.3.242:4837/string-width/-/string-width-4.2.3.tgz#269c7117d27b05ad2e536830a8ec895ef9c6d010"
-  integrity sha512-wKyQRQpjJ0sIp62ErSZdGsjMJWsap5oRNihHhu6G7JVO/9jIB6UyevL+tXuOqrng8j/cxKTWyWUwvSTriiZz/g==
-  dependencies:
-    emoji-regex "^8.0.0"
-    is-fullwidth-code-point "^3.0.0"
-    strip-ansi "^6.0.1"
 
 string-width@^5.0.1, string-width@^5.1.2:
   version "5.1.2"
@@ -8410,7 +8411,7 @@ stringz@2.1.0:
   dependencies:
     char-regex "^1.0.2"
 
-"strip-ansi-cjs@npm:strip-ansi@^6.0.1":
+"strip-ansi-cjs@npm:strip-ansi@^6.0.1", strip-ansi@^6.0.0, strip-ansi@^6.0.1:
   version "6.0.1"
   resolved "http://10.0.3.242:4837/strip-ansi/-/strip-ansi-6.0.1.tgz#9e26c63d30f53443e9489495b2105d37b67a85d9"
   integrity sha512-Y38VPSHcqkFrCpFnQ9vuSXmquuv5oXOKpGeT6aGrr3o3Gc9AlVa6JBfUSOCnbxGGZF+/0ooI7KrPuUSztUdU5A==
@@ -8430,13 +8431,6 @@ strip-ansi@^5.1.0:
   integrity sha512-DuRs1gKbBqsMKIZlrffwlug8MHkcnpjs5VPmL1PAh+mA30U0DTotfDZ0d2UUsXpPmPmMMJ6W773MaA3J+lbiWA==
   dependencies:
     ansi-regex "^4.1.0"
-
-strip-ansi@^6.0.0, strip-ansi@^6.0.1:
-  version "6.0.1"
-  resolved "http://10.0.3.242:4837/strip-ansi/-/strip-ansi-6.0.1.tgz#9e26c63d30f53443e9489495b2105d37b67a85d9"
-  integrity sha512-Y38VPSHcqkFrCpFnQ9vuSXmquuv5oXOKpGeT6aGrr3o3Gc9AlVa6JBfUSOCnbxGGZF+/0ooI7KrPuUSztUdU5A==
-  dependencies:
-    ansi-regex "^5.0.1"
 
 strip-ansi@^7.0.1:
   version "7.1.0"
@@ -9157,7 +9151,7 @@ wordwrapjs@^3.0.0:
     reduce-flatten "^1.0.1"
     typical "^2.6.1"
 
-"wrap-ansi-cjs@npm:wrap-ansi@^7.0.0":
+"wrap-ansi-cjs@npm:wrap-ansi@^7.0.0", wrap-ansi@^7.0.0:
   version "7.0.0"
   resolved "http://10.0.3.242:4837/wrap-ansi/-/wrap-ansi-7.0.0.tgz#67e145cff510a6a6984bdf1152911d69d2eb9e43"
   integrity sha512-YVGIj2kamLSTxw6NsZjoBxfSwsn0ycdesmc4p+Q21c5zPuZ1pl+NfxVdxPtdHvmNVOQ6XSYG4AUtyt/Fi7D16Q==
@@ -9170,15 +9164,6 @@ wrap-ansi@^6.2.0:
   version "6.2.0"
   resolved "http://10.0.3.242:4837/wrap-ansi/-/wrap-ansi-6.2.0.tgz#e9393ba07102e6c91a3b221478f0257cd2856e53"
   integrity sha512-r6lPcBGxZXlIcymEu7InxDMhdW0KDxpLgoFLcguasxCaJ/SOIZwINatK9KY/tf+ZrlywOKU0UDj3ATXUBfxJXA==
-  dependencies:
-    ansi-styles "^4.0.0"
-    string-width "^4.1.0"
-    strip-ansi "^6.0.0"
-
-wrap-ansi@^7.0.0:
-  version "7.0.0"
-  resolved "http://10.0.3.242:4837/wrap-ansi/-/wrap-ansi-7.0.0.tgz#67e145cff510a6a6984bdf1152911d69d2eb9e43"
-  integrity sha512-YVGIj2kamLSTxw6NsZjoBxfSwsn0ycdesmc4p+Q21c5zPuZ1pl+NfxVdxPtdHvmNVOQ6XSYG4AUtyt/Fi7D16Q==
   dependencies:
     ansi-styles "^4.0.0"
     string-width "^4.1.0"
@@ -9280,11 +9265,6 @@ yocto-queue@^0.1.0:
   version "0.1.0"
   resolved "http://10.0.3.242:4837/yocto-queue/-/yocto-queue-0.1.0.tgz#0294eb3dee05028d31ee1a5fa2c556a6aaf10a1b"
   integrity sha512-rVksvsnNCdJ/ohGc6xgPwyN8eheCxsiLM8mxuE/t/mOVqJewPuO1miLpTHQiRgTKCLexL4MeAFVagts7HmNZ2Q==
-
-zousan@^2.3.3:
-  version "2.5.1"
-  resolved "http://10.0.3.242:4837/zousan/-/zousan-2.5.1.tgz#514a8aad3cbba412fb59a4e0ebaffdd72e2dd4c6"
-  integrity sha512-ZER+1EJNPHs9G3I6kTqhTmeqPjdU8XoaSIFzaUcSWmxcZBeXMuf5LM6Ih8LLNlQ46wg2Au+3ayn7KgjklVnOfA==
 
 zrender@5.1.1:
   version "5.1.1"
