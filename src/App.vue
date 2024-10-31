@@ -25,9 +25,9 @@ const store = useStore();
 // 路由白名单
 // 获取菜单列表
 const getMenuTree = () => {
-  const { userTree, infoByApplication } = store.state.active;
   const token = getToken();
-  if (!userTree && token && !infoByApplication) {
+  const userInfo = localStorage.getItem('userInfo');
+  if (token && userInfo) {
     getUserMenuTree().then((res) => {
       const { result, code } = res.data;
       if (code === 200) {
