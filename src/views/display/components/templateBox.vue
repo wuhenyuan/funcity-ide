@@ -25,8 +25,20 @@
                 />
                 <img class="main-list-img" v-else src="@img/bg/default_content_item.png" alt="" />
                 <div class="content__menu flex-row" v-show="key._menu">
-                  <div class="content__btn" @click="handleViews(key)">预览</div>
-                  <div class="content__btn" @click="handleEdits(key)">创建</div>
+                  <div
+                    class="content__btn"
+                    v-if="state.userTree.includes('预览')"
+                    @click="handleViews(key)"
+                  >
+                    预览
+                  </div>
+                  <div
+                    class="content__btn"
+                    v-if="state.userTree.includes('创建')"
+                    @click="handleEdits(key)"
+                  >
+                    创建
+                  </div>
                 </div>
               </div>
               <div class="flex main-list-footer">
@@ -60,8 +72,20 @@
             />
             <img class="main-list-img" v-else src="@img/bg/default_content_item.png" alt="" />
             <div class="content__menu flex-row" v-show="key._menu">
-              <div class="content__btn" @click="handleViews(key)">预览</div>
-              <div class="content__btn" @click="handleEdits(key)">创建</div>
+              <div
+                class="content__btn"
+                v-if="state.userTree.includes('预览')"
+                @click="handleViews(key)"
+              >
+                预览
+              </div>
+              <div
+                class="content__btn"
+                v-if="state.userTree.includes('创建')"
+                @click="handleEdits(key)"
+              >
+                创建
+              </div>
             </div>
           </div>
           <div class="flex main-list-footer">
@@ -83,7 +107,8 @@
 </template>
 
 <script setup>
-import { onMounted, reactive, defineEmits, defineProps, ref } from 'vue';
+import { onMounted, reactive, defineEmits, defineProps, ref, watch, nextTick } from 'vue';
+import { useStore } from 'vuex';
 import { useRouter } from 'vue-router';
 import { getCityScenesList } from '@/api/display';
 import { getCityScenesSend } from '@/api/visual';
@@ -92,12 +117,14 @@ import { setMinioUrl } from '@/config';
 import { roleEquitiesMessage } from '@/option/applicationConfig';
 
 const router = useRouter();
+const store = useStore();
 const props = defineProps({
   modelValue: { type: Boolean, default: false }
 });
 const showMore = ref(props.modelValue);
 const state = reactive({
   list: [],
+  userTree: [],
   currentIndex: 0,
   moreList: [],
   search: '',
@@ -168,8 +195,25 @@ const handleEdits = (params) => {
     }
   });
 };
+watch(
+  () => store.state.active.userTree,
+  (n) => {
+    const selectedTemp = n.children.find((item) => item.name === 'selectTemp');
+    selectedTemp.children.forEach((item) => {
+      state.userTree.push(item.name);
+    });
+  }
+);
 onMounted(() => {
-  getList();
+  nextTick(() => {
+    getList();
+    // const selectedTemp = store.state.active.userTree.children.find(
+    //   (item) => item.name === 'selectedTemp'
+    // );
+    // selectedTemp.children.forEach((item) => {
+    //   state.userTree.push(item.name);
+    // });
+  });
 });
 </script>
 
