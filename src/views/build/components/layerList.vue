@@ -25,9 +25,10 @@
         <div class="node-info flex flex-center">
           <span
             style="padding-right: 10px"
+            v-if="userTree.includes('显隐')"
             :class="`iconfont ${node.data.enable ? 'iconfont-yanjing' : 'iconfont-biyanjing'}`"
             @click.stop="handleVisible(node)"
-          ></span>
+          />
           <span :class="`node-icon iconfont ${layers.getNodeIcon(data)}`"></span>
           <!-- 名称修改 -->
           <ft-input
@@ -36,7 +37,7 @@
             v-model="state.editableNode.name"
             @change="handleChangeLabel(state.editableNode)"
             @blur="state.editableNode = null"
-          ></ft-input>
+          />
           <span
             class="node-label text-overflow"
             :id="node.data.id"
@@ -46,7 +47,7 @@
             {{ node.label }}
           </span>
         </div>
-        <span v-show="state.isMouseId === data.id && node.level !== 1">
+        <span v-show="state.isMouseId === data.id && node.level !== 1 && userTree.includes('定位')">
           <span
             @click.stop="handlePosition(data, node)"
             class="icon-item iconfont iconfont-position fs-14"
@@ -75,6 +76,10 @@ const props = defineProps({
   child: {
     type: Boolean,
     default: false
+  },
+  userTree: {
+    type: Array,
+    default: () => []
   }
 });
 const treeRef = ref(null);

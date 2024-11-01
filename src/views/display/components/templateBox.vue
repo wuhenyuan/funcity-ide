@@ -198,8 +198,8 @@ const handleEdits = (params) => {
 watch(
   () => store.state.active.userTree,
   (n) => {
-    const selectedTemp = n.children.find((item) => item.name === 'selectTemp');
-    selectedTemp.children.forEach((item) => {
+    const selectedTemp = n.children.find((item) => item.name === 'templateBox');
+    selectedTemp?.children.forEach((item) => {
       state.userTree.push(item.name);
     });
   }

@@ -79,10 +79,10 @@
             :class="`iconfont fs-14 iconfont-${item.icon}`"
             :title="item.title"
             @click="handleClickBtn(item)"
-            :disabled="item.disabled"
+            :disabled="item.disabled || !state.userTree.includes(item.title)"
           ></i>
         </div>
-        <layerListCom :list="state.layerList"></layerListCom>
+        <layerListCom :list="state.layerList" :userTree="state.userTree"></layerListCom>
       </el-tab-pane>
       <!-- <el-tab-pane name="历史记录" label="历史记录">
         <div class="history-content">
@@ -173,11 +173,13 @@ const state = reactive({
   ],
   layerList: props.data,
   historyList: [],
-  historyActive: null
+  historyActive: null,
+  userTree: []
 });
 // 底部按钮点击
 const handleClickBtn = (params) => {
   if (params.disabled) return;
+  if (!state.userTree.includes(params.title)) return;
   if (!params.disabled) emits('handleBtn', params);
 };
 const handleChange = (params) => {
@@ -412,6 +414,15 @@ const handleContentMenu = (e, data) => {
   handleClickType('list', data);
   state.contentMenuPosition = { layerX: e.layerX, layerY: e.layerY, data };
 };
+watch(
+  () => store.state.active.userTree,
+  (n) => {
+    const layerDrawerRole = n.children.find((item) => item.name === 'layerDrawer');
+    layerDrawerRole?.children.forEach((item) => {
+      state.userTree.push(item.name);
+    });
+  }
+);
 onMounted(() => {
   nextTick(() => {
     window.addEventListener('click', (e) => {

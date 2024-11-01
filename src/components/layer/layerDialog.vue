@@ -277,9 +277,9 @@ onMounted(() => {
     });
   });
   const addDialogMenu = store.state.active.userTree.children.find(
-    (item) => item.name === 'addDialog'
+    (item) => item.name === 'addScene'
   );
-  addDialogMenu.children.forEach((item) => {
+  addDialogMenu?.children.forEach((item) => {
     state.userTree.push(item.name);
   });
 });
