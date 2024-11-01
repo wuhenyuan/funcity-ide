@@ -674,6 +674,8 @@ const buildMethod = {
         console.log('%c [ res ]-575', 'font-size:13px; background:#77ea8f; color:#bbffd3;', res);
       });
     }
+    // 避免初次进入状态时多复制一次图层
+    state.isAddCustom = false;
   },
   // 初始化左侧树数据
   // eslint-disable-next-line sonarjs/cognitive-complexity
