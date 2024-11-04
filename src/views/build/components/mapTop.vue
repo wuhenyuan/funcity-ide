@@ -87,9 +87,9 @@
         </div>
         <div class="menu-operation flex flex-center">
           <div
-            :class="[`menu-operation-item`, { active: item.active }]"
+            :class="[`menu-operation-item`, { active: item.active, disabled: item?.show }]"
             :title="item.label"
-            v-for="item in state.headData.showCommon"
+            v-for="item in state.headData.common"
             :key="item.id"
             @click="handleMenu(item)"
           >
@@ -216,11 +216,16 @@ watch(
 watch(
   () => store.state.active.autoSavePic,
   (n) => {
-    if (n) {
-      state.headData.showCommon = [...state.headData.common.filter((item) => item.id !== 4)];
-    } else {
-      state.headData.showCommon = [...state.headData.common];
-    }
+    state.headData.common.forEach((item, index) => {
+      if (item.label === '保存缩略图') {
+        state.headData.common[index].show = n;
+      }
+    });
+    // if (n) {
+    //   state.headData.showCommon = [...state.headData.common.filter((item) => item.id !== 4)];
+    // } else {
+    //   state.headData.showCommon = [...state.headData.common];
+    // }
   },
   { immediate: true }
 );
@@ -231,7 +236,7 @@ watch(
     state.isFullScreen = status;
     document.getElementById('build-container').style.height = status ? `100%` : `calc(100% - 60px)`;
     state.headData.common.forEach((item, index) => {
-      if (item.id <= 2) {
+      if (item.label === '左侧栏' || item.label === '右侧栏') {
         state.headData.common[index].active = status;
         handleMenu(item, 'isSide');
       }
@@ -340,6 +345,9 @@ onBeforeUnmount(() => {
           &.active {
             background: var(--system-linear-color);
             color: #fff;
+          }
+          &.disabled {
+            display: none;
           }
         }
       }

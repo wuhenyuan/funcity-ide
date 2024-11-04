@@ -116,11 +116,6 @@ const layers = {
         ? item.layers
             .filter((key) => key.fileName !== '区划')
             .map((subItem) => {
-              console.log(
-                '%c [ subItem ]-114',
-                'font-size:13px; background:#275603; color:#6b9a47;',
-                subItem
-              );
               return typeof subItem === 'string' ? JSON.parse(subItem) : subItem;
             })
         : [];
