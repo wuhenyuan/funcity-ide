@@ -37,6 +37,7 @@
         <div class="lat">纬度：{{ state.mapCenter.center[1] }}</div>
         <div class="pitch">俯仰角：{{ state.mapCenter.pitch.toFixed(2) }}</div>
         <div class="bearing">指北针角度：{{ round(state.mapCenter.bearing, 2) }}</div>
+        <div class="bearing">层级：{{ ceil(state.mapCenter.zoom, 1) }}</div>
       </div>
       <div
         :class="`menu params manage-property vivify ${
@@ -149,7 +150,7 @@ import { formatDate, uuid, mergeData } from '@/utils/util';
 import { downloadBase64Image, base64ToFile, exportFileJSON } from '@/utils/file';
 import { getActive, setActive } from '@/utils/auth';
 import useFrontToMap from '@/hooks/useFrontToMap';
-import { round } from 'lodash';
+import { ceil, round } from 'lodash';
 import { addEventListener } from '@/funcity/core/eventHandle/eventHandle';
 import {
   PointGeojsonRightOptions,
@@ -395,7 +396,9 @@ const funcityMethod = {
     // 传值
     state.envData = envManager;
     state.targetMap = map;
-
+    map.on('zooming zoomend', (e) => {
+      state.mapCenter.zoom = e.to;
+    });
     window.funcity = funcity;
     return funcity;
   },

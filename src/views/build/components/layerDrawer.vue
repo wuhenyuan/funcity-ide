@@ -176,7 +176,7 @@ const state = reactive({
   historyActive: null,
   userTree: []
 });
-// 底部按钮点击
+// 顶部按钮点击
 const handleClickBtn = (params) => {
   if (params.disabled) return;
   if (!state.userTree.includes(params.title)) return;

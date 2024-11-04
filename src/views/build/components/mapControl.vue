@@ -46,7 +46,7 @@ const state = reactive({
     { id: 2, name: '放大', icon: 'iconfont-addIcon', disabled: false },
     { id: 3, name: '缩小', icon: 'iconfont-subtract', disabled: false },
     { id: 4, name: '默认视角', icon: 'iconfont-shuaxin', disabled: false },
-    { id: 5, name: '层级', icon: '', label: 16, disabled: false },
+    // { id: 5, name: '层级', icon: '', label: 16, disabled: false },
     { id: 6, name: '全屏', info: 'screen', icon: `iconfont-full-screen`, disabled: false },
     { id: 7, name: '测量距离', isActive: false, icon: `iconfont-celiang`, disabled: false },
     { id: 8, name: '测量面积', isActive: false, icon: `iconfont-celiangmianji`, disabled: false }
@@ -68,7 +68,6 @@ const toggleFullScreen = () => {
   if (screenfull.isEnabled) {
     screenfull.toggle();
     state.isFullscreen = !screenfull.isFullscreen;
-
     const fullScreenItem = state.list.find((item) => item.info === 'screen');
     fullScreenItem.name = state.isFullscreen ? '退出全屏' : '全屏';
     fullScreenItem.icon = state.isFullscreen ? 'iconfont-tuichuquanping' : 'iconfont-full-screen';
@@ -102,14 +101,10 @@ const defaultScene = () => {
   return true;
 };
 const handleClick = (e) => {
-  // 如果当前属性含有isActive 则进行赋值 否则赋值为false
-  if (state.list.find((item) => item.isActive === true)) {
-    state.list.find((item) => item.isActive === true).isActive = false;
-  }
-  // eslint-disable-next-line no-prototype-builtins
-  if (e.hasOwnProperty('isActive')) {
+  if (typeof e.isActive !== 'undefined') {
     e.isActive = !e.isActive;
   }
+
   switch (e.name) {
     case '指北针':
       bearingChange(0);
@@ -146,12 +141,6 @@ watch(
   () => props.targetMap,
   (n) => {
     if (n && !isWatchZoom.value) {
-      const map = n;
-      map.on('zooming', () => {
-        state.list.forEach((item, index) => {
-          if (item.name === '层级') state.list[index].label = Number(map.getZoom().toFixed(1));
-        });
-      });
       isWatchZoom.value = true;
     }
   },
@@ -169,8 +158,9 @@ const handlerFullScreen = () => {
   // 取消全屏 当前为F11且处于全屏状态
   if (!document.fullscreenElement) {
     state.isFullscreen = false;
-    state.list[5].name = '全屏';
-    state.list[5].icon = `iconfont-full-screen`;
+    const index = state.list.findIndex((item) => item.info === 'screen');
+    state.list[index].name = '全屏';
+    state.list[index].icon = `iconfont-full-screen`;
     store.commit('updateActiveField', {
       fields: ['isFullScreen'],
       values: [{ status: state.isFullscreen, time: new Date().getTime() }]
@@ -180,12 +170,15 @@ const handlerFullScreen = () => {
 };
 // 监听双击事件
 const doubleClick = () => {
-  if (state.list[6].isActive) {
-    handleClick({ ...state.list[6], isActive: true });
-  }
-  if (state.list[7].isActive) {
-    handleClick({ ...state.list[7], isActive: true });
-  }
+  const isActive = state.list.reduce((acc, item) => {
+    if (item.isActive) {
+      acc.push(item);
+    }
+    return acc;
+  }, []);
+  if (!isActive.length) return;
+  const index = state.list.findIndex((item) => item.id === isActive[0].id);
+  handleClick(state.list[index]);
 };
 onMounted(() => {
   nextTick(() => {

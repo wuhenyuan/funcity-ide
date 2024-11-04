@@ -2,6 +2,16 @@ import { ElMessageBox } from 'element-plus';
 import { getVisualAssetUsedSize } from '@/api/build';
 
 const { VITE_APP_WEBSITE_PAY } = process.env;
+
+// 用户角色
+export const userRole = {
+  企业版: 0,
+  专业版: 1,
+  标准版: 2,
+  城市内部角色: 3,
+  免费角色: 4,
+  城市管理员: 5
+};
 /**
  * 卡点提示
  */
