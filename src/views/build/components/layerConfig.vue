@@ -26,6 +26,7 @@
         "
       >
         <div class="role-lock">
+          <img class="role-img" src="@/assets/images/expired-needVIP.png" alt="" />
           <p>场景中应用了VIP效果模板 该功能无法使用</p>
           <div class="role-button">
             <el-button class="purple getRole" type="primary" @click="getVIPRole">
@@ -3755,6 +3756,11 @@ watch(
   overflow: hidden;
 }
 .role-lock {
+  margin-top: 100px;
+  .role-img {
+    margin: 0 auto;
+    display: block;
+  }
   p {
     width: 150px;
     height: 40px;
