@@ -140,6 +140,7 @@ const getCameraView = () => {
   if (!state.viewSaving && isChanged) {
     emit('saveViewer', state.mapCenter);
   }
+  window.funcity.defaultView = state.mapCenter;
 };
 
 const handleSave = (name, childName, val) => {

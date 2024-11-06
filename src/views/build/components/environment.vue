@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-31 14:20:50
- * @LastEditTime: 2024-06-24 17:37:23
+ * @LastEditTime: 2024-11-06 11:39:33
  * @LastEditors: chris.c Chris.C@frontop.cn
  * @Description: 场景设置
  * @FilePath: \funcity-ide\src\views\build\components\environment.vue
@@ -500,7 +500,8 @@ const getCameraView = (type) => {
         ...cache
       };
     }
-
+    // eslint-disable-next-line prefer-destructuring
+    window.funcity.defaultView = state.viewsConfig.roams[0];
     handleUpdate();
   }
 };

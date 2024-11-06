@@ -3,7 +3,7 @@
  * @Autor: cy
  * @Date: 2023-12-01 15:40:35
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-08-29 17:05:18
+ * @LastEditTime: 2024-11-04 10:12:57
  */
 /* eslint-disable sonarjs/no-identical-functions */
 import * as maptalks from 'maptalks';
@@ -252,6 +252,9 @@ class FTTileLayer {
       zIndex: (this.options.zIndex ?? this.options.rightSideOptions.zIndex) || 0,
       visible: this.options.enable
     };
+    if (this.options.rightSideOptions.crs.includes('4326')) {
+      opts.tileSystem = [1, -1, -180, 90];
+    }
     this.tileLayer = new maptalks.TileLayer(
       this.options.id ? this.options.id : generateRandom(),
       opts
