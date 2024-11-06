@@ -135,7 +135,7 @@ const exportSubmit = () => {
               duration: 5000 // 显示时间, 毫秒。设为 0 则不会自动关闭
             });
           } else {
-            roleEquitiesMessage({ msg: message, btn: '立即升级' });
+            roleEquitiesMessage({ msg: message, btn: '立即升级', cancelBtn: '取消' });
           }
         });
         emit('closeExport');

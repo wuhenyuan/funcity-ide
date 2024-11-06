@@ -91,6 +91,7 @@
                 :pointKey="state.pointKey"
                 :disabled="state.isSceneStatus"
                 :name="state.layerConfig.name"
+                @changeTemplate="handleFreeEffect"
               />
             </template>
           </el-tab-pane>
@@ -160,6 +161,8 @@ import {
 import { getLayerDataType } from '@/funcity/config';
 // import GeoJsonDecryptor from '@/funcity/utils/GeoJsonDecryptor';
 import projectSetting from '@/components/layer/projectSetting.vue';
+import { getRoleRight } from '@/api/login';
+import { roleEquitiesMessage } from '@/option/applicationConfig';
 import * as funcityIde from '../../funcity';
 // 全局代理的数据
 const dom = ref();
@@ -870,7 +873,10 @@ const buildMethod = {
         const { code, result } = res.data;
         if (code !== 200 || !result) return;
         state.cityResult = JSON.parse(result.mapJson);
-
+        store.commit('updateActiveField', {
+          fields: ['needRole'],
+          values: [result.needRole]
+        });
         if (window.funcity && window.funcity.map) {
           window.funcity.switchStyle(state, state.layers, state.cityResult, () => {
             state.layers.forEach((item) => {
@@ -1021,9 +1027,41 @@ const buildMethod = {
     }
   }
 };
+// 切换免费效果模板
+const handleFreeEffect = () => {
+  store.commit('updateActiveField', {
+    fields: ['styleType'],
+    values: [1]
+  });
+  buildMethod.getCityStyle({ id: 1 }, false);
+  state.cityTemplate.template[0].list = [
+    {
+      createdBy: null,
+      createdTime: null,
+      updatedBy: null,
+      updatedTime: null,
+      id: 1,
+      userId: null,
+      name: '写实',
+      code: null,
+      picPath: 'version-test/cityScene/1407969133/d549fa45-4f4c-402e-866b-18466b6ec6c9.png',
+      version: null,
+      sortNo: null,
+      mapJson: null,
+      mapBundleJson: null,
+      needRole: 'free',
+      level: null,
+      isPersonal: null,
+      isDefault: true,
+      orderNum: null
+    }
+  ];
+};
 
+// eslint-disable-next-line sonarjs/cognitive-complexity
 const handleMenu = (params) => {
   if (state.isSceneStatus) state.isSceneStatus = false;
+  let userRole = null;
   switch (params.label) {
     case '左侧栏':
       state.layerDrawer = params.active;
@@ -1057,8 +1095,35 @@ const handleMenu = (params) => {
       window.open(`${process.env.VITE_APP_PUBLIC_PATH}cityView/${state.id}`, '_blank');
       break;
     case '导至大屏':
-      if (store.state.active.viewSaving) handleSaveViewer();
-      buildMethod.exportToScrene();
+      getRoleRight().then((res) => {
+        const { result, code, message } = res.data;
+        if (code === 200) {
+          store.commit('updateActiveField', {
+            fields: ['infoByApplication'],
+            values: [result]
+          });
+        } else {
+          ElMessage.error(message);
+        }
+      });
+      userRole = store.state.active.infoByApplication.userInfo.roleAuthorizationList.find(
+        (item) => item.applicationCode === 'City'
+      );
+      if (userRole && userRole.roleName === '免费版' && store.state.active.needRole === 'vip') {
+        roleEquitiesMessage(
+          {
+            msg: '场景中应用了VIP效果模版，该功能无法使用',
+            btn: '获取VIP权限',
+            cancelBtn: '切换免费效果模版'
+          },
+          () => {
+            handleFreeEffect();
+          }
+        );
+      } else {
+        if (store.state.active.viewSaving) handleSaveViewer();
+        buildMethod.exportToScrene();
+      }
       break;
     case '效果模板':
       state.activeMenu = state.activeMenu === 'effect' ? 'scene' : 'effect';

@@ -534,6 +534,25 @@ const handleDeleteBatch = () => {
       ElMessage.warning('已取消');
     });
 };
+const isVIPTemp = (params) => {
+  const userRole = store.state.active.infoByApplication.userInfo.roleAuthorizationList.find(
+    (item) => item.applicationCode === 'City'
+  );
+  if (userRole && userRole.roleName === '免费版' && params.type === 4) {
+    roleEquitiesMessage(
+      {
+        msg: '场景中应用了VIP效果模版，该功能无法使用',
+        btn: '获取VIP权限',
+        cancelBtn: '切换免费效果模版'
+      },
+      () => {
+        handleEdits(params);
+      }
+    );
+  } else {
+    state.isRelease = true;
+  }
+};
 const handleUtils = (params, index, type) => {
   const data = ['分享', '传送', '复制', '导出'];
   if (data.some((item) => item === type) && isDev.value) {
@@ -543,7 +562,7 @@ const handleUtils = (params, index, type) => {
   state.activeIndex = index;
   switch (type) {
     case '发布':
-      state.isRelease = true;
+      isVIPTemp(params);
       break;
     case '分享':
       state.isShare = true;

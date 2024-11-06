@@ -100,7 +100,8 @@ const handleSubmit = () => {
   if (cityScenesNum <= total) {
     roleEquitiesMessage({
       msg: `当前该用户【${userInfo.userName}】已无创建City次数！`,
-      btn: '立即升级'
+      btn: '立即升级',
+      cancelBtn: '取消'
     });
     handleClose();
     return;
@@ -125,7 +126,8 @@ const handleSubmit = () => {
     if (res.data.code === 985) {
       roleEquitiesMessage({
         msg: `${res.data.message}`,
-        btn: '立即升级'
+        btn: '立即升级',
+        cancelBtn: '取消'
       });
     }
     emits('close', false);

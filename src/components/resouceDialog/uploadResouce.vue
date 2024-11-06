@@ -403,7 +403,7 @@ const handleSubmit = () => {
         });
       });
     } else if (code === 986) {
-      roleEquitiesMessage({ msg: res.data.message, btn: '立即升级' });
+      roleEquitiesMessage({ msg: res.data.message, btn: '立即升级', cancelBtn: '取消' });
     } else {
       ElMessage.error(res.data.message);
     }

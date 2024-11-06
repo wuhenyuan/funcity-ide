@@ -189,7 +189,7 @@ const handleEdits = (params) => {
     if (code === 200) {
       router.push({ path: `/cityBuild/${result.id}` });
     } else if (code === 985) {
-      roleEquitiesMessage({ msg: message, btn: '立即升级' });
+      roleEquitiesMessage({ msg: message, btn: '立即升级', cancelBtn: '取消' });
     } else {
       ElMessage.warning('获取模板失败！');
     }
