@@ -1,4 +1,5 @@
 import { BaseObject } from 'maptalks.three';
+import { Extent } from 'maptalks-gl';
 import {
   // Mesh,
   // Vector3,
@@ -22,6 +23,7 @@ import {
   // Group,
   // SRGBColorSpace
 } from '../lib/three144';
+import { setMinioUrl } from '../config';
 // import lightSpot from '../data/texture/lightSpot1.png';
 // import { MathTool } from '../utils';
 // import { de } from 'element-plus/es/locale/index.mjs';
@@ -29,26 +31,26 @@ import {
 export default class EffectPlane extends BaseObject {
   constructor(threelayer, config) {
     super();
-    this.isSpaceEffectNode = true; // 标识
-    this.geometry = undefined;
-    this.layer = threelayer;
-    this._range = config.range ? config.range : 10;
-    this.center = config.center ? config.center : [113.32239, 23.1318];
-    this._type = config.type || 'img';
-    this._videoUrl = config.videoUrl || '';
-    this._imgurl = config.imgurl || '';
-    this._opacity = config.opacity || config.opacity === 0 ? config.opacity : 1;
-    this._imgRepeat = config.imgRepeat || 1;
-
     this._initOptions({
       layer: threelayer,
       ...config,
       maxZoom: config.maxZoom,
       minZoom: config.minZoom
     });
+    this.isSpaceEffectNode = true; // 标识
+    this.geometry = undefined;
+    this._range = config.range ? config.range : 10;
+    this.center = config.center ? config.center : [113.32239, 23.1318];
+    this._type = config.type || 'img';
+    this.videoUrl = config.videoUrl || '';
+    this.imgurl = config.imgurl || '';
+    this._opacity = config.opacity || config.opacity === 0 ? config.opacity : 1;
+    this._imgRepeat = config.imgRepeat || 1;
+
     this.createGeometry();
     this.createMat();
     this._createMesh(this.geometry, this.material);
+    this.getObject3d().renderOrder = -2;
     this.getObject3d().position.set(...this.center);
   }
 
@@ -75,8 +77,9 @@ export default class EffectPlane extends BaseObject {
   }
 
   set center(value) {
-    const z = this.layer.altitudeToVector3(value.z, value.z).x;
-    this._center = this.layer.coordinateToVector3([value.x, value.y], z);
+    this.options.center = value;
+    const z = this.options.layer.altitudeToVector3(value.z, value.z).x;
+    this._center = this.options.layer.coordinateToVector3([value.x, value.y], z);
     if (this.getObject3d()) {
       this.getObject3d().position.set(...this._center);
     }
@@ -88,6 +91,7 @@ export default class EffectPlane extends BaseObject {
 
   set range(value) {
     this._range = value;
+    this.options.range = value;
     this.createGeometry();
     if (this.getObject3d()) {
       this.getObject3d().geometry = this.geometry;
@@ -111,8 +115,11 @@ export default class EffectPlane extends BaseObject {
   }
 
   set videoUrl(value) {
-    this._videoUrl = value;
-    if (this.type === 'video') {
+    this._videoUrl = setMinioUrl(
+      value,
+      window.viewer ? window.viewer.baseUrl : window.funcity.viewer.baseUrl
+    );
+    if (this.type === 'video' && this.getObject3d()) {
       this.createMat();
       this.getObject3d().material = this.material;
     }
@@ -123,8 +130,11 @@ export default class EffectPlane extends BaseObject {
   }
 
   set imgurl(value) {
-    this._imgurl = value;
-    if (this.type === 'img') {
+    this._imgurl = setMinioUrl(
+      value,
+      window.viewer ? window.viewer.baseUrl : window.funcity.viewer.baseUrl
+    );
+    if (this.type === 'img' && this.getObject3d()) {
       this.createMat();
       this.getObject3d().material = this.material;
     }
@@ -150,6 +160,7 @@ export default class EffectPlane extends BaseObject {
       this._type = value;
       this.createMat();
       this.getObject3d().material = this.material;
+      this.getObject3d().material.needsUpdate = true;
     }
   }
 
@@ -175,7 +186,8 @@ export default class EffectPlane extends BaseObject {
         map: texture, // 使用纹理贴图
         side: DoubleSide, // 两面都渲染
         transparent: true,
-        opacity: this.opacity
+        opacity: this.opacity,
+        depthWrite: false
       });
     } else {
       const video = document.createElement('video');
@@ -203,7 +215,8 @@ export default class EffectPlane extends BaseObject {
         map: texture,
         transparent: true,
         opacity: this.opacity,
-        blending: AdditiveBlending
+        blending: AdditiveBlending,
+        depthWrite: false
       });
     }
   }
@@ -213,12 +226,19 @@ export default class EffectPlane extends BaseObject {
   //   /* todo  之后可能出现的跑UV*/
   // }
 
-  _animation() {
-    this.update();
+  // _animation() {
+  //   // this.update();
+  // }
+
+  fitExtent() {
+    const { center } = this.options;
+    const range = this.options.range * 0.011;
+    return new Extent(center.x - range, center.y - range, center.x + range, center.y + range);
   }
 
   dispose() {
     this.geometry.dispose();
+    this.material.map.dispose();
     this.material.dispose();
   }
 }

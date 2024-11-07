@@ -975,8 +975,8 @@ export const effectPlane = {
     center: { z: 0 },
     range: 10, // 0-3000 单位公里
     type: 'img', // img: 图片， video：视频
-    videoUrl: '',
-    imgurl: 'version-test/cityScene/1407970254/0d36d961-137c-414b-a41e-48f610dd97ff.png',
+    videoUrl: 'version-test/cityScene/1407970810/1965d832-b9e6-4231-abf9-cb5bd3364cbb.webm',
+    imgurl: 'version-test/cityScene/1407970810/f8619eb4-c83b-44c6-9204-cc646a6e788d.png',
     imgRepeat: 1
   }
 };

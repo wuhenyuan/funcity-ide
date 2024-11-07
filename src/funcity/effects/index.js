@@ -12,5 +12,19 @@ import Radar from './radar';
 import Weather from './weather';
 import TransformControl from './transformControls';
 import * as Meshline from './meshline/main';
+import EffectPlane from './effcetPlane';
+import SkyFlyLineNode from './SkyFlyLineNode';
+import RiseCloudNode from './RiseCloudNode';
 
-export { RippleWall, GeoSpriteLine, Meshline, FlowODLine, Radar, Weather, TransformControl };
+export {
+  RippleWall,
+  GeoSpriteLine,
+  Meshline,
+  FlowODLine,
+  Radar,
+  Weather,
+  TransformControl,
+  RiseCloudNode,
+  SkyFlyLineNode,
+  EffectPlane
+};

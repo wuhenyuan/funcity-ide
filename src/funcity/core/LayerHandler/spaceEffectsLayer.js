@@ -2,6 +2,7 @@
 
 import RiseCloudNode from '../../effects/RiseCloudNode';
 import SkyFlyLineNode from '../../effects/SkyFlyLineNode';
+import EffectPlane from '../../effects/effcetPlane';
 
 /**
  * SpaceEffectsLayer 类用于在地图中管理空间特效的添加、更新、显示和移除。该类支持加载预设的空间特效图层。
@@ -30,12 +31,21 @@ class SpaceEffectsLayer {
       case 'SkyFlyLine':
         semesh = this.addSkyFlyLine(options);
         break;
+      case 'effectPlane':
+        semesh = this.addEffectPlan(options);
+        break;
+
       default:
         break;
     }
     threeLayer.addMesh(semesh);
 
     this.effects[options.id] = semesh;
+  }
+
+  addEffectPlan(options) {
+    const rightSideOptions = options.rightSideOptions;
+    return new EffectPlane(this.viewer.threeLayer, rightSideOptions);
   }
 
   addriseNode(options) {
@@ -144,7 +154,7 @@ class SpaceEffectsLayer {
         };
         curLayer.update(newConfig);
       }
-    } else {
+    } else if (curLayer.options.layerType === 'riseNode') {
       let newConfig = null;
       if (value.range) {
         const center = value.center;
@@ -216,6 +226,8 @@ class SpaceEffectsLayer {
         default:
           break;
       }
+    } else {
+      curLayer[key] = value;
     }
   }
 
@@ -238,14 +250,20 @@ class SpaceEffectsLayer {
    */
   fitExtent(layer) {
     const curLayer = this.effects[layer.id];
-    const position = curLayer.options.rightSideOptions.center;
-    if (!position) return;
-    this.viewer.map.setView({
-      bearing: -0.9790000000004966,
-      center: [position.x, position.y],
-      pitch: 45.30000000000015,
-      zoom: 15
-    });
+    if (curLayer.fitExtent()) {
+      this.viewer.map.fitExtent(curLayer.fitExtent());
+    } else {
+      const position = curLayer.options.rightSideOptions
+        ? curLayer.options.rightSideOptions.center
+        : curLayer.options.center;
+      if (!position) return;
+      this.viewer.map.setView({
+        bearing: -0.9790000000004966,
+        center: [position.x, position.y],
+        pitch: 45.30000000000015,
+        zoom: 15
+      });
+    }
   }
 
   /**

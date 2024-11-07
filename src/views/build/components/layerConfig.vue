@@ -882,7 +882,7 @@
                   v-model="state.data.rightSideOptions.center.x"
                   type="number"
                   :min="-180"
-                  @change="handleChange('center', state.data.rightSideOptions, _)"
+                  @change="handleChange('center', state.data.rightSideOptions.center, _)"
                 />
               </el-form-item>
               <el-form-item label="Y">
@@ -890,14 +890,14 @@
                   v-model="state.data.rightSideOptions.center.y"
                   type="number"
                   :max="180"
-                  @change="handleChange('center', state.data.rightSideOptions, _)"
+                  @change="handleChange('center', state.data.rightSideOptions.center, _)"
                 />
               </el-form-item>
               <el-form-item label="Z">
                 <ft-input
                   v-model="state.data.rightSideOptions.center.z"
                   type="number"
-                  @change="handleChange('center', state.data.rightSideOptions, _)"
+                  @change="handleChange('center', state.data.rightSideOptions.center, _)"
                 />
               </el-form-item>
             </el-collapse-item>
@@ -908,7 +908,7 @@
                 :max="1"
                 :step="0.01"
                 :showInput="true"
-                @change="handleChange('opacity', state.data.rightSideOptions, _)"
+                @change="handleChange('opacity', state.data.rightSideOptions.opacity, _)"
               />
             </el-form-item>
             <el-form-item label="范围">
@@ -917,17 +917,17 @@
                 :min="0"
                 :max="3000"
                 :showInput="true"
-                @change="handleChange('range', state.data.rightSideOptions, _)"
+                @change="handleChange('range', state.data.rightSideOptions.range, _)"
               />
             </el-form-item>
           </el-collapse-item>
           <ft-collapse-item name="填充效果" title="填充效果">
             <el-tabs
               v-model="state.data.rightSideOptions.type"
-              @tab-change="handleChange('type', state.data.rightSideOptions, _)"
+              @tab-change="handleChange('type', state.data.rightSideOptions.type, _)"
             >
               <el-tab-pane label="图片" name="img">
-                <el-form-item label="特效贴图">
+                <el-form-item label="贴图">
                   <div class="upload-box">
                     <ft-upload
                       v-model="state.data.rightSideOptions.imgurl"
@@ -937,15 +937,15 @@
                       :resouceUpload="true"
                       resourceType="1"
                       systemResouce="[2,5]"
-                      @change="handleChange('imgurl', state.data.rightSideOptions, _)"
+                      @change="handleChange('imgurl', state.data.rightSideOptions.imgurl, _)"
                     />
                   </div>
                 </el-form-item>
-                <el-form-item label="贴图重复">
+                <el-form-item label="重复次数">
                   <ft-slider-input
                     :min="0"
-                    :max="20"
-                    :step="0.1"
+                    :max="100"
+                    :step="1"
                     showInput
                     v-model="state.data.rightSideOptions.imgRepeat"
                     @change="handleChange('imgRepeat', state.data.rightSideOptions.imgRepeat, _)"
@@ -963,7 +963,7 @@
                       :resouceUpload="true"
                       resourceType="2"
                       systemResouce="[2,5]"
-                      @change="handleChange('videoUrl', state.data.rightSideOptions, _)"
+                      @change="handleChange('videoUrl', state.data.rightSideOptions.videoUrl, _)"
                     />
                   </div>
                 </el-form-item>
