@@ -295,6 +295,11 @@ const funcityMethod = {
             // eslint-disable-next-line no-restricted-globals
             if (num === 1) {
               state.layers = window.funcity.layersConfig;
+              console.log(
+                '%c [ state.layers ]-298',
+                'font-size:13px; background:#ae5eb9; color:#f2a2fd;',
+                state.layers
+              );
               window.loading.hideLoading();
               return;
             }
@@ -682,6 +687,12 @@ const buildMethod = {
           layers: state.layers.length > 0 ? state.layers : layers
         });
         if (state.isAddCity || state.isAddCustom) buildMethod.initStateLayers();
+
+        console.log(
+          '%c [  ]-686',
+          'font-size:13px; background:#48f7d0; color:#8cffff;',
+          state.layers
+        );
       });
   },
   initLayers: (config, type = 'custom') => {
@@ -757,13 +768,13 @@ const buildMethod = {
         window.funcity.removeLayer(selected);
         // setTimeout(() => {
         state.layers.forEach((item, index) => {
-          item.layers.forEach((subItem) => {
+          item.layers.forEach((subItem, subIndex) => {
             if (typeof subItem === 'string') {
               // eslint-disable-next-line no-param-reassign
               subItem = JSON.parse(subItem);
             }
             if (subItem.id === selected.id) {
-              state.layers[index].layers.splice(index, 1);
+              state.layers[index].layers.splice(subIndex, 1);
             }
           });
         });
