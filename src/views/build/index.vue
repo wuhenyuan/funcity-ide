@@ -159,7 +159,8 @@ import {
   PolygonGeojsonRightOptions
 } from '@/funcity/config/default';
 import { getLayerDataType } from '@/funcity/config';
-// import GeoJsonDecryptor from '@/funcity/utils/GeoJsonDecryptor';
+import { stepsEditorGuide, stepsCityGuide } from '@/option/guide';
+import { layerMenu, layerList, defaultCityLayer } from '@/option/layerConfig';
 import projectSetting from '@/components/layer/projectSetting.vue';
 import { getRoleRight } from '@/api/login';
 import { roleEquitiesMessage } from '@/option/applicationConfig';
@@ -169,28 +170,8 @@ const dom = ref();
 const router = useRouter();
 const route = useRoute();
 const store = useStore();
-// const loadingController = new LoadingController();
-const list = {
-  我的数据: 0,
-  fun城市: 0,
-  底图: 0
-};
-const menu = {
-  瓦片图层: 'tilelayer',
-  矢量切片: '矢量切片',
-  geojson: 'geojson',
-  倾斜摄影: '3Dtileslayer',
-  BIM: 'BIM',
-  点云: 'pointcloudlayer',
-  高斯溅射: 'gaussianLayer',
-  地形服务: '地形服务',
-  model: 'model',
-  雨: 'Rain',
-  雪: 'Snow',
-  上升粒子: 'riseNode',
-  上升飞线: 'SkyFlyLine',
-  特效面: 'planeEffect'
-};
+const list = layerList;
+const menu = layerMenu;
 
 const state = reactive({
   isSceneStatus: false,
@@ -198,8 +179,8 @@ const state = reactive({
   // 当前是否新增为城市数据
   isAddCity: false,
   isAddCustom: false,
-  // 添加图层状态-用于判断图层添加结束同步状态图层数量
-  addLayersState: [],
+  // 添加的fun城市父级id
+  addCityLayerIds: [],
   // 当前场景id
   id: null,
   // 当前场景状态ID
@@ -252,84 +233,10 @@ const state = reactive({
   },
   cityResult: undefined,
   cityStart: true,
-  layersCity: ['建筑', '绿地', '水系', '高速公路', '国道', '省道', '区划'],
+  layersCity: defaultCityLayer,
   mapCenter: null,
-  // 编辑器引导
-  stepsEditorGuide: [
-    {
-      element: '.iconfont-tianjia',
-      popover: {
-        title: '1.插入数据 -- 支持图层、矢量、3D模型、倾斜摄影等',
-        side: 'right',
-        align: 'start',
-        showButtons: ['next', 'previous', 'close']
-      }
-    },
-    {
-      element: '.el-tree--highlight-current',
-      popover: {
-        title: '1.插入数据 -- 插入的数据在“我的图层”中管理',
-        side: 'right',
-        align: 'start',
-        showButtons: ['next', 'previous', 'close']
-      }
-    },
-    {
-      element: '.manage-property',
-      popover: {
-        title: '2.编辑数据和效果 -- 这里可修改左侧选中图层的效果及3D场景的环境效果',
-        side: 'left',
-        align: 'start',
-        showButtons: ['next', 'previous', 'close']
-      }
-    },
-    {
-      element: '.scene-status',
-      popover: {
-        title: '2.编辑数据和效果 -- 这里可以保存修改的场景状态以供状态切换',
-        side: 'bottom',
-        align: 'start',
-        showButtons: ['next', 'previous', 'close']
-      }
-    },
-    {
-      element: '.effect-template',
-      popover: {
-        title: '2.编辑数据和效果 -- 这里可切换各种场景效果模板',
-        side: 'bottom',
-        align: 'start',
-        showButtons: ['next', 'previous', 'close']
-      }
-    },
-    {
-      element: '.export_scene',
-      popover: {
-        title: '3.输出 -- 恭喜您，已经完成3D场景创建。后续输出至BI大屏中创建您的数字孪生业务',
-        side: 'left',
-        align: 'start',
-        showButtons: ['next', 'previous', 'close']
-      }
-    }
-  ],
-  // 添加城市引导
-  stepsCityGuide: [
-    {
-      element: '.range-select-container',
-      popover: { title: '请点击添加城市', side: 'right', align: 'start', showButtons: [] }
-    },
-    {
-      element: '.hotCities',
-      popover: { title: '请选择城市', side: 'right', align: 'start', showButtons: [] }
-    },
-    {
-      element: '.city-counties',
-      popover: { title: '请选择地区', side: 'right', align: 'start', showButtons: [] }
-    },
-    {
-      element: '.addToLayer',
-      popover: { title: '请点击“添加到我的图层”', side: 'right', align: 'start', showButtons: [] }
-    }
-  ]
+  stepsEditorGuide,
+  stepsCityGuide
 });
 // 指北针角度
 const bearing = computed(() => {
@@ -387,6 +294,7 @@ const funcityMethod = {
             state.loadingProcess = num;
             // eslint-disable-next-line no-restricted-globals
             if (num === 1) {
+              state.layers = window.funcity.layersConfig;
               window.loading.hideLoading();
               return;
             }
@@ -616,7 +524,9 @@ const buildMethod = {
               const layerType = getLayerDataType(nestedLayer);
               const updatedOptions = mergeData(
                 geoConfig[layerType],
-                JSON.parse(nestedLayer.rightSideOptions)
+                typeof nestedLayer.rightSideOptions === 'string'
+                  ? JSON.parse(nestedLayer.rightSideOptions)
+                  : nestedLayer.rightSideOptions
               );
               state.layers[index].layers[subIndex].layers[nestedIndex] = {
                 ...state.layers[index].layers[subIndex].layers[nestedIndex],
@@ -631,20 +541,13 @@ const buildMethod = {
     });
   },
   // 重置layers数据
-  resetLayers: () => {
-    state.layers = state.layers.map((item) => {
+  resetLayers: (res) => {
+    const layers = res.map((item) => {
       const layerItem = item;
       if (item.name === 'fun城市') {
-        store.commit('updateActiveField', {
-          fields: ['selectCityCode'],
-          values: [item.layers.length > 0 ? item.areaCode || null : null]
-        });
         layerItem.layers = item.layers.map((layer) => {
           if (layer.layers) {
             const layerData = layer.layers.filter((data) => state.layersCity.includes(data.name));
-            if (state.isAddCity && layer.id === state.addLayersState[0]) {
-              state.addLayersState.push(...layerData.map((ly) => ly.id));
-            }
             return {
               ...layer,
               layers: layerData
@@ -658,7 +561,7 @@ const buildMethod = {
 
     buildMethod.initFuncityStyleOld();
     console.count('重置fun城市效果数据');
-    return state.layers;
+    return layers;
   },
   /**
    * @method 处理状态新增
@@ -668,16 +571,22 @@ const buildMethod = {
    * */
   initStateLayers: () => {
     if ((state.isAddCity || state.isAddCustom) && state.stateList.length > 1) {
-      state.isAddCity = false;
-      state.isAddCustom = false;
       const targetTableId = state.stateList
         .map((item) => item.tableId)
         .filter((item) => item !== 0);
       getCopyLayers2StateTable({
-        sourceId: state.addLayersState,
+        sourceId: state.addCityLayerIds,
         sourceTableId: 0,
         targetTableId
       }).then((res) => {
+        const { code } = res.data;
+        if (code === 200) {
+          state.isAddCity = false;
+          state.isAddCustom = false;
+          state.addCityLayerIds = [];
+        } else {
+          ElMessage.error('复制状态失败, 请联系管理员!');
+        }
         console.log('%c [ res ]-575', 'font-size:13px; background:#77ea8f; color:#bbffd3;', res);
       });
     }
@@ -688,6 +597,7 @@ const buildMethod = {
   // eslint-disable-next-line sonarjs/cognitive-complexity
   initLeftTree: (moduleId, callback = () => {}) => {
     if (!moduleId) return;
+    let layers = [];
     getAllCityLayers(moduleId, state.activeState)
       .then((res) => {
         const { code, result } = res.data;
@@ -702,49 +612,82 @@ const buildMethod = {
         if (!result.environment && !result.maptalksMap) return;
         const { options } = params.maptalksMap;
         const curoptions = options ? JSON.parse(options) : {};
-
-        Object.keys(params).forEach((item) => {
-          if (item === 'environment' && !params[item].ambient) {
-            const updateLayers = [
-              {
-                name: 'ambient',
-                type: 'environment',
-                historyName: '更新environment-ambient',
-                config: { HDR: curoptions.ambient.HDR }
-              },
-              {
-                name: 'skyBox',
-                type: 'environment',
-                historyName: '更新environment-skyBox',
-                config: curoptions.skyBox
+        if (state.isAddCity || state.isAddCustom) {
+          // 单独处理图层新增
+          // 1.提取新增图层的ID,用于同步状态
+          // 2.更新state.layers
+          state.layers = buildMethod.resetLayers(params.layers);
+          layers = state.layers;
+          // 判断state.layers中id是否在新增图层集合中
+          const newLayers = [];
+          state.layers.forEach((item) => {
+            item?.layers?.forEach((subItem) => {
+              // 判断数据类型，如果是字符串 转成对象
+              if (typeof subItem === 'string') {
+                // eslint-disable-next-line no-param-reassign
+                subItem = JSON.parse(subItem);
               }
-            ];
-            updateLayers.forEach((updateItem) => {
-              buildMethod.cityLayersEdit(updateItem);
+              if (state.addCityLayerIds.includes(subItem.id)) {
+                newLayers.push(subItem.id);
+                if (subItem.layers) {
+                  subItem?.layers.forEach((nestedItem) => {
+                    if (state.layersCity.includes(nestedItem.name)) newLayers.push(nestedItem.id);
+                  });
+                }
+              }
             });
-            params[item].ambient = JSON.stringify({
-              HDR: curoptions.ambient.HDR
-            });
-          }
-          state[item] = params[item];
-          try {
-            Object.keys(params[item]).forEach((subItem) => {
-              params[item][subItem] = JSON.parse(params[item][subItem]);
-            });
-          } catch (err) {
-            params[item] = [];
-          }
-        });
-        // 是否导出配置
-        params.layers = buildMethod.resetLayers();
-        callback(params);
+          });
+          state.addCityLayerIds = newLayers;
+        } else {
+          Object.keys(params).forEach((item) => {
+            if (item === 'environment' && !params[item].ambient) {
+              const updateLayers = [
+                {
+                  name: 'ambient',
+                  type: 'environment',
+                  historyName: '更新environment-ambient',
+                  config: { HDR: curoptions.ambient.HDR }
+                },
+                {
+                  name: 'skyBox',
+                  type: 'environment',
+                  historyName: '更新environment-skyBox',
+                  config: curoptions.skyBox
+                }
+              ];
+              updateLayers.forEach((updateItem) => {
+                buildMethod.cityLayersEdit(updateItem);
+              });
+              params[item].ambient = JSON.stringify({
+                HDR: curoptions.ambient.HDR
+              });
+            }
+            if (item === 'layers') {
+              layers = buildMethod.resetLayers(params[item]);
+            } else state[item] = params[item];
+            try {
+              Object.keys(params[item]).forEach((subItem) => {
+                params[item][subItem] = JSON.parse(params[item][subItem]);
+              });
+            } catch (err) {
+              params[item] = [];
+            }
+          });
+        }
       })
       .then(() => {
-        buildMethod.initStateLayers();
+        callback({
+          environment: state.environment,
+          maptalksMap: state.maptalksMap,
+          layers: state.layers.length > 0 ? state.layers : layers
+        });
+        if (state.isAddCity || state.isAddCustom) buildMethod.initStateLayers();
       });
   },
   initLayers: (config, type = 'custom') => {
     const userInfo = getActive('userInfo');
+    // 清空状态复制id
+    state.addCityLayerIds = [];
     const custom = {
       name: menu[config.name],
       historyName: '新增图层',
@@ -766,10 +709,11 @@ const buildMethod = {
           return false;
         }
         // 由于fun城市节点ID会随着新增城市而销毁重建，新增的城市ID为该ID+1，所以要查新增城市数据时，ID自增1
-        state.addLayersState = result.config ? [result.id] : [Number(result.id + 1)];
         state.isAddCity = !result.config;
         state.isAddCustom = result.config;
         state.layerInfo = JSON.parse(result.config);
+        // 当前为新增fun城市图层，保存当前新增图层父级id，方便下一步收集集合在状态复制中使用
+        state.addCityLayerIds = state.isAddCity ? result.layerIds : [result.id];
         buildMethod.initLeftTree(state.id, buildMethod.addCityLayers);
         // 通知更新历史记录
         store.commit('updateActiveField', {
@@ -811,7 +755,20 @@ const buildMethod = {
           values: [selected]
         });
         window.funcity.removeLayer(selected);
-        buildMethod.initLeftTree(state.id, funcityMethod.resetLayerThree);
+        // setTimeout(() => {
+        state.layers.forEach((item, index) => {
+          item.layers.forEach((subItem) => {
+            if (typeof subItem === 'string') {
+              // eslint-disable-next-line no-param-reassign
+              subItem = JSON.parse(subItem);
+            }
+            if (subItem.id === selected.id) {
+              state.layers[index].layers.splice(index, 1);
+            }
+          });
+        });
+        // }, 3000);
+        // buildMethod.initLeftTree(state.id, funcityMethod.resetLayerThree);
       });
     });
   },
@@ -829,31 +786,34 @@ const buildMethod = {
   },
   // 获取效果模板列表
   getEffectList: (callback) => {
-    const params = {
-      size: 100,
-      current: 1
-    };
-    return new Promise((resolve) => {
-      cityStyleList(params).then((res) => {
+    const params = { size: 100, current: 1 };
+
+    return cityStyleList(params)
+      .then((res) => {
         const { code, result } = res.data;
-        if (code !== 200) return;
-        const styleList = result.records.map((v) => {
-          return {
-            ...v,
-            isDefault: String(v.id) === store.state.active.styleType
-          };
-        });
+        if (code !== 200) {
+          ElMessage.error('获取效果模板列表失败');
+          return Promise.reject(new Error('获取效果模板列表失败'));
+        }
+
+        const styleList = result.records.map((v) => ({
+          ...v,
+          isDefault: String(v.id) === store.state.active.styleType
+        }));
+
         state.cityTemplate.template[0].list = styleList.filter((item) => item.isDefault);
         state.cityTemplate.template[1].list = styleList;
-        if (state.cityStart) {
-          callback(state.cityTemplate.template[0].list[0]).then(() => {
-            resolve();
-          });
-        } else {
-          resolve();
+
+        if (state.cityStart && state.cityTemplate.template[0].list.length > 0) {
+          return callback(state.cityTemplate.template[0].list[0]);
         }
+
+        return Promise.resolve();
+      })
+      .catch((error) => {
+        console.error('Error in getEffectList:', error);
+        return Promise.reject(error);
       });
-    });
   },
   // 新增城市图层
   addCityLayers: (params) => {
@@ -1282,11 +1242,6 @@ watch(
 );
 onMounted(() => {
   window.loading.showLoading({ progress: 1 });
-  // const decryptor = new GeoJsonDecryptor();
-  // const { decrypte, decryptTime } = decryptor.loadFile(
-  //   'http://10.0.3.243:60034/version-test/test/point1.ftg'
-  // );
-  // console.log(decrypte, decryptTime);
   nextTick(async () => {
     // 保存当前场景id
     state.id = Number(route.params.id);
