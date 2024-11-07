@@ -11,7 +11,7 @@ import { cloneDeep } from 'lodash';
 import { GeoJSONUtil } from 'maptalks.three';
 import {
   ArcTilesDefault,
-  BimDefault, flylineConfig,
+  BimDefault, effectPlane, flylineConfig,
   GaussianSplatsDefault,
   Geo3DTilesDefault,
   LineGeojsonRightOptions,
@@ -204,6 +204,14 @@ export default class DataGenerator {
 
   static generateFlyLineDefault() {
     const defaultData = cloneDeep(flylineConfig);
+    const { x, y } = window.viewer.map.getCenter();
+    defaultData.rightSideOptions.center.x = x;
+    defaultData.rightSideOptions.center.y = y;
+    return defaultData;
+  }
+
+  static generateSpaceEffectsDefault() {
+    const defaultData = cloneDeep(effectPlane);
     const { x, y } = window.viewer.map.getCenter();
     defaultData.rightSideOptions.center.x = x;
     defaultData.rightSideOptions.center.y = y;

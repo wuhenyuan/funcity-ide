@@ -188,7 +188,8 @@ const state = reactive({
       systemResouce: [],
       effectList: [
         { id: 1, label: '上升粒子', value: 'risingParticles', url: risingParticles },
-        { id: 2, label: '上升飞线', value: 'risingLine', url: risingLine }
+        { id: 2, label: '上升飞线', value: 'risingLine', url: risingLine },
+        { id: 3, label: '特效面', value: 'spaceEffects', url: risingLine }
       ]
     }
     // {

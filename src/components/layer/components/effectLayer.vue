@@ -61,6 +61,9 @@ const handleSetEffect = (item) => {
     case 'risingLine':
       data = DataGenerator.generateFlyLineDefault();
       break;
+    case 'spaceEffects':
+      data = DataGenerator.generateSpaceEffectsDefault();
+      break;
     default:
       break;
   }

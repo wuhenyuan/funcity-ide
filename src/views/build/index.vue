@@ -188,7 +188,8 @@ const menu = {
   雨: 'Rain',
   雪: 'Snow',
   上升粒子: 'riseNode',
-  上升飞线: 'SkyFlyLine'
+  上升飞线: 'SkyFlyLine',
+  特效面: 'planeEffect'
 };
 
 const state = reactive({
