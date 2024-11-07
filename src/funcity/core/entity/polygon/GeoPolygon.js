@@ -341,17 +341,19 @@ export default class GeoPolygon {
         if (!geo || !curMat) return;
         // console.log(geo);
         if (index === 0) {
-          meshs.push(
-            new Building(
-              geo,
-              this.centerPt,
-              curMat[index] ? curMat[index] : curMat,
-              { buildingkey: bkey, meshType: 'top', ...this.curOptions },
-              this.viewer,
-              this.options.name,
-              id
-            )
+          const build = new Building(
+            geo,
+            this.centerPt,
+            curMat[index] ? curMat[index] : curMat,
+            { buildingkey: bkey, meshType: 'top', ...this.curOptions },
+            this.viewer,
+            this.options.name,
+            id
           );
+          build.getObject3d().renderOrder = this.curOptions.renderOrder
+            ? this.curOptions.renderOrder
+            : 0;
+          meshs.push(build);
         } else {
           const formerMaterials = curMat[index] ? curMat[index] : curMat;
           formerMaterials.realHeight = geo.realHeight;
@@ -370,17 +372,19 @@ export default class GeoPolygon {
               );
             }
           }
-          meshs.push(
-            new Building(
-              geo,
-              this.centerPt,
-              formerMaterials,
-              { buildingkey: bkey, meshType: 'side', ...this.curOptions },
-              this.viewer,
-              this.options.name,
-              id
-            )
+          const build = new Building(
+            geo,
+            this.centerPt,
+            formerMaterials,
+            { buildingkey: bkey, meshType: 'side', ...this.curOptions },
+            this.viewer,
+            this.options.name,
+            id
           );
+          build.getObject3d().renderOrder = this.curOptions.renderOrder
+            ? this.curOptions.renderOrder
+            : 0;
+          meshs.push(build);
         }
       });
     });
@@ -580,8 +584,8 @@ export default class GeoPolygon {
       if (!curfill.fillByKey) {
         materials[filterArrKeys[0]] = new THREE.MeshStandardMaterial({
           color: curfill.colorFilter.filterArr[filterArrKeys[0]].color,
-          transparent: true,
-          opacity: 0.5,
+          transparent: curfill.opacity !== 1,
+          opacity: curfill.opacity,
           side: THREE.DoubleSide
         });
         if (aotexture) {
@@ -599,8 +603,8 @@ export default class GeoPolygon {
         filterArrKeys.forEach((key) => {
           materials[key] = new THREE.MeshStandardMaterial({
             color: curfill.colorFilter.filterArr[key].color,
-            transparent: true,
-            opacity: 0.5,
+            transparent: curfill.opacity !== 1,
+            opacity: curfill.opacity,
             side: THREE.DoubleSide
           });
           if (aotexture) {
@@ -901,7 +905,7 @@ export default class GeoPolygon {
     return result;
   }
 
-  // 效果设置
+  // 效果设置 包括图层类型切换和填充类型切换
   async switchRenderType(value) {
     this.setCurStyle(value.rightSideOptions);
     const rightOption = this.curOptions;
@@ -979,7 +983,7 @@ export default class GeoPolygon {
     this.setUVOffset(value.rightSideOptions);
   }
 
-  // 比对两次参数，判断是否
+  // 比对两次参数，判断是否需要重置
   isShouldUpdateAll(rightSideOptions) {
     const { renderType } = rightSideOptions;
     const currendertype = this.curOptions.renderType;
@@ -1058,6 +1062,13 @@ export default class GeoPolygon {
       // const object3d = mesh.getObject3d();
       // object3d.bloom = value;
       // object3d.layers.set(value ? 1 : 0);
+    });
+  }
+
+  setRenderOrder(value) {
+    this.layer.meshs.forEach((mesh) => {
+      const object3d = mesh.getObject3d();
+      object3d.renderOrder = value;
     });
   }
 

@@ -246,7 +246,9 @@ class FTTileLayer {
       spatialReference: {
         projection: this.options.rightSideOptions.crs
       },
+      background: false,
       maxAvailableZoom: 16,
+      alphaTest: 0.5,
       // // 解决透明图像隐藏threeLayer的bug
       // depthMask: false,
       zIndex: (this.options.zIndex ?? this.options.rightSideOptions.zIndex) || 0,

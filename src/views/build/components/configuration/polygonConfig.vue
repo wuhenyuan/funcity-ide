@@ -1,6 +1,16 @@
 <template>
   <el-collapse v-model="state.active">
     <el-collapse-item name="基础设置" title="基础设置">
+      <el-form-item label="渲染层级">
+        <ft-slider-input
+          :min="0"
+          :max="10"
+          :step="1"
+          showInput
+          v-model="state.data.rightSideOptions.renderOrder"
+          @change="handleChange('renderOrder', state.data.rightSideOptions.renderOrder)"
+        />
+      </el-form-item>
       <el-form-item label="图层类型">
         <ft-select
           v-model="state.data.rightSideOptions.renderType"

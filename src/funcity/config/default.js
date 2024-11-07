@@ -57,7 +57,7 @@ export const sceneConfig = {
     }
   },
   ground: {
-    enable: true, // 是否开启地面绘制
+    enable: false, // 是否开启地面绘制
     renderPlugin: {
       // 地面的绘制插件，取值范围 lit 或者 fill
       type: 'lit'
@@ -489,6 +489,7 @@ export const PolygonGeojsonRightOptions = {
   minZoom: 0,
   // 图层类型
   renderType: '区域面', // 区域面 || 建筑效果 || 水体效果
+  renderOrder: 0, // 渲染层级 0-10
   planStyle: {
     // 离地高度(defaultAltitude)
     altitudeAddkey: 'height', // 加上字段 跟拔高设置一样
@@ -956,5 +957,26 @@ export const flylineConfig = {
     count: 80, // 飞线密度 0-5000 以100为单位
     heightRange: 5, // 垂直范围 0-100 单位公里
     imgurl: 'version-test/cityScene/1407970254/0d36d961-137c-414b-a41e-48f610dd97ff.png'
+  }
+};
+
+// 特效面
+export const effectPlane = {
+  type: 'spaceEffects',
+  effectsType: 'effectPlane',
+  layerType: 'effectPlane',
+  name: '特效面',
+  id: 'effectPlane1231',
+  enable: true,
+  rightSideOptions: {
+    minZoom: 0, // 最小缩放层级显示
+    maxZoom: 22, // 最大缩放层级显示
+    opacity: 1,
+    center: { z: 0 },
+    range: 10, // 0-3000 单位公里
+    type: 'img', // img: 图片， video：视频
+    videoUrl: '',
+    imgurl: 'version-test/cityScene/1407970254/0d36d961-137c-414b-a41e-48f610dd97ff.png',
+    imgRepeat: 1
   }
 };

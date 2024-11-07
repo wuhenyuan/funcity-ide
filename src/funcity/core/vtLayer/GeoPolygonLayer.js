@@ -94,6 +94,10 @@ class GeoPolygonLayer {
         this.switchLayerType(id, value);
       },
 
+      renderOrder: () => {
+        this.entities.get(id).setRenderOrder(value);
+      },
+
       opacity: () => {
         const entity = this.entities.get(id);
         if (!entity) return;
