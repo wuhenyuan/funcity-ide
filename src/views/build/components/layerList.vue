@@ -465,7 +465,7 @@ watch(
 );
 onMounted(() => {
   nextTick(() => {
-    layers.initData(cloneDeep(props.list));
+    // layers.initData(cloneDeep(props.list));
   });
 });
 </script>

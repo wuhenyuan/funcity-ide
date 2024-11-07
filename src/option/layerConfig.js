@@ -598,3 +598,29 @@ export const sysFontFamily = [
   { label: 'GrtskTera-半粗体', value: 'GrtskTera-Semibold' },
   { label: 'GrtskTera-Thin', value: 'GrtskTera-Thin' }
 ];
+
+export const layerMenu = {
+  瓦片图层: 'tilelayer',
+  矢量切片: '矢量切片',
+  geojson: 'geojson',
+  倾斜摄影: '3Dtileslayer',
+  BIM: 'BIM',
+  点云: 'pointcloudlayer',
+  高斯溅射: 'gaussianLayer',
+  地形服务: '地形服务',
+  model: 'model',
+  雨: 'Rain',
+  雪: 'Snow',
+  上升粒子: 'riseNode',
+  上升飞线: 'SkyFlyLine',
+  特效面: 'planeEffect'
+};
+
+export const layerList = {
+  我的数据: 0,
+  fun城市: 0,
+  底图: 0
+};
+
+// 默认显示的城市图层
+export const defaultCityLayer = ['建筑', '绿地', '水系', '高速公路', '国道', '省道', '区划'];
