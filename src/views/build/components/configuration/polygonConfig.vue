@@ -309,9 +309,8 @@
               <ft-upload
                 v-model="polygonStyle.reflectionMap"
                 :multiple="false"
-                :showFileList="false"
+                :showFileList="true"
                 :resouceUpload="true"
-                size="small"
                 :accept="['.jpg', '.jpeg', '.png']"
                 resourceType="1"
                 @change="handleChange('reflectionMap', polygonStyle.reflectionMap)"
@@ -345,9 +344,8 @@
               <ft-upload
                 v-model="polygonStyle.reflectionNormal"
                 :multiple="false"
-                :showFileList="false"
+                :showFileList="true"
                 :resouceUpload="true"
-                size="small"
                 :accept="['.jpg', '.jpeg', '.png']"
                 resourceType="1"
                 @change="handleChange('reflectionNormal', polygonStyle.reflectionNormal)"
