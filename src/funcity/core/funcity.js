@@ -1,6 +1,7 @@
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-unused-vars */
 /* eslint-disable no-shadow */
+/* eslint-disable sonarjs/no-identical-functions */
 /*
  * @Author: 苏东鹏
  * @Date: 2023-11-29 15:54:21
@@ -499,7 +500,12 @@ export class Funcity {
   }
 
   addCityLayers(citys) {
-    this.layersConfig = this.layerHandler.initLayers([citys]);
+    this.layerHandler.initLayers([citys]).forEach((lyrconfig) => {
+      const oldconfigs = this.layersConfig.filter((oldlyrconfig) => {
+        return oldlyrconfig.name !== lyrconfig.name;
+      });
+      this.layersConfig = [...oldconfigs, lyrconfig];
+    });
     return this.layersConfig;
   }
 
@@ -508,7 +514,12 @@ export class Funcity {
   }
 
   resetLayerThree(layers) {
-    this.layersConfig = this.layerHandler.initLayers([layers], 'reset');
+    this.layerHandler.initLayers([layers], 'reset').forEach((lyrconfig) => {
+      const oldconfigs = this.layersConfig.filter((oldlyrconfig) => {
+        return oldlyrconfig.name !== lyrconfig.name;
+      });
+      this.layersConfig = [...oldconfigs, lyrconfig];
+    });
     return this.layersConfig;
   }
 
