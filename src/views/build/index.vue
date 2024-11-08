@@ -292,12 +292,11 @@ const funcityMethod = {
         onloadprocess: (num) => {
           if (state.loadingProcess !== num) {
             state.loadingProcess = num;
-            // eslint-disable-next-line no-restricted-globals
             if (num === 1) {
               const config = window.funcity.layersConfig;
-              if (config.length === 1 && config[0].name === 'fun城市') {
-                const index = state.layers.findIndex((item) => item.name === 'fun城市');
-                state.layers[index] = { ...config[0] };
+              const customData = state.layers.find((item) => item.dataType === 'custom');
+              if (customData && !config.find((item) => item.dataType === 'custom')) {
+                state.layers = [customData, ...config];
               } else {
                 state.layers = config;
               }
@@ -488,7 +487,9 @@ const buildMethod = {
       (() => {
         if (item.layers && item.layers.length) {
           buildMethod.initFuncityStyle(item.layers);
-        } else if (item.rightSideOptions && state.addCityLayerIds.includes(item.id)) {
+        } else if (item.rightSideOptions) {
+          // 当前为新增图层且当前不是新增图层id
+          if (state.isAddCity && !state.addCityLayerIds.includes(item.id)) return;
           const result = {
             id: item.id,
             historyName: '修改图层',
