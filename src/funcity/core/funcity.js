@@ -508,6 +508,7 @@ export class Funcity {
 
   resetLayerThree(layers) {
     this.layersConfig = this.layerHandler.initLayers([layers], 'reset');
+    return this.layersConfig;
   }
 
   addThree2Coord(threeLayer) {
