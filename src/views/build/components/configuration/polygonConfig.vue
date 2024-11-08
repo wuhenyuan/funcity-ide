@@ -633,7 +633,7 @@ watch(
     const newData = state.data.rightSideOptions[style[n]];
     const oldData = state.data.rightSideOptions[style[v]];
 
-    if (oldData && oldData?.fill.ftMarkerType !== newData?.fill.ftMarkerType) {
+    if (oldData && oldData?.fill.ftMarkerType !== newData?.fill?.ftMarkerType) {
       newData.fill.ftMarkerType = oldData?.fill.ftMarkerType;
     }
     polygonStyle.value = newData;

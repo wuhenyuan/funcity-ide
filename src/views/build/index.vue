@@ -481,7 +481,7 @@ const buildMethod = {
       (() => {
         if (item.layers && item.layers.length) {
           buildMethod.initFuncityStyle(item.layers);
-        } else if (item.rightSideOptions) {
+        } else if (item.rightSideOptions && state.addCityLayerIds.includes(item.id)) {
           const result = {
             id: item.id,
             historyName: '修改图层',
@@ -575,7 +575,7 @@ const buildMethod = {
    * @param targetTableId Array 粘贴的状态ID集合
    * */
   initStateLayers: () => {
-    if ((state.isAddCity || state.isAddCustom) && state.stateList.length > 1) {
+    if (state.stateList.length > 1) {
       const targetTableId = state.stateList
         .map((item) => item.tableId)
         .filter((item) => item !== 0);
@@ -624,7 +624,7 @@ const buildMethod = {
           state.layers = buildMethod.resetLayers(params.layers);
           layers = state.layers;
           // 判断state.layers中id是否在新增图层集合中
-          const newLayers = [];
+          const newLayerIds = [];
           state.layers.forEach((item) => {
             item?.layers?.forEach((subItem) => {
               // 判断数据类型，如果是字符串 转成对象
@@ -633,16 +633,16 @@ const buildMethod = {
                 subItem = JSON.parse(subItem);
               }
               if (state.addCityLayerIds.includes(subItem.id)) {
-                newLayers.push(subItem.id);
+                newLayerIds.push(subItem.id);
                 if (subItem.layers) {
                   subItem?.layers.forEach((nestedItem) => {
-                    if (state.layersCity.includes(nestedItem.name)) newLayers.push(nestedItem.id);
+                    if (state.layersCity.includes(nestedItem.name)) newLayerIds.push(nestedItem.id);
                   });
                 }
               }
             });
           });
-          state.addCityLayerIds = newLayers;
+          state.addCityLayerIds = newLayerIds;
         } else {
           Object.keys(params).forEach((item) => {
             if (item === 'environment' && !params[item].ambient) {
@@ -686,16 +686,11 @@ const buildMethod = {
           maptalksMap: state.maptalksMap,
           layers: state.layers.length > 0 ? state.layers : layers
         });
+        // 更新场景状态图层
         if (state.isAddCity || state.isAddCustom) buildMethod.initStateLayers();
-
-        console.log(
-          '%c [  ]-686',
-          'font-size:13px; background:#48f7d0; color:#8cffff;',
-          state.layers
-        );
       });
   },
-  initLayers: (config, type = 'custom') => {
+  layersAdd: (config, type = 'custom') => {
     const userInfo = getActive('userInfo');
     // 清空状态复制id
     state.addCityLayerIds = [];
@@ -711,7 +706,7 @@ const buildMethod = {
       dataType: 'custom'
     };
     const params = type === 'custom' ? custom : config;
-    // 新增图层 （0419 根据后台返回判断是否有数据是否需要刷新）
+    // 新增图层
     getLayersAdd({ ...params, stateId: store.state.active.updateActiveState.tableId || 0 })
       .then((res) => {
         const { code, result } = res.data;
@@ -719,7 +714,6 @@ const buildMethod = {
           ElMessage.error('此区域暂无数据');
           return false;
         }
-        // 由于fun城市节点ID会随着新增城市而销毁重建，新增的城市ID为该ID+1，所以要查新增城市数据时，ID自增1
         state.isAddCity = !result.config;
         state.isAddCustom = result.config;
         state.layerInfo = JSON.parse(result.config);
@@ -1205,7 +1199,7 @@ const handleRangeClick = (params) => {
     styleCode: Number(store.state.active.styleType),
     ...params
   };
-  buildMethod.initLayers(result, 'system');
+  buildMethod.layersAdd(result, 'system');
 };
 /**
  * 监听获取新建图层数据
@@ -1214,7 +1208,7 @@ watch(
   () => store.state.active.layerInfo,
   (n) => {
     state.layerInfo = n;
-    buildMethod.initLayers(n);
+    buildMethod.layersAdd(n);
   },
   { deep: true }
 );
