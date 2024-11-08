@@ -294,9 +294,16 @@ const funcityMethod = {
             state.loadingProcess = num;
             // eslint-disable-next-line no-restricted-globals
             if (num === 1) {
-              state.layers = window.funcity.layersConfig;
+              const config = window.funcity.layersConfig;
+              if (config.length === 1 && config[0].name === 'fun城市') {
+                const index = state.layers.findIndex((item) => item.name === 'fun城市');
+                state.layers[index] = { ...config[0] };
+              } else {
+                state.layers = config;
+              }
+              state.isAddCity = false;
               console.log(
-                '%c [ state.layers ]-298',
+                '%c [ funcityMethod.init state.layers ]-298',
                 'font-size:13px; background:#ae5eb9; color:#f2a2fd;',
                 state.layers
               );
@@ -576,6 +583,8 @@ const buildMethod = {
    * */
   initStateLayers: () => {
     if (state.stateList.length > 1) {
+      state.isAddCity = false;
+      state.isAddCustom = false;
       const targetTableId = state.stateList
         .map((item) => item.tableId)
         .filter((item) => item !== 0);
@@ -586,8 +595,6 @@ const buildMethod = {
       }).then((res) => {
         const { code } = res.data;
         if (code === 200) {
-          state.isAddCity = false;
-          state.isAddCustom = false;
           state.addCityLayerIds = [];
         } else {
           ElMessage.error('复制状态失败, 请联系管理员!');
@@ -719,7 +726,8 @@ const buildMethod = {
         state.layerInfo = JSON.parse(result.config);
         // 当前为新增fun城市图层，保存当前新增图层父级id，方便下一步收集集合在状态复制中使用
         state.addCityLayerIds = state.isAddCity ? result.layerIds : [result.id];
-        buildMethod.initLeftTree(state.id, buildMethod.addCityLayers);
+        if (state.isAddCity) buildMethod.initLeftTree(state.id, buildMethod.addCityLayers);
+        else buildMethod.initLeftTree(state.id);
         // 通知更新历史记录
         store.commit('updateActiveField', {
           fields: ['change'],
