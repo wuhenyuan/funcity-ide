@@ -114,7 +114,10 @@ const layers = {
     return res.map((item, index) => {
       const list = item.layers
         ? item.layers
-            .filter((key) => key.fileName !== '区划')
+            .filter((key) => {
+              if (key.layers) return key;
+              return key.fileName !== '区划' && key.name !== '区划';
+            })
             .map((subItem) => {
               return typeof subItem === 'string' ? JSON.parse(subItem) : subItem;
             })
