@@ -594,7 +594,7 @@
 
 <script setup>
 /* eslint-disable prefer-destructuring */
-import { computed, nextTick, onMounted, reactive, watch, defineProps, defineEmits, ref } from 'vue';
+import { computed, reactive, watch, defineProps, defineEmits, ref } from 'vue';
 import { layerPolygonsDic, UVType } from '@/option/layerConfig';
 
 const emits = defineEmits(['change']);
@@ -627,19 +627,6 @@ const renderType = computed(() => {
   return state.data.rightSideOptions.renderType;
 });
 const polygonStyle = ref(null);
-watch(
-  () => renderType.value,
-  (n, v) => {
-    const newData = state.data.rightSideOptions[style[n]];
-    const oldData = state.data.rightSideOptions[style[v]];
-
-    if (oldData && oldData?.fill.ftMarkerType !== newData?.fill?.ftMarkerType) {
-      newData.fill.ftMarkerType = oldData?.fill.ftMarkerType;
-    }
-    polygonStyle.value = newData;
-  },
-  { immediate: true }
-);
 const handleChangeType = (key, label = 'colorFilter', type) => {
   const params = key;
   let value = {};
@@ -677,16 +664,24 @@ const getDropList = (n) => {
 };
 watch(
   () => props.data,
-  (n) => {
-    state.data = n;
-  },
-  { deep: true }
-);
-onMounted(() => {
-  nextTick(() => {
+  (newData, oldData) => {
+    state.data = newData;
+    const newRenderType = state.data.rightSideOptions.renderType;
+    const newpolygonStyle = newData.rightSideOptions[style[newRenderType]];
+    const oldpolygonStyle = oldData?.rightSideOptions?.[style[newRenderType]];
+    if (oldpolygonStyle && newpolygonStyle?.fill) {
+      const oldFillType = oldpolygonStyle.fill?.ftMarkerType;
+      const newFillType = newpolygonStyle.fill.ftMarkerType;
+
+      if (oldFillType !== newFillType) {
+        newpolygonStyle.fill.ftMarkerType = oldFillType;
+      }
+    }
+    polygonStyle.value = newpolygonStyle;
     getDropList(state.data);
-  });
-});
+  },
+  { deep: true, immediate: true }
+);
 </script>
 <style lang="scss" scoped>
 .item-label {

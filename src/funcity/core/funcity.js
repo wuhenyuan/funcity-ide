@@ -499,7 +499,8 @@ export class Funcity {
   }
 
   addCityLayers(citys) {
-    return this.layerHandler.initLayers([citys]);
+    this.layersConfig = this.layerHandler.initLayers([citys]);
+    return this.layersConfig;
   }
 
   updateCityStyle(citys) {

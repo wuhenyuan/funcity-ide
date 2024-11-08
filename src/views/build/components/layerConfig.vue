@@ -3774,20 +3774,6 @@ watch(
     if (!n && !v) return;
     state.data = n;
     if (!n.rightSideOptions) return;
-    // const geoConfig = {
-    //   polygon: PolygonGeojsonRightOptions,
-    //   line: LineGeojsonRightOptions,
-    //   point: PointGeojsonRightOptions
-    // };
-    // if (geoConfig[n.dataType]) {
-    //   const newData = mergeData(
-    //     geoConfig[n.dataType],
-    //     JSON.parse(JSON.stringify(n.rightSideOptions))
-    //   );
-    //   state.data = { ...n, rightSideOptions: newData };
-    // } else {
-    //   state.data = n;
-    // }
 
     state.styleConfig = state.data.rightSideOptions?.style || null;
     state.showZoom = state.data.rightSideOptions?.maxZoom >= 0;
