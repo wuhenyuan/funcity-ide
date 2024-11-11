@@ -416,6 +416,17 @@ watch(
     deep: true
   }
 );
+watch(
+  () => store.state.active.layersAdd,
+  (n) => {
+    if (n) {
+      setTimeout(() => {
+        const { data } = treeRef.value.getNode(n);
+        handleClick(data, treeRef.value.getNode(n));
+      }, 0);
+    }
+  }
+);
 
 // 状态选中
 watch(
