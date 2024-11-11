@@ -698,7 +698,7 @@ const buildMethod = {
           layers
         });
         // 更新场景状态图层
-        if (state.isAddCity || state.isAddCustom) buildMethod.initStateLayers();
+        if (state.isAddCity) buildMethod.initStateLayers();
       });
   },
   // eslint-disable-next-line sonarjs/cognitive-complexity
@@ -860,24 +860,19 @@ const buildMethod = {
         console.error('Funcity未初始化');
         return;
       }
-
       // 判断当前params是对象还是数组，直接获取fun城市图层
       const curCityLayer = params?.layers.find((item) => item.name === 'fun城市');
-
       if (!curCityLayer) {
         console.warn('未找到fun城市图层');
         return;
       }
-
       const layers = window.funcity.addCityLayers(curCityLayer);
-
       // 更新layers数据
       buildMethod.initFuncityStyle(layers, 'system');
       store.commit('updateActiveField', {
         fields: ['layersAdd'],
         values: [state.addCityLayerIds[state.addCityLayerIds.length]]
       });
-      buildMethod.initStateLayers();
     } catch (error) {
       console.error('添加城市图层出现错误:', error);
     }
