@@ -104,10 +104,15 @@ const state = reactive({
 
 const layers = {
   // 初始化数据
-  initData: (res) => {
-    state.treeVisible = true;
-    layers.updateActiveField('layerActive', '');
-    state.list = layers.initTreeData(res);
+  initData: async (res) => {
+    try {
+      state.treeVisible = true;
+      layers.updateActiveField('layerActive', '');
+      state.list = layers.initTreeData(res);
+    } catch (error) {
+      console.error('初始化数据时出错:', error);
+      ElMessage.error('初始化数据失败，请重试。');
+    }
   },
   // 初始化数据使tree可用
   initTreeData: (res, i) => {
@@ -410,22 +415,15 @@ watch(
     if (!n) return;
     state.treeVisible = false;
     const data = cloneDeep(n);
-    layers.initData(data);
+    layers.initData(data).then(() => {
+      const { layersAdd } = store.state.active;
+      if (layersAdd) {
+        const node = treeRef.value.getNode(layersAdd);
+        if (node) handleClick(node.data, node);
+      }
+    });
   },
-  {
-    deep: true
-  }
-);
-watch(
-  () => store.state.active.layersAdd,
-  (n) => {
-    if (n) {
-      setTimeout(() => {
-        const { data } = treeRef.value.getNode(n);
-        handleClick(data, treeRef.value.getNode(n));
-      }, 0);
-    }
-  }
+  { imnisterable: true, deep: true }
 );
 
 // 状态选中
