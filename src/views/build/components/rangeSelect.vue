@@ -329,7 +329,7 @@ const handleClickCity = (params, event) => {
   state.activeHotCity = null;
   if (state.activeCity) {
     state.cityWrapper =
-      params?.children.length > 0
+      params?.children?.length > 0
         ? params.children
         : [{ ...params, code: params.adcode, parentNode: params.adcode }];
   }
@@ -361,7 +361,7 @@ const handleRangeClick = (e) => {
 const handleAdd = () => {
   if (state.activeHotProperties.length === 0) return;
   const params = {
-    areaCodeArr: state.activeHotProperties.map((item) => item.code),
+    areaCodeArr: state.activeHotProperties.map((item) => item.code || item.adcode),
     cityAreaCode: state.activeHotProperties[0].parentNode
   };
   emits('click', params);
@@ -382,7 +382,11 @@ function fuzzySearch(data, keyword) {
     children.forEach((child) => {
       // 递归处理子节点
       const childMatches = searchInChildren(child.children || []);
-      if (child.name.indexOf(keyword) >= 0 || childMatches.length > 0) {
+      if (
+        child.name.indexOf(keyword) >= 0 ||
+        child?.pinyin?.indexOf(keyword) >= 0 ||
+        childMatches.length > 0
+      ) {
         foundChildren.push({
           ...child,
           children: childMatches

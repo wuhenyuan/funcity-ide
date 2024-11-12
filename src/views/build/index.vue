@@ -871,7 +871,7 @@ const buildMethod = {
       buildMethod.initFuncityStyle(layers, 'system');
       store.commit('updateActiveField', {
         fields: ['layersAdd'],
-        values: [state.addCityLayerIds[state.addCityLayerIds.length - 1]]
+        values: [state.addCityLayerIds[1]]
       });
     } catch (error) {
       console.error('添加城市图层出现错误:', error);
