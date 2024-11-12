@@ -328,14 +328,10 @@ const handleClickCity = (params, event) => {
   }
   state.activeHotCity = null;
   if (state.activeCity) {
-    getCityDistrict(params.adcode).then((cityData) => {
-      const { code, result } = cityData.data;
-      if (code !== 200) return;
-      state.cityWrapper =
-        result.length > 0
-          ? result
-          : [{ ...params, code: params.adcode, parentNode: params.adcode }];
-    });
+    state.cityWrapper =
+      params?.children.length > 0
+        ? params.children
+        : [{ ...params, code: params.adcode, parentNode: params.adcode }];
   }
 };
 // 删除已选数据
@@ -355,6 +351,8 @@ const handleRemove = (type, params, index) => {
 };
 // 点击空白区域 关闭区域选择
 const handleRangeClick = (e) => {
+  // 防止点击图形等情况
+  if (typeof e.target.className !== 'string') return;
   if (e.target.className && e.target.className.indexOf('range-dialog') >= 0) return;
   state.activeHotCity = null;
   state.activeCity = null;
@@ -377,19 +375,37 @@ const handleAdd = () => {
 };
 function fuzzySearch(data, keyword) {
   const result = [];
-  data.forEach((item) => {
-    if (item.children) {
-      const hasChild = item.children.filter((key) => key.name.indexOf(keyword) >= 0);
-      if (hasChild.length > 0 || item.name.indexOf(keyword) >= 0) {
-        result.push({
-          ...item,
-          children: hasChild
+
+  const searchInChildren = (children) => {
+    const foundChildren = [];
+
+    children.forEach((child) => {
+      // 递归处理子节点
+      const childMatches = searchInChildren(child.children || []);
+      if (child.name.indexOf(keyword) >= 0 || childMatches.length > 0) {
+        foundChildren.push({
+          ...child,
+          children: childMatches
         });
       }
+    });
+
+    return foundChildren;
+  };
+
+  data.forEach((item) => {
+    const matchedChildren = searchInChildren(item.children || []);
+    if (item.name.indexOf(keyword) >= 0 || matchedChildren.length > 0) {
+      result.push({
+        ...item,
+        children: matchedChildren
+      });
     }
   });
+
   return result;
 }
+
 // 搜索
 const handleSearch = () => {
   const allCityDataClone = cloneDeep(allCityData);
@@ -399,6 +415,8 @@ const handleSearch = () => {
   } else {
     // 重置
     state.allCityData = allCityDataClone;
+    state.activeCity = null;
+    state.cityWrapper = [];
   }
 };
 onMounted(() => {
