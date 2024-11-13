@@ -130,7 +130,7 @@ export const getLayersDelete = (params) => {
     url: `${VITE_APP_BASE_API}/cityLayers/delete`,
     method: 'post',
     data: params,
-    config: { showLoading: false }
+    config: { showLoading: true }
   });
 };
 // 排序

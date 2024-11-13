@@ -317,23 +317,49 @@ const handleLetter = (params) => {
 };
 // 按省份---点击市展开
 const handleClickCity = (params, event) => {
+  // 检测参数和事件对象
+  if (!params || !event) {
+    console.error('参数或事件对象无效');
+    return;
+  }
+
+  // 判断是否选择了其他城市
   if (state.selectCityCode && params.adcode !== String(state.selectCityCode)) return;
+
   const { offsetLeft, offsetTop, offsetWidth } = event.target;
+
+  // 更新城市样式位置
   state.cityStyleTop = `${offsetTop + 18}px`;
   state.cityStyleLeft = `${offsetLeft - offsetWidth / 2 - 16}px`;
 
+  // 切换激活城市状态
   state.activeCity = params.name === state.activeCity ? '' : params.name;
+
+  // 平滑滚动到目标位置
   if (state.activeCity) {
-    document.getElementById('groupedCitiesWrapper').scrollTop = offsetTop - 24;
+    const groupedCitiesWrapper = document.getElementById('groupedCitiesWrapper');
+    if (groupedCitiesWrapper) {
+      groupedCitiesWrapper.scrollTop = offsetTop - 24;
+    }
   }
+
   state.activeHotCity = null;
-  if (state.activeCity) {
+
+  // 根据搜索内容更新城市列表
+  if (state.searchContent) {
+    state.cityWrapper = params?.children || [];
+    // 当没有子城市时重置激活城市
+    if (!state.cityWrapper.length) {
+      state.activeCity = null;
+    }
+  } else if (state.activeCity) {
     state.cityWrapper =
       params?.children?.length > 0
         ? params.children
         : [{ ...params, code: params.adcode, parentNode: params.adcode }];
   }
 };
+
 // 删除已选数据
 const handleRemove = (type, params, index) => {
   const label = type === 'all' ? '是否确认清除全部已选数据' : `是否确认清除【${params.name}】`;
