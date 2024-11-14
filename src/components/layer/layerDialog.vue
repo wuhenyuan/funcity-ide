@@ -81,6 +81,7 @@ import snow from '@/assets/images/effectImg/snow.png';
 import risingParticles from '@/assets/images/effectImg/risingParticle.png';
 import risingLine from '@/assets/images/effectImg/risingLine.png';
 import planEffect from '@/assets/images/effectImg/planEffect.png';
+import particleEmitter from '@/assets/images/effectImg/particleEmitter.png';
 import { getUsedSize } from '@/option/applicationConfig';
 import terrainService from '@/components/layer/components/TerrainService.vue';
 import { debounce } from 'lodash';
@@ -190,7 +191,8 @@ const state = reactive({
       effectList: [
         { id: 1, label: '上升粒子', value: 'risingParticles', url: risingParticles },
         { id: 2, label: '上升飞线', value: 'risingLine', url: risingLine },
-        { id: 3, label: '特效面', value: 'spaceEffects', url: planEffect }
+        { id: 3, label: '特效面', value: 'spaceEffects', url: planEffect },
+        { id: 4, label: '喷射粒子', value: 'particleEmitter', url: particleEmitter }
       ]
     }
     // {

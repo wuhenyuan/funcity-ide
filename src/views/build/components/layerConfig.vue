@@ -971,6 +971,289 @@
             </el-tabs>
           </ft-collapse-item>
         </el-collapse>
+        <!-- 喷射粒子 -->
+        <el-collapse
+          v-else-if="state.data.layerType === 'particleEmitter'"
+          v-model="state.layerActive"
+          class="layer-collapse"
+        >
+          <el-collapse-item title="基础设置" name="基础设置">
+            <el-form-item label="发射器形状">
+              <ft-select v-model="state.data.rightSideOptions.type" :dic="emitterShape"></ft-select>
+            </el-form-item>
+            <el-form-item label="宽高" v-if="state.data.rightSideOptions.type === 'BOX'">
+              <div class="flex">
+                <ft-input
+                  type="number"
+                  :controls="true"
+                  :min="0"
+                  v-model="state.data.rightSideOptions.positionSpread[0]"
+                  @change="handleChange('positionSpread', state.data.rightSideOptions)"
+                />
+                <span class="item-label">×</span>
+                <ft-input
+                  type="number"
+                  :controls="true"
+                  :min="0"
+                  v-model="state.data.rightSideOptions.positionSpread[1]"
+                  @change="handleChange('positionSpread', state.data.rightSideOptions)"
+                />
+              </div>
+            </el-form-item>
+            <el-form-item label="半径" v-else>
+              <ft-input
+                type="number"
+                :controls="true"
+                :min="0"
+                :step="1"
+                v-model="state.data.rightSideOptions.radius"
+                @change="handleChange('radius', state.data.rightSideOptions)"
+              />
+            </el-form-item>
+            <el-collapse-item title="中心点" name="中心点">
+              <el-form-item label="X">
+                <ft-input
+                  type="number"
+                  :min="-180"
+                  :max="180"
+                  v-model="state.data.rightSideOptions.particlePosition[0]"
+                  @change="handleChange('particlePosition', state.data.rightSideOptions)"
+                />
+              </el-form-item>
+              <el-form-item label="Y">
+                <ft-input
+                  type="number"
+                  :min="-180"
+                  :max="180"
+                  v-model="state.data.rightSideOptions.particlePosition[1]"
+                  @change="handleChange('particlePosition', state.data.rightSideOptions)"
+                />
+              </el-form-item>
+              <el-form-item label="Z">
+                <ft-input
+                  type="number"
+                  v-model="state.data.rightSideOptions.particlePosition[2]"
+                  @change="handleChange('particlePosition', state.data.rightSideOptions)"
+                />
+              </el-form-item>
+            </el-collapse-item>
+            <el-collapse-item title="旋转" name="旋转">
+              <el-form-item label="X">
+                <ft-input
+                  type="number"
+                  :min="-180"
+                  :max="180"
+                  v-model="state.data.rightSideOptions.particleRotation[0]"
+                  @change="handleChange('particleRotation', state.data.rightSideOptions)"
+                />
+              </el-form-item>
+              <el-form-item label="Y">
+                <ft-input
+                  type="number"
+                  :min="-180"
+                  :max="180"
+                  v-model="state.data.rightSideOptions.particleRotation[1]"
+                  @change="handleChange('particleRotation', state.data.rightSideOptions)"
+                />
+              </el-form-item>
+              <el-form-item label="Z">
+                <ft-input
+                  type="number"
+                  v-model="state.data.rightSideOptions.particleRotation[2]"
+                  @change="handleChange('particleRotation', state.data.rightSideOptions)"
+                />
+              </el-form-item>
+            </el-collapse-item>
+          </el-collapse-item>
+          <el-collapse-item name="粒子设置" title="粒子设置">
+            <el-form-item label="粒子贴图">
+              <div class="upload-box">
+                <ft-upload
+                  v-model="state.data.rightSideOptions.texture"
+                  :multiple="false"
+                  :accept="['.jpg', '.jpeg', '.png']"
+                  :showFileList="true"
+                  :resouceUpload="true"
+                  resourceType="1"
+                  systemResouce="[2,5]"
+                  @change="handleChange('texture', state.data.rightSideOptions)"
+                />
+              </div>
+            </el-form-item>
+            <el-form-item label="粒子数量">
+              <ft-input
+                type="number"
+                :control="true"
+                :min="0"
+                v-model="state.data.rightSideOptions.particleCount"
+                @change="handleChange('particleCount', state.data.rightSideOptions)"
+              ></ft-input>
+            </el-form-item>
+            <el-form-item label="生命周期">
+              <ft-slider-input
+                v-model="state.data.rightSideOptions.maxAge"
+                :min="0"
+                :max="10"
+                :step="0.1"
+                :showInput="true"
+                @change="handleChange('maxAge', state.data.rightSideOptions)"
+              ></ft-slider-input>
+            </el-form-item>
+            <el-collapse-item title="粒子大小" name="粒子大小">
+              <el-form-item label="起始">
+                <ft-input
+                  type="number"
+                  :min="0"
+                  :step="1"
+                  v-model="state.data.rightSideOptions.size[0]"
+                  @change="handleChange('size', state.data.rightSideOptions)"
+                ></ft-input>
+              </el-form-item>
+              <el-form-item label="中部">
+                <ft-input
+                  type="number"
+                  :min="0"
+                  :step="1"
+                  v-model="state.data.rightSideOptions.size[1]"
+                  @change="handleChange('size', state.data.rightSideOptions)"
+                ></ft-input>
+              </el-form-item>
+              <el-form-item label="末端">
+                <ft-input
+                  type="number"
+                  :min="0"
+                  :step="1"
+                  v-model="state.data.rightSideOptions.size[2]"
+                  @change="handleChange('size', state.data.rightSideOptions)"
+                ></ft-input>
+              </el-form-item>
+            </el-collapse-item>
+            <el-collapse-item title="透明度" name="透明度">
+              <el-form-item label="起始">
+                <ft-input
+                  type="number"
+                  :min="0"
+                  :step="1"
+                  v-model="state.data.rightSideOptions.opacity[0]"
+                  @change="handleChange('opacity', state.data.rightSideOptions)"
+                ></ft-input>
+              </el-form-item>
+              <el-form-item label="中部">
+                <ft-input
+                  type="number"
+                  :min="0"
+                  :step="1"
+                  v-model="state.data.rightSideOptions.opacity[1]"
+                  @change="handleChange('opacity', state.data.rightSideOptions)"
+                ></ft-input>
+              </el-form-item>
+              <el-form-item label="末端">
+                <ft-input
+                  type="number"
+                  :min="0"
+                  :step="1"
+                  v-model="state.data.rightSideOptions.opacity[2]"
+                  @change="handleChange('opacity', state.data.rightSideOptions)"
+                ></ft-input>
+              </el-form-item>
+            </el-collapse-item>
+            <el-form-item label="粒子颜色">
+              <ft-color-ribbon v-model="state.data.rightSideOptions.color" />
+            </el-form-item>
+          </el-collapse-item>
+          <el-collapse-item name="发射器设置" title="发射器设置">
+            <el-collapse-item title="速度" label="速度">
+              <el-form-item label="X">
+                <ft-input
+                  :controls="true"
+                  type="number"
+                  :step="0.1"
+                  v-model="state.data.rightSideOptions.velocity[0]"
+                  @change="handleChange('velocity', state.data.rightSideOptions)"
+                />
+              </el-form-item>
+              <el-form-item label="Y">
+                <ft-input
+                  :controls="true"
+                  type="number"
+                  :step="0.1"
+                  v-model="state.data.rightSideOptions.velocity[1]"
+                  @change="handleChange('velocity', state.data.rightSideOptions)"
+                />t/
+              </el-form-item>
+              <el-form-item label="Z">
+                <ft-input
+                  :controls="true"
+                  type="number"
+                  :step="0.1"
+                  v-model="state.data.rightSideOptions.velocity[2]"
+                  @change="handleChange('velocity', state.data.rightSideOptions)"
+                />t/
+              </el-form-item>
+            </el-collapse-item>
+            <el-collapse-item title="重力方向" name="重力方向">
+              <el-form-item label="X">
+                <ft-input
+                  :controls="true"
+                  type="number"
+                  :step="0.1"
+                  v-model="state.data.rightSideOptions.acceleration[0]"
+                  @change="handleChange('acceleration', state.data.rightSideOptions)"
+                />
+              </el-form-item>
+              <el-form-item label="Y">
+                <ft-input
+                  :controls="true"
+                  type="number"
+                  :step="0.1"
+                  v-model="state.data.rightSideOptions.acceleration[1]"
+                  @change="handleChange('acceleration', state.data.rightSideOptions)"
+                />t/
+              </el-form-item>
+              <el-form-item label="Z">
+                <ft-input
+                  :controls="true"
+                  type="number"
+                  :step="0.1"
+                  v-model="state.data.rightSideOptions.acceleration[2]"
+                  @change="handleChange('acceleration', state.data.rightSideOptions)"
+                />t/
+              </el-form-item>
+            </el-collapse-item>
+            <el-collapse-item title="扩散" name="扩散">
+              <el-form-item label="X">
+                <ft-input
+                  :controls="true"
+                  type="number"
+                  :min="0"
+                  :step="0.1"
+                  v-model="state.data.rightSideOptions.velocitySpread[0]"
+                  @change="handleChange('velocitySpread', state.data.rightSideOptions)"
+                />
+              </el-form-item>
+              <el-form-item label="Y">
+                <ft-input
+                  :controls="true"
+                  type="number"
+                  :min="0"
+                  :step="0.1"
+                  v-model="state.data.rightSideOptions.velocitySpread[1]"
+                  @change="handleChange('velocitySpread', state.data.rightSideOptions)"
+                />t/
+              </el-form-item>
+              <el-form-item label="Z">
+                <ft-input
+                  :controls="true"
+                  type="number"
+                  :min="0"
+                  :step="0.1"
+                  v-model="state.data.rightSideOptions.velocitySpread[2]"
+                  @change="handleChange('velocitySpread', state.data.rightSideOptions)"
+                />t/
+              </el-form-item>
+            </el-collapse-item>
+          </el-collapse-item>
+        </el-collapse>
         <!-- 底图设置 -->
         <el-collapse v-else v-model="state.layerActive" class="layer-collapse">
           <template v-if="state.data.type === 'TileLayer'">
@@ -3615,7 +3898,8 @@ import {
   colorSpaceType,
   versionType,
   wmsFormatType,
-  wmsIsTransparent
+  wmsIsTransparent,
+  emitterShape
 } from '@/option/layerConfig';
 import { formatDate } from '@/utils/util';
 // import { formatDate, mergeData } from '@/utils/util';
@@ -3658,7 +3942,19 @@ const state = reactive({
   styleConfig: null,
   showZoom: false,
   zoomInterval: [0, 22],
-  layerActive: ['基础设置', '效果设置'],
+  layerActive: [
+    '基础设置',
+    '效果设置',
+    '底图设置',
+    '参数设置',
+    '定位',
+    '旋转',
+    '缩放',
+    '中心点',
+    '旋转',
+    '粒子设置',
+    '发射器设置'
+  ],
   positonLabel: ['X', 'Y', 'Z'],
   ambientLight: null
 });
@@ -3744,17 +4040,19 @@ onMounted(() => {
 //   return mergeData(PolygonGeojsonRightOptions, data1);
 // };
 const initActive = (n) => {
-  if (n.type === 'TileLayer') {
-    state.layerActive = ['底图设置', '参数设置'];
-  } else if (n.dataType === 'model') {
-    state.layerActive = ['定位', '旋转', '缩放'];
+  // if (n.type === 'TileLayer') {
+  //   state.layerActive = ['底图设置', '参数设置'];
+  // } else
+  if (n.dataType === 'model') {
+    // state.layerActive = ['定位', '旋转', '缩放'];
     const modelKeys = Object.keys(state.data.rightSideOptions);
     if (!modelKeys.includes('renderOrder')) {
       state.data.rightSideOptions.renderOrder = 1;
     }
-  } else {
-    state.layerActive = ['基础设置', '效果设置', '参数设置', '中心点'];
   }
+  // else {
+  //   state.layerActive = ['基础设置', '效果设置', '参数设置', '中心点'];
+  // }
 };
 watch(
   () => store.state.active.infoByApplication,

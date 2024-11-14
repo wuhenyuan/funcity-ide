@@ -265,6 +265,7 @@ watch(
     height: 100%;
     background: linear-gradient(rgba(220, 225, 255, 0.15), rgba(220, 225, 255, 0.4));
     padding: 1px;
+    box-sizing: border-box;
   }
   img,
   video {
@@ -277,6 +278,7 @@ watch(
     width: calc(100% - 2px);
     border-radius: 4px 4px 0 0;
     background: #292b38;
+    width: 100% !important;
   }
   .card-info {
     color: var(--font-color);

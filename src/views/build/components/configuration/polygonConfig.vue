@@ -72,11 +72,6 @@
             <template v-if="polygonStyle.fill.ftMarkerType === 0">
               <el-form-item label="填充">
                 <div class="flex">
-                  <!--<ft-input
-                    @change="handleChange('resetStyle', state.data.rightSideOptions)"
-                    style="margin-right: 6px"
-                    v-model="polygonStyle.fill['0'].fillByKey"
-                  />-->
                   <ft-select
                     :style="{ marginRight: '10px' }"
                     v-model="polygonStyle.fill['0'].fillByKey"
@@ -239,70 +234,11 @@
                   @change="handleChange('ColorAdd', polygonStyle.fill['1'].ColorAdd)"
                 ></el-switch>
               </el-form-item>
-              <!-- <el-form-item label="亮度叠加">
-                <el-switch
-                  v-model="polygonStyle.fill['1'].lightAdd"
-                  @change="handleChange('lightAdd', polygonStyle.fill['1'].lightAdd)"
-                ></el-switch>
-              </el-form-item> -->
             </template>
           </el-tab-pane>
         </el-tabs>
       </template>
       <template v-if="renderType === '水体效果'">
-        <!-- <el-form-item label="法线纹理贴图">
-          <div class="upload-box">
-            <ft-upload
-              v-model="polygonStyle.waveNormal"
-              :multiple="false"
-              :accept="['.jpg', '.jpeg', '.png']"
-              resourceType="1"
-              :showFileList="true"
-              :resouceUpload="true"
-              @change="handleChange('waveNormal', polygonStyle.waveNormal)"
-            >
-            </ft-upload>
-          </div>
-        </el-form-item>
-        <el-form-item label="水波扰动纹理">
-          <div class="upload-box">
-            <ft-upload
-              v-model="polygonStyle.wavePerturbation"
-              :multiple="false"
-              :accept="['.jpg', '.jpeg', '.png']"
-              resourceType="1"
-              :showFileList="true"
-              :resouceUpload="true"
-              @change="handleChange('wavePerturbation', polygonStyle.wavePerturbation)"
-            >
-            </ft-upload>
-          </div>
-        </el-form-item>
-        <el-form-item label="水体流向方向">
-          <ft-slider-input
-            :min="0"
-            :max="360"
-            :step="0.1"
-            showInput
-            v-model="polygonStyle.waterDirection"
-            @change="handleChange('waterDirection', polygonStyle.waterDirection)"
-          />
-        </el-form-item>
-        <el-form-item label="水体基础色">
-          <ft-color-picker
-            v-model="polygonStyle.waterBaseColor"
-            format="rgb"
-            :showInput="true"
-            @change="handleChange('waterBaseColor', polygonStyle.waterBaseColor)"
-          />
-        </el-form-item>
-        <el-form-item label="开启动画">
-          <el-switch
-            v-model="polygonStyle.animation"
-            @change="handleChange('animation', polygonStyle.animation)"
-          ></el-switch>
-        </el-form-item> -->
-        <!-- 2024/03/05  新增水体配置-->
         <el-form-item label="基础贴图">
           <div class="flex flex-100">
             <div class="upload-box">
@@ -353,16 +289,6 @@
             </div>
           </div>
         </el-form-item>
-        <!-- <el-form-item label="法线强度">
-          <ft-slider-input
-            :min="0"
-            :max="10"
-            :step="0.1"
-            showInput
-            v-model="polygonStyle.normalStrength"
-            @change="handleChange('normalStrength', polygonStyle.normalStrength)"
-          />
-        </el-form-item> -->
         <el-form-item label="波浪密度">
           <ft-slider-input
             :min="0"

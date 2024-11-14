@@ -599,6 +599,12 @@ export const sysFontFamily = [
   { label: 'GrtskTera-Thin', value: 'GrtskTera-Thin' }
 ];
 
+// 发射器形状
+export const emitterShape = [
+  { label: '矩形', value: 'BOX' },
+  { label: '圆形', value: 'DISC' }
+];
+
 export const layerMenu = {
   瓦片图层: 'tilelayer',
   矢量切片: '矢量切片',
@@ -613,7 +619,8 @@ export const layerMenu = {
   雪: 'Snow',
   上升粒子: 'riseNode',
   上升飞线: 'SkyFlyLine',
-  特效面: 'planeEffect'
+  特效面: 'planeEffect',
+  喷射粒子: 'particleEmitter'
 };
 
 export const layerList = {

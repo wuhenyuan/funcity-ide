@@ -64,6 +64,9 @@ const handleSetEffect = (item) => {
     case 'spaceEffects':
       data = DataGenerator.generateSpaceEffectsDefault();
       break;
+    case 'particleEmitter':
+      data = DataGenerator.generateParticleEmitterDefault();
+      break;
     default:
       break;
   }
@@ -103,7 +106,7 @@ onMounted(() => {});
   .img-item {
     // width: 160px;
     // height: 98px;
-    width: 180px;
+    width: 178px;
     height: 157px;
     margin: 7px 8px;
     cursor: pointer;
@@ -113,6 +116,14 @@ onMounted(() => {});
     overflow: hidden;
     &.active {
       border: 1px solid #642cff;
+    }
+    &:nth-child(4n) {
+      margin-right: 0;
+    }
+    // 第1个或者5的倍数
+    &:nth-child(1),
+    &:nth-child(4n + 1) {
+      margin-left: 0;
     }
     img {
       width: 100%;
