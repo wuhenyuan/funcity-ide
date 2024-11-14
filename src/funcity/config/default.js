@@ -980,3 +980,66 @@ export const effectPlane = {
     imgRepeat: 1
   }
 };
+
+export const ParticleEmitterConfig = {
+  type: 'BOX', // 类型 'BOX','DISC','SPHERE'
+  particleCount: 1000, // 粒子数量
+  positionSpread: [2, 1, 0], // [宽，高, _]
+  radius: 2, // 半径
+  particlePosition: [113.08220641, 22.59613559, 100], // 中心点
+  particleRotation: [0, 0, 0], // 粒子旋转
+  texture: '1.png', // 纹理
+  maxAge: 2, // 生命周期
+  size: [1, 0.5, 0], // 粒子大小
+  opacity: [1, 1, 1], // 透明度
+  color: [0xe8f1ff, 0xffffff, 0xffffff], // 颜色
+  velocity: [0, 5, 1], // 速度
+  acceleration: [0, 1, -5], // 重力加速度
+  velocitySpread: [0, 0, 0], // 扩散
+
+  accelerationSpread: [0, 0, 0], // 重力加速度范围
+  wiggle: 0, // 摆动
+  drag: 0, // 阻力 0-1
+  textureAngle: 0, // 纹理旋转
+  radiusScale: [1, 1, 1],
+  alphaTest: 0.1, // 深度测试值
+  direction: 1, // 方向
+  position: [0, 0, 8] // 喷射位置
+};
+
+export const TrackConfig = {
+  type: 'model', // 类型
+  followCamera: false, // 跟随相机
+  autoPlay: true, // 自动播放
+  repeat: false, // 重复播放
+  pathUrl: '', // 轨迹文件
+  speed: 10, // 速度
+  showStartEndPoint: {
+    enable: true, // 显示开始结束图标
+    markerFile: '',
+    markerWidth: 24,
+    markerHeight: 24
+  },
+  showTail: {
+    enable: true, // 显示路径
+    lineColor: 'red',
+    lineWidth: 10
+  },
+  // path: {
+  //   pathUrl: '', // 路径url
+  //   coordinateKey: '', // 路径url
+  //   timeKey: '',
+  //   duration: 1000 * 60 * 10,
+  //   speed: 10
+  // },
+  model: {
+    scale: [1, 1, 1],
+    rotation: [0, 0, 0],
+    modelUrl: ''
+  },
+  marker: {
+    markerUrl: '',
+    markerWidth: '',
+    markerHeight: ''
+  }
+};
