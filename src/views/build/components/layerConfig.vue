@@ -1179,7 +1179,7 @@
                   :step="0.1"
                   v-model="state.data.rightSideOptions.velocity[1]"
                   @change="handleChange('velocity', state.data.rightSideOptions)"
-                />t/
+                />
               </el-form-item>
               <el-form-item label="Z">
                 <ft-input
@@ -1188,7 +1188,7 @@
                   :step="0.1"
                   v-model="state.data.rightSideOptions.velocity[2]"
                   @change="handleChange('velocity', state.data.rightSideOptions)"
-                />t/
+                />
               </el-form-item>
             </el-collapse-item>
             <el-collapse-item title="重力方向" name="重力方向">
@@ -1208,7 +1208,7 @@
                   :step="0.1"
                   v-model="state.data.rightSideOptions.acceleration[1]"
                   @change="handleChange('acceleration', state.data.rightSideOptions)"
-                />t/
+                />
               </el-form-item>
               <el-form-item label="Z">
                 <ft-input
@@ -1217,7 +1217,7 @@
                   :step="0.1"
                   v-model="state.data.rightSideOptions.acceleration[2]"
                   @change="handleChange('acceleration', state.data.rightSideOptions)"
-                />t/
+                />
               </el-form-item>
             </el-collapse-item>
             <el-collapse-item title="扩散" name="扩散">
@@ -1239,7 +1239,7 @@
                   :step="0.1"
                   v-model="state.data.rightSideOptions.velocitySpread[1]"
                   @change="handleChange('velocitySpread', state.data.rightSideOptions)"
-                />t/
+                />
               </el-form-item>
               <el-form-item label="Z">
                 <ft-input
@@ -1249,7 +1249,7 @@
                   :step="0.1"
                   v-model="state.data.rightSideOptions.velocitySpread[2]"
                   @change="handleChange('velocitySpread', state.data.rightSideOptions)"
-                />t/
+                />
               </el-form-item>
             </el-collapse-item>
           </el-collapse-item>
@@ -3953,7 +3953,12 @@ const state = reactive({
     '中心点',
     '旋转',
     '粒子设置',
-    '发射器设置'
+    '粒子大小',
+    '透明度',
+    '发射器设置',
+    '速度',
+    '重力方向',
+    '扩散'
   ],
   positonLabel: ['X', 'Y', 'Z'],
   ambientLight: null
