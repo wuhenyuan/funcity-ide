@@ -991,7 +991,7 @@ export const ParticleEmitterConfig = {
   rightSideOptions: {
     minZoom: 0, // 最小缩放层级显示
     maxZoom: 22, // 最大缩放层级显示
-    type: 'DISC', // 类型 'BOX','DISC','SPHERE'
+    type: 'BOX', // 类型 'BOX','DISC','SPHERE'
     particleCount: 1000, // 粒子数量
     positionSpread: [2, 1, 0], // [宽，高, _]
     radius: 0.5, // 半径
