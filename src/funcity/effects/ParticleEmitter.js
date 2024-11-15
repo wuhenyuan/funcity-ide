@@ -28,6 +28,7 @@ class ParticleEmitter extends BaseObject {
       },
       blending: THREE.AdditiveBlending,
       transparent: true,
+      hasPerspective: true,
       depthWrite: false,
       depthTest: true,
       alphaTest: alphaTest || 0
@@ -44,6 +45,7 @@ class ParticleEmitter extends BaseObject {
     const coord = this.options.layer.coordinateToVector3(particlePosition);
     const alt = this.options.layer.altitudeToVector3(particlePosition[2], particlePosition[2]);
 
+    this.stream.mesh.frustumCulled = false;
     this.getObject3d().add(this.stream.mesh);
     this.getObject3d().position.set(coord.x, coord.y, alt.x);
     this.getObject3d().rotation.set(
@@ -240,8 +242,7 @@ class ParticleEmitter extends BaseObject {
   }
 
   dispose() {
-    this.stream.mesh.geometry.dispose();
-    this.stream.mesh.material.dispose();
+    this.stream.dispose();
   }
 }
 
