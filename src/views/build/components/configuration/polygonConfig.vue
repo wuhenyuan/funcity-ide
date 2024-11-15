@@ -530,7 +530,7 @@ const polygonKeys = computed(() => {
   return [{ label: '无', value: null }, ...props.polygonKey];
 });
 const state = reactive({
-  active: ['基础设置', '填充效果'],
+  active: ['基础设置', '填充效果', '窗体效果', 'AO效果'],
   data: props.data,
   heightKey: [],
   heightSetUp: [
