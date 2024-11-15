@@ -1,8 +1,10 @@
 /* eslint-disable prefer-destructuring */
 
+import ParticleEmitter from '../../effects/ParticleEmitter';
 import RiseCloudNode from '../../effects/RiseCloudNode';
 import SkyFlyLineNode from '../../effects/SkyFlyLineNode';
 import EffectPlane from '../../effects/effcetPlane';
+import * as THREE from '../../lib/three144';
 
 /**
  * SpaceEffectsLayer 类用于在地图中管理空间特效的添加、更新、显示和移除。该类支持加载预设的空间特效图层。
@@ -34,13 +36,19 @@ class SpaceEffectsLayer {
       case 'effectPlane':
         semesh = this.addEffectPlan(options);
         break;
-
+      case 'particleEmitter':
+        semesh = this.addParticleMesh(options);
+        break;
       default:
         break;
     }
     threeLayer.addMesh(semesh);
 
     this.effects[options.id] = semesh;
+  }
+
+  addParticleMesh(config) {
+    return new ParticleEmitter(this.viewer.threeLayer, config.rightSideOptions);
   }
 
   addEffectPlan(options) {
@@ -226,6 +234,8 @@ class SpaceEffectsLayer {
         default:
           break;
       }
+    } else if (curLayer.type === 'particleEmitter') {
+      curLayer.update(key, value);
     } else {
       curLayer[key] = value;
     }
@@ -250,7 +260,11 @@ class SpaceEffectsLayer {
    */
   fitExtent(layer) {
     const curLayer = this.effects[layer.id];
-    if (curLayer.fitExtent()) {
+    if (layer.layerType === 'particleEmitter') {
+      this._fitExtent(layer);
+      return;
+    }
+    if (curLayer.fitExtent && curLayer.fitExtent()) {
       this.viewer.map.fitExtent(curLayer.fitExtent());
     } else {
       const position = curLayer.options.rightSideOptions
@@ -264,6 +278,39 @@ class SpaceEffectsLayer {
         zoom: 15
       });
     }
+  }
+
+  /**
+   * 调整视图以适应三维模型层的范围。
+   * @param {Object} config - 三维模型层的配置对象。
+   */
+  _fitExtent(config) {
+    // 拿到三维物体
+    const model = this.effects[config.id];
+    const box = new THREE.Box3().setFromObject(model.object3d);
+    // 获取包围盒的中心和大小
+    const center = box.getCenter(new THREE.Vector3());
+    const size = box.getSize(new THREE.Vector3());
+    // 计算包围盒的经纬度范围
+    const bounds = {
+      southwest: [center.x - size.x / 2, center.y - size.y / 2],
+      northeast: [center.x + size.x / 2, center.y + size.y / 2]
+    };
+    const southwestCoord = this.viewer.threeLayer.vector3ToCoordinate(bounds.southwest);
+    const northeastCoord = this.viewer.threeLayer.vector3ToCoordinate(bounds.northeast);
+    const extent = {
+      xmin: southwestCoord.x,
+      ymin: southwestCoord.y,
+      xmax: northeastCoord.x,
+      ymax: northeastCoord.y
+    };
+
+    this.viewer.map.setView({
+      bearing: -0.9790000000004966,
+      pitch: 45.30000000000015,
+      zoom: 15
+    });
+    this.viewer.map.fitExtent(extent, -1);
   }
 
   /**

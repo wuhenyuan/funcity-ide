@@ -228,7 +228,8 @@ export default class DataGenerator {
   static generateParticleEmitterDefault() {
     const defaultData = cloneDeep(ParticleEmitterConfig);
     const { x, y } = window.viewer.map.getCenter();
-    defaultData.rightSideOptions.particlePosition = [x, y, 0];
+    const z = defaultData.rightSideOptions.particlePosition[2];
+    defaultData.rightSideOptions.particlePosition = [x, y, z];
     return defaultData;
   }
 }

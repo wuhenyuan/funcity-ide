@@ -1,3 +1,4 @@
+// eslint-ignore
 /**
  * @license
  * Copyright 2010-2023 Three.js Authors
@@ -13872,7 +13873,7 @@ function WebGLCapabilities(gl, extensions, parameters) {
 
   const isWebGL2 =
     typeof WebGL2RenderingContext !== 'undefined' &&
-    gl.constructor.name === 'WebGL2RenderingContext';
+    gl.constructor.name.includes('WebGL2RenderingContext');
 
   let precision = parameters.precision !== undefined ? parameters.precision : 'highp';
   const maxPrecision = getMaxPrecision(precision);

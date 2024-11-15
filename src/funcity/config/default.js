@@ -991,13 +991,13 @@ export const ParticleEmitterConfig = {
   rightSideOptions: {
     minZoom: 0, // 最小缩放层级显示
     maxZoom: 22, // 最大缩放层级显示
-    type: 'BOX', // 类型 'BOX','DISC','SPHERE'
+    type: 'DISC', // 类型 'BOX','DISC','SPHERE'
     particleCount: 1000, // 粒子数量
     positionSpread: [2, 1, 0], // [宽，高, _]
-    radius: 2, // 半径
-    particlePosition: [113.08220641, 22.59613559, 100], // 中心点
+    radius: 0.5, // 半径
+    particlePosition: [113.08220641, 22.59613559, 1000], // 中心点
     particleRotation: [0, 0, 0], // 粒子旋转
-    texture: '', // 纹理贴图
+    texture: 'version-test/e2519b41-06c8-4b2a-98cc-7880ed4263e0.png', // 纹理贴图
     maxAge: 2, // 生命周期
     size: [1, 0.5, 0], // 粒子大小
     opacity: [1, 1, 1], // 透明度
@@ -1013,7 +1013,7 @@ export const ParticleEmitterConfig = {
     radiusScale: [1, 1, 1],
     alphaTest: 0.1, // 深度测试值
     direction: 1, // 方向
-    position: [0, 0, 8] // 喷射位置
+    position: [0, 0, 0] // 喷射位置
   }
 };
 

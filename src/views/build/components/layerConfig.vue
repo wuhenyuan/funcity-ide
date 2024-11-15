@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-11-27 16:39:39
- * @LastEditTime: 2024-10-11 11:18:16
- * @LastEditors: aoyaZY 3284002331@qq.com
+ * @LastEditTime: 2024-11-15 15:06:16
+ * @LastEditors: chris.c Chris.C@frontop.cn
  * @Description: 图层设置
  * @FilePath: \funcity-ide\src\views\build\components\layerConfig.vue
 -->
@@ -979,7 +979,11 @@
         >
           <el-collapse-item title="基础设置" name="基础设置">
             <el-form-item label="发射器形状">
-              <ft-select v-model="state.data.rightSideOptions.type" :dic="emitterShape"></ft-select>
+              <ft-select
+                v-model="state.data.rightSideOptions.type"
+                :dic="emitterShape"
+                @change="handleChange('type', state.data.rightSideOptions)"
+              ></ft-select>
             </el-form-item>
             <el-form-item label="宽高" v-if="state.data.rightSideOptions.type === 'BOX'">
               <div class="flex">
