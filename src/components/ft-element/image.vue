@@ -20,7 +20,7 @@
           borderRadius: props.isAddDialog ? '4px 4px 0 0' : '0'
         }"
       >
-        <img v-if="state.jsonUrl" src="@/assets/images/json.png" alt="" />
+        <img v-if="state.jsonUrl" :src="state.jsonUrl" alt="" />
         <img v-else-if="state.imgUrl" :src="state.imgUrl" alt="" />
         <video v-else-if="state.videoUrl" :src="state.videoUrl" :muted="false" :loop="true"></video>
         <img v-else-if="props.staticUrl" :src="props.staticUrl" alt="" />
@@ -186,7 +186,7 @@ const imageMethod = {
           break;
         case 'geojson':
         case 'json':
-          state.jsonUrl = '@/assets/images/json.png';
+          state.jsonUrl = getFileUrl(props.fullInfo.vectorDataPreviewImg);
           break;
         case 'glb':
           state.imgUrl = modelIcon;
