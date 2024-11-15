@@ -1001,12 +1001,11 @@ export const ParticleEmitterConfig = {
     maxAge: 2, // 生命周期
     size: [1, 0.5, 0], // 粒子大小
     opacity: [1, 1, 1], // 透明度
-    // color: ['#e8f1ff', '#e8f1ff', '#ffffff'], // 颜色
-    color: { 0.1: '#e8f1ff', 0.5: '#e8f1ff', 1: '#ffffff' },
+    color: ['#e8f1ff', '#e8f1ff', '#ffffff'], // 颜色
+    // color: { 0.1: '#e8f1ff', 0.5: '#e8f1ff', 1: '#ffffff' },
     velocity: [0, 5, 1], // 速度
     acceleration: [0, 1, -5], // 重力加速度 重力方向
     velocitySpread: [0, 0, 0], // 扩散
-
     accelerationSpread: [0, 0, 0], // 重力加速度范围
     wiggle: 0, // 摆动
     drag: 0, // 阻力 0-1

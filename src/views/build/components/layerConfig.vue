@@ -1100,154 +1100,93 @@
               ></ft-slider-input>
             </el-form-item>
             <el-collapse-item title="粒子大小" name="粒子大小">
-              <el-form-item label="起始">
+              <el-form-item
+                v-for="(key, i) in state.data.rightSideOptions.size"
+                :key="i"
+                :label="state.directionLabel[i]"
+              >
                 <ft-input
                   type="number"
                   :min="0"
                   :step="1"
-                  v-model="state.data.rightSideOptions.size[0]"
-                  @change="handleChange('size', state.data.rightSideOptions)"
-                ></ft-input>
-              </el-form-item>
-              <el-form-item label="中部">
-                <ft-input
-                  type="number"
-                  :min="0"
-                  :step="1"
-                  v-model="state.data.rightSideOptions.size[1]"
-                  @change="handleChange('size', state.data.rightSideOptions)"
-                ></ft-input>
-              </el-form-item>
-              <el-form-item label="末端">
-                <ft-input
-                  type="number"
-                  :min="0"
-                  :step="1"
-                  v-model="state.data.rightSideOptions.size[2]"
+                  v-model="state.data.rightSideOptions.size[i]"
                   @change="handleChange('size', state.data.rightSideOptions)"
                 ></ft-input>
               </el-form-item>
             </el-collapse-item>
             <el-collapse-item title="透明度" name="透明度">
-              <el-form-item label="起始">
+              <el-form-item
+                v-for="(key, i) in state.data.rightSideOptions.opacity"
+                :key="i"
+                :label="state.directionLabel[i]"
+              >
                 <ft-input
                   type="number"
                   :min="0"
                   :step="1"
-                  v-model="state.data.rightSideOptions.opacity[0]"
-                  @change="handleChange('opacity', state.data.rightSideOptions)"
-                ></ft-input>
-              </el-form-item>
-              <el-form-item label="中部">
-                <ft-input
-                  type="number"
-                  :min="0"
-                  :step="1"
-                  v-model="state.data.rightSideOptions.opacity[1]"
-                  @change="handleChange('opacity', state.data.rightSideOptions)"
-                ></ft-input>
-              </el-form-item>
-              <el-form-item label="末端">
-                <ft-input
-                  type="number"
-                  :min="0"
-                  :step="1"
-                  v-model="state.data.rightSideOptions.opacity[2]"
+                  v-model="state.data.rightSideOptions.opacity[i]"
                   @change="handleChange('opacity', state.data.rightSideOptions)"
                 ></ft-input>
               </el-form-item>
             </el-collapse-item>
-            <el-form-item label="粒子颜色">
-              <ft-color-ribbon v-model="state.data.rightSideOptions.color" />
-            </el-form-item>
+            <el-collapse-item title="粒子颜色" name="粒子颜色">
+              <el-form-item
+                v-for="(key, i) in state.data.rightSideOptions.color"
+                :key="i"
+                :label="state.directionLabel[i]"
+              >
+                <ft-color-picker
+                  v-model="state.data.rightSideOptions.color[i]"
+                  format="rgb"
+                  showInput
+                  @change="handleChange('color', state.data.rightSideOptions.color)"
+                />
+              </el-form-item>
+            </el-collapse-item>
           </el-collapse-item>
           <el-collapse-item name="发射器设置" title="发射器设置">
-            <el-collapse-item title="速度" label="速度">
-              <el-form-item label="X">
+            <el-collapse-item title="速度" name="速度">
+              <el-form-item
+                v-for="(key, i) in state.data.rightSideOptions.velocity"
+                :key="i"
+                :label="state.positonLabel[i]"
+              >
                 <ft-input
                   :controls="true"
                   type="number"
                   :step="0.1"
-                  v-model="state.data.rightSideOptions.velocity[0]"
-                  @change="handleChange('velocity', state.data.rightSideOptions)"
-                />
-              </el-form-item>
-              <el-form-item label="Y">
-                <ft-input
-                  :controls="true"
-                  type="number"
-                  :step="0.1"
-                  v-model="state.data.rightSideOptions.velocity[1]"
-                  @change="handleChange('velocity', state.data.rightSideOptions)"
-                />
-              </el-form-item>
-              <el-form-item label="Z">
-                <ft-input
-                  :controls="true"
-                  type="number"
-                  :step="0.1"
-                  v-model="state.data.rightSideOptions.velocity[2]"
+                  v-model="state.data.rightSideOptions.velocity[i]"
                   @change="handleChange('velocity', state.data.rightSideOptions)"
                 />
               </el-form-item>
             </el-collapse-item>
             <el-collapse-item title="重力方向" name="重力方向">
-              <el-form-item label="X">
+              <el-form-item
+                v-for="(key, i) in state.data.rightSideOptions.acceleration"
+                :key="i"
+                :label="state.positonLabel[i]"
+              >
                 <ft-input
                   :controls="true"
                   type="number"
                   :step="0.1"
-                  v-model="state.data.rightSideOptions.acceleration[0]"
-                  @change="handleChange('acceleration', state.data.rightSideOptions)"
-                />
-              </el-form-item>
-              <el-form-item label="Y">
-                <ft-input
-                  :controls="true"
-                  type="number"
-                  :step="0.1"
-                  v-model="state.data.rightSideOptions.acceleration[1]"
-                  @change="handleChange('acceleration', state.data.rightSideOptions)"
-                />
-              </el-form-item>
-              <el-form-item label="Z">
-                <ft-input
-                  :controls="true"
-                  type="number"
-                  :step="0.1"
-                  v-model="state.data.rightSideOptions.acceleration[2]"
+                  v-model="state.data.rightSideOptions.acceleration[i]"
                   @change="handleChange('acceleration', state.data.rightSideOptions)"
                 />
               </el-form-item>
             </el-collapse-item>
             <el-collapse-item title="扩散" name="扩散">
-              <el-form-item label="X">
+              <el-form-item
+                v-for="(key, i) in state.data.rightSideOptions.velocitySpread"
+                :key="i"
+                :label="state.positonLabel[i]"
+              >
                 <ft-input
                   :controls="true"
                   type="number"
                   :min="0"
                   :step="0.1"
-                  v-model="state.data.rightSideOptions.velocitySpread[0]"
-                  @change="handleChange('velocitySpread', state.data.rightSideOptions)"
-                />
-              </el-form-item>
-              <el-form-item label="Y">
-                <ft-input
-                  :controls="true"
-                  type="number"
-                  :min="0"
-                  :step="0.1"
-                  v-model="state.data.rightSideOptions.velocitySpread[1]"
-                  @change="handleChange('velocitySpread', state.data.rightSideOptions)"
-                />
-              </el-form-item>
-              <el-form-item label="Z">
-                <ft-input
-                  :controls="true"
-                  type="number"
-                  :min="0"
-                  :step="0.1"
-                  v-model="state.data.rightSideOptions.velocitySpread[2]"
+                  v-model="state.data.rightSideOptions.velocitySpread[i]"
                   @change="handleChange('velocitySpread', state.data.rightSideOptions)"
                 />
               </el-form-item>
@@ -3954,6 +3893,7 @@ const state = reactive({
     '旋转',
     '粒子设置',
     '粒子大小',
+    '粒子颜色',
     '透明度',
     '发射器设置',
     '速度',
@@ -3961,6 +3901,8 @@ const state = reactive({
     '扩散'
   ],
   positonLabel: ['X', 'Y', 'Z'],
+  // 起始 中部 末端
+  directionLabel: ['起始', '中部', '末端'],
   ambientLight: null
 });
 // const tilesFillType = [
