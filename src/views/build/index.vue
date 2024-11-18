@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2024-10-10 18:23:52
+ * @LastEditTime: 2024-11-18 17:29:20
  * @LastEditors: chris.c Chris.C@frontop.cn
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
@@ -317,7 +317,7 @@ const funcityMethod = {
     state.envData = envManager;
     state.targetMap = map;
     map.on('zooming zoomend', (e) => {
-      state.mapCenter.zoom = e.to;
+      state.mapCenter.zoom = e.to !== undefined ? e.to : window.funcity.map.getZoom();
     });
     window.funcity = funcity;
     return funcity;
