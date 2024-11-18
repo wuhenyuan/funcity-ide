@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-11-27 16:39:39
- * @LastEditTime: 2024-11-15 15:42:52
+ * @LastEditTime: 2024-11-18 16:53:26
  * @LastEditors: chris.c Chris.C@frontop.cn
  * @Description: 图层设置
  * @FilePath: \funcity-ide\src\views\build\components\layerConfig.vue
@@ -46,7 +46,7 @@
             :show-stops="true"
             :min="0"
             :max="22"
-            :step="1"
+            :step="0.1"
             showInput
           />
         </el-form-item>
