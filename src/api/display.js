@@ -30,12 +30,12 @@ export const cityScenesCopy = (params) => {
   });
 };
 // 场景-编辑
-export const cityScenesEdit = (params) => {
+export const cityScenesEdit = (params, showLoading = true) => {
   return request({
     url: `${VITE_APP_BASE_API}/tCityScenes/edit`,
     method: 'post',
     data: params,
-    config: { showLoading: true }
+    config: { showLoading }
   });
 };
 // 场景表-分页列表查询,排序sortType：（操作时间升序：1；操作时间降序：2；创建时间升序：3；创建时间降序：4）

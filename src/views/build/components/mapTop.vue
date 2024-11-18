@@ -4,9 +4,15 @@
       <div class="layer-title flex flex-center fs-16">
         <i class="iconfont"></i>
         <div class="scene-label">
-          <div class="scene-name text-overflow" :title="state.cloudData?.name || '未标题'">
+          <!-- <div class="scene-name text-overflow" :title="state.cloudData?.name || '未标题'">
             {{ state.cloudData?.name || '未标题' }}
-          </div>
+          </div> -->
+          <ft-input
+            id="sceneName"
+            v-model="state.cloudData.name"
+            @blur="handleSceneName"
+            placeholder="请输入场景名称"
+          />
         </div>
       </div>
       <div class="menu flex flex-justify-between" v-if="state.headData">
@@ -126,7 +132,9 @@
 import { reactive, defineProps, defineEmits, watch, onMounted, onBeforeUnmount } from 'vue';
 import { useStore } from 'vuex';
 import { menuList } from '@/option/config';
-import { classifiedArray } from '@/utils/util';
+import { classifiedArray, formatDate } from '@/utils/util';
+import { cityScenesEdit } from '@/api/display';
+import { ElMessage } from 'element-plus';
 
 const emits = defineEmits(['click', 'startDriver']);
 const store = useStore();
@@ -137,6 +145,7 @@ const props = defineProps({
     default: ''
   }
 });
+const name = props.data.name || '未标题';
 const state = reactive({
   isFullScreen: false,
   viewRole: true,
@@ -192,6 +201,31 @@ const callbackScene = () => {
   } else {
     handleMenu({ label: '退出场景' });
   }
+};
+// 改名
+const handleSceneName = () => {
+  if (name === state.cloudData.name) return;
+  // 场景名称不得超过20字符
+  if (state.cloudData.name.length > 20) {
+    ElMessage.error('场景名称不得超过20字符');
+    state.cloudData.name = name;
+    return;
+  }
+  cityScenesEdit(
+    {
+      id: state.cloudData.id,
+      name: state.cloudData.name,
+      updatedTime: formatDate(),
+      groupId: state.cloudData.groupId,
+      stateId: 0
+    },
+    false
+  ).then((res) => {
+    if (res.data.code !== 200) {
+      ElMessage.error('场景改名失败');
+      state.cloudData.name = name;
+    }
+  });
 };
 watch(
   () => store.state.active.userTree,
@@ -272,6 +306,15 @@ onBeforeUnmount(() => {
     cursor: default;
     .scene-label {
       width: calc(100% - 46px);
+      #sceneName :deep(.el-input) {
+        border: none !important;
+        .el-input__wrapper {
+          background-color: transparent !important;
+          &.is-focus {
+            border: 1px solid #393b4a !important;
+          }
+        }
+      }
     }
     .layer-title {
       // width: 196px;
