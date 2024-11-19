@@ -32,6 +32,7 @@ import DrawTool from './interactive/DrawTool';
 import FTToolTips from '../effects/tooltips';
 import { MathTool } from '../utils';
 import * as THREE from '../lib/three144';
+// import FtEarth from './earthHandle/ftearth';
 // import TileMaskManager from './tileMaskManager';
 // import ExportUtil from '../utils/exportUtil';
 console.clear();
@@ -260,6 +261,10 @@ export class Funcity {
         layerHandler: this.layerHandler,
         onLoadProcess: this.options.onLoadProcess
       });
+      // const earth = new FtEarth(
+      //   'http://t0.tianditu.gov.cn/img_c/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=img&STYLE=default&TILEMATRIXSET=w&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&tk=0e018e8c8af00c9073d72c6e4def7729'
+      // );
+      // threeLayer.addMesh(earth);
       // this.tileMaskManager = new TileMaskManager(viewer, this.layerHandler);
     };
 

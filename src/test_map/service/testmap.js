@@ -15,6 +15,8 @@ import GeoPolygon from '../../funcity/core/entity/polygon/GeoPolygon';
 import * as THREE from '../../funcity/lib/three144';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import png01 from '../../funcity/data/map/01.png';
+import FtEarthHandle from './../../funcity/core/earthHandle';
+import { threeLayer } from './../../views/build/config/layerOption';
 const {
   Group,
   HemisphereLight,
@@ -92,6 +94,16 @@ export default class TestMap {
       const centetpoint = this.threeLayer.coordinateToVector3([e.coordinate.x, e.coordinate.y], z);
       console.log(centetpoint);
     });
+    // this.map.getContainer().addEventListener('mousemove', (e) => {
+    //   console.log(e.movementX, e.movementY);
+    // });
+    this.map.getContainer().addEventListener('mousedown', (e) => {
+      console.log(e);
+    });
+    this.map.getContainer().addEventListener('mouseup', (e) => {
+      console.log(e);
+    });
+
     this.threeLayer.prepareToDraw = () => {
       const scene = this.threeLayer.getScene();
       window.scenee = scene;
@@ -113,7 +125,8 @@ export default class TestMap {
       this.threeLayer.cameracontrol = controls;
       // this.addRiseCloud(this.threeLayer);
       // this.addSky(this.threeLayer);
-      this.addEffectPlane(this.threeLayer);
+      // this.addEffectPlane(this.threeLayer);
+      this.addEarth(this.threeLayer);
       const bgeometry = new THREE.BoxGeometry(10, 10, 10);
       const bmaterial = new THREE.MeshStandardMaterial({ color: 0x00ff00 });
       const cube = new THREE.Mesh(bgeometry, bmaterial);
@@ -121,6 +134,10 @@ export default class TestMap {
       cube.receiveShadow = true;
       cube.position.set(165037.69224533334, 34642.44330692385, -50);
       scene.add(cube);
+      // this.map.fire('zooming', {
+      //   from: 2,
+      //   to: 2.001
+      // });
       // const threePosition = this.threeLayer.coordinateToVector3([113.56923176, 23.1237926], 100);
       // console.log(threePosition);
       // const geometry = new THREE.PlaneGeometry(100, 100);
@@ -132,7 +149,7 @@ export default class TestMap {
       // const plane = new THREE.Mesh(geometry, material);
       // plane.position.set(threePosition.x, threePosition.y, threePosition.z);
       // scene.add(plane);
-      // this.addLights();
+      this.addLights();
       // this.addBuilding();
     };
     window.testmap = this;
@@ -143,6 +160,7 @@ export default class TestMap {
     //   urlTemplate: `http://localhost:4580/tile/{z}/{x}/{y}.png`
     // };
     const tileLayer = this.createBaseLayer();
+    this.map.tilelayer = tileLayer;
     const groupLayer = new GroupGLLayer('group', [this.threeLayer, tileLayer], {
       // terrain,
       onlyWebGL1: false,
@@ -166,6 +184,20 @@ export default class TestMap {
   addRiseCloud(layer) {
     const riseCloud = new SkyFlyLineNode({ threeLayer: layer });
     layer.addMesh(riseCloud);
+  }
+
+  addEarth(layer) {
+    const viewer = {
+      threeLayer: layer,
+      map: this.map
+    };
+    const earth = new FtEarthHandle(viewer);
+    window.earth = earth;
+    // const earth = new FtEarth(
+    //   'http://t0.tianditu.gov.cn/img_c/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=img&STYLE=default&TILEMATRIXSET=w&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&tk=0e018e8c8af00c9073d72c6e4def7729'
+    // );
+
+    // layer.addMesh(earth);
   }
 
   addEffectPlane(layer) {
@@ -199,8 +231,11 @@ export default class TestMap {
   createMap(containerId) {
     console.log(Map);
     return new Map(containerId, {
-      center: [113.56923176, 23.1237926],
-      zoom: 19
+      center: [0, 0],
+      zoom: 2,
+      zoomable: true,
+      zoomInCenter: true,
+      draggable: false
     });
   }
 
@@ -227,9 +262,9 @@ export default class TestMap {
 
   createBaseLayer() {
     return new TileLayer('base', {
-      debug: true,
+      debug: false,
       urlTemplate:
-        'http://t{s}.tianditu.gov.cn/img_w/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=img&STYLE=default&TILEMATRIXSET=w&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&tk=0e018e8c8af00c9073d72c6e4def7729',
+        'http://3t{s}.tianditu.gov.cn/img_w/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=img&STYLE=default&TILEMATRIXSET=w&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&tk=0e018e8c8af00c9073d72c6e4def7729',
       subdomains: ['0', '1', '2', '3', '4', '5', '6', '7'],
       attribution:
         '&copy; <a href="http://osm.org">OpenStreetMap</a> contributors, &copy; <a href="https://carto.com/">CARTO</a>'
@@ -241,104 +276,104 @@ export default class TestMap {
     const scene = this.threeLayer.getScene();
     scene.add(this.lightGroup);
     let spotLightHelper = null;
-    const spotLight = new SpotLight('#ffffff', 6);
-    spotLight.name = '212';
-    spotLight.cid = 123;
+    // const spotLight = new SpotLight('#ffffff', 6);
+    // spotLight.name = '212';
+    // spotLight.cid = 123;
 
-    const threePosition = this.threeLayer.coordinateToVector3([113.56923176, 23.1237926], 100);
-    spotLight.position.set(threePosition.x, threePosition.y, threePosition.z);
+    // const threePosition = this.threeLayer.coordinateToVector3([113.56923176, 23.1237926], 100);
+    // spotLight.position.set(threePosition.x, threePosition.y, threePosition.z);
 
-    spotLight.angle = 0.28; // 光锥末端的宽度，以弧度为单位
-    spotLight.penumbra = 0.62; // 光锥形状边缘的锐度，1 最锐利
-    // spotLight.decay = 1; // 光线在远处变暗的速度，通常设置为 1 让距离决定光线衰减
-    spotLight.distance = 600; // 光线从亮到暗的范围
-    spotLight.castShadow = true;
-    // eslint-disable-next-line no-param-reassign
-    spotLight.shadow.mapSize.width = 16384;
-    spotLight.shadow.mapSize.height = 16384;
-    spotLight.shadow.bias = -0.0002;
-    spotLight.shadow.camera.near = 60;
-    spotLight.shadow.camera.far = 600;
-    spotLight.shadow.focus = 1;
-    // 为解决暗影问题 0.00 <---> 0.05 最好的区间
-    spotLight.shadow.normalBias = 0; // 圆形表面，缩小受影响的网格，使其不会在自身上投射阴影
-    spotLight.shadow.radius = 1;
-    spotLight.decay = 0;
-    // spotLight.shadow.decay = decay;
-    spotLightHelper = new SpotLightHelper(spotLight);
-    spotLightHelper.name = 'spotLightHelper';
-    spotLightHelper.cid = `${123}-helper`;
-    // this.lightGroup.add(spotLightHelper);
-    const targetObject = spotLight.target;
-    targetObject.name = 'spotLightTarget';
-    const z = this.threeLayer.altitudeToVector3(0, 0).x;
-    console.log(z);
-    const targetThreePosition = this.threeLayer.coordinateToVector3([113.37044, 23.142219], z);
-    const geometry = new THREE.PlaneGeometry(100, 100);
-    const uniforms = {
-      time: { type: 'f', value: 0 }
-    };
-    const material = new THREE.ShaderMaterial({
-      side: THREE.DoubleSide,
-      uniforms: THREE.UniformsUtils.merge([
-        THREE.UniformsLib.fog,
-        THREE.UniformsLib.lights,
-        uniforms
-      ]),
-      vertexShader,
-      fragmentShader,
-      transparent: true,
-      uniformsNeedUpdate: true,
-      fog: true,
-      lights: true
-    });
-    // const material = new THREE.MeshStandardMaterial({ color: 0xffffff, side: THREE.DoubleSide });
-    const plane = new THREE.Mesh(geometry, material);
-    setInterval(() => {
-      material.uniforms.time.value += 0.01;
-    }, 100);
-    plane.castShadow = false;
-    plane.receiveShadow = true;
-    plane.position.set(targetThreePosition.x, targetThreePosition.y, targetThreePosition.z);
-    scene.add(plane);
+    // spotLight.angle = 0.28; // 光锥末端的宽度，以弧度为单位
+    // spotLight.penumbra = 0.62; // 光锥形状边缘的锐度，1 最锐利
+    // // spotLight.decay = 1; // 光线在远处变暗的速度，通常设置为 1 让距离决定光线衰减
+    // spotLight.distance = 600; // 光线从亮到暗的范围
+    // spotLight.castShadow = true;
+    // // eslint-disable-next-line no-param-reassign
+    // spotLight.shadow.mapSize.width = 16384;
+    // spotLight.shadow.mapSize.height = 16384;
+    // spotLight.shadow.bias = -0.0002;
+    // spotLight.shadow.camera.near = 60;
+    // spotLight.shadow.camera.far = 600;
+    // spotLight.shadow.focus = 1;
+    // // 为解决暗影问题 0.00 <---> 0.05 最好的区间
+    // spotLight.shadow.normalBias = 0; // 圆形表面，缩小受影响的网格，使其不会在自身上投射阴影
+    // spotLight.shadow.radius = 1;
+    // spotLight.decay = 0;
+    // // spotLight.shadow.decay = decay;
+    // spotLightHelper = new SpotLightHelper(spotLight);
+    // spotLightHelper.name = 'spotLightHelper';
+    // spotLightHelper.cid = `${123}-helper`;
+    // // this.lightGroup.add(spotLightHelper);
+    // const targetObject = spotLight.target;
+    // targetObject.name = 'spotLightTarget';
+    // const z = this.threeLayer.altitudeToVector3(0, 0).x;
+    // console.log(z);
+    // const targetThreePosition = this.threeLayer.coordinateToVector3([113.37044, 23.142219], z);
+    // const geometry = new THREE.PlaneGeometry(100, 100);
+    // const uniforms = {
+    //   time: { type: 'f', value: 0 }
+    // };
+    // const material = new THREE.ShaderMaterial({
+    //   side: THREE.DoubleSide,
+    //   uniforms: THREE.UniformsUtils.merge([
+    //     THREE.UniformsLib.fog,
+    //     THREE.UniformsLib.lights,
+    //     uniforms
+    //   ]),
+    //   vertexShader,
+    //   fragmentShader,
+    //   transparent: true,
+    //   uniformsNeedUpdate: true,
+    //   fog: true,
+    //   lights: true
+    // });
+    // // const material = new THREE.MeshStandardMaterial({ color: 0xffffff, side: THREE.DoubleSide });
+    // const plane = new THREE.Mesh(geometry, material);
+    // setInterval(() => {
+    //   material.uniforms.time.value += 0.01;
+    // }, 100);
+    // plane.castShadow = false;
+    // plane.receiveShadow = true;
+    // plane.position.set(targetThreePosition.x, targetThreePosition.y, targetThreePosition.z);
+    // scene.add(plane);
 
-    const bgeometry = new THREE.BoxGeometry(10, 10, 10);
-    const bmaterial = new THREE.MeshStandardMaterial({ color: 0x00ff00 });
-    const cube = new THREE.Mesh(bgeometry, bmaterial);
-    cube.castShadow = true;
-    cube.receiveShadow = true;
-    cube.position.set(165037.69224533334, 34642.44330692385);
-    scene.add(cube);
-    targetObject.position.set(targetThreePosition.x, targetThreePosition.y, targetThreePosition.z);
-    targetObject.updateMatrix();
-    // targetObject.cid = `${index}-target`;
-    // this.lightGroup.add(targetObject);
-    // spotLight.target = targetObject;
-    if (spotLightHelper) {
-      setTimeout(() => {
-        spotLightHelper.update();
-      }, 200);
-    }
-    this.lightGroup.add(spotLight);
-    // this.map.setLights(spotLight);
-    window.spotLight = spotLight;
+    // const bgeometry = new THREE.BoxGeometry(10, 10, 10);
+    // const bmaterial = new THREE.MeshStandardMaterial({ color: 0x00ff00 });
+    // const cube = new THREE.Mesh(bgeometry, bmaterial);
+    // cube.castShadow = true;
+    // cube.receiveShadow = true;
+    // cube.position.set(165037.69224533334, 34642.44330692385);
+    // scene.add(cube);
+    // targetObject.position.set(targetThreePosition.x, targetThreePosition.y, targetThreePosition.z);
+    // targetObject.updateMatrix();
+    // // targetObject.cid = `${index}-target`;
+    // // this.lightGroup.add(targetObject);
+    // // spotLight.target = targetObject;
+    // if (spotLightHelper) {
+    //   setTimeout(() => {
+    //     spotLightHelper.update();
+    //   }, 200);
+    // }
+    // this.lightGroup.add(spotLight);
+    // // this.map.setLights(spotLight);
+    // window.spotLight = spotLight;
 
     const ambientLight = new AmbientLight('#ffffff'); // soft white light
     ambientLight.cid = 321;
     ambientLight.name = 'ambientLight';
-    ambientLight.intensity = 1;
+    ambientLight.intensity = 2;
     this.lightGroup.add(ambientLight);
-    const shadowcamera = spotLight.shadow.camera;
-    shadowcamera.position.set(threePosition.x, threePosition.y, threePosition.z);
-    const mtx = new THREE.Matrix4();
-    mtx.lookAt(
-      new THREE.Vector3(threePosition.x, threePosition.y, threePosition.z),
-      new THREE.Vector3(targetThreePosition.x, targetThreePosition.y, targetThreePosition.z),
-      new THREE.Vector3(0, 1, 0)
-    );
-    const toRot = new THREE.Quaternion().setFromRotationMatrix(mtx);
-    shadowcamera.quaternion.copy(toRot);
-    return shadowcamera;
+    // const shadowcamera = spotLight.shadow.camera;
+    // shadowcamera.position.set(threePosition.x, threePosition.y, threePosition.z);
+    // const mtx = new THREE.Matrix4();
+    // mtx.lookAt(
+    //   new THREE.Vector3(threePosition.x, threePosition.y, threePosition.z),
+    //   new THREE.Vector3(targetThreePosition.x, targetThreePosition.y, targetThreePosition.z),
+    //   new THREE.Vector3(0, 1, 0)
+    // );
+    // const toRot = new THREE.Quaternion().setFromRotationMatrix(mtx);
+    // shadowcamera.quaternion.copy(toRot);
+    // return shadowcamera;
   }
 
   addBuilding() {

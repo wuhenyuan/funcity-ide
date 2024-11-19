@@ -240,13 +240,13 @@ class FTTileLayer {
   initlayer(options) {
     const opts = {
       ...this.options.rightSideOptions,
-      repeatWorld: false,
+      // repeatWorld: false,
       cascadeTiles: true,
       urlTemplate: this.options.rightSideOptions.url,
       spatialReference: {
         projection: this.options.rightSideOptions.crs
       },
-      background: false,
+      // background: false,
       maxAvailableZoom: 16,
       alphaTest: 0.5,
       // // 解决透明图像隐藏threeLayer的bug
