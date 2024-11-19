@@ -3144,8 +3144,15 @@ const dataTypeDic = computed(() => {
   return dateTypeArr[state.data.dataType];
 });
 const pointKeys = computed(() => {
-  return [{ label: '无', value: null }, ...props.pointKey];
+  try {
+    // 确保 props.pointKey 是有效的数组，并且初始化为默认值
+    const points = Array.isArray(props.pointKey) ? props.pointKey : [];
+    return [{ label: '无', value: null }, ...points];
+  } catch (error) {
+    return [{ label: '无', value: null }]; // 返回默认值以防出错
+  }
 });
+
 const lineStyle = computed(() => {
   const style = {
     普通线: state.data.rightSideOptions.style,
