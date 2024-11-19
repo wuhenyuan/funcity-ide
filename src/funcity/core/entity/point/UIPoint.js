@@ -6,7 +6,7 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-11-29 17:29:33
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-08-22 17:15:27
+ * @LastEditTime: 2024-11-19 10:58:48
  * @FilePath: \funcity-ide\src\funcity\core\entity\point\NormalPoint.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -67,14 +67,14 @@ class UIPoint {
     const markerOffsetX = style.markerTextOffsetX || 0;
     const markerOffsetY = style.markerOffsetY || 0;
     const markerTextKey = style.markerTextKey || '';
-    const markerTextColor = style.markerText.fontColor || '#fff';
-    const markerTextSize = style.markerText.fontSize || '14px';
+    const markerTextColor = style.markerText?.fontColor || '#fff';
+    const markerTextSize = style.markerText?.fontSize || '14px';
     const markerTextOffsetX = style.markerTextOffsetX || 0;
     const markerTextOffsetY = style.markerTextOffsetY || 0;
-    const markerTextWeight = style.markerText.fontWeight || 500;
-    const markerTextFontStyle = style.markerText.fontStyle || 'normal';
-    const markerTextFontFamily = style.markerText.fontFamily || 'Microsoft YaHei';
-    const markerTextFontOpacity = style.markerText.globalAlpha || 1;
+    const markerTextWeight = style.markerText?.fontWeight || 500;
+    const markerTextFontStyle = style.markerText?.fontStyle || 'normal';
+    const markerTextFontFamily = style.markerText?.fontFamily || 'Microsoft YaHei';
+    const markerTextFontOpacity = style.markerText?.globalAlpha || 1;
     this.dataProps = Object.keys(markerList[0].properties);
     markerList.forEach((marker) => {
       const uiMarker = new maptalks.ui.UIMarker(marker.getCoordinates(), {
