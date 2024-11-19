@@ -55,7 +55,8 @@ class ClusterPoint {
               name: e.target.properties?.name,
               layer: e.target._layer,
               type: e.target.type,
-              options: e.target.properties
+              options: e.target.properties,
+              coordinate: e.coordinate
             };
             this.eventBus.pointLineChose();
           }

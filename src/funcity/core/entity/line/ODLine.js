@@ -88,7 +88,8 @@ class ODLine {
         this.eventBus.activeInfo = {
           layer: e.target.layer,
           name: e.target.name,
-          options: e.target.options
+          options: e.target.options,
+          coordinate: e.coordinate
         };
         this.eventBus.pointLineChose();
       }

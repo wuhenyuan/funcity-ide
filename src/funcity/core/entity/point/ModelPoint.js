@@ -72,7 +72,8 @@ class ModelPoint {
           name: e.target.properties?.name,
           layer: e.target.layer,
           type: e.target.type,
-          options: e.target.options.symbol
+          options: e.target.options.symbol,
+          coordinate: e.coordinate
         };
         this.eventBus.pointLineChose();
       }
