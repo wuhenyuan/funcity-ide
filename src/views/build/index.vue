@@ -329,11 +329,12 @@ const funcityMethod = {
     })[0];
     window.funcity.resetLayerThree(curCityLayer);
   },
-  switchScene: () => {
+  switchScene: (params) => {
+    state.layers = params.layers;
     window.funcity.eventHandle.switchScene({
       environment: state.environment,
       maptalksMap: state.maptalksMap,
-      layers: state.layers
+      layers: params.layers || state.layers
     });
   }
 };
@@ -793,7 +794,6 @@ const buildMethod = {
           values: [selected]
         });
         window.funcity.removeLayer(selected);
-        // setTimeout(() => {
         state.layers.forEach((item, index) => {
           item.layers.forEach((subItem, subIndex) => {
             if (typeof subItem === 'string') {
@@ -805,7 +805,6 @@ const buildMethod = {
             }
           });
         });
-        // }, 3000);
         // buildMethod.initLeftTree(state.id, funcityMethod.resetLayerThree);
       });
     });
