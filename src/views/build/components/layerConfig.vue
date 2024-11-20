@@ -15,7 +15,6 @@
         @change="handleChange('name', state.data.name)"
       />
     </el-form-item>
-    <!-- <template v-if="state.data.name"> -->
     <!-- 场景状态时，隐藏右侧编辑面板 -->
     <template v-if="!state.isSceneStatus && state.data.rightSideOptions">
       <template
@@ -60,7 +59,12 @@
           v-if="state.data.dataType === 'polygon'"
         />
         <!-- 模型配置 -->
-        <el-collapse
+        <modelConfig
+          @change="handleChange"
+          v-model="state"
+          v-if="state.data.dataType === 'model'"
+        />
+        <!-- <el-collapse
           v-else-if="state.data.dataType === 'model'"
           v-model="state.layerActive"
           class="layer-collapse"
@@ -75,26 +79,6 @@
               @change="handleChange('renderOrder', state.data.rightSideOptions.renderOrder, _)"
             />
           </el-form-item>
-          <!-- <el-form-item label="最小缩放层级">
-            <ft-slider-input
-              :min="0"
-              :max="25"
-              :step="1"
-              showInput
-              v-model="state.data.minZoom"
-              @change="handleChange('minZoom', state.data.minZoom, _)"
-            />
-          </el-form-item>
-          <el-form-item label="最大缩放层级">
-            <ft-slider-input
-              :min="0"
-              :max="25"
-              :step="1"
-              showInput
-              v-model="state.data.maxZoom"
-              @change="handleChange('maxZoom', state.data.maxZoom, _)"
-            />
-          </el-form-item> -->
           <el-form-item label="色彩空间">
             <ft-select
               v-model="state.data.rightSideOptions.colorSpace"
@@ -166,7 +150,7 @@
               />
             </el-form-item>
           </ft-collapse-item>
-        </el-collapse>
+        </el-collapse> -->
         <!-- geo3dTiles -->
         <el-collapse
           v-else-if="state.data.layerType === 'geo3dTiles'"
@@ -235,60 +219,6 @@
               />
             </el-form-item>
           </ft-collapse-item>
-          <!-- <ft-collapse-item
-            title="样式编辑"
-            :isDisabled="true"
-            v-model:disabled="state.data.rightSideOptions.styleConfig.enable"
-            switchShow
-            @handleVisible="handleChange('enable', state.data.rightSideOptions.styleConfig.enable, _)"
-          >
-            <el-form-item label="填充类型">
-              <div class="flex flex-100">
-                <ft-input
-                  style="margin-right: 10px"
-                  v-model="state.data.rightSideOptions.styleConfig.fillKey"
-                  @change="handleChange('fillKey', state.data.rightSideOptions, _)"
-                />
-                <ft-select
-                  :dic="tilesFillType"
-                  v-model="state.data.rightSideOptions.styleConfig.fillType"
-                  @change="handleChange('fillType', state.data.rightSideOptions, _)"
-                />
-              </div>
-            </el-form-item>
-            <el-form-item label="填充颜色">
-              <ftFillList
-                v-if="state.data.rightSideOptions.styleConfig.fillType === 'string'"
-                v-model="state.data.rightSideOptions.styleConfig.filterArrString"
-                :width="214"
-                :type="state.data.rightSideOptions.styleConfig.fillType"
-                :filterList="['color']"
-                :allowDelete="true"
-                @change="
-                  handleChange(
-                    'filterArrString',
-                    state.data.rightSideOptions.styleConfig.filterArrString,
-                    _
-                  )
-                "
-              />
-              <ftFillList
-                v-else
-                v-model="state.data.rightSideOptions.styleConfig.filterArrNumber"
-                :width="214"
-                :type="state.data.rightSideOptions.styleConfig.fillType"
-                :filterList="['color']"
-                :allowDelete="true"
-                @change="
-                  handleChange(
-                    'filterArrNumber',
-                    state.data.rightSideOptions.styleConfig.filterArrNumber,
-                    _
-                  )
-                "
-              />
-            </el-form-item>
-          </ft-collapse-item>-->
         </el-collapse>
         <!-- 点云 -->
         <el-collapse
@@ -3070,7 +3000,6 @@ import {
   maxGPUMemory,
   loadingAccuracy,
   tubeType,
-  colorSpaceType,
   versionType,
   wmsFormatType,
   wmsIsTransparent,
@@ -3078,6 +3007,7 @@ import {
 } from '@/option/layerConfig';
 import { formatDate } from '@/utils/util';
 import polygonConfig from '@/views/build/components/configuration/polygonConfig.vue';
+import modelConfig from '@/views/build/components/configuration/modelConfig.vue';
 import { strToJson } from '@/funcity/utils/util';
 import { addEventListener } from '@/funcity/core/eventHandle/eventHandle';
 import ColorRibbon from '@/components/ft-element/color-ribbon.vue';
@@ -3115,6 +3045,8 @@ const state = reactive({
     '效果设置',
     '底图设置',
     '参数设置',
+    '窗体效果',
+    'AO效果',
     '定位',
     '旋转',
     '缩放',
@@ -3165,6 +3097,7 @@ const lineStyle = computed(() => {
 const heightKey = ref(null);
 
 const handleChange = (name, value, configName) => {
+  if (!name || !value) return;
   const config = { ...state.data, updatedTime: formatDate() };
 
   let params = {

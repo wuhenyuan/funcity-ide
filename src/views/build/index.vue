@@ -330,7 +330,6 @@ const funcityMethod = {
     window.funcity.resetLayerThree(curCityLayer);
   },
   switchScene: (params) => {
-    state.layers = params.layers;
     window.funcity.eventHandle.switchScene({
       environment: state.environment,
       maptalksMap: state.maptalksMap,
@@ -630,9 +629,14 @@ const buildMethod = {
     });
     state.addCityLayerIds = Array.from(newLayerIds); // 将Set转换回数组
   },
-  // 初始化左侧树数据
+  /**
+   * @method 初始化左侧树数据
+   * @param moduleId 场景id
+   * @param callback 回调函数
+   * @param assignment 是否赋值layers数据
+   * */
   // eslint-disable-next-line sonarjs/cognitive-complexity
-  initLeftTree: (moduleId, callback = () => {}) => {
+  initLeftTree: (moduleId, callback = () => {}, assignment = false) => {
     if (!moduleId) return;
     let layers = [];
     getAllCityLayers(moduleId, state.activeState)
@@ -693,6 +697,7 @@ const buildMethod = {
         }
       })
       .then(() => {
+        if (assignment) state.layers = layers;
         callback({
           environment: state.environment,
           maptalksMap: state.maptalksMap,
@@ -1196,8 +1201,16 @@ const layerDrawerFun = (params) => {
           (res) => {
             const { code } = res.data;
             if (code !== 200) return;
-            buildMethod.initLeftTree(state.id, () => {
-              buildMethod.getLayerConfig(JSON.parse(res.data.result.config));
+            buildMethod.initLeftTree(
+              state.id,
+              () => {
+                buildMethod.getLayerConfig(JSON.parse(res.data.result.config));
+              },
+              true
+            );
+            store.commit('updateActiveField', {
+              fields: ['layersAdd'],
+              values: [res.data.result.id]
             });
           }
         );
@@ -1270,7 +1283,7 @@ watch(
     // 切换状态 初始化场景tabs
     state.tabsData = state.globalTabs;
     state.activeName = state.tabsData[0].name;
-    buildMethod.initLeftTree(state.id, funcityMethod.switchScene);
+    buildMethod.initLeftTree(state.id, funcityMethod.switchScene, true);
   },
   { deep: true }
 );
