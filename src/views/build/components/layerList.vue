@@ -533,10 +533,13 @@ onMounted(() => {
   text-align: left;
   margin: 0 !important;
   :deep(.el-input) {
+    height: 20px;
+    line-height: 20px;
     border: none !important;
     .el-input__wrapper {
       height: 20px;
       line-height: 20px;
+      box-sizing: border-box;
     }
   }
 }

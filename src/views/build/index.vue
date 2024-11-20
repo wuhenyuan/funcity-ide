@@ -79,7 +79,7 @@
               :data="state.maptalksMap"
             ></environmentCom>
             <!-- 图层设置 -->
-            <template v-if="state.activeName === 'Rendering'">
+            <template v-if="state.activeName === 'Rendering' && state.layerConfig">
               <div class="layer-name fs-14">
                 {{ state.layerConfig.name }}<br />
                 <div class="sub-label">
