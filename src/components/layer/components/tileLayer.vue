@@ -19,10 +19,10 @@
       </el-select>
     </el-form-item>
     <template v-if="tileLayerType === 'wmts'">
-      <el-form-item label="url" :rules="rules.isRequired">
+      <el-form-item label="url" :rules="rules.isRequired" prop="url">
         <el-input v-model="tileLayer.url" placeholder="请输入url"></el-input>
       </el-form-item>
-      <el-form-item label="图层名称" :rules="rules.isRequired">
+      <el-form-item label="图层名称" :rules="rules.isRequired" prop="layer">
         <el-input v-model="tileLayer.layer" placeholder="请输入图层名称"></el-input>
       </el-form-item>
       <el-form-item label="数据格式" :rules="rules.isRequired">
@@ -35,7 +35,7 @@
           ></el-option>
         </el-select>
       </el-form-item>
-      <el-form-item label="坐标系" :rules="rules.isRequired">
+      <el-form-item label="坐标系" :rules="rules.isRequired" prop="crs">
         <el-input v-model="tileLayer.crs" placeholder="请输入坐标系"></el-input>
       </el-form-item>
       <el-form-item label="token">
@@ -43,16 +43,16 @@
       </el-form-item>
     </template>
     <template v-if="tileLayerType === 'wms'">
-      <el-form-item label="url" :rules="rules.isRequired">
+      <el-form-item label="url" :rules="rules.isRequired" prop="urlTemplate">
         <el-input v-model="wmsTileLayer.urlTemplate" placeholder="请输入url"></el-input>
       </el-form-item>
-      <el-form-item label="图层名称" :rules="rules.isRequired">
+      <el-form-item label="图层名称" :rules="rules.isRequired" prop="layers">
         <el-input v-model="wmsTileLayer.layers" placeholder="请输入图层名称"></el-input>
       </el-form-item>
-      <el-form-item label="坐标系" :rules="rules.isRequired">
+      <el-form-item label="坐标系" :rules="rules.isRequired" prop="crs">
         <el-input v-model="wmsTileLayer.crs" placeholder="请输入坐标系"></el-input>
       </el-form-item>
-      <el-form-item label="样式" :rules="rules.isRequired">
+      <el-form-item label="样式" :rules="rules.isRequired" prop="style">
         <el-input v-model="wmsTileLayer.style" placeholder="请输入样式"></el-input>
       </el-form-item>
       <el-form-item label="版本" :rules="rules.isRequired">
@@ -87,7 +87,7 @@
       </el-form-item>
     </template>
     <template v-if="tileLayerType === 'arcgis'">
-      <el-form-item label="url" :rules="rules.isRequired">
+      <el-form-item label="url" :rules="rules.isRequired" prop="url">
         <el-input v-model="arcgisTileLayer.url" placeholder="请输入url"></el-input>
       </el-form-item>
     </template>

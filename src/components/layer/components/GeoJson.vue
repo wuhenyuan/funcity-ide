@@ -45,16 +45,16 @@
       </el-upload>
     </el-form-item>
     <template v-else>
-      <el-form-item label="URL地址" :rules="rules.isRequired">
+      <el-form-item label="URL地址" :rules="rules.isRequired" prop="urlTemplate">
         <el-input v-model="GeoJson.urlTemplate" placeholder="请输入URL地址"></el-input>
       </el-form-item>
-      <el-form-item label="请求方式" :rules="rules.isRequired">
+      <el-form-item label="请求方式" :rules="rules.isRequired" prop="method">
         <el-input v-model="GeoJson.method" placeholder="请输入URL地址"></el-input>
       </el-form-item>
       <el-form-item label="Headers">
         <el-input v-model="GeoJson.Headers" type="textarea" placeholder="可选项{}"></el-input>
       </el-form-item>
-      <el-form-item label="转换函数" :rules="rules.isRequired">
+      <el-form-item label="转换函数" :rules="rules.isRequired" prop="transferFunction">
         <el-tabs type="card">
           <el-tab-pane label="代码">
             <el-input

@@ -67,6 +67,9 @@
 :deep(.el-form-item__error) {
   top: 80%;
 }
+.layerForm :deep(.el-form-item__error) {
+  top: 100%;
+}
 :deep(.el-select) {
   width: 100%;
   background: rgba(24, 27, 36, 0.8) !important;
