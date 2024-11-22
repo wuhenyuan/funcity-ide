@@ -263,6 +263,8 @@ const layers = {
         default:
           break;
       }
+    } else if (type === 'pointcloudlayer') {
+      params = 'iconfont-a-Group480975531';
     } else if (modelType.includes(type)) {
       params = 'iconfont-model';
     } else if (effectType.includes(type)) {

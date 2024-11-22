@@ -8,7 +8,7 @@
 -->
 <template>
   <el-form ref="Geo3DTilesLayerForm" class="layerForm" :model="tilesLayerForm" :rules="rules">
-    <el-form-item label="数据源地址" :rules="rules.isRequired">
+    <el-form-item label="数据源地址" :rules="rules.isRequired" prop="url">
       <el-input v-model="tilesLayerForm.url" placeholder="请输入数据源地址"></el-input>
     </el-form-item>
   </el-form>

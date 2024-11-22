@@ -8,10 +8,10 @@
 -->
 <template>
   <el-form ref="formData" class="layerForm" :model="vectorData" :rules="rules">
-    <el-form-item label="url" :rules="rules.isRequired">
+    <el-form-item label="url" :rules="rules.isRequired" prop="url">
       <el-input v-model="vectorData.url" placeholder="请输入数据源地址"></el-input>
     </el-form-item>
-    <el-form-item label="token" :rules="rules.isRequired">
+    <el-form-item label="token" :rules="rules.isRequired" prop="token">
       <el-input v-model="vectorData.token" placeholder="请输入token"></el-input>
     </el-form-item>
   </el-form>

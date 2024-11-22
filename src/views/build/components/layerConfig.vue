@@ -64,339 +64,30 @@
           v-model="state"
           v-if="state.data.dataType === 'model'"
         />
-        <!-- <el-collapse
-          v-else-if="state.data.dataType === 'model'"
-          v-model="state.layerActive"
-          class="layer-collapse"
-        >
-          <el-form-item label="渲染优先级">
-            <ft-slider-input
-              :min="0"
-              :max="10"
-              :step="1"
-              showInput
-              v-model="state.data.rightSideOptions.renderOrder"
-              @change="handleChange('renderOrder', state.data.rightSideOptions.renderOrder, _)"
-            />
-          </el-form-item>
-          <el-form-item label="色彩空间">
-            <ft-select
-              v-model="state.data.rightSideOptions.colorSpace"
-              :dic="colorSpaceType"
-              @change="handleChange('colorSpace', state.data.rightSideOptions.colorSpace, _)"
-            ></ft-select>
-          </el-form-item>
-          <el-collapse-item name="定位" title="定位">
-            <el-form-item
-              :label="state.positonLabel[i]"
-              v-for="(key, i) in state.data.rightSideOptions.position"
-              :key="i"
-            >
-              <ft-input
-                :step="i === 2 ? 0.01 : 0.0001"
-                type="number"
-                showInput
-                v-model="state.data.rightSideOptions.position[i]"
-                @change="handleChange('position', state.data.rightSideOptions.position)"
-              />
-            </el-form-item>
-          </el-collapse-item>
-          <el-collapse-item name="旋转" title="旋转">
-            <el-form-item
-              :label="state.positonLabel[i]"
-              v-for="(key, i) in state.data.rightSideOptions.rotation"
-              :key="i"
-            >
-              <ft-slider-input
-                :min="-360"
-                :max="360"
-                :step="1"
-                type="input"
-                showInput
-                v-model="state.data.rightSideOptions.rotation[i]"
-                @change="handleChange('rotation', state.data.rightSideOptions.rotation)"
-              />
-            </el-form-item>
-          </el-collapse-item>
-          <el-collapse-item name="缩放" title="缩放">
-            <el-form-item
-              :label="state.positonLabel[i]"
-              v-for="(key, i) in state.data.rightSideOptions.scale"
-              :key="i"
-            >
-              <ft-input
-                type="number"
-                showInput
-                v-model="state.data.rightSideOptions.scale[i]"
-                @change="handleChange('scale', state.data.rightSideOptions.scale)"
-              />
-            </el-form-item>
-          </el-collapse-item>
-          <ft-collapse-item
-            title="默认动画"
-            :isDisabled="true"
-            v-model:disabled="state.data.rightSideOptions.isAnimationPlay"
-            switchShow
-            @handleVisible="
-              handleChange('isAnimationPlay', state.data.rightSideOptions.isAnimationPlay)
-            "
-          >
-            <el-form-item label="是否循环">
-              <el-switch
-                v-model="state.data.rightSideOptions.isAnimationLoop"
-                @change="
-                  handleChange('isAnimationLoop', state.data.rightSideOptions.isAnimationLoop)
-                "
-              />
-            </el-form-item>
-          </ft-collapse-item>
-        </el-collapse> -->
         <!-- geo3dTiles -->
-        <el-collapse
+        <geo3dTilesConfig
+          @change="handleChange"
+          v-model="state"
           v-else-if="state.data.layerType === 'geo3dTiles'"
-          v-model="state.layerActive"
-          class="layer-collapse"
-        >
-          <ft-collapse-item name="参数设置" title="参数设置">
-            <el-form-item label="最大缓存数">
-              <ft-select
-                v-model="state.data.rightSideOptions.maxGPUMemory"
-                :dic="maxGPUMemory"
-                placeholder="请选择"
-                @change="handleChange('maxGPUMemory', state.data.rightSideOptions.maxGPUMemory, _)"
-              />
-            </el-form-item>
-            <el-form-item label="模型精度">
-              <ft-select
-                v-model="state.data.rightSideOptions.maximumScreenSpaceError"
-                :dic="loadingAccuracy"
-                placeholder="请选择"
-                @change="
-                  handleChange(
-                    'maximumScreenSpaceError',
-                    state.data.rightSideOptions.maximumScreenSpaceError,
-                    _
-                  )
-                "
-              />
-            </el-form-item>
-            <div class="second_collapse">
-              <ft-collapse-item title="模型偏移" switchShow>
-                <el-form-item label="x">
-                  <ft-input
-                    type="number"
-                    :step="0.1"
-                    v-model="state.data.rightSideOptions.offset[0]"
-                    @change="handleChange('offset[0]', state.data.rightSideOptions.offset[0], _)"
-                  />
-                </el-form-item>
-                <el-form-item label="y">
-                  <ft-input
-                    type="number"
-                    :step="0.1"
-                    v-model="state.data.rightSideOptions.offset[1]"
-                    @change="handleChange('offset[1]', state.data.rightSideOptions.offset[1], _)"
-                  ></ft-input>
-                </el-form-item>
-                <el-form-item label="z">
-                  <ft-input
-                    type="number"
-                    :step="0.1"
-                    v-model="state.data.rightSideOptions.heightOffset"
-                    @change="
-                      handleChange('heightOffset', state.data.rightSideOptions.heightOffset, _)
-                    "
-                  />
-                </el-form-item>
-              </ft-collapse-item>
-            </div>
-            <el-form-item label="url">
-              <ft-input
-                type="textarea"
-                v-model="state.data.rightSideOptions.url"
-                placeholder="请输入url"
-                @change="handleChange('url', state.data.rightSideOptions.url, _)"
-              />
-            </el-form-item>
-          </ft-collapse-item>
-        </el-collapse>
+        />
         <!-- 点云 -->
-        <el-collapse
+        <PointCloudTilesConfig
+          @change="handleChange"
+          v-model="state"
           v-else-if="state.data.layerType === 'PointCloudTiles'"
-          v-model="state.layerActive"
-          class="layer-collapse"
-        >
-          <ft-collapse-item name="参数设置" title="参数设置">
-            <div class="second_collapse">
-              <ft-collapse-item title="模型偏移" switchShow>
-                <el-form-item label="x">
-                  <ft-input
-                    type="number"
-                    :step="0.1"
-                    v-model="state.data.rightSideOptions.offset[0]"
-                    @change="handleChange('offset[0]', state.data.rightSideOptions.offset[0], _)"
-                  />
-                </el-form-item>
-                <el-form-item label="y">
-                  <ft-input
-                    type="number"
-                    :step="0.1"
-                    v-model="state.data.rightSideOptions.offset[1]"
-                    @change="handleChange('offset[1]', state.data.rightSideOptions.offset[1], _)"
-                  ></ft-input>
-                </el-form-item>
-                <el-form-item label="z">
-                  <ft-input
-                    type="number"
-                    :step="0.1"
-                    v-model="state.data.rightSideOptions.heightOffset"
-                    @change="
-                      handleChange('heightOffset', state.data.rightSideOptions.heightOffset, _)
-                    "
-                  />
-                </el-form-item>
-              </ft-collapse-item>
-            </div>
-            <el-form-item label="url">
-              <ft-input
-                type="textarea"
-                v-model="state.data.rightSideOptions.url"
-                placeholder="请输入url"
-                @change="handleChange('url', state.data.rightSideOptions.url, _)"
-              />
-            </el-form-item>
-          </ft-collapse-item>
-        </el-collapse>
+        />
         <!-- BIM -->
-        <el-collapse
+        <BimTilesConfig
+          @change="handleChange"
+          v-model="state"
           v-else-if="state.data.layerType === 'BimTiles'"
-          v-model="state.layerActive"
-          class="layer-collapse"
-        >
-          <ft-collapse-item name="参数设置" title="参数设置">
-            <div class="second_collapse">
-              <ft-collapse-item title="模型偏移" switchShow>
-                <el-form-item label="x">
-                  <ft-input
-                    type="number"
-                    :step="0.1"
-                    v-model="state.data.rightSideOptions.offset[0]"
-                    @change="handleChange('offset[0]', state.data.rightSideOptions.offset[0], _)"
-                  />
-                </el-form-item>
-                <el-form-item label="y">
-                  <ft-input
-                    type="number"
-                    :step="0.1"
-                    v-model="state.data.rightSideOptions.offset[1]"
-                    @change="handleChange('offset[1]', state.data.rightSideOptions.offset[1], _)"
-                  ></ft-input>
-                </el-form-item>
-                <el-form-item label="z">
-                  <ft-input
-                    type="number"
-                    :step="0.1"
-                    v-model="state.data.rightSideOptions.heightOffset"
-                    @change="
-                      handleChange('heightOffset', state.data.rightSideOptions.heightOffset, _)
-                    "
-                  />
-                </el-form-item>
-              </ft-collapse-item>
-            </div>
-            <el-form-item label="url">
-              <ft-input
-                type="textarea"
-                v-model="state.data.rightSideOptions.url"
-                placeholder="请输入url"
-                @change="handleChange('url', state.data.rightSideOptions.url, _)"
-              />
-            </el-form-item>
-          </ft-collapse-item>
-        </el-collapse>
+        />
         <!-- 高斯溅射 -->
-        <el-collapse
+        <gaussianSplatsConfig
+          @change="handleChange"
+          v-model="state"
           v-else-if="state.data.layerType === 'gaussianSplats'"
-          v-model="state.layerActive"
-          class="layer-collapse"
-        >
-          <ft-collapse-item name="参数设置" title="参数设置">
-            <!-- <el-form-item label="url">
-              <ft-input
-                type="textarea"
-                v-model="state.data.rightSideOptions.url"
-                placeholder="请输入url"
-                @change="handleChange('url', state.data, _)"
-              />
-            </el-form-item> -->
-            <div class="second_collapse">
-              <ft-collapse-item title="轴旋转" switchShow>
-                <el-form-item
-                  :label="state.positonLabel[i]"
-                  v-for="(key, i) in state.data.rightSideOptions.rotation"
-                  :key="i"
-                >
-                  <ft-slider-input
-                    :min="-360"
-                    :max="360"
-                    :step="1"
-                    type="input"
-                    showInput
-                    v-model="state.data.rightSideOptions.rotation[i]"
-                    @change="handleChange('rotation', state.data.rightSideOptions.rotation, _)"
-                  />
-                </el-form-item>
-              </ft-collapse-item>
-              <ft-collapse-item name="缩放" title="缩放">
-                <el-form-item
-                  :label="state.positonLabel[i]"
-                  v-for="(key, i) in state.data.rightSideOptions.scale"
-                  :key="i"
-                >
-                  <ft-input
-                    :step="0.1"
-                    type="number"
-                    showInput
-                    v-model="state.data.rightSideOptions.scale[i]"
-                    @change="handleChange('scale', state.data.rightSideOptions.scale, _)"
-                  />
-                </el-form-item>
-              </ft-collapse-item>
-              <ft-collapse-item name="定位" title="定位">
-                <el-form-item
-                  :label="state.positonLabel[i]"
-                  v-for="(key, i) in state.data.rightSideOptions.position"
-                  :key="i"
-                >
-                  <ft-input
-                    :step="0.1"
-                    type="number"
-                    showInput
-                    v-model="state.data.rightSideOptions.position[i]"
-                    @change="handleChange('position', state.data.rightSideOptions.position, _)"
-                  />
-                </el-form-item>
-              </ft-collapse-item>
-              <ft-collapse-item title="物体旋转" switchShow>
-                <el-form-item
-                  :label="state.positonLabel[i]"
-                  v-for="(key, i) in state.data.rightSideOptions.quaternion"
-                  :key="i"
-                >
-                  <ft-slider-input
-                    :min="-360"
-                    :max="360"
-                    :step="1"
-                    type="input"
-                    showInput
-                    v-model="state.data.rightSideOptions.quaternion[i]"
-                    @change="handleChange('quaternion', state.data.rightSideOptions.quaternion, _)"
-                  />
-                </el-form-item>
-              </ft-collapse-item>
-            </div>
-          </ft-collapse-item>
-        </el-collapse>
+        />
         <!-- 地形服务 -->
         <el-collapse
           v-else-if="state.data.type === 'TerrainService'"
@@ -421,181 +112,11 @@
           </el-form-item>
         </el-collapse>
         <!-- 天气 -->
-        <el-collapse
+        <weatherConfig
+          @change="handleChange"
+          v-model="state"
           v-else-if="state.data.type === 'Weather'"
-          v-model="state.layerActive"
-          class="layer-collapse"
-        >
-          <ft-collapse-item name="参数设置" title="参数设置">
-            <template v-if="state.data.dataType === 'rain'">
-              <ft-collapse-item title="降水点" switchShow>
-                <el-form-item label="X">
-                  <ft-input
-                    type="number"
-                    :step="0.1"
-                    v-model="state.data.rightSideOptions.position[0]"
-                    @change="handleChange('position', state.data.rightSideOptions.position, _)"
-                  />
-                </el-form-item>
-                <el-form-item label="Y">
-                  <ft-input
-                    type="number"
-                    :step="0.1"
-                    v-model="state.data.rightSideOptions.position[1]"
-                    @change="handleChange('position', state.data.rightSideOptions.position, _)"
-                  ></ft-input>
-                </el-form-item>
-                <el-form-item label="Z">
-                  <ft-input
-                    type="number"
-                    :step="0.1"
-                    v-model="state.data.rightSideOptions.position[2]"
-                    @change="handleChange('position', state.data.rightSideOptions.position, _)"
-                  />
-                </el-form-item>
-              </ft-collapse-item>
-              <el-form-item label="范围">
-                <ft-slider-input
-                  :min="0"
-                  :max="100"
-                  :step="1"
-                  type="input"
-                  showInput
-                  v-model="state.data.rightSideOptions.area"
-                  @change="handleChange('area', state.data.rightSideOptions.area, _)"
-                />
-              </el-form-item>
-              <el-form-item label="雨量">
-                <ft-slider-input
-                  :min="0"
-                  :max="50000"
-                  :step="1"
-                  type="input"
-                  showInput
-                  v-model="state.data.rightSideOptions.count"
-                  @change="handleChange('count', state.data.rightSideOptions.count, _)"
-                />
-              </el-form-item>
-              <el-form-item label="速度">
-                <ft-slider-input
-                  :min="0"
-                  :max="1"
-                  :step="0.01"
-                  type="input"
-                  showInput
-                  v-model="state.data.rightSideOptions.speed"
-                  @change="handleChange('speed', state.data.rightSideOptions.speed, _)"
-                />
-              </el-form-item>
-              <el-form-item label="雨滴长度">
-                <ft-slider-input
-                  :min="0"
-                  :max="1"
-                  :step="0.01"
-                  type="input"
-                  showInput
-                  v-model="state.data.rightSideOptions.height"
-                  @change="handleChange('height', state.data.rightSideOptions.height, _)"
-                />
-              </el-form-item>
-              <el-form-item label="雨滴宽度">
-                <ft-slider-input
-                  :min="0"
-                  :max="1"
-                  :step="0.01"
-                  type="input"
-                  showInput
-                  v-model="state.data.rightSideOptions.width"
-                  @change="handleChange('width', state.data.rightSideOptions.width, _)"
-                />
-              </el-form-item>
-              <el-form-item label="闪电">
-                <el-switch
-                  v-model="state.data.rightSideOptions.isThunder"
-                  @change="handleChange('isThunder', state.data.rightSideOptions.isThunder, _)"
-                />
-              </el-form-item>
-            </template>
-            <template v-if="state.data.dataType === 'snow'">
-              <ft-collapse-item title="降雪点" switchShow>
-                <el-form-item label="X">
-                  <ft-input
-                    type="number"
-                    :step="0.1"
-                    v-model="state.data.rightSideOptions.position[0]"
-                    @change="handleChange('position', state.data.rightSideOptions.position, _)"
-                  />
-                </el-form-item>
-                <el-form-item label="Y">
-                  <ft-input
-                    type="number"
-                    :step="0.1"
-                    v-model="state.data.rightSideOptions.position[1]"
-                    @change="handleChange('position', state.data.rightSideOptions.position, _)"
-                  ></ft-input>
-                </el-form-item>
-                <el-form-item label="Z">
-                  <ft-input
-                    type="number"
-                    :step="0.1"
-                    v-model="state.data.rightSideOptions.position[2]"
-                    @change="handleChange('position', state.data.rightSideOptions.position, _)"
-                  />
-                </el-form-item>
-              </ft-collapse-item>
-              <el-form-item label="范围">
-                <ft-slider-input
-                  :min="0"
-                  :max="100"
-                  :step="1"
-                  type="input"
-                  showInput
-                  v-model="state.data.rightSideOptions.area"
-                  @change="handleChange('area', state.data.rightSideOptions.area, _)"
-                />
-              </el-form-item>
-              <el-form-item label="雪量">
-                <ft-slider-input
-                  :min="100"
-                  :max="50000"
-                  :step="1"
-                  type="input"
-                  showInput
-                  v-model="state.data.rightSideOptions.count"
-                  @change="handleChange('count', state.data.rightSideOptions.count, _)"
-                />
-              </el-form-item>
-              <el-form-item label="速度">
-                <ft-slider-input
-                  :min="0"
-                  :max="1"
-                  :step="0.01"
-                  type="input"
-                  showInput
-                  v-model="state.data.rightSideOptions.speed"
-                  @change="handleChange('speed', state.data.rightSideOptions.speed, _)"
-                />
-              </el-form-item>
-              <el-form-item label="雪花尺寸">
-                <ft-slider-input
-                  :min="0"
-                  :max="25"
-                  :step="1"
-                  type="input"
-                  showInput
-                  v-model="state.data.rightSideOptions.size"
-                  @change="handleChange('size', state.data.rightSideOptions.size, _)"
-                />
-              </el-form-item>
-              <el-form-item label="随视图缩放">
-                <el-checkbox
-                  v-model="state.data.rightSideOptions.fitView"
-                  @change="handleChange('fitView', state.data.rightSideOptions.fitView, _)"
-                ></el-checkbox>
-              </el-form-item>
-            </template>
-          </ft-collapse-item>
-        </el-collapse>
+        />
         <!-- 上升粒子 -->
         <el-collapse
           v-else-if="state.data.layerType === 'riseNode'"
@@ -2997,8 +2518,6 @@ import {
   tileType,
   imageType,
   direction,
-  maxGPUMemory,
-  loadingAccuracy,
   tubeType,
   versionType,
   wmsFormatType,
@@ -3008,6 +2527,11 @@ import {
 import { formatDate } from '@/utils/util';
 import polygonConfig from '@/views/build/components/configuration/polygonConfig.vue';
 import modelConfig from '@/views/build/components/configuration/modelConfig.vue';
+import geo3dTilesConfig from '@/views/build/components/configuration/geo3dTilesConfig.vue';
+import PointCloudTilesConfig from '@/views/build/components/configuration/PointCloudTilesConfig.vue';
+import BimTilesConfig from '@/views/build/components/configuration/BimTilesConfig.vue';
+import gaussianSplatsConfig from '@/views/build/components/configuration/gaussianSplatsConfig.vue';
+import weatherConfig from '@/views/build/components/configuration/weatherConfig.vue';
 import { strToJson } from '@/funcity/utils/util';
 import { addEventListener } from '@/funcity/core/eventHandle/eventHandle';
 import ColorRibbon from '@/components/ft-element/color-ribbon.vue';

@@ -105,8 +105,9 @@ const handleChange = (key, value) => {
 watch(
   () => props.modelValue,
   (val) => {
-    state.data = { ...val };
-  }
+    state.data = { ...val.data };
+  },
+  { deep: true }
 );
 </script>
 
