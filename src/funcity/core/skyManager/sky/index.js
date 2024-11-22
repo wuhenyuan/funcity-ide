@@ -50,6 +50,7 @@ import DepthRenderer from './DepthRenderer';
 import EffectRenderer from './EffectRenderer';
 import ObjectUtils from '../../../utils/ObjectUtils';
 import { DirectZ } from '../../../constants';
+import { setMinioUrl } from '../../../config';
 
 const EarthBottomRadiusKm = 25440;
 
@@ -457,20 +458,56 @@ export default class Sky extends EventDispatcher {
     const format = '.jpg';
     const path = this.publicPath;
     let starsUrls = [
-      path + 'stars/stars_px' + format,
-      path + 'stars/stars_nx' + format,
-      path + 'stars/stars_py' + format,
-      path + 'stars/stars_ny' + format,
-      path + 'stars/stars_pz' + format,
-      path + 'stars/stars_nz' + format
+      setMinioUrl(
+        path + 'stars/stars_px' + format,
+        window.viewer ? window.viewer.baseUrl : window.funcity.viewer.baseUrl
+      ),
+      setMinioUrl(
+        path + 'stars/stars_nx' + format,
+        window.viewer ? window.viewer.baseUrl : window.funcity.viewer.baseUrl
+      ),
+      setMinioUrl(
+        path + 'stars/stars_py' + format,
+        window.viewer ? window.viewer.baseUrl : window.funcity.viewer.baseUrl
+      ),
+      setMinioUrl(
+        path + 'stars/stars_ny' + format,
+        window.viewer ? window.viewer.baseUrl : window.funcity.viewer.baseUrl
+      ),
+      setMinioUrl(
+        path + 'stars/stars_pz' + format,
+        window.viewer ? window.viewer.baseUrl : window.funcity.viewer.baseUrl
+      ),
+      setMinioUrl(
+        path + 'stars/stars_nz' + format,
+        window.viewer ? window.viewer.baseUrl : window.funcity.viewer.baseUrl
+      )
     ];
     let moonUrls = [
-      path + 'moon/moon_px' + format,
-      path + 'moon/moon_nx' + format,
-      path + 'moon/moon_py' + format,
-      path + 'moon/moon_ny' + format,
-      path + 'moon/moon_pz' + format,
-      path + 'moon/moon_nz' + format
+      setMinioUrl(
+        path + 'moon/moon_px' + format,
+        window.viewer ? window.viewer.baseUrl : window.funcity.viewer.baseUrl
+      ),
+      setMinioUrl(
+        path + 'moon/moon_nx' + format,
+        window.viewer ? window.viewer.baseUrl : window.funcity.viewer.baseUrl
+      ),
+      setMinioUrl(
+        path + 'moon/moon_py' + format,
+        window.viewer ? window.viewer.baseUrl : window.funcity.viewer.baseUrl
+      ),
+      setMinioUrl(
+        path + 'moon/moon_ny' + format,
+        window.viewer ? window.viewer.baseUrl : window.funcity.viewer.baseUrl
+      ),
+      setMinioUrl(
+        path + 'moon/moon_pz' + format,
+        window.viewer ? window.viewer.baseUrl : window.funcity.viewer.baseUrl
+      ),
+      setMinioUrl(
+        path + 'moon/moon_nz' + format,
+        window.viewer ? window.viewer.baseUrl : window.funcity.viewer.baseUrl
+      )
     ];
     const starts = cubeTextureLoader.load(starsUrls);
     const moon = cubeTextureLoader.load(moonUrls);
@@ -1292,37 +1329,70 @@ class Cloud extends EventDispatcher {
 
     const path = this._sky.publicPath;
 
-    loader.load(path + 'perlinNoise.icon', (t) => {
-      let texture = new Uint8Array(t.image.data);
+    loader.load(
+      setMinioUrl(
+        path + 'perlinNoise.icon',
+        window.viewer ? window.viewer.baseUrl : window.funcity.viewer.baseUrl
+      ),
+      (t) => {
+        let texture = new Uint8Array(t.image.data);
 
-      this._perlinNoise = new Data3DTexture(texture, 32, 32, 32, {
-        type: UnsignedIntType
-      });
-      this._perlinNoise.minFilter = LinearMipmapLinearFilter;
-      this._perlinNoise.magFilter = LinearFilter;
-      this._perlinNoise.generateMipmaps = true;
-      this._perlinNoise.anisotropy = 16;
-      this._perlinNoise.wrapS = this._perlinNoise.wrapT = this._perlinNoise.wrapR = RepeatWrapping;
-      this._perlinNoise.needsUpdate = true;
-    });
+        this._perlinNoise = new Data3DTexture(texture, 32, 32, 32, {
+          type: UnsignedIntType
+        });
+        this._perlinNoise.minFilter = LinearMipmapLinearFilter;
+        this._perlinNoise.magFilter = LinearFilter;
+        this._perlinNoise.generateMipmaps = true;
+        this._perlinNoise.anisotropy = 16;
+        this._perlinNoise.wrapS =
+          this._perlinNoise.wrapT =
+          this._perlinNoise.wrapR =
+            RepeatWrapping;
+        this._perlinNoise.needsUpdate = true;
+      }
+    );
 
-    loader.load(path + 'worleyNoise.icon', (t) => {
-      let texture = new Uint8Array(t.image.data);
-      this._worleyNoise = new Data3DTexture(texture, 128, 128, 128, {
-        type: UnsignedIntType
-      });
-      this._worleyNoise.minFilter = LinearMipmapLinearFilter;
-      this._worleyNoise.magFilter = LinearFilter;
-      this._worleyNoise.generateMipmaps = true;
-      this._worleyNoise.anisotropy = 16;
-      this._worleyNoise.wrapS = this._worleyNoise.wrapT = this._worleyNoise.wrapR = RepeatWrapping;
-      this._worleyNoise.needsUpdate = true;
-    });
+    loader.load(
+      setMinioUrl(
+        path + 'worleyNoise.icon',
+        window.viewer ? window.viewer.baseUrl : window.funcity.viewer.baseUrl
+      ),
+      (t) => {
+        let texture = new Uint8Array(t.image.data);
+        this._worleyNoise = new Data3DTexture(texture, 128, 128, 128, {
+          type: UnsignedIntType
+        });
+        this._worleyNoise.minFilter = LinearMipmapLinearFilter;
+        this._worleyNoise.magFilter = LinearFilter;
+        this._worleyNoise.generateMipmaps = true;
+        this._worleyNoise.anisotropy = 16;
+        this._worleyNoise.wrapS =
+          this._worleyNoise.wrapT =
+          this._worleyNoise.wrapR =
+            RepeatWrapping;
+        this._worleyNoise.needsUpdate = true;
+      }
+    );
 
     loader = new TextureLoader();
-    this._owenScrambledNoise = loader.load(path + 'owenScrambledNoise.png');
-    this._rankingTile8SPP = loader.load(path + 'rankingTile8SPP.png');
-    this._scramblingTile8SPP = loader.load(path + 'scramblingTile8SPP.png');
+    this._owenScrambledNoise = loader.load(
+      setMinioUrl(
+        path + 'owenScrambledNoise.png',
+        window.viewer ? window.viewer.baseUrl : window.funcity.viewer.baseUrl
+      )
+    );
+    this._rankingTile8SPP = loader.load(
+      setMinioUrl(
+        path + 'rankingTile8SPP.png',
+        window.viewer ? window.viewer.baseUrl : window.funcity.viewer.baseUrl
+      )
+    );
+    this._scramblingTile8SPP = loader.load(
+      setMinioUrl(
+        path + 'scramblingTile8SPP.png',
+        window.viewer ? window.viewer.baseUrl : window.funcity.viewer.baseUrl
+      )
+    );
 
     this._owenScrambledNoise.wrapS = this._owenScrambledNoise.wrapT = RepeatWrapping;
     this._rankingTile8SPP.wrapS = this._rankingTile8SPP.wrapT = RepeatWrapping;

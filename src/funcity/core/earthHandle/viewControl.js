@@ -68,7 +68,8 @@ export default class FtEarthViewControl {
         this.map.tilelayer.setOptions({ visible: false });
       }
       this.map.setOptions({
-        draggable: false
+        draggable: true,
+        dragPan: false
       });
       this.map.setBearing(0);
       this.map.setPitch(0);
