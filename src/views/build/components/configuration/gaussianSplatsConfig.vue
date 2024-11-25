@@ -1,3 +1,10 @@
+<!--
+ * @Date: 2024-11-20 15:29:37
+ * @LastEditors: su su@frontop.cn
+ * @LastEditTime: 2024-11-25 16:29:06
+ * @FilePath: \funcity-ide\src\views\build\components\configuration\gaussianSplatsConfig.vue
+ * @des
+-->
 <template>
   <el-collapse v-model="state.layerActive" class="layer-collapse">
     <ft-collapse-item name="参数设置" title="参数设置">

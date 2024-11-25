@@ -110,9 +110,14 @@ export const getAllCityLayersEdit = (params, loading = false) => {
   });
 };
 // 城市编辑器图层-复制
-export const getAllCityLayersCopy = (id, stateId = 0) => {
+/**
+ * id 图层id
+ * stateId 状态id
+ * sourceStateId 源状态id
+ */
+export const getAllCityLayersCopy = (id, stateId = 0, sourceStateId) => {
   return request({
-    url: `${VITE_APP_BASE_API}/cityLayers/copy?id=${id}&stateId=${stateId}&historyName=复制图层`,
+    url: `${VITE_APP_BASE_API}/cityLayers/copy?id=${id}&stateId=${stateId}&sourceStateId=${sourceStateId}&historyName=复制图层`,
     method: 'post',
     config: { showLoading: true }
   });
@@ -123,7 +128,7 @@ export const getQueryByTimeList = (params) => {
     url: `${VITE_APP_BASE_API}/cityLayersHistory/queryByTimeList`,
     method: 'post',
     data: params,
-    config: { showLoading: false }
+    config: { showLoading: true }
   });
 };
 // 城市编辑器图层-添加

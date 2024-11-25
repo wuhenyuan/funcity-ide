@@ -1,5 +1,5 @@
 <template>
-  <el-collapse v-model="state.active">
+  <el-collapse class="layer-collapse" v-model="state.active">
     <el-collapse-item name="基础设置" title="基础设置">
       <el-form-item label="渲染层级">
         <ft-slider-input
@@ -523,6 +523,7 @@ import { layerPolygonsDic, UVType } from '@/option/layerConfig';
 
 const emits = defineEmits(['change']);
 const props = defineProps({
+  modelValue: { type: [Object, Array] },
   data: { type: [Object, Array] },
   polygonKey: { type: Array }
 });
@@ -536,7 +537,7 @@ const polygonKeys = computed(() => {
 
 const state = reactive({
   active: ['基础设置', '填充效果', '窗体效果', 'AO效果'],
-  data: props.data,
+  data: props.modelValue.data,
   heightKey: [],
   heightSetUp: [
     { id: 1, label: '按字段值拔高', value: '按字段值拔高' },
@@ -592,8 +593,10 @@ const getDropList = (n) => {
   }
 };
 watch(
-  () => props.data,
-  (newData, oldData) => {
+  () => props.modelValue,
+  (n, o) => {
+    const newData = n.data;
+    const oldData = o?.data || null;
     state.data = newData;
     const newRenderType = state.data.rightSideOptions.renderType;
     const newpolygonStyle = newData.rightSideOptions[style[newRenderType]];

@@ -783,46 +783,54 @@ const buildMethod = {
       });
   },
   // 删除图层
-  removeLayer: (selected) => {
-    ElMessageBox.confirm(`确认删除【${selected.name}】图层？`, '提示', {
-      cancelButtonText: '返回',
-      confirmButtonText: '删除',
-      type: 'warning'
-    }).then(() => {
-      getLayersDelete({
+  removeLayer: async (selected) => {
+    try {
+      await ElMessageBox.confirm(`确认删除【${selected.name}】图层？`, '提示', {
+        cancelButtonText: '返回',
+        confirmButtonText: '删除',
+        type: 'warning'
+      });
+
+      const res = await getLayersDelete({
         id: selected.id,
         historyName: '删除图层',
         moduleId: state.id,
         stateId: store.state.active.updateActiveState.tableId || 0
-      }).then((res) => {
-        const { code } = res.data;
-        if (code !== 200) return;
-        // 重置清空当前选中图层
-        store.commit('updateActiveField', {
-          fields: ['layerActive'],
-          values: ['']
-        });
-        // 删除图层数据---图层列表更新数据使用
-        store.commit('updateActiveField', {
-          fields: ['layerRemove'],
-          values: [selected]
-        });
-        window.funcity.removeLayer(selected);
-        state.layers.forEach((item, index) => {
-          item.layers.forEach((subItem, subIndex) => {
-            if (typeof subItem === 'string') {
-              // eslint-disable-next-line no-param-reassign
-              subItem = JSON.parse(subItem);
-            }
-            if (subItem.id === selected.id) {
-              state.layers[index].layers.splice(subIndex, 1);
-            }
-          });
-        });
-        // buildMethod.initLeftTree(state.id, funcityMethod.resetLayerThree);
       });
-    });
+
+      if (res.data.code !== 200) {
+        ElMessage.error('删除图层失败');
+        return;
+      }
+
+      // 重置清空当前选中图层
+      store.commit('updateActiveField', {
+        fields: ['layerActive', 'layerRemove'],
+        values: ['', selected]
+      });
+
+      window.funcity.removeLayer(selected);
+
+      state.layers = state.layers.reduce((acc, item) => {
+        // eslint-disable-next-line no-param-reassign
+        item.layers = item.layers.filter((subItem) => {
+          if (typeof subItem === 'string') {
+            // eslint-disable-next-line no-param-reassign
+            subItem = JSON.parse(subItem);
+          }
+          return subItem.id !== selected.id;
+        });
+
+        if (item.layers.length > 0) {
+          acc.push(item);
+        }
+        return acc;
+      }, []);
+    } catch (error) {
+      console.error('删除图层出现错误:', error);
+    }
   },
+
   cityLayersEdit: (params) => {
     const { updateActiveState } = store.state.active;
     getAllCityLayersEdit({
@@ -1212,23 +1220,36 @@ const layerDrawerFun = (params) => {
       } else if (layerActive.type === 'TileLayer') {
         ElMessage.warning('当前图层不可复制!');
       } else {
-        getAllCityLayersCopy(layerActive.id, store.state.active.updateActiveState.tableId).then(
-          (res) => {
-            const { code } = res.data;
-            if (code !== 200) return;
-            buildMethod.initLeftTree(
-              state.id,
-              () => {
-                buildMethod.getLayerConfig(JSON.parse(res.data.result.config));
-              },
-              true
-            );
-            store.commit('updateActiveField', {
-              fields: ['layersAdd'],
-              values: [res.data.result.id]
-            });
-          }
-        );
+        const { tableId } = store.state.active.updateActiveState;
+        // 过滤掉tableId
+        const tableIdArr = state.stateList.map((item) => item.tableId);
+        tableIdArr.splice(tableIdArr.indexOf(tableId), 1);
+        getAllCityLayersCopy(layerActive.id, tableIdArr, tableId).then((res) => {
+          const { code, result } = res.data;
+          if (code !== 200) return;
+          const customLayerConfig = {
+            ...JSON.parse(result.config),
+            index: `0-${state.layers[0].layers.length}`
+          };
+          state.layers[0].layers.push(customLayerConfig);
+          store.commit('updateActiveField', {
+            fields: ['layersAdd'],
+            values: [customLayerConfig.id]
+          });
+          buildMethod.getLayerConfig(customLayerConfig);
+          // 由于目前只支持我的数据图层进行复制，复制后直接将Config数据更新到layers中，不需要刷新树
+          // buildMethod.initLeftTree(
+          //   state.id,
+          //   () => {
+          //     buildMethod.getLayerConfig(JSON.parse(res.data.result.config));
+          //   },
+          //   true
+          // );
+          store.commit('updateActiveField', {
+            fields: ['layersAdd'],
+            values: [res.data.result.id]
+          });
+        });
       }
       break;
     case '添加':

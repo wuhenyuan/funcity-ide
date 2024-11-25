@@ -274,12 +274,21 @@ const handleChange = (result) => {
   }
 };
 onMounted(() => {
-  getUsedSize().then((res) => {
-    store.commit('updateActiveField', {
-      fields: ['userAssetSize'],
-      values: [{ useSize: res.useSize, totalSize: res.totalSize }]
-    });
-  });
+  const updateUserAssetSize = async () => {
+    try {
+      const res = await getUsedSize();
+      store.commit('updateActiveField', {
+        fields: ['userAssetSize'],
+        values: [{ useSize: res.useSize, totalSize: res.totalSize }]
+      });
+    } catch (error) {
+      console.error('获取用户资产大小失败:', error);
+      // 可以根据需要在这里处理错误，比如显示提示信息给用户
+    }
+  };
+
+  updateUserAssetSize();
+
   const addDialogMenu = store.state.active.userTree.children.find(
     (item) => item.name === 'addScene'
   );
