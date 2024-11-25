@@ -47,10 +47,10 @@
 
 <script setup>
 import { defineEmits, reactive, defineProps } from 'vue';
-import { getAllCityLayers } from '@/api/build';
+import { getAllCityLayersInExport } from '@/api/build';
 import { packageCityFile } from '@/api/asset';
 import { outputExportFile } from '@/utils/file';
-import { ElNotification } from 'element-plus';
+import { ElMessage, ElNotification } from 'element-plus';
 import { roleEquitiesMessage } from '@/option/applicationConfig';
 import { useStore } from 'vuex';
 
@@ -103,7 +103,7 @@ const state = reactive({
   importNotifyDom: null
 });
 
-const emit = defineEmits(['startExport', 'closeExport']);
+const emit = defineEmits(['startExport', 'closeExport', 'showPayment']);
 
 const handleExport = (info) => {
   if (state.exportType === info.value || info.disabled) return;
@@ -111,31 +111,35 @@ const handleExport = (info) => {
 };
 
 const exportSubmit = () => {
-  getAllCityLayers(props.exportData.info.exportCityID).then(async () => {
+  getAllCityLayersInExport(props.exportData.info.exportCityID).then(async () => {
     const { exportCityID, exportCityName } = props.exportData.info;
     const { VITE_APP_MINIO_BASE_URL, VITE_APP_MINIO_DEFAULT_PREFIX } = process.env;
     let exportFileName = '';
     switch (state.exportType) {
       case 'package_file':
         packageCityFile(exportCityID).then((params) => {
-          const { code, message } = params.data;
-          exportFileName = params.data.result?.exportFileName;
-          const url = `${VITE_APP_MINIO_BASE_URL}${VITE_APP_MINIO_DEFAULT_PREFIX}${exportFileName}`;
-          if (code === 200) {
-            window.exportData = { url, exportFileName };
-            ElNotification({
-              title: '',
-              dangerouslyUseHTMLString: true,
-              message: `<div>
+          const { code, message, result } = params.data;
+          if (result.notPurchaseCityArea && result.notPurchaseCityArea.length > 0) {
+            ElMessage.warning(message);
+          } else {
+            exportFileName = params.data.result?.exportFileName;
+            const url = `${VITE_APP_MINIO_BASE_URL}${VITE_APP_MINIO_DEFAULT_PREFIX}${exportFileName}`;
+            if (code === 200) {
+              window.exportData = { url, exportFileName };
+              ElNotification({
+                title: '',
+                dangerouslyUseHTMLString: true,
+                message: `<div>
                     <div style="color: #555c75; font-size: 16px; font-weight: 600">导出中</div>
                     ${exportFileName} 后台正在处理中。可离开当前页面 <br> 并在用户中心的导出记录中查看处理结果!
                   </div>`,
-              customClass: 'el-notification-custom',
-              position: 'bottom-right',
-              duration: 5000 // 显示时间, 毫秒。设为 0 则不会自动关闭
-            });
-          } else {
-            roleEquitiesMessage({ msg: message, btn: '立即升级', cancelBtn: '取消' });
+                customClass: 'el-notification-custom',
+                position: 'bottom-right',
+                duration: 5000 // 显示时间, 毫秒。设为 0 则不会自动关闭
+              });
+            } else {
+              roleEquitiesMessage({ msg: message, btn: '立即升级', cancelBtn: '取消' });
+            }
           }
         });
         emit('closeExport');

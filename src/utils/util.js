@@ -67,6 +67,24 @@ export function getAvgOfArray(arr) {
   return ceil(sum / arr.length, 1);
 }
 
+export const getDateTimeToString = () => {
+  const date_ = new Date();
+  const year = date_.getFullYear();
+  let month = date_.getMonth() + 1;
+  let day = date_.getDate();
+  if (month < 10) month = `0${month}`;
+  if (day < 10) day = `0${day}`;
+  let hours = date_.getHours();
+  let mins = date_.getMinutes();
+  let secs = date_.getSeconds();
+  const msecs = date_.getMilliseconds();
+  if (hours < 10) hours = `0${hours}`;
+  if (mins < 10) mins = `0${mins}`;
+  if (secs < 10) secs = `0${secs}`;
+  if (msecs < 10) secs = `0${msecs}`;
+  return `${year}${month}${day}${hours}${mins}${secs}`;
+};
+
 // 获取一个随机整数（含范围）
 export function getRandomNumber(max, min) {
   return Math.round(Math.random() * (max - min + 1)) + min;

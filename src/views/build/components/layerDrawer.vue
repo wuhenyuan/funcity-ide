@@ -82,7 +82,7 @@
             :disabled="item.disabled || !state.userTree.includes(item.title)"
           ></i>
         </div>
-        <layerListCom :list="state.layerList" :userTree="state.userTree"></layerListCom>
+        <layerListCom :list="state.layerList" :userTree="state.userTree" @to-pay="emits('toPay')" />
       </el-tab-pane>
       <!-- <el-tab-pane name="历史记录" label="历史记录">
         <div class="history-content">
@@ -128,7 +128,7 @@ import contentMenu from './contentMenu.vue';
 import store from '../../../store';
 
 // eslint-disable-next-line sonarjs/no-duplicate-string
-const emits = defineEmits(['handleBtn', 'handleSort', 'update:modelValue']);
+const emits = defineEmits(['handleBtn', 'handleSort', 'update:modelValue', 'toPay']);
 const props = defineProps({
   modelValue: { type: Array },
   moduleId: { type: Number },

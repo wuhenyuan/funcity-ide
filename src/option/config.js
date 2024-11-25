@@ -266,7 +266,7 @@ export const codeMessage = {
   986: 'minio上传超限错误码'
 };
 // 路由白名单
-export const whiteList = ['login', '404', 'test', 'shareScreen', 'linkLoseEfficacy'];
+export const whiteList = ['login', '404', 'test', 'shareScreen', 'linkLoseEfficacy', 'agree'];
 
 // 单独处理资源文件夹
 export const resourceMap = ['version-test/assets/scene/skyTextures/'];

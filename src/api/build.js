@@ -82,9 +82,20 @@ export const cityScenesQueryById = (params) => {
   });
 };
 // 城市编辑器图层-获取所有树列表
-export const getAllCityLayers = (moduleId = '65c33cd916eb443488832d0368813aac', stateId = 0) => {
+export const getAllCityLayersInExport = (
+  moduleId = '65c33cd916eb443488832d0368813aac',
+  stateId = 0
+) => {
   return request({
     url: `${VITE_APP_BASE_API}/cityLayers/getAllCityLayers?moduleId=${moduleId}&stateId=${stateId}`,
+    method: 'get',
+    config: { showLoading: false }
+  });
+};
+// 城市编辑器图层-获取所有树列表
+export const getAllCityLayers = (moduleId = '65c33cd916eb443488832d0368813aac', stateId = 0) => {
+  return request({
+    url: `/online/tCityScenesAgg/getAllCityLayers?moduleId=${moduleId}&stateId=${stateId}`,
     method: 'get',
     config: { showLoading: false }
   });
@@ -155,6 +166,53 @@ export const getHotCity = () => {
   return request({
     url: `${VITE_APP_BASE_API}/cityCode/hotCity`,
     method: 'post',
+    config: { showLoading: false }
+  });
+};
+// 获取未购买的区域列表
+export const getNotPurchaseArea = (moduleId, showLoading = false) => {
+  return request({
+    url: `/online/tCityScenesAgg/getNotPurchaseCityArea?moduleId=${moduleId}`,
+    method: 'get',
+    config: { showLoading }
+  });
+};
+// 创建城市数据订单
+export const createOrder = (data) => {
+  Object.assign(data, { applicationCode: 'City' });
+  return request({
+    url: `/online/orderAgg/createCityDataOrder`,
+    data,
+    method: 'post',
+    config: { showLoading: false }
+  });
+};
+
+// 获取微信支付信息
+export const getWxCode = (data) => {
+  const { _t, orderNo, wayTrade, payChannelId } = data;
+  return request({
+    url: `/order/pay/qrPay?_t=${_t}&orderNo=${orderNo}&wayTrade=${wayTrade}&payChannelId=${payChannelId}`,
+    method: 'get',
+    config: { showLoading: false }
+  });
+};
+
+// 获取支付宝网页
+export const getPayCode = (data) => {
+  const { _t, orderNo, wayTrade, payChannelId } = data;
+  return request({
+    url: `/order/pay/pagePay?_t=${_t}&orderNo=${orderNo}&wayTrade=${wayTrade}&payChannelId=${payChannelId}`,
+    method: 'get',
+    config: { showLoading: false }
+  });
+};
+
+// 轮询支付状态
+export const pollPay = (code) => {
+  return request({
+    url: `/order/order/getByOrderNo/${code}`,
+    method: 'get',
     config: { showLoading: false }
   });
 };

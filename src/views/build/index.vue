@@ -24,6 +24,7 @@
         :moduleId="state.id"
         @handleSort="buildMethod.getLayersRelationList()"
         @handleBtn="layerDrawerFun"
+        @to-pay="state.showPayment = true"
       />
       <div id="map-container" class="map-container" ref="dom"></div>
       <rangeSelect
@@ -115,6 +116,11 @@
     @save-viewer="(res) => handleSaveViewer(res)"
     @save-project="(res) => buildMethod.saveProjectSetting(res)"
   />
+  <paymentDialog
+    v-model="state.showPayment"
+    v-if="state.showPayment"
+    @closeDialog="state.showPayment = false"
+  />
 </template>
 
 <script setup>
@@ -164,6 +170,7 @@ import { layerMenu, layerList, defaultCityLayer } from '@/option/layerConfig';
 import projectSetting from '@/components/layer/projectSetting.vue';
 import { getRoleRight } from '@/api/login';
 import { roleEquitiesMessage } from '@/option/applicationConfig';
+import paymentDialog from '@/components/layer/paymentDialog.vue';
 import * as funcityIde from '../../funcity';
 // 全局代理的数据
 const dom = ref();
@@ -215,6 +222,8 @@ const state = reactive({
   beginnerGuide: false,
   // 项目设置显隐
   showProjectSetting: false,
+  // 支付弹窗显隐
+  showPayment: false,
   // 地图相关
   targetMap: undefined,
   envData: undefined,
@@ -1075,9 +1084,10 @@ const handleFreeEffect = () => {
 };
 
 // eslint-disable-next-line sonarjs/cognitive-complexity
-const handleMenu = (params) => {
+const handleMenu = async (params) => {
   if (state.isSceneStatus) state.isSceneStatus = false;
   let userRole = null;
+  let notPurchaseArea = null;
   switch (params.label) {
     case '左侧栏':
       state.layerDrawer = params.active;
@@ -1111,34 +1121,39 @@ const handleMenu = (params) => {
       window.open(`${process.env.VITE_APP_PUBLIC_PATH}cityView/${state.id}`, '_blank');
       break;
     case '导至大屏':
-      getRoleRight().then((res) => {
-        const { result, code, message } = res.data;
-        if (code === 200) {
-          store.commit('updateActiveField', {
-            fields: ['infoByApplication'],
-            values: [result]
-          });
-        } else {
-          ElMessage.error(message);
-        }
-      });
-      userRole = store.state.active.infoByApplication.userInfo.roleAuthorizationList.find(
-        (item) => item.applicationCode === 'City'
-      );
-      if (userRole && userRole.roleName === '免费版' && store.state.active.needRole === 'vip') {
-        roleEquitiesMessage(
-          {
-            msg: '场景中应用了VIP效果模版，该功能无法使用',
-            btn: '获取VIP权限',
-            cancelBtn: '切换免费效果模版'
-          },
-          () => {
-            handleFreeEffect();
-          }
-        );
+      notPurchaseArea = state.layers.filter((item) => item.name === 'fun城市');
+      if (notPurchaseArea.length !== 0 && notPurchaseArea[0].notPurchaseCityArea.length > 0) {
+        state.showPayment = true;
       } else {
-        if (store.state.active.viewSaving) handleSaveViewer();
-        buildMethod.exportToScrene();
+        getRoleRight().then((res) => {
+          const { result, code, message } = res.data;
+          if (code === 200) {
+            store.commit('updateActiveField', {
+              fields: ['infoByApplication'],
+              values: [result]
+            });
+          } else {
+            ElMessage.error(message);
+          }
+        });
+        userRole = store.state.active.infoByApplication.userInfo.roleAuthorizationList.find(
+          (item) => item.applicationCode === 'City'
+        );
+        if (userRole && userRole.roleName === '免费版' && store.state.active.needRole === 'vip') {
+          roleEquitiesMessage(
+            {
+              msg: '场景中应用了VIP效果模版，该功能无法使用',
+              btn: '获取VIP权限',
+              cancelBtn: '切换免费效果模版'
+            },
+            () => {
+              handleFreeEffect();
+            }
+          );
+        } else {
+          if (store.state.active.viewSaving) handleSaveViewer();
+          buildMethod.exportToScrene();
+        }
       }
       break;
     case '效果模板':

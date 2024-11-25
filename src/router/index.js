@@ -56,7 +56,12 @@ const routes = [
   {
     path: '/404',
     name: 'notfound',
-    component: () => import(/* webpackChunkName: "404" */ '@/views/login/404.vue')
+    component: () => import(/* webpackChunkName: "404" */ '@/views/userAgree/index.vue')
+  },
+  {
+    path: '/agree',
+    name: 'agree',
+    component: () => import(/* webpackChunkName: "404" */ '@/views/userAgree/index.vue')
   },
   {
     path: '/expired',

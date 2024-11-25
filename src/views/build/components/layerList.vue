@@ -47,12 +47,21 @@
             {{ node.label }}
           </span>
         </div>
+        <span v-if="node.level === 1 && data.name === 'fun城市'">
+          <span @click.stop="emits('toPay')" class="icon-item iconfont iconfont-gouwuche fs-14" />
+        </span>
+        <span
+          v-show="
+            state.isMouseId !== data.id && node.level === 2 && node.parent.data.name === 'fun城市'
+          "
+        >
+          <el-tag class="paidTag unpaid" type="danger" v-if="!node.data.purchase">未支付</el-tag>
+        </span>
         <span v-show="state.isMouseId === data.id && node.level !== 1 && userTree.includes('定位')">
           <span
             @click.stop="handlePosition(data, node)"
             class="icon-item iconfont iconfont-position fs-14"
-          >
-          </span>
+          />
         </span>
       </div>
     </template>
@@ -60,7 +69,7 @@
 </template>
 
 <script setup>
-import { defineProps, ref, reactive, watch, nextTick, onMounted } from 'vue';
+import { defineProps, ref, reactive, watch, nextTick, onMounted, defineEmits } from 'vue';
 import { useStore } from 'vuex';
 import { getAllCityLayersEdit, getLayersSort } from '@/api/build';
 import { formatDate } from '@/utils/util';
@@ -68,6 +77,7 @@ import { ElMessage } from 'element-plus';
 import { cloneDeep, omit } from 'lodash';
 
 const store = useStore();
+const emits = defineEmits(['toPay']);
 const props = defineProps({
   list: {
     type: [Object, Array],
@@ -499,7 +509,6 @@ onMounted(() => {
   .layer-list-label-content {
     padding-left: 10px;
     box-sizing: border-box;
-    box-sizing: border-box;
     width: calc(100% - 20px);
     margin-bottom: 5px;
     height: 24px;
@@ -524,6 +533,25 @@ onMounted(() => {
     .layer-list-label-content {
       padding-left: 24px;
     }
+  }
+}
+.paidTag {
+  position: absolute;
+  right: 5px;
+  text-align: center;
+  line-height: 1.1;
+  padding: 3px;
+  border-radius: 4px;
+  border: none;
+}
+.unpaid {
+  background: rgba(255, 122, 30, 0.12);
+  color: #f32;
+}
+.iconfont-gouwuche {
+  color: #bfbfbf;
+  &:hover {
+    color: #fff;
   }
 }
 

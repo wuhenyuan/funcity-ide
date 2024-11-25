@@ -139,6 +139,10 @@ const resDownloadFile = async (folder, fileName, config) => {
       });
       return;
     }
+    if (res.data.code === 500) {
+      // eslint-disable-next-line consistent-return
+      return ElMessage.error(res.data.message);
+    }
     // eslint-disable-next-line consistent-return
     return getFile(res.data.result.replace('version-test/', '')).then((file) => file.data);
   });

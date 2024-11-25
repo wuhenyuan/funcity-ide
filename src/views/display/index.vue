@@ -343,6 +343,14 @@
     @close-export="state.exportDialog = false"
     :export-data="{ info: state.exportCityInfo }"
   />
+  <paymentDialog
+    :sceneId="state.activeInfo.id"
+    :amount="state.notPurchaseArea.amount"
+    :not-purchase-area="state.notPurchaseArea.notPurchaseCityArea"
+    v-model="state.showPayment"
+    v-if="state.showPayment"
+    @closeDialog="state.showPayment = false"
+  />
 </template>
 
 <script setup>
@@ -363,6 +371,8 @@ import { setMinioUrl } from '@/config';
 import { cloneDeep } from 'lodash';
 import ExportComp from '@/views/display/components/export.vue';
 import { roleEquitiesMessage } from '@/option/applicationConfig';
+import paymentDialog from '@/components/layer/paymentDialog.vue';
+import { getNotPurchaseArea } from '@/api/build';
 import shareScene from './components/shareScene.vue';
 import releaseScene from './components/releaseScene.vue';
 import UserInfoVue from './components/UserInfo.vue';
@@ -380,6 +390,10 @@ const state = reactive({
   baseUrl: process.env.VITE_APP_RESOURCE_BASE_URL,
   showMoreTemplate: false,
   dialogType: '',
+  // 支付弹窗显隐
+  showPayment: false,
+  // 当前场景未购买城市
+  notPurchaseArea: {},
   // 发布弹窗显隐
   isRelease: false,
   // 分享弹窗显隐
@@ -553,6 +567,7 @@ const isVIPTemp = (params) => {
     state.isRelease = true;
   }
 };
+// eslint-disable-next-line sonarjs/cognitive-complexity
 const handleUtils = (params, index, type) => {
   const data = ['分享', '传送', '复制', '导出'];
   if (data.some((item) => item === type) && isDev.value) {
@@ -562,7 +577,17 @@ const handleUtils = (params, index, type) => {
   state.activeIndex = index;
   switch (type) {
     case '发布':
-      isVIPTemp(params);
+      getNotPurchaseArea(params.id, true).then((res) => {
+        const { result, code } = res.data;
+        if (code !== 200) return;
+        if (result.notPurchaseCityArea.length > 0) {
+          state.showPayment = true;
+          state.notPurchaseArea.amount = result.notPurchaseTotalPrice;
+          state.notPurchaseArea.notPurchaseCityArea = result.notPurchaseCityArea;
+        } else {
+          isVIPTemp(params);
+        }
+      });
       break;
     case '分享':
       state.isShare = true;
@@ -615,8 +640,18 @@ const handleUtils = (params, index, type) => {
       state.isEdit = true;
       break;
     case '导出':
-      state.exportDialog = true;
-      state.exportCityInfo = { exportCityID: params.id, exportCityName: params.name };
+      getNotPurchaseArea(params.id, true).then((res) => {
+        const { result, code } = res.data;
+        if (code !== 200) return;
+        if (result.notPurchaseCityArea.length > 0) {
+          state.showPayment = true;
+          state.notPurchaseArea.amount = result.notPurchaseTotalPrice;
+          state.notPurchaseArea.notPurchaseCityArea = result.notPurchaseCityArea;
+        } else {
+          state.exportDialog = true;
+          state.exportCityInfo = { exportCityID: params.id, exportCityName: params.name };
+        }
+      });
       break;
     default:
       break;

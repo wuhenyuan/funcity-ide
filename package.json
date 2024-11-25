@@ -76,6 +76,7 @@
     "mitt": "^3.0.1",
     "patch-package": "^8.0.0",
     "postprocessing": "^6.35.2",
+    "qrcode": "^1.5.4",
     "rollup-plugin-babel": "^4.4.0",
     "rollup-plugin-node-builtins": "^2.1.2",
     "rollup-plugin-node-globals": "^1.4.0",
