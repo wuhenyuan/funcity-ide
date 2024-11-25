@@ -527,8 +527,13 @@ const props = defineProps({
   polygonKey: { type: Array }
 });
 const polygonKeys = computed(() => {
+  if (!props.polygonKey || !Array.isArray(props.polygonKey)) {
+    console.error('polygonKey is not a valid array');
+    return [{ label: '无', value: null }]; // 返回默认值
+  }
   return [{ label: '无', value: null }, ...props.polygonKey];
 });
+
 const state = reactive({
   active: ['基础设置', '填充效果', '窗体效果', 'AO效果'],
   data: props.data,

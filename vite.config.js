@@ -15,7 +15,7 @@ import webWorkerLoader from 'rollup-plugin-web-worker-loader';
 
 // https://vitejs.dev/config/
 export default ({ mode }) => {
-  const config = ['/bi-system', 'bi-system-new', '/user', '/order', '/online', 'Agg', 'BI'];
+  const config = ['/bi-system', '/bi-system-new', '/user', '/order', '/online', '/Agg', '/BI'];
   function createProxyConfig(config) {
     const result = {};
     config.forEach((key) => {
