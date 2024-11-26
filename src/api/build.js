@@ -93,11 +93,15 @@ export const getAllCityLayersInExport = (
   });
 };
 // 城市编辑器图层-获取所有树列表
-export const getAllCityLayers = (moduleId = '65c33cd916eb443488832d0368813aac', stateId = 0) => {
+export const getAllCityLayers = (
+  moduleId = '65c33cd916eb443488832d0368813aac',
+  stateId = 0,
+  showLoading = false
+) => {
   return request({
     url: `/online/tCityScenesAgg/getAllCityLayers?moduleId=${moduleId}&stateId=${stateId}`,
     method: 'get',
-    config: { showLoading: false }
+    config: { showLoading }
   });
 };
 // 城市编辑器图层-编辑---我的数据

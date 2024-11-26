@@ -560,7 +560,17 @@ const buildMethod = {
     });
   },
   // 重置layers数据
-  resetLayers: (res) => {
+  resetLayers: (res, showLoading = false) => {
+    const typeMapping = {
+      system: 'geojson',
+      building: 'polygon',
+      greenspace: 'polygon',
+      water: 'polygon',
+      motorway: 'line',
+      nationalroad: 'line',
+      provincialroad: 'line'
+    };
+    // eslint-disable-next-line sonarjs/cognitive-complexity
     const layers = res.map((item) => {
       const layerItem = item;
       if (item.name === 'fun城市') {
@@ -569,7 +579,13 @@ const buildMethod = {
             const layerData = layer.layers.filter((data) => state.layersCity.includes(data.name));
             return {
               ...layer,
-              layers: layerData
+              layers: layerData.map((key) => {
+                return {
+                  ...key,
+                  type: showLoading ? typeMapping[key.dataType] || key.type : key.type,
+                  dataType: showLoading ? typeMapping[key.type] || key.type : key.dataType
+                };
+              })
             };
           }
           return layer;
@@ -579,7 +595,7 @@ const buildMethod = {
     });
 
     buildMethod.initFuncityStyleOld();
-    console.count('重置fun城市效果数据');
+    console.log('重置fun城市效果数据', layers);
     return layers;
   },
   /**
@@ -645,10 +661,10 @@ const buildMethod = {
    * @param assignment 是否赋值layers数据
    * */
   // eslint-disable-next-line sonarjs/cognitive-complexity
-  initLeftTree: (moduleId, callback = () => {}, assignment = false) => {
+  initLeftTree: (moduleId, callback, assignment = false, showLoading = false) => {
     if (!moduleId) return;
     let layers = [];
-    getAllCityLayers(moduleId, state.activeState)
+    getAllCityLayers(moduleId, state.activeState, showLoading)
       .then((res) => {
         const { code, result } = res.data;
         if (code !== 200) return;
@@ -692,8 +708,8 @@ const buildMethod = {
                 HDR: curoptions.ambient.HDR
               });
             }
-            if (item === 'layers') {
-              layers = buildMethod.resetLayers(params[item]);
+            if (item === 'layers' && state?.layers.length === 0) {
+              layers = buildMethod.resetLayers(params[item], showLoading);
             } else state[item] = params[item];
             try {
               Object.keys(params[item]).forEach((subItem) => {
@@ -707,11 +723,14 @@ const buildMethod = {
       })
       .then(() => {
         if (assignment) state.layers = layers;
-        callback({
-          environment: state.environment,
-          maptalksMap: state.maptalksMap,
-          layers
-        });
+        if (callback) {
+          callback({
+            environment: state.environment,
+            maptalksMap: state.maptalksMap,
+            layers
+          });
+        }
+
         // 更新场景状态图层
         if (state.isAddCity) buildMethod.initStateLayers();
       });
@@ -1310,6 +1329,7 @@ watch(
   },
   { deep: true }
 );
+// 监听状态切换
 watch(
   () => store.state.active.updateActiveState,
   (n) => {
@@ -1319,7 +1339,8 @@ watch(
     // 切换状态 初始化场景tabs
     state.tabsData = state.globalTabs;
     state.activeName = state.tabsData[0].name;
-    buildMethod.initLeftTree(state.id, funcityMethod.switchScene, true);
+    state.layers = [];
+    buildMethod.initLeftTree(state.id, funcityMethod.switchScene, true, true);
   },
   { deep: true }
 );
