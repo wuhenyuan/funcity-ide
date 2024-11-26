@@ -1,89 +1,83 @@
+import { Spherical } from '../../lib/three144';
+
 export default class FtEarthViewControl {
   constructor(map, earth) {
     this.map = map;
     this.earth = earth;
     this.ismoving = false;
+    this.isdragging = false;
     this.rotateSpeed = 0.01;
     this.curstate = 'earth';
     this.initViewControl();
     this.initEarthEvent();
+    this.spherical = new Spherical();
   }
-
-  // static isBetween6(a, b) {
-  //   const min = Math.min(a, b);
-  //   if (min + Math.abs(a - b) > 6) {
-  //     return true;
-  //   } else {
-  //     return false;
-  //   }
-  // }
 
   initViewControl() {
     this.map.on('zooming', (e) => {
+      // console.log(e.to);
       this.curZoom = e.to;
       this.updateView();
+      this.setPitch(e.from, e.to);
     });
     this.map.on('zoomend', (e) => {
       this.curZoom = e.to;
-      this.updateView('end');
+      this.updateView();
     });
     this.map.on('zoomstart', (e) => {
-      // console.log('zoomstart', e.from);
       if (e.from > 6) {
         this.curPosition = this.map.getCenter();
       } else {
         this.curPosition = this.earth.curPosition;
       }
-      console.log(e.from, this.curPosition);
     });
   }
 
+  setPitch(zoomfrom, zoomto) {
+    if (zoomto - zoomfrom > 0 || zoomto > 9 || zoomfrom < 6) return;
+    const curpitch = this.map.getPitch();
+    const curbearing = this.map.getBearing();
+    const targetScale = (zoomto - 6) / (zoomfrom - 6);
+    const targetPitch = curpitch * targetScale;
+    const targrtBearing = curbearing * targetScale;
+    this.map.setPitch(targetPitch);
+    this.map.setBearing(targrtBearing);
+  }
+
   // eslint-disable-next-line sonarjs/cognitive-complexity
-  updateView(zoomtype = 'ing') {
-    console.log(this.curPosition);
+  updateView() {
     const curzoom = this.curZoom;
+    console.log(curzoom, this.curstate);
     if (curzoom > 6) {
-      // 进入平面图视角
-      if (this.isNextStepShouldChangeView) {
-        console.log('secondEnter');
-        this.map.setView({ center: this.curPosition });
-        if (zoomtype === 'end') {
-          this.isNextStepShouldChangeView = false;
-        }
-      }
+      this.map.setView({ center: this.curPosition });
       if (this.curstate === 'earth') {
-        this.map.setView({ center: this.curPosition });
+        // this.map.setView({ center: this.curPosition });
         if (this.map.tilelayer) {
-          this.map.tilelayer.setOptions({ visible: true });
+          this.map.tilelayer.setOptions({ opacity: 1 });
         }
         this.map.setOptions({
           draggable: true
         });
-        this.isNextStepShouldChangeView = true;
         this.curstate = 'tile';
       }
     } else {
       // 需要进入地球视角
+      this.map.setView({ center: [0, 0] });
       if (this.map.tilelayer) {
-        this.map.tilelayer.setOptions({ visible: false });
+        this.map.tilelayer.setOptions({ opacity: 0 });
       }
       this.map.setOptions({
-        draggable: true,
-        dragPan: false
+        draggable: false
       });
       this.map.setBearing(0);
       this.map.setPitch(0);
       if (this.curstate === 'tile') {
         this.curstate = 'earth';
-
         this.earth.show();
         const curcenter = this.curPosition;
         const curEarthRotate = [(Math.PI / 180) * curcenter.y, -(Math.PI / 180) * curcenter.x];
         this.earth.setRotate(curEarthRotate);
-
-        console.log('switch');
       }
-      this.map.setView({ center: [0, 0] });
     }
   }
 
@@ -95,16 +89,34 @@ export default class FtEarthViewControl {
         const ymove = (e.movementY * this.rotateSpeed * 5) / curzoom;
         this.earth.rotateTo({ x: xmove, y: ymove, time: e.timeStamp });
       }
+      // if (this.isdragging && this.earth.getObject3d() && this.curstate === 'earth') {
+      //   const curPitch = this.curEarthPitch;
+      //   this.curEarthPitch = curPitch - e.movementY * 2;
+
+      //   // const curzoom = this.map.getZoom();
+      //   // const xmove = (e.movementX * this.rotateSpeed * 5) / curzoom;
+      //   // const ymove = (e.movementY * this.rotateSpeed * 5) / curzoom;
+      //   // this.earth.rotateTo({ x: xmove, y: ymove, time: e.timeStamp });
+      // }
     });
     this.map.getContainer().addEventListener('mousedown', (e) => {
       if (e.button === 0 && this.curstate === 'earth') {
         this.ismoving = true;
       }
+      // if (e.button === 2 && this.curstate === 'earth') {
+      //   this.isdragging = true;
+      //   this.spherical.setFromVector3(
+      //     new Vector3(...this.map.cameraPosition).sub(new Vector3(0, 0, -30000))
+      //   );
+      // }
     });
     this.map.getContainer().addEventListener('mouseup', (e) => {
       if (e.button === 0 && this.curstate === 'earth') {
         this.ismoving = false;
       }
+      // if (e.button === 2 && this.curstate === 'earth') {
+      //   this.isdragging = false;
+      // }
     });
   }
 }

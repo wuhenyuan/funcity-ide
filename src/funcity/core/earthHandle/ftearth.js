@@ -8,6 +8,9 @@ import {
 } from '../../lib/three144';
 import Atmosphere from './effects/atmosphere';
 import AtmosphereInner from './effects/atmosphereInner';
+import EarthCloud from './effects/cloud';
+// 测试
+import skycloud from '../../../assets/texture/skycloud.png';
 
 export default class FtEarth extends BaseObject {
   constructor(tileurl, threelayer) {
@@ -29,6 +32,7 @@ export default class FtEarth extends BaseObject {
       this.earthMesh.material.needsUpdate = true;
     });
     this.initAtmosphere();
+    this.initCloud();
   }
 
   initAtmosphere() {
@@ -54,10 +58,19 @@ export default class FtEarth extends BaseObject {
       });
   }
 
+  initCloud() {
+    const cloud = new EarthCloud({
+      radius: 150500,
+      cloudUrl: skycloud,
+      speed: 1
+    });
+    this.cloud = cloud;
+    this.getObject3d().add(cloud.cloud);
+  }
+
   creatLevel4Mat() {
     return new Promise((reslove) => {
       this.drawCavans().then((url) => {
-        console.log(url);
         const texture = new TextureLoader().load(url);
         texture.offset.x = 0.25;
         texture.wrapS = RepeatWrapping;
@@ -153,5 +166,11 @@ export default class FtEarth extends BaseObject {
         reslove({ img: curimg, ...tile });
       };
     });
+  }
+
+  _animation() {
+    if (this.cloud) {
+      this.cloud.texture.offset.x += 0.00002 * this.cloud.options.speed;
+    }
   }
 }

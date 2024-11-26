@@ -16,6 +16,7 @@ import * as THREE from '../../funcity/lib/three144';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import png01 from '../../funcity/data/map/01.png';
 import FtEarthHandle from './../../funcity/core/earthHandle';
+import SkyBox from '../../funcity/core/skybox/SkyBox';
 import { threeLayer } from './../../views/build/config/layerOption';
 const {
   Group,
@@ -150,6 +151,12 @@ export default class TestMap {
       // plane.position.set(threePosition.x, threePosition.y, threePosition.z);
       // scene.add(plane);
       this.addLights();
+      // this.skyboxLayer = new SkyBox({ map ,baseUrl: null}, {
+      //   backgroundType: '天空盒',
+      //   backgroundUrl: './images/skybox.jpg',
+      //   enable: true,
+      //   isOpen: true
+      // });
       // this.addBuilding();
     };
     window.testmap = this;
@@ -160,6 +167,9 @@ export default class TestMap {
     //   urlTemplate: `http://localhost:4580/tile/{z}/{x}/{y}.png`
     // };
     const tileLayer = this.createBaseLayer();
+    setTimeout(() => {
+      tileLayer.setOptions({ opacity: 0 });
+    }, 1000);
     this.map.tilelayer = tileLayer;
     const groupLayer = new GroupGLLayer('group', [this.threeLayer, tileLayer], {
       // terrain,
@@ -234,8 +244,8 @@ export default class TestMap {
       center: [0, 0],
       zoom: 2,
       zoomable: true,
-      zoomInCenter: true,
-      draggable: false
+      zoomInCenter: true
+      // draggable: false
     });
   }
 
