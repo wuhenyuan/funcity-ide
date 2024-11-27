@@ -26,6 +26,7 @@
 </template>
 
 <script setup>
+/* eslint-disable sonarjs/no-identical-functions */
 import { computed, nextTick, onMounted, ref, reactive, defineProps } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { cityScenesQueryById, getCityLayersConfigList } from '@/api/build';
@@ -175,6 +176,14 @@ const initData = (res) => {
     return st.name !== '默认状态';
   });
   const resultArr = getDataForParse(showstate.length > 0 ? showstate : statelist);
+  state.stateList = resultArr.map((item) => {
+    return {
+      id: item.tableId,
+      label: item.name,
+      value: item.tableId
+    };
+  });
+  state.activeState = state.stateList[0].value;
   setInitCity(resultArr);
 };
 const initByEditorId = (id) => {

@@ -925,6 +925,7 @@ export default class GeoPolygon {
 
     this.viewer.threeLayer.addMesh(meshs);
     this.layer.meshs = meshs;
+    this.toggle(this.options.enable);
   }
 
   // 样式修改
@@ -974,6 +975,7 @@ export default class GeoPolygon {
         this.addWindowMat(this.layer.meshs);
       }
     }
+
     // 同步偏移配置
     this.setUVOffset(value.rightSideOptions);
   }
@@ -1332,6 +1334,7 @@ export default class GeoPolygon {
   }
 
   toggle(isBool) {
+    this.options.enable = isBool;
     if (this.layer && this.layer.meshs.length > 0) {
       this.layer.meshs.forEach((mesh) => {
         isBool ? mesh.show() : mesh.hide();

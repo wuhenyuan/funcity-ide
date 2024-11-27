@@ -149,15 +149,7 @@ export default {
     },
     initData(statelist) {
       //   const statelist = res.data.result || res.data;
-      this.state.stateList = statelist.map((item) => {
-        return {
-          id: item.tableId,
-          label: item.name,
-          value: item.tableId
-        };
-      });
-      this.state.activeState = this.state.stateList[0].value;
-      this.state.activeStateName = this.state.stateList[0].label;
+
       const showstate = statelist.filter((st) => {
         return st.name !== '默认状态';
       });
@@ -165,6 +157,15 @@ export default {
         // 获取场景配置
         const resultArr = this.getDataForParse(showstate.length > 0 ? showstate : statelist);
         this.setInitCity(resultArr);
+        this.state.stateList = resultArr.map((item) => {
+          return {
+            id: item.tableId,
+            label: item.name,
+            value: item.tableId
+          };
+        });
+        this.state.activeState = this.state.stateList[0].value;
+        this.state.activeStateName = this.state.stateList[0].label;
       } else {
         window.loading.hideLoading();
       }
