@@ -103,6 +103,21 @@ export const rules = {
       },
       trigger: 'change'
     }
+  ],
+  sceneName: [
+    {
+      required: true,
+      validator: (rule, value, callback) => {
+        if (value === '' || value === null || value === undefined) {
+          callback(new Error('不能为空'));
+        } else if (value.length > 20) {
+          callback(new Error('长度不能超过20个字符'));
+        } else {
+          callback();
+        }
+      },
+      trigger: ['blur', 'change', 'input']
+    }
   ]
 };
 export const tileType = [

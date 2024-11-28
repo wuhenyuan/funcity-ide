@@ -67,7 +67,8 @@
 :deep(.el-form-item__error) {
   top: 80%;
 }
-.layerForm :deep(.el-form-item__error) {
+.layerForm :deep(.el-form-item__error),
+.sceneForm :deep(.el-form-item__error) {
   top: 100%;
 }
 :deep(.el-select) {

@@ -303,10 +303,16 @@
       </div>
     </div>
   </div>
+  <!-- 新增、修改 -->
   <addScene
     v-model="state.showLayerDialog"
     :page="state.page"
-    @close="state.showLayerDialog = false"
+    :data="state.activeInfo"
+    @close="
+      state.showLayerDialog = false;
+      state.activeInfo = {};
+    "
+    @update="updateEdit"
   />
   <!-- 分享 -->
   <shareScene
@@ -330,13 +336,13 @@
     @close="state.isTransmission = false"
   />
   <!-- 编辑 -->
-  <editScene
+  <!-- <editScene
     v-if="state.isEdit"
     :visible="state.isEdit"
     :info="state.activeInfo"
     @update="updateEdit"
     @close="state.isEdit = false"
-  />
+  /> -->
   <ExportComp
     v-model="state.exportDialog"
     v-if="state.exportDialog"
@@ -378,7 +384,7 @@ import releaseScene from './components/releaseScene.vue';
 import UserInfoVue from './components/UserInfo.vue';
 import menuGroup from './components/menuGroup.vue';
 import transmission from './components/transmission.vue';
-import editScene from './components/editScene.vue';
+// import editScene from './components/editScene.vue';
 import templateBox from './components/templateBox.vue';
 
 const { VITE_APP_WEBSITE_HOME } = process.env;
@@ -638,6 +644,7 @@ const handleUtils = (params, index, type) => {
       break;
     case '修改':
       state.isEdit = true;
+      state.showLayerDialog = true;
       break;
     case '导出':
       getNotPurchaseArea(params.id, true).then((res) => {

@@ -8,43 +8,46 @@
 -->
 <template>
   <el-dialog
-    title="新建场景"
+    class="scene-dialog"
+    :title="sceneModel.isEdit ? '编辑场景' : '新建场景'"
     width="30%"
     destroy-on-close
     center
     @close="handleClose"
     :close-on-click-modal="false"
   >
-    <el-form-item label="场景名称：">
-      <el-input
-        v-model="sceneModel.sceneName"
-        placeholder="请输入场景名称"
-        @keyup.enter="handleSubmit"
-      ></el-input>
-    </el-form-item>
-    <el-form-item label="场景分组：">
-      <ft-select
-        placeholder="请选择场景分组"
-        :dic="sceneModel.groupList"
-        v-model="sceneModel.groupId"
-      ></ft-select>
-    </el-form-item>
-    <el-form-item>
-      <div class="scene-footer flex flex-center">
-        <el-button class="purple" @click="handleClose">取消</el-button>
-        <el-button class="purple" @click="handleSubmit">提交</el-button>
-      </div>
-    </el-form-item>
+    <el-form class="sceneForm" ref="sceneDialog">
+      <el-form-item label="场景名称：">
+        <el-input
+          autofocus
+          v-model="sceneModel.sceneName"
+          placeholder="请输入场景名称"
+          @keyup.enter="handleSubmit"
+        ></el-input>
+      </el-form-item>
+      <el-form-item label="场景分组：">
+        <ft-select
+          placeholder="请选择场景分组"
+          :dic="sceneModel.groupList"
+          v-model="sceneModel.groupId"
+        ></ft-select>
+      </el-form-item>
+      <el-form-item>
+        <div class="scene-footer flex flex-center">
+          <el-button class="purple" @click="handleClose">取消</el-button>
+          <el-button class="purple" @click="handleSubmit">提交</el-button>
+        </div>
+      </el-form-item>
+    </el-form>
   </el-dialog>
 </template>
 
 <script setup>
-// import { cloneDeep } from 'lodash';
-import { reactive, defineEmits, onMounted, watch, defineProps } from 'vue';
+import { reactive, defineEmits, onMounted, watch, defineProps, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useStore } from 'vuex';
 import { formatDate } from '@/utils/util';
-import { cityScenesAdd, cityLayersinit } from '@/api/display';
+import { cityScenesAdd, cityLayersinit, cityScenesEdit } from '@/api/display';
 import { getActive } from '@/utils/auth';
 import { ElMessage } from 'element-plus';
 import { cityData } from '@/config/funcity';
@@ -56,17 +59,23 @@ const props = defineProps({
   page: {
     type: Object,
     default: () => {}
+  },
+  data: {
+    type: Object,
+    default: () => {}
   }
 });
-const emits = defineEmits(['close']);
+const sceneDialog = ref(null);
+const emits = defineEmits(['close', 'update']);
 const router = useRouter();
 const sceneModel = reactive({
-  sceneName: '未命名',
-  groupId: '',
+  sceneName: '',
+  groupId: -2,
   groupList: [
     { label: '全部场景', value: -2 },
     { label: '未分组', value: 0 }
-  ]
+  ],
+  isEdit: false
 });
 const waterMarkInfo = {
   show: true,
@@ -88,13 +97,33 @@ const waterMarkInfo = {
 const handleClose = () => {
   sceneModel.sceneName = '未命名';
   emits('close', false);
+  sceneModel.isEdit = false;
 };
+// eslint-disable-next-line sonarjs/cognitive-complexity
 const handleSubmit = () => {
   if (!sceneModel.sceneName) {
     ElMessage.warning('请输入场景名称!');
-    return;
+  } else if (sceneModel.sceneName.length > 20) {
+    ElMessage.warning('场景名称不能超过20个字符!');
   }
   const userInfo = getActive('userInfo');
+  if (sceneModel.isEdit) {
+    cityScenesEdit({
+      id: props.data.id,
+      name: sceneModel.sceneName,
+      updatedTime: formatDate(),
+      groupId: sceneModel.groupId,
+      stateId: 0
+    }).then((res) => {
+      if (res.data.code === 200) {
+        ElMessage.success(res.data.message);
+        emits('update');
+        emits('close');
+      }
+    });
+    sceneModel.isEdit = false;
+    return;
+  }
   const { cityScenesNum } = store.state.active.infoByApplication;
   const { total } = props.page;
   if (cityScenesNum <= total) {
@@ -158,6 +187,20 @@ watch(
       },
       { label: '未分组', value: 0 }
     );
+  }
+);
+watch(
+  () => props.data,
+  (n) => {
+    if (n && n.name) {
+      sceneModel.sceneName = n.name;
+      sceneModel.groupId = n.groupId;
+      sceneModel.isEdit = true;
+    } else {
+      sceneModel.isEdit = false;
+      sceneModel.sceneName = '';
+      sceneModel.groupId = -2;
+    }
   }
 );
 onMounted(() => {});
