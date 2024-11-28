@@ -87,11 +87,10 @@
                     :class="[
                       `city-name`,
                       {
-                        active:
-                          state.activeCity === city.name || state.selectCityCode == city.adcode,
+                        active: state.activeCity === city.name || state.selectCityCode == city.code,
                         notActive:
                           (state.activeCity || state.selectCityCode) &&
-                          (state.activeCity !== city.name || state.selectCityCode !== city.adcode)
+                          (state.activeCity !== city.name || state.selectCityCode !== city.code)
                       }
                     ]"
                     @click.stop="handleClickCity(city, $event)"
@@ -108,7 +107,7 @@
                     v-if="
                       state.activeCity === city.name &&
                       (state.selectCityCode
-                        ? Number(state.selectCityCode) === Number(city.adcode)
+                        ? Number(state.selectCityCode) === Number(city.code)
                         : true)
                     "
                   >
@@ -275,18 +274,6 @@ const isActiveCounties = (params) => {
   const isActive = activeCodeArr.filter((item) => Number(item) === Number(code));
   return isActive.length > 0;
 };
-// const isNotActiveCounties = (params) => {
-//   console.log(
-//     'state.activeCity || state.selectCityCode',
-//     state.activeCity,
-//     state.selectCityCode,
-//     params
-//   );
-//   return (
-//     (state.activeCity || state.selectCityCode) &&
-//     (state.activeCity !== params.name || state.selectCityCode !== params.adcode)
-//   );
-// };
 
 /**
  * 区域选中
@@ -324,7 +311,7 @@ const handleClickCity = (params, event) => {
   }
 
   // 判断是否选择了其他城市
-  if (state.selectCityCode && params.adcode !== String(state.selectCityCode)) return;
+  if (state.selectCityCode && params.code !== String(state.selectCityCode)) return;
 
   const { offsetLeft, offsetTop, offsetWidth } = event.target;
 
@@ -356,7 +343,7 @@ const handleClickCity = (params, event) => {
     state.cityWrapper =
       params?.children?.length > 0
         ? params.children
-        : [{ ...params, code: params.adcode, parentNode: params.adcode }];
+        : [{ ...params, code: params.code, parentNode: params.code }];
   }
 };
 
@@ -387,7 +374,7 @@ const handleRangeClick = (e) => {
 const handleAdd = () => {
   if (state.activeHotProperties.length === 0) return;
   const params = {
-    areaCodeArr: state.activeHotProperties.map((item) => item.code || item.adcode),
+    areaCodeArr: state.activeHotProperties.map((item) => item.code),
     cityAreaCode: state.activeHotProperties[0].parentNode
   };
   emits('click', params);
