@@ -8,7 +8,12 @@
 -->
 <template>
   <div class="content-menu" :style="menuStyle">
-    <div class="menu-list" v-for="item in state.menuList" :key="item.id" @click="handleClick(item)">
+    <div
+      :class="['menu-list', { disabled: item.disabled }]"
+      v-for="item in state.menuList"
+      :key="item.id"
+      @click="handleClick(item)"
+    >
       <span :class="`iconfont fs-12 ${item.icon}`" v-if="item.icon"></span>
       {{ item.label }}
     </div>
@@ -16,10 +21,17 @@
 </template>
 
 <script setup>
-import { reactive, defineProps, defineEmits, computed } from 'vue';
+import { reactive, defineProps, defineEmits, computed, watch } from 'vue';
 
 const emits = defineEmits(['click']);
 const props = defineProps({
+  dataTool: {
+    type: Array,
+    default: () => [
+      { id: 0, label: '复制', icon: 'iconfont-copy' },
+      { id: 1, label: '删除', icon: 'iconfont-shanchu' }
+    ]
+  },
   position: {
     type: Object,
     default: () => {}
@@ -32,14 +44,22 @@ const menuStyle = computed(() => {
   };
 });
 const state = reactive({
-  menuList: [
-    { id: 0, label: '复制', icon: 'iconfont-copy' },
-    { id: 1, label: '删除', icon: 'iconfont-shanchu' }
-  ]
+  menuList: props.dataTool
 });
 const handleClick = (params) => {
-  emits('click', params);
+  if (params.disabled) return;
+  emits('click', props.position.data ? { data: props.position.data, ...params } : params);
 };
+watch(
+  () => props.dataTool,
+  (newVal) => {
+    state.menuList = newVal;
+  },
+  {
+    deep: true,
+    immediate: true
+  }
+);
 </script>
 
 <style lang="scss" scoped>
@@ -58,12 +78,16 @@ const handleClick = (params) => {
     z-index: 10000;
     list-style: none;
     padding: 8px 12px;
+    text-align: left;
     cursor: pointer;
     position: relative;
     font-size: 12px;
-    text-align: center;
     &:hover {
       background: var(--system-linear-color);
+    }
+    &.disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
     }
   }
 }

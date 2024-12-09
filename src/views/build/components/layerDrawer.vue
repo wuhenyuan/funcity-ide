@@ -423,6 +423,14 @@ watch(
     });
   }
 );
+watch(
+  () => store.state.active.layerOperation,
+  (n) => {
+    if (n) {
+      handleClickBtn(n);
+    }
+  }
+);
 onMounted(() => {
   nextTick(() => {
     window.addEventListener('click', (e) => {

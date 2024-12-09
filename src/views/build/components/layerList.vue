@@ -21,6 +21,7 @@
         class="custom-tree-node flex flex-justify-between"
         @mouseover="handleMove(data, 'over')"
         @mouseout="handleMove(data, 'out')"
+        @contextmenu.prevent="handleContentMenu($event, node, data)"
       >
         <div class="node-info flex flex-center">
           <span
@@ -66,15 +67,31 @@
       </div>
     </template>
   </el-tree>
+  <contentMenu
+    v-if="state.showContentMenu"
+    :dataTool="state.dataTool"
+    :position="state.contentMenuPosition"
+    @click="handleClickMenu"
+  />
 </template>
 
 <script setup>
-import { defineProps, ref, reactive, watch, nextTick, onMounted, defineEmits } from 'vue';
+import {
+  defineProps,
+  ref,
+  reactive,
+  watch,
+  nextTick,
+  onMounted,
+  defineEmits,
+  onBeforeUnmount
+} from 'vue';
 import { useStore } from 'vuex';
 import { getAllCityLayersEdit, getLayersSort } from '@/api/build';
 import { formatDate } from '@/utils/util';
 import { ElMessage } from 'element-plus';
 import { cloneDeep, omit } from 'lodash';
+import contentMenu from './contentMenu.vue';
 
 const store = useStore();
 const emits = defineEmits(['toPay']);
@@ -94,6 +111,14 @@ const props = defineProps({
 });
 const treeRef = ref(null);
 const state = reactive({
+  dataTool: [
+    { id: 0, label: '置顶', icon: 'iconfont-zhiding', disabled: false },
+    { id: 1, label: '置底', icon: 'iconfont-zhidi', disabled: false },
+    { id: 2, label: '复制', icon: 'iconfont-copy', disabled: true },
+    { id: 3, label: '删除图层', icon: 'iconfont-shanchu', disabled: false }
+  ],
+  showContentMenu: false,
+  contentMenuPosition: { layerX: 0, layerY: 0 },
   activeState: null,
   treeVisible: false,
   defaultProps: {
@@ -288,6 +313,13 @@ const layers = {
 
 // 监听点击
 const handleClick = (e, node) => {
+  if (state.showContentMenu) state.showContentMenu = false;
+  // 当前为新建点线面图层
+  if (store.state.active.isDraw) {
+    state.isActive = null;
+    treeRef.value.setCurrentKey(null);
+    return;
+  }
   if (state.editableNode && state.editableNode.id === e.id) return;
   state.editableNode = null;
   state.isMouseId = e.data ? e.data.id : e.id;
@@ -421,6 +453,26 @@ const updateTreeNode = (status) => {
     treeRef.value.setCurrentKey(layerActive.id);
   }, 0);
 };
+// 显示右键面板
+const handleContentMenu = (e, node, data) => {
+  if (node.level === 2) {
+    // 触发点击事件 点亮当前图层
+    if (!state.isActive) handleClick(data, node);
+    if (node.parent.data.areaCode) state.dataTool[2].disabled = true;
+    else state.dataTool[2].disabled = false;
+    state.showContentMenu = true;
+    state.contentMenuPosition = { layerX: e.layerX, layerY: e.layerY, data: { node, data } };
+  }
+};
+// 右键菜单选中
+const handleClickMenu = (res) => {
+  const { label } = res;
+  store.commit('updateActiveField', {
+    fields: ['layerOperation'],
+    values: [{ title: label, disabled: false }]
+  });
+  state.showContentMenu = false;
+};
 watch(
   () => props.list,
   (n) => {
@@ -435,7 +487,7 @@ watch(
       }
     });
   },
-  { imnisterable: true, deep: true }
+  { deep: true }
 );
 
 // 状态选中
@@ -489,7 +541,21 @@ watch(
 );
 onMounted(() => {
   nextTick(() => {
-    // layers.initData(cloneDeep(props.list));
+    // 监听鼠标左键点击事件
+    document.addEventListener('click', (e) => {
+      if (e.button === 0) {
+        state.showContentMenu = false;
+      }
+    });
+    if (props.list.length) layers.initData(cloneDeep(props.list));
+  });
+});
+onBeforeUnmount(() => {
+  // eslint-disable-next-line sonarjs/no-identical-functions
+  document.removeEventListener('click', (e) => {
+    if (e.button === 0) {
+      state.showContentMenu = false;
+    }
   });
 });
 </script>
