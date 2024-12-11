@@ -101,7 +101,7 @@
                   <el-form-item label="距离">
                     <ft-input
                       type="number"
-                      v-model.number="state.lights[index].distance"
+                      v-model="state.lights[index].distance"
                       :controls="false"
                       @change="handleChange('lights', 'distance', state.lights[index], `灯光-距离`)"
                     ></ft-input>
@@ -147,85 +147,50 @@
                     </el-form-item>
                   </template>
                   <template v-if="['pointLight', 'spotLight'].includes(state.lights[index].type)">
-                    <el-form-item label="起点位置">
-                      <div class="flex flex-center-between">
-                        <ft-input
-                          type="number"
-                          v-model="state.lights[index].position[0]"
-                          unit="X"
-                          :controls="false"
-                          @change="
-                            handleChange(
-                              'lights',
-                              'position',
-                              state.lights[index],
-                              `灯光-起点位置X`
-                            )
-                          "
-                        ></ft-input>
-                        <ft-input
-                          type="number"
-                          v-model="state.lights[index].position[1]"
-                          unit="Y"
-                          :controls="false"
-                          @change="
-                            handleChange(
-                              'lights',
-                              'position',
-                              state.lights[index],
-                              `灯光-起点位置Y`
-                            )
-                          "
-                        ></ft-input>
-                        <ft-input
-                          type="number"
-                          v-model="state.lights[index].position[2]"
-                          unit="Z"
-                          :controls="false"
-                          @change="
-                            handleChange(
-                              'lights',
-                              'position',
-                              state.lights[index],
-                              `灯光-起点位置Z`
-                            )
-                          "
-                        ></ft-input>
-                      </div>
-                    </el-form-item>
+                    <ft-collapse-item name="起点位置" title="起点位置">
+                      <el-form-item
+                        :label="value"
+                        v-for="(value, i) in state.positionLabel"
+                        :key="i"
+                      >
+                        <div class="flex flex-center-between">
+                          <ft-input
+                            type="number"
+                            v-model="state.lights[index].position[i]"
+                            :controls="false"
+                            showInput
+                            @change="
+                              handleChange(
+                                'lights',
+                                'position',
+                                state.lights[index],
+                                `灯光-起点位置${state.positionLabel[i]}`
+                              )
+                            "
+                          />
+                        </div>
+                      </el-form-item>
+                    </ft-collapse-item>
                   </template>
                   <template v-if="state.lights[index].type !== 'pointLight'">
                     <ft-collapse-item name="焦点位置" title="焦点位置">
-                      <el-form-item label="X">
+                      <el-form-item
+                        :label="value"
+                        v-for="(value, i) in state.positionLabel"
+                        :key="i"
+                      >
                         <ft-input
                           type="number"
                           :controls="false"
                           showInput
-                          v-model="state.lights[index].target[0]"
+                          v-model="state.lights[index].target[i]"
                           @change="
-                            handleChange('lights', 'target', state.lights[index], `灯光-焦点位置X`)
-                          "
-                        />
-                      </el-form-item>
-                      <el-form-item label="Y">
-                        <ft-input
-                          type="number"
-                          :controls="false"
-                          showInput
-                          v-model="state.lights[index].target[1]"
-                          @change="
-                            handleChange('lights', 'target', state.lights[index], `灯光-焦点位置Y`)
-                          "
-                        />
-                      </el-form-item>
-                      <el-form-item label="Z">
-                        <ft-input
-                          type="number"
-                          :controls="false"
-                          showInput
-                          v-model="state.lights[index].target[2]"
-                          @change="
-                            handleChange('lights', 'target', state.lights[index], `灯光-焦点位置Z`)
+                            handleChange(
+                              'lights',
+                              'target',
+                              state.lights[index],
+                              `灯光-焦点位置${value}`
+                            )
                           "
                         />
                       </el-form-item>
@@ -277,7 +242,7 @@
                       <el-form-item label="偏移">
                         <ft-input
                           type="number"
-                          v-model.number="state.lights[index].bias"
+                          v-model="state.lights[index].bias"
                           :controls="false"
                           @change="handleChange('lights', 'bias', state.lights[index], `灯光-偏移`)"
                         ></ft-input>
@@ -295,7 +260,7 @@
                         <el-form-item label="聚焦">
                           <ft-input
                             type="number"
-                            v-model.number="state.lights[index].focus"
+                            v-model="state.lights[index].focus"
                             :controls="false"
                             @change="
                               handleChange('lights', 'focus', state.lights[index], `灯光-聚焦`)
@@ -306,7 +271,7 @@
                       <el-form-item label="半径">
                         <ft-input
                           type="number"
-                          v-model.number="state.lights[index].radius"
+                          v-model="state.lights[index].radius"
                           :controls="false"
                           @change="
                             handleChange('lights', 'radius', state.lights[index], `灯光-半径`)
@@ -368,7 +333,7 @@
                       :accept="config.accept"
                       :resourceType="config.resourceType"
                       :resouceUpload="config.resouceUpload"
-                      systemResouce="[2,5,6]"
+                      :systemResouce="[2, 5, 6]"
                       @change="handleSceneChange(subItem, config)"
                     />
                   </div>
@@ -483,7 +448,7 @@
               <el-form-item label="云层高度">
                 <ft-input
                   type="number"
-                  v-model.number="state.skyCloud.height"
+                  v-model="state.skyCloud.height"
                   :controls="false"
                   @change="handleChange('skyCloud', 'height', state.skyCloud, `动态天空-云层高度`)"
                 />
@@ -551,7 +516,7 @@
                     accept="[.zip]"
                     :resourceType="5"
                     :resouceUpload="true"
-                    systemResouce="[2,5,6]"
+                    :systemResouce="[2, 5, 6]"
                     @change="
                       handleChange('skyBox', 'backgroundUrl', state.skyBox, '天空盒-背景样式')
                     "
@@ -597,21 +562,21 @@
                     <div class="flex flex-center-between">
                       <ft-input
                         type="number"
-                        v-model.number="state.spaceEffect[index].center[0]"
+                        v-model="state.spaceEffect[index].center[0]"
                         unit="X"
                         :controls="false"
                         @change="handleChange('spaceEffect', _, _, `空间特效-偏移X`)"
                       ></ft-input>
                       <ft-input
                         type="number"
-                        v-model.number="state.spaceEffect[index].center[1]"
+                        v-model="state.spaceEffect[index].center[1]"
                         unit="Y"
                         :controls="false"
                         @change="handleChange('spaceEffect', _, _, `空间特效-偏移Y`)"
                       ></ft-input>
                       <ft-input
                         type="number"
-                        v-model.number="state.spaceEffect[index].center[2]"
+                        v-model="state.spaceEffect[index].center[2]"
                         unit="Z"
                         :controls="false"
                         @change="handleChange('spaceEffect', _, _, `空间特效-偏移Z`)"
@@ -622,7 +587,7 @@
                     <div class="flex flex-center-between">
                       <ft-input
                         type="number"
-                        v-model.number="state.spaceEffect[index].bounds[0]"
+                        v-model="state.spaceEffect[index].bounds[0]"
                         bottomLabel="水平最小值"
                         :controls="false"
                         @change="handleChange('spaceEffect', _, _, `空间特效-范围`)"
@@ -1019,7 +984,8 @@ const state = reactive({
   lightIconType: ['spotLight', 'directionalLight', 'pointLight'],
   lightIconPrefix: 'lightIcon-',
   envConfig: {},
-  skyType: 'skyCloud'
+  skyType: 'skyCloud',
+  positionLabel: ['X', 'Y', 'Z']
 });
 
 // tab名称

@@ -14,11 +14,11 @@
       :format="format"
       shape="square"
       lang="ZH-cn"
-      theme="gray"
+      theme="black"
       :roundHistory="true"
       :disableAlpha="!alpha"
       @update:pureColor="handleChange"
-      :class="[{ showInput: showInput }]"
+      :class="[{ showInput: showInput }, 'gary']"
     ></ColorPicker>
     <ColorPicker
       v-else

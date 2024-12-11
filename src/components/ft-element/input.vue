@@ -12,7 +12,6 @@
       v-if="type === 'textarea'"
       v-model="modelData"
       :type="type"
-      :size="size"
       :clearable="isClearable"
       :placeholder="placeholder"
       @change="handleChange"
@@ -91,8 +90,8 @@ const props = defineProps({
     default: 'text'
   },
   size: {
-    type: [Number, String],
-    default: 100
+    type: String,
+    default: 'default'
   },
   clearable: {
     type: Boolean,
