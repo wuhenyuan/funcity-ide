@@ -463,6 +463,8 @@ const handleContentMenu = (e, node, data) => {
     else state.dataTool[2].disabled = false;
     state.showContentMenu = true;
     state.contentMenuPosition = { layerX: e.layerX, layerY: e.layerY, data: { node, data } };
+  } else if (state.showContentMenu) {
+    state.showContentMenu = false;
   }
 };
 // 右键菜单选中
