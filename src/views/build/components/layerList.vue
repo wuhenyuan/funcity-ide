@@ -455,9 +455,10 @@ const updateTreeNode = (status) => {
 };
 // 显示右键面板
 const handleContentMenu = (e, node, data) => {
+  e.preventDefault();
   if (node.level === 2) {
     // 触发点击事件 点亮当前图层
-    if (!state.isActive) handleClick(data, node);
+    if (!state.isActive || state.isActive !== data.id) handleClick(data, node);
     if (node.parent.data.areaCode) state.dataTool[2].disabled = true;
     else state.dataTool[2].disabled = false;
     state.showContentMenu = true;
