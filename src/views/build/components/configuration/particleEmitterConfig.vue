@@ -66,26 +66,34 @@
       </el-collapse-item>
       <el-collapse-item title="旋转" name="旋转">
         <el-form-item label="X">
-          <ft-input
+          <ft-slider-input
             type="number"
             :min="-180"
             :max="180"
+            :step="1"
+            showInput
             v-model="state.data.rightSideOptions.particleRotation[0]"
             @change="handleChange('particleRotation', state.data.rightSideOptions)"
           />
         </el-form-item>
         <el-form-item label="Y">
-          <ft-input
+          <ft-slider-input
             type="number"
             :min="-180"
             :max="180"
+            :step="1"
+            showInput
             v-model="state.data.rightSideOptions.particleRotation[1]"
             @change="handleChange('particleRotation', state.data.rightSideOptions)"
           />
         </el-form-item>
         <el-form-item label="Z">
-          <ft-input
+          <ft-slider-input
             type="number"
+            :min="-180"
+            :max="180"
+            :step="1"
+            showInput
             v-model="state.data.rightSideOptions.particleRotation[2]"
             @change="handleChange('particleRotation', state.data.rightSideOptions)"
           />
@@ -132,13 +140,15 @@
           :key="i"
           :label="state.directionLabel[i]"
         >
-          <ft-input
+          <ft-slider-input
             type="number"
             :min="0"
-            :step="1"
+            :max="10"
+            :step="0.1"
+            showInput
             v-model="state.data.rightSideOptions.size[i]"
             @change="handleChange('size', state.data.rightSideOptions)"
-          ></ft-input>
+          ></ft-slider-input>
         </el-form-item>
       </el-collapse-item>
       <el-collapse-item title="透明度" name="透明度">
@@ -147,13 +157,15 @@
           :key="i"
           :label="state.directionLabel[i]"
         >
-          <ft-input
+          <ft-slider-input
             type="number"
             :min="0"
-            :step="1"
+            :max="1"
+            :step="0.1"
+            showInput
             v-model="state.data.rightSideOptions.opacity[i]"
             @change="handleChange('opacity', state.data.rightSideOptions)"
-          ></ft-input>
+          ></ft-slider-input>
         </el-form-item>
       </el-collapse-item>
       <el-collapse-item title="粒子颜色" name="粒子颜色">
@@ -178,10 +190,13 @@
           :key="i"
           :label="state.positonLabel[i]"
         >
-          <ft-input
+          <ft-slider-input
             :controls="true"
             type="number"
             :step="0.1"
+            :min="-10"
+            :max="10"
+            showInput
             v-model="state.data.rightSideOptions.velocity[i]"
             @change="handleChange('velocity', state.data.rightSideOptions)"
           />
@@ -193,10 +208,13 @@
           :key="i"
           :label="state.positonLabel[i]"
         >
-          <ft-input
+          <ft-slider-input
             :controls="true"
             type="number"
             :step="0.1"
+            :min="-10"
+            :max="10"
+            showInput
             v-model="state.data.rightSideOptions.acceleration[i]"
             @change="handleChange('acceleration', state.data.rightSideOptions)"
           />
@@ -208,11 +226,13 @@
           :key="i"
           :label="state.positonLabel[i]"
         >
-          <ft-input
+          <ft-slider-input
             :controls="true"
             type="number"
-            :min="0"
+            :min="-10"
+            :max="10"
             :step="0.1"
+            showInput
             v-model="state.data.rightSideOptions.velocitySpread[i]"
             @change="handleChange('velocitySpread', state.data.rightSideOptions)"
           />

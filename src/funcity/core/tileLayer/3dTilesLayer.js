@@ -4,7 +4,7 @@
  * @Author: Liu
  * @Date: 2024-05-11 15:40:35
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-10-29 15:38:58
+ * @LastEditTime: 2024-12-12 11:08:34
  */
 
 import { Geo3DTilesLayer } from 'maptalks-gl';
@@ -116,7 +116,7 @@ class FTGeo3DTilesLayer {
         console.log(pick);
         eventEmit('sendInfo', { ...pick[0], options: this.options });
         // console.log(pick[0]);
-        this.highlight('id', [pick[0].data.id], { color: '#ffeeff' });
+        // this.highlight('id', [pick[0].data.id], { color: '#ffeeff' });
       }
     };
     this.viewer.map.removeEventListener('ft-click', this.ftClickHandler);
