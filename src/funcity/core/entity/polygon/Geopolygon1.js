@@ -677,7 +677,7 @@ export default class GeoPolygon {
     if (url.indexOf('/assets/') !== -1) {
       return url;
     }
-    return this.viewer.baseUrl ? this.viewer.baseUrl + url : setMinioUrl(url, this.viewer.baseUrl);
+    return setMinioUrl(url, this.viewer.baseUrl);
   }
 
   static normalizeColor(_rgb, isAlpha = true) {

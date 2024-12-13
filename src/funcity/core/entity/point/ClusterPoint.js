@@ -305,7 +305,7 @@ class ClusterPoint {
   }
 
   setResUrl(url) {
-    return this.viewer.baseUrl ? this.viewer.baseUrl + url : setMinioUrl(url, this.viewer.baseUrl);
+    return setMinioUrl(url, this.viewer.baseUrl);
   }
 }
 

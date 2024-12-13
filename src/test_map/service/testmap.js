@@ -18,6 +18,8 @@ import png01 from '../../funcity/data/map/01.png';
 import FtEarthHandle from './../../funcity/core/earthHandle';
 import SkyBox from '../../funcity/core/skybox/SkyBox';
 import { threeLayer } from './../../views/build/config/layerOption';
+import BackgroundImg from '../../assets/texture/background.jpg';
+import { config1, config2, config3 } from './testconfig';
 const {
   Group,
   HemisphereLight,
@@ -75,6 +77,22 @@ const sceneConfig = {
     opacity: 1, // 阴影的透明度，0 - 1
     color: [0, 0, 0], // 阴影的颜色，归一化三位rgb颜色值
     blurOffset: 1 // 阴影模糊偏移量，值越高阴影越模糊
+  },
+  postProcess: {
+    enable: false,
+    bloom: {
+      enable: false, // 是否开启泛光
+      factor: 0.2, // 强度因子 0.1 - 5
+      threshold: 0.3, // 最小阈值（亮度低于阈值的区域不发光） 0 - 1
+      radius: 0.2 // 泛光半径 0.1 - 4
+    },
+    antialias: {
+      enable: true, // 是否开启FXAA后处理
+      taa: true // 是否开启taa后处理
+    },
+    ssr: {
+      enable: true // 是否开启屏幕空间反射
+    }
   }
 };
 
@@ -107,6 +125,9 @@ export default class TestMap {
 
     this.threeLayer.prepareToDraw = () => {
       const scene = this.threeLayer.getScene();
+      const backgroundtexture = new THREE.TextureLoader().load(BackgroundImg);
+      backgroundtexture.colorSpace = THREE.SRGBColorSpace;
+      scene.background = backgroundtexture;
       window.scenee = scene;
       const camera = this.threeLayer.getCamera();
       const renderder = this.threeLayer.getThreeRenderer();
@@ -201,7 +222,7 @@ export default class TestMap {
       threeLayer: layer,
       map: this.map
     };
-    const earth = new FtEarthHandle(viewer);
+    const earth = new FtEarthHandle(viewer, config2);
     window.earth = earth;
     // const earth = new FtEarth(
     //   'http://t0.tianditu.gov.cn/img_c/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=img&STYLE=default&TILEMATRIXSET=w&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&tk=0e018e8c8af00c9073d72c6e4def7729'
@@ -285,17 +306,16 @@ export default class TestMap {
     this.lightGroup = new THREE.Group();
     const scene = this.threeLayer.getScene();
     scene.add(this.lightGroup);
-    let spotLightHelper = null;
-    // const spotLight = new SpotLight('#ffffff', 6);
-    // spotLight.name = '212';
-    // spotLight.cid = 123;
+    const spotLight = new SpotLight('#ffffff', 3);
+    spotLight.name = '212';
+    spotLight.cid = 123;
 
     // const threePosition = this.threeLayer.coordinateToVector3([113.56923176, 23.1237926], 100);
-    // spotLight.position.set(threePosition.x, threePosition.y, threePosition.z);
+    spotLight.position.set(-220000, 0, 200000);
 
     // spotLight.angle = 0.28; // 光锥末端的宽度，以弧度为单位
     // spotLight.penumbra = 0.62; // 光锥形状边缘的锐度，1 最锐利
-    // // spotLight.decay = 1; // 光线在远处变暗的速度，通常设置为 1 让距离决定光线衰减
+    spotLight.decay = 0; // 光线在远处变暗的速度，通常设置为 1 让距离决定光线衰减
     // spotLight.distance = 600; // 光线从亮到暗的范围
     // spotLight.castShadow = true;
     // // eslint-disable-next-line no-param-reassign
@@ -313,7 +333,8 @@ export default class TestMap {
     // spotLightHelper = new SpotLightHelper(spotLight);
     // spotLightHelper.name = 'spotLightHelper';
     // spotLightHelper.cid = `${123}-helper`;
-    // // this.lightGroup.add(spotLightHelper);
+    this.lightGroup.add(spotLight);
+    window.spotLight = spotLight;
     // const targetObject = spotLight.target;
     // targetObject.name = 'spotLightTarget';
     // const z = this.threeLayer.altitudeToVector3(0, 0).x;
@@ -371,7 +392,8 @@ export default class TestMap {
     const ambientLight = new AmbientLight('#ffffff'); // soft white light
     ambientLight.cid = 321;
     ambientLight.name = 'ambientLight';
-    ambientLight.intensity = 2;
+    ambientLight.intensity = 1;
+    window.ambientLight = ambientLight;
     this.lightGroup.add(ambientLight);
     // const shadowcamera = spotLight.shadow.camera;
     // shadowcamera.position.set(threePosition.x, threePosition.y, threePosition.z);

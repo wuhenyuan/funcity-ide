@@ -46,7 +46,8 @@ class Atmosphere {
       ' if(intensity > division){ discard;}',
       ' intensity = intensity / division * scale;',
       ' intensity = pow(intensity, power);',
-      ' gl_FragColor = vec4(glowColor, opacity*intensity);',
+      ' float addcolor = intensity * 3.;',
+      ' gl_FragColor = vec4(vec3(glowColor.x+addcolor,glowColor.y+addcolor,glowColor.z+addcolor), opacity*intensity);',
       '}'
     ].join('\n');
     const materialColor = new Color(color);
@@ -62,7 +63,7 @@ class Atmosphere {
         },
         power: {
           type: 'f',
-          value: 5
+          value: 6
         },
         scale: {
           type: 'f',
@@ -80,8 +81,7 @@ class Atmosphere {
       vertexShader,
       fragmentShader,
       blending: NormalBlending,
-      transparent: true,
-      depthWrite: false
+      transparent: true
     });
     this.material_glow = new ShaderMaterial({
       uniforms: {
@@ -113,8 +113,7 @@ class Atmosphere {
       vertexShader,
       fragmentShader,
       blending: NormalBlending,
-      transparent: true,
-      depthWrite: false
+      transparent: true
     });
   }
 

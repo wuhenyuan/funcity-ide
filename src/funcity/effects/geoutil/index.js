@@ -25,6 +25,15 @@ export class GeoUtil {
     return d * PI;
   }
 
+  degreeToXYZ(degree, r) {
+    const y =
+      r * Math.cos(this.degreesToRadians(degree[1])) * Math.cos(this.degreesToRadians(degree[0]));
+    const z = r * Math.sin(this.degreesToRadians(degree[1]));
+    const x =
+      r * Math.cos(this.degreesToRadians(degree[1])) * Math.sin(this.degreesToRadians(degree[0]));
+    return { x, y, z };
+  }
+
   distance(c1, c2) {
     if (!c1 || !c2) {
       return 0;

@@ -19,11 +19,26 @@ export default class EarthCloud {
     const material = new MeshLambertMaterial({
       map: this.texture,
       transparent: true,
-      opacity: 0.85
+      opacity: options.opacity,
+      depthWrite: false
     });
+    material.formerOpacity = 0.85;
     const geometry = new SphereGeometry(options.radius, 64, 64);
     const cloudMesh = new Mesh(geometry, material);
+    cloudMesh.rotateSpeed = options.speed;
     cloudMesh.name = 'cloudMesh';
     return cloudMesh;
+  }
+
+  update(delta) {
+    if (this.texture && this.cloud) {
+      this.texture.offset.x += 0.00002 * this.cloud.rotateSpeed * delta;
+    }
+  }
+
+  setOpacity(opacity) {
+    if (this.cloud) {
+      this.cloud.material.opacity = opacity * this.options.opacity;
+    }
   }
 }

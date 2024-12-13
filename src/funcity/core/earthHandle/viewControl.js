@@ -47,7 +47,7 @@ export default class FtEarthViewControl {
   // eslint-disable-next-line sonarjs/cognitive-complexity
   updateView() {
     const curzoom = this.curZoom;
-    console.log(curzoom, this.curstate);
+    this.earth.updateEffectByZoom(curzoom);
     if (curzoom > 6) {
       this.map.setView({ center: this.curPosition });
       if (this.curstate === 'earth') {
@@ -84,10 +84,12 @@ export default class FtEarthViewControl {
   initEarthEvent() {
     this.map.getContainer().addEventListener('mousemove', (e) => {
       if (this.ismoving && this.earth.getObject3d() && this.curstate === 'earth') {
-        const curzoom = this.map.getZoom();
-        const xmove = (e.movementX * this.rotateSpeed * 5) / curzoom;
-        const ymove = (e.movementY * this.rotateSpeed * 5) / curzoom;
+        const canvas = this.map.getContainer();
+        const xmove = (e.clientX - this.clientX) / canvas.clientWidth;
+        const ymove = (e.clientY - this.clientY) / canvas.clientHeight;
         this.earth.rotateTo({ x: xmove, y: ymove, time: e.timeStamp });
+        this.clientX = e.clientX;
+        this.clientY = e.clientY;
       }
       // if (this.isdragging && this.earth.getObject3d() && this.curstate === 'earth') {
       //   const curPitch = this.curEarthPitch;
@@ -101,6 +103,8 @@ export default class FtEarthViewControl {
     });
     this.map.getContainer().addEventListener('mousedown', (e) => {
       if (e.button === 0 && this.curstate === 'earth') {
+        this.clientX = e.clientX;
+        this.clientY = e.clientY;
         this.ismoving = true;
       }
       // if (e.button === 2 && this.curstate === 'earth') {
@@ -112,6 +116,7 @@ export default class FtEarthViewControl {
     });
     this.map.getContainer().addEventListener('mouseup', (e) => {
       if (e.button === 0 && this.curstate === 'earth') {
+        console.log(this.count);
         this.ismoving = false;
       }
       // if (e.button === 2 && this.curstate === 'earth') {

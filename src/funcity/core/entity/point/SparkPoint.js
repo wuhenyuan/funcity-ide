@@ -160,7 +160,7 @@ class SparkPoint {
 
   setResUrl(url) {
     if (!url) return '';
-    return this.viewer.baseUrl ? this.viewer.baseUrl + url : setMinioUrl(url, this.viewer.baseUrl);
+    return setMinioUrl(url, this.viewer.baseUrl);
   }
 }
 

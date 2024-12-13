@@ -229,7 +229,7 @@ export class Funcity {
       });
 
       // 导出之后不需要添加baseUrl
-      const skybaseUrl = baseUrl.includes('./assets/') ? '' : baseUrl;
+      const skybaseUrl = baseUrl.includes('./assets') ? '' : baseUrl;
 
       // 动态天空和图层
 
