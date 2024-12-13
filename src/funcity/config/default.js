@@ -993,7 +993,7 @@ export const ParticleEmitterConfig = {
     maxZoom: 22, // 最大缩放层级显示
     type: 'BOX', // 类型 'BOX','DISC','SPHERE'
     particleCount: 1000, // 粒子数量
-    positionSpread: [2, 1, 0], // [宽，高, _]
+    positionSpread: [0, 0, 0], // [宽，高, _]
     radius: 0.5, // 半径
     particlePosition: [113.08220641, 22.59613559, 1000], // 中心点
     particleRotation: [0, 0, 0], // 粒子旋转
