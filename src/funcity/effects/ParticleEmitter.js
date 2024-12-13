@@ -16,7 +16,7 @@ class ParticleEmitter extends BaseObject {
     this._initOptions(options);
     this._createGroup();
     this.type = 'particleEmitter';
-
+    this.clock = new THREE.Clock();
     this.create(options);
   }
 
@@ -30,12 +30,9 @@ class ParticleEmitter extends BaseObject {
       transparent: true,
       hasPerspective: true,
       depthWrite: false,
+      fixedTimeStep: 0.01,
       depthTest: true,
       alphaTest: alphaTest || 0
-      // fog: true,
-      // colorize: true,
-      // hasPerspective: true,
-      // scale: 500,
     });
 
     this.createEmitter(options);
@@ -44,7 +41,7 @@ class ParticleEmitter extends BaseObject {
     this.stream.addEmitter(this.streamEmitter);
     const coord = this.options.layer.coordinateToVector3(particlePosition);
     const alt = this.options.layer.altitudeToVector3(particlePosition[2], particlePosition[2]);
-
+    // this.initGUI();
     this.stream.mesh.frustumCulled = false;
     this.getObject3d().add(this.stream.mesh);
     this.getObject3d().position.set(coord.x, coord.y, alt.x);
@@ -83,18 +80,18 @@ class ParticleEmitter extends BaseObject {
       },
       velocity: {
         value: new THREE.Vector3(...velocity),
-        spread: new THREE.Vector3(...velocitySpread)
+        spread: new THREE.Vector3(...velocitySpread),
         // distribution: SPE.distributions.BOX
-        // randomize: true
+        randomize: false
       },
       acceleration: {
         value: new THREE.Vector3(...acceleration),
-        spread: new THREE.Vector3(...accelerationSpread)
-        // randomize: true
+        spread: new THREE.Vector3(...accelerationSpread),
+        randomize: false
       },
       wiggle: {
         value: wiggle,
-        spread: 1
+        spread: 0
       },
       size: {
         value: Array.isArray(size) ? [...size] : size
@@ -127,7 +124,8 @@ class ParticleEmitter extends BaseObject {
       case 'BOX':
         emitterOptions.position = {
           value: new THREE.Vector3(...position),
-          spread: new THREE.Vector3(...positionSpread)
+          spread: new THREE.Vector3(...positionSpread),
+          randomise: false
           // spreadClamp: new THREE.Vector3(1, 0, 0.2),
         };
         break;
@@ -155,6 +153,48 @@ class ParticleEmitter extends BaseObject {
       setMinioUrl(texture, window.viewer ? window.viewer.baseUrl : window.funcity.viewer.baseUrl)
     );
   }
+
+  // 添加新方法：初始化GUI
+  // initGUI() {
+  //   this.gui = new dat.GUI();
+
+  //   // 水流发射器参数
+  //   const streamFolder = this.gui.addFolder('Water Stream');
+
+  //   // 速度控制
+  //   const posistionSpreadFolder = streamFolder.addFolder('posistionSpread');
+  //   const posistionSpreadParams = {
+  //     x: this.streamEmitter.position.spread.x,
+  //     y: this.streamEmitter.position.spread.y,
+  //     z: this.streamEmitter.position.spread.z
+  //   };
+
+  //   // 速度值控制
+  //   const velocityValueFolder = posistionSpreadFolder.addFolder('Value');
+  //   velocityValueFolder
+  //     .add(posistionSpreadParams, 'x', -10, 10)
+  //     .name('X')
+  //     .onChange((value) => {
+  //       this.streamEmitter.position.spread.x = value;
+  //       this.streamEmitter.position.spread = this.streamEmitter.position.spread;  // 触发更新
+  //     });
+
+  //   velocityValueFolder
+  //     .add(posistionSpreadParams, 'y', -10, 10)
+  //     .name('Y')
+  //     .onChange((value) => {
+  //       this.streamEmitter.position.spread.y = value;
+  //       this.streamEmitter.position.spread = this.streamEmitter.position.spread;  // 触发更新
+  //     });
+
+  //   velocityValueFolder
+  //     .add(posistionSpreadParams, 'z', -10, 10)
+  //     .name('Z')
+  //     .onChange((value) => {
+  //       this.streamEmitter.position.spread.z = value;
+  //       this.streamEmitter.position.spread = this.streamEmitter.position.spread;  // 触发更新
+  //     });
+  // }
 
   setZoom(type, value) {
     this.options[type] = value;
@@ -236,7 +276,7 @@ class ParticleEmitter extends BaseObject {
   }
 
   _animation() {
-    const deltaTime = 1 / 60;
+    const deltaTime = this.clock.getDelta();
     // 更新水流
     this.stream.tick(deltaTime);
   }
