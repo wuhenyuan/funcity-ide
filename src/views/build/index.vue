@@ -1248,7 +1248,7 @@ const layerDrawerFun = (params) => {
         // 过滤掉tableId
         const tableIdArr = state.stateList.map((item) => item.tableId);
         tableIdArr.splice(tableIdArr.indexOf(tableId), 1);
-        getAllCityLayersCopy(layerActive.id, tableIdArr, tableId).then((res) => {
+        getAllCityLayersCopy(layerActive.id, tableIdArr || [], tableId).then((res) => {
           const { code, result } = res.data;
           if (code !== 200) return;
           const customLayerConfig = {
@@ -1260,6 +1260,7 @@ const layerDrawerFun = (params) => {
             fields: ['layersAdd'],
             values: [customLayerConfig.id]
           });
+          // 重设数据类型
           buildMethod.getLayerConfig(customLayerConfig);
           // 由于目前只支持我的数据图层进行复制，复制后直接将Config数据更新到layers中，不需要刷新树
           // buildMethod.initLeftTree(
@@ -1269,10 +1270,10 @@ const layerDrawerFun = (params) => {
           //   },
           //   true
           // );
-          store.commit('updateActiveField', {
-            fields: ['layersAdd'],
-            values: [res.data.result.id]
-          });
+          // store.commit('updateActiveField', {
+          //   fields: ['layersAdd'],
+          //   values: [res.data.result.id]
+          // });
         });
       }
       break;
