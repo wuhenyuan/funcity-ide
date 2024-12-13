@@ -185,7 +185,7 @@ const state = reactive({
   time: 1,
   customResourceType: '',
   customResourceTypeList: [
-    { label: '无', value: '' },
+    { label: '全部', value: '' },
     { label: '模型', value: 0 },
     { label: '图片', value: 1 },
     { label: '视频', value: 2 },
