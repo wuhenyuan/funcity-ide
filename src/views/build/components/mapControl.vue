@@ -1,8 +1,5 @@
 <template>
-  <div
-    class="map-control flex flex-center"
-    :style="{ right: state.isFullscreen ? '20px' : '350px' }"
-  >
+  <div class="map-control flex flex-center" :style="mapControlStyle">
     <div
       :class="[`control-list`, { isActive: item.isActive }]"
       v-for="(item, index) in state.list"
@@ -46,7 +43,6 @@ const state = reactive({
     { id: 2, name: '放大', icon: 'iconfont-addIcon', disabled: false },
     { id: 3, name: '缩小', icon: 'iconfont-subtract', disabled: false },
     { id: 4, name: '默认视角', icon: 'iconfont-shuaxin', disabled: false },
-    // { id: 5, name: '层级', icon: '', label: 16, disabled: false },
     { id: 6, name: '全屏', info: 'screen', icon: `iconfont-full-screen`, disabled: false },
     { id: 7, name: '测量距离', isActive: false, icon: `iconfont-celiang`, disabled: false },
     { id: 8, name: '测量面积', isActive: false, icon: `iconfont-celiangmianji`, disabled: false }
@@ -54,7 +50,11 @@ const state = reactive({
   bearing,
   isFullscreen: false
 });
-
+const mapControlStyle = computed(() => {
+  return {
+    right: state.isFullscreen || window.location.pathname.includes('/cityView/') ? '20px' : '350px'
+  };
+});
 const ErrorInfo = 'funcity is not found;';
 
 const bearingChange = (val) => {

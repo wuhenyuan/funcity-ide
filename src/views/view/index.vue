@@ -10,7 +10,7 @@
   <div class="cityView" ref="cityView">
     <canvas ref="maptalkcanvas" id="maptalkcanvas" class="maptalks-canvas"></canvas>
   </div>
-  <mapControl id="mapControl" :targetMap="state.targetMap" :bearing="bearing" />
+  <!-- <mapControl id="mapControl" :targetMap="state.targetMap" :bearing="bearing" :list="state.list" /> -->
   <div class="mapInfo flex flex-center" v-if="state.mapCenter">
     <div class="lot">经度：{{ state.mapCenter.center[0] }}</div>
     <div class="lat">纬度：{{ state.mapCenter.center[1] }}</div>
@@ -37,7 +37,7 @@ import * as FTCity from 'funcity-ide';
 import { ElMessage } from 'element-plus';
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { Watermark } from 'watermark-js-plus';
-import mapControl from '../build/components/mapControl.vue';
+// import mapControl from '../build/components/mapControl.vue';
 // const { ftcity } = window;
 // const { VITE_APP_MINIO_BASE_URL } = process.env;
 
@@ -66,11 +66,11 @@ const state = reactive({
   id: null,
   waterMark: {}
 });
-// 指北针角度
-const bearing = computed(() => {
-  const val = state.mapCenter?.bearing || 0;
-  return round(val, 2);
-});
+// // 指北针角度
+// const bearing = computed(() => {
+//   const val = state.mapCenter?.bearing || 0;
+//   return round(val, 2);
+// });
 
 let map = null;
 // JSON.stringify to JSON.parse
