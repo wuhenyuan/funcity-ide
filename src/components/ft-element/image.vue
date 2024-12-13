@@ -219,6 +219,9 @@ const imageMethod = {
         iconName = 'json-icon';
         break;
       case 'glb':
+      case 'gltf':
+      case 'ply':
+      case 'splat':
         iconName = 'model-icon';
         break;
       case 'zip':

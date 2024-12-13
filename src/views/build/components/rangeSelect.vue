@@ -232,18 +232,32 @@ const initCityData = computed(() => {
 
 // 获取热门城市数据
 function getHotCityFun() {
+  const hotCity = window.localStorage.getItem('hotCity');
+  if (hotCity) {
+    state.hotCity = JSON.parse(hotCity);
+    return;
+  }
+
   getHotCity()
     .then((res) => {
       const { result } = res.data;
       state.hotCity = result;
+      return Promise.all(
+        state.hotCity.map((item) => {
+          const code = isLastFourDigitsZero(item.code) ? item.code + 100 : item.code;
+          return getCityDistrict(code).then((params) => params.data.result);
+        })
+      );
     })
-    .then(() => {
-      state.hotCity?.forEach((item, index) => {
-        const code = isLastFourDigitsZero(item.code) ? item.code + 100 : item.code;
-        getCityDistrict(code).then((params) => {
-          state.hotCity[index].properties = params.data.result;
-        });
+    .then((propertiesList) => {
+      state.hotCity.forEach((item, index) => {
+        // eslint-disable-next-line no-param-reassign
+        item.properties = propertiesList[index];
       });
+      window.localStorage.setItem('hotCity', JSON.stringify(state.hotCity));
+    })
+    .catch((error) => {
+      console.error('获取热门城市数据失败:', error);
     });
 }
 

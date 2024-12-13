@@ -216,6 +216,7 @@ const submit = debounce(
 
 onMounted(() => {
   nextTick(() => {
+    window.localStorage.removeItem('hotCity');
     window.loading.hideLoading();
     const isRemember = getActive('formInfo');
     if (isRemember === 'rememberActive') {

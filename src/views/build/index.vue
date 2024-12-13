@@ -674,6 +674,7 @@ const buildMethod = {
           router.push('/404');
           return;
         }
+        if (result.layers.length === 0) window.loading.hideLoading();
         const params = result;
         if (!result.environment && !result.maptalksMap) return;
         const { options } = params.maptalksMap;
@@ -803,6 +804,10 @@ const buildMethod = {
   },
   // 删除图层
   removeLayer: async (selected) => {
+    if (selected.tileType === 'baseMap' && selected.name === '底图') {
+      ElMessage.error('底图图层不能删除');
+      return;
+    }
     try {
       await ElMessageBox.confirm(`确认删除【${selected.name}】图层？`, '提示', {
         cancelButtonText: '返回',

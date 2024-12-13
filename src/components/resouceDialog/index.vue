@@ -17,6 +17,33 @@
       >
         {{ item.name }}
       </div>
+      <div class="tools flex flex-center">
+        <ft-sidenav
+          label="时间"
+          :active="true"
+          :data="[1, 2]"
+          v-model="state.time"
+          @change="getAssetDetailList(1)"
+        />
+        <ft-select
+          v-if="state.activeHeader === 1"
+          style="width: auto; margin-right: 10px"
+          :dic="state.customResourceTypeList"
+          v-model="state.customResourceType"
+          @change="getAssetDetailList(1)"
+        ></ft-select>
+        <el-input
+          v-model="state.search"
+          placeholder="输入关键字搜索"
+          prefix="<span class='iconfont fs-14 iconfont-sousuo'></span>"
+          @change="getAssetDetailList(1)"
+          :clearable="true"
+        >
+          <template #suffix>
+            <span class="iconfont iconfont-sousuo fs-14"></span>
+          </template>
+        </el-input>
+      </div>
     </div>
     <div class="resouce-body flex">
       <!-- 左侧菜单 -->
@@ -154,6 +181,16 @@ const props = defineProps({
 const state = reactive({
   loading: true,
   chooseImg: '',
+  search: null,
+  time: 1,
+  customResourceType: '',
+  customResourceTypeList: [
+    { label: '无', value: '' },
+    { label: '模型', value: 0 },
+    { label: '图片', value: 1 },
+    { label: '视频', value: 2 },
+    { label: '贴图', value: 3 }
+  ],
   pageQuery: {
     pageSize: 11,
     current: 1,
@@ -314,7 +351,8 @@ const getParamsAndBase = (current, type) => {
     fileType: '4',
     groupId: [0, 4].includes(resourceType) ? state.menuActive.id || -2 : state.menuActive || -2,
     // 时间排序方式： 1.按修改时间倒序排序 2.按新增时间倒序排序D
-    time: 1
+    time: state.time,
+    name: state.search
   };
   let base = '/minio';
   if (state.menuItemActive.name === 'HDR资源库' && state.menuItemActive.ids) {
@@ -345,6 +383,11 @@ const getParamsAndBase = (current, type) => {
             groupIds: [state.menuActive.ids || state.menuActive.id || state.menuActive || -2]
           };
     base = `${state.headerData[0].base}/publicResource`;
+  } else if (state.activeHeader === 1) {
+    params = {
+      ...params,
+      resourceType: state.customResourceType
+    };
   }
   return { params, base };
 };
@@ -363,7 +406,8 @@ const getAssetDetailList = (current = 1) => {
       current,
       fileType: '4',
       // 时间排序方式： 1.按修改时间倒序排序 2.按新增时间倒序排序D
-      time: 1
+      time: state.time,
+      name: state.search
     };
     if (state.menuItemActive.ids)
       params = {
@@ -377,6 +421,7 @@ const getAssetDetailList = (current = 1) => {
         groupIds: [state.menuItemActive.groupId]
       };
   }
+
   state.menuData = [];
   state.pageQuery.current = current;
   getVisualAssetDetailList(params, base)
@@ -412,6 +457,9 @@ const handleClickMenu = (item) => {
 const handleChangeTab = (item) => {
   state.activeHeader = item.id;
   state.pageQuery.pageSize = item.id === 0 ? 18 : 17;
+  state.search = '';
+  state.time = 1;
+  state.customResourceType = '';
   handleClickMenu(item.list[0]);
 };
 // 关闭
@@ -471,6 +519,7 @@ const handleSave = ({ id, name }) => {
   formdata.append('id', id);
   formdata.append('name', name);
   formdata.append('applicationCode', 'City');
+  formdata.append('groupId', state.chooseImg.groupId);
   updateVisualAssetsDetail(formdata)
     .then((res) => {
       if (res?.data.success) {
@@ -617,6 +666,18 @@ onMounted(() => {
         top: calc(100% - 2px) !important;
         left: 0;
         z-index: 1;
+      }
+    }
+  }
+  .tools {
+    margin-left: auto;
+    margin-right: 20px;
+    :deep(.el-input) {
+      width: 160px;
+      height: 26px;
+      box-sizing: border-box;
+      .el-input__inner::placeholder {
+        font-size: 12px;
       }
     }
   }
