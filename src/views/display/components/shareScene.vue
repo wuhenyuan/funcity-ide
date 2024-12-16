@@ -155,7 +155,7 @@ const onClose = () => {
   });
 };
 const getSharePath = (shareCode) => {
-  const base = window.location.hash ? `${window.location.origin}/#` : window.location.origin;
+  const base = window.location.origin;
   return `${base}${state.baseUrl}shareScreen/${shareCode}`;
 };
 // CityScenesShare
