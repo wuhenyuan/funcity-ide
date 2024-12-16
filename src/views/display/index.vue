@@ -746,7 +746,7 @@ onMounted(async () => {
   background-color: #181a24;
   .fun-header {
     width: 100%;
-    height: 40px;
+    height: 60px;
     background-image: url('@img/bg/data_top_bg.png');
     background-size: 100% 100%;
     background-repeat: no-repeat;
@@ -755,7 +755,7 @@ onMounted(async () => {
   }
   .display-content {
     width: 100%;
-    height: calc(100% - 40px);
+    height: calc(100% - 60px);
     .content-left {
       width: 260px;
       height: 100%;

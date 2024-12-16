@@ -696,3 +696,10 @@ textarea,
     width: 100% !important;
   }
 }
+.el-icon-arrow-down {
+  padding: 0 10px;
+  background-image: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAAXNSR0IArs4c6QAAAHRJREFUOE/dkt0JwCAQg+MmrpJNuknpJO0m6WjloIKePyC+6aMmH7kzAYsnLPqxG0DSQfIZ7cVrih1IEoCX5NWCSLoBRJJM7x4QAZiogrTMBql+QVIF6ZmbALvMIRbZx87H6/bgh5wjczfBTDt3a+LM7En7AdEjLBELyQhLAAAAAElFTkSuQmCC');
+}
+.el-tooltip__trigger[aria-expanded='true'] .el-icon-arrow-down {
+  background-image: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAAXNSR0IArs4c6QAAAHJJREFUOE/dk8sNgDAMQ91NYBO8CUyCmIRu4lFgFFQplfikgNRbc857taw0oHJCJY/WBZI6AAPJWOqq2IGkEcBsYCS5eBJXkGGSvaUQAFfyEJzh/OKb5CLw4C/JXbCl2KXCLMkKYCK5p73WD+nPR6vu4ACoPi0RxLoUZQAAAABJRU5ErkJggg==');
+}

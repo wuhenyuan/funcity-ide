@@ -8,8 +8,10 @@
 -->
 <template>
   <div class="header-user">
-    <!-- <el-avatar class="user-image" v-if="avatar" :src="avatar" fit="contain" />
-    <img class="user-image" v-else src="@img/login/head.png" alt="" /> -->
+    <el-badge :value="state.roleInfo?.roleName || '普通用户'" class="item">
+      <el-avatar class="user-image" v-if="avatar" :src="avatar" fit="contain" />
+      <img class="user-image" v-else src="@img/login/head.png" alt="" />
+    </el-badge>
     <div class="user-setting">
       <el-dropdown :teleported="false" trigger="click" @command="handleCommand">
         <span class="el-dropdown-link">
@@ -20,21 +22,19 @@
         </span>
         <template #dropdown>
           <el-dropdown-menu>
-            <el-dropdown-item icon="el-icon-switch-button" command="docuemnt">
-              帮助文档
+            <el-dropdown-item v-for="item in state.menu" :key="item" :command="item.command">
+              <span style="margin-right: 5px" :class="`fs-12 iconfont ${item.icon}`"></span>
+              {{ item.label }}
             </el-dropdown-item>
-            <el-dropdown-item icon="el-icon-switch-button" command="logout">
-              退出登录
-            </el-dropdown-item>
-            <!-- <el-dropdown-item icon="el-icon-document" command="docuemnt">帮助文档</el-dropdown-item> -->
           </el-dropdown-menu>
         </template>
       </el-dropdown>
     </div>
+    <div class="endTime">账号有效期至:{{ state.roleInfo?.endTime }}</div>
   </div>
 </template>
 <script setup>
-import { defineProps, onMounted, reactive } from 'vue';
+import { defineProps, onMounted, reactive, watch } from 'vue';
 import { getActive, deleteStorageAll } from '@/utils/auth';
 import { useStore } from 'vuex';
 import { ElMessage } from 'element-plus';
@@ -48,20 +48,30 @@ defineProps({
     default: false
   }
 });
+const { VITE_APP_WEBSITE_PAY, VITE_APP_WEBSITE_ORDER } = process.env;
 const state = reactive({
-  currentUser: '黄某人',
+  currentUser: '游客',
   avatar: '',
-  editPasswordVisible: false
+  editPasswordVisible: false,
+  menu: [
+    { label: '会员购买', icon: 'iconfont-zhanghao', command: 'buy' },
+    { label: '我的订单', icon: 'iconfont-viewList-fill', command: 'order' },
+    { label: '退出登录', icon: 'iconfont-tuichudenglu', command: 'logout' }
+  ],
+  roleInfo: null
 });
-// 获取文档地址
-// const { VITE_APP_DOCUMENT } = process.env;
 const handleCommand = (command) => {
   switch (command) {
+    case 'buy':
+      if (VITE_APP_WEBSITE_PAY) window.open(VITE_APP_WEBSITE_PAY);
+      break;
+    case 'order':
+      if (VITE_APP_WEBSITE_ORDER) window.open(VITE_APP_WEBSITE_ORDER);
+      break;
     case 'setting':
       ElMessage.warning('功能完善中...');
       break;
     case 'logout':
-      // logout().then(() => {
       deleteStorageAll();
       localStorage.clear();
       store.commit('updateActiveField', {
@@ -69,13 +79,9 @@ const handleCommand = (command) => {
         value: ['']
       });
       router.replace({ path: '/login', query: { redirect: router.currentRoute.fullPath } });
-      // });
       break;
-    // case 'docuemnt':
-    //   break;
     case 'docuemnt':
       ElMessage.warning('功能完善中...');
-      //   window.open(VITE_APP_DOCUMENT);
       break;
     default:
       break;
@@ -91,23 +97,33 @@ onMounted(() => {
     const { userName, avatar } = userInfo;
     if (userName) state.currentUser = userName;
     if (avatar) state.avatar = avatar;
-  } else {
-    // handleCommand('logout');
   }
 });
+watch(
+  () => store.state.active.infoByApplication,
+  (newVal) => {
+    if (newVal) {
+      state.roleInfo = newVal.userInfo.roleAuthorizationList.find(
+        (item) => item.applicationCode === 'City'
+      );
+    }
+  }
+);
 </script>
 <style lang="scss" scope>
 .header-user {
-  height: 40px;
+  height: 60px;
   display: flex;
   justify-content: flex-end;
   align-items: center;
+  position: relative;
   .user-image {
-    width: 26px;
-    height: 26px;
+    width: 28px;
+    height: 28px;
     border: 1px solid #ffffff;
     border-radius: 50%;
     margin: 0 10px;
+    background: var(--system-text-color);
   }
   .user-setting {
     padding: 0 20px 0 0;
@@ -161,5 +177,27 @@ onMounted(() => {
       }
     }
   }
+}
+.el-badge {
+  .el-badge__content--danger {
+    background-color: transparent !important;
+    background-image: var(--system-linear-color) !important;
+    border: none !important;
+    letter-spacing: 1px;
+    font-size: 10px;
+    color: var(--system-text-color);
+    right: calc(1px + var(--el-badge-size) / 2 + 8px);
+  }
+}
+.endTime {
+  font-size: 10px;
+  font-style: normal;
+  text-align: center;
+  letter-spacing: 1px;
+  white-space: nowrap;
+  position: absolute;
+  color: #bfbfbf;
+  right: 10px;
+  bottom: 2px;
 }
 </style>
