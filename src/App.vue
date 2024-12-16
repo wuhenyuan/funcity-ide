@@ -58,7 +58,7 @@ watch(
     const { name } = newValue;
     if (!name) return;
     if (name === 'Login') {
-      localStorage.clear();
+      // localStorage.clear();
       window.exportData = null;
       // 关闭系统通知
       systemNotice(false);

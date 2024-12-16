@@ -157,7 +157,9 @@ const loginMethod = {
         const { redirect } = route.query;
         const setPath =
           redirect && redirect !== '/' && !redirect.includes('login') ? redirect : '/display';
-        router.push({ path: setPath });
+        // 增加登录后跳转回原地址
+        const routePath = localStorage.getItem('routePath');
+        router.push({ path: routePath || setPath });
         state.loadingInstance.close();
       } else if (code === 983) {
         router.push({ path: '/expired' });
