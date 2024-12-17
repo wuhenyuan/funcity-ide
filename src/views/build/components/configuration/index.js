@@ -17,7 +17,7 @@ try {
     const match = fileName.match(/\/([^/]*)\.\w+$/);
     if (match) {
       const name = match[1];
-      comMap.set(name, fileName);
+      comMap.set(name.toLowerCase(), fileName);
     } else {
       console.warn(`文件名格式不符合预期: ${fileName}`);
     }
@@ -27,7 +27,8 @@ try {
 }
 
 const getUrl = (name) => {
-  const url = comMap.get(name);
+  // name 可能是大小写不敏感的，需要统一转为小写
+  const url = comMap.get(name.toLowerCase());
   if (!url) {
     console.error(`未找到对应的URL: ${name}`);
     return null; // 或者根据需要返回一个默认值
