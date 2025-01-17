@@ -10,8 +10,7 @@ import Axios from 'axios';
 import { getToken, setToken, deleteStorageAll } from '@/utils/auth';
 import { ElMessage, ElLoading } from 'element-plus';
 import { throttle } from 'lodash';
-// eslint-disable-next-line import/no-cycle
-import router from '@/router';
+import { redirectByCode } from '@/utils/redirect';
 
 let loadingInstance = '';
 let isExpire = false;
@@ -44,13 +43,7 @@ const setRefreshToken = throttle(async (error, code, msg) => {
     ElMessage.error(`提示: ${msg}`);
     // eslint-disable-next-line no-undef
     deleteStorageAll();
-    router.replace({
-      path: '/login',
-      query: {
-        // eslint-disable-next-line no-undef
-        redirect: router.currentRoute.fullPath
-      }
-    });
+    redirectByCode(code);
   } else {
     ElMessage.error(`提示: ${msg}`);
   }
@@ -87,13 +80,12 @@ axios.interceptors.response.use(
   (response) => {
     // eslint-disable-next-line no-unused-expressions
     loadingInstance.close && loadingInstance.close();
+    redirectByCode(response.data.code);
+
     // 链接失效
-    if ([946].includes(response.data.code)) {
-      // eslint-disable-next-line no-undef
-      router.replace({
-        path: `/linkLoseEfficacy`
-      });
-    }
+    // if ([946].includes(response.data.code)) {
+    //   redirectByCode(response.data.code);
+    // }
     response.headers['Access-Control-Allow-Origin'] = true;
     // 响应头'X-Access-Token'更新本地
     const xAccessToken =

@@ -189,7 +189,9 @@ const state = reactive({
     { label: '模型', value: 0 },
     { label: '图片', value: 1 },
     { label: '视频', value: 2 },
-    { label: '贴图', value: 3 }
+    { label: '贴图', value: 3 },
+    { label: '矢量(GeoJson)', value: 4 },
+    { label: '压缩包(Zip)', value: 5 }
   ],
   pageQuery: {
     pageSize: 11,
