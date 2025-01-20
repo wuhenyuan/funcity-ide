@@ -93,12 +93,12 @@ export const setExportNotify = (isShow, name, progress) => {
 const returnMinioList = (str) => {
   // 判断当前str是否是字符串 否则将其转换为字符串
   const data = typeof str === 'string' ? str : JSON.stringify(str);
-  // 正则匹配version-test
+  // 正则匹配 version-test，不包含单引号或双引号
   const regex =
-    /version-test.*?\.(gif|svg|png|jpg|jpeg|webm|mp4|glb|gltf|hdr|CUBE|db|webp|mov|geojson|ftg|fbx|splat|ply|ksplat)/g;
-  // 正则匹配city-data
+    /version-test[^'"\\]+\.(gif|svg|png|jpg|jpeg|webm|mp4|glb|gltf|hdr|CUBE|db|webp|mov|geojson|ftg|fbx|splat|ply|ksplat)/g;
+  // 正则匹配 city-data，不包含单引号或双引号
   const regexCityData =
-    /city-data.*?\.(gif|svg|png|jpg|jpeg|webm|mp4|glb|gltf|hdr|CUBE|db|webp|mov|geojson|ftg|fbx|splat|ply|ksplat)/g;
+    /city-data[^'"\\]+\.(gif|svg|png|jpg|jpeg|webm|mp4|glb|gltf|hdr|CUBE|db|webp|mov|geojson|ftg|fbx|splat|ply|ksplat)/g;
   // 筛选并去重，排除天空盒中资源地址未结束的情况
   return [...new Set([...data.matchAll(regex), ...data.matchAll(regexCityData)])]
     .filter((item) => !item[0].includes('version-test/assets/scene/skyTextures/'))
