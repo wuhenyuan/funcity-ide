@@ -155,7 +155,7 @@ export class Funcity {
       maxPitch: viewpoint.maxPitch,
       dragRotate: viewpoint.isRotate,
       touchRotate: viewpoint.isRotate,
-      seamlessZoom: false,
+      seamlessZoom: true,
       panAnimation: false,
       attribution: {
         content: 'ftcity'
