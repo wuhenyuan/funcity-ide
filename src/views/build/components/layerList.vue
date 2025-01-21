@@ -110,6 +110,7 @@ const props = defineProps({
   }
 });
 const treeRef = ref(null);
+
 const state = reactive({
   dataTool: [
     { id: 0, label: '置顶', icon: 'iconfont-zhiding', disabled: false },
@@ -453,20 +454,44 @@ const updateTreeNode = (status) => {
     treeRef.value.setCurrentKey(layerActive.id);
   }, 0);
 };
+// 设置右键菜单面板位置
+const handleContentMenuPosition = (e, data) => {
+  // 右键菜单弹窗宽度
+  const menuWidth = document.getElementsByClassName('content-menu')[0]?.offsetWidth || 90;
+  let { layerX } = e;
+  if (300 - e.layerX < menuWidth) {
+    layerX = e.layerX - menuWidth;
+  }
+  state.contentMenuPosition = { layerX, layerY: e.layerY, data };
+};
+
 // 显示右键面板
 const handleContentMenu = (e, node, data) => {
   e.preventDefault();
   if (node.level === 2) {
     // 触发点击事件 点亮当前图层
     if (!state.isActive || state.isActive !== data.id) handleClick(data, node);
-    if (node.parent.data.areaCode) state.dataTool[2].disabled = true;
-    else state.dataTool[2].disabled = false;
+    if (node.parent.data.areaCode) {
+      state.dataTool[2].disabled = true;
+    } else if (node.data.type === 'TileLayer') {
+      if (node.data.name === '底图') state.dataTool[3].disabled = true;
+      else state.dataTool[3].disabled = false;
+      state.dataTool[2].disabled = true;
+    } else {
+      state.dataTool = state.dataTool.map((item) => {
+        return {
+          ...item,
+          disabled: false
+        };
+      });
+    }
     state.showContentMenu = true;
-    state.contentMenuPosition = { layerX: e.layerX, layerY: e.layerY, data: { node, data } };
+    handleContentMenuPosition(e, { node, data });
   } else if (state.showContentMenu) {
     state.showContentMenu = false;
   }
 };
+
 // 右键菜单选中
 const handleClickMenu = (res) => {
   const { label } = res;

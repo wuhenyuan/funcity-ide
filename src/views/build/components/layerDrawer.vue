@@ -383,13 +383,23 @@ watch(
           disabled: item.title !== '添加'
         };
       });
-    } else if ((isArea && isArea.area) || n?.layers) {
+    } else if (
+      (isArea && isArea.area) ||
+      n?.layers ||
+      (n.name === '底图标注' && n.type === 'TileLayer')
+    ) {
       state.toolBag = state.toolBag.map((item) => {
         return {
           ...item,
           disabled: item.title === '复制'
         };
       });
+    } else if (n.name === '底图' && n.type === 'TileLayer') {
+      // 如果当前是底图且类型为 TileLayer，禁用“删除图层”按钮
+      state.toolBag = state.toolBag.map((item) => ({
+        ...item,
+        disabled: item.title === '删除图层' || item.title === '复制'
+      }));
     } else {
       state.toolBag = cloneDeep(topCofig);
     }
