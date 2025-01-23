@@ -36,7 +36,10 @@ export default class Model extends BaseObject {
   loadGltfModel(options) {
     const loader = new GLTFLoader();
     const dracoLoader = new DRACOLoader();
-    dracoLoader.setDecoderPath(`${this.viewer.baseUrl}version-test/assets/public/draco/`);
+    const dracopath = this.viewer.baseUrl.includes('assets')
+      ? './draco/'
+      : `${this.viewer.baseUrl}version-test/assets/public/draco/`;
+    dracoLoader.setDecoderPath(dracopath);
     dracoLoader.setDecoderConfig({ type: 'js' });
     loader.setDRACOLoader(dracoLoader);
 
