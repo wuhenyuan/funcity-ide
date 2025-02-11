@@ -888,9 +888,9 @@ export default class GeoPolygon {
   }
 
   setResUrl(url) {
-    if (url.indexOf('/assets/') !== -1) {
-      return url;
-    }
+    // if (url.indexOf('/assets/') !== -1) {
+    //   return url;
+    // }
     return setMinioUrl(url, this.viewer.baseUrl);
   }
 

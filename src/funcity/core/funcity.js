@@ -131,6 +131,9 @@ export class Funcity {
 
   initByConfig(dom, config, threeConfig, baseUrl, handler) {
     const _this = this;
+    // 导出之后不需要添加baseUrl
+    const newbaseUrl = baseUrl.includes('./assets') ? '' : baseUrl;
+
     const viewer = {};
     Object.defineProperty(viewer, 'document', {
       value: dom,
@@ -228,16 +231,13 @@ export class Funcity {
         configurable: false
       });
 
-      // 导出之后不需要添加baseUrl
-      const skybaseUrl = baseUrl.includes('./assets') ? '' : baseUrl;
-
       // 动态天空和图层
 
       this.sky = new SkyManager(
         threeLayer,
         config.skyCloud,
         `${
-          skybaseUrl +
+          newbaseUrl +
           (config.skyCloud.imageUrl
             ? config.skyCloud.imageUrl
             : 'version-test/assets/scene/skyTextures/')
@@ -276,9 +276,6 @@ export class Funcity {
       sceneConfig: sceneConfigClone,
       onlyWebGL1: false
     });
-    setTimeout(() => {
-      console.log(TWEEN);
-    }, 10000);
     groupLayer.on('renderstart', () => {
       TWEEN.update();
     });
@@ -297,9 +294,9 @@ export class Funcity {
       writable: false,
       configurable: false
     });
-
+    const viewerBaseUrl = newbaseUrl === undefined ? process.env.VITE_APP_API_BASE_URL : newbaseUrl;
     Object.defineProperty(viewer, 'baseUrl', {
-      value: baseUrl || process.env.VITE_APP_API_BASE_URL,
+      value: viewerBaseUrl,
       enumerable: false,
       writable: false,
       configurable: false
@@ -653,7 +650,7 @@ export class Funcity {
     // eslint-disable-next-line sonarjs/cognitive-complexity
     return new Promise((resolveall, reject) => {
       const basemaps = layers.filter((l) => {
-        return l.name === '底图';
+        return l.dataType === 'base';
       })[0];
       // eslint-disable-next-line sonarjs/cognitive-complexity
       const promiselist = this.layerHandler.labor.tilelayers
