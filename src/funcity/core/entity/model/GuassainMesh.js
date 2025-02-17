@@ -26,7 +26,6 @@ class GuassainLayer extends BaseObject {
     const { position, quaternion, rotation, scale, url } = options.rightSideOptions;
     if (!url) throw new Error('no dataSource or no id provided!');
     const gaussianViewer = new GaussianSplats3D.DropInViewer({
-      // gpuAcceleratedSort: true,
       camera: threeLayer.getCamera(),
       renderer: threeLayer.getThreeRenderer(),
       sharedMemoryForWorkers: false,
@@ -35,7 +34,11 @@ class GuassainLayer extends BaseObject {
       Gradual: 1,
       ignoreDevicePixelRatio: false,
       gpuAcceleratedSort: false,
-      halfPrecisionCovariancesOnGPU: true
+      halfPrecisionCovariancesOnGPU: true,
+
+      selfDrivenMode: false,
+      useBuiltInControls: false,
+      sceneRevealMode: GaussianSplats3D.SceneRevealMode.Instant
     });
     gaussianViewer.addSplatScenes(
       [
