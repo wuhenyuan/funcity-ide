@@ -6,3 +6,5 @@ const event = new mitt();
 export const addEventListener = (eventName, callBack) => event.on(eventName, callBack);
 
 export const eventEmit = (eventName, payload) => event.emit(eventName, payload);
+
+window.funcity.eventEmit = event;
