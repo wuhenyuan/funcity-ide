@@ -7,4 +7,4 @@ export const addEventListener = (eventName, callBack) => event.on(eventName, cal
 
 export const eventEmit = (eventName, payload) => event.emit(eventName, payload);
 
-window.funcity.eventEmit = event;
+// window.funcity.eventEmit = event;
