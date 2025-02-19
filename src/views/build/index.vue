@@ -158,7 +158,8 @@ import { downloadBase64Image, base64ToFile, exportFileJSON } from '@/utils/file'
 import { getActive, setActive } from '@/utils/auth';
 import useFrontToMap from '@/hooks/useFrontToMap';
 import { ceil, round } from 'lodash';
-import { addEventListener } from '@/funcity/core/eventHandle/eventHandle';
+// eslint-disable-next-line import/named
+import { addEventListener, event } from '@/funcity/core/eventHandle/eventHandle';
 import {
   PointGeojsonRightOptions,
   LineGeojsonRightOptions,
@@ -329,6 +330,11 @@ const funcityMethod = {
       state.mapCenter.zoom = e.to !== undefined ? e.to : window.funcity.map.getZoom();
     });
     window.funcity = funcity;
+    Object.defineProperty(window.funcity, 'eventEmit', {
+      value: event,
+      writable: false,
+      configurable: false
+    });
     return funcity;
   },
   resetLayerThree: (params) => {
