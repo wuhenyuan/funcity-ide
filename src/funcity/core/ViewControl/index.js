@@ -103,14 +103,11 @@ export default class ViewControl {
    */
   rotatePlay() {
     if (!this.rotatePlayer) {
-      this.rotatePlayer = this._map.animateTo(
-        {
-          bearing: this._map.getBearing() + 360
-        },
-        {
-          easing: 'linear',
-          duration: 15 * 1000,
-          repeat: true
+      this.rotatePlayer = maptalks.animation.Animation.animate(
+        {},
+        { easing: 'linear', duration: 15 * 1000, repeat: true },
+        () => {
+          this._map.setBearing(this._map.getBearing() + 0.1);
         }
       );
     }

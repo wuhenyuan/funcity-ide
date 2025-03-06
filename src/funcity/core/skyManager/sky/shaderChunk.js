@@ -310,7 +310,7 @@ const float _EarthRadius = EarthBottomRadiusKm * KILOMETER_TO_METER;
 
 // These are per kilometer.
 uniform float gRayleighScatteringScale;//瑞利散射系数
-const float RayleighScatteringScaleFactor = 0.0331;
+const float RayleighScatteringScaleFactor = 0.021;
 const vec3 RayleighScatteringScale = vec3(0.005802f, 0.013558f, 0.033100f);
 const float RayleighAbsorptionScale = 0.0;
 
@@ -357,7 +357,7 @@ void getScatteringValues(vec3 pos,
                         out vec3 rayleighScattering,
                         out float mieScattering,
                         out vec3 extinction) {
-float altitudeKM = length(pos)-EarthBottomRadiusKm;// * 1000.;
+float altitudeKM = length(pos) - EarthBottomRadiusKm;// * 1000.;
 // Note: Paper gets these switched up.
 float rayleighDensity = exp( -altitudeKM / gEarthRayleighScaleHeight);
 float mieDensity = exp( -altitudeKM / gEarthMieScaleHeight);
@@ -740,7 +740,7 @@ half4 GetExponentialHeightFog(float3 WorldPositionRelativeToCamera, float Exclud
 
 
 \tfloat3 CameraToReceiver = WorldPositionRelativeToCamera;
-\tCameraToReceiver.y += cameraPos.y - WorldObserverOrigin.y; // Compensate this vector for clamping the observer height
+\tCameraToReceiver.z += cameraPos.z - WorldObserverOrigin.z; // Compensate this vector for clamping the observer height
 \tfloat CameraToReceiverLengthSqr = dot(CameraToReceiver, CameraToReceiver);
 \tfloat CameraToReceiverLengthInv = rsqrt(max(CameraToReceiverLengthSqr, 0.00000001f));
 \tfloat CameraToReceiverLength = CameraToReceiverLengthSqr * CameraToReceiverLengthInv;
@@ -749,7 +749,7 @@ half4 GetExponentialHeightFog(float3 WorldPositionRelativeToCamera, float Exclud
 \tfloat RayOriginTerms = ExponentialFogParameters.x;
 \tfloat RayOriginTermsSecond = ExponentialFogParameters2.x;
 \tfloat RayLength = CameraToReceiverLength;
-\tfloat RayDirectionY = CameraToReceiver.y;
+\tfloat RayDirectionY = CameraToReceiver.z;
 
 
 \t// Factor in StartDistance
@@ -758,26 +758,26 @@ half4 GetExponentialHeightFog(float3 WorldPositionRelativeToCamera, float Exclud
 \tif (ExcludeDistance > 0.)
 \t{
 \t\tfloat ExcludeIntersectionTime = ExcludeDistance * CameraToReceiverLengthInv;
-\t\tfloat CameraToExclusionIntersectionY = ExcludeIntersectionTime * CameraToReceiver.y;
-\t\tfloat ExclusionIntersectionY = WorldObserverOrigin.y + CameraToExclusionIntersectionY;
-\t\tfloat ExclusionIntersectionToReceiverY = CameraToReceiver.y - CameraToExclusionIntersectionY;
+\t\tfloat CameraToExclusionIntersectionY = ExcludeIntersectionTime * CameraToReceiver.z;
+\t\tfloat ExclusionIntersectionY = WorldObserverOrigin.z + CameraToExclusionIntersectionY;
+\t\tfloat ExclusionIntersectionToReceiverY = CameraToReceiver.z - CameraToExclusionIntersectionY;
 
 \t\t// Calculate fog off of the ray starting from the exclusion distance, instead of starting from the camera
 \t\tRayLength = (1.0f - ExcludeIntersectionTime) * CameraToReceiverLength;
 \t\tRayDirectionY = ExclusionIntersectionToReceiverY;
 
-\t\tfloat Exponent = max(-127.0f, ExponentialFogParameters.y * (ExclusionIntersectionY - ExponentialFogParameters3.y));
+\t\tfloat Exponent = max(-127.0f, ExponentialFogParameters.z * (ExclusionIntersectionY - ExponentialFogParameters3.z));
 \t\tRayOriginTerms = ExponentialFogParameters3.x * exp2(-Exponent);
 
-\t\tfloat ExponentSecond = max(-127.0f, ExponentialFogParameters2.y * (ExclusionIntersectionY - ExponentialFogParameters2.w));
-\t\tRayOriginTermsSecond = ExponentialFogParameters2.z * exp2(-ExponentSecond);
+\t\tfloat ExponentSecond = max(-127.0f, ExponentialFogParameters2.z * (ExclusionIntersectionY - ExponentialFogParameters2.w));
+\t\tRayOriginTermsSecond = ExponentialFogParameters2.y * exp2(-ExponentSecond);
 \t}
 #endif
 
 \t// Calculate the "shared" line integral (this term is also used for the directional light inscattering) by adding the two line integrals together (from two different height falloffs and densities)
 \tfloat ExponentialHeightLineIntegralShared = CalculateLineIntegralShared(ExponentialFogParameters.y, RayDirectionY, RayOriginTerms);
 #if PERMUTATION_SUPPORT_FOG_SECOND_TERM
-\tExponentialHeightLineIntegralShared+= CalculateLineIntegralShared(ExponentialFogParameters2.y, RayDirectionY, RayOriginTermsSecond);
+\tExponentialHeightLineIntegralShared+= CalculateLineIntegralShared(ExponentialFogParameters2.z, RayDirectionY, RayOriginTermsSecond);
 #endif
 
 \tfloat ExponentialHeightLineIntegral = ExponentialHeightLineIntegralShared * RayLength;
@@ -792,7 +792,7 @@ half4 GetExponentialHeightFog(float3 WorldPositionRelativeToCamera, float Exclud
 \t\thalf3 localDirectionalInscatteringColor;
 \t\thalf3 localDirectionalLightInscattering;
 \t\t// No need to test View.AtmosphereLightIlluminanceOnGroundPostTransmittance[0].a because InscatteringLightDirection.w above is doing the same test already.
-\t\tif(ExponentialFogParameters3.z > 0.){
+\t\tif(ExponentialFogParameters3.y > 0.){
 \t\t\t//受大气影响
 \t\t\tlocalDirectionalInscatteringColor = DirectionalInscatteringColor.xyz + SkyAtmosphereHeightFogContribution * SunOnGroundColor.rgb * UniformPhaseFunction;
 \t\t}else{
@@ -832,7 +832,7 @@ half4 CalculateHeightFog(float3 WorldPositionRelativeToCamera)
 \ttargetPosition.y = length(targetPosition + vec3(0, 0, _EarthRadius)) - _EarthRadius;
 
 \tWorldPositionRelativeToCamera = targetPosition - cameraPos;
-\tfloat4 FogInscatteringAndOpacity = GetExponentialHeightFog(WorldPositionRelativeToCamera, ExcludeDistance);
+\tfloat4 FogInscatteringAndOpacity = GetExponentialHeightFog(WorldPositionRelativeToCamera, ExcludeDistance)  *1.4 + 0.1;
 \treturn FogInscatteringAndOpacity;
 }
         `;
@@ -3873,7 +3873,7 @@ void mainImage( out vec4 fragColor, in vec3 fragCoord )
     //if(!inspace && (cloudDepth < depth || depth > 9999.)){
     if(!inspace && (cloudDepth < depth || depth > 0.9999)){
         //混合云
-      fragColor = cloudLighting;
+      fragColor = vec4(cloudLighting.rgb * 1.2,cloudLighting.a);
       //premultiply alpha
       fragColor.a = 1. - cloudLighting.a;
 

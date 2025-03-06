@@ -96,6 +96,10 @@ class GeoLineLayer {
     }
   }
 
+  getEntityById(id) {
+    return this.resource[id];
+  }
+
   // 之前的
   // async initLayerByConfig(config, options = {}) {
   //   const { map } = this;

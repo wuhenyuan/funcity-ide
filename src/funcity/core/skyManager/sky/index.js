@@ -123,7 +123,7 @@ function getSunColorScale(dir) {
     return new Color(0x000);
   }
   let n = C(raduis, dir);
-  return new Color(Math.exp(-n.x) * 1.4, Math.exp(-n.y) * 1.6, Math.exp(-n.z) * 1.6);
+  return new Color(Math.exp(-n.x) * 1.2, Math.exp(-n.y) * 1.6, Math.exp(-n.z) * 1.8);
 }
 
 let fsGeometry;
@@ -313,14 +313,16 @@ export default class Sky extends EventDispatcher {
 
   constructor(renderer, scene, camera, publicPath) {
     super();
+    window.suncolor = 0.2;
     this.scene = scene;
     this.camera = camera;
     this.renderer = renderer;
     this.clock = new Clock();
 
-    this._sunLight = new DirectionalLight();
+    this._sunLight = new DirectionalLight({ intensity: 100 });
     this._sunLight.name = '__skyLight';
-    this._sunLight.position.set(246000, 0, 0);
+    this._sunLight.position.set(402225, 50306, 0);
+    this._sunLight.target.position.set(162125, 50306, 0);
     window.sunlight = this._sunLight;
     scene.add(this._sunLight);
     this.spherical.setFromVector3(
@@ -533,16 +535,32 @@ export default class Sky extends EventDispatcher {
     // ObjectUtils.utilsHSVtoRGB(25.17, 1 - a, 1, sunLight.color);
     const l = sunLight.color.r * 0.2126 + sunLight.color.g * 0.7152 + sunLight.color.b * 0.0722;
     const ll = (l - colorRange[0]) / (colorRange[1] - colorRange[0]);
-    let t = (this.dayTime - sunriseTime) / (sunsetTime - sunriseTime);
+    let curdaytime = this.dayTime;
+    // if (curdaytime > 6 && curdaytime < 18) {
+    //   const curt = (this.dayTime - sunriseTime) / (sunsetTime - sunriseTime);
+    //   const curbili = this._easeProgress(curt);
+    //   curdaytime = 6 + (sunsetTime - sunriseTime) * curbili;
+    // }
+
+    let t = (curdaytime - sunriseTime) / (sunsetTime - sunriseTime);
+
     const phi = t * Math.PI;
     this.sunlightSphericalSurfaceMoving(phi - Math.PI / 2);
     const factor = this.renderer._useLegacyLights ? 1 : Math.PI;
     sunLight.intensity = lightRange[0] + ll * (lightRange[1] - lightRange[0]);
     sunLight.intensity *= factor;
+    sunLight.intensity *= 1;
     if (this.autoSun) {
       this.dayTime += this.speed * 0.016;
       if (this.dayTime > 24.0) this.dayTime = 0.0;
     }
+  }
+
+  _easeProgress(x) {
+    // 确保输入值在0-1范围内
+    x = Math.max(0, Math.min(1, x));
+    // 使用五次方贝塞尔曲线实现更加平缓的缓动效果
+    return x * x * x * (x * (6 * x - 15) + 10);
   }
 
   offset = new Vector3();
