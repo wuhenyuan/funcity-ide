@@ -273,7 +273,7 @@ export class Funcity {
 
     const sceneConfigClone = JSON.parse(JSON.stringify(sceneConfig));
     sceneConfigClone.postProcess = config.specialEffects;
-    sceneConfigClone.postProcess.enable = false;
+    // sceneConfigClone.postProcess.enable = false;
     sceneConfigClone.environment = config.skybox;
     const groupLayer = new GroupGLLayer('group', [threeLayer], {
       sceneConfig: sceneConfigClone,
