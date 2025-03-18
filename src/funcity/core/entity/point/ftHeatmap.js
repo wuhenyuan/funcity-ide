@@ -13,7 +13,7 @@ import {
 } from 'three';
 import Heatmap from 'heatmap.js';
 import * as turf from '@turf/turf';
-import * as maptalks from 'maptalks';
+import * as maptalks from 'maptalks-gl';
 import { BaseObject } from 'maptalks.three';
 
 const vertexShader = `

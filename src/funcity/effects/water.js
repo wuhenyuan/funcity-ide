@@ -13,7 +13,7 @@
 /* eslint-disable no-unused-expressions */
 
 // eslint-disable-next-line import/extensions
-import * as maptalks from 'maptalks';
+import * as maptalks from 'maptalks-gl';
 import { BaseObject } from 'maptalks.three';
 import { Water } from '../lib/examples/jsm/objects/Water2';
 import { setMinioUrl } from '../config';

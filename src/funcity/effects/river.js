@@ -1,6 +1,6 @@
 /* eslint-disable import/extensions */
 import { BaseObject } from 'maptalks.three';
-import * as maptalks from 'maptalks';
+import * as maptalks from 'maptalks-gl';
 import earcut from 'earcut';
 import * as BufferGeometryUtils from '../lib/examples/jsm/utils/BufferGeometryUtils.js';
 import { Water } from '../lib/examples/jsm/objects/Water.js';

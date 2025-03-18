@@ -4,7 +4,7 @@
 // import * as THREE from 'three';
 
 // import * as THREE from 'three';
-import * as maptalks from 'maptalks';
+import * as maptalks from 'maptalks-gl';
 import { BaseObject } from 'maptalks.three';
 import * as THREE from 'three';
 import { setMinioUrl } from '../config';

@@ -13,7 +13,7 @@
 /* eslint-disable no-unused-expressions */
 
 import earcut from 'earcut';
-import * as maptalks from 'maptalks';
+import * as maptalks from 'maptalks-gl';
 import * as maptalksthree from 'maptalks.three';
 import * as THREE from '../../lib/three144';
 // import { BaseObject } from 'maptalks.three';

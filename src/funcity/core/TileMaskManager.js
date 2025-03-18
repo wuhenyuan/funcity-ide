@@ -1,5 +1,5 @@
 import * as turf from '@turf/turf';
-import * as maptalks from 'maptalks';
+import * as maptalks from 'maptalks-gl';
 import GeoJsonDecryptor from '../utils/GeoJsonDecryptor';
 import { setMinioUrl } from '../config';
 

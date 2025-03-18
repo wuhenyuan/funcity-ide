@@ -8,7 +8,7 @@
  */
 import { BaseObject } from 'maptalks.three';
 
-import * as maptalks from 'maptalks';
+import * as maptalks from 'maptalks-gl';
 
 class MapMesh extends BaseObject {
   constructor(mesh, option, layer) {

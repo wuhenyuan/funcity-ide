@@ -13,7 +13,7 @@
  */
 // import { HeatLayer } from 'maptalks.heatmap';
 import * as turf from '@turf/turf';
-import * as maptalks from 'maptalks';
+import * as maptalks from 'maptalks-gl';
 // import { HeatLayer } from 'maptalks.heatmap';
 import FtThreeHeatmap from './ftHeatmap';
 import FtColHeatmap from './ftColHeatmap';

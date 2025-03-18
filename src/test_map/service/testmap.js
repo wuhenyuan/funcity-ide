@@ -4,6 +4,7 @@ import '@maptalks/transcoders.draco';
 import '@maptalks/transcoders.crn';
 // eslint-disable-next-line import/no-extraneous-dependencies
 import '@maptalks/transcoders.ktx2';
+import * as reshader from '@maptalks/reshader.gl';
 import { ThreeLayer } from 'maptalks.three';
 import FTHeatmap from '../../funcity/core/entity/point/ftHeatmap';
 import SkyFlyLineNode from '../../funcity/effects/SkyFlyLineNode';
@@ -78,6 +79,22 @@ const sceneConfig = {
     color: [0, 0, 0], // 阴影的颜色，归一化三位rgb颜色值
     blurOffset: 1 // 阴影模糊偏移量，值越高阴影越模糊
   },
+  ground: {
+    enable: true, // 是否开启地面绘制
+    renderPlugin: {
+      // 地面的绘制插件，取值范围 lit 或者 fill
+      type: 'fill'
+    },
+    symbol: {
+      // ssr: true, // 是否开启ssr，屏幕空间反射
+      // material: {
+      //   baseColorFactor: [1, 1, 1, 1],
+      //   materialShiness: 24
+      // }, // 如果绘制插件为lit，设置pbr材质
+      polygonFill: '#f00',
+      polygonOpacity: 1
+    }
+  },
   postProcess: {
     enable: false,
     bloom: {
@@ -99,6 +116,7 @@ const sceneConfig = {
 export default class TestMap {
   constructor(containerId) {
     this.map = this.createMap(containerId);
+    window.reshader = reshader;
     this.threeLayer = new ThreeLayer('threeLayer', {
       forceRenderOnMoving: true,
       forceRenderOnRotating: true,
@@ -108,6 +126,7 @@ export default class TestMap {
       fps: 60,
       zIndex: -1
     });
+    this.threeLayer.reshader = reshader;
     this.map.on('click', (e) => {
       const z = this.threeLayer.distanceToVector3(0, 0).x;
       const centetpoint = this.threeLayer.coordinateToVector3([e.coordinate.x, e.coordinate.y], z);
@@ -125,9 +144,9 @@ export default class TestMap {
 
     this.threeLayer.prepareToDraw = () => {
       const scene = this.threeLayer.getScene();
-      const backgroundtexture = new THREE.TextureLoader().load(BackgroundImg);
-      backgroundtexture.colorSpace = THREE.SRGBColorSpace;
-      scene.background = backgroundtexture;
+      // const backgroundtexture = new THREE.TextureLoader().load(BackgroundImg);
+      // backgroundtexture.colorSpace = THREE.SRGBColorSpace;
+      // scene.background = backgroundtexture;
       window.scenee = scene;
       const camera = this.threeLayer.getCamera();
       const renderder = this.threeLayer.getThreeRenderer();
@@ -148,13 +167,13 @@ export default class TestMap {
       // this.addRiseCloud(this.threeLayer);
       // this.addSky(this.threeLayer);
       // this.addEffectPlane(this.threeLayer);
-      this.addEarth(this.threeLayer);
-      const bgeometry = new THREE.BoxGeometry(10, 10, 10);
+      // this.addEarth(this.threeLayer);
+      const bgeometry = new THREE.BoxGeometry(1, 1, 1);
       const bmaterial = new THREE.MeshStandardMaterial({ color: 0x00ff00 });
       const cube = new THREE.Mesh(bgeometry, bmaterial);
       cube.castShadow = true;
       cube.receiveShadow = true;
-      cube.position.set(165037.69224533334, 34642.44330692385, -50);
+      cube.position.set(165097.69224533334, 34662.44330692385, 3);
       scene.add(cube);
       // this.map.fire('zooming', {
       //   from: 2,
@@ -188,11 +207,11 @@ export default class TestMap {
     //   urlTemplate: `http://localhost:4580/tile/{z}/{x}/{y}.png`
     // };
     const tileLayer = this.createBaseLayer();
-    setTimeout(() => {
-      tileLayer.setOptions({ opacity: 0 });
-    }, 1000);
+    // setTimeout(() => {
+    //   tileLayer.setOptions({ opacity: 0 });
+    // }, 1000);
     this.map.tilelayer = tileLayer;
-    const groupLayer = new GroupGLLayer('group', [this.threeLayer, tileLayer], {
+    const groupLayer = new GroupGLLayer('group', [this.threeLayer], {
       // terrain,
       onlyWebGL1: false,
       sceneConfig
@@ -202,8 +221,30 @@ export default class TestMap {
     // });
     groupLayer.addTo(this.map);
     this.groupLayer = groupLayer;
+    const glrender = groupLayer.getRenderer();
+
+    setInterval(() => {
+      const groundmesh = glrender._groundPainter.getRenderMeshes();
+      if (groundmesh) {
+        this.threeLayer.groundmesh = groundmesh;
+      }
+    }, 200);
     // // this.add3dtiles();
     // this.addGltfMaker();
+    this.addGltfMaker();
+  }
+
+  addGltfMaker() {
+    const gltfMarker = new GLTFMarker([113.36911863, 23.14496049, 100], {
+      symbol: {
+        url: '/model/camera.gltf',
+        scale: [1000, 1000, 1000],
+        translation: [0, 50, 0]
+      }
+    });
+    const gltfLayer = new GLTFLayer('gltfLayer');
+    gltfLayer.addTo(this.groupLayer);
+    gltfLayer.addGeometry(gltfMarker);
   }
 
   addSky(layer) {
@@ -262,34 +303,34 @@ export default class TestMap {
   createMap(containerId) {
     console.log(Map);
     return new Map(containerId, {
-      center: [0, 0],
-      zoom: 2,
+      center: [113.36606111, 23.14090321],
+      zoom: 16.37,
       zoomable: true,
       zoomInCenter: true
       // draggable: false
     });
   }
 
-  addGltfMaker() {
-    const gltfMarker = new GLTFMarker([113.36911863, 23.14496049, 100], {
-      symbol: {
-        url: '/model/camera.gltf',
-        scale: [1000, 1000, 1000],
-        translation: [0, 50, 0]
-      }
-    });
-    const gltfMarker1 = new GLTFMarker([113.36911863, 23.14496049, -20], {
-      symbol: {
-        url: '/model/camera.gltf',
-        scale: [100000, 100000, 100000],
-        translation: [0, 50, 0]
-      }
-    });
-    const gltfLayer = new GLTFLayer('gltfLayer');
-    gltfLayer.addTo(this.groupLayer);
-    gltfLayer.addGeometry(gltfMarker);
-    gltfLayer.addGeometry(gltfMarker1);
-  }
+  // addGltfMaker() {
+  //   const gltfMarker = new GLTFMarker([113.36911863, 23.14496049, 100], {
+  //     symbol: {
+  //       url: '/model/camera.gltf',
+  //       scale: [1000, 1000, 1000],
+  //       translation: [0, 50, 0]
+  //     }
+  //   });
+  //   const gltfMarker1 = new GLTFMarker([113.36911863, 23.14496049, -20], {
+  //     symbol: {
+  //       url: '/model/camera.gltf',
+  //       scale: [100000, 100000, 100000],
+  //       translation: [0, 50, 0]
+  //     }
+  //   });
+  //   const gltfLayer = new GLTFLayer('gltfLayer');
+  //   gltfLayer.addTo(this.groupLayer);
+  //   gltfLayer.addGeometry(gltfMarker);
+  //   gltfLayer.addGeometry(gltfMarker1);
+  // }
 
   createBaseLayer() {
     return new TileLayer('base', {

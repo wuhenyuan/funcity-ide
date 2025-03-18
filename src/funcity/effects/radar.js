@@ -7,7 +7,7 @@
  * @Description: In User Settings Edit
  * @FilePath: \3d_bigdata_visualization\src\mapeffects\flowGlowParabolaLine.js
  */
-import * as maptalks from 'maptalks';
+import * as maptalks from 'maptalks-gl';
 import { BaseObject } from 'maptalks.three';
 import * as THREE144 from '../lib/three144';
 

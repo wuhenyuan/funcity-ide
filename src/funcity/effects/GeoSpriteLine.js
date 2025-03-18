@@ -8,7 +8,7 @@
  * @LastEditors: cy
  * @LastEditTime: 2024-04-09 15:32:59
  */
-import * as maptalks from 'maptalks';
+import * as maptalks from 'maptalks-gl';
 import { BaseObject } from 'maptalks.three';
 import * as BufferGeometryUtils from '../lib/examples/jsm/utils/BufferGeometryUtils.js';
 import * as THREE144 from '../lib/three144';

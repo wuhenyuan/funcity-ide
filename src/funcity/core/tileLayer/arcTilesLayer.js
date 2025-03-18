@@ -1,4 +1,4 @@
-import * as maptalks from 'maptalks';
+import * as maptalks from 'maptalks-gl';
 import { generateRandom } from '../../utils/common';
 import { getBase64Image } from './tileLayer';
 

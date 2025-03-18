@@ -5,7 +5,7 @@
  * @LastEditors: Liu
  * @LastEditTime: 2024-06-18 10:54:23
  */
-import * as maptalks from 'maptalks';
+import * as maptalks from 'maptalks-gl';
 import { getBase64Image } from './tileLayer';
 import { generateRandom } from '../../utils/common';
 

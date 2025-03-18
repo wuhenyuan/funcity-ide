@@ -6,7 +6,7 @@
  * @LastEditTime: 2024-11-04 10:12:57
  */
 /* eslint-disable sonarjs/no-identical-functions */
-import * as maptalks from 'maptalks';
+import * as maptalks from 'maptalks-gl';
 import { GUI } from 'dat.gui';
 import { generateRandom } from '../../utils/common';
 import Tools from '../../utils/Tools';

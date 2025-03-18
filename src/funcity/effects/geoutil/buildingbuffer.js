@@ -14,7 +14,7 @@
 // import * as THREE from '@/funcity/lib/three144';
 
 import earcut from 'earcut';
-import * as maptalks from 'maptalks';
+import * as maptalks from 'maptalks-gl';
 import * as THREE from '../../lib/three144';
 // import BuildingWorker from 'web-worker:../../workers/buildingBuffer.worker.js';
 // import BuildingWorker from '../../workers/buildingBuffer.worker';

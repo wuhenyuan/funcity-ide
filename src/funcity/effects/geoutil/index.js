@@ -7,7 +7,7 @@
 /* eslint-disable class-methods-use-this */
 // import * as THREE from '@/funcity/lib/three144';
 
-import * as maptalks from 'maptalks';
+import * as maptalks from 'maptalks-gl';
 import * as THREE from '../../lib/three144';
 
 const PI = Math.PI / 180;

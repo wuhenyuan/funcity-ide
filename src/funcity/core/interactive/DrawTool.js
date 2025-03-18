@@ -1,4 +1,4 @@
-import * as maptalks from 'maptalks';
+import * as maptalks from 'maptalks-gl';
 
 class DrawTool {
   constructor(viewer) {

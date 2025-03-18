@@ -11,10 +11,11 @@
  */
 /* eslint-disable class-methods-use-this */
 // eslint-disable-next-line import/no-extraneous-dependencies
-import * as maptalks from 'maptalks';
+import * as maptalks from 'maptalks-gl';
 import { GroupGLLayer } from 'maptalks-gl';
 import { ThreeLayer } from 'maptalks.three';
 import TWEEN from '@tweenjs/tween.js';
+// import * as reshader from '@maptalks/reshader.gl';
 import { addEventListener } from './eventHandle/eventHandle';
 import { ACESFilmicToneMapping, PCFSoftShadowMap, Vector3 } from '../lib/three144';
 import { Encrypt, Decrypt } from '../utils/crypto';
@@ -32,6 +33,7 @@ import DrawTool from './interactive/DrawTool';
 import FTToolTips from '../effects/tooltips';
 import { MathTool } from '../utils';
 import * as THREE from '../lib/three144';
+
 // import FtEarth from './earthHandle/ftearth';
 // import TileMaskManager from './tileMaskManager';
 // import ExportUtil from '../utils/exportUtil';
@@ -206,6 +208,7 @@ export class Funcity {
       fps: 1,
       zIndex: 1000
     });
+    // threeLayer.reshader = reshader;
     this.addThree2Coord(threeLayer);
     threeLayer.prepareToDraw = () => {
       const renderer = threeLayer.getThreeRenderer();

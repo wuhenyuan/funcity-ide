@@ -7,7 +7,7 @@
  * @LastEditors: chris.c Chris.C@frontop.cn
  * @LastEditTime: 2024-04-07 17:06:25
  */
-import * as maptalks from 'maptalks';
+import * as maptalks from 'maptalks-gl';
 import { BaseObject } from 'maptalks.three';
 
 // import * as THREE from '../lib/THREE.esm';

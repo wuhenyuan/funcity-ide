@@ -12,7 +12,7 @@
 /* eslint-disable no-plusplus */
 /* eslint-disable no-unused-expressions */
 
-import * as maptalks from 'maptalks';
+import * as maptalks from 'maptalks-gl';
 import { BaseObject } from 'maptalks.three';
 import * as THREE from '../lib/three144';
 // import { setMinioUrl } from '../config';

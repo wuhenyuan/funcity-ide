@@ -7,12 +7,14 @@
  * @LastEditTime: 2024-12-12 11:08:34
  */
 
-import { Geo3DTilesLayer } from 'maptalks-gl';
 import '@maptalks/transcoders.draco';
 // eslint-disable-next-line import/no-extraneous-dependencies
 import '@maptalks/transcoders.crn';
 // eslint-disable-next-line import/no-extraneous-dependencies
 import '@maptalks/transcoders.ktx2';
+
+import { Geo3DTilesLayer } from 'maptalks-gl';
+
 // import { throttle } from 'lodash';
 import { eventEmit } from '../eventHandle/eventHandle';
 import { generateRandom } from '../../utils/common';
@@ -75,6 +77,7 @@ class FTGeo3DTilesLayer {
           heightOffset,
           // ambientLight,
           maximumScreenSpaceError,
+          environmentExposure: 1,
           unlit: false
         }
       ]

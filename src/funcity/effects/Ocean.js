@@ -3,7 +3,7 @@
 /* eslint-disable no-param-reassign */
 import earcut from 'earcut';
 import * as turf from '@turf/turf';
-import * as maptalks from 'maptalks';
+import * as maptalks from 'maptalks-gl';
 import { BaseObject } from 'maptalks.three';
 import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
 import { PMREMGenerator } from 'three';

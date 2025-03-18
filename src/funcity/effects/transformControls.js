@@ -6,7 +6,7 @@
  * @LastEditTime: 2024-06-07 17:28:07
  */
 
-import * as maptalks from 'maptalks';
+import * as maptalks from 'maptalks-gl';
 import { BaseObject } from 'maptalks.three';
 import { TransformControls } from './ftTransformControls';
 

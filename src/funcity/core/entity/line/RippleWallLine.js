@@ -1,6 +1,6 @@
 /* eslint-disable no-unused-expressions */
 /* eslint-disable sonarjs/no-identical-functions */
-import * as maptalks from 'maptalks';
+import * as maptalks from 'maptalks-gl';
 // import * as THREE from 'three';
 import * as THREE from '../../../lib/three144';
 import { setMinioUrl } from '../../../config';

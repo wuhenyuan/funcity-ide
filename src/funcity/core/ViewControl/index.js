@@ -9,7 +9,7 @@
  * @Description: 视角控制器
  */
 
-import * as maptalks from 'maptalks';
+import * as maptalks from 'maptalks-gl';
 
 // const FirstView = {
 //   center: [112.46549843, 26.18689581],

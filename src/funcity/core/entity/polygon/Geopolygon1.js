@@ -11,7 +11,7 @@
 // import { GeoJSONVectorTileLayer } from 'maptalks-gl';
 
 import * as turf from '@turf/turf';
-import * as maptalks from 'maptalks';
+import * as maptalks from 'maptalks-gl';
 import BuildingBuffer from '../../../effects/geoutil/buildingbuffer';
 import PlanBuffer from '../../../effects/geoutil/planbuffer';
 import Building from '../../../effects/building';

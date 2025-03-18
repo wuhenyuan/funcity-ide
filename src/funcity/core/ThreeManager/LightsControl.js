@@ -8,7 +8,7 @@
 /* eslint-disable no-unused-vars */
 /* eslint-disable class-methods-use-this */
 
-import * as maptalks from 'maptalks';
+import * as maptalks from 'maptalks-gl';
 import * as THREE from '../../lib/three144';
 
 export default class LightsControl {
