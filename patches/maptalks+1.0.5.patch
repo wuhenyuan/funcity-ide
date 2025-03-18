@@ -1,0 +1,21 @@
+diff --git a/node_modules/maptalks/dist/maptalks.es.js b/node_modules/maptalks/dist/maptalks.es.js
+index 2fe1fc0..fd3d216 100644
+--- a/node_modules/maptalks/dist/maptalks.es.js
++++ b/node_modules/maptalks/dist/maptalks.es.js
+@@ -22853,7 +22853,15 @@ var DrawTool = function (_MapTool) {
+     if (!this._isValidContainerPoint(containerPoint)) {
+       return;
+     }
+-    var prjCoord = map._pointToPrj(event['point2d']);
++    // var prjCoord = map._pointToPrj(event['point2d']);
++    // 解决鼠标移动到地图外的bug
++    var prjCoord;
++    try {
++      prjCoord = map._pointToPrj(event['point2d']);
++    } catch(e){
++      console.log(e);
++    }
++    if (!prjCoord) return;
+     var snapAdditionVertex = [];
+     var snapTo = this._geometry.snapTo;
+     if (snapTo && isFunction(snapTo)) {
