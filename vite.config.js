@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2021-04-22 16:14:10
- * @LastEditTime: 2025-03-21 09:56:04
+ * @LastEditTime: 2025-03-21 10:32:15
  * @LastEditors: su su@frontop.cn
  * @Description: In User Settings Edit
  * @FilePath: \funcity-ide\vite.config.js
@@ -75,7 +75,6 @@ export default ({ mode }) => {
       'process.env': {
         BASE_URL: loadEnv(mode, process.cwd()).VITE_APP_API_BASE_URL,
         NODE_ENV: loadEnv(mode, process.cwd()).VITE_NODE_ENV,
-        VITE_APP_BASE_API: loadEnv(mode, process.cwd()).VITE_APP_BASE_API,
         VITE_APP_API_BASE_URL: loadEnv(mode, process.cwd()).VITE_APP_API_BASE_URL,
         VITE_APP_ENV: loadEnv(mode, process.cwd()).VITE_APP_ENV,
         VITE_APP_MINIO_BASE_URL: loadEnv(mode, process.cwd()).VITE_APP_MINIO_BASE_URL,

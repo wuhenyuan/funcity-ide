@@ -7,12 +7,13 @@
  * @FilePath: \funcity-ide\src\api\style.js
  */
 import request from '@/utils/axios';
+import { setBaseName } from '@/config';
 
-const { VITE_APP_BASE_API } = process.env;
+const { system } = setBaseName;
 // 城市风格列表
 export const cityStyleList = (params) =>
   request({
-    url: `${VITE_APP_BASE_API}/cityStyle/list`,
+    url: `${system}/cityStyle/list`,
     method: 'post',
     data: params
   });
@@ -20,6 +21,6 @@ export const cityStyleList = (params) =>
 // 城市风格查询
 export const cityStyleChat = (id) =>
   request({
-    url: `${VITE_APP_BASE_API}/cityStyle/queryById?id=${id}`,
+    url: `${system}/cityStyle/queryById?id=${id}`,
     method: 'get'
   });

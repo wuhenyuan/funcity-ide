@@ -1,8 +1,8 @@
 /*
  * @Author: your name
  * @Date: 2021-04-22 17:48:38
- * @LastEditTime: 2024-04-16 09:26:00
- * @LastEditors: su
+ * @LastEditTime: 2025-03-21 10:25:36
+ * @LastEditors: su su@frontop.cn
  * @Description: In User Settings Edit
  * @FilePath: \funcity-ide\src\utils\axios.js
  */
@@ -11,28 +11,30 @@ import { getToken, setToken, deleteStorageAll } from '@/utils/auth';
 import { ElMessage, ElLoading } from 'element-plus';
 import { throttle } from 'lodash';
 import { redirectByCode } from '@/utils/redirect';
+import { setBaseName } from '@/config';
 
 let loadingInstance = '';
 let isExpire = false;
 const loadOption = { text: '', background: 'rgba(0,0,0,0.5)', spinner: '' };
-const { VITE_APP_BASE_API, VITE_APP_API_BASE_URL } = process.env;
+const { system } = setBaseName;
+const { VITE_APP_API_BASE_URL } = process.env;
 
 // 开放api 无需token校验
 const freeAPI = [
-  `${VITE_APP_BASE_API}/user/login`,
-  `${VITE_APP_BASE_API}/user/register`,
-  `${VITE_APP_BASE_API}/largeScreen/open`,
-  `${VITE_APP_BASE_API}/largeScreen/autoPassword`,
-  `${VITE_APP_BASE_API}/data/local/getLocalData`,
-  `${VITE_APP_BASE_API}/data/db/executeSql`,
-  `${VITE_APP_BASE_API}/data/api/connect`,
-  `${VITE_APP_BASE_API}/scene/open`,
-  `${VITE_APP_BASE_API}/largeScreen/openQuote`,
-  `${VITE_APP_BASE_API}/application/isExists`,
-  `${VITE_APP_BASE_API}/application/isSuperAdmin`,
-  `${VITE_APP_BASE_API}/tCityScenes/open/web/item`,
-  `${VITE_APP_BASE_API}/tCityScenes/open`,
-  `${VITE_APP_BASE_API}/tCityScenes/auth/open/city`
+  `${system}/user/login`,
+  `${system}/user/register`,
+  `${system}/largeScreen/open`,
+  `${system}/largeScreen/autoPassword`,
+  `${system}/data/local/getLocalData`,
+  `${system}/data/db/executeSql`,
+  `${system}/data/api/connect`,
+  `${system}/scene/open`,
+  `${system}/largeScreen/openQuote`,
+  `${system}/application/isExists`,
+  `${system}/application/isSuperAdmin`,
+  `${system}/tCityScenes/open/web/item`,
+  `${system}/tCityScenes/open`,
+  `${system}/tCityScenes/auth/open/city`
 ];
 
 const setRefreshToken = throttle(async (error, code, msg) => {

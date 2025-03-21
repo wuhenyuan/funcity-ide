@@ -3,8 +3,8 @@
 /*
  * @Author: Su
  * @Date: 2022-07-18 11:12:49
- * @LastEditTime: 2023-02-10 09:46:26
- * @LastEditors: su
+ * @LastEditTime: 2025-03-21 10:32:23
+ * @LastEditors: su su@frontop.cn
  * @Description:
  * @FilePath: \vue3_vite_template\src\utils\websocket.js
  */
@@ -13,8 +13,9 @@ import { ElNotification } from 'element-plus';
 import audioUrl from '@/assets/video/embedAudio.mp3';
 import { getZipFile } from '@/api/asset';
 import { downloadBlob } from '@/utils/file';
+import { setBaseName } from '@/config';
 
-const { VITE_APP_BASE_API } = process.env;
+const { system } = setBaseName;
 export default class Websocketconfig {
   constructor(data) {
     this.limitConnect = 3; // 断线重连次数
@@ -172,7 +173,7 @@ export const systemNotice = (isOpen) => {
       return inputString.replace(/http:/g, 'ws:').replace(/https:/g, 'wss:');
     }
     const url = replaceHttpsWithWs(BASE_URL);
-    const pathname = url.startsWith('ws:') ? VITE_APP_BASE_API : '';
+    const pathname = url.startsWith('ws:') ? system : '';
     noticeWebsocket = new Websocketconfig({
       src: `${url}${pathname}/webSocket?auth=${token}`
     });

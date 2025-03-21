@@ -1,14 +1,15 @@
 /*
  * @Author: blue
  * @Date: 2023-07-04 10:00:00
- * @LastEditTime: 2023-10-11 10:18:07
- * @LastEditors: su
+ * @LastEditTime: 2025-03-21 10:20:46
+ * @LastEditors: su su@frontop.cn
  * @Description: 登录相关接口
  * @FilePath: \funcity-ide\src\api\login.js
  */
 import request from '@/utils/axios';
+import { setBaseName } from '@/config';
 
-const { VITE_APP_BASE_API } = process.env;
+const { system, user } = setBaseName;
 /**
  * 发起用户登录请求的API函数
  *
@@ -20,7 +21,7 @@ const { VITE_APP_BASE_API } = process.env;
  */
 export function loginApi(data) {
   return request({
-    url: '/user/user/login',
+    url: `${user}/user/login`,
     method: 'post',
     data: { ...data },
     config: { showLoading: true }
@@ -29,7 +30,7 @@ export function loginApi(data) {
 
 export const logout = () => {
   return request({
-    url: `${VITE_APP_BASE_API}/user/logout`,
+    url: `${system}/user/logout`,
     method: 'post',
     config: { showLoading: true }
   });
@@ -37,7 +38,7 @@ export const logout = () => {
 // 获取角色权益
 export const getRoleRight = () => {
   return request({
-    url: '/user/roleEquities/infoByApplicationCode/City',
+    url: `${user}/roleEquities/infoByApplicationCode/City`,
     method: 'get',
     config: { showLoading: true }
   });
@@ -45,7 +46,7 @@ export const getRoleRight = () => {
 // 获取应用下用户菜单树
 export const getUserMenuTree = () => {
   return request({
-    url: '/user/menu/application/userTree/City',
+    url: `${user}/menu/application/userTree/City`,
     method: 'post',
     config: { showLoading: true }
   });
@@ -57,7 +58,7 @@ export const getUserMenuTree = () => {
  */
 // export function registerUser(params) {
 //   return request({
-//     url: '${VITE_APP_BASE_API}/user/register',
+//     url: '${system}/user/register',
 //     method: 'post',
 //     data: params,
 //     config: { showLoading: true }
@@ -65,7 +66,7 @@ export const getUserMenuTree = () => {
 // }
 export function registerUser(params) {
   return request({
-    url: `${VITE_APP_BASE_API}/application/register`,
+    url: `${system}/application/register`,
     method: 'put',
     data: params,
     config: { showLoading: true }
@@ -73,14 +74,14 @@ export function registerUser(params) {
 }
 export function updateUserPassword(params) {
   return request({
-    url: `${VITE_APP_BASE_API}/user/modifyPassword`,
+    url: `${system}/user/modifyPassword`,
     method: 'post',
     data: params
   });
 }
 export function sendCaptcha(params) {
   return request({
-    url: `${VITE_APP_BASE_API}/user/sendCaptcha`,
+    url: `${system}/user/sendCaptcha`,
     method: 'post',
     data: {
       ...params
@@ -89,7 +90,7 @@ export function sendCaptcha(params) {
 }
 export function resetPassword(params) {
   return request({
-    url: `${VITE_APP_BASE_API}/user/resetPassword`,
+    url: `${system}/user/resetPassword`,
     method: 'post',
     data: {
       ...params
@@ -98,7 +99,7 @@ export function resetPassword(params) {
 }
 export function isExists(params) {
   return request({
-    url: `${VITE_APP_BASE_API}/application/isExists`,
+    url: `${system}/application/isExists`,
     method: 'post',
     data: {
       ...params
