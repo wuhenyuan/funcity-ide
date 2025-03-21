@@ -1,10 +1,8 @@
 /*
  * @Author: your name
  * @Date: 2021-04-22 16:14:10
- * @LastEditTime: 2024-04-28 18:22:57
- * @LastEditors: aoyaZY
-[0x7FFBAEAF7E90] ANOMALY: meaningless REX prefix used 3284002331@qq.com
-[0x7FFBAEAF7E90] ANOMALY: meaningless REX prefix used
+ * @LastEditTime: 2025-03-21 09:56:04
+ * @LastEditors: su su@frontop.cn
  * @Description: In User Settings Edit
  * @FilePath: \funcity-ide\vite.config.js
  */
@@ -15,7 +13,7 @@ import webWorkerLoader from 'rollup-plugin-web-worker-loader';
 
 // https://vitejs.dev/config/
 export default ({ mode }) => {
-  const config = ['/bi-system', '/bi-system-new', '/user', '/order', '/online', '/Agg', '/BI'];
+  const config = ['/bi-system', '/user', '/order', '/online', '/Agg', '/BI'];
   function createProxyConfig(config) {
     const result = {};
     config.forEach((key) => {

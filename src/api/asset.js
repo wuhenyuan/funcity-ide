@@ -1,8 +1,8 @@
 /*
  * @Author: your name
  * @Date: 2022-01-11 18:00:03
- * @LastEditTime: 2024-04-22 17:38:52
- * @LastEditors: su
+ * @LastEditTime: 2025-03-21 09:58:23
+ * @LastEditors: su su@frontop.cn
  * @Description: 大屏应用相关接口
  * @FilePath: \funcity-ide\src\api\asset.js
  */
@@ -17,7 +17,6 @@ const {
 } = process.env || {};
 const { WEB_APP_MINIO_BASE_URL, WEB_APP_MINIO_DEFAULT_PREFIX, WEB_APP_RESOURCE_BASE_URL } =
   window.webconfig || {};
-
 // 分组列表数据
 export const getAssetsGroup = (base = `/minioGroup`) =>
   request({
