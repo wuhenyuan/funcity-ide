@@ -394,7 +394,7 @@ watch(
           disabled: item.title === '复制'
         };
       });
-    } else if (n.name === '底图' && n.type === 'TileLayer') {
+    } else if (n.name === '底图' && n.type === 'TileLayer' && n.tileType === 'baseMap') {
       // 如果当前是底图且类型为 TileLayer，禁用“删除图层”按钮
       state.toolBag = state.toolBag.map((item) => ({
         ...item,

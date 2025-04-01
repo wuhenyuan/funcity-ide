@@ -473,7 +473,7 @@ const handleContentMenu = (e, node, data) => {
     if (!state.isActive || state.isActive !== data.id) handleClick(data, node);
     if (node.parent.data.areaCode) {
       state.dataTool[2].disabled = true;
-    } else if (node.data.type === 'TileLayer') {
+    } else if (node.data.type === 'TileLayer' && node.parent.data.name !== '我的数据') {
       if (node.data.name === '底图') state.dataTool[3].disabled = true;
       else state.dataTool[3].disabled = false;
       state.dataTool[2].disabled = true;
