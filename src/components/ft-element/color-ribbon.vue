@@ -46,11 +46,6 @@ const fillContent = ref();
 const currentColorBlock = ref('');
 let extra = '';
 const pointArr = reactive([]);
-// const state = reactive({
-//   sliderColor: null,
-//   sliderContentRibbon: null,
-//   sliderColorRibbon: null
-// });
 
 const sortPointArr = computed(() => {
   return [...pointArr].sort((a, b) => {
@@ -174,6 +169,7 @@ const colorPoint = {
   deletePoint(id) {
     // 删除色带中的缺失颜色的按钮
     const point = sliderContent.querySelector(`#point-${id}`);
+    if (!point) return;
     const points = sliderContent.querySelectorAll('.point');
     if (points.length <= 2) return;
     if (point) point.remove();
@@ -183,7 +179,7 @@ const colorPoint = {
     // 重新赋值extra为sliderContent中的内容
     extra = sliderContent.innerHTML;
     // 重新赋值activePoint
-    activePoint.value = pointArr[0].id;
+    // activePoint.value = pointArr[0].id;
   },
   // 色带按钮初始化
   initPoint(callback) {
@@ -285,6 +281,7 @@ const mouseAction = {
       if (!target.classList.contains('point')) return;
       event.preventDefault();
       event.stopPropagation();
+      // 右键且颜色点大于2 删除后重新赋值
       if (event.button === 2 && sortPointArr.value.length > 2) {
         colorPoint.deletePoint(activePoint.value);
         colorPoint.setBGColor();
