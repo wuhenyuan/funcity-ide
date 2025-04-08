@@ -33,6 +33,7 @@ class Heatmap3D {
     // this.eventBus = eventBus;
     this.markers = [];
     this._create(options.config, options.options);
+    this.toggle(options.config.enable);
   }
 
   /**
