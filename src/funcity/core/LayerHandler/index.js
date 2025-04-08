@@ -87,7 +87,7 @@ export default class LayerHandler {
               rightSideOptions,
               fileName: options.name,
               url: `${
-                this.viewer.funcity.options.prefix
+                this.viewer.funcity.options.prefix || options.minioUrl.includes('assets')
                   ? this.viewer.funcity.options.prefix
                   : 'version-test/'
               }${options.minioUrl}`,

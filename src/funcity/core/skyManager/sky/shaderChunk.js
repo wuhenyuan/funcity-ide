@@ -310,11 +310,11 @@ const float _EarthRadius = EarthBottomRadiusKm * KILOMETER_TO_METER;
 
 // These are per kilometer.
 uniform float gRayleighScatteringScale;//瑞利散射系数
-const float RayleighScatteringScaleFactor = 0.021;
+const float RayleighScatteringScaleFactor = 0.022;
 const vec3 RayleighScatteringScale = vec3(0.005802f, 0.013558f, 0.033100f);
 const float RayleighAbsorptionScale = 0.0;
 
-const float MieScatteringScaleFactor = 1.0;//米氏散射系数
+const float MieScatteringScaleFactor = 1.;//米氏散射系数
 uniform float gMieScatteringScale;
 const float MieAbsorptionScale = 1.0;//米氏吸收系数
 //FIXME 在UE中给的是0.000444f

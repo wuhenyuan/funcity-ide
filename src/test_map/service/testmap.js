@@ -163,7 +163,7 @@ export default class TestMap {
       //   depthWrite: false
       // });
       this.threeLayer.getThreeRenderer().shadowMap.enabled = true;
-      this.threeLayer.cameracontrol = controls;
+      // this.threeLayer.cameracontrol = controls;
       // this.addRiseCloud(this.threeLayer);
       // this.addSky(this.threeLayer);
       // this.addEffectPlane(this.threeLayer);
@@ -190,7 +190,7 @@ export default class TestMap {
       // const plane = new THREE.Mesh(geometry, material);
       // plane.position.set(threePosition.x, threePosition.y, threePosition.z);
       // scene.add(plane);
-      this.addLights();
+      // this.addLights();
       // this.skyboxLayer = new SkyBox({ map ,baseUrl: null}, {
       //   backgroundType: '天空盒',
       //   backgroundUrl: './images/skybox.jpg',
@@ -223,15 +223,15 @@ export default class TestMap {
     this.groupLayer = groupLayer;
     const glrender = groupLayer.getRenderer();
 
-    setInterval(() => {
-      const groundmesh = glrender._groundPainter.getRenderMeshes();
-      if (groundmesh) {
-        this.threeLayer.groundmesh = groundmesh;
-      }
-    }, 200);
+    // setInterval(() => {
+    //   const groundmesh = glrender._groundPainter.getRenderMeshes();
+    //   if (groundmesh) {
+    //     this.threeLayer.groundmesh = groundmesh;
+    //   }
+    // }, 200);
     // // this.add3dtiles();
     // this.addGltfMaker();
-    this.addGltfMaker();
+    // this.addGltfMaker();
   }
 
   addGltfMaker() {
