@@ -81,24 +81,29 @@ export default class LayerHandler {
               return st.type === curtype;
             })[0];
             let param = null;
-            const getDefaultParam = (options, filetype, rightSideOptions) => ({
-              ...options,
-              fileType: filetype,
-              rightSideOptions,
-              fileName: options.name,
-              url: `${
-                this.viewer.funcity.options.prefix || options.minioUrl.includes('assets')
-                  ? this.viewer.funcity.options.prefix
-                  : 'version-test/'
-              }${options.minioUrl}`,
-              // styleParams.dataType === 'polygon'
-              //   ? `version-test/${v.minioUrl}`
-              //   : `${this.viewer.baseUrl}version-test/${v.minioUrl}`,
-              type: 'geojson',
-              id: options.id,
-              enable: options.enable,
-              dataType: LayerHandler.getdataType(options)
-            });
+            const getDefaultParam = (options, filetype, rightSideOptions) => {
+              const assetsurl = this.viewer.funcity.options.prefix
+                ? this.viewer.funcity.options.prefix
+                : '';
+              return {
+                ...options,
+                fileType: filetype,
+                rightSideOptions,
+                fileName: options.name,
+                url: `${
+                  this.viewer.funcity.options.prefix || options.minioUrl.includes('assets')
+                    ? assetsurl
+                    : 'version-test/'
+                }${options.minioUrl}`,
+                // styleParams.dataType === 'polygon'
+                //   ? `version-test/${v.minioUrl}`
+                //   : `${this.viewer.baseUrl}version-test/${v.minioUrl}`,
+                type: 'geojson',
+                id: options.id,
+                enable: options.enable,
+                dataType: LayerHandler.getdataType(options)
+              };
+            };
 
             if (!curstyle && v.rightSideOptions) {
               const copyvrightSideOptions =
