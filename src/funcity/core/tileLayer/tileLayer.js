@@ -10,7 +10,9 @@ import * as maptalks from 'maptalks-gl';
 import { GUI } from 'dat.gui';
 import { generateRandom } from '../../utils/common';
 import Tools from '../../utils/Tools';
+// import { TileLayerThreeRenderer } from '../../lib/ft/maptalks-tilelayer-three';
 
+// maptalks.TileLayer.registerRenderer('three', TileLayerThreeRenderer);
 // 滤镜-canvas
 const tempCanvas = document.createElement('canvas');
 const getCanvas = () => {
@@ -253,6 +255,7 @@ class FTTileLayer {
       // depthMask: false,
       zIndex: (this.options.zIndex ?? this.options.rightSideOptions.zIndex) || 0,
       visible: this.options.enable
+      // renderer: 'three'
     };
     if (this.options.rightSideOptions.crs.includes('4326')) {
       opts.tileSystem = [1, -1, -180, 90];
@@ -302,6 +305,11 @@ class FTTileLayer {
     });
 
     this.tileLayer.addTo(this.viewer.groupLayer);
+
+    // threeload测试
+    // const threescene = this.viewer.threeLayer.getScene();
+    // const tileThreeRenderer = this.tileLayer.getRenderer();
+    // threescene.add(tileThreeRenderer.group);
   }
 
   generateCssFilter(params) {

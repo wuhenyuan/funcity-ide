@@ -116,6 +116,7 @@ export default class FtThreeHeatmap extends BaseObject {
     texture.dispose();
     this._createMesh(geometry, material);
     this.object3d.__parent = this;
+    this.object3d.renderOrder = -1;
     this.getObject3d().position.copy(this.getCenterPoint(style.altitude ? style.altitude : 5));
   }
 
@@ -194,6 +195,8 @@ export default class FtThreeHeatmap extends BaseObject {
       fragmentShader,
       transparent: true,
       uniformsNeedUpdate: true,
+      depthTest: false,
+      depthWrite: false,
       fog: false
     });
     const geometry = new PlaneGeometry(this.meshWidth, this.meshHeight);

@@ -1303,7 +1303,7 @@
                   <ft-slider-input
                     type="input"
                     :min="0"
-                    :max="500"
+                    :max="5000"
                     :step="1"
                     showInput
                     v-model="state.data.rightSideOptions.altitude"
