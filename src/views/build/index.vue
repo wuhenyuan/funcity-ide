@@ -945,7 +945,10 @@ const buildMethod = {
             state.layers.forEach((item) => {
               if (item.name !== '我的数据' && item.layers.length > 0) {
                 // 更新layers数据
-                buildMethod.initFuncityStyle(item.layers, item.name === '底图' ? 'base' : 'system');
+                buildMethod.initFuncityStyle(
+                  item.layers,
+                  item.name === 'fun地球' ? 'base' : 'system'
+                );
               }
             });
             // TODO 更新 全局设置

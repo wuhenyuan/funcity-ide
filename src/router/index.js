@@ -90,12 +90,12 @@ router.beforeEach((to, from, next) => {
     next('/404');
   }
   // 当前to.name 包含whiteList时，不校验
-  const isWhitelisted = whiteList.includes(to.name);
+  const isWhitelisted = whiteList?.includes(to.name);
   const isUnknownPage = !to.name && !to.path;
 
   if (isWhitelisted || (to.path === '/' && to.name === 'Login')) {
     next();
-  } else if ((to.name.includes('Login') || to.path === '/') && userName && token) {
+  } else if ((to.name?.includes('Login') || to.path === '/') && userName && token) {
     next('/display');
   } else if (isUnknownPage) {
     localStorage.clear();
