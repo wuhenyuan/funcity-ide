@@ -10,7 +10,7 @@ class ExportUtil {
   static exportConfig(config) {
     const layers = [];
     config.layers.forEach((lyr) => {
-      if (lyr.name === '底图') {
+      if (lyr.name === '底图' || lyr.name === 'fun地球') {
         lyr.layers.forEach((l) => {
           layers.push(l);
         });

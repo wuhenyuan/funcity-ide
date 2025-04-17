@@ -69,7 +69,7 @@ const sceneDialog = ref(null);
 const emits = defineEmits(['close', 'update']);
 const router = useRouter();
 const sceneModel = reactive({
-  sceneName: '',
+  sceneName: '未命名',
   groupId: -2,
   groupList: [
     { label: '全部场景', value: -2 },

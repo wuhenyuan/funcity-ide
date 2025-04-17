@@ -641,7 +641,7 @@ export const layerMenu = {
 export const layerList = {
   我的数据: 0,
   fun城市: 0,
-  底图: 0
+  fun地球: 0
 };
 
 // 默认显示的城市图层
