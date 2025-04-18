@@ -146,6 +146,7 @@ export class Funcity {
     const { viewpoint } = config;
     const map = new maptalks.Map(dom, {
       ...config.defaultView,
+      devicePixelRatio: window.devicePixelRatio,
       lights: {
         ...config.lights
       },
