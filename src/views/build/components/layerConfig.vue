@@ -1303,7 +1303,7 @@
                   <ft-slider-input
                     type="input"
                     :min="0"
-                    :max="5000"
+                    :max="5000000"
                     :step="1"
                     showInput
                     v-model="state.data.rightSideOptions.altitude"
@@ -1458,7 +1458,7 @@
                 <el-form-item label="热力图高度">
                   <ft-slider-input
                     :min="0"
-                    :max="5"
+                    :max="5000"
                     :step="0.1"
                     type="input"
                     showInput
