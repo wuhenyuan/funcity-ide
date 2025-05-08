@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-11-27 16:39:39
- * @LastEditTime: 2024-11-25 15:58:08
- * @LastEditors: su su@frontop.cn
+ * @LastEditTime: 2025-04-24 17:06:17
+ * @LastEditors: chris.c Chris.C@frontop.cn
  * @Description: 图层设置
  * @FilePath: \funcity-ide\src\views\build\components\layerConfig.vue
 -->
@@ -91,7 +91,7 @@
                     v-model="state.data.rightSideOptions.layerFormat"
                     :dic="imageType"
                     placeholder="请选择"
-                    @change="handleChange('layerFormat', state.data.rightSideOptions.layerFormat)"
+                    @change="handleChange('layerFormat', state.data)"
                   />
                 </el-form-item>
                 <el-form-item label="坐标系">
@@ -101,14 +101,14 @@
                     @change="handleChange('crs', state.data)"
                   />
                 </el-form-item>
-                <el-form-item label="token">
+                <!-- <el-form-item label="token">
                   <ft-input
                     type="textarea"
                     v-model="state.data.rightSideOptions.token"
                     placeholder="请输入token"
                     @change="handleChange('token', state.data.rightSideOptions.token)"
                   />
-                </el-form-item>
+                </el-form-item> -->
               </template>
               <template v-if="state.data.layerType === 'wms'">
                 <el-form-item label="url">

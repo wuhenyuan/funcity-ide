@@ -6,7 +6,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-11-29 15:54:21
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-10-16 16:43:38
+ * @LastEditTime: 2025-04-25 14:35:07
  * @Description:Funcity 根模块，用于挂载各个组件
  */
 /* eslint-disable class-methods-use-this */
@@ -217,9 +217,10 @@ export class Funcity {
       renderer.shadowMap.autoUpdate = true;
       renderer.shadowMap.needsUpdate = true;
       // renderer.outputColorSpace = SRGBColorSpace;
-      renderer.shadowMap.type = PCFSoftShadowMap;
-      renderer.toneMapping = ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1;
+      renderer.shadowMap.type = THREE.PCFShadowMap;
+      // renderer.shadowMap.type = PCFSoftShadowMap;
+      // renderer.toneMapping = ACESFilmicToneMapping;
+      // renderer.toneMappingExposure = 1;
 
       const scene = threeLayer.getScene();
       scene.up = new Vector3(0, 0, 1);
@@ -392,18 +393,6 @@ export class Funcity {
           if (config.viewpoint.isAutoRotate) {
             this.viewControl.autoRotate(config.viewpoint.isAutoRotate);
           }
-        });
-        // this.map.addEventListener('viewchange', () => {
-        //   console.log(1111);
-        // });
-        this.map.addEventListener('dragrotating', () => {
-          this.updateShadow();
-        });
-        this.map.addEventListener('moving', () => {
-          this.updateShadow();
-        });
-        this.map.addEventListener('zooming', () => {
-          this.updateShadow();
         });
         // 设置hdr
         this.envManager.setThreeHdr(config.ambient);
@@ -702,138 +691,6 @@ export class Funcity {
         resolveall();
       });
     });
-  }
-
-  updateShadow() {
-    const smallerZoom = 22;
-    const smallerWidth = 1.03;
-    const curzoom = this.map.getZoom();
-    if (curzoom < 14) {
-      this.overallLight.visible = false;
-      return;
-    }
-    const z = this.viewer.threeLayer.altitudeToVector3(1, 1).x;
-    const extent = this.viewer.map.getExtent();
-    const lefttop = this.viewer.threeLayer.coordinateToVector3([extent.xmin, extent.ymax], z);
-    const leftbottom = this.viewer.threeLayer.coordinateToVector3([extent.xmin, extent.ymin], z);
-    const righttop = this.viewer.threeLayer.coordinateToVector3([extent.xmax, extent.ymax], z);
-    const width = lefttop.distanceTo(righttop);
-    const height = lefttop.distanceTo(leftbottom);
-    let maxvalue = Math.max(width, height);
-    // if (maxvalue > 300) {
-    //   this.overallLight.visible = false;
-    //   return;
-    // }
-    const curmaxwidth = MathTool.calculatePowerOfTwo(smallerWidth, smallerZoom - curzoom) * 2;
-    maxvalue = maxvalue > curmaxwidth ? curmaxwidth : maxvalue;
-
-    // console.log(maxvalue);
-    const planewidth = maxvalue * 1.4;
-    const planGeometry = new THREE.PlaneGeometry(planewidth, planewidth);
-    const center = this.viewer.map.getCenter();
-    const centervec = this.viewer.threeLayer.coordinateToVector3([center.x, center.y], z);
-    const isupdate = this.calcShouldUpdate(maxvalue, centervec);
-    if (!isupdate) {
-      return;
-    }
-    // 更新灯光范围
-    if (this.overallLight) {
-      this.overallLight.visible = true;
-      this.overallLight.shadow.camera.left = -maxvalue;
-      this.overallLight.shadow.camera.right = maxvalue;
-      this.overallLight.shadow.camera.bottom = -maxvalue;
-      this.overallLight.shadow.camera.top = maxvalue;
-      this.overallLight.shadow.camera.updateProjectionMatrix();
-      this.lightHandler.lightUtils.setTargetPosition(this.overallLight, [center.x, center.y, z]);
-      this.overallLightConfig.target = [center.x, center.y, z];
-      this.lightHandler.updateLightTargetPosition(this.overallLightConfig, this.overallLight);
-      this.overallLight.target.updateWorldMatrix();
-    }
-    if (this.viewer.shadowplane) {
-      this.viewer.shadowplane.geometry = planGeometry;
-    } else {
-      const vertexShader = [
-        THREE.ShaderChunk.common,
-        THREE.ShaderChunk.bsdfs,
-        THREE.ShaderChunk.shadowmap_pars_vertex,
-        'void main() {',
-        THREE.ShaderChunk.beginnormal_vertex,
-        THREE.ShaderChunk.defaultnormal_vertex,
-
-        THREE.ShaderChunk.begin_vertex,
-        THREE.ShaderChunk.project_vertex,
-        THREE.ShaderChunk.worldpos_vertex,
-        THREE.ShaderChunk.shadowmap_vertex,
-        '}'
-      ].join('\n');
-      const uniforms = {
-        time: { type: 'f', value: 0 }
-      };
-      const fragmentShader = [
-        THREE.ShaderChunk.common,
-        THREE.ShaderChunk.packing,
-        THREE.ShaderChunk.bsdfs,
-        THREE.ShaderChunk.lights_pars_begin,
-        THREE.ShaderChunk.shadowmap_pars_fragment,
-        THREE.ShaderChunk.shadowmask_pars_fragment,
-        'uniform float opacity;',
-        'void main() {',
-        '	vec4 ambient = vec4(0.3, 0.3, 0.3, 1.0);',
-        '	vec3 col = vec3(getShadowMask());',
-        '	vec4 colors = ambient + vec4(col, opacity);',
-        '	gl_FragColor = vec4(1.-step(0.,1.-col.x),1.-step(0.,1.-col.x),1.-step(0.,1.-col.x),(1.-col.x)*0.6);',
-        '}'
-      ].join('\n');
-      const material = new THREE.ShaderMaterial({
-        side: THREE.DoubleSide,
-        uniforms: THREE.UniformsUtils.merge([
-          THREE.UniformsLib.fog,
-          THREE.UniformsLib.lights,
-          uniforms
-        ]),
-        vertexShader,
-        fragmentShader,
-        transparent: true,
-        uniformsNeedUpdate: true,
-        fog: true,
-        lights: true
-      });
-      const shadowplane = new THREE.Mesh(planGeometry, material);
-      shadowplane.castShadow = false;
-      shadowplane.receiveShadow = true;
-      const scene = this.viewer.threeLayer.getScene();
-      scene.add(shadowplane);
-      Object.defineProperty(this.viewer, 'shadowplane', {
-        value: shadowplane,
-        enumerable: false,
-        writable: false,
-        configurable: false
-      });
-      setInterval(() => {
-        material.uniforms.time.value += 0.01;
-      }, 100);
-    }
-    this.viewer.shadowplane.position.set(centervec.x, centervec.y, centervec.z);
-  }
-
-  calcShouldUpdate(maxvalue, center) {
-    if (!this.viewer.shadowplane) {
-      return true;
-    }
-    const formervalue = this.viewer.shadowplane.geometry.parameters.height;
-    if (formervalue / 1.7 > maxvalue) {
-      return true;
-    }
-    const formerCenter = this.viewer.shadowplane.position;
-    const longerDistance = Math.max(
-      Math.abs(formerCenter.x - center.x),
-      Math.abs(formerCenter.y - center.y)
-    );
-
-    if (longerDistance + maxvalue / 2 > (formervalue / 2) * 0.8) {
-      return true;
-    }
-    return false;
   }
 
   removeLayer(lyr) {

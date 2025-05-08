@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-12 16:53:13
- * @LastEditTime: 2024-01-19 14:49:18
- * @LastEditors: su
+ * @LastEditTime: 2025-04-24 17:07:14
+ * @LastEditors: chris.c Chris.C@frontop.cn
  * @Description: 瓦片图层
  * @FilePath: \funcity-ide\src\components\layer\components\tileLayer.vue
 -->
@@ -38,9 +38,9 @@
       <el-form-item label="坐标系" :rules="rules.isRequired" prop="crs">
         <el-input v-model="tileLayer.crs" placeholder="请输入坐标系"></el-input>
       </el-form-item>
-      <el-form-item label="token">
+      <!-- <el-form-item label="token">
         <el-input v-model="tileLayer.token" placeholder="请输入token"></el-input>
-      </el-form-item>
+      </el-form-item> -->
     </template>
     <template v-if="tileLayerType === 'wms'">
       <el-form-item label="url" :rules="rules.isRequired" prop="urlTemplate">

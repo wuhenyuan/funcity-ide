@@ -4,7 +4,7 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2023-11-28 14:36:33
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-10-14 15:36:02
+ * @LastEditTime: 2025-05-08 17:27:42
  * @FilePath: \funcity-ide\src\funcity\core\LayerHandler\index.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -14,9 +14,8 @@ import FTGeo3DTilesLayer from '../tileLayer/3dTilesLayer';
 import GeoLineLayer from '../vtLayer/geoLineLayer';
 import GeoPolygonLayer from '../vtLayer/GeoPolygonLayer';
 import GeoPointLayer from '../vtLayer/geoPointLayer';
-import FTTileLayer from '../tileLayer/tileLayer';
+import BaseTileLayer from '../tileLayer/BaseTileLayer';
 import FTWmsTileLayer from '../tileLayer/wmsTileLayer';
-import TerrainLayer from './TerrainLayer';
 import ModelLayer from './ModelLayer';
 import IndexDBCache from './indexDBCache';
 import { setMinioUrl } from '../../config';
@@ -25,6 +24,7 @@ import GuassainLayer from './GuassainLayer';
 import WeatherLayer from './WeatherLayer';
 import SpaceEffectsLayer from './spaceEffectsLayer';
 import { eventEmit, addEventListener } from '../eventHandle/eventHandle';
+import ThreeTerrainLayer from './ThreeTerrainLayer';
 
 export default class LayerHandler {
   constructor(viewer, styleList, options) {
@@ -304,7 +304,7 @@ export default class LayerHandler {
     switch (data.layerType) {
       case 'wmts':
         this.labor.tilelayers.push(
-          new FTTileLayer(this.viewer, {
+          new BaseTileLayer(this.viewer, {
             ...data,
             onload: () => {
               _this.curproecess += 1;
@@ -427,7 +427,7 @@ export default class LayerHandler {
     this.labor.gussainLabor = new GuassainLayer(this.viewer);
     this.labor.weatherLabor = new WeatherLayer(this.viewer);
     this.labor.SpaceEffectslabor = new SpaceEffectsLayer(this.viewer);
-    this.labor.terrainLabor = new TerrainLayer(this.viewer);
+    this.labor.terrainLabor = new ThreeTerrainLayer(this.viewer);
   }
 
   // 处理对图层的事件
@@ -547,11 +547,12 @@ export default class LayerHandler {
         this.toggleLayer(lyr, lyr.enable);
       });
     } else {
-      // let curlayer = layer;
-      // if (!layer.type) {
+      if (layer.type === 'TerrainService') {
+        this.labor.terrainLabor.toggle(isBool);
+        return;
+      }
       const curlayer = this.curLayers[layer.id];
       if (!curlayer) return;
-      // }
       switch (curlayer.type) {
         case 'TileLayer':
         case 'pointcloudlayer':
@@ -568,10 +569,6 @@ export default class LayerHandler {
           break;
         case '矢量切片':
           break;
-        case 'TerrainService':
-          this.getLaborByType(curlayer).toggle(isBool);
-          break;
-
         default:
           break;
       }

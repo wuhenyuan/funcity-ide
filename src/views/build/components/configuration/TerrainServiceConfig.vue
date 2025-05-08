@@ -8,14 +8,14 @@
         @change="handleChange('url', state.data.rightSideOptions.url, _)"
       />
     </el-form-item>
-    <el-form-item label="token">
+    <!-- <el-form-item label="token">
       <ft-input
         type="textarea"
         v-model="state.data.rightSideOptions.token"
         placeholder="请输入token"
         @change="handleChange('token', state.data.rightSideOptions.token, _)"
       />
-    </el-form-item>
+    </el-form-item> -->
   </el-collapse>
 </template>
 <script setup>

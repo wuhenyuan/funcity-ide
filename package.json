@@ -93,7 +93,8 @@
     "vue3-colorpicker": "^2.2.3",
     "vuedraggable": "^4.1.0",
     "vuex": "^4.0.0",
-    "watermark-js-plus": "^1.5.6"
+    "watermark-js-plus": "^1.5.6",
+    "maptalks-three-proxy": "file:./maptalks-three-proxy"
   },
   "devDependencies": {
     "@commitlint/cli": "^12.1.1",
