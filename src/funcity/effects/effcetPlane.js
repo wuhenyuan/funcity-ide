@@ -22,7 +22,7 @@ import {
   // RGBAFormat,
   // Group,
   // SRGBColorSpace
-} from '../lib/three144';
+} from 'three';
 import { setMinioUrl } from '../config';
 // import lightSpot from '../data/texture/lightSpot1.png';
 // import { MathTool } from '../utils';

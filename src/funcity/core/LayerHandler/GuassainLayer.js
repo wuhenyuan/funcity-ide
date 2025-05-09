@@ -1,7 +1,7 @@
 /* eslint-disable prefer-destructuring */
 import * as GaussianSplats3D from '@mkkellogg/gaussian-splats-3d';
+import { MathUtils } from 'three';
 import NormalMesh from '../entity/NormalMesh';
-import { MathUtils } from '../../lib/three144';
 
 /**
  * GuassainLayer 类用于在地图中管理高斯点云层的添加、更新、显示和移除。该类支持加载自定义配置的高斯点云数据。

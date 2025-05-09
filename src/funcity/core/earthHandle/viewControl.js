@@ -1,4 +1,4 @@
-import { Spherical } from '../../lib/three144';
+import { Spherical } from 'three';
 
 export default class FtEarthViewControl {
   constructor(map, earth) {

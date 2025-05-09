@@ -13,7 +13,7 @@ import SkyManager from '../../funcity/core/skyManager';
 // import { get } from '../../utils/http';
 import points from '../data/points.json';
 import GeoPolygon from '../../funcity/core/entity/polygon/GeoPolygon';
-import * as THREE from '../../funcity/lib/three144';
+import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import png01 from '../../funcity/data/map/01.png';
 import FtEarthHandle from './../../funcity/core/earthHandle';

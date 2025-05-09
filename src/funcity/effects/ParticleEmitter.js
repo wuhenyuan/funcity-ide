@@ -1,6 +1,6 @@
 import { BaseObject } from 'maptalks.three';
 import { Util } from 'maptalks-gl';
-import * as THREE from '../lib/three144';
+import * as THREE from 'three';
 import { SPE } from '../lib/SPE';
 import { setMinioUrl } from '../config';
 

@@ -7,7 +7,7 @@
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
 
-import { DataUtils, Matrix3, Matrix4, Vector3, Quaternion, Euler, Material } from '../lib/three144';
+import { DataUtils, Matrix3, Matrix4, Vector3, Quaternion, Euler, Material } from 'three';
 import { EPS, DirectY } from '../constants';
 // import Box3Mixin from '../object/box/Box3Mixin';
 import BaseUtils from './BaseUtils';

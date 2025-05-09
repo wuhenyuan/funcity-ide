@@ -11,11 +11,10 @@
 /* eslint-disable no-sequences */
 /* eslint-disable no-plusplus */
 /* eslint-disable no-unused-expressions */
-// import * as THREE from '@/funcity/lib/three144';
 
 import earcut from 'earcut';
 import * as maptalks from 'maptalks-gl';
-import * as THREE from '../../lib/three144';
+import * as THREE from 'three';
 // import BuildingWorker from 'web-worker:../../workers/buildingBuffer.worker.js';
 // import BuildingWorker from '../../workers/buildingBuffer.worker';
 // import { BaseObject } from 'maptalks.three';

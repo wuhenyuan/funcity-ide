@@ -2,8 +2,6 @@
 import { BaseObject } from 'maptalks.three';
 import * as maptalks from 'maptalks-gl';
 import earcut from 'earcut';
-import * as BufferGeometryUtils from '../lib/examples/jsm/utils/BufferGeometryUtils.js';
-import { Water } from '../lib/examples/jsm/objects/Water.js';
 import {
   TextureLoader,
   RepeatWrapping,
@@ -11,7 +9,9 @@ import {
   BufferAttribute,
   BufferGeometry,
   Vector3
-} from '../lib/three144';
+} from 'three';
+import * as BufferGeometryUtils from '../lib/examples/jsm/utils/BufferGeometryUtils.js';
+import { Water } from '../lib/examples/jsm/objects/Water.js';
 import { setMinioUrl } from '../config';
 
 function getSingleGeometry(polygon, layer, centerPt) {

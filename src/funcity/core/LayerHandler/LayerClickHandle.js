@@ -6,7 +6,7 @@
  * @LastEditTime: 2024-08-19 11:31:42
  */
 import { debounce } from 'lodash';
-import { Raycaster, Vector2, Vector3 } from '../../lib/three144';
+import { Raycaster, Vector2, Vector3 } from 'three';
 import { eventEmit } from '../eventHandle/eventHandle';
 import TransformControl from '../../effects/transformControls';
 

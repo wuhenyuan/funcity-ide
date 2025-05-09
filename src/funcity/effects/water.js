@@ -15,9 +15,9 @@
 // eslint-disable-next-line import/extensions
 import * as maptalks from 'maptalks-gl';
 import { BaseObject } from 'maptalks.three';
+import * as THREE from 'three';
 import { Water } from '../lib/examples/jsm/objects/Water2';
 import { setMinioUrl } from '../config';
-import * as THREE from '../lib/three144';
 
 // import { setMinioUrl } from '../config';
 

@@ -1,7 +1,7 @@
 /* eslint-disable prefer-destructuring */
 import * as GaussianSplats3D from '@mkkellogg/gaussian-splats-3d';
 import { BaseObject } from 'maptalks.three';
-import { MathUtils } from '../../../lib/three144';
+import { MathUtils } from 'three';
 
 class GuassainLayer extends BaseObject {
   constructor(viewer, options) {

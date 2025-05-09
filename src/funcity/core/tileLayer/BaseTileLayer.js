@@ -1,6 +1,6 @@
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { ThreeTileLayer } from 'maptalks-three-proxy';
-import { MeshBasicMaterial, MeshLambertMaterial } from '../../lib/three144';
+import { MeshBasicMaterial, MeshLambertMaterial } from 'three';
 import { generateRandom } from '../../utils/common';
 // import { GUI } from 'dat.gui';
 

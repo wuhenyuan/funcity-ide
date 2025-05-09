@@ -12,11 +12,11 @@
 
 import * as turf from '@turf/turf';
 import * as maptalks from 'maptalks-gl';
+import * as THREE from 'three';
 import BuildingBuffer from '../../../effects/geoutil/buildingbuffer';
 import PlanBuffer from '../../../effects/geoutil/planbuffer';
 import Building from '../../../effects/building';
 import { setMinioUrl } from '../../../config';
-import * as THREE from '../../../lib/three144';
 import Tools from '../../../utils/Tools';
 // import windowpng from '../../../../assets/images/map/windopng.jpg';
 import Ocean from '../../../effects/Ocean';

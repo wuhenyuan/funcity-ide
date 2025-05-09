@@ -11,7 +11,7 @@ import * as maptalks from 'maptalks-gl';
 import { BaseObject } from 'maptalks.three';
 
 // import * as THREE from '../lib/THREE.esm';
-import * as THREE from '../lib/three144';
+import * as THREE from 'three';
 import { GeoUtil } from './geoutil/index';
 import * as meshline from './meshline/main';
 

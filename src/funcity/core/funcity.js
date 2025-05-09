@@ -16,8 +16,9 @@ import { GroupGLLayer } from 'maptalks-gl';
 import { ThreeLayer } from 'maptalks.three';
 import TWEEN from '@tweenjs/tween.js';
 // import * as reshader from '@maptalks/reshader.gl';
+import { ACESFilmicToneMapping, PCFSoftShadowMap, Vector3 } from 'three';
+import * as THREE from 'three';
 import { addEventListener } from './eventHandle/eventHandle';
-import { ACESFilmicToneMapping, PCFSoftShadowMap, Vector3 } from '../lib/three144';
 import { Encrypt, Decrypt } from '../utils/crypto';
 import { mapConfig, sceneConfig } from '../config/default';
 import EnvManager from './EnvManager';
@@ -32,7 +33,6 @@ import LayerClickHandle from './LayerHandler/LayerClickHandle';
 import DrawTool from './interactive/DrawTool';
 import FTToolTips from '../effects/tooltips';
 import { MathTool } from '../utils';
-import * as THREE from '../lib/three144';
 
 // import FtEarth from './earthHandle/ftearth';
 // import TileMaskManager from './tileMaskManager';

@@ -1,10 +1,10 @@
 /* eslint-disable prefer-destructuring */
 
+import * as THREE from 'three';
 import ParticleEmitter from '../../effects/ParticleEmitter';
 import RiseCloudNode from '../../effects/RiseCloudNode';
 import SkyFlyLineNode from '../../effects/SkyFlyLineNode';
 import EffectPlane from '../../effects/effcetPlane';
-import * as THREE from '../../lib/three144';
 
 /**
  * SpaceEffectsLayer 类用于在地图中管理空间特效的添加、更新、显示和移除。该类支持加载预设的空间特效图层。

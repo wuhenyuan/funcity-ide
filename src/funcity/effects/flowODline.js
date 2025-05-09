@@ -9,7 +9,7 @@
  */
 import * as maptalks from 'maptalks-gl';
 import { BaseObject } from 'maptalks.three';
-import * as THREE144 from '../lib/three144';
+import * as THREE144 from 'three';
 import * as meshline from '../effects/meshline/main';
 import { GeoUtil } from './geoutil';
 
@@ -88,7 +88,10 @@ class FlowODLine extends BaseObject {
     if (!texture) {
       this.material.uniforms.time = { value: isRandom ? Math.random() : 0 };
       const mt = this.getLineMaterial(lineWidth, color);
-      this.material.vertexShader = this.material.vertexShader.replace('vUV = uv+offset;', 'vUV = uv;');
+      this.material.vertexShader = this.material.vertexShader.replace(
+        'vUV = uv+offset;',
+        'vUV = uv;'
+      );
       this.material.fragmentShader = mt.fragmentShader;
     }
   }
@@ -313,10 +316,8 @@ class FlowODLine extends BaseObject {
       return;
     }
     this.entity.children.forEach((item) => {
-      if (this.options.texture)
-        item.material.offset.x -= item.speed * 7 || 0.01;
-      else
-        item.material.uniforms.time.value += item.speed * 7 || 0.01;
+      if (this.options.texture) item.material.offset.x -= item.speed * 7 || 0.01;
+      else item.material.uniforms.time.value += item.speed * 7 || 0.01;
     });
   }
 }

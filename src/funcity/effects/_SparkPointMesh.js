@@ -9,7 +9,7 @@
  */
 import * as maptalks from 'maptalks-gl';
 import { BaseObject } from 'maptalks.three';
-import * as THREE144 from '../lib/three144';
+import * as THREE144 from 'three';
 import { GUI } from 'dat.gui';
 
 const vert = `
@@ -116,8 +116,8 @@ class SparkPointMesh extends BaseObject {
     const geometry = this.createGeometry(geojson);
     this.material = SparkPointMesh.createMaterial(options);
     this.material.onBeforeCompile = (shader) => {
-      console.log(shader)
-    }
+      console.log(shader);
+    };
     const mesh = new THREE144.Points(geometry, this.material);
     this.getObject3d().add(mesh);
     //set object3d position
@@ -140,7 +140,7 @@ class SparkPointMesh extends BaseObject {
       uCycle: 1,
       uHCycle: 1,
       uOpacity: 1,
-      uHeight: .5,
+      uHeight: 0.5,
       uMinR: 1,
       uBlur: 0.01,
       uTimeDiff: 0,
@@ -148,42 +148,42 @@ class SparkPointMesh extends BaseObject {
       opacity: 1,
       bloom: false,
       isRdSFloat: false,
-      isRdHFloat: false,
+      isRdHFloat: false
     };
-    gui.add(params, 'size', 0.1, 5000).onChange( (e) =>{
+    gui.add(params, 'size', 0.1, 5000).onChange((e) => {
       this.material.uniforms.size.value = e;
     });
-    gui.add(params, 'uCycle', 0, 20).onChange( (e) => {
+    gui.add(params, 'uCycle', 0, 20).onChange((e) => {
       this.material.uniforms.uCycle.value = e;
     });
-    gui.add(params, 'uHCycle', 0, 20).onChange( (e) => {
+    gui.add(params, 'uHCycle', 0, 20).onChange((e) => {
       this.material.uniforms.uHCycle.value = e;
     });
-    gui.add(params, 'uHeight', 0, 10).onChange( (e) => {
+    gui.add(params, 'uHeight', 0, 10).onChange((e) => {
       this.material.uniforms.uHeight.value = e;
     });
-    gui.add(params, 'uMinR', -1, 1).onChange( (e) => {
+    gui.add(params, 'uMinR', -1, 1).onChange((e) => {
       this.material.uniforms.uMinR.value = e;
     });
-    gui.add(params, 'uBlur', -1, 1).onChange( (e) => {
+    gui.add(params, 'uBlur', -1, 1).onChange((e) => {
       this.material.uniforms.uBlur.value = e;
     });
-    gui.add(params, 'uTimeDiff', -10, 10).onChange( (e) => {
+    gui.add(params, 'uTimeDiff', -10, 10).onChange((e) => {
       this.material.uniforms.uTimeDiff.value = e;
     });
-    gui.add(params, 'opacity', 0, 1).onChange( (e) => {
+    gui.add(params, 'opacity', 0, 1).onChange((e) => {
       this.material.uniforms.uOpacity.value = e;
     });
-    gui.add(params, 'sizeAttenuation').onChange( (e) => {
+    gui.add(params, 'sizeAttenuation').onChange((e) => {
       this.material.uniforms.sizeAttenuation.value = e;
     });
-    gui.add(params, 'isRdSFloat').onChange( (e) => {
+    gui.add(params, 'isRdSFloat').onChange((e) => {
       this.material.uniforms.isRdSFloat.value = e;
     });
-    gui.add(params, 'isRdHFloat').onChange( (e) => {
+    gui.add(params, 'isRdHFloat').onChange((e) => {
       this.material.uniforms.isRdHFloat.value = e;
     });
-    gui.add(params, 'bloom').onChange( (e) => {
+    gui.add(params, 'bloom').onChange((e) => {
       this.options.bloom = e;
     });
     gui.addColor(params, 'uColor').onChange((val) => {
@@ -200,15 +200,28 @@ class SparkPointMesh extends BaseObject {
   static createMaterial(options) {
     // const texture = new THREE.TextureLoader().load('圆点.png');
     // texture.flipY = true;
-    const { size, color, cycle, HCycle, opacity, heightFloat, minR, blur, timeDiff, sizeAttenuation, isRdSFloat, isRdHFloat } = options;
+    const {
+      size,
+      color,
+      cycle,
+      HCycle,
+      opacity,
+      heightFloat,
+      minR,
+      blur,
+      timeDiff,
+      sizeAttenuation,
+      isRdSFloat,
+      isRdHFloat
+    } = options;
     return new THREE.ShaderMaterial({
       uniforms: {
         size: { value: size || 90 },
         uColor: { value: new THREE.Color(color || 0xb6ffff) },
         // pointTexture: { value: texture },
         uTime: { value: 0.0 },
-        uCycle: { value: cycle || .5 },
-        uHCycle: { value: HCycle || .5 },
+        uCycle: { value: cycle || 0.5 },
+        uHCycle: { value: HCycle || 0.5 },
         uOpacity: { value: opacity || 1.0 },
         uHeight: { value: heightFloat || 0 },
         uMinR: { value: minR || 0.2 },
@@ -216,7 +229,7 @@ class SparkPointMesh extends BaseObject {
         uTimeDiff: { value: timeDiff || 0 },
         sizeAttenuation: { value: sizeAttenuation },
         isRdSFloat: { value: isRdSFloat },
-        isRdHFloat: { value: isRdHFloat },
+        isRdHFloat: { value: isRdHFloat }
       },
       vertexShader: vert,
       fragmentShader: frag,

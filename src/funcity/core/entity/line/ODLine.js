@@ -1,6 +1,6 @@
 // eslint-disable-next-line import/no-cycle
+import * as THREE from 'three';
 import FlowODLine from '../../../effects/flowODline';
-import * as THREE from '../../../lib/three144';
 import { setMinioUrl } from '../../../config';
 
 /**

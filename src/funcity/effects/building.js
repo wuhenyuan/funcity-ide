@@ -14,7 +14,7 @@
 
 import * as maptalks from 'maptalks-gl';
 import { BaseObject } from 'maptalks.three';
-import * as THREE from '../lib/three144';
+import * as THREE from 'three';
 // import { setMinioUrl } from '../config';
 
 export default class Building extends BaseObject {

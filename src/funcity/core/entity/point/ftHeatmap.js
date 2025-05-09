@@ -4,7 +4,7 @@ import {
   PlaneGeometry,
   Texture,
   LinearFilter,
-  sRGBEncoding,
+  SRGBColorSpace,
   DoubleSide,
   UniformsUtils,
   UniformsLib,
@@ -110,7 +110,7 @@ export default class FtThreeHeatmap extends BaseObject {
     const texture = new CanvasTexture(heatmapInstance._renderer.canvas);
     texture.minFilter = LinearFilter;
     texture.magFilter = LinearFilter;
-    texture.encoding = sRGBEncoding;
+    texture.colorSpace = SRGBColorSpace;
     const { material, geometry } = this.getShaderMesh(texture);
     texture.needsUpdate = true;
     texture.dispose();

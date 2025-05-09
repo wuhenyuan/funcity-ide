@@ -7,7 +7,7 @@ import {
   RepeatWrapping,
   Group,
   TextureLoader
-} from '../lib/three144';
+} from 'three';
 import { MathTool } from '../utils';
 import { BaseObject } from 'maptalks.three';
 import skyFlyLine from '../data/texture/skyFlyLine.png';

@@ -1,10 +1,4 @@
-import {
-  SphereGeometry,
-  Mesh,
-  RepeatWrapping,
-  TextureLoader,
-  MeshLambertMaterial
-} from '../../../lib/three144';
+import { SphereGeometry, Mesh, RepeatWrapping, TextureLoader, MeshLambertMaterial } from 'three';
 
 export default class EarthCloud {
   constructor(options) {

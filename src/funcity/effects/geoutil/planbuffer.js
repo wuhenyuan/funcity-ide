@@ -15,7 +15,7 @@
 import earcut from 'earcut';
 import * as maptalks from 'maptalks-gl';
 import * as maptalksthree from 'maptalks.three';
-import * as THREE from '../../lib/three144';
+import * as THREE from 'three';
 // import { BaseObject } from 'maptalks.three';
 // import { Static } from 'vue';
 // import { setMinioUrl } from '../config';

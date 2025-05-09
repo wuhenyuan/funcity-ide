@@ -1,4 +1,4 @@
-import * as THREE from '../../../lib/three144';
+import * as THREE from 'three';
 import * as BufferGeometryUtils from '../../../lib/examples/jsm/utils/BufferGeometryUtils';
 // import * as maptalks from 'maptalks-gl';
 import * as meshline from '../../../effects/meshline/main';

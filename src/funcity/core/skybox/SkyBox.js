@@ -8,9 +8,9 @@
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
 import { ThreeLayer } from 'maptalks.three';
+import * as THREE from 'three';
 import { strToJson } from '../../utils/util';
 
-import * as THREE from '../../lib/three144';
 import rightPng from '../../data/map/day1/right.jpg';
 import leftPng from '../../data/map/day1/left.jpg';
 import bottomPng from '../../data/map/day1/bottom.jpg';

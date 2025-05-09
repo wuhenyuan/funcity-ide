@@ -11,7 +11,7 @@
 // eslint-disable-next-line import/extensions
 import { RGBELoader } from '../lib/examples/jsm/loaders/RGBELoader.js';
 import { PolygonConfig, LineStringConfig, default3dStyle, MaptalksMvtTypes } from '../config/index';
-import * as THREE from '../lib/three144';
+import * as THREE from 'three';
 
 export default class Tools {
   /**

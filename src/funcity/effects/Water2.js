@@ -14,7 +14,7 @@ import {
   UniformsUtils,
   Vector2,
   Vector4
-} from '../lib/three144';
+} from 'three';
 import { Reflector } from '../lib/examples/jsm/objects/Reflector.js';
 import { Refractor } from '../lib/examples/jsm/objects/Refractor.js';
 // import normal1 from '../data/waterTexture/Water_1_M_Normal.jpg';

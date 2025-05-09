@@ -4,11 +4,10 @@
 /* eslint-disable no-sequences */
 /* eslint-disable no-plusplus */
 /* eslint-disable no-unused-expressions */
-// import * as THREE from '@/funcity/lib/three144';
 
 import * as maptalks from 'maptalks-gl';
 import { BaseObject } from 'maptalks.three';
-import * as THREE from '../lib/three144';
+import * as THREE from 'three';
 import * as BufferGeometryUtils from '../lib/examples/jsm/utils/BufferGeometryUtils.js';
 import { setMinioUrl } from '../config';
 

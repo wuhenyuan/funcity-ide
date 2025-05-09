@@ -9,7 +9,7 @@
  */
 import * as maptalks from 'maptalks-gl';
 import { BaseObject } from 'maptalks.three';
-import * as THREE144 from '../lib/three144';
+import * as THREE144 from 'three';
 import { GUI } from 'dat.gui';
 
 const vert = `
@@ -124,31 +124,31 @@ class SparkPointMesh extends BaseObject {
       uColor: 0xffffff,
       uCycle: 1,
       uOpacity: 1,
-      uHeight: .5,
+      uHeight: 0.5,
       uMinR: 1,
       uBlur: 0.01,
       sizeAttenuation: false,
       bloom: false
     };
-    gui.add(params, 'size', 0.1, 5000).onChange( (e) =>{
+    gui.add(params, 'size', 0.1, 5000).onChange((e) => {
       this.material.uniforms.size.value = e;
     });
-    gui.add(params, 'uCycle', 0, 20).onChange( (e) => {
+    gui.add(params, 'uCycle', 0, 20).onChange((e) => {
       this.material.uniforms.uCycle.value = e;
     });
-    gui.add(params, 'uHeight', 0, 10).onChange( (e) => {
+    gui.add(params, 'uHeight', 0, 10).onChange((e) => {
       this.material.uniforms.uHeight.value = e;
     });
-    gui.add(params, 'uMinR', 0, 20).onChange( (e) => {
+    gui.add(params, 'uMinR', 0, 20).onChange((e) => {
       this.material.uniforms.uMinR.value = e;
     });
-    gui.add(params, 'uBlur', -1, 1).onChange( (e) => {
+    gui.add(params, 'uBlur', -1, 1).onChange((e) => {
       this.material.uniforms.uBlur.value = e;
     });
-    gui.add(params, 'sizeAttenuation').onChange( (e) => {
+    gui.add(params, 'sizeAttenuation').onChange((e) => {
       this.material.uniforms.sizeAttenuation.value = e;
     });
-    gui.add(params, 'bloom').onChange( (e) => {
+    gui.add(params, 'bloom').onChange((e) => {
       this.options.bloom = e;
     });
     gui.addColor(params, 'uColor').onChange((val) => {

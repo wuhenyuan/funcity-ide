@@ -1,5 +1,5 @@
 /* eslint-disable no-bitwise */
-import { MathUtils } from '../lib/three144';
+import { MathUtils } from 'three';
 
 const EquatorialRadius = 6378137.0; // 赤道半径
 const EquatorialPerimeterHalf = 20037508.3427892; // 赤道一半周长

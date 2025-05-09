@@ -1,6 +1,6 @@
 import * as maptalks from 'maptalks-gl';
+import * as THREE144 from 'three';
 import { setMinioUrl } from '../../../config';
-import * as THREE144 from '../../../lib/three144';
 // import SparkPointMesh from '../../../effects/SparkPointMesh';
 import SparkPointMesh from '../../../effects/_SparkPointMesh';
 

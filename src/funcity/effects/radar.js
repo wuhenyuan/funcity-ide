@@ -9,7 +9,7 @@
  */
 import * as maptalks from 'maptalks-gl';
 import { BaseObject } from 'maptalks.three';
-import * as THREE144 from '../lib/three144';
+import * as THREE144 from 'three';
 
 /**
  * Radar 类，用于在Map中创建和管理一个雷达效果。

@@ -10,7 +10,7 @@ import {
   Group,
   Vector2,
   SRGBColorSpace
-} from '../../lib/three144';
+} from 'three';
 import Atmosphere from './effects/atmosphere';
 import AtmosphereInner from './effects/atmosphereInner';
 import EarthCloud from './effects/cloud';

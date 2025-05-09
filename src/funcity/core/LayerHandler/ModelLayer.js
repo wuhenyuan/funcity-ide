@@ -6,8 +6,8 @@
  * @FilePath: \funcity-ide\src\funcity\core\LayerHandler\ModelLayer.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
+import * as THREE from 'three';
 import Model from '../entity/model/Model';
-import * as THREE from '../../lib/three144';
 
 /**
  * ModelLayer 类用于管理三维模型层的加载、显示、更新以及移除操作。该类允许通过配置来初始化模型，并支持在地图视图中动态操作三维模型的显示状态和位置。

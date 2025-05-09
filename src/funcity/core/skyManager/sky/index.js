@@ -14,6 +14,7 @@ import {
   MeshBasicMaterial,
   ShaderMaterial,
   FloatType,
+  Texture,
   Clock,
   Vector2,
   Vector4,
@@ -22,7 +23,6 @@ import {
   CubeTextureLoader,
   MathUtils,
   EventDispatcher,
-  WebGLMultipleRenderTargets,
   RGBAFormat,
   RedFormat,
   AlwaysDepth,
@@ -1429,24 +1429,26 @@ class Cloud extends EventDispatcher {
   }
 
   createMultiRenderTarget(size, count, types, formats, names, generateDepthBuffer = false) {
-    const renderTarget = new WebGLMultipleRenderTargets(size.width, size.height, count);
-
+    // const renderTarget = new WebGLMultipleRenderTargets(size.width, size.height, count);
+    const renderTarget = new WebGLRenderTarget(size.width, size.height);
     renderTarget.depthBuffer = generateDepthBuffer;
+    const textures = [];
+    for (let i = 0, il = count; i < il; i++) {
+      textures[i] = new Texture();
+      textures[i].name = names[i];
 
-    for (let i = 0, il = renderTarget.texture.length; i < il; i++) {
-      renderTarget.texture[i].name = names[i];
+      textures[i].format = formats[i];
+      textures[i].type = types[i];
 
-      renderTarget.texture[i].format = formats[i];
-      renderTarget.texture[i].type = types[i];
+      textures[i].minFilter = LinearFilter;
+      textures[i].magFilter = LinearFilter;
+      textures[i].unpackAlignment = 1;
+      textures[i].wrapS = textures[i].wrapT = RepeatWrapping;
 
-      renderTarget.texture[i].minFilter = LinearFilter;
-      renderTarget.texture[i].magFilter = LinearFilter;
-      renderTarget.texture[i].unpackAlignment = 1;
-      renderTarget.texture[i].wrapS = renderTarget.texture[i].wrapT = RepeatWrapping;
-
-      renderTarget.texture[i].needsUpdate = true;
+      textures[i].needsUpdate = true;
     }
-
+    renderTarget.textures = textures;
+    renderTarget.texture = undefined;
     return renderTarget;
   }
 

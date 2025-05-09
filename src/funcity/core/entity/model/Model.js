@@ -9,10 +9,10 @@
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
 import { BaseObject } from 'maptalks.three';
+import * as THREE from 'three';
 import { GLTFLoader } from '../../../lib/examples/jsm/loaders/GLTFLoader.js';
 import { DRACOLoader } from '../../../lib/examples/jsm/loaders/DRACOLoader.js';
 import { setMinioUrl } from '../../../config';
-import * as THREE from '../../../lib/three144';
 
 export default class Model extends BaseObject {
   constructor(viewer, options) {

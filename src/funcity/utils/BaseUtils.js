@@ -1,4 +1,4 @@
-import { Color, ColorManagement, SRGBColorSpace, LinearSRGBColorSpace } from '../lib/three144';
+import { Color, ColorManagement, SRGBColorSpace, LinearSRGBColorSpace } from 'three';
 /**
  * @description base useful function
  */

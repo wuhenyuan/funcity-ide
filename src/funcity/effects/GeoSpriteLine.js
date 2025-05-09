@@ -10,8 +10,8 @@
  */
 import * as maptalks from 'maptalks-gl';
 import { BaseObject } from 'maptalks.three';
+import * as THREE144 from 'three';
 import * as BufferGeometryUtils from '../lib/examples/jsm/utils/BufferGeometryUtils.js';
-import * as THREE144 from '../lib/three144';
 import { GeoUtil } from './geoutil/index';
 import * as meshline from './meshline/main';
 // import meshline from './meshline/meshline';

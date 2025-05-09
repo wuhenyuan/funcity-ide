@@ -4,7 +4,7 @@ import {
   PlaneGeometry,
   Texture,
   LinearFilter,
-  sRGBEncoding,
+  SRGBColorSpace,
   DoubleSide,
   FrontSide,
   UniformsUtils,
@@ -299,7 +299,7 @@ export default class FtColHeatmap extends BaseObject {
     const texture = new CanvasTexture(this.heatmapInstance._renderer.canvas);
     texture.minFilter = LinearFilter;
     texture.magFilter = LinearFilter;
-    texture.encoding = sRGBEncoding;
+    texture.colorSpace = SRGBColorSpace;
     const uniforms = {
       heightMap: { value: texture },
       time: { type: 'f', value: 0 },

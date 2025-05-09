@@ -5,7 +5,7 @@ import {
   RepeatWrapping,
   TextureLoader,
   SRGBColorSpace
-} from '../../../lib/three144';
+} from 'three';
 import earthPic from '../../../../assets/texture/earth4k.png';
 
 // 大气层 泛光

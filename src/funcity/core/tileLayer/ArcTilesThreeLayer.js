@@ -8,9 +8,9 @@
  */
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { ThreeTileLayer } from 'maptalks-three-proxy';
+import { MeshLambertMaterial } from 'three';
 import { generateRandom } from '../../utils/common';
 import BaseTileLayer from './BaseTileLayer';
-import { MeshLambertMaterial } from '../../lib/three144';
 
 export default class ArcTileThreeLayer extends BaseTileLayer {
   constructor(viewer, options) {
