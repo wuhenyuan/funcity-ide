@@ -64,3 +64,33 @@ export const getOpenCity = (params, showLoading = false) => {
     config: { showLoading }
   });
 };
+// 新增三维场景用例
+export const addSceneTest = (data, showLoading = true) =>
+  request({
+    url: `${system}/city/api/save`,
+    method: 'post',
+    data,
+    config: { showLoading }
+  });
+// 更新三维场景用例
+export const updateSceneTest = (data, showLoading = true) =>
+  request({
+    url: `${system}/city/api/update`,
+    method: 'put',
+    data,
+    config: { showLoading }
+  });
+// 查询api用例列表
+export const getSceneTestList = (sceneId, type, showLoading = true) =>
+  request({
+    url: `${system}/city/api/list`,
+    method: 'get',
+    config: { showLoading }
+  });
+// 删除三维场景内的用例
+export const deleteSceneTest = ({ id }, showLoading = true) =>
+  request({
+    url: `${system}/city/api/delete/${id}/`,
+    method: 'delete',
+    config: { showLoading }
+  });

@@ -41,6 +41,17 @@ class ModelLayer {
     this.toggle(id, enable);
   }
 
+  copyLayerByConfig(config) {
+    const { index, newIndex } = config;
+    const currentModelConfig = this.resource[index].layerconfig;
+    currentModelConfig.id = newIndex;
+    Object.assign(currentModelConfig.rightSideOptions, config);
+    const model = new Model(this.viewer, currentModelConfig);
+    this.viewer.threeLayer.addMesh(model);
+    this.resource[newIndex] = model;
+    this.toggle(newIndex, currentModelConfig.enable);
+  }
+
   /**
    * 调整视图以适应三维模型层的范围。
    * @param {Object} config - 三维模型层的配置对象。
@@ -84,6 +95,10 @@ class ModelLayer {
     const curLayer = this.resource[id];
     if (!curLayer) return;
     curLayer.update(key, val);
+  }
+
+  getEntityById(id) {
+    return this.resource[id];
   }
 
   /**

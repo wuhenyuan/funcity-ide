@@ -134,13 +134,15 @@ const state = reactive({
   waterMark: {}
 });
 const getCameraView = () => {
-  state.mapCenter = window.funcity.map.getView();
-  const isChanged =
-    JSON.stringify(state.mapCenter) !== JSON.stringify(props.data.options.viewpoint.roams[0]);
-  if (!state.viewSaving && isChanged) {
-    emit('saveViewer', state.mapCenter);
-  }
-  window.funcity.defaultView = state.mapCenter;
+  window.fteEditor.communication('getMapViewer', {}, (view) => {
+    state.mapCenter = view;
+    const isChanged =
+      JSON.stringify(state.mapCenter) !== JSON.stringify(props.data.options.viewpoint.roams[0]);
+    if (!state.viewSaving && isChanged) {
+      emit('saveViewer', state.mapCenter);
+    }
+    window.threeMgr.viewer.app.defaultView = state.mapCenter;
+  });
 };
 
 const handleSave = (name, childName, val) => {

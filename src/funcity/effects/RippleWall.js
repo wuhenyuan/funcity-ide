@@ -100,7 +100,7 @@ export default class RippleWall extends BaseObject {
     if (fill) {
       const fillUrl = setMinioUrl(
         fill,
-        window.viewer ? window.viewer.baseUrl : window.funcity.viewer.baseUrl
+        window.viewer ? window.viewer.baseUrl : window.threeMgr.viewer.app.viewer.baseUrl
       );
       texture = new THREE.TextureLoader().load(fillUrl);
       texture.anisotropy = 16;

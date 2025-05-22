@@ -32,7 +32,8 @@ const isWatchZoom = ref(false);
 const store = useStore();
 const props = defineProps({
   targetMap: undefined,
-  bearing: { type: Number, default: 0 }
+  bearing: { type: Number, default: 0 },
+  isShowRight: { type: Boolean, default: false }
 });
 const bearing = computed(() => {
   return `rotate(${(props.bearing / 90) * 1.570796326794897}rad)`;
@@ -52,16 +53,20 @@ const state = reactive({
 });
 const mapControlStyle = computed(() => {
   return {
-    right: state.isFullscreen || window.location.pathname.includes('/cityView/') ? '20px' : '350px'
+    right:
+      state.isFullscreen || window.location.pathname.includes('/cityView/') || !props.isShowRight
+        ? '20px'
+        : '350px'
   };
 });
 const ErrorInfo = 'funcity is not found;';
 
 const bearingChange = (val) => {
-  const { funcity } = window;
-  if (!funcity) return new Error(ErrorInfo);
-  const { map } = funcity;
-  map.animateTo({ bearing: val });
+  const { fteEditor } = window;
+  if (!fteEditor) return new Error(ErrorInfo);
+  fteEditor.communication('animateBearing', { bearing: val });
+  // const { map } = funcity;
+  // map.animateTo({ bearing: val });
   return true;
 };
 const toggleFullScreen = () => {
@@ -83,21 +88,24 @@ const toggleFullScreen = () => {
   }
 };
 const zoom = (val) => {
-  const { funcity } = window;
-  if (!funcity) return new Error(ErrorInfo);
-  const { map } = funcity;
-  map.setZoom(map.getZoom() + val);
+  const { fteEditor } = window;
+  if (!fteEditor) return new Error(ErrorInfo);
+  window.fteEditor.communication('setMapZoom', { zoom: val });
+
+  // const { map } = funcity;
+  // map.setZoom(map.getZoom() + val);
   return true;
 };
 const defaultScene = () => {
-  const { funcity } = window;
-  if (!funcity) return new Error(ErrorInfo);
-  const { map, defaultView } = funcity;
-  if (map && defaultView) {
-    map.animateTo(funcity.defaultView, {
-      duration: 1000
-    });
-  }
+  const { fteEditor } = window;
+  if (!fteEditor) return new Error(ErrorInfo);
+  window.fteEditor.communication('animateDefaultScene', {});
+  // const { map, defaultView } = funcity;
+  // if (map && defaultView) {
+  //   map.animateTo(funcity.defaultView, {
+  //     duration: 1000
+  //   });
+  // }
   return true;
 };
 const handleClick = (e) => {
@@ -124,12 +132,12 @@ const handleClick = (e) => {
       break;
     case '测量距离':
       if (e.isActive) {
-        window.funcity.drawTool.startDistanceTool();
+        window.fteEditor.communication('startDistanceTool', () => {});
       }
       break;
     case '测量面积':
       if (e.isActive) {
-        window.funcity.drawTool.startAreaTool();
+        window.fteEditor.communication('startAreaTool', () => {});
       }
       break;
     default:
@@ -212,7 +220,7 @@ onBeforeUnmount(() => {
   background-color: #232630;
   // padding-left: 12px;
   padding: 0 12px;
-  transition: all 0.5s ease;
+  transition: all 0.8s ease-in-out;
 
   .list-item {
     cursor: pointer;

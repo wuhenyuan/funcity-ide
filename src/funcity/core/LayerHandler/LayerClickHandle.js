@@ -9,6 +9,7 @@ import { debounce } from 'lodash';
 import { Raycaster, Vector2, Vector3 } from 'three';
 import { eventEmit } from '../eventHandle/eventHandle';
 import TransformControl from '../../effects/transformControls';
+import FTGeo3DTilesLayer from '../tileLayer/3dTilesLayer';
 
 export default class LayerClickHandle {
   constructor(viewer) {
@@ -20,6 +21,7 @@ export default class LayerClickHandle {
     this.raycaster = new Raycaster();
     this.camera = viewer.threeLayer.getCamera();
     this.activeInfo = null;
+    this.tilesLayer = [];
     this.transformControls = new TransformControl(
       this.camera,
       this.layer,
@@ -87,21 +89,39 @@ export default class LayerClickHandle {
     const dom =
       document.querySelector('.maptalks-canvas-layer') ||
       document.querySelector('.ftcity-canvas-layer');
+    const isFullscreen =
+      document.fullscreenElement ||
+      document.webkitFullscreenElement ||
+      document.mozFullScreenElement ||
+      document.msFullscreenElement;
     dom.addEventListener(
       'click',
       debounce((e) => {
         if (!this.enable || this.moving) return;
+        this.tilesLayer = [];
         this.pointer = new Vector2();
         this.pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
-        this.pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+        this.pointer.y =
+          -(
+            (e.clientY - (isFullscreen ? 0 : 60)) /
+            (window.innerHeight - (isFullscreen ? 0 : 60))
+          ) *
+            2 +
+          1;
+        this.pointerOffset = { x: e.offsetX, y: e.clientY - (isFullscreen ? 0 : 60) };
+        this.pointerEvent = e;
         this.initMeshes();
         this.activeMeshChose();
+        this.tilesLayerClick();
+        this.modelPointClick();
+        this.getTilesLayers();
         // fire ft-click
         const params = {
           x: e.x,
           y: e.y,
           offsetX: e.offsetX,
-          offsetY: e.offsetY
+          offsetY: e.offsetY,
+          event: e
         };
         this.layer.map.fire('ft-click', params);
       }, 200)
@@ -145,33 +165,151 @@ export default class LayerClickHandle {
     return find(mesh);
   }
 
+  static getActualHeight(point) {
+    const geoDistance = 100;
+    const position = window.viewer.threeLayer.vector3ToCoordinate(point);
+    const vector = window.viewer.threeLayer.altitudeToVector3(geoDistance, geoDistance, [
+      position.x,
+      position.y,
+      0
+    ]);
+    const xSize = Math.max(vector.x, vector.y, vector.z);
+    return (point.z * geoDistance) / xSize;
+  }
+
   // 射线拾取模型
   activeMeshChose() {
     // if (!this.canChose) return;
     this.raycaster.setFromCamera(this.pointer, this.camera);
     const intersects = this.raycaster.intersectObjects(this.meshes);
     if (intersects[0]) {
+      // 处理拾取点高度，适配GeoJSON
+      const height = LayerClickHandle.getActualHeight(intersects[0].point);
+      const coordinate = this.viewer.threeLayer.vector3ToCoordinate(intersects[0].point);
       const parentMesh = LayerClickHandle.getParentObject(intersects[0].object);
       const { cid } = parentMesh;
-      const { id, layertype, name, userData } = intersects[0].object;
-      if (
-        (layertype === 'modelLayer' || parentMesh.name === 'gaussian') &&
-        this.viewer.showType !== 'view'
-      ) {
-        this.transformControls.controls.attach(parentMesh);
-        this.transformControls.controls.enabled = true;
-      }
+      const { layertype, name, userData } = intersects[0].object;
       this.activeInfo = {
-        layerId: cid,
-        id,
+        id: cid,
+        type: intersects[0].object?.type ?? 'Model',
         name:
           layertype === 'modelLayer' || parentMesh.name === 'gaussian'
             ? parentMesh.children[0].name
             : name,
-        options: userData
+        options: userData,
+        coordinate
       };
-      eventEmit('sendInfo', this.activeInfo);
-    } else this.transformControls.controls.detach();
+      this.tilesLayer.push({
+        options: this.activeInfo,
+        parentMesh,
+        distance: intersects[0].distance,
+        position: [coordinate.x, coordinate.y, height]
+      });
+    }
+    this.transformControls.controls.detach();
+    return null;
+  }
+
+  // 倾斜摄影模型点击事件
+  tilesLayerClick() {
+    const tilesLayers = this.viewer.groupLayer
+      .getLayers()
+      .filter((item) => item.type !== 'ThreeLayer' && item.getJSONType() === 'Geo3DTilesLayer');
+    const closestTile = tilesLayers.reduce(
+      (closest, layer) => {
+        const pick = layer.identifyAtPoint(this.pointerOffset);
+        if (!pick?.[0]) return closest;
+        const tilesPosition = new Vector3(pick[0].point[0], pick[0].point[1], pick[0].point[2]);
+        const distance = this.viewer.threeLayer.getCamera().position.distanceTo(tilesPosition);
+        if (!closest.distance || distance < closest.distance) {
+          return {
+            distance,
+            layer,
+            pick: pick[0]
+          };
+        }
+        return closest;
+      },
+      { distance: null, layer: null, pick: null }
+    );
+    if (closestTile.layer && closestTile.pick) {
+      const activeInfo = {
+        distance: closestTile.distance,
+        options: {
+          type: 'geo3dTiles',
+          layer: closestTile.layer,
+          id: closestTile.layer._id,
+          options: {
+            ...closestTile.layer.options
+          }
+        }
+      };
+      this.tilesLayer.push(activeInfo);
+    }
+  }
+
+  // 模型点点击事件
+  modelPointClick() {
+    const tilesLayers = this.viewer.groupLayer
+      .getLayers()
+      .filter((item) => item.type !== 'ThreeLayer' && item.getJSONType() === 'GLTFLayer');
+    const closestPoint = tilesLayers.reduce(
+      (closest) => {
+        if (!this.pointerEvent?.gltfPickingInfo) return closest;
+        const markers = Object.values(this.pointerEvent.gltfPickingInfo);
+        if (!markers?.[0]) return closest;
+        const position = new Vector3(...markers[0].point);
+        const distance = this.viewer.threeLayer.getCamera().position.distanceTo(position);
+        if (!closest.distance || distance < closest.distance) {
+          const { data } = markers[0];
+          return {
+            distance,
+            options: {
+              layer: data._layer,
+              type: 'ModelPoint',
+              options: { ...data.options.symbol, id: data.layer },
+              coordinate: markers[0].coordinate,
+              distance
+            }
+          };
+        }
+        return closest;
+      },
+      { distance: null, info: null }
+    );
+    if (closestPoint.options) {
+      this.tilesLayer.push(closestPoint);
+    }
+  }
+
+  static findMinDistanceObject(objects) {
+    if (!Array.isArray(objects) || objects.length === 0) {
+      return null;
+    }
+    return objects.reduce((minObj, currentObj) => {
+      return currentObj.distance < minObj.distance ? currentObj : minObj;
+    });
+  }
+
+  getTilesLayers() {
+    const minObj = LayerClickHandle.findMinDistanceObject(this.tilesLayer);
+    if (!minObj) return;
+    this.activeInfo = minObj.options;
+    const layer = this.viewer.groupLayer.getLayer(minObj.options.id);
+    switch (this.activeInfo.type) {
+      case 'Model':
+        if (this.viewer.showType !== 'view') {
+          this.transformControls.controls.attach(minObj.parentMesh);
+          this.transformControls.controls.enabled = true;
+        }
+        break;
+      case 'geo3dTiles':
+        FTGeo3DTilesLayer.highlight('id', [this.activeInfo.id], { color: '#ffeeff' }, layer);
+        break;
+      default:
+        break;
+    }
+    eventEmit('sendInfo', this.activeInfo);
   }
 
   // 拾取线

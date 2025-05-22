@@ -39,6 +39,7 @@ class ODLine {
     this.lyr = lyr;
     this.eventBus = eventBus;
     this.lineStrings = options.lineStrings;
+    this.layerconfig = options.config;
     this.configs = {
       maxZoom: options.config.rightSideOptions.maxZoom,
       minZoom: options.config.rightSideOptions.minZoom,
@@ -57,7 +58,7 @@ class ODLine {
       texture = new THREE.TextureLoader().load(
         setMinioUrl(
           config.odFill,
-          window.viewer ? window.viewer.baseUrl : window.funcity.viewer.baseUrl
+          window.viewer ? window.viewer.baseUrl : window.threeMgr.viewer.app.viewer.baseUrl
         )
       );
       texture.anisotropy = 16;

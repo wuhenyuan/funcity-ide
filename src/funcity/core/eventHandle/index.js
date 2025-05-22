@@ -223,8 +223,8 @@ export default class EventHandle {
     };
   }
 
-  switchLayerVisible(list, callback) {
-    list.forEach((lyr) => {
+  switchLayerVisible(jsonData, callback) {
+    jsonData.list.forEach((lyr) => {
       this.layerHandler.toggleLayer(lyr, lyr.enable);
     });
     if (callback) callback();

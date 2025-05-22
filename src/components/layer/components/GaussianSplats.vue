@@ -33,13 +33,13 @@ const tilesLayerForm = reactive({
 const handleSubmit = () => {
   GaussianSplatsForm.value.validate((flag) => {
     if (!flag) return;
-    const { funcity } = window;
     const defaultData = DataGenerator.generateGaussianDefault(tilesLayerForm);
-    const mapCenter = funcity.map.getCenter();
-    defaultData.rightSideOptions.position = [mapCenter.x, mapCenter.y, 0];
-    store.commit('updateActiveField', {
-      fields: ['layerInfo'],
-      values: [{ name: '高斯溅射', data: defaultData }]
+    window.fteEditor.communication('getMapCenter', {}, (center) => {
+      defaultData.rightSideOptions.position = [center.x, center.y, 0];
+      store.commit('updateActiveField', {
+        fields: ['layerInfo'],
+        values: [{ name: '高斯溅射', data: defaultData }]
+      });
     });
   });
 };

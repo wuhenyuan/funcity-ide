@@ -39,8 +39,8 @@ export default class SkyFlyLineNode extends BaseObject {
       ...baseOpt,
       ...options,
       layer: threelayer,
-      maxZoom: options.rightSideOptions.maxZoom,
-      minZoom: options.rightSideOptions.minZoom
+      maxZoom: options.rightSideOptions?.maxZoom ?? options.maxZoom,
+      minZoom: options.rightSideOptions?.minZoom ?? options.minZoom
     };
     super(curOpt);
     this.isSpaceEffectNode = true; // 标识
@@ -200,7 +200,7 @@ export default class SkyFlyLineNode extends BaseObject {
     this.lineLenght = lineLength;
     this.imgUrl = setMinioUrl(
       imgurl,
-      window.viewer ? window.viewer.baseUrl : window.funcity.viewer.baseUrl
+      window.viewer ? window.viewer.baseUrl : window.threeMgr.viewer.app.viewer.baseUrl
     );
     this.numMap = new Array(this.lineNum);
 

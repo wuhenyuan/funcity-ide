@@ -9,6 +9,7 @@
 <template>
   <div class="fun-container">
     <mapTop
+      ref="mapTopRef"
       :data="state.cloudData"
       @click="handleMenu"
       v-if="state.cloudData"
@@ -32,7 +33,11 @@
         @click="handleRangeClick"
         :style="{ left: state.layerDrawer ? '320px' : '20px' }"
       />
-      <mapControl :targetMap="state.targetMap" :bearing="bearing" />
+      <mapControl
+        :targetMap="state.targetMap"
+        :bearing="bearing"
+        :isShowRight="state.propertyDrawer"
+      />
       <div class="mapInfo flex flex-center" v-if="state.mapCenter">
         <div class="lot">经度：{{ state.mapCenter.center[0] }}</div>
         <div class="lat">纬度：{{ state.mapCenter.center[1] }}</div>
@@ -121,10 +126,15 @@
     v-if="state.showPayment"
     @closeDialog="state.showPayment = false"
   />
+  <interfaceDebugger
+    @closeDrawer="handleCloseDebugger"
+    :drawer-show="state.showInterfaceDebugger"
+    v-model="state.showInterfaceDebugger"
+  />
 </template>
 
 <script setup>
-import { onMounted, reactive, watch, ref, onBeforeUnmount, nextTick, computed } from 'vue';
+import { onMounted, reactive, watch, ref, onBeforeUnmount, nextTick, computed, provide } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useStore } from 'vuex';
 import html2canvas from 'html2canvas';
@@ -154,12 +164,11 @@ import {
 import { cityScenePublish } from '@/api/visual';
 import { cityStyleList, cityStyleChat } from '@/api/style';
 import { formatDate, uuid, mergeData } from '@/utils/util';
-import { downloadBase64Image, base64ToFile, exportFileJSON } from '@/utils/file';
+import { downloadBase64Image, base64ToFile, exportFileJSON, registerJs } from '@/utils/file';
 import { getActive, setActive } from '@/utils/auth';
 import useFrontToMap from '@/hooks/useFrontToMap';
-import { ceil, round } from 'lodash';
-// eslint-disable-next-line import/named
-import { addEventListener, event } from '@/funcity/core/eventHandle/eventHandle';
+import { ceil, debounce, round } from 'lodash';
+import { addEventListener } from '@/funcity/core/eventHandle/eventHandle';
 import {
   PointGeojsonRightOptions,
   LineGeojsonRightOptions,
@@ -172,6 +181,7 @@ import projectSetting from '@/components/layer/projectSetting.vue';
 import { getRoleRight } from '@/api/login';
 import { roleEquitiesMessage } from '@/option/applicationConfig';
 import paymentDialog from '@/components/layer/paymentDialog.vue';
+import interfaceDebugger from '@/views/build/components/interfaceDebugger/interfaceDebugger.vue';
 import * as funcityIde from '../../funcity';
 // 全局代理的数据
 const dom = ref();
@@ -180,6 +190,9 @@ const route = useRoute();
 const store = useStore();
 const list = layerList;
 const menu = layerMenu;
+let fteApp = null;
+const fte = ref(null);
+provide('fteEditor', fte);
 
 const state = reactive({
   isSceneStatus: false,
@@ -223,6 +236,8 @@ const state = reactive({
   beginnerGuide: false,
   // 项目设置显隐
   showProjectSetting: false,
+  // 接口调试器显隐
+  showInterfaceDebugger: false,
   // 支付弹窗显隐
   showPayment: false,
   // 地图相关
@@ -262,90 +277,122 @@ const handleStartDriver = () => {
 
 const handleSaveViewer = (val) => {
   let mapCenter;
-  // eslint-disable-next-line no-prototype-builtins
-  if (val && val.hasOwnProperty('longitude')) {
-    mapCenter = {
-      center: [val.longitude, val.latitude],
-      bearing: val.rotation,
-      zoom: val.scalingLevels,
-      pitch: Number(val.pitch)
+  window.fteEditor.communication('getMapViewer', {}, (view) => {
+    // eslint-disable-next-line no-prototype-builtins
+    if (val && val.hasOwnProperty('longitude')) {
+      mapCenter = {
+        center: [val.longitude, val.latitude],
+        bearing: val.rotation,
+        zoom: val.scalingLevels,
+        pitch: Number(val.pitch)
+      };
+    } else {
+      mapCenter = view;
+    }
+    state.maptalksMap.options.viewpoint.roams[0] = {
+      ...state.maptalksMap.options.viewpoint.roams[0],
+      ...mapCenter
     };
-  } else mapCenter = window.funcity.map.getView();
-  state.maptalksMap.options.viewpoint.roams[0] = {
-    ...state.maptalksMap.options.viewpoint.roams[0],
-    ...mapCenter
-  };
-  const params = {
-    name: 'options',
-    type: 'maptalksMap',
-    moduleId: state.id ?? store.state.active.sceneId,
-    config: JSON.stringify({
-      ...state.maptalksMap.options,
-      updatedTime: formatDate()
-    }),
-    updatedTime: formatDate(),
-    historyName: '保存默认视角',
-    stateId: store.state.active.updateActiveState.tableId || 0
-  };
-  getAllCityLayersEdit(params);
+    const params = {
+      name: 'options',
+      type: 'maptalksMap',
+      moduleId: state.id ?? store.state.active.sceneId,
+      config: JSON.stringify({
+        ...state.maptalksMap.options,
+        updatedTime: formatDate()
+      }),
+      updatedTime: formatDate(),
+      historyName: '保存默认视角',
+      stateId: store.state.active.updateActiveState.tableId || 0
+    };
+    getAllCityLayersEdit(params);
+  });
 };
 
 // funcity方法
 const funcityMethod = {
   init: (params) => {
-    const funcity = new funcityIde.Funcity(
-      dom.value,
-      params,
-      process.env.VITE_APP_MINIO_BASE_URL,
-      state.cityResult,
-      {
-        onloadprocess: (num) => {
-          if (state.loadingProcess !== num) {
-            state.loadingProcess = num;
-            if (num === 1) {
-              const config = window.funcity.layersConfig;
-              const customData = state.layers.find((item) => item.dataType === 'custom');
-              if (customData && !config.find((item) => item.dataType === 'custom')) {
-                state.layers = [customData, ...config];
-              } else {
-                state.layers = config;
-              }
-              state.isAddCity = false;
+    // eslint-disable-next-line no-use-before-define
+    fteApp.initService({
+      container: dom.value,
+      jsonData: {
+        params,
+        baseUrl: process.env.VITE_APP_MINIO_BASE_URL,
+        cityResult: state.cityResult,
+        config: {
+          onloadprocess: (num) => {
+            if (state.loadingProcess !== num) {
+              state.loadingProcess = num;
+              if (num === 1) {
+                const config = window.threeMgr.viewer.funcity.layersConfig;
+                const customData = state.layers.find((item) => item.dataType === 'custom');
+                if (customData && !config.find((item) => item.dataType === 'custom')) {
+                  state.layers = [customData, ...config];
+                } else {
+                  state.layers = config;
+                }
+                state.isAddCity = false;
 
-              window.loading.hideLoading();
-              state.loadingProcess = 0;
-              return;
+                window.loading.hideLoading();
+                state.loadingProcess = 0;
+                return;
+              }
+              window.loading.showLoading({ progress: round(num * 100) });
             }
-            window.loading.showLoading({ progress: round(num * 100) });
-          }
-        },
-        showType: 'edit'
+          },
+          showType: 'edit'
+        }
       }
-    );
+    });
+    // const funcity = new funcityIde.Funcity(
+    //   dom.value,
+    //   params,
+    //   process.env.VITE_APP_MINIO_BASE_URL,
+    //   state.cityResult,
+    //   {
+    //     onloadprocess: (num) => {
+    //       if (state.loadingProcess !== num) {
+    //         state.loadingProcess = num;
+    //         if (num === 1) {
+    //           const config = window.threeMgr.viewer.app.layersConfig;
+    //           const customData = state.layers.find((item) => item.dataType === 'custom');
+    //           if (customData && !config.find((item) => item.dataType === 'custom')) {
+    //             state.layers = [customData, ...config];
+    //           } else {
+    //             state.layers = config;
+    //           }
+    //           state.isAddCity = false;
+
+    //           window.loading.hideLoading();
+    //           state.loadingProcess = 0;
+    //           return;
+    //         }
+    //         window.loading.showLoading({ progress: round(num * 100) });
+    //       }
+    //     },
+    //     showType: 'edit'
+    //   }
+    // );
+    const { funcity } = window.threeMgr.viewer;
     const { map, envManager } = funcity;
     // 传值
     state.envData = envManager;
     state.targetMap = map;
     map.on('zooming zoomend', (e) => {
-      state.mapCenter.zoom = e.to !== undefined ? e.to : window.funcity.map.getZoom();
+      state.mapCenter.zoom = e.to !== undefined ? e.to : funcity.map.getZoom();
     });
-    window.funcity = funcity;
-    Object.defineProperty(window.funcity, 'eventEmit', {
-      value: event,
-      writable: false,
-      configurable: false
-    });
+    window.threeMgr.viewer.app = funcity;
     return funcity;
   },
   resetLayerThree: (params) => {
-    if (!window.funcity) return;
+    if (!window.threeMgr.viewer.app) return;
     const curCityLayer = params.layers.filter((item) => {
       return item.name === 'fun城市';
     })[0];
-    window.funcity.resetLayerThree(curCityLayer);
+    window.threeMgr.viewer.app.resetLayerThree(curCityLayer);
   },
   switchScene: (params) => {
-    window.funcity.eventHandle.switchScene({
+    window.threeMgr.viewer.app.eventHandle.switchScene({
       environment: state.environment,
       maptalksMap: state.maptalksMap,
       layers: params.layers || state.layers
@@ -424,7 +471,7 @@ const buildMethod = {
   },
   // 获取geojson图层配置数据
   getLayerConfig: (layerInfo) => {
-    const { map, layerHandler } = window.funcity;
+    const { map, layerHandler } = window.threeMgr.viewer.app;
     const type = layerInfo?.data?.type || layerInfo?.type || layerInfo?.name;
     if (!map) return '地图未初始化';
     const handle = {
@@ -468,20 +515,21 @@ const buildMethod = {
   // 获取获取所有树列表
   initScene: (params) => {
     const funcity = funcityMethod.init(params);
-    addEventListener('sendInfo', (res) => {
-      const labels = [...document.getElementsByClassName('node-label')];
-      if (labels) {
-        labels.forEach((tag) => {
-          if (
-            tag.innerText === res.name &&
-            tag.id === `${res.layerId}` &&
-            store.state.active.layerActive.id !== res.layerId
-          ) {
-            tag.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-          }
-        });
-      }
-    });
+    // funcity.eventEmit = eventEmitter;
+    // addEventListener('sendInfo', (res) => {
+    //   const labels = [...document.getElementsByClassName('node-label')];
+    //   if (labels) {
+    //     labels.forEach((tag) => {
+    //       if (
+    //         tag.innerText === res.name &&
+    //         tag.id === `${res.layerId}` &&
+    //         store.state.active.layerActive.id !== res.layerId
+    //       ) {
+    //         tag.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    //       }
+    //     });
+    //   }
+    // });
     // 开发环境挂载
     if (import.meta.env.DEV) {
       window.map = funcity.map;
@@ -489,9 +537,12 @@ const buildMethod = {
     state.mapCenter = funcity.map.getView();
     const mapDom = document.getElementById('map-container');
     // 实时更新经纬度以及指北针角度
-    mapDom.addEventListener('mousemove', () => {
-      state.mapCenter = funcity.map.getView();
-    });
+    mapDom.addEventListener(
+      'mousemove',
+      debounce(() => {
+        state.mapCenter = funcity.map.getView();
+      }, 0)
+    );
   },
   // 重置fun城市效果数据
   initFuncityStyle: (data, dataType) => {
@@ -839,7 +890,7 @@ const buildMethod = {
         values: ['', selected]
       });
 
-      window.funcity.removeLayer(selected);
+      window.threeMgr.viewer.app.removeLayer(selected);
 
       state.layers = state.layers.reduce((acc, item) => {
         // eslint-disable-next-line no-param-reassign
@@ -907,7 +958,7 @@ const buildMethod = {
   // 新增城市图层
   addCityLayers: (params) => {
     try {
-      if (!window.funcity) {
+      if (!window.threeMgr.viewer.app) {
         console.error('Funcity未初始化');
         return;
       }
@@ -917,7 +968,7 @@ const buildMethod = {
         console.warn('未找到fun城市图层');
         return;
       }
-      const layers = window.funcity.addCityLayers(curCityLayer);
+      const layers = window.threeMgr.viewer.app.addCityLayers(curCityLayer);
       // 更新layers数据
       buildMethod.initFuncityStyle(layers, 'system');
       store.commit('updateActiveField', {
@@ -940,8 +991,8 @@ const buildMethod = {
           fields: ['needRole'],
           values: [result.needRole]
         });
-        if (window.funcity && window.funcity.map) {
-          window.funcity.switchStyle(state, state.layers, state.cityResult, () => {
+        if (window.threeMgr.viewer.app && window.threeMgr.viewer.app.map) {
+          window.threeMgr.viewer.app.switchStyle(state, state.layers, state.cityResult, () => {
             state.layers.forEach((item) => {
               if (item.name !== '我的数据' && item.layers.length > 0) {
                 // 更新layers数据
@@ -1200,6 +1251,9 @@ const handleMenu = async (params) => {
     case '效果模板':
       state.activeMenu = state.activeMenu === 'effect' ? 'scene' : 'effect';
       break;
+    case '接口调试器':
+      state.showInterfaceDebugger = !state.showInterfaceDebugger;
+      break;
     case '导出场景':
       exportFileJSON(
         {
@@ -1379,54 +1433,81 @@ watch(
     if (n) state.environment.skyType = n;
   }
 );
+
+const mapTopRef = ref(null);
+
 onMounted(() => {
-  window.loading.showLoading({ progress: 1 });
-  nextTick(async () => {
-    // 保存当前场景id
-    state.id = Number(route.params.id);
-    buildMethod.getLayersRelationList();
-    store.commit('updateActiveField', {
-      fields: ['sceneId'],
-      values: state.id
-    });
+  window.funcityIde = funcityIde;
+  window.ftthree = funcityIde.ftthree;
+  // eslint-disable-next-line no-undef
+  registerJs('/cdn/map/fteApp.js')
+    .then(() => {
+      fteApp = new window.fteApp.App('city');
+      fte.value = fteApp;
+      window.fteEditor = fteApp;
+      // eslint-disable-next-line sonarjs/no-identical-functions
+      nextTick(async () => {
+        // 保存当前场景id
+        state.id = Number(route.params.id);
+        buildMethod.getLayersRelationList();
+        store.commit('updateActiveField', {
+          fields: ['sceneId'],
+          values: state.id
+        });
 
-    addEventListener('sendDataProps', (res) => {
-      if (!res.dataType) return;
-      state[`${res.dataType}Key`] = Object.values(res.dataProps).map((item) => ({
-        label: item,
-        value: item
-      }));
+        // eslint-disable-next-line sonarjs/no-identical-functions
+        addEventListener('sendDataProps', (res) => {
+          if (!res.dataType) return;
+          state[`${res.dataType}Key`] = Object.values(res.dataProps).map((item) => ({
+            label: item,
+            value: item
+          }));
+        });
+        // eslint-disable-next-line sonarjs/no-identical-functions
+        addEventListener('openGuide', (payload) => {
+          switch (payload) {
+            case 'cityGuide':
+              state.beginnerGuide = true;
+              break;
+            case 'editorGuide':
+              localStorage.setItem(
+                'showGuide',
+                JSON.stringify({ addCityGuide: true, editorGuide: true })
+              );
+              window.cityGuideDriver?.setSteps(state.stepsEditorGuide);
+              window.cityGuideDriver?.drive();
+              break;
+            default:
+              console.log('Unknown payload value:', payload);
+              break;
+          }
+        });
+      });
+    })
+    .catch((err) => {
+      console.log(err);
+      // this.$message.error('js注册失败');
     });
-
-    addEventListener('openGuide', (payload) => {
-      switch (payload) {
-        case 'cityGuide':
-          state.beginnerGuide = true;
-          break;
-        case 'editorGuide':
-          localStorage.setItem(
-            'showGuide',
-            JSON.stringify({ addCityGuide: true, editorGuide: true })
-          );
-          window.cityGuideDriver?.setSteps(state.stepsEditorGuide);
-          window.cityGuideDriver?.drive();
-          break;
-        default:
-          console.log('Unknown payload value:', payload);
-          break;
-      }
-    });
-  });
 });
-
 onBeforeUnmount(() => {
   state.id = null;
-  if (window.funcity) {
-    window.funcity.remove();
+  if (window.threeMgr.viewer.app) {
+    window.threeMgr.viewer.app.remove();
     localStorage.removeItem('thumbnail_url');
   }
   window.loading.hideLoading();
 });
+
+const handleCloseDebugger = ({ closeMenu }) => {
+  state.showInterfaceDebugger = false;
+  if (closeMenu && mapTopRef.value) {
+    mapTopRef.value.resetActiveHead();
+    mapTopRef.value.updateRightMenuActive();
+    state.propertyDrawer = true;
+  }
+  // 重载FunCity
+  window.fteEditor.communication('reloadCity');
+};
 </script>
 
 <style lang="scss" scoped>
@@ -1544,5 +1625,18 @@ onBeforeUnmount(() => {
   div {
     padding-right: 20px;
   }
+}
+.follow-text {
+  position: fixed;
+  pointer-events: none;
+  user-select: none;
+  z-index: 9999;
+  padding: 2px 4px;
+  background-color: rgba(0, 0, 0, 0.7);
+  color: white;
+  border-radius: 4px;
+  font-size: 14px;
+  transition: opacity 0.3s;
+  opacity: 1;
 }
 </style>

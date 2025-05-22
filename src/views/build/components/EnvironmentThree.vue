@@ -1002,7 +1002,7 @@ const handleChange = (name, key, config, historyName) => {
   const envData = ref(props.envData);
   if (name === 'lights') {
     result = Object.values(state[name]).map((item) => item);
-    window.funcity.lightHandler.update(key, config);
+    window.fteEditor.communication('updateLights', { key, config });
   } else {
     // 单独处理天空盒图片
     if (key === 'backgroundUrl') {

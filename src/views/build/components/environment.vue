@@ -452,13 +452,12 @@ const handleChange = (item, subItem, name) => {
 
       // 视角单独处理
       if (name === 'viewsConfig') {
-        const { viewControl } = window.funcity;
-        if (viewControl) {
-          try {
-            viewControl[item] = state[name][item];
-          } catch (error) {
-            console.log('error', error);
-          }
+        const { fteEditor } = window;
+        if (fteEditor) {
+          fteEditor.communication('setViewControlProps', {
+            key: item,
+            value: state[name][item]
+          });
         }
       } else if (name !== 'options') {
         const model = subItem ? state[name][item.model][subItem.model] : state[name][item.model];
@@ -466,11 +465,12 @@ const handleChange = (item, subItem, name) => {
           envData.value[itemName][subItemName] = model;
         }
         if (state.sceneActiveTabs === '特效') {
-          const { postEffect } = window.funcity;
-          postEffect.updateSceneConfig({
-            [item.model]: JSON.parse(JSON.stringify(state[name][item.model]))
-          });
-          // postEffect[item.model] = JSON.parse(JSON.stringify(state[name][item.model]));
+          const { fteEditor } = window;
+          if (fteEditor) {
+            fteEditor.communication('updatePostEffect', {
+              [item.model]: JSON.parse(JSON.stringify(state[name][item.model]))
+            });
+          }
         }
       }
       // 通知更新历史记录
@@ -483,33 +483,40 @@ const handleChange = (item, subItem, name) => {
 };
 // 获取相机当前视角
 const getCameraView = (type) => {
-  const { funcity } = window;
-  if (funcity) {
-    const cache = funcity.map.getView();
-    if (type === 'add') {
-      cache.gap = 0;
-      cache.duration = 1.5;
-      // 视角漫游数新增
-      state.viewsConfig.roams.push(cache);
-      romesTabsName.value.push(
-        `视角${Number(romesTabsName.value[romesTabsName.value.length - 1].slice(2)) + 1}`
-      );
-    } else if (type === 'reset') {
-      state.viewsConfig.roams[state.romasTabsIndex] = {
-        ...state.viewsConfig.roams[state.romasTabsIndex],
-        ...cache
-      };
-    }
-    // eslint-disable-next-line prefer-destructuring
-    window.funcity.defaultView = state.viewsConfig.roams[0];
-    handleUpdate();
+  const { fteEditor } = window;
+  if (fteEditor) {
+    fteEditor.communication('getMapViewer', {}, (view) => {
+      const cache = view;
+      if (type === 'add') {
+        cache.gap = 0;
+        cache.duration = 1.5;
+        // 视角漫游数新增
+        state.viewsConfig.roams.push(cache);
+        romesTabsName.value.push(
+          `视角${Number(romesTabsName.value[romesTabsName.value.length - 1].slice(2)) + 1}`
+        );
+      } else if (type === 'reset') {
+        state.viewsConfig.roams[state.romasTabsIndex] = {
+          ...state.viewsConfig.roams[state.romasTabsIndex],
+          ...cache
+        };
+      }
+      window.fteEditor.communication('setDefaultView', state.viewsConfig.roams[0]);
+      handleUpdate();
+    });
   }
 };
 // 视角漫游操作
 const handleRomas = (params) => {
   switch (params) {
     case 'play':
-      window.funcity.viewControl.flyViews(state.viewsConfig.roams);
+      // eslint-disable-next-line no-case-declarations
+      const jsonData = {
+        roams: state.viewsConfig.roams
+      };
+      window.fteEditor.communication('roamingCamera', jsonData, () => {
+        // console.log(result);
+      });
       break;
     case 'add':
       getCameraView('add');

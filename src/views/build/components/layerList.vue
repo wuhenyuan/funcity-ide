@@ -237,7 +237,7 @@ const layers = {
       { ...result, stateId: store.state.active.updateActiveState.tableId || 0 },
       false
     );
-    window.funcity.layerHandler.toggleLayer(params, params.enable);
+    window.fteEditor.communication('toggleLayer', params);
   },
   mapLayers: (e) => {
     return e.data.layers.map((item) => {
@@ -348,7 +348,9 @@ const handleClick = (e, node) => {
 // 点击定位
 const handlePosition = (params, node) => {
   // eslint-disable-next-line no-unused-expressions
-  params && window.funcity.layerHandler.fitExtentToLayer(params);
+  if (params) {
+    window.fteEditor.communication('setExtentToLayer', params, () => {}, params.id);
+  }
   if (state.isMouseId === params.id) return;
   handleClick(params, node);
 };

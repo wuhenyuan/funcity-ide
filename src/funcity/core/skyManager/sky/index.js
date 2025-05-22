@@ -462,53 +462,53 @@ export default class Sky extends EventDispatcher {
     let starsUrls = [
       setMinioUrl(
         path + 'stars/stars_px' + format,
-        window.viewer ? window.viewer.baseUrl : window.funcity.viewer.baseUrl
+        window.viewer ? window.viewer.baseUrl : window.threeMgr.viewer.app.viewer.baseUrl
       ),
       setMinioUrl(
         path + 'stars/stars_nx' + format,
-        window.viewer ? window.viewer.baseUrl : window.funcity.viewer.baseUrl
+        window.viewer ? window.viewer.baseUrl : window.threeMgr.viewer.app.viewer.baseUrl
       ),
       setMinioUrl(
         path + 'stars/stars_py' + format,
-        window.viewer ? window.viewer.baseUrl : window.funcity.viewer.baseUrl
+        window.viewer ? window.viewer.baseUrl : window.threeMgr.viewer.app.viewer.baseUrl
       ),
       setMinioUrl(
         path + 'stars/stars_ny' + format,
-        window.viewer ? window.viewer.baseUrl : window.funcity.viewer.baseUrl
+        window.viewer ? window.viewer.baseUrl : window.threeMgr.viewer.app.viewer.baseUrl
       ),
       setMinioUrl(
         path + 'stars/stars_pz' + format,
-        window.viewer ? window.viewer.baseUrl : window.funcity.viewer.baseUrl
+        window.viewer ? window.viewer.baseUrl : window.threeMgr.viewer.app.viewer.baseUrl
       ),
       setMinioUrl(
         path + 'stars/stars_nz' + format,
-        window.viewer ? window.viewer.baseUrl : window.funcity.viewer.baseUrl
+        window.viewer ? window.viewer.baseUrl : window.threeMgr.viewer.app.viewer.baseUrl
       )
     ];
     let moonUrls = [
       setMinioUrl(
         path + 'moon/moon_px' + format,
-        window.viewer ? window.viewer.baseUrl : window.funcity.viewer.baseUrl
+        window.viewer ? window.viewer.baseUrl : window.threeMgr.viewer.app.viewer.baseUrl
       ),
       setMinioUrl(
         path + 'moon/moon_nx' + format,
-        window.viewer ? window.viewer.baseUrl : window.funcity.viewer.baseUrl
+        window.viewer ? window.viewer.baseUrl : window.threeMgr.viewer.app.viewer.baseUrl
       ),
       setMinioUrl(
         path + 'moon/moon_py' + format,
-        window.viewer ? window.viewer.baseUrl : window.funcity.viewer.baseUrl
+        window.viewer ? window.viewer.baseUrl : window.threeMgr.viewer.app.viewer.baseUrl
       ),
       setMinioUrl(
         path + 'moon/moon_ny' + format,
-        window.viewer ? window.viewer.baseUrl : window.funcity.viewer.baseUrl
+        window.viewer ? window.viewer.baseUrl : window.threeMgr.viewer.app.viewer.baseUrl
       ),
       setMinioUrl(
         path + 'moon/moon_pz' + format,
-        window.viewer ? window.viewer.baseUrl : window.funcity.viewer.baseUrl
+        window.viewer ? window.viewer.baseUrl : window.threeMgr.viewer.app.viewer.baseUrl
       ),
       setMinioUrl(
         path + 'moon/moon_nz' + format,
-        window.viewer ? window.viewer.baseUrl : window.funcity.viewer.baseUrl
+        window.viewer ? window.viewer.baseUrl : window.threeMgr.viewer.app.viewer.baseUrl
       )
     ];
     const starts = cubeTextureLoader.load(starsUrls);
@@ -1350,7 +1350,7 @@ class Cloud extends EventDispatcher {
     loader.load(
       setMinioUrl(
         path + 'perlinNoise.icon',
-        window.viewer ? window.viewer.baseUrl : window.funcity.viewer.baseUrl
+        window.viewer ? window.viewer.baseUrl : window.threeMgr.viewer.app.viewer.baseUrl
       ),
       (t) => {
         let texture = new Uint8Array(t.image.data);
@@ -1373,7 +1373,7 @@ class Cloud extends EventDispatcher {
     loader.load(
       setMinioUrl(
         path + 'worleyNoise.icon',
-        window.viewer ? window.viewer.baseUrl : window.funcity.viewer.baseUrl
+        window.viewer ? window.viewer.baseUrl : window.threeMgr.viewer.app.viewer.baseUrl
       ),
       (t) => {
         let texture = new Uint8Array(t.image.data);
@@ -1396,19 +1396,19 @@ class Cloud extends EventDispatcher {
     this._owenScrambledNoise = loader.load(
       setMinioUrl(
         path + 'owenScrambledNoise.png',
-        window.viewer ? window.viewer.baseUrl : window.funcity.viewer.baseUrl
+        window.viewer ? window.viewer.baseUrl : window.threeMgr.viewer.app.viewer.baseUrl
       )
     );
     this._rankingTile8SPP = loader.load(
       setMinioUrl(
         path + 'rankingTile8SPP.png',
-        window.viewer ? window.viewer.baseUrl : window.funcity.viewer.baseUrl
+        window.viewer ? window.viewer.baseUrl : window.threeMgr.viewer.app.viewer.baseUrl
       )
     );
     this._scramblingTile8SPP = loader.load(
       setMinioUrl(
         path + 'scramblingTile8SPP.png',
-        window.viewer ? window.viewer.baseUrl : window.funcity.viewer.baseUrl
+        window.viewer ? window.viewer.baseUrl : window.threeMgr.viewer.app.viewer.baseUrl
       )
     );
 

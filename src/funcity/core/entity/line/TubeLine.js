@@ -35,6 +35,7 @@ class TubeLine {
    */
   constructor(viewer, options, data) {
     this.viewer = viewer;
+    this.layerconfig = options;
     this.create(options, data);
   }
 

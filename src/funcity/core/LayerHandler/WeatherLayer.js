@@ -105,6 +105,10 @@ class WeatherLayer {
     this.viewer.threeLayer.removeMesh(model);
     delete this.resource[id];
   }
+
+  getEntityById(id) {
+    return this.resource[id];
+  }
 }
 
 export default WeatherLayer;

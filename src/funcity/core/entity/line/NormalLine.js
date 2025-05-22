@@ -41,6 +41,7 @@ class NormalLine {
    */
   constructor(lyr, options, eventBus) {
     this.lyr = lyr;
+    this.layerconfig = options.config;
     this.eventBus = eventBus;
     this.configs = {
       maxZoom: options.config.rightSideOptions.maxZoom,
@@ -184,7 +185,7 @@ class NormalLine {
       texture = new THREE.TextureLoader().load(
         setMinioUrl(
           config.fill,
-          window.viewer ? window.viewer.baseUrl : window.funcity.viewer.baseUrl
+          window.viewer ? window.viewer.baseUrl : window.threeMgr.viewer.app.viewer.baseUrl
         )
       );
       texture.anisotropy = 16;
@@ -258,7 +259,10 @@ class NormalLine {
         return;
       }
       const texture = new THREE.TextureLoader().load(
-        setMinioUrl(val, window.viewer ? window.viewer.baseUrl : window.funcity.viewer.baseUrl)
+        setMinioUrl(
+          val,
+          window.viewer ? window.viewer.baseUrl : window.threeMgr.viewer.app.viewer.baseUrl
+        )
       );
       texture.anisotropy = 16;
       texture.wrapS = THREE.RepeatWrapping;

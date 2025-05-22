@@ -72,6 +72,7 @@ class FTTileLayer {
     this.viewer = viewer;
     this.map = viewer.map;
     this.options = JSON.parse(JSON.stringify(options));
+    this.layerconfig = this.options;
     this.tileLayer = null;
     this.added = false;
     this.initlayer(options);

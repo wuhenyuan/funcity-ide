@@ -6,28 +6,13 @@
  * @LastEditors: chris.c Chris.C@frontop.cn
  * @LastEditTime: 2024-12-12 11:08:34
  */
-
-import '@maptalks/transcoders.draco';
-// eslint-disable-next-line import/no-extraneous-dependencies
-import '@maptalks/transcoders.crn';
-// eslint-disable-next-line import/no-extraneous-dependencies
-import '@maptalks/transcoders.ktx2';
-
 import { Geo3DTilesLayer } from 'maptalks-gl';
-
-// import { throttle } from 'lodash';
+import '@maptalks/transcoders.draco';
+import '@maptalks/transcoders.crn';
+import '@maptalks/transcoders.ktx2';
 import { eventEmit } from '../eventHandle/eventHandle';
 import { generateRandom } from '../../utils/common';
 import Tools from '../../utils/Tools';
-
-// export const formatColor = (rgb) => {
-//   if (typeof rgb === 'string') {
-//     const match = rgb.match(/^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/);
-//     return [Number(match[1]) / 255, Number(match[2]) / 255, Number(match[3]) / 255];
-//   }
-//   const [r, g, b] = rgb.map((colorPart) => Math.round(colorPart * 255));
-//   return `rgb(${r}, ${g}, ${b})`;
-// };
 
 /**
  * @class FTGeo3DTilesLayer
@@ -59,8 +44,9 @@ class FTGeo3DTilesLayer {
     this.viewer = viewer;
     this.map = viewer.map;
     this.options = JSON.parse(JSON.stringify(options));
+    this.layerconfig = this.options;
     this.opts = null;
-    this.layer = null;
+    this.layer = {};
     this.initOpts();
     this.initLayer(options);
   }
@@ -75,7 +61,6 @@ class FTGeo3DTilesLayer {
         {
           url,
           heightOffset,
-          // ambientLight,
           maximumScreenSpaceError,
           environmentExposure: 1,
           unlit: false
@@ -83,14 +68,14 @@ class FTGeo3DTilesLayer {
       ]
     };
     this.styleConfig = this.options.rightSideOptions.styleConfig;
-    // eslint-disable-next-line no-unused-expressions
-    // this.styleConfig.fillType === 'string'
-    //   ? (this.styleConfig.filterArr = this.styleConfig.filterArrString)
-    //   : (this.styleConfig.filterArr = this.styleConfig.filterArrNumber);
     if (options) {
       this.remove();
       this.initLayer(this.opts);
     }
+  }
+
+  getEntityById(id) {
+    return this.layer[id];
   }
 
   /**
@@ -110,37 +95,18 @@ class FTGeo3DTilesLayer {
         this.opts.services[0][key] = value;
       }
     }
-    this.layer = new Geo3DTilesLayer(this.options.id || generateRandom(), this.opts);
-    this.layer.userdata = this.options;
-    this.ftClickHandler = (e) => {
-      const cp = { x: e.offsetX, y: e.offsetY };
-      const pick = this.layer.identifyAtPoint(cp);
-      if (pick[0]) {
-        console.log(pick);
-        eventEmit('sendInfo', { ...pick[0], options: this.options });
-        // console.log(pick[0]);
-        // this.highlight('id', [pick[0].data.id], { color: '#ffeeff' });
-      }
-    };
-    this.viewer.map.removeEventListener('ft-click', this.ftClickHandler);
-    this.viewer.map.addEventListener('ft-click', this.ftClickHandler);
-
+    const layer = new Geo3DTilesLayer(this.options.id || generateRandom(), this.opts);
+    layer.userdata = this.options;
     if (options.onload) {
       options.onload();
     }
-    this.layer.castomClick = (e) => {
+    layer.castomClick = (e) => {
       console.log(e);
       eventEmit('sendInfo', e);
     };
-    this.layer.addTo(this.viewer.groupLayer);
+    layer.addTo(this.viewer.groupLayer);
+    this.layer[this.options.id] = layer;
     this.switchVisible(options.enable);
-    // this.showUserStyle = this.styleConfig.enable;
-    // this.layer.once(
-    //   'tileload',
-    //   throttle(() => {
-    //     this.updateMeshes(this.showUserStyle);
-    //   }, 5000)
-    // );
   }
 
   /**
@@ -148,7 +114,7 @@ class FTGeo3DTilesLayer {
    * @param {boolean} isShow - 是否显示图层
    */
   switchVisible(isShow) {
-    this.layer.setOptions({
+    this.layer[this.options.id].setOptions({
       visible: isShow
     });
   }
@@ -157,9 +123,9 @@ class FTGeo3DTilesLayer {
    * 移除图层
    */
   remove() {
-    this.viewer.groupLayer.removeLayer(this.layer);
+    this.viewer.groupLayer.removeLayer(this.layer[this.options.id]);
     this.viewer.map.removeEventListener('ft-click', this.ftClickHandler);
-    this.layer = null;
+    this.layer[this.options.id] = null;
   }
 
   /**
@@ -167,17 +133,17 @@ class FTGeo3DTilesLayer {
    * @param {boolean} isOpen - 是否开启高亮
    */
   updateMeshes(isOpen) {
-    this.layer.cancelAllHighlight();
+    this.layer[this.options.id].cancelAllHighlight();
     if (!isOpen) return;
     const highlightList = this.getHighLightList();
-    this.layer.highlight(highlightList);
+    this.layer[this.options.id].highlight(highlightList);
   }
 
   /**
    * @description 取消所有高亮
    */
   cancelAllHighlight() {
-    this.layer.cancelAllHighlight();
+    this.layer[this.options.id].cancelAllHighlight();
   }
 
   /**
@@ -189,7 +155,7 @@ class FTGeo3DTilesLayer {
     if (!Array.isArray(keys)) {
       highlightKeys = [keys];
     }
-    this.layer.cancelHighlight(highlightKeys);
+    this.layer[this.options.id].cancelHighlight(highlightKeys);
   }
 
   /**
@@ -200,7 +166,7 @@ class FTGeo3DTilesLayer {
    * @param {number} [options.opacity=1] - 高亮的不透明度
    * @param {string} [options.color='#ffffff'] - 高亮的颜色
    */
-  highlight(fillKey, list, options = {}) {
+  static highlight(fillKey, list, options = {}, layer) {
     const opts = { opacity: 1, color: '#ffffff', ...options };
     const { opacity, color } = opts;
     const highlightList = list.map((v) => {
@@ -216,24 +182,24 @@ class FTGeo3DTilesLayer {
       };
     });
     // this.layer.highlight(highlightList);
-    this.highlightSpark(highlightList, 6);
+    FTGeo3DTilesLayer.highlightSpark(highlightList, 6, layer);
   }
 
-  highlightSpark(highlightList, times) {
+  static highlightSpark(highlightList, times, layer) {
     let t = 0;
     if (this.timer) clearTimeout(this.timer);
-    this.layer.setOpacity(0.5);
+    layer.setOpacity(0.5);
     const fn = (_pick) => {
       this.timer = setTimeout(() => {
         t += 1;
         if (t % 2 === 0) {
-          this.layer.cancelAllHighlight();
+          layer.cancelAllHighlight();
         } else {
-          this.layer.highlight(_pick);
+          layer.highlight(_pick);
         }
         if (times < t) {
-          this.layer.cancelAllHighlight();
-          this.layer.setOpacity(1);
+          layer.cancelAllHighlight();
+          layer.setOpacity(1);
         } else {
           fn.call(this, _pick);
         }
@@ -287,8 +253,8 @@ class FTGeo3DTilesLayer {
 
   _updateMeshes(isOpen) {
     const { fillKey, filterArr } = this.styleConfig;
-    if (!this.layer?.getRenderer()?.painter) return;
-    this.paintedMeshes = this.layer.getRenderer().painter.getPaintedMeshes();
+    if (!this.layer[this.options.id]?.getRenderer()?.painter) return;
+    this.paintedMeshes = this.layer[this.options.id].getRenderer().painter.getPaintedMeshes();
     if (!this.paintedMeshes) return;
     this.paintedMeshes = Object.values(this.paintedMeshes).flat();
     this.paintedMeshes.forEach((mesh) => {
@@ -374,7 +340,7 @@ class FTGeo3DTilesLayer {
   }
 
   resetConfig(key, value) {
-    this.layer.updateService(0, {
+    this.layer[this.options.id].updateService(0, {
       heightOffset: value
     });
   }
@@ -398,8 +364,8 @@ class FTGeo3DTilesLayer {
       this.options.rightSideOptions = JSON.parse(JSON.stringify(tileData));
       tileData = this.options;
     }
-    this.layer.on('remove', () => {
-      this.layer = null;
+    this.layer[this.options.id].on('remove', () => {
+      this.layer[this.options.id] = null;
       this.viewer.funcity.layerHandler.loadTiles(tileData);
     });
     this.remove();

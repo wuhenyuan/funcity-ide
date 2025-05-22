@@ -8,7 +8,7 @@
  * @FilePath: \funcity-ide\src\utils\util.js
  */
 import { ElMessage } from 'element-plus';
-import { ceil, round } from 'lodash';
+import { ceil, cloneDeep, round } from 'lodash';
 
 /**
  * Returns an object with the current year, month, date, hour, minute, second, week, and time difference to the next hour.
@@ -36,6 +36,7 @@ export function getDateObj(time) {
     timerDifference
   };
 }
+
 // Returns a formatted date and time string
 export const formatDate = (format = 'YYYY-MM-DD HH:mm:ss', time = Date.now()) => {
   const { year, month, date, hour, minute, second, week } = getDateObj(time);
@@ -58,6 +59,7 @@ export const formatDate = (format = 'YYYY-MM-DD HH:mm:ss', time = Date.now()) =>
 
   return Object.entries(replaceMap).reduce((acc, [key, value]) => acc.replace(key, value), format);
 };
+
 // 取数组平均值
 export function getAvgOfArray(arr) {
   let sum = 0;
@@ -116,6 +118,7 @@ export function classifiedArray(data, name, res) {
   });
   return { data: newData, keys: Object.keys(newData), values: Object.values(newData) };
 }
+
 // 获取最大值
 export function getMaxVal(res, val) {
   return Math.max.apply(
@@ -123,6 +126,7 @@ export function getMaxVal(res, val) {
     res.map((item) => item[val])
   );
 }
+
 // 获取总和
 export function getReduce(res, val) {
   return res.reduce((total, b) => {
@@ -153,23 +157,27 @@ export function limitTextInLine(text, maxCharsPerLine) {
 
   return limitedText;
 }
+
 export function aseSort(data, val) {
   return data.sort((a, b) => {
     return val ? a[val] - b[val] : a - b;
   });
 }
+
 // 降序
 export function descSort(data, val) {
   return data.sort((a, b) => {
     return val ? b[val] - a[val] : b - a;
   });
 }
+
 // 数组指定位排序
 export function moveSort(arr, fromIndex, toIndex) {
   const element = arr.splice(fromIndex, 1)[0];
   arr.splice(toIndex, 0, element);
   return arr;
 }
+
 export function uuid(hasHyphen) {
   return (
     hasHyphen ? 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx' : 'xxxxxxxxxxxx4xxxyxxxxxxxxxxxxxxx'
@@ -181,6 +189,7 @@ export function uuid(hasHyphen) {
     return v.toString(16);
   });
 }
+
 export const uuidPassword = (len = 36) => {
   const s = [];
   const hexDigits = '0123456789abcdefghijklmnopqrstuvwxyzGHIJKLMNOPQRSTUVWXYZ';
@@ -195,12 +204,14 @@ export const uuidPassword = (len = 36) => {
   }
   return s.join('');
 };
+
 // a-z排序
 export function descSortToLetter(data, val) {
   return data.sort((item1, item2) => {
     return item1[val].localeCompare(item2[val]);
   });
 }
+
 // 中文排序
 export function sortChinese(arr) {
   return arr.sort((item1, item2) => {
@@ -318,4 +329,47 @@ export const copyText = (text) => {
   document.execCommand('Copy'); // 执行浏览器复制命令
   oInput.remove();
   ElMessage.success('复制成功');
+};
+
+/**
+ * 判断是否为空
+ */
+// eslint-disable-next-line consistent-return
+export function validatenull(val) {
+  // 特殊判断
+  if (val && parseInt(val, 10) === 0) return false;
+  const list = ['$parent'];
+  if (val instanceof Date || typeof val === 'boolean' || typeof val === 'number') return false;
+  if (val instanceof Array) {
+    if (val.length === 0) return true;
+  } else if (val instanceof Object) {
+    // eslint-disable-next-line no-param-reassign
+    val = cloneDeep(val);
+    list.forEach((ele) => {
+      // eslint-disable-next-line no-param-reassign
+      delete val[ele];
+    });
+    // eslint-disable-next-line no-restricted-syntax, guard-for-in
+    for (const o in val) {
+      return false;
+    }
+    return true;
+  } else {
+    return val === 'null' || val == null || val === 'undefined' || val === undefined || val === '';
+  }
+  return false;
+}
+
+// eslint-disable-next-line consistent-return
+export const handleFunction = (fun) => {
+  if (!validatenull(fun)) {
+    try {
+      // eslint-disable-next-line no-eval
+      return eval(fun);
+    } catch {
+      return () => {
+        console.log('eval error!!!!!!!!!!');
+      };
+    }
+  }
 };

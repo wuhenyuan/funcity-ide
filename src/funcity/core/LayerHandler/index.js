@@ -33,7 +33,8 @@ export default class LayerHandler {
     this.onLoadProcess = options.onloadprocess;
     this.map = viewer.map;
     this.labor = {
-      tilelayers: []
+      tilelayers: [],
+      ft3dtilesLabor: []
     };
     this.citys = [];
     this.initLabor();
@@ -158,7 +159,10 @@ export default class LayerHandler {
         data = [
           ...data,
           ...lyr.layers.map((basemap) => {
-            let curtilestyle = JSON.parse(basemap.rightSideOptions);
+            let curtilestyle =
+              Object.prototype.toString.call(basemap.rightSideOptions) === '[object String]'
+                ? JSON.parse(basemap.rightSideOptions)
+                : basemap.rightSideOptions;
             if (basemap.name === '底图' && type === 'edit') {
               const filterstyle = this.styleList.filter((st) => {
                 return st.type === 'baseMap';
@@ -350,7 +354,7 @@ export default class LayerHandler {
   load3DTiles(data) {
     this.curLayers[data.id] = data;
     const _this = this;
-    this.labor.tilelayers.push(
+    this.labor.ft3dtilesLabor.push(
       new FTGeo3DTilesLayer(this.viewer, {
         ...data,
         onload: () => {
@@ -360,8 +364,10 @@ export default class LayerHandler {
     );
   }
 
-  loadModel(data) {
-    this.curLayers[data.id] = data;
+  loadModel(data, isDebugger = false) {
+    if (!isDebugger) {
+      this.curLayers[data.id] = data;
+    }
     const _this = this;
     this.labor.modelLabor.initLayerByConfig({
       ...data,
@@ -445,6 +451,10 @@ export default class LayerHandler {
   getLayerById(id) {
     const curlayer = this.curLayers[id];
     if (curlayer) {
+      const labor = this.getLaborByType(curlayer);
+      if (Array.isArray(labor) && labor.length > 0) {
+        return labor.find((item) => curlayer.id === item.options.id);
+      }
       return this.getLaborByType(curlayer).getEntityById(id);
     }
     return {};
@@ -461,6 +471,12 @@ export default class LayerHandler {
     }
     if (lyr.type === 'geojson' && lyr.dataType === 'point') {
       labor = this.labor.geoPointLabor;
+    }
+    if (lyr.type === 'TileLayer') {
+      labor = this.labor.tilelayers;
+    }
+    if (lyr.type === '3DTilesLayer') {
+      labor = this.labor.ft3dtilesLabor;
     }
     if (lyr.type === 'ModelLayer') {
       labor = this.labor.modelLabor;
@@ -486,6 +502,12 @@ export default class LayerHandler {
     })[0];
   }
 
+  get3dTileByOpt(layer) {
+    return this.labor.ft3dtilesLabor.filter((lyr) => {
+      return lyr.options.id === layer.id;
+    })[0];
+  }
+
   // 跳转到图层范围
   // eslint-disable-next-line sonarjs/cognitive-complexity
   fitExtentToLayer(layer) {
@@ -499,25 +521,15 @@ export default class LayerHandler {
       const curlayer = this.curLayers[layer.id];
       if (!curlayer) return;
       // }
+      let extent;
       switch (curlayer.type) {
         case 'TileLayer':
+          break;
         case '3DTilesLayer':
-          if (layer.layerType === 'geo3dTiles') {
-            const extent = this.getTileByOpt(curlayer).layer.getExtent(0);
-            this.getTileByOpt(curlayer).map.fitExtent(extent);
-          }
-          break;
         case 'pointcloudlayer':
-          if (layer.layerType === 'PointCloudTiles') {
-            const extent = this.getTileByOpt(curlayer).layer.getExtent(0);
-            this.getTileByOpt(curlayer).map.fitExtent(extent);
-          }
-          break;
         case 'BimLayer':
-          if (layer.layerType === 'BimTiles') {
-            const extent = this.getTileByOpt(curlayer).layer.getExtent(0);
-            this.getTileByOpt(curlayer).map.fitExtent(extent);
-          }
+          extent = this.get3dTileByOpt(curlayer).layer[layer.id].getExtent(0);
+          this.get3dTileByOpt(curlayer).map.fitExtent(extent);
           break;
         case 'geojson':
           this.getLaborByType(curlayer).fitExtent(curlayer);
@@ -555,10 +567,12 @@ export default class LayerHandler {
       if (!curlayer) return;
       switch (curlayer.type) {
         case 'TileLayer':
-        case 'pointcloudlayer':
-        case 'BimLayer':
-        case '3DTilesLayer':
           this.getTileByOpt(curlayer).switchVisible(isBool);
+          break;
+        case '3DTilesLayer':
+        case 'BimLayer':
+        case 'pointcloudlayer':
+          this.get3dTileByOpt(curlayer).switchVisible(isBool);
           break;
         case 'ModelLayer':
         case 'GaussianSplatsLayer':
@@ -644,8 +658,14 @@ export default class LayerHandler {
       case 'spaceEffects':
         this.getLaborByType(lyr).remove(lyr.id);
         break;
-      case 'TileLayer':
       case '3DTilesLayer':
+        this.get3dTileByOpt(lyr).remove();
+        this.labor.ft3dtilesLabor.splice(
+          this.labor.ft3dtilesLabor.findIndex((v) => v.options.id === lyr.id),
+          1
+        );
+        break;
+      case 'TileLayer':
         this.getTileByOpt(lyr).remove();
         this.labor.tilelayers.splice(
           this.labor.tilelayers.findIndex((v) => v.options.id === lyr.id),

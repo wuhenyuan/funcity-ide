@@ -20,7 +20,7 @@ export default class Model extends BaseObject {
     // Initialize internal configuration
     this._initOptions(options);
     this.viewer = viewer;
-
+    this.layerconfig = options;
     this._createGroup();
     this.clock = new THREE.Clock();
     const { url } = options;

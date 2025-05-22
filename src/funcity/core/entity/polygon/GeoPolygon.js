@@ -30,8 +30,8 @@ import GeoJsonDecryptor from '../../../utils/GeoJsonDecryptor';
 export default class GeoPolygon {
   constructor(viewer, options) {
     this.viewer = viewer;
-    window.polygon = this;
     this.options = options;
+    this.layerconfig = options;
     this.optionsField = {
       区域面: 'planStyle',
       建筑效果: 'buildingStyle',

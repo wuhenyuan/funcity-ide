@@ -30,6 +30,7 @@ class UIPoint {
   constructor(viewer, options, eventBus) {
     this.viewer = viewer;
     this.geojson = options.options.data;
+    this.layerconfig = options.config;
     this.map = viewer.map;
     this.eventBus = eventBus;
     this.markers = [];

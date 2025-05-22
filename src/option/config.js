@@ -295,13 +295,17 @@ export const menuList = [
     disabled: true,
     isDropdown: false
   },
+  // 暂时隐藏接口调试器
   // {
   //   id: 3,
   //   label: '接口调试器',
-  // status: 'list',
+  //   status: 'list',
   //   enLabel: 'Interface debug',
   //   icon: 'iconfont-jiekousheji',
-  //   disabled: true
+  //   fontSize: 'fs-26',
+  //   className: 'interface-debug',
+  //   disabled: true,
+  //   isDropdown: false
   // },
   {
     id: 4,

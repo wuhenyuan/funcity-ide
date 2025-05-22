@@ -3,7 +3,7 @@
  * @returns  funcityTools
  * @version 1.0.0
  */
-// import * as ftthree from './lib/ftthree.esm';
+import * as ftthree from './lib/ftthree';
 
 export * from './effects';
 export * from './core';
@@ -11,6 +11,6 @@ export * from './utils';
 // export * from 'maptalks';
 export * from 'maptalks.three';
 export * from 'maptalks-gl';
-// export * from 'maptalks.markercluster';
+export * from 'maptalks.markercluster';
 // export * from './lib/three144';
-// export { ftthree };
+export { ftthree };

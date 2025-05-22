@@ -7,6 +7,7 @@ export default class FTArcGISLayer {
     this.viewer = viewer;
     this.map = viewer.map;
     this.options = options;
+    this.layerconfig = options;
     this.layer = null;
     this.initOpts();
     this.initLayer(options);

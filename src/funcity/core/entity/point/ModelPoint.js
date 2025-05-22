@@ -66,18 +66,24 @@ class ModelPoint {
       }
     }).addTo(gltfLayer);
     // 模型点击事件
-    this.marker.on('click', (e) => {
-      if (this.eventBus) {
-        this.eventBus.activeInfo = {
-          name: e.target.properties?.name,
-          layer: e.target.layer,
-          type: e.target.type,
-          options: e.target.options.symbol,
-          coordinate: e.coordinate
-        };
-        this.eventBus.pointLineChose();
-      }
-    });
+    // this.ftClickHandler = (e) => {
+    //   if (!e.event.gltfPickingInfo) return;
+    //   const markers = Object.values(e.event.gltfPickingInfo);
+    //   const position = new Vector3(...markers[0].point);
+    //   const distance = this.viewer.threeLayer.getCamera().position.distanceTo(position);
+    //   const { data } = markers[0];
+    //   const activeInfo = {
+    //     name: data.properties?.name,
+    //     layer: data.layer,
+    //     type: data.type,
+    //     options: data.options.symbol,
+    //     coordinate: markers[0].coordinate,
+    //     distance
+    //   };
+    // eventEmit('layerClick', { payload: activeInfo, distance, position: activeInfo.coordinate });
+    // };
+    // this.viewer.map.removeEventListener('ft-click', this.ftClickHandler);
+    // this.viewer.map.addEventListener('ft-click', this.ftClickHandler);
     gltfLayer.addTo(this.map.getLayer('group'));
     return gltfLayer;
   }
@@ -152,7 +158,10 @@ class ModelPoint {
    */
   fitExtent() {
     if (!this.extent) return;
-    this.map.fitExtent(this.extent);
+    if (this.viewer.viewcontrol) {
+      this.viewer.viewcontrol.setToExtent(this.extent);
+    }
+    // this.map.fitExtent(this.extent);
   }
 
   setResUrl(url) {

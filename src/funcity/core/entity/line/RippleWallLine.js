@@ -37,6 +37,7 @@ class RippleWallLine {
    */
   constructor(lyr, options) {
     this.lyr = lyr;
+    this.layerconfig = options.config;
     this.create(options.lineStrings, options.config);
     this.toggle(options.config.enable);
   }
@@ -127,18 +128,18 @@ class RippleWallLine {
     const image = new Image();
     image.src = setMinioUrl(
       fill,
-      window.viewer ? window.viewer.baseUrl : window.funcity.viewer.baseUrl
+      window.viewer ? window.viewer.baseUrl : window.threeMgr.viewer.app.viewer.baseUrl
     );
     image.onload = () => {
       // const mesh = this.meshes[0].getObject3d();
       // const oheight = this.lyr.distanceToVector3(height, height).x;
       // this.material.uniforms.repeatX.value =
       //   mesh.geometry.trailLength / ((oheight / image.height) * image.width);
-      this.material.uniforms.repeatX.value = 1;
+      this.material.uniforms.repeatX.value = val.repeatX;
       // 保存repeatX
       // eslint-disable-next-line no-param-reassign
-      val.repeatX = this.material.uniforms.repeatX.value;
-      window.funcity.saveConfig('repeatX', this.material.uniforms.repeatX.value);
+      // val.repeatX = this.material.uniforms.repeatX.value;
+      // window.threeMgr.viewer.app.saveConfig('repeatX', this.material.uniforms.repeatX.value);
     };
   }
 
@@ -254,7 +255,10 @@ class RippleWallLine {
         return;
       }
       const texture = new THREE.TextureLoader().load(
-        setMinioUrl(fill, window.viewer ? window.viewer.baseUrl : window.funcity.viewer.baseUrl)
+        setMinioUrl(
+          fill,
+          window.viewer ? window.viewer.baseUrl : window.threeMgr.viewer.app.viewer.baseUrl
+        )
       );
       texture.anisotropy = 16;
       texture.wrapS = THREE.RepeatWrapping;

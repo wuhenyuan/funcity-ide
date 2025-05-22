@@ -30,6 +30,7 @@ class Heatmap3D {
     this.viewer = viewer;
     this.geojson = options.options.data;
     this.map = viewer.map;
+    this.layerconfig = options.config;
     // this.eventBus = eventBus;
     this.markers = [];
     this._create(options.config, options.options);

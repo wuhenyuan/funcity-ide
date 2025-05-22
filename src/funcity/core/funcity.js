@@ -18,7 +18,7 @@ import TWEEN from '@tweenjs/tween.js';
 // import * as reshader from '@maptalks/reshader.gl';
 import { ACESFilmicToneMapping, PCFSoftShadowMap, Vector3 } from 'three';
 import * as THREE from 'three';
-import { addEventListener } from './eventHandle/eventHandle';
+import { addEventListener, removeEventListener, eventEmit } from './eventHandle/eventHandle';
 import { Encrypt, Decrypt } from '../utils/crypto';
 import { mapConfig, sceneConfig } from '../config/default';
 import EnvManager from './EnvManager';
@@ -61,6 +61,7 @@ export class Funcity {
     this.envManager = null;
     this.defaultView = null;
     this.viewControl = null;
+    this.tooltips = null;
     this.postEffect = null;
     this.styleList = styleList || [];
     this.options = options;
@@ -196,7 +197,8 @@ export class Funcity {
             }, 500);
             callback(payload);
           });
-        }
+        },
+        configurable: true
       });
     }
 
@@ -238,25 +240,25 @@ export class Funcity {
 
       // 动态天空和图层
 
-      this.sky = new SkyManager(
-        threeLayer,
-        config.skyCloud,
-        `${
-          newbaseUrl +
-          (config.skyCloud.imageUrl
-            ? config.skyCloud.imageUrl
-            : 'version-test/assets/scene/skyTextures/')
-        }`
-      );
-
-      this.sky.enabled = config.skyType === 'skyCloud' && config.skyCloud.isOpen;
-      threeLayer.addMesh(this.sky);
-      Object.defineProperty(viewer, 'sky', {
-        value: this.sky,
-        enumerable: false,
-        writable: false,
-        configurable: false
-      });
+      // this.sky = new SkyManager(
+      //   threeLayer,
+      //   config.skyCloud,
+      //   `${
+      //     newbaseUrl +
+      //     (config.skyCloud.imageUrl
+      //       ? config.skyCloud.imageUrl
+      //       : 'version-test/assets/scene/skyTextures/')
+      //   }`
+      // );
+      //
+      // this.sky.enabled = config.skyType === 'skyCloud' && config.skyCloud.isOpen;
+      // threeLayer.addMesh(this.sky);
+      // Object.defineProperty(viewer, 'sky', {
+      //   value: this.sky,
+      //   enumerable: false,
+      //   writable: false,
+      //   configurable: false
+      // });
       window.layerClickHandle = this.layerClickHandle;
       if (handler) handler(viewer);
       this.eventHandle = new EventHandle(viewer, {
@@ -448,6 +450,9 @@ export class Funcity {
       // 后处理
       this.postEffect = new PostEffect(map);
 
+      // 图标跟随
+      this.tooltips = new FTToolTips(map);
+
       // 初始化视角
       // this.viewControl.flyViews(config.viewpoint.roams);
       // if (config.viewpoint.isAutoRotate) {
@@ -461,29 +466,29 @@ export class Funcity {
     return this;
   }
 
-  communication(funcName, props, callback) {
-    if (this.eventHandle) {
-      const eventList = {
-        switchScene: (res) => {
-          const curconfig = this.configs.length ? this.configs[res] : this.configs;
-          this.eventHandle.switchScene(curconfig, callback);
-        },
-        switchLayer: (res) => {
-          this.eventHandle.switchLayerVisible(res, callback);
-        },
-        setDomState: (res) => {
-          if (this.lastClickObj) {
-            this.tooltips = new FTToolTips(this.viewer, this.lastClickObj, res);
-          }
-        }
-      };
-      eventList[funcName](props);
-    } else {
-      setTimeout(() => {
-        this.communication(funcName, props, callback);
-      }, 500);
-    }
-  }
+  // communication(funcName, props, callback) {
+  //   if (this.eventHandle) {
+  //     const eventList = {
+  //       // switchScene: (res) => {
+  //       //   const curconfig = this.configs.length ? this.configs[res] : this.configs;
+  //       //   this.eventHandle.switchScene(curconfig, callback);
+  //       // },
+  //       switchLayer: (res) => {
+  //         this.eventHandle.switchLayerVisible(res, callback);
+  //       }
+  //       // setDomState: (res) => {
+  //       //   if (this.lastClickObj) {
+  //       //     this.tooltips = new FTToolTips(this.viewer, this.lastClickObj, res);
+  //       //   }
+  //       // }
+  //     };
+  //     eventList[funcName](props);
+  //   } else {
+  //     setTimeout(() => {
+  //       this.communication(funcName, props, callback);
+  //     }, 500);
+  //   }
+  // }
 
   switchSceneById(sceneId) {
     const targetScene = this.configs.find(
@@ -705,7 +710,7 @@ export class Funcity {
     }, 100);
   }
 
-  reLoad(sceneconfig, document, baseUrl) {
+  reLoad(sceneconfig, document, baseUrl, isDebuggerReload = false) {
     this.map.remove();
     setTimeout(() => {
       this.map = null;
@@ -713,7 +718,10 @@ export class Funcity {
       this.defaultView = null;
       this.viewControl = null;
       this.postEffect = null;
-      this.styleList = [];
+      // 关闭接口调试器不对样式进行重载
+      if (!isDebuggerReload) {
+        this.styleList = [];
+      }
       // this.bloomLayer = createLayer(2);
       this.bloomStoreMateriels = {};
       // if (options && options.defaultView) {
@@ -723,6 +731,18 @@ export class Funcity {
       const threeConfig = sceneconfig.environment;
       this.init(document, result, threeConfig, baseUrl);
     }, 100);
+  }
+
+  addEventListener(event, callback) {
+    addEventListener(event, callback);
+  }
+
+  removeEventListener(event, callback) {
+    removeEventListener(event, callback);
+  }
+
+  eventEmit(event, payload) {
+    eventEmit(event, payload);
   }
 
   async validation(dom) {

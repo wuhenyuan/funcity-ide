@@ -29,10 +29,11 @@ import { setMinioUrl } from '../config';
 // import { de } from 'element-plus/es/locale/index.mjs';
 
 export default class EffectPlane extends BaseObject {
-  constructor(threelayer, config) {
+  constructor(viewer, config) {
     super();
+    this.viewer = viewer;
     this._initOptions({
-      layer: threelayer,
+      layer: this.viewer.threeLayer,
       ...config,
       maxZoom: config.maxZoom,
       minZoom: config.minZoom
@@ -40,7 +41,7 @@ export default class EffectPlane extends BaseObject {
     this.isSpaceEffectNode = true; // 标识
     this.geometry = undefined;
     this._range = config.range ? config.range : 10;
-    this.center = config.center ? config.center : [113.32239, 23.1318];
+    this.center = config.center?.x ? config.center : this.viewer.map.getCenter();
     this._type = config.type || 'img';
     this.videoUrl = config.videoUrl || '';
     this.imgurl = config.imgurl || '';
@@ -52,6 +53,7 @@ export default class EffectPlane extends BaseObject {
     this._createMesh(this.geometry, this.material);
     this.getObject3d().renderOrder = -2;
     this.getObject3d().position.set(...this.center);
+    this.getObject3d().type = 'effectPlane';
   }
 
   get maxZoom() {
@@ -79,7 +81,8 @@ export default class EffectPlane extends BaseObject {
   set center(value) {
     this.options.center = value;
     const z = this.options.layer.altitudeToVector3(value.z, value.z).x;
-    this._center = this.options.layer.coordinateToVector3([value.x, value.y], z);
+    const center = value.x ? value : this.viewer.map.getCenter();
+    this._center = this.options.layer.coordinateToVector3(center, z);
     if (this.getObject3d()) {
       this.getObject3d().position.set(...this._center);
     }
@@ -117,7 +120,7 @@ export default class EffectPlane extends BaseObject {
   set videoUrl(value) {
     this._videoUrl = setMinioUrl(
       value,
-      window.viewer ? window.viewer.baseUrl : window.funcity.viewer.baseUrl
+      window.viewer ? window.viewer.baseUrl : window.threeMgr.viewer.app.viewer.baseUrl
     );
     if (this.type === 'video' && this.getObject3d()) {
       this.createMat();
@@ -132,7 +135,7 @@ export default class EffectPlane extends BaseObject {
   set imgurl(value) {
     this._imgurl = setMinioUrl(
       value,
-      window.viewer ? window.viewer.baseUrl : window.funcity.viewer.baseUrl
+      window.viewer ? window.viewer.baseUrl : window.threeMgr.viewer.app.viewer.baseUrl
     );
     if (this.type === 'img' && this.getObject3d()) {
       this.createMat();

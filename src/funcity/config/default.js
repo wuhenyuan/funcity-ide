@@ -934,7 +934,7 @@ export const riseNodeConfig = {
     count: 10000, // 粒子数量 0-5000 以100为单位
     colors: { 0.3: 'rgba(0, 200, 255, 1)', 0.7: 'rgba(200, 0, 255, 1)' },
     // 随视图缩放
-    fitView: false
+    fitView: true
   }
 };
 

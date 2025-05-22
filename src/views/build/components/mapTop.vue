@@ -129,7 +129,15 @@
 </template>
 
 <script setup>
-import { reactive, defineProps, defineEmits, watch, onMounted, onBeforeUnmount } from 'vue';
+import {
+  reactive,
+  defineProps,
+  defineEmits,
+  watch,
+  onMounted,
+  onBeforeUnmount,
+  defineExpose
+} from 'vue';
 import { useStore } from 'vuex';
 import { menuList } from '@/option/config';
 import { classifiedArray, formatDate } from '@/utils/util';
@@ -183,6 +191,9 @@ const handleMenu = (e, type) => {
     } else if (!state.headData.list[1].disabled) {
       state.headData.list[1].disabled = true;
       state.headData.list[2].disabled = true;
+    } else if (e.label === '接口调试器') {
+      state.headData.common[1].active = false;
+      emits('click', state.headData.common[1]);
     }
   }
 };
@@ -232,9 +243,10 @@ watch(
   (n) => {
     const mapTop = n.children.find((item) => item.component === 'mapTop')?.children || [];
     const roleListName = mapTop.map((item) => item.name) || [];
-    const roleList = menuList.filter((item) => roleListName.includes(item.label));
-    state.headData = classifiedArray(roleList, 'status').data;
-
+    // const roleList = menuList.filter((item) => roleListName.includes(item.label));
+    // 需要在权限列表中修改
+    // state.headData = classifiedArray(roleList, 'status').data;
+    state.headData = classifiedArray(menuList, 'status').data;
     state.viewRole = roleListName.includes('预览');
   },
   { immediate: true, deep: true }
@@ -282,6 +294,19 @@ onMounted(() => {
 });
 onBeforeUnmount(() => {
   state.activeHead = '';
+});
+
+const resetActiveHead = () => {
+  state.activeHead = '';
+};
+const updateRightMenuActive = () => {
+  state.headData.common[1].active = true;
+};
+
+// 暴露方法给父组件
+defineExpose({
+  resetActiveHead,
+  updateRightMenuActive
 });
 </script>
 

@@ -30,6 +30,7 @@ class NormalPoint {
    */
   constructor(viewer, options, eventBus) {
     this.viewer = viewer;
+    this.layerconfig = options.config;
     this.geojson = options.options.data;
     this.map = viewer.map;
     this.eventBus = eventBus;

@@ -35,6 +35,7 @@ class FtHeatmap {
   constructor(viewer, options, eventBus, type = 'normal') {
     this.viewer = viewer;
     this.geojson = options.options.data;
+    this.layerconfig = options.config;
     this.extent = turf.bbox(this.geojson);
     this.map = viewer.map;
     this.eventBus = eventBus;

@@ -2096,7 +2096,7 @@ const getVIPRole = () => {
   if (VITE_APP_WEBSITE_PAY) window.open(VITE_APP_WEBSITE_PAY);
 };
 onMounted(() => {
-  window.funcity.saveConfig = handleChange;
+  // window.threeMgr.viewer.app.saveConfig = handleChange;
   state.isSceneStatus = props.disabled;
   addEventListener('modelMove', (res) => {
     if (!store.state.active.layerActive) return;

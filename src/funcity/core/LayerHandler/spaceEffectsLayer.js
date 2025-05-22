@@ -42,23 +42,29 @@ class SpaceEffectsLayer {
       default:
         break;
     }
+    semesh.layerconfig = options;
     threeLayer.addMesh(semesh);
 
     this.effects[options.id] = semesh;
   }
 
-  addParticleMesh(config) {
-    return new ParticleEmitter(this.viewer.threeLayer, config.rightSideOptions);
+  addParticleMesh(options, isInterface = false) {
+    const rightSideOptions = isInterface ? options : options.rightSideOptions;
+    return new ParticleEmitter(this.viewer.threeLayer, rightSideOptions);
   }
 
-  addEffectPlan(options) {
-    const rightSideOptions = options.rightSideOptions;
-    return new EffectPlane(this.viewer.threeLayer, rightSideOptions);
+  addEffectPlan(options, isInterface = false) {
+    const rightSideOptions = isInterface ? options : options.rightSideOptions;
+    return new EffectPlane(this.viewer, rightSideOptions);
   }
 
-  addriseNode(options) {
-    const rightSideOptions = options.rightSideOptions;
-    const center = rightSideOptions.center ? rightSideOptions.center : this.viewer.map.getCenter();
+  addriseNode(options, isInterface = false) {
+    const rightSideOptions = isInterface ? options : options.rightSideOptions;
+    const center =
+      rightSideOptions.center?.x && rightSideOptions.center?.y
+        ? rightSideOptions.center
+        : this.viewer.map.getCenter();
+    const centerZ = rightSideOptions.center?.z ?? 0;
     const newcolor = Object.keys(rightSideOptions.colors).map((key) => {
       return {
         color: rightSideOptions.colors[key],
@@ -76,8 +82,8 @@ class SpaceEffectsLayer {
         centerPoint.x + rightSideOptions.range * 6.75,
         centerPoint.y + rightSideOptions.range * 6.75
       ],
-      maxHeight: center.z + rightSideOptions.height * 1000,
-      minHeight: center.z,
+      maxHeight: centerZ + rightSideOptions.height * 1000,
+      minHeight: centerZ,
       speed: rightSideOptions.speed,
       count: rightSideOptions.count,
       size: rightSideOptions.size,
@@ -85,19 +91,22 @@ class SpaceEffectsLayer {
         type: 'linear-gradient',
         angle: '0',
         colors: newcolor
-      }
+      },
+      fitView: rightSideOptions.fitView
     };
     return new RiseCloudNode(this.viewer.threeLayer, newConfig);
   }
 
-  addSkyFlyLine(options) {
-    const rightSideOptions = options.rightSideOptions;
-    const center = rightSideOptions.center ? rightSideOptions.center : this.viewer.map.getCenter();
-    const heightRange = rightSideOptions.heightRange ? rightSideOptions.heightRange : 0;
+  addSkyFlyLine(options, isInterface = false) {
+    const rightSideOptions = isInterface ? options : options.rightSideOptions;
+    const center = rightSideOptions.center?.x
+      ? rightSideOptions.center
+      : this.viewer.map.getCenter();
+    const heightRange = rightSideOptions.heightRange ?? 0;
     const { threeLayer } = this.viewer;
     const z = threeLayer.altitudeToVector3(0, 0).x;
     const centerPoint = threeLayer.coordinateToVector3([center.x, center.y], z);
-    const realZ = center.z ? center.z : 0;
+    const realZ = center.z ?? 0;
     const mtZ = threeLayer.altitudeToVector3(realZ, realZ).x;
     const height = threeLayer.altitudeToVector3(heightRange * 1000, heightRange * 1000).x;
     const newConfig = {
@@ -136,7 +145,8 @@ class SpaceEffectsLayer {
       if (key === 'maxZoom' || key === 'minZoom') {
         curLayer[key] = value;
       } else {
-        const centerPoint = threeLayer.coordinateToVector3([value.center.x, value.center.y], z);
+        const center = value.center?.x ? value.center : this.viewer.map.getCenter();
+        const centerPoint = threeLayer.coordinateToVector3(center, z);
         const realZ = value.center.z ? value.center.z : 0;
         const mtZ = threeLayer.altitudeToVector3(realZ, realZ).x;
         const height = threeLayer.altitudeToVector3(
@@ -165,7 +175,7 @@ class SpaceEffectsLayer {
     } else if (curLayer.options.layerType === 'riseNode') {
       let newConfig = null;
       if (value.range) {
-        const center = value.center;
+        const center = value.center?.x ? value.center : this.viewer.map.getCenter();
         const centerPoint = threeLayer.coordinateToVector3([center.x, center.y], z);
         newConfig = {
           bounds: [
@@ -200,7 +210,12 @@ class SpaceEffectsLayer {
           curLayer.bounds = newConfig.bounds;
           curLayer.minHeight = newConfig.minHeight;
           curLayer.maxHeight = newConfig.maxHeight;
-          curLayer.options.rightSideOptions.center = value.center;
+          // 跟接口调试器作区分
+          if (curLayer.options.rightSideOptions) {
+            curLayer.options.rightSideOptions.center = value.center;
+          } else {
+            curLayer.options.center = value.center;
+          }
           break;
         case 'range':
           curLayer.bounds = newConfig.bounds;

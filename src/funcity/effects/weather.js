@@ -72,7 +72,7 @@ class Weather extends BaseObject {
     // Initialize internal configuration
     // https://github.com/maptalks/maptalks.three/blob/1e45f5238f500225ada1deb09b8bab18c1b52cf2/src/BaseObject.js#L135
     this._initOptions(options);
-
+    this.layerconfig = options;
     // 纹理对应路径
     this.texturePath = {
       // rain,
