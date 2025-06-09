@@ -166,7 +166,8 @@ class FTGeo3DTilesLayer {
    * @param {number} [options.opacity=1] - 高亮的不透明度
    * @param {string} [options.color='#ffffff'] - 高亮的颜色
    */
-  static highlight(fillKey, list, options = {}, layer) {
+  // eslint-disable-next-line class-methods-use-this
+  highlight(fillKey, list, options = {}, layer) {
     const opts = { opacity: 1, color: '#ffffff', ...options };
     const { opacity, color } = opts;
     const highlightList = list.map((v) => {
