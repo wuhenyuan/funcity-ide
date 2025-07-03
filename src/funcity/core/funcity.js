@@ -32,6 +32,7 @@ import LightHandler from './ThreeManager/LightHandler';
 import LayerClickHandle from './LayerHandler/LayerClickHandle';
 import DrawTool from './interactive/DrawTool';
 import FTToolTips from '../effects/tooltips';
+import { workerManager } from '../workerPools/WorkerManager';
 import { MathTool } from '../utils';
 
 // import FtEarth from './earthHandle/ftearth';
@@ -138,6 +139,12 @@ export class Funcity {
     const newbaseUrl = baseUrl.includes('./assets') ? '' : baseUrl;
 
     const viewer = {};
+    Object.defineProperty(viewer, 'workerManager', {
+      value: workerManager,
+      enumerable: false,
+      writable: false,
+      configurable: false
+    });
     Object.defineProperty(viewer, 'document', {
       value: dom,
       enumerable: false,

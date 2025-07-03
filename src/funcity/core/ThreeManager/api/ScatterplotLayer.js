@@ -7,7 +7,7 @@
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
 import { ThreeLayer } from 'maptalks.three';
-import * as THREE144 from 'three';
+import * as THREE from 'three';
 
 /**
  * ScatterplotLayer 类，用于在Map中创建和管理一个散点图层。
@@ -49,10 +49,10 @@ class ScatterplotLayer {
           gl_FragColor = gl_FragColor * texture2D( pointTexture, gl_PointCoord );
       }
     `;
-    this.material = new THREE144.ShaderMaterial({
+    this.material = new THREE.ShaderMaterial({
       uniforms: {
         pointTexture: {
-          value: new THREE144.TextureLoader().load(texture)
+          value: new THREE.TextureLoader().load(texture)
         }
       },
       vertexShader: vs,
@@ -61,10 +61,10 @@ class ScatterplotLayer {
       vertexColors: true,
       depthWrite: false
     });
-    this.highlightmaterial = new THREE144.ShaderMaterial({
+    this.highlightmaterial = new THREE.ShaderMaterial({
       uniforms: {
         pointTexture: {
-          value: new THREE144.TextureLoader().load(highLightTexture)
+          value: new THREE.TextureLoader().load(highLightTexture)
         }
       },
       vertexShader: vs,
@@ -84,7 +84,7 @@ class ScatterplotLayer {
       // animation: true
     });
     threeLayer.prepareToDraw = (gl, scene) => {
-      const light = new THREE144.DirectionalLight(0xffffff);
+      const light = new THREE.DirectionalLight(0xffffff);
       light.position.set(0, -10, 10).normalize();
       scene.add(light);
 

@@ -58,388 +58,7 @@ export default class BuildingBuffer {
     return data;
   }
 
-  static mergeBufferAttributes(attributes, arrayLength) {
-    const array = new Float32Array(arrayLength);
-    let offset = 0;
-    for (let i = 0; i < attributes.length; ++i) {
-      array.set(attributes[i], offset);
-      offset += attributes[i].length;
-    }
-    return array;
-  }
-
-  static flatVertices(polygon, options) {
-    var count = BuildingBuffer.calPolygonPointsCount(polygon);
-    var len = polygon.length;
-    var holes = [],
-      flatVertices = new Float32Array(count * 2),
-      points = [],
-      uvs = [];
-    var pOffset = count * 3,
-      uOffset = count * 2;
-    var z = options.depth;
-    var alt = options.altitude;
-    var idx0 = 0,
-      idx1 = 0,
-      idx2 = 0;
-
-    for (var i = 0; i < len; i++) {
-      var ring = polygon[i];
-
-      if (i > 0) {
-        holes.push(idx0 / 2);
-      }
-
-      var j = 0;
-      var len1 = ring.length;
-
-      while (j < len1) {
-        var c = ring[j];
-        var x = c[0],
-          y = c[1];
-        flatVertices[idx0++] = x;
-        flatVertices[idx0++] = y; // top vertices
-
-        points[idx1] = x;
-        points[idx1 + 1] = y;
-        points[idx1 + 2] = z + alt; // bottom vertices
-
-        points[pOffset + idx1] = x;
-        points[pOffset + idx1 + 1] = y;
-        points[pOffset + idx1 + 2] = alt;
-        uvs[idx2] = x;
-        uvs[idx2 + 1] = y;
-        uvs[uOffset + idx2] = x;
-        uvs[uOffset + idx2 + 1] = y;
-        idx1 += 3;
-        idx2 += 2;
-        j++;
-      }
-    }
-
-    return {
-      flatVertices: flatVertices,
-      holes: holes,
-      points: points,
-      count: count,
-      uvs: uvs
-    };
-  }
-
-  // static earcut(data, holeIndices, dim) {
-  //   dim = dim || 2;
-  //   var hasHoles = holeIndices && holeIndices.length,
-  //     outerLen = hasHoles ? holeIndices[0] * dim : data.length,
-  //     outerNode = linkedList(data, 0, outerLen, dim, true),
-  //     triangles = [];
-  //   if (!outerNode || outerNode.next === outerNode.prev) return triangles;
-  //   var minX, minY, maxX, maxY, x, y, invSize;
-  //   if (hasHoles) outerNode = eliminateHoles(data, holeIndices, outerNode, dim); // if the shape is not too simple, we'll use z-order curve hash later; calculate polygon bbox
-
-  //   if (data.length > 80 * dim) {
-  //     minX = maxX = data[0];
-  //     minY = maxY = data[1];
-
-  //     for (var i = dim; i < outerLen; i += dim) {
-  //       x = data[i];
-  //       y = data[i + 1];
-  //       if (x < minX) minX = x;
-  //       if (y < minY) minY = y;
-  //       if (x > maxX) maxX = x;
-  //       if (y > maxY) maxY = y;
-  //     } // minX, minY and invSize are later used to transform coords into integers for z-order calculation
-
-  //     invSize = Math.max(maxX - minX, maxY - minY);
-  //     invSize = invSize !== 0 ? 32767 / invSize : 0;
-  //   }
-
-  //   earcutLinked(outerNode, triangles, dim, minX, minY, invSize, 0);
-  //   return triangles;
-  // } // create a circular doubly linked list from polygon points in the specified winding order
-
-  static validateRing(ring) {
-    if (!BuildingBuffer.isClosedRing(ring)) {
-      ring.push(ring[0]);
-    }
-  }
-
-  static calPolygonPointsCount(polygon) {
-    var count = 0;
-    var i = 0;
-    var len = polygon.length;
-
-    while (i < len) {
-      count += polygon[i].length;
-      i++;
-    }
-
-    return count;
-  }
-
-  static isClosedRing(ring) {
-    var len = ring.length;
-    var _ring$ = ring[0],
-      x1 = _ring$[0],
-      y1 = _ring$[1],
-      _ring = ring[len - 1],
-      x2 = _ring[0],
-      y2 = _ring[1];
-    return x1 === x2 && y1 === y2;
-  }
-
-  static generateNormal(indices, position) {
-    const v3Set = (p, a, b, c) => {
-      p[0] = a;
-      p[1] = b;
-      p[2] = c;
-    };
-
-    const v3Sub = (out, v1, v2) => {
-      out[0] = v1[0] - v2[0];
-      out[1] = v1[1] - v2[1];
-      out[2] = v1[2] - v2[2];
-      return out;
-    };
-
-    const v3Normalize = (out, v) => {
-      var x = v[0];
-      var y = v[1];
-      var z = v[2];
-      var d = Math.sqrt(x * x + y * y + z * z) || 1;
-      out[0] = x / d;
-      out[1] = y / d;
-      out[2] = z / d;
-      return out;
-    };
-
-    const v3Cross = (out, v1, v2) => {
-      var ax = v1[0],
-        ay = v1[1],
-        az = v1[2],
-        bx = v2[0],
-        by = v2[1],
-        bz = v2[2];
-      out[0] = ay * bz - az * by;
-      out[1] = az * bx - ax * bz;
-      out[2] = ax * by - ay * bx;
-      return out;
-    };
-
-    var p1 = [];
-    var p2 = [];
-    var p3 = [];
-    var v21 = [];
-    var v32 = [];
-    var n = [];
-    var len = indices.length;
-    var normals = new Float32Array(position.length);
-    var f = 0;
-
-    while (f < len) {
-      // const i1 = indices[f++] * 3;
-      // const i2 = indices[f++] * 3;
-      // const i3 = indices[f++] * 3;
-      // const i1 = indices[f];
-      // const i2 = indices[f + 1];
-      // const i3 = indices[f + 2];
-      var a = indices[f],
-        b = indices[f + 1],
-        c = indices[f + 2];
-      var i1 = a * 3,
-        i2 = b * 3,
-        i3 = c * 3;
-      v3Set(p1, position[i1], position[i1 + 1], position[i1 + 2]);
-      v3Set(p2, position[i2], position[i2 + 1], position[i2 + 2]);
-      v3Set(p3, position[i3], position[i3 + 1], position[i3 + 2]);
-      v3Sub(v32, p3, p2);
-      v3Sub(v21, p1, p2);
-      v3Cross(n, v32, v21); // Already be weighted by the triangle area
-
-      for (var _i = 0; _i < 3; _i++) {
-        normals[i1 + _i] += n[_i];
-        normals[i2 + _i] += n[_i];
-        normals[i3 + _i] += n[_i];
-      }
-
-      f += 3;
-    }
-
-    var i = 0;
-    var l = normals.length;
-
-    while (i < l) {
-      v3Set(n, normals[i], normals[i + 1], normals[i + 2]);
-      v3Normalize(n, n);
-      normals[i] = n[0] || 0;
-      normals[i + 1] = n[1] || 0;
-      normals[i + 2] = n[2] || 0;
-      i += 3;
-    }
-
-    return normals;
-  }
-
-  static merge(results) {
-    if (results.length === 1) {
-      var _result = {
-        position: results[0].position,
-        normal: results[0].normal,
-        sidenormal: results[0].sidenormal,
-        uv: results[0].uv,
-        indices: results[0].indices,
-        sideindices: results[0].sideindices,
-        results: results
-      };
-      return _result;
-    }
-
-    var plen = 0,
-      sideplen = 0,
-      ilen = 0,
-      sideilen = 0;
-
-    for (var i = 0, len = results.length; i < len; i++) {
-      var _results$i = results[i],
-        position = _results$i.position,
-        indices = _results$i.indices,
-        sideindices = _results$i.sideindices;
-      plen += position.length;
-      sideplen += position.length;
-      ilen += indices.length;
-      sideilen += sideindices.length;
-    }
-
-    var result = {
-      position: new Float32Array(plen),
-      normal: new Float32Array(plen),
-      sidenormal: new Float32Array(sideplen),
-      uv: new Float32Array((plen / 3) * 2),
-      sideindices: new Uint32Array(sideilen),
-      indices: new Uint32Array(ilen),
-      results: results
-    };
-    var pOffset = 0,
-      pCount = 0,
-      iIdx = 0,
-      sideiIdx = 0,
-      uvOffset = 0;
-
-    for (var _i2 = 0, _len = results.length; _i2 < _len; _i2++) {
-      var _results$_i = results[_i2],
-        _position = _results$_i.position,
-        _indices = _results$_i.indices,
-        _sideindices = _results$_i.sideindices,
-        normal = _results$_i.normal,
-        sidenormal = _results$_i.sidenormal,
-        uv = _results$_i.uv;
-      result.position.set(_position, pOffset);
-      result.normal.set(normal, pOffset);
-      result.sidenormal.set(sidenormal, pOffset);
-      result.uv.set(uv, uvOffset);
-      var j = 0;
-      var len1 = _indices.length;
-
-      while (j < len1) {
-        var pIndex = _indices[j] + pCount;
-        result.indices[iIdx] = pIndex;
-        iIdx++;
-        j++;
-      }
-
-      var sidej = 0;
-      var sidelen1 = _sideindices.length;
-
-      while (sidej < sidelen1) {
-        var sidepIndex = _sideindices[j] + pCount;
-        result.sideindices[sideiIdx] = sidepIndex;
-        sideiIdx++;
-        sidej++;
-      }
-
-      uvOffset += uv.length;
-      pOffset += _position.length;
-      pCount += _position.length / 3;
-    }
-
-    return result;
-  }
-
-  static isClockwise(ring) {
-    var sum = 0;
-    var i = 1;
-    var prev;
-    var cur;
-    var len = ring.length;
-
-    while (i < len) {
-      prev = cur || ring[0];
-      cur = ring[i];
-      sum += (cur[0] - prev[0]) * (cur[1] + prev[1]);
-      i++;
-    }
-
-    return sum > 0;
-  }
-
-  static generateSideWallUV(uvs, vertices, indexA, indexB, indexC, indexD, uvsum) {
-    var idx1 = indexA * 3,
-      idx2 = indexB * 3,
-      idx3 = indexC * 3,
-      idx4 = indexD * 3;
-    var a_x = vertices[idx1];
-    var a_y = vertices[idx1 + 1];
-    var a_z = vertices[idx1 + 2];
-    var b_x = vertices[idx2];
-    var b_y = vertices[idx2 + 1];
-    var b_z = vertices[idx2 + 2];
-    var c_x = vertices[idx3];
-    var c_y = vertices[idx3 + 1];
-    var c_z = vertices[idx3 + 2];
-    var d_x = vertices[idx4];
-    var d_y = vertices[idx4 + 1];
-    var d_z = vertices[idx4 + 2];
-
-    if (Math.abs(a_y - b_y) < Math.abs(a_x - b_x)) {
-      uvs.push(uvsum, 0);
-      uvs.push(uvsum + Math.abs(b_x - a_x), 0);
-      uvs.push(uvsum, 1);
-      uvs.push(uvsum + Math.abs(b_x - a_x), 1);
-      uvsum += Math.abs(b_x - a_x);
-    } else {
-      uvs.push(uvsum, 0);
-      uvs.push(uvsum + Math.abs(b_y - a_y), 0);
-      uvs.push(uvsum, 1);
-      uvs.push(uvsum + Math.abs(b_y - a_y), 1);
-      uvsum += Math.abs(b_y - a_y);
-    }
-    return uvsum;
-    // uvs.push(a_x, 0);
-    // uvs.push(b_x, 0);
-    // uvs.push(a_x, 1);
-    // uvs.push(b_x, 1);
-  }
-
-  static mergeBufferGeometries(geometries) {
-    const { position, normal, uv, indices } =
-      BuildingBuffer.mergeBufferGeometriesAttribute(geometries);
-    const bufferGeomertry = new THREE.BufferGeometry();
-    const color = new Float32Array(position.length);
-    color.fill(1, 0, position.length);
-    BuildingBuffer.addAttribute(bufferGeomertry, 'color', new THREE.BufferAttribute(color, 3));
-    BuildingBuffer.addAttribute(bufferGeomertry, 'normal', new THREE.BufferAttribute(normal, 3));
-    BuildingBuffer.addAttribute(
-      bufferGeomertry,
-      'position',
-      new THREE.BufferAttribute(position, 3)
-    );
-    if (uv && uv.length) {
-      BuildingBuffer.addAttribute(bufferGeomertry, 'uv', new THREE.BufferAttribute(uv, 2));
-    }
-    bufferGeomertry.setIndex(new THREE.BufferAttribute(indices, 1));
-    return bufferGeomertry;
-  }
-
-  static getBufferGeomitry(position, normal, uv, indices) {
+  static getBufferGeomitry(position, normal, uv, indices, floors) {
     if (!position) return;
     const bufferGeomertry = new THREE.BufferGeometry();
     const color = new Float32Array(position.length);
@@ -454,6 +73,9 @@ export default class BuildingBuffer {
     if (uv && uv.length) {
       BuildingBuffer.addAttribute(bufferGeomertry, 'uv', new THREE.BufferAttribute(uv, 2));
     }
+    if (floors && floors.length) {
+      BuildingBuffer.addAttribute(bufferGeomertry, 'floors', new THREE.BufferAttribute(floors, 1));
+    }
     bufferGeomertry.setIndex(new THREE.BufferAttribute(indices, 1));
     return bufferGeomertry;
   }
@@ -467,34 +89,90 @@ export default class BuildingBuffer {
     return bufferGeomertry;
   }
 
+  static convertAllDefsToTransferable(rawData) {
+    const result = {};
+    const transferList = [];
+
+    for (const key in rawData) {
+      const defArray = rawData[key];
+      if (!Array.isArray(defArray)) continue;
+
+      result[key] = defArray.map((item) => {
+        const flatCoords = [];
+        const shape = []; // 记录每个 polygon 包含的 ring 点数
+
+        item.datas.forEach((ringGroup) => {
+          const ringShape = [];
+          ringGroup.forEach((ring) => {
+            ringShape.push(ring.length); // ring 中有多少点
+            ring.forEach(([x, y]) => {
+              flatCoords.push(x, y);
+            });
+          });
+          shape.push(ringShape); // 每个 ringGroup 对应一个 shape
+        });
+
+        const coordArray = new Float64Array(flatCoords);
+        transferList.push(coordArray.buffer);
+
+        return {
+          buildingHeight: item.buildingHeight,
+          buildingAlt: item.buildingAlt,
+          coordBuffer: coordArray.buffer,
+          coordCount: flatCoords.length / 2,
+          shape // 形状信息保留
+        };
+      });
+    }
+
+    return { payload: result, transferList };
+  }
+
   static getGeometriesByOptions(opts) {
     const geometrys = {};
-    const { feaByOpts } = opts;
+    const { feaByOpts, workerManager } = opts;
     const feakeys = Object.keys(feaByOpts);
     const feaobjs = this.getfeaOpts(opts);
+    const sendworkerdata = this.convertAllDefsToTransferable(feaobjs);
     return new Promise((resolve) => {
-      this.getbuffers(feaobjs).then((buffers) => {
-        feakeys.forEach((feakey) => {
-          let realHeight = null;
-          const topbuffers = buffers[feakey][0];
-          const sidebuffers = buffers[feakey][1];
-          const topBufferGeometry = BuildingBuffer.getBufferGeomitry(
-            topbuffers.position,
-            topbuffers.normal,
-            topbuffers.uv,
-            topbuffers.indices
-          );
-          const sideBufferGeometry = BuildingBuffer.getBufferGeomitry(
-            topbuffers.position,
-            sidebuffers.normal,
-            topbuffers.uv,
-            sidebuffers.indices
-          );
-          if (sideBufferGeometry && realHeight) {
-            sideBufferGeometry.realHeight = realHeight;
+      workerManager.run('building', sendworkerdata).then((buffers) => {
+        for (const key in buffers) {
+          const arr = buffers[key];
+          if (!Array.isArray(arr)) continue;
+
+          for (let i = 0; i < arr.length; i++) {
+            const obj = arr[i];
+            arr[i] = {
+              indices: new Uint32Array(obj.indices),
+              normal: new Float32Array(obj.normal),
+              position: new Float32Array(obj.position),
+              uv: new Float32Array(obj.uv)
+            };
           }
-          geometrys[feakey] = [topBufferGeometry, sideBufferGeometry];
-        });
+        }
+        // feakeys.forEach((feakey) => {
+        let realHeight = null;
+        const topbuffers = buffers[0];
+        const sidebuffers = buffers[1];
+        const topBufferGeometry = BuildingBuffer.getBufferGeomitry(
+          topbuffers.position,
+          topbuffers.normal,
+          topbuffers.uv,
+          topbuffers.indices,
+          topbuffers.floors
+        );
+        const sideBufferGeometry = BuildingBuffer.getBufferGeomitry(
+          topbuffers.position,
+          sidebuffers.normal,
+          topbuffers.uv,
+          sidebuffers.indices,
+          topbuffers.floors
+        );
+        if (sideBufferGeometry && realHeight) {
+          sideBufferGeometry.realHeight = realHeight;
+        }
+        geometrys['def'] = [topBufferGeometry, sideBufferGeometry];
+        // });
         resolve(geometrys);
       });
     });

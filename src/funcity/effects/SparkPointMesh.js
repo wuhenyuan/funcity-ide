@@ -9,7 +9,7 @@
  */
 import * as maptalks from 'maptalks-gl';
 import { BaseObject } from 'maptalks.three';
-import * as THREE144 from 'three';
+import * as THREE from 'three';
 import { GUI } from 'dat.gui';
 
 const vert = `
@@ -103,7 +103,7 @@ class SparkPointMesh extends BaseObject {
     const geometry = this.createGeometry(geojson);
     this.material = SparkPointMesh.createMaterial();
     // this.material = SparkPointMesh._createMaterial();
-    const mesh = new THREE144.Points(geometry, this.material);
+    const mesh = new THREE.Points(geometry, this.material);
     this.getObject3d().add(mesh);
     //set object3d position
     const z = layer.altitudeToVector3(altitude, altitude).x;
@@ -152,13 +152,13 @@ class SparkPointMesh extends BaseObject {
       this.options.bloom = e;
     });
     gui.addColor(params, 'uColor').onChange((val) => {
-      this.material.uniforms.uColor.value = new THREE144.Color(val);
+      this.material.uniforms.uColor.value = new THREE.Color(val);
     });
     return this;
   }
 
   static _createMaterial() {
-    return new THREE144.PointsMaterial({
+    return new THREE.PointsMaterial({
       color: 0xffffff,
       size: 100,
       sizeAttenuation: true,

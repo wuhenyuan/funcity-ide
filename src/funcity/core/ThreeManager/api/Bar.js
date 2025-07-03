@@ -6,7 +6,7 @@
  * @FilePath: \funcity-ide\src\funcity\core\ThreeManager\api\Bar.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
-import * as THREE144 from 'three';
+import * as THREE from 'three';
 
 /**
  * Bar 类，用于在地图上渲染 3D 柱状体。
@@ -36,9 +36,9 @@ class Bar {
       this.options;
     if (!coordinate && !Array.isArray(coordinate)) throw new Error('数据格式不对');
 
-    const material = new THREE144.MeshLambertMaterial({ color, transparent: true });
+    const material = new THREE.MeshLambertMaterial({ color, transparent: true });
     this.material = material;
-    // const highlightmaterial = new THREE144.MeshLambertMaterial({
+    // const highlightmaterial = new THREE.MeshLambertMaterial({
     //   color: 'red',
     //   transparent: true
     // });

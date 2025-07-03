@@ -22,3 +22,5 @@ src/funcity/lib
 src/funcity/utils
 src/test_map/service
 src/funcity/core/skyManager
+WorkerManager.js
+WorkerPool.js

@@ -10,7 +10,7 @@
  */
 import * as maptalks from 'maptalks-gl';
 import { BaseObject } from 'maptalks.three';
-import * as THREE144 from 'three';
+import * as THREE from 'three';
 import * as BufferGeometryUtils from '../lib/examples/jsm/utils/BufferGeometryUtils.js';
 import { GeoUtil } from './geoutil/index';
 import * as meshline from './meshline/main';
@@ -26,13 +26,13 @@ const simplepath = {
       if (altitude > 0) {
         z += layer.altitudeToVector3(altitude, altitude).x;
       }
-      vectors.push(new THREE144.Vector3(x, y, z));
+      vectors.push(new THREE.Vector3(x, y, z));
     }
     return vectors;
   },
 
   vectors2Pixel(worldPoints, size, camera, altitude = 0, layer) {
-    if (!(worldPoints[0] instanceof THREE144.Vector3)) {
+    if (!(worldPoints[0] instanceof THREE.Vector3)) {
       worldPoints = simplepath.positionsConvert(worldPoints, altitude, layer);
     }
     return worldPoints.map((worldPoint) => {
@@ -106,7 +106,7 @@ export default class GeoSpriteLine extends BaseObject {
       // speed: 0.001
     };
     options.offset = material.uniforms.offset.value;
-    options.clock = new THREE144.Clock();
+    options.clock = new THREE.Clock();
     options = maptalks.Util.extend({}, OPTIONS, options, {
       layer,
       lineString
@@ -143,7 +143,7 @@ export default class GeoSpriteLine extends BaseObject {
     material.uniforms.resolution.value.set(width, height);
 
     // add mesh
-    const line = new THREE144.Mesh(meshLineGeometry, material);
+    const line = new THREE.Mesh(meshLineGeometry, material);
     this._createGroup();
     this.getObject3d().visible = true;
     // this.getObject3d().layers.enable(10);
@@ -168,11 +168,11 @@ export default class GeoSpriteLine extends BaseObject {
         const centerPt = layer.coordinateToVector3(center, v.z);
         return v.sub(centerPt);
       });
-      const geometry = new THREE144.BufferGeometry();
+      const geometry = new THREE.BufferGeometry();
       const pointsArray = [];
       for (let i = 0; i < positionsVTrans.length; i += 1) {
         pointsArray.push(
-          new THREE144.Vector3(positionsVTrans[i].x, positionsVTrans[i].y, positionsVTrans[i].z)
+          new THREE.Vector3(positionsVTrans[i].x, positionsVTrans[i].y, positionsVTrans[i].z)
         );
       }
       geometry.setFromPoints(pointsArray);
@@ -209,7 +209,7 @@ export default class GeoSpriteLine extends BaseObject {
   }
 
   setSymbol(material) {
-    if (material && material instanceof THREE144.Material) {
+    if (material && material instanceof THREE.Material) {
       material.needsUpdate = true;
       const size = this.getMap().getSize();
       const { width } = size;

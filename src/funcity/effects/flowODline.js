@@ -9,7 +9,7 @@
  */
 import * as maptalks from 'maptalks-gl';
 import { BaseObject } from 'maptalks.three';
-import * as THREE144 from 'three';
+import * as THREE from 'three';
 import * as meshline from '../effects/meshline/main';
 import { GeoUtil } from './geoutil';
 
@@ -42,7 +42,7 @@ class FlowODLine extends BaseObject {
     this._createGroup();
 
     const geoutil = new GeoUtil();
-    this.clock = new THREE144.Clock();
+    this.clock = new THREE.Clock();
     if (path[0].type !== 'MultiLineString') {
       this.entity = this.getObject3d();
       path.forEach((p) => {
@@ -76,7 +76,7 @@ class FlowODLine extends BaseObject {
       useMap: !!texture,
       depthTest: false,
       depthWrite: false,
-      resolution: new THREE144.Vector2(layer.map.width, layer.map.height),
+      resolution: new THREE.Vector2(layer.map.width, layer.map.height),
       sizeAttenuation: 1,
       lineWidth,
       transparent: true
@@ -103,7 +103,7 @@ class FlowODLine extends BaseObject {
     });
     const geometry = this.createLineGeometry(coords, height, curveNum);
     this.setMaterial();
-    const glowPlaneLine = new THREE144.Mesh(geometry, this.material);
+    const glowPlaneLine = new THREE.Mesh(geometry, this.material);
     glowPlaneLine.speed = speed / 200;
     glowPlaneLine.renderOrder = 20;
     return glowPlaneLine;
@@ -237,22 +237,22 @@ class FlowODLine extends BaseObject {
       `
     };
     const uniforms = this.getUniforms(lineWidth, color);
-    return new THREE144.RawShaderMaterial({
+    return new THREE.RawShaderMaterial({
       uniforms,
       vertexShader: vertexs.normal_vertex,
       fragmentShader: fragments.flowGlowPlaneLine_fragment,
-      blending: THREE144.AdditiveBlending,
+      blending: THREE.AdditiveBlending,
       depthTest: false,
       depthWrite: false,
       transparent: !0,
-      side: THREE144.DoubleSide,
+      side: THREE.DoubleSide,
       fog: false
     });
   }
 
   getUniforms(lineWidth, color) {
-    return THREE144.UniformsUtils.merge([
-      THREE144.UniformsLib.fog,
+    return THREE.UniformsUtils.merge([
+      THREE.UniformsLib.fog,
       {
         map: { type: 't', value: null },
         useMap: { type: 'f', value: 0 },
@@ -260,7 +260,7 @@ class FlowODLine extends BaseObject {
         useAlphaMap: { type: 'f', value: 0 },
         resolution: {
           type: 'v2',
-          value: new THREE144.Vector2(this.options.layer.map.width, this.options.layer.map.height)
+          value: new THREE.Vector2(this.options.layer.map.width, this.options.layer.map.height)
         },
         sizeAttenuation: {
           type: 'f',
@@ -280,7 +280,7 @@ class FlowODLine extends BaseObject {
         },
         color: {
           type: 'c',
-          value: new THREE144.Color(color)
+          value: new THREE.Color(color)
         },
         time: { type: 'f', value: 0 },
         aspect: { type: 'f', value: 1e3 }
@@ -289,19 +289,19 @@ class FlowODLine extends BaseObject {
   }
 
   createLineGeometry(e, height, curveNum) {
-    const t = new THREE144.QuadraticBezierCurve3(
-      new THREE144.Vector3(e[0][0], e[0][1], 0),
-      new THREE144.Vector3((e[0][0] + e[1][0]) / 2, (e[0][1] + e[1][1]) / 2, height),
-      new THREE144.Vector3(e[1][0], e[1][1], 0)
+    const t = new THREE.QuadraticBezierCurve3(
+      new THREE.Vector3(e[0][0], e[0][1], 0),
+      new THREE.Vector3((e[0][0] + e[1][0]) / 2, (e[0][1] + e[1][1]) / 2, height),
+      new THREE.Vector3(e[1][0], e[1][1], 0)
     );
     const points = t.getPoints(curveNum);
     const points2 = [];
     for (let i = 0; i < points.length; i += 1) {
-      const point = new THREE144.Vector3(points[i].x, points[i].y, points[i].z);
+      const point = new THREE.Vector3(points[i].x, points[i].y, points[i].z);
       points2.push(point);
     }
     points.filter((point) => {
-      return new THREE144.Vector3(point.x, point.y, point.z);
+      return new THREE.Vector3(point.x, point.y, point.z);
     });
     const geometry = new THREE.BufferGeometry();
     geometry.setFromPoints(points2);

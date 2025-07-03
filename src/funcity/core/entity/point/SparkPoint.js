@@ -1,5 +1,5 @@
 import * as maptalks from 'maptalks-gl';
-import * as THREE144 from 'three';
+import * as THREE from 'three';
 import { setMinioUrl } from '../../../config';
 // import SparkPointMesh from '../../../effects/SparkPointMesh';
 import SparkPointMesh from '../../../effects/_SparkPointMesh';
@@ -101,7 +101,7 @@ class SparkPoint {
     if (!keyMap[key]) return;
     let val = value;
     if (key === 'color') {
-      val = new THREE144.Color(value);
+      val = new THREE.Color(value);
     }
     if (key === 'heightFloat') {
       val = this.viewer.threeLayer.altitudeToVector3(value, value).x;

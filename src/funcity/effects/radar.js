@@ -9,7 +9,7 @@
  */
 import * as maptalks from 'maptalks-gl';
 import { BaseObject } from 'maptalks.three';
-import * as THREE144 from 'three';
+import * as THREE from 'three';
 
 /**
  * Radar 类，用于在Map中创建和管理一个雷达效果。
@@ -39,7 +39,7 @@ class Radar extends BaseObject {
     const { altitude, radius } = options;
     //generate geometry
     const r = layer.distanceToVector3(radius, radius).x;
-    const geometry = new THREE144.RingGeometry(0.001, r, 20, 5, 0, Math.PI * 2);
+    const geometry = new THREE.RingGeometry(0.001, r, 20, 5, 0, Math.PI * 2);
 
     this.material = this.getMaterial(options);
 
@@ -47,7 +47,7 @@ class Radar extends BaseObject {
     // https://github.com/maptalks/maptalks.three/blob/1e45f5238f500225ada1deb09b8bab18c1b52cf2/src/BaseObject.js#L140
     // this._createMesh(geometry, material);
     this._createGroup();
-    const mesh = new THREE144.Mesh(geometry, this.material);
+    const mesh = new THREE.Mesh(geometry, this.material);
     this.getObject3d().add(mesh);
     //set object3d position
     const z = layer.altitudeToVector3(altitude, altitude).x;
@@ -61,7 +61,7 @@ class Radar extends BaseObject {
       uniforms: {
         color: {
           type: 'c',
-          value: new THREE144.Color(color || '#9999FF')
+          value: new THREE.Color(color || '#9999FF')
         },
         time: {
           type: 'f',
@@ -110,15 +110,15 @@ class Radar extends BaseObject {
                 gl_FragColor = vec4(color,alpha );
             }`
     };
-    let material = new THREE144.ShaderMaterial({
+    let material = new THREE.ShaderMaterial({
       uniforms: ringShield.uniforms,
       defaultAttributeValues: {},
       vertexShader: ringShield.vertexShaderSource,
       fragmentShader: ringShield.fragmentShaderSource,
-      blending: THREE144.AdditiveBlending,
+      blending: THREE.AdditiveBlending,
       depthWrite: !1,
       depthTest: !0,
-      side: THREE144.DoubleSide,
+      side: THREE.DoubleSide,
       transparent: !0,
       fog: !0
     });

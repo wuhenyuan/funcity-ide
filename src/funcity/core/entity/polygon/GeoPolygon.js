@@ -24,8 +24,8 @@ import Ocean from '../../../effects/Ocean';
 // import request from '../../../utils/axios';
 import River from '../../../effects/river';
 import GeoJsonDecryptor from '../../../utils/GeoJsonDecryptor';
-// import texWaveNormal from '../../../data/waterTexture/texWaveNormal.png';
-// import texWavePerturbation from '../../../data/waterTexture/texWavePerturbation.png';
+
+// import BuildingWorker from 'web-worker:../../../workerPools/workers/buildingBuffer.worker.js';
 
 export default class GeoPolygon {
   constructor(viewer, options) {
@@ -42,6 +42,20 @@ export default class GeoPolygon {
     this.curstyle =
       options.rightSideOptions[this.optionsField[options.rightSideOptions.renderType]];
 
+    // 注册buildingworker
+
+    const isrollup = false;
+    let buildingWorker = null;
+    if (isrollup) {
+      // buildingWorker = new BuildingWorker();
+    } else {
+      buildingWorker = new URL(
+        '../../../workerPools/workers/buildingBuffer.worker.js',
+        import.meta.url
+      );
+    }
+    this.viewer.workerManager.register('building', buildingWorker, { size: 'auto', weight: 2 });
+
     this.initLayerByOpt(viewer, options);
   }
 
@@ -50,7 +64,7 @@ export default class GeoPolygon {
     this.curstyle = rightSideOptions[this.optionsField[rightSideOptions.renderType]];
   }
 
-  async initLayerByOpt(viewer, config) {
+  initLayerByOpt(viewer, config) {
     this.storeField = {};
     const { url, name, id, enable } = config;
     this.materials = this.createMaterialByopt(this.curOptions);
@@ -59,15 +73,50 @@ export default class GeoPolygon {
     try {
       const decryptor = new GeoJsonDecryptor();
       try {
-        const { decrypte, decryptTime } = await decryptor.loadFile(
-          setMinioUrl(url, this.viewer.baseUrl)
-        );
-        decryptedData = decrypte;
-        window.totalDecryptTime += decryptTime;
+        decryptor.loadFile(setMinioUrl(url, this.viewer.baseUrl)).then((res) => {
+          const { decrypte, decryptTime } = res;
+          decryptedData = decrypte;
+          if (!decryptedData) {
+            throw new Error('解密后的数据无效');
+          }
+          window.totalDecryptTime += decryptTime;
 
-        if (!decryptedData) {
-          throw new Error('解密后的数据无效');
-        }
+          const { features } = decryptedData;
+          this.jsondata = decryptedData;
+          this.dataProps = GeoPolygon.getPropsByjson(this.jsondata);
+          const bbox = turf.bbox(decryptedData);
+          const center = turf.center(decryptedData);
+          this.center = center.geometry.coordinates;
+          this.centerPt = viewer.threeLayer.coordinateToVector3(
+            new maptalks.Coordinate(center.geometry.coordinates),
+            0
+          );
+          const { renderType } = this.curOptions;
+
+          this.getmesh(features, renderType).then((meshs) => {
+            viewer.threeLayer.addMesh(meshs);
+
+            this.layer = {
+              meshs,
+              id,
+              name,
+              getExtent: () => new maptalks.Extent(...bbox)
+            };
+
+            this.toggle(enable);
+
+            const curfillmaker = this.curOptions.buildingStyle.fill.ftMarkerType;
+            if (renderType === '建筑效果' && curfillmaker === 1) {
+              const curuvtype = this.curOptions.buildingStyle.fill[curfillmaker].UVType;
+              this.setSideUVtype(curuvtype);
+            }
+
+            if (this.options.onload) {
+              this.options.onload();
+              // this.addClipanimation(meshs);
+            }
+          });
+        });
       } catch (error) {
         console.error('解密文件时发生错误:', error);
         // alert('解密过程中发生错误，请检查控制台以获取详细信息。');
@@ -126,52 +175,33 @@ export default class GeoPolygon {
       //     throw new Error('解密后的数据无效');
       //   }
       // }
-      const { features } = decryptedData;
-      this.jsondata = decryptedData;
-      this.dataProps = GeoPolygon.getPropsByjson(this.jsondata);
-      const bbox = turf.bbox(decryptedData);
-      const center = turf.center(decryptedData);
-      this.center = center.geometry.coordinates;
-      this.centerPt = viewer.threeLayer.coordinateToVector3(
-        new maptalks.Coordinate(center.geometry.coordinates),
-        0
-      );
-
-      const { renderType } = this.curOptions;
-      let meshs = null;
-      if (renderType === '水体效果') {
-        meshs = this.createWater(this.jsondata, this.curOptions, this.center, this.options.id);
-      } else {
-        this.geometrys = await this.createGeometryByopt(features);
-        meshs = this.createBuilding(this.options.id);
-      }
-
-      viewer.threeLayer.addMesh(meshs);
-
-      this.layer = {
-        meshs,
-        id,
-        name,
-        getExtent: () => new maptalks.Extent(...bbox)
-      };
-
-      this.toggle(enable);
-
-      const curfillmaker = this.curOptions.buildingStyle.fill.ftMarkerType;
-      if (renderType === '建筑效果' && curfillmaker === 1) {
-        const curuvtype = this.curOptions.buildingStyle.fill[curfillmaker].UVType;
-        this.setSideUVtype(curuvtype);
-      }
-
-      if (this.options.onload) {
-        this.options.onload();
-        // this.addClipanimation(meshs);
-      }
     } catch (error) {
       console.error('处理文件时发生错误:', error);
       // 处理错误后，可以选择返回一个明确的值或进行其他操作
     }
   }
+
+  getmesh(features, renderType) {
+    return new Promise((resolve) => {
+      if (renderType === '水体效果') {
+        const meshs = this.createWater(
+          this.jsondata,
+          this.curOptions,
+          this.center,
+          this.options.id
+        );
+        resolve(meshs);
+      } else {
+        console.log(renderType);
+        this.geometrys = this.createGeometryByopt(features).then((res) => {
+          this.geometrys = res;
+          const meshs = this.createBuilding(this.options.id);
+          resolve(meshs);
+        });
+      }
+    });
+  }
+
   // 没有加密原来的初始化图层
   // initLayerByOpt(viewer, config) {
   //   this.storeField = {};
@@ -344,7 +374,8 @@ export default class GeoPolygon {
           const build = new Building(
             geo,
             this.centerPt,
-            curMat[index] ? curMat[index] : curMat,
+            // curMat[index] ? curMat[index] : curMat,
+            new THREE.MeshStandardMaterial({ color: 0x00ff00 }),
             { buildingkey: bkey, meshType: 'top', ...this.curOptions },
             this.viewer,
             this.options.name,
@@ -355,7 +386,8 @@ export default class GeoPolygon {
             : 0;
           meshs.push(build);
         } else {
-          const formerMaterials = curMat[index] ? curMat[index] : curMat;
+          // const formerMaterials = curMat[index] ? curMat[index] : curMat;
+          const formerMaterials = new THREE.MeshStandardMaterial({ color: 0x00ff00 });
           formerMaterials.realHeight = geo.realHeight;
           // eslint-disable-next-line sonarjs/no-collapsible-if
           if (this.storeField.UVType === '平铺' && this.storeField.UVHeight && geo.realHeight) {
@@ -525,6 +557,7 @@ export default class GeoPolygon {
 
     return new Promise((resolve) => {
       BuildingBuffer.getGeometriesByOptions({
+        workerManager: this.viewer.workerManager,
         feaByOpts,
         layer,
         curstyle,
@@ -919,6 +952,7 @@ export default class GeoPolygon {
     if (renderType === '水体效果') {
       meshs = this.createWater(this.jsondata, rightOption, this.center);
     } else {
+      console.log(rightOption);
       this.geometrys = await this.createGeometryByopt(features);
       meshs = this.createBuilding();
     }
@@ -1083,7 +1117,12 @@ export default class GeoPolygon {
 
       // sidemat.map.wrapS = val === '拉伸' ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping;
       // sidemat.map.wrapT = val === '拉伸' ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping;
-      sidemat.map.repeat = new THREE.Vector2(1, val === '拉伸' ? 1 : 50 / this.storeField.UVHeight);
+      if (sidemat.map) {
+        sidemat.map.repeat = new THREE.Vector2(
+          1,
+          val === '拉伸' ? 1 : 50 / this.storeField.UVHeight
+        );
+      }
       // sidemat.map.needsUpdate = true;
       if (sidemat.alphaMap) {
         sidemat.alphaMap.repeat = new THREE.Vector2(
