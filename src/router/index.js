@@ -107,6 +107,8 @@ router.beforeEach((to, from, next) => {
       window.open(`${VITE_APP_WEBSITE_HOME}`, '_self');
       return;
     }
+  } else if (!to.name) {
+    next('/login');
   }
   next();
 });
