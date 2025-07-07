@@ -1440,7 +1440,7 @@ onMounted(() => {
   window.funcityIde = funcityIde;
   window.ftthree = funcityIde.ftthree;
   // eslint-disable-next-line no-undef
-  registerJs('/cdn/map/fteApp_new.js')
+  registerJs('/cdn/map/fteApp.js')
     .then(() => {
       fteApp = new window.fteApp.App('city');
       fte.value = fteApp;
