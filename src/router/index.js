@@ -2,8 +2,8 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2021-04-22 16:25:54
- * @LastEditors: aoyaZY 3284002331@qq.com
- * @LastEditTime: 2024-03-14 16:02:11
+ * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2025-07-07 15:31:31
  */
 import { createRouter, createWebHistory } from 'vue-router';
 import { whiteList } from '@/option/config';
@@ -72,6 +72,11 @@ const routes = [
     path: '/test',
     name: 'test',
     component: import('@/views/testPage.vue')
+  },
+  {
+    path: '/ctest',
+    name: 'ctest',
+    component: import('@/views/cytest/Test.vue')
   }
 ];
 

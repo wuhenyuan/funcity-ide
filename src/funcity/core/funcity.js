@@ -6,7 +6,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-11-29 15:54:21
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2025-04-25 14:35:07
+ * @LastEditTime: 2025-07-07 11:45:40
  * @Description:Funcity 根模块，用于挂载各个组件
  */
 /* eslint-disable class-methods-use-this */
@@ -34,6 +34,7 @@ import DrawTool from './interactive/DrawTool';
 import FTToolTips from '../effects/tooltips';
 import { workerManager } from '../workerPools/WorkerManager';
 import { MathTool } from '../utils';
+import CityRenderer from './renderer/CityRenderer';
 
 // import FtEarth from './earthHandle/ftearth';
 // import TileMaskManager from './tileMaskManager';
@@ -221,22 +222,10 @@ export class Funcity {
     // threeLayer.reshader = reshader;
     this.addThree2Coord(threeLayer);
     threeLayer.prepareToDraw = () => {
-      const renderer = threeLayer.getThreeRenderer();
-      renderer.shadowMap.enabled = true;
-      renderer.shadowMap.autoUpdate = true;
-      renderer.shadowMap.needsUpdate = true;
-      // renderer.outputColorSpace = SRGBColorSpace;
-      renderer.shadowMap.type = THREE.PCFShadowMap;
-      // renderer.shadowMap.type = PCFSoftShadowMap;
-      // renderer.toneMapping = ACESFilmicToneMapping;
-      // renderer.toneMappingExposure = 1;
-
-      const scene = threeLayer.getScene();
-      scene.up = new Vector3(0, 0, 1);
+      this.cityRenderer = new CityRenderer(viewer);
 
       this.lightHandler = new LightHandler(viewer, threeConfig.lights);
       this.layerClickHandle = new LayerClickHandle(viewer);
-      this.createOverallLight(threeLayer);
 
       Object.defineProperty(viewer, 'layerClickHandle', {
         value: this.layerClickHandle,
@@ -245,27 +234,6 @@ export class Funcity {
         configurable: false
       });
 
-      // 动态天空和图层
-
-      // this.sky = new SkyManager(
-      //   threeLayer,
-      //   config.skyCloud,
-      //   `${
-      //     newbaseUrl +
-      //     (config.skyCloud.imageUrl
-      //       ? config.skyCloud.imageUrl
-      //       : 'version-test/assets/scene/skyTextures/')
-      //   }`
-      // );
-      //
-      // this.sky.enabled = config.skyType === 'skyCloud' && config.skyCloud.isOpen;
-      // threeLayer.addMesh(this.sky);
-      // Object.defineProperty(viewer, 'sky', {
-      //   value: this.sky,
-      //   enumerable: false,
-      //   writable: false,
-      //   configurable: false
-      // });
       window.layerClickHandle = this.layerClickHandle;
       if (handler) handler(viewer);
       this.eventHandle = new EventHandle(viewer, {
@@ -284,10 +252,9 @@ export class Funcity {
 
     const sceneConfigClone = JSON.parse(JSON.stringify(sceneConfig));
     sceneConfigClone.postProcess = config.specialEffects;
-    // sceneConfigClone.postProcess.enable = false;
     sceneConfigClone.environment = config.skybox;
     const groupLayer = new GroupGLLayer('group', [threeLayer], {
-      sceneConfig: sceneConfigClone,
+      // sceneConfig: sceneConfigClone,
       onlyWebGL1: false
     });
     groupLayer.on('renderstart', () => {
@@ -440,18 +407,18 @@ export class Funcity {
       // 环境模块
       this.envManager = new EnvManager(viewer);
       this.envManager.skyBox.enable = config.skyType === 'skyBox';
-      Object.keys(this.envManager).forEach((key) => {
-        Object.keys(this.envManager[key]).forEach((subKey) => {
-          if (key === 'ambient' || key === 'dirctionLight') return;
-          if (config[key]) {
-            if (key === 'skyBox' && subKey === 'enable') {
-              this.envManager[key][subKey] = config.skyType === 'skyBox';
-            } else {
-              this.envManager[key][subKey] = config[key][subKey];
-            }
-          }
-        });
-      });
+      // Object.keys(this.envManager).forEach((key) => {
+      //   Object.keys(this.envManager[key]).forEach((subKey) => {
+      //     if (key === 'ambient' || key === 'dirctionLight') return;
+      //     if (config[key]) {
+      //       if (key === 'skyBox' && subKey === 'enable') {
+      //         this.envManager[key][subKey] = config.skyType === 'skyBox';
+      //       } else {
+      //         this.envManager[key][subKey] = config[key][subKey];
+      //       }
+      //     }
+      //   });
+      // });
       // 视角模块
       this.viewControl = new ViewControl(map);
       // 后处理
