@@ -324,7 +324,7 @@ const funcityMethod = {
             if (state.loadingProcess !== num) {
               state.loadingProcess = num;
               if (num === 1) {
-                const config = window.threeMgr.viewer.funcity.layersConfig;
+                const config = window.cityMgr.viewer.funcity.layersConfig;
                 const customData = state.layers.find((item) => item.dataType === 'custom');
                 if (customData && !config.find((item) => item.dataType === 'custom')) {
                   state.layers = [customData, ...config];
@@ -354,7 +354,7 @@ const funcityMethod = {
     //       if (state.loadingProcess !== num) {
     //         state.loadingProcess = num;
     //         if (num === 1) {
-    //           const config = window.threeMgr.viewer.app.layersConfig;
+    //           const config = window.cityMgr.viewer.app.layersConfig;
     //           const customData = state.layers.find((item) => item.dataType === 'custom');
     //           if (customData && !config.find((item) => item.dataType === 'custom')) {
     //             state.layers = [customData, ...config];
@@ -373,7 +373,7 @@ const funcityMethod = {
     //     showType: 'edit'
     //   }
     // );
-    const { funcity } = window.threeMgr.viewer;
+    const { funcity } = window.cityMgr.viewer;
     const { map, envManager } = funcity;
     // 传值
     state.envData = envManager;
@@ -381,18 +381,18 @@ const funcityMethod = {
     map.on('zooming zoomend', (e) => {
       state.mapCenter.zoom = e.to !== undefined ? e.to : funcity.map.getZoom();
     });
-    window.threeMgr.viewer.app = funcity;
+    window.cityMgr.viewer.app = funcity;
     return funcity;
   },
   resetLayerThree: (params) => {
-    if (!window.threeMgr.viewer.app) return;
+    if (!window.cityMgr.viewer.app) return;
     const curCityLayer = params.layers.filter((item) => {
       return item.name === 'fun城市';
     })[0];
-    window.threeMgr.viewer.app.resetLayerThree(curCityLayer);
+    window.cityMgr.viewer.app.resetLayerThree(curCityLayer);
   },
   switchScene: (params) => {
-    window.threeMgr.viewer.app.eventHandle.switchScene({
+    window.cityMgr.viewer.app.eventHandle.switchScene({
       environment: state.environment,
       maptalksMap: state.maptalksMap,
       layers: params.layers || state.layers
@@ -471,7 +471,7 @@ const buildMethod = {
   },
   // 获取geojson图层配置数据
   getLayerConfig: (layerInfo) => {
-    const { map, layerHandler } = window.threeMgr.viewer.app;
+    const { map, layerHandler } = window.cityMgr.viewer.app;
     const type = layerInfo?.data?.type || layerInfo?.type || layerInfo?.name;
     if (!map) return '地图未初始化';
     const handle = {
@@ -890,7 +890,7 @@ const buildMethod = {
         values: ['', selected]
       });
 
-      window.threeMgr.viewer.app.removeLayer(selected);
+      window.cityMgr.viewer.app.removeLayer(selected);
 
       state.layers = state.layers.reduce((acc, item) => {
         // eslint-disable-next-line no-param-reassign
@@ -958,7 +958,7 @@ const buildMethod = {
   // 新增城市图层
   addCityLayers: (params) => {
     try {
-      if (!window.threeMgr.viewer.app) {
+      if (!window.cityMgr.viewer.app) {
         console.error('Funcity未初始化');
         return;
       }
@@ -968,7 +968,7 @@ const buildMethod = {
         console.warn('未找到fun城市图层');
         return;
       }
-      const layers = window.threeMgr.viewer.app.addCityLayers(curCityLayer);
+      const layers = window.cityMgr.viewer.app.addCityLayers(curCityLayer);
       // 更新layers数据
       buildMethod.initFuncityStyle(layers, 'system');
       store.commit('updateActiveField', {
@@ -991,8 +991,8 @@ const buildMethod = {
           fields: ['needRole'],
           values: [result.needRole]
         });
-        if (window.threeMgr.viewer.app && window.threeMgr.viewer.app.map) {
-          window.threeMgr.viewer.app.switchStyle(state, state.layers, state.cityResult, () => {
+        if (window.cityMgr.viewer.app && window.cityMgr.viewer.app.map) {
+          window.cityMgr.viewer.app.switchStyle(state, state.layers, state.cityResult, () => {
             state.layers.forEach((item) => {
               if (item.name !== '我的数据' && item.layers.length > 0) {
                 // 更新layers数据
@@ -1440,7 +1440,7 @@ onMounted(() => {
   window.funcityIde = funcityIde;
   window.ftthree = funcityIde.ftthree;
   // eslint-disable-next-line no-undef
-  registerJs('/cdn/map/fteApp.js')
+  registerJs('/cdn/map/fteApp_new.js')
     .then(() => {
       fteApp = new window.fteApp.App('city');
       fte.value = fteApp;
@@ -1491,8 +1491,8 @@ onMounted(() => {
 });
 onBeforeUnmount(() => {
   state.id = null;
-  if (window.threeMgr.viewer.app) {
-    window.threeMgr.viewer.app.remove();
+  if (window.cityMgr.viewer.app) {
+    window.cityMgr.viewer.app.remove();
     localStorage.removeItem('thumbnail_url');
   }
   window.loading.hideLoading();

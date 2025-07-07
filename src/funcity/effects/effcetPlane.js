@@ -120,7 +120,7 @@ export default class EffectPlane extends BaseObject {
   set videoUrl(value) {
     this._videoUrl = setMinioUrl(
       value,
-      window.viewer ? window.viewer.baseUrl : window.threeMgr.viewer.app.viewer.baseUrl
+      window.viewer ? window.viewer.baseUrl : window.cityMgr.viewer.app.viewer.baseUrl
     );
     if (this.type === 'video' && this.getObject3d()) {
       this.createMat();
@@ -135,7 +135,7 @@ export default class EffectPlane extends BaseObject {
   set imgurl(value) {
     this._imgurl = setMinioUrl(
       value,
-      window.viewer ? window.viewer.baseUrl : window.threeMgr.viewer.app.viewer.baseUrl
+      window.viewer ? window.viewer.baseUrl : window.cityMgr.viewer.app.viewer.baseUrl
     );
     if (this.type === 'img' && this.getObject3d()) {
       this.createMat();

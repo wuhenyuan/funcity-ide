@@ -152,7 +152,7 @@ class ParticleEmitter extends BaseObject {
     return new THREE.TextureLoader().load(
       setMinioUrl(
         texture,
-        window.viewer ? window.viewer.baseUrl : window.threeMgr.viewer.app.viewer.baseUrl
+        window.viewer ? window.viewer.baseUrl : window.cityMgr.viewer.app.viewer.baseUrl
       )
     );
   }

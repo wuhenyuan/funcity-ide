@@ -141,7 +141,7 @@ const getCameraView = () => {
     if (!state.viewSaving && isChanged) {
       emit('saveViewer', state.mapCenter);
     }
-    window.threeMgr.viewer.app.defaultView = state.mapCenter;
+    window.cityMgr.viewer.app.defaultView = state.mapCenter;
   });
 };
 

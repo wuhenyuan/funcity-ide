@@ -185,7 +185,7 @@ class NormalLine {
       texture = new THREE.TextureLoader().load(
         setMinioUrl(
           config.fill,
-          window.viewer ? window.viewer.baseUrl : window.threeMgr.viewer.app.viewer.baseUrl
+          window.viewer ? window.viewer.baseUrl : window.cityMgr.viewer.app.viewer.baseUrl
         )
       );
       texture.anisotropy = 16;
@@ -261,7 +261,7 @@ class NormalLine {
       const texture = new THREE.TextureLoader().load(
         setMinioUrl(
           val,
-          window.viewer ? window.viewer.baseUrl : window.threeMgr.viewer.app.viewer.baseUrl
+          window.viewer ? window.viewer.baseUrl : window.cityMgr.viewer.app.viewer.baseUrl
         )
       );
       texture.anisotropy = 16;

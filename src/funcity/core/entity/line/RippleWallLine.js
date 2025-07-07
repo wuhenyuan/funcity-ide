@@ -128,7 +128,7 @@ class RippleWallLine {
     const image = new Image();
     image.src = setMinioUrl(
       fill,
-      window.viewer ? window.viewer.baseUrl : window.threeMgr.viewer.app.viewer.baseUrl
+      window.viewer ? window.viewer.baseUrl : window.cityMgr.viewer.app.viewer.baseUrl
     );
     image.onload = () => {
       // const mesh = this.meshes[0].getObject3d();
@@ -139,7 +139,7 @@ class RippleWallLine {
       // 保存repeatX
       // eslint-disable-next-line no-param-reassign
       // val.repeatX = this.material.uniforms.repeatX.value;
-      // window.threeMgr.viewer.app.saveConfig('repeatX', this.material.uniforms.repeatX.value);
+      // window.cityMgr.viewer.app.saveConfig('repeatX', this.material.uniforms.repeatX.value);
     };
   }
 
@@ -257,7 +257,7 @@ class RippleWallLine {
       const texture = new THREE.TextureLoader().load(
         setMinioUrl(
           fill,
-          window.viewer ? window.viewer.baseUrl : window.threeMgr.viewer.app.viewer.baseUrl
+          window.viewer ? window.viewer.baseUrl : window.cityMgr.viewer.app.viewer.baseUrl
         )
       );
       texture.anisotropy = 16;

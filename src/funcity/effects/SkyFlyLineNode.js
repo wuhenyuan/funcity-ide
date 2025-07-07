@@ -200,7 +200,7 @@ export default class SkyFlyLineNode extends BaseObject {
     this.lineLenght = lineLength;
     this.imgUrl = setMinioUrl(
       imgurl,
-      window.viewer ? window.viewer.baseUrl : window.threeMgr.viewer.app.viewer.baseUrl
+      window.viewer ? window.viewer.baseUrl : window.cityMgr.viewer.app.viewer.baseUrl
     );
     this.numMap = new Array(this.lineNum);
 
