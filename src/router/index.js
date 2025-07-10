@@ -81,28 +81,30 @@ const routes = [
 ];
 
 const router = createRouter({
-  history: createWebHistory(process.env.VITE_APP_PUBLIC_PATH),
+  history: createWebHistory(VITE_APP_PUBLIC_PATH),
   scrollBehavior: () => ({ top: 0 }),
-  base: process.env.VITE_APP_PUBLIC_PATH,
+  base: VITE_APP_PUBLIC_PATH,
   routes
 });
 // eslint-disable-next-line sonarjs/cognitive-complexity
 router.beforeEach((to, from, next) => {
   const userName = localStorage.getItem('userInfo');
   const token = localStorage.getItem('bi_token');
-
   if (to.name === 'test' && process.env.NODE_ENV !== 'development') {
     next('/404');
   }
   // 当前to.name 包含whiteList时，不校验
   const isWhitelisted = whiteList?.includes(to.name);
-  const isUnknownPage = !to.name && !to.path;
-
+  // 是否未知页面
+  const isUnknownPage = routes.every((route) => route.name !== to.name);
+  // 绕过白名单
   if (isWhitelisted || (to.path === '/' && to.name === 'Login')) {
     next();
   } else if ((to.name?.includes('Login') || to.path === '/') && userName && token) {
+    // 已有登录信息，直接进入首页
     next('/display');
   } else if (isUnknownPage) {
+    // 未知页面，跳转到登录
     localStorage.clear();
     next('/login');
     // eslint-disable-next-line sonarjs/no-collapsible-if
@@ -112,8 +114,6 @@ router.beforeEach((to, from, next) => {
       window.open(`${VITE_APP_WEBSITE_HOME}`, '_self');
       return;
     }
-  } else if (!to.name) {
-    next('/login');
   }
   next();
 });

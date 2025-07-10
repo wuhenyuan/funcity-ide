@@ -143,6 +143,11 @@ const changeActive = (info) => {
   loginForm.password = password || '';
 };
 const loginMethod = {
+  // 验证地址有效性
+  getDataAfterSlash(str) {
+    const match = str.match(/\/([^\s]+)/);
+    return match ? match[1] : null;
+  },
   // 获取角色权益
   getRole() {
     getRoleRight().then((res) => {
@@ -159,7 +164,7 @@ const loginMethod = {
           redirect && redirect !== '/' && !redirect?.includes('login') ? redirect : '/display';
         // 增加登录后跳转回原地址
         const routePath = localStorage.getItem('routePath');
-        router.push({ path: routePath || setPath });
+        router.push({ path: loginMethod.getDataAfterSlash(routePath) ? routePath : setPath });
         state.loadingInstance.close();
       } else if (code === 983) {
         router.push({ path: '/expired' });
