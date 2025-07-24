@@ -10,7 +10,7 @@ import { defineConfig, loadEnv } from 'vite';
 import vue from '@vitejs/plugin-vue';
 import { resolve } from 'path';
 import webWorkerLoader from 'rollup-plugin-web-worker-loader';
-
+import glsl from 'vite-plugin-glsl';
 // https://vitejs.dev/config/
 export default ({ mode }) => {
   const config = ['/bi-system', '/user', '/order', '/online', '/Agg', '/BI'];
@@ -29,7 +29,10 @@ export default ({ mode }) => {
   const proxyConfig = createProxyConfig(config);
   // 打包配置
   return defineConfig({
-    plugins: [vue()],
+    plugins: [vue(), glsl()],
+    optimizeDeps: {
+      exclude: ['fsevents'] // 🧨 告诉 Vite 不要去尝试分析这个模块
+    },
     build: {
       // minify为false时，不对代码格式压缩，minify为'terser'时，会对格式压缩，并改写类名
       // minify: false,
@@ -94,13 +97,13 @@ export default ({ mode }) => {
       host: '0.0.0.0',
       // 设置代理，根据我们项目实际情况配置
       proxy: {
-        ...proxyConfig
-        // '/test': {
-        //   target: 'http://10.0.3.10/', // 代理地址 http://xxx.xxx.xxx.xxx:8000
-        //   changeOrigin: true,
-        //   secure: false,
-        //   rewrite: (path) => path.replace(`/test`, '')
-        // },
+        ...proxyConfig,
+        '/f': {
+          target: 'http://10.7.11.123:8000/', // 代理地址 http://xxx.xxx.xxx.xxx:8000
+          changeOrigin: true,
+          secure: false,
+          rewrite: (path) => path.replace(/^\/f/, '')
+        }
         // '/frontop': {
         //   target: 'http://localhost:8868/', // 代理地址 http://xxx.xxx.xxx.xxx:8000
         //   changeOrigin: true,

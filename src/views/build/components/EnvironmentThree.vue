@@ -526,6 +526,50 @@
             </el-tab-pane>
           </el-tabs>
         </ft-collapse-item>
+        <ft-collapse-item title="大气散射">
+          <el-form-item label="曝光强度">
+            <ft-slider-input
+              v-model="state.skyCloud.time"
+              :min="0"
+              :max="100"
+              :step="0.001"
+              type="input"
+              showInput
+              @change="handleChange('skyCloud', 'time', state.skyCloud, `动态天空-时间(单位时)`)"
+            />
+          </el-form-item>
+          <el-form-item label="色彩映射">
+            <ft-select
+              v-model="state.atmosphere.type"
+              :dic="colorType"
+              @change="handleChange('atmosphere', 'type', state.atmosphere, `大气散射-类型`)"
+            ></ft-select>
+          </el-form-item>
+        </ft-collapse-item>
+        <ft-collapse-item title="当地时间">
+          <el-form-item label="dayofYear">
+            <ft-slider-input
+              v-model="state.localTime.dayOfYear"
+              :min="0"
+              :max="365"
+              :step="1"
+              type="input"
+              showInput
+              @change="handleChange('localTime', 'dayOfYear', state.localTime, `当地时间-年中日期`)"
+            />
+          </el-form-item>
+          <el-form-item label="timeOfDay">
+            <ft-slider-input
+              v-model="state.localTime.timeOfDay"
+              :min="0"
+              :max="24"
+              :step="0.1"
+              type="input"
+              showInput
+              @change="handleChange('localTime', 'timeOfDay', state.localTime, `当地时间-当日时间`)"
+            />
+          </el-form-item>
+        </ft-collapse-item>
       </template>
       <template v-if="state.sceneActiveTabs === '特效'">
         <template v-if="state.effectTabs === '空间特效'">
@@ -935,7 +979,8 @@ import {
   defaultLight,
   defaultSpaceEffect,
   backgroundType,
-  cloudType
+  cloudType,
+  colorType
 } from '@/option/layerConfig';
 
 import _, { cloneDeep } from 'lodash';
@@ -985,7 +1030,15 @@ const state = reactive({
   lightIconPrefix: 'lightIcon-',
   envConfig: {},
   skyType: 'skyCloud',
-  positionLabel: ['X', 'Y', 'Z']
+  positionLabel: ['X', 'Y', 'Z'],
+  localTime: {
+    dayOfYear: 190,
+    timeOfDay: 8.5
+  },
+  atmosphere: {
+    type: `ACES_FILMIC` // 初始类型值
+    // 其他大气散射相关属性
+  }
 });
 
 // tab名称

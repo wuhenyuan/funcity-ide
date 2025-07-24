@@ -18,6 +18,7 @@ import TWEEN from '@tweenjs/tween.js';
 // import * as reshader from '@maptalks/reshader.gl';
 import { ACESFilmicToneMapping, PCFSoftShadowMap, Vector3 } from 'three';
 import * as THREE from 'three';
+import { TGALoader } from 'three/examples/jsm/loaders/TGALoader.js';
 import { addEventListener, removeEventListener, eventEmit } from './eventHandle/eventHandle';
 import { Encrypt, Decrypt } from '../utils/crypto';
 import { mapConfig, sceneConfig } from '../config/default';
@@ -35,10 +36,14 @@ import FTToolTips from '../effects/tooltips';
 import { workerManager } from '../workerPools/WorkerManager';
 import { MathTool } from '../utils';
 import CityRenderer from './renderer/CityRenderer';
-
+import Composer from './ThreeManager/composer/composer';
 // import FtEarth from './earthHandle/ftearth';
 // import TileMaskManager from './tileMaskManager';
 // import ExportUtil from '../utils/exportUtil';
+// import rainCover from '../effects/rainCover';
+// snowCover
+// import snowCover from '../effects/snowCover';
+
 console.clear();
 
 window.maptalks = maptalks;
@@ -64,7 +69,7 @@ export class Funcity {
     this.defaultView = null;
     this.viewControl = null;
     this.tooltips = null;
-    this.postEffect = null;
+    this.composer = null; // 添加composer属性
     this.styleList = styleList || [];
     this.options = options;
     this.configs = config;
@@ -233,7 +238,24 @@ export class Funcity {
         writable: false,
         configurable: false
       });
-
+      // 加载完贴图然后再加雪
+      // this.loadSnowTextures().then(([noise, bump]) => {
+      //   console.log('加载雪纹理成功');
+      //   console.log(noise, bump);
+      //   this.snowCover = new snowCover(this.viewer, { noise, bump });
+      //   window.snowCover = this.snowCover;
+      //   this.viewer.threeLayer.addMesh(this.snowCover);
+      // });
+      // this.loadSnowTextures().then(([noise, bump]) => {
+      //   // console.log('加载雪纹理成功');
+      //   // console.log(noise, bump);
+      //   // this.snowCover = new snowCover(this.viewer, { noise, bump });
+      //   // window.snowCover = this.snowCover;
+      //   // this.viewer.threeLayer.addMesh(this.snowCover);
+      //   this.rain = new rainCover(this.viewer, { noise });
+      //   // window.rain = this.rain;
+      //   this.viewer.threeLayer.addMesh(this.rain);
+      // });
       window.layerClickHandle = this.layerClickHandle;
       if (handler) handler(viewer);
       this.eventHandle = new EventHandle(viewer, {
@@ -283,6 +305,23 @@ export class Funcity {
       configurable: false
     });
     return viewer;
+  }
+
+  loadSnowTextures() {
+    const loadTGA = (url) =>
+      new Promise((resolve, reject) => {
+        new TGALoader().load(url, resolve, undefined, reject);
+      });
+
+    const loadTexture = (url) =>
+      new Promise((resolve, reject) => {
+        new THREE.TextureLoader().load(url, resolve, undefined, reject);
+      });
+
+    return Promise.all([
+      loadTGA('/images/weather/snowCoverNoise.tga'),
+      loadTexture('/images/weather/snowCoverNormal.png')
+    ]);
   }
 
   createOverallLight(threeLayer) {
@@ -361,6 +400,7 @@ export class Funcity {
   // eslint-disable-next-line sonarjs/cognitive-complexity
   init(dom, config, threeConfig, baseUrl) {
     if (!(dom instanceof HTMLElement)) return undefined;
+
     // 初始化完threeLayer，初始化图层；
     const threeLoadedHandler = (styleList) => {
       return (viewerObj) => {
@@ -421,6 +461,7 @@ export class Funcity {
       // });
       // 视角模块
       this.viewControl = new ViewControl(map);
+
       // 后处理
       this.postEffect = new PostEffect(map);
 

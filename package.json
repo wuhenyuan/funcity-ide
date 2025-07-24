@@ -1,6 +1,7 @@
 {
   "name": "vite-harp_template",
   "version": "0.0.0",
+  "type": "module",
   "scripts": {
     "dev": "vite --force",
     "build:intranet": "vite build --mode intranet",
@@ -67,7 +68,6 @@
     "events": "^3.3.0",
     "fast-deep-equal": "^2.0.1",
     "file-saver": "^2.0.5",
-    "funcity-ide": "^1.4.46",
     "heatmap.js": "^2.0.5",
     "html2canvas": "^1.4.1",
     "javascript-obfuscator": "^4.1.0",
@@ -91,6 +91,7 @@
     "screenfull": "^6.0.2",
     "three": "0.177.0",
     "three.meshline": "1.4.0",
+    "tweakpane": "^4.0.5",
     "vite": "^4.4.9",
     "vite-plugin-cross-origin-isolation": "^0.1.6",
     "vue": "^3.3.4",
@@ -123,6 +124,7 @@
     "rollup-plugin-web-worker-loader": "^1.6.1",
     "sass": "^1.32.11",
     "terser": "^5.29.2",
+    "vite-plugin-glsl": "^1.3.1",
     "vitepress": "^1.3.3",
     "vitepress-jsdoc": "^1.0.4"
   },

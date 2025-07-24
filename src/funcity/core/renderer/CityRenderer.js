@@ -258,6 +258,8 @@ class CityRenderer {
       new TorusKnotGeometry(200, 60, 256, 64),
       new MeshPhysicalMaterial({
         color: 'white',
+        emissive: 0xffffaa, // ✨ 泛光颜色（越亮越明显）
+        emissiveIntensity: 10,
         roughness: 0.5,
         ior: 1.45,
         clearcoat: 1,
@@ -266,7 +268,16 @@ class CityRenderer {
     );
     torusKnot.castShadow = true;
     torusKnot.receiveShadow = true;
-    torusKnot.position.set(0, 0, 0);
+    // const lng = 113.36884857;
+    // const lat = 23.165692;
+
+    // // 转换为 maptalks 的 Coordinate
+    // const coord = this.threeLayer.coordinateToVector3([lng, lat]);
+    // coord.z = 200; // 可选：设置高度
+    // console.log('coord', coord);
+
+    // torusKnot.position.copy(coord); // ✅ 直接复制向量值
+
     this.torusKnot = torusKnot;
     scene.add(torusKnot);
 
@@ -317,6 +328,7 @@ class CityRenderer {
     });
     this.lensFlareEffect = new LensFlareEffect();
     this.ditheringEffect = new DitheringEffect();
+    this.bloomEffect.selection.add(torusKnot);
 
     // // SMAA Effect
     // this.smaaEffect = new SMAAEffect({
@@ -334,7 +346,7 @@ class CityRenderer {
     this.lensFlareEffectPass = new EffectPass(camera, this.lensFlareEffect, this.toneMappingEffect);
     this.composer.addPass(this.lensFlareEffectPass);
 
-    // bloom
+    // bloom添加到渲染管线中
     this.bloomEffectPass = new EffectPass(camera, this.bloomEffect);
     this.composer.addPass(this.bloomEffectPass);
 

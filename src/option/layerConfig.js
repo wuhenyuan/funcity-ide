@@ -308,6 +308,17 @@ export const lightType = [
   { label: '聚光灯', value: 'spotLight' }
   // { label: '半球光', value: 'hemiLight' }
 ];
+export const colorType = [
+  { label: 'LINEAR', value: 'ambientLight' },
+  { label: 'REINHARD', value: 'directionalLight' },
+  { label: 'REINHARD2 ADAPTIVE', value: 'pointLight' },
+  { label: 'REINHARD2', value: 'spotLight' },
+  { label: 'UNCHARTED2', value: 'hemiLight' },
+  { label: 'OPTIMIZED CINEON', value: 'hemiLight' },
+  { label: 'ACES FILMIC', value: 'hemiLight' },
+  { label: 'AGX', value: 'hemiLight' },
+  { label: 'ACES NEUTRAL', value: 'hemiLight' }
+];
 // 灯光阴影质量
 export const mapSize = [
   { label: '超高', value: '16384,16384' },

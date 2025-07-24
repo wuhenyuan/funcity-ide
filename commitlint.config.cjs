@@ -6,4 +6,4 @@
  * @Description: In User Settings Edit
  * @FilePath: \vite_harp_template\commitlint.config.js
  */
-module.exports = { extends: ['@commitlint/config-conventional'] }
+module.exports = { extends: ['@commitlint/config-conventional'] };
