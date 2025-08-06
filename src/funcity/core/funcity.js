@@ -37,6 +37,7 @@ import { workerManager } from '../workerPools/WorkerManager';
 import { MathTool } from '../utils';
 import CityRenderer from './renderer/CityRenderer';
 import Composer from './ThreeManager/composer/composer';
+import { Globe } from '../effects/globe/index';
 // import FtEarth from './earthHandle/ftearth';
 // import TileMaskManager from './tileMaskManager';
 // import ExportUtil from '../utils/exportUtil';
@@ -238,6 +239,21 @@ export class Funcity {
         writable: false,
         configurable: false
       });
+      // 加载倾斜
+      // this.globe = new Globe(
+      //   this.viewer.threeLayer.getScene(),
+      //   this.viewer.threeLayer.getCamera(),
+      //   this.viewer.threeLayer.getThreeRenderer(),
+      //   /* disableControls= */ true
+      // );
+      // window.golb = this.globe;
+      // this.viewer.threeLayer.getScene().add(this.globe.tiles.group);
+      // this.viewer.threeLayer.getRenderer().renderScene = () => {
+      //   this.globe.update();
+      // };
+      // this.viewer.map.setCenter([112.945465, 28.548535]);
+      // this.viewer.map.setZoom(21);
+
       // 加载完贴图然后再加雪
       // this.loadSnowTextures().then(([noise, bump]) => {
       //   console.log('加载雪纹理成功');

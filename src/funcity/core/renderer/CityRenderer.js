@@ -31,7 +31,8 @@ import {
   RepeatWrapping,
   NoColorSpace,
   LinearMipMapLinearFilter,
-  EquirectangularReflectionMapping
+  EquirectangularReflectionMapping,
+  PerspectiveCamera
 } from 'three';
 import {
   CLOUD_SHAPE_DETAIL_TEXTURE_SIZE,
@@ -61,6 +62,7 @@ import { DitheringEffect, LensFlareEffect } from '@takram/three-geospatial-effec
 import { GUI } from 'three/examples/jsm/libs/lil-gui.module.min';
 import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader';
 import { initCloudsGui } from './gui';
+import { Globe } from '../../effects/globe';
 
 const east = new Vector3();
 const north = new Vector3();
@@ -162,7 +164,13 @@ class CityRenderer {
     const gl = this.threeLayer.getThreeRenderer();
     const scene = this.threeLayer.getScene();
     const camera = this.threeLayer.getCamera();
-
+    const cameraPerspect = new PerspectiveCamera(
+      60,
+      window.innerWidth / window.innerHeight,
+      1,
+      10000
+    );
+    cameraPerspect.position.set(400, 400, 400);
     gl.shadowMap.enabled = true;
     gl.shadowMap.autoUpdate = true;
     gl.shadowMap.needsUpdate = true;
@@ -170,6 +178,7 @@ class CityRenderer {
     this.renderer = gl;
     this.camera = camera;
     this.scene = scene;
+    this.cameraPerspect = cameraPerspect;
     this._init();
   }
 
@@ -268,18 +277,19 @@ class CityRenderer {
     );
     torusKnot.castShadow = true;
     torusKnot.receiveShadow = true;
-    // const lng = 113.36884857;
-    // const lat = 23.165692;
-
-    // // 转换为 maptalks 的 Coordinate
-    // const coord = this.threeLayer.coordinateToVector3([lng, lat]);
-    // coord.z = 200; // 可选：设置高度
-    // console.log('coord', coord);
-
-    // torusKnot.position.copy(coord); // ✅ 直接复制向量值
 
     this.torusKnot = torusKnot;
-    scene.add(torusKnot);
+    // scene.add(torusKnot);
+    const lng1 = 112.945465;
+    const lat1 = 28.548535;
+    const altitude1 = 4; // 高 100 米
+    // maptalk的经纬度坐标
+    const vec31 = this.viewer.threeLayer.coordinateToVector3([lng1, lat1], altitude1);
+    // camera.position.copy(vec31);
+    // camera.position.set(400, 400, 400);
+    this.globe = new Globe(scene, camera, renderer, /* disableControls= */ true, vec31);
+    window.golb = this.globe;
+    // scene.add(this.globe.tiles.group);
 
     renderer.toneMapping = NoToneMapping;
     renderer.toneMappingExposure = this.params.ToneMapping.toneMappingExposure;
@@ -295,6 +305,7 @@ class CityRenderer {
     composer.addPass(new RenderPass(scene, camera));
     const aerialPerspective = new AerialPerspectiveEffect(camera);
     aerialPerspective.sky = true;
+
     aerialPerspective.sunIrradiance = true;
     aerialPerspective.skyIrradiance = true;
     this.aerialPerspective = aerialPerspective;
@@ -329,20 +340,6 @@ class CityRenderer {
     this.lensFlareEffect = new LensFlareEffect();
     this.ditheringEffect = new DitheringEffect();
     this.bloomEffect.selection.add(torusKnot);
-
-    // // SMAA Effect
-    // this.smaaEffect = new SMAAEffect({
-    //   blendFunction: BlendFunction.NORMAL,
-    //   preset: SMAAPreset.HIGH,
-    //   edgeDetectionMode: EdgeDetectionMode.COLOR,
-    //   predicationMode: PredicationMode.DEPTH
-    // });
-    // const edgeDetectionMaterial = this.smaaEffect.edgeDetectionMaterial;
-    // edgeDetectionMaterial.edgeDetectionThreshold = 0.02;
-    // edgeDetectionMaterial.predicationThreshold = 0.002;
-    // edgeDetectionMaterial.predicationScale = 1;
-    // this.smaaEffectPass = new EffectPass(camera, this.smaaEffect);
-    // this.composer.addPass(this.smaaEffectPass);
     this.lensFlareEffectPass = new EffectPass(camera, this.lensFlareEffect, this.toneMappingEffect);
     this.composer.addPass(this.lensFlareEffectPass);
 
@@ -354,15 +351,6 @@ class CityRenderer {
     this.fxaaEffect = new FXAAEffect({ blendFunction: BlendFunction.NORMAL });
     this.fxaaEffectPass = new EffectPass(camera, this.fxaaEffect, this.ditheringEffect);
     this.composer.addPass(this.fxaaEffectPass);
-    // this.ditheringEffectPass = new EffectPass(
-    //   this.camera,
-    //   // this.lensFlareEffect,
-    //   this.toneMappingEffect,
-    //   this.ditheringEffect,
-    // )
-    // this.composer.addPass(this.ditheringEffectPass)
-
-    // Load precomputed textures.
     new PrecomputedTexturesLoader()
       .setTypeFromRenderer(renderer)
       .load('/atmosphere', (textures) => this.onPrecomputedTexturesLoad(textures));
@@ -379,6 +367,12 @@ class CityRenderer {
     }))().load('/clouds/shape_detail.bin', this.onShapeDetailLoad.bind(this));
     new TextureLoader().load('/clouds/turbulence.png', this.onTurbulenceLoad.bind(this));
     new STBNLoader().load('/clouds/stbn.bin', this.onSTBNLoad.bind(this));
+    window.addEventListener('resize', () => {
+      this.camera.aspect = window.innerWidth / window.innerHeight;
+      this.camera.updateProjectionMatrix();
+      this.renderer.setSize(window.innerWidth, window.innerHeight);
+      this.composer.setSize(window.innerWidth, window.innerHeight);
+    });
 
     // this.initEnvironment();
     this.initGui();
@@ -793,6 +787,7 @@ class CityRenderer {
       this.params.Location.height
     );
     geodetic.toECEF(position);
+    // console.log('geodetic', geodetic);
     this.atmosphereLocation.ellipsoidCenter.copy(position).multiplyScalar(-1);
 
     // Rotate the ellipsoid around the world space origin so that the camera's
@@ -859,6 +854,8 @@ class CityRenderer {
       this.updateAtmosphereMatrix();
       this.composer.render();
     }
+    this.globe.update();
+    // this.globe.tiles.update();
   }
 }
 
