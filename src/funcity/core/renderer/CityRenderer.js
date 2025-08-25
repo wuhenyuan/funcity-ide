@@ -32,7 +32,8 @@ import {
   NoColorSpace,
   LinearMipMapLinearFilter,
   EquirectangularReflectionMapping,
-  PerspectiveCamera
+  PerspectiveCamera,
+  AxesHelper
 } from 'three';
 import {
   CLOUD_SHAPE_DETAIL_TEXTURE_SIZE,
@@ -204,7 +205,6 @@ class CityRenderer {
     // this.referenceDate = new Date("2025-01-01T03:00:00Z");
     const height = -0;
     geodetic = new Geodetic(radians(this.map._center.x), radians(this.map._center.y), height);
-    window.geodetic = geodetic;
     position = geodetic.toECEF();
 
     this.clock = new Clock();
@@ -289,7 +289,7 @@ class CityRenderer {
     // camera.position.set(400, 400, 400);
     this.globe = new Globe(scene, camera, renderer, /* disableControls= */ true, vec31);
     window.golb = this.globe;
-    // scene.add(this.globe.tiles.group);
+    scene.add(this.globe.tiles.group);
 
     renderer.toneMapping = NoToneMapping;
     renderer.toneMappingExposure = this.params.ToneMapping.toneMappingExposure;
@@ -319,14 +319,20 @@ class CityRenderer {
     this.clouds = clouds;
     clouds.coverage = 0.3;
     clouds.localWeatherVelocity.set(0.001, 0);
+    clouds.shadow.farScale = 0.25;
+    clouds.shadow.maxFar = 1e5;
+    clouds.shadow.cascadeCount = 2;
+    clouds.shadow.mapSize.set(512, 512);
+    clouds.shadow.splitMode = 'practical';
+    clouds.shadow.splitLambda = 0.71;
     clouds.events.addEventListener('change', this.onCloudsChange.bind(this));
     // clouds.cloudLayers[0].altitude = 5750
     // clouds.cloudLayers[1].altitude = 8000
-
+    window.clouds = clouds;
     composer.addPass(normalPass);
     this.atmospherePass = new EffectPass(camera, clouds, aerialPerspective);
     composer.addPass(this.atmospherePass);
-
+    window.atmospherePass = this.atmospherePass;
     this.bloomEffect = new SelectiveBloomEffect(scene, camera, {
       luminanceThreshold: 0.3,
       luminanceSmoothing: 0.2,
@@ -551,7 +557,7 @@ class CityRenderer {
     // 空气透视
     const aerialPerspective = gui.addFolder(`Aerial Perspective`);
     aerialPerspective.add(this.params.AerialPerspective, `enabled`).onChange((value) => {
-      this.aerialPerspectiveEffectPass.enabled = value;
+      this.atmospherePass.enabled = value;
     });
     // 透射率
     aerialPerspective.add(this.params.AerialPerspective, `transmittance`).onChange((value) => {
@@ -564,12 +570,12 @@ class CityRenderer {
     aerialPerspective
       .add(this.params.AerialPerspective, `cameraNear`, 1, 100000)
       .onChange((value) => {
-        this.aerialPerspectiveEffectPass.fullscreenMaterial.uniforms.cameraNear.value = value;
+        this.atmospherePass.fullscreenMaterial.uniforms.cameraNear.value = value;
       });
     aerialPerspective
       .add(this.params.AerialPerspective, `cameraFar`, 1, 100000)
       .onChange((value) => {
-        this.aerialPerspectiveEffectPass.fullscreenMaterial.uniforms.cameraFar.value = value;
+        this.atmospherePass.fullscreenMaterial.uniforms.cameraFar.value = value;
       });
 
     this.dateChange();
@@ -794,7 +800,15 @@ class CityRenderer {
     // orientation aligns with X: north, Y: up, Z: east, for example.
     Ellipsoid.WGS84.getEastNorthUpVectors(position, east, north, up);
     this.atmosphereLocation.ellipsoidMatrix.makeBasis(north, east.multiplyScalar(-1), up).invert();
+    if (!this._enuHelper) {
+      this._enuHelper = new AxesHelper(100000); // 红 X, 绿 Y, 蓝 Z
+      this.scene.add(this._enuHelper);
+    }
 
+    // 让 helper 跟随 ENU 基
+    const enuBasis = new Matrix4().makeBasis(east, north, up);
+    enuBasis.decompose(this._enuHelper.position, this._enuHelper.quaternion, this._enuHelper.scale);
+    this._enuHelper.position.copy(position); // 放在该地表点
     this.skyMaterial.sunDirection.copy(this.sunDirection);
     this.skyMaterial.moonDirection.copy(this.moonDirection);
     this.skyMaterial.ellipsoidCenter.copy(this.atmosphereLocation.ellipsoidCenter);
@@ -836,6 +850,8 @@ class CityRenderer {
     this.threeLayer.getRenderer().renderScene = () => {
       this.camera.near = this.map.cameraNear;
       this.camera.far = this.map.cameraFar;
+      this.atmospherePass.fullscreenMaterial.uniforms.cameraFar.value = this.map.cameraFar;
+      this.atmospherePass.fullscreenMaterial.uniforms.cameraNear.value = this.map.cameraNear;
       this.threeLayer.getRenderer()._syncCamera();
       this.autoUpdateTimeOfDay();
       this.render();

@@ -320,7 +320,7 @@ export const cityData = [
               // 坐标
               center: [112.945465, 28.548535],
               // 缩放层级
-              zoom: 21,
+              zoom: 10,
               // 俯仰角
               pitch: 9.45,
               // 间隔时间

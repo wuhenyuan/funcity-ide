@@ -54,7 +54,7 @@ export class Globe {
       resolutionScale: 1.0
     };
     // 设置 TilesRenderer
-    this.tiles = new TilesRenderer('http://10.7.11.95:9003/model/ExbqUMev/tileset.json');
+    this.tiles = new TilesRenderer('http://10.7.11.95:9003/model/XVXtMqs4/tileset.json');
     this.tiles.errorTarget = 6;
     const dracoLoader = new DRACOLoader();
     dracoLoader.setDecoderPath('https://unpkg.com/three@0.153.0/examples/jsm/libs/draco/gltf/');
@@ -74,7 +74,6 @@ export class Globe {
     // 在每个 3D Tiles 模型加载后，自动遍历所有 Mesh，并重建缺失或错误的法线数据，确保模型能正确受光照影响
     this.tiles.addEventListener('load-model', (e) => {
       e.scene.traverse((e) => {
-        console.log(e);
         if (e instanceof THREE.Mesh) {
           e.geometry?.computeVertexNormals();
         }
