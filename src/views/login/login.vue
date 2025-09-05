@@ -145,7 +145,7 @@ const changeActive = (info) => {
 const loginMethod = {
   // 验证地址有效性
   getDataAfterSlash(str) {
-    const match = str.match(/\/([^\s]+)/);
+    const match = str?.match(/\/([^\s]+)/);
     return match ? match[1] : null;
   },
   // 获取角色权益
