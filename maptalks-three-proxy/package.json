@@ -31,7 +31,7 @@
   "peerDependencies": {
     "maptalks": "^1.0.5",
     "maptalks-gl": "^0.105.5",
-    "maptalks.three": "^0.40.1",
-    "three": "^0.157"
+    "maptalks.three": ">=0.38.1",
+    "three": ">=0.157"
   }
 }

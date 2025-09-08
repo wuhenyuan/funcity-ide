@@ -1,0 +1,46 @@
+const ContextKey = Symbol('Context');
+
+/**
+ * 管理实体层级中的上下文依赖。
+ * 子实体可以从父实体中获取提供的上下文值。
+ */
+export class SceneContext {
+  /**
+   * 从指定实体开始向上查找上下文值。
+   * @param object3d 起始实体
+   * @param name 上下文名称/键
+   * @returns 找到的值，或者 undefined
+   */
+  static get(object3d, name) {
+    let current = object3d;
+    while (current) {
+      if (current.metadata?.[ContextKey]?.[name] !== undefined) {
+        // 检查 undefined 而不是 truthy，因为值可能就是 false 或 0
+        return current.metadata[ContextKey][name];
+      }
+      current = current.parent;
+    }
+  }
+
+  /**
+   * 在指定实体上提供一个上下文值。
+   * @param object3d 要提供值的实体或对象
+   * @param name 上下文名称/键
+   * @param value 上下文值
+   */
+  static provide(object3d, name, value) {
+    object3d.metadata ??= {};
+    object3d.metadata[ContextKey] ??= {};
+    object3d.metadata[ContextKey][name] = value;
+  }
+
+  /**
+   * 清除指定实体上提供的所有上下文值。
+   * @param object3d 要清除的实体
+   */
+  static clear(object3d) {
+    if (object3d.metadata?.[ContextKey]) {
+      object3d.metadata[ContextKey] = {};
+    }
+  }
+}

@@ -70,7 +70,8 @@ export default ({ mode }) => {
     resolve: {
       alias: {
         '@': resolve(__dirname, 'src'), // 设置 `@` 指向 `src` 目录
-        '@img': resolve(__dirname, 'src/assets/images')
+        '@img': resolve(__dirname, 'src/assets/images'),
+        '@v3': resolve(__dirname,'src/v3')
       }
     },
     base: loadEnv(mode, process.cwd()).VITE_APP_PUBLIC_PATH, // 设置打包路径
