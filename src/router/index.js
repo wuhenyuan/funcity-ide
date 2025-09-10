@@ -77,6 +77,11 @@ const routes = [
     path: '/ctest',
     name: 'ctest',
     component: import('@/views/cytest/Test.vue')
+  },
+  {
+    path: '/v3Debug',
+    name: 'v3Debug',
+    component: import('@/views/v3Debug.vue')
   }
 ];
 

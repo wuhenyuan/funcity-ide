@@ -1,0 +1,147 @@
+import { Object3D } from 'three';
+import { makeSceneDirty } from '../utils/sceneUtils';
+import { getClassName, getObjClassName, setClassName } from './classDB';
+import { EntityComponent } from './component';
+import { Engine } from './engine';
+
+type ComponentClass = new (...any) => EntityComponent;
+
+export class Entity extends Object3D {
+  static {
+    setClassName(Entity, 'Entity');
+  }
+
+  static isEntity(obj) {
+    return obj instanceof Entity
+  }
+
+  private _components = [] as EntityComponent[];
+  private _componentsDirty = true;
+  private _componentsCache: Record<string, EntityComponent>;
+  _engine: Engine | null = null;
+
+  readonly isEntity = true;
+
+  getEngine() {
+    return this._engine;
+  }
+  static?: boolean | undefined;
+
+  tags = new Set<string>();
+
+  constructor() {
+    super();
+    this.addEventListener('added', this._onAdd);
+  }
+
+  // 抽象生命周期函数
+  /** 初始化和序列化后调用, 此时engine可用 */
+  onInit?(jsonData: any);
+  /** 添加到场景后调用 */
+  onStart?();
+  /** 每帧调用 */
+  onTick?(deltaTime: number);
+  /** 销毁时调用 */
+  onDispose?();
+  /** 序列化保存时调用,需要返回一个序列化数据. 反序列化的时候会传入到onInit 中 */
+  onSave?();
+
+  get components(): Record<string, EntityComponent> {
+    if (this._componentsDirty) {
+      this._componentsDirty = false;
+      this._componentsCache = this._components.reduce((obj, component, index) => {
+        const className = getObjClassName(component);
+        if (className) {
+          obj[className] = component;
+        } else {
+          console.warn(`这个↓ Component 没有定义类名，请使用 setClassName 方法定义类名`);
+          console.warn(component);
+          obj['noNameComponent_' + index] = component;
+        }
+        return obj;
+      }, {} as Record<string, EntityComponent>);
+    }
+    return this._componentsCache;
+  }
+
+  getComponents() {
+    return this._components ?? [];
+  }
+
+  public getComponent(name: string): EntityComponent | undefined;
+  public getComponent<T extends ComponentClass>(componentClass: T): InstanceType<T>;
+  getComponent(arg1) {
+    if (typeof arg1 == 'string') {
+      return this.getComponentByName(arg1);
+    } else {
+      return this.getComponentByClass(arg1);
+    }
+  }
+  /** getComponent 的别名 */
+  $ = this.getComponent;
+
+  getComponentByName(name: string) {
+    return this._components.find((e) => getClassName(e) == name);
+  }
+
+  getComponentByClass<T extends ComponentClass>(cls: T) {
+    return this._components.find((e) => e instanceof cls) as InstanceType<T>;
+  }
+
+  /** 推荐 ensure 作为此方法的简写别名 */
+  getOrCreateComponent<T extends ComponentClass>(cls: T, ...args) {
+    let component = this.getComponentByClass(cls);
+    if (!component) {
+      // @ts-ignore
+      component = new cls(...args);
+      this.addComponent(component);
+    }
+    return component;
+  }
+  /** getOrCreateComponent 的别名 */
+  ensure = this.getOrCreateComponent;
+
+  hasComponent(cls: ComponentClass) {
+    return this.getComponentByClass(cls) !== undefined;
+  }
+
+  addComponent(...components: EntityComponent[]) {
+    for (let component of components) {
+      if (component.entity) {
+        throw new Error('Component already has an entity');
+      }
+
+      component.entity = this;
+      this._components.push(component);
+    }
+
+    if (this._engine) {
+      components.forEach((component) => {
+        component.onStart?.call(component);
+      });
+    }
+    makeSceneDirty(this);
+  }
+
+  removeComponent(component: EntityComponent) {
+    this._components = this._components.filter((e) => e != component);
+    this._componentsDirty = true;
+
+    // @ts-ignore
+    component.entity = null;
+    component.isDisposed = true;
+    component.onDispose?.();
+  }
+
+  dispose() {
+    this.onDispose?.();
+
+    this.removeEventListener('added', this._onAdd);
+    this._components.forEach((c) => this.removeComponent(c));
+    this.removeFromParent();
+  }
+
+  _onAdd() {
+    makeSceneDirty(this);
+  }
+}

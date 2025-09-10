@@ -1,0 +1,84 @@
+import mitt, { Emitter, Handler } from 'mitt';
+
+// 定义一个更通用的订阅管理对象接口，方便复用
+export interface IDisposable {
+  dispose: () => void;
+}
+
+// 定义 Signal 内部使用的事件类型，使其更具体、更安全
+type SignalEvents<T> = {
+  signal: T;
+};
+
+export class Signal<T = any> {
+  private _emitter: Emitter<SignalEvents<T>>;
+
+  constructor() {
+    this._emitter = mitt<SignalEvents<T>>();
+  }
+
+  /**
+   * 触发信号，通知所有监听器。
+   * @param data 要传递给监听器的数据。
+   */
+  emit(data: T): void {
+    this._emitter.emit('signal', data);
+  }
+
+  /**
+   * 添加一个持久的监听器。
+   * 每次信号触发时，该监听器都会被调用。
+   * @param handler 监听到信号时要执行的回调函数。
+   * @returns 一个包含 `dispose` 方法的对象，用于移除此监听器。
+   */
+  add(handler: Handler<T>): IDisposable {
+    this._emitter.on('signal', handler);
+    return {
+      dispose: () => this.remove(handler)
+    };
+  }
+
+  /**
+   * 添加一个一次性的监听器。
+   * 该监听器在信号下一次触发后会自动被移除。
+   * @param handler 监听到信号时要执行的回调函数。
+   * @returns 一个包含 `dispose` 方法的对象，用于在信号触发前手动移除此监听器。
+   */
+  addOnce(handler: Handler<T>): IDisposable {
+    const wrapper: Handler<T> = (data) => {
+      // 先移除自身，再执行原始的回调
+      this.remove(wrapper);
+      handler(data);
+    };
+
+    this._emitter.on('signal', wrapper);
+
+    return {
+      // 允许在触发前就取消这个一次性监听
+      dispose: () => this.remove(wrapper)
+    };
+  }
+
+  /**
+   * 移除一个指定的监听器。
+   * @param handler 需要被移除的回调函数。
+   */
+  remove(handler: Handler<T>): void {
+    this._emitter.off('signal', handler);
+  }
+
+  /**
+   * 移除所有监听器。
+   */
+  removeAll(): void {
+    this._emitter.off('signal');
+  }
+
+  /**
+   * 清理所有资源，使 Signal 失效。
+   * 这是个好习惯，在对象不再需要时调用。
+   */
+  dispose(): void {
+    this.removeAll();
+  }
+}

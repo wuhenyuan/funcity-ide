@@ -2,6 +2,7 @@ public
 index.html
 *.scss
 *.css
+*.ts
 ftthree.esm.js
 buildingbuffer.js
 buildingbuffer1.js
