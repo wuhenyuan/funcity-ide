@@ -1,5 +1,5 @@
 import { Engine } from '@v3/core/engine';
-import { createTestLifecycleEngine } from '@/v3/tests/utils/engineUtils';
+import { createTestLifecycleEngine } from '@/v3/utils/tests/engineTestUtils';
 import { Scene } from 'three';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Entity } from './entity';
@@ -29,7 +29,7 @@ describe('实体测试', () => {
     testEntity = new TestEntity();
     miniEntity = new MiniEntity();
 
-    engine.attachToScene(scene);
+    engine.addToScene(scene);
   });
 
   afterEach(() => {

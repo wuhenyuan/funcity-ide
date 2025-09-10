@@ -1,3 +1,5 @@
+import 'reflect-metadata';
+
 type AllClass = new (...args: any[]) => any;
 
 class ClassDB {

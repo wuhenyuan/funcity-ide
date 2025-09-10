@@ -1,6 +1,6 @@
 import { Engine } from '@/v3/core/engine';
 import { Service } from '@/v3/core/service';
-import { afterAll, vi } from 'vitest';
+import { vi } from 'vitest';
 
 // 定义一个选项接口，让函数更具灵活性
 export interface TestEngineSetupOptions {

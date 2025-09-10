@@ -2,8 +2,8 @@ import { Engine } from './engine';
 import { Entity } from './entity';
 
 export abstract class EntityComponent {
-  entity: Entity | null = null;
-  engine: Engine | null = null;
+  entity: Entity;
+  engine: Engine;
   isDisposed = false;
 
   onStart?(): void;

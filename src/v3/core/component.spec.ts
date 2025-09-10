@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { EntityComponent } from './component';
 import { Engine } from './engine';
 import { Entity } from './entity';
-import { createTestLifecycleEngine } from '../tests/utils/engineUtils';
+import { createTestLifecycleEngine } from '../utils/tests/engineTestUtils';
 import { SceneContext } from './sceneContext';
 
 // 创建一个基础的测试组件
@@ -56,7 +56,7 @@ describe('组件系统测试', () => {
     vi.useFakeTimers();
     engine = createTestLifecycleEngine();
     scene = new Scene();
-    engine.attachToScene(scene);
+    engine.addToScene(scene);
     entity = new Entity();
     testComponent = new TestComponent();
     anotherComponent = new AnotherComponent();
@@ -69,7 +69,7 @@ describe('组件系统测试', () => {
   describe('基础功能测试', () => {
     it('应该能够创建组件实例', () => {
       expect(testComponent).toBeInstanceOf(EntityComponent);
-      expect(testComponent.entity).toBeNull();
+      expect(testComponent.entity).toBeUndefined();
       expect(testComponent.value).toBe('test');
     });
 
@@ -194,7 +194,7 @@ describe('组件系统测试', () => {
       entity.addComponent(testComponent, anotherComponent);
       scene.add(entity);
 
-      engine.start();
+      engine.start(false);
       vi.advanceTimersByTime(2000);
 
       engine.dispose();

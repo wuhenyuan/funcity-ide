@@ -2,7 +2,7 @@ import { beforeEach, describe, it, vi, expect, afterAll, afterEach } from 'vites
 import { Engine } from './engine';
 import { Service } from './service';
 import 'reflect-metadata';
-import { createTestLifecycleEngine } from '../tests/utils/engineUtils';
+import { createTestLifecycleEngine } from '../utils/tests/engineTestUtils';
 
 class TestService extends Service {
   totalTime = 0;
@@ -36,14 +36,14 @@ describe('服务测试', () => {
       engine.registerService('test2', service);
       const onStartSpy = vi.spyOn(service, 'onStart');
 
-      engine.start();
+      engine.start(false);
 
       vi.advanceTimersByTime(100);
       expect(onStartSpy).toHaveBeenCalled();
     });
 
     it('onTick应该被调用', () => {
-      engine.start()
+      engine.start(false)
       let time = 0;
       service.onTick = (deltaTime) => {
         time += deltaTime;

@@ -1,8 +1,8 @@
-import { Scene } from 'three';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { Service } from '@/v3/core/service';
+import { mockEngineTick } from '@/v3/utils/tests/engineTestUtils';
 import { Engine } from '@v3/core/engine';
-import { createTestLifecycleEngine, mockEngineTick } from '@/v3/tests/utils/engineUtils';
-import { Service } from '../core/service';
+import { Scene } from 'three';
+import { afterAll, beforeAll, describe, it, vi } from 'vitest';
 
 describe('测试模版', () => {
   let scene: Scene;
@@ -13,7 +13,7 @@ describe('测试模版', () => {
     vi.useFakeTimers();
     scene = new Scene();
     engine = new Engine();
-    engine.attachToScene(scene);
+    engine.addToScene(scene);
 
     engine.start();
     // engine.tick();

@@ -4,7 +4,7 @@ import { Service } from './service';
 import { Scene } from 'three';
 import { Entity } from './entity';
 import { SceneContext } from './sceneContext';
-import { createTestLifecycleEngine } from '../tests/utils/engineUtils';
+import { createTestLifecycleEngine } from '../utils/tests/engineTestUtils';
 
 // 创建一个测试服务类
 class TestService extends Service {
@@ -76,7 +76,7 @@ describe('服务管理测试', () => {
 
   it('引擎已经启动的时候, 新注册服务应该也被调用onStart方法', () => {
     vi.useFakeTimers();
-    engine.start();
+    engine.start(false);
 
     vi.advanceTimersByTime(32);
     engine.tick();
@@ -94,7 +94,7 @@ describe('服务管理测试', () => {
 
   it('上下文，应该能够将引擎注入到场景上下文中', () => {
     const scene = new Scene();
-    engine.attachToScene(scene);
+    engine.addToScene(scene);
 
     let entity = new Entity();
     scene.add(entity);

@@ -1,12 +1,14 @@
 import 'reflect-metadata';
-import { Mesh, Object3D, Scene } from 'three';
-import { SceneGraphWalker } from '../utils/sceneWalker';
-import { Entity } from './entity';
+import { BufferGeometry, Mesh, MeshBasicMaterial, Object3D } from 'three';
+import { isEntity } from '../utils/entityUtils';
 import { watchSceneDirty } from '../utils/sceneUtils';
+import { SceneGraphWalker } from '../utils/sceneWalker';
+import { getClassName } from './classDB';
+import { Entity } from './entity';
 import { SceneContext } from './sceneContext';
 import { Service } from './service';
-import { isEntity } from '../utils/entityUtils';
-import { getClassName } from './classDB';
+import { Signal } from './signal';
+import { own } from './disposable';
 
 type Tickable = { onTick(any) };
 
@@ -20,51 +22,101 @@ export class Engine {
   private _services = new Map<string, Service>();
   private _isRunning = false;
   private _startedEntity = new WeakSet();
+  private _initedEntity = new WeakSet();
   private _tickables: Set<Tickable> = new Set();
-  private _scene: Scene | null = null;
+  private _world: Object3D = new Object3D();
   private _needUpdateTickable = true;
+
+  public timeScale = 1;
+  public readonly onTickSignal = new Signal<number>();
 
   get currentTime() {
     return this._currentTime;
   }
 
-  timeScale = 1;
+  get world() {
+    return this._world;
+  }
 
-  attachToScene(scene, { autoTickFromScene = true } = {}) {
-    this._scene = scene;
+  get root() {
+    return this._world.parent ?? this._world;
+  }
 
-    if (autoTickFromScene) {
-      let tickProxyMesh = new Mesh();
-      tickProxyMesh.onBeforeRender = () => {
-        if (this._isRunning) {
-          this.tick();
-        }
-      };
-    }
+  addToScene(scene) {
+    scene.add(this.world);
 
     this._setupEntity(scene);
     SceneContext.provide(scene, 'engine', this);
-    watchSceneDirty(scene, (obj) => {
-      this._onObjectAdded(obj);
+
+    const unwatch = watchSceneDirty(scene, (obj) => {
+      this._onObjectEnterTree(obj);
       this._needUpdateTickable = true;
     });
+
+    own(this, unwatch);
   }
 
-  private _onObjectAdded(entity: Object3D) {
+  private _onObjectEnterTree(entity: Object3D) {
+    // 注意, 这个函数只是在树中添加entity的时候调用, 本质是 makeSceneDirty(entity)
     if (isEntity(entity)) {
       // @ts-ignore
       this._setupEntity(entity);
     }
   }
 
-  start() {
+  start(autoTick = false) {
     if (this._isRunning) throw new Error('Engine is already running');
-    this._lastTime = performance.now();
+    this._isRunning = true;
 
+    if (autoTick) {
+      const animation = () => {
+        this.tick();
+        if (this._isRunning) {
+          requestAnimationFrame(animation);
+        }
+      };
+      animation();
+    }
+
+    this._lastTime = performance.now();
     this._services.forEach((service) => {
       service.onStart?.(this);
     });
-    this._isRunning = true;
+  }
+
+  tick(mockDeltaTime?) {
+    let now = performance.now();
+    let deltaTime = performance.now() - this._lastTime;
+
+    if (mockDeltaTime) {
+      deltaTime = mockDeltaTime;
+    }
+
+    this._lastTime = now;
+    this._currentTime += deltaTime;
+
+    this.onTickSignal.emit(deltaTime);
+    this._services.forEach((service) => {
+      service.onTick?.(deltaTime, this);
+    });
+
+    if (this._needUpdateTickable) {
+      this._needUpdateTickable = false;
+      this._tickables = scanTickabes(this.root);
+    }
+
+    this._tickables.forEach((e) => e.onTick?.(deltaTime));
+  }
+
+  dispose() {
+    this._services.forEach((service) => {
+      service.onDispose?.(this);
+    });
+    this._services.clear();
+    SceneGraphWalker.traversePostOrder(this.root, (entity) => {
+      // @ts-ignore
+      entity.dispose?.();
+    });
   }
 
   registerService(name, service) {
@@ -103,62 +155,57 @@ export class Engine {
     return null;
   }
 
-  tick(mockDeltaTime?) {
-    let now = performance.now();
-    let deltaTime = performance.now() - this._lastTime;
-
-    if (mockDeltaTime) {
-      deltaTime = mockDeltaTime;
-    }
-
-    this._lastTime = now;
-    this._currentTime += deltaTime;
-
-    this._services.forEach((service) => {
-      service.onTick?.(deltaTime, this);
-    });
-
-    if (this._scene && this._needUpdateTickable) {
-      this._tickables = scanTickabes(this._scene);
-    }
-
-    this._tickables.forEach((e) => e.onTick?.(deltaTime));
+  hasService<T extends typeof Service>(cls: T) {
+    return this.getServiceByClass(cls) !== null;
   }
 
-  dispose() {
-    this._services.forEach((service) => {
-      service.onDispose?.(this);
-    });
-    this._services.clear();
-    if (this._scene) {
-      SceneGraphWalker.traversePostOrder(this._scene, (node) => {
-        // @ts-ignore
-        node.dispose?.();
-      });
-    }
-  }
+  private _setupEntity(root: Entity) {
+    const entityList = [root];
 
-  private _setupEntity(entity: Entity) {
-    SceneGraphWalker.traversePreOrder(entity, (e) => {
-      if (!entity.isEntity) return;
-      entity._engine = this;
+    SceneGraphWalker.traversePreOrder(root, (obj) => {
+      if (!isEntity(obj)) return;
+      // @ts-ignore
+      obj._engine = this;
+      entityList.push(obj as Entity);
     });
 
-    SceneGraphWalker.traversePreOrder(entity, (e) => {
-      if (!entity.isEntity) return;
-      if (this._startedEntity.has(entity)) return false; // 返回false则停止遍历该分支
+    entityList.forEach((entity) => {
+      if (!isEntity(entity)) return;
+      if (this._initedEntity.has(entity)) return;
+
+      this._initedEntity.add(entity);
+      entity.onInit?.(entity.userData?.initData);
+    });
+
+    entityList.forEach((entity) => {
+      if (!isEntity(entity)) return;
+      if (this._startedEntity.has(entity)) return;
 
       this._startedEntity.add(entity);
       entity.onStart?.();
-      entity.getComponents().forEach((com) => {
-        com.onStart?.();
+      entity.getComponents().forEach((component) => {
+        component.onStart?.();
       });
     });
+
+    // SceneGraphWalker.traversePreOrder(root, (obj) => {
+    //   if (!isEntity(obj)) return;
+    //   if (this._startedEntity.has(obj)) return false; // 返回false则停止遍历该分支
+    //   let current = obj as Entity;
+
+    //   this._startedEntity.add(current);
+    //   current.onStart?.();
+    //   current.getComponents().forEach((component) => {
+    //     component.onStart?.();
+    //   });
+    // });
   }
 }
 
 function scanTickabes(root: Object3D) {
   let result = new Set<Tickable>();
+
+  // 遍历场景树收集可执行对象
   SceneGraphWalker.traversePreOrder(root, (item) => {
     if (isEntity(item)) {
       let entity = item as Entity;
@@ -174,4 +221,3 @@ function scanTickabes(root: Object3D) {
   });
   return result;
 }
-
