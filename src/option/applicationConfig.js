@@ -1,7 +1,7 @@
 import { ElMessageBox } from 'element-plus';
 import { getVisualAssetUsedSize } from '@/api/build';
 
-const { VITE_APP_WEBSITE_PAY } = process.env;
+const { VITE_APP_WEBSITE_PAY } = getAllEnv();
 
 // 用户角色
 export const userRole = {

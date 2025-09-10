@@ -7,7 +7,7 @@
   </div>
 </template>
 <script>
-const { VITE_APP_WEBSITE_PAY } = process.env;
+const { VITE_APP_WEBSITE_PAY } = getAllEnv();
 export default {
   name: '',
   data() {

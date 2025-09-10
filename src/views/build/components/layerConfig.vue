@@ -1947,7 +1947,7 @@ import { requireComponent, getUrl } from '@/views/build/components/configuration
 import { strToJson } from '@/funcity/utils/util';
 import { addEventListener } from '@/funcity/core/eventHandle/eventHandle';
 
-const { VITE_APP_WEBSITE_PAY } = process.env;
+const { VITE_APP_WEBSITE_PAY } = getAllEnv();
 const emit = defineEmits(['changeTemplate']);
 
 // vite加载指定路径的所有模块

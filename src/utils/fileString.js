@@ -1,7 +1,7 @@
 // import { getTcpNoticeWebsocketUrl } from '@/utils/utils.js';
 // import { getActive } from '@/utils/auth';
 
-const { VITE_APP_PUBLIC_PATH } = process.env || {};
+const { VITE_APP_PUBLIC_PATH } = getAllEnv() || {};
 const { WEB_APP_PUBLIC_PATH } = window.webconfig || {};
 const publicPath = WEB_APP_PUBLIC_PATH || VITE_APP_PUBLIC_PATH;
 

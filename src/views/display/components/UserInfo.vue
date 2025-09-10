@@ -48,7 +48,7 @@ defineProps({
     default: false
   }
 });
-const { VITE_APP_WEBSITE_PAY, VITE_APP_WEBSITE_ORDER } = process.env;
+const { VITE_APP_WEBSITE_PAY, VITE_APP_WEBSITE_ORDER } = getAllEnv();
 const state = reactive({
   currentUser: '游客',
   avatar: '',

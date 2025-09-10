@@ -17,7 +17,7 @@ let loadingInstance = '';
 let isExpire = false;
 const loadOption = { text: '', background: 'rgba(0,0,0,0.5)', spinner: '' };
 const { system } = setBaseName;
-const { VITE_APP_API_BASE_URL } = process.env;
+const VITE_APP_API_BASE_URL = getEnv('VITE_APP_API_BASE_URL');
 
 // 开放api 无需token校验
 const freeAPI = [

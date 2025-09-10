@@ -14,7 +14,7 @@ export default {
   DEAFNAME: 'item',
   password: 'frontop'
 };
-const { VITE_APP_MINIO_BASE_URL } = process.env;
+const { VITE_APP_MINIO_BASE_URL } = getAllEnv();
 const pattern = /(data:image)|(http[s]?:\/\/)/;
 // minio资源域名公共拼接方法
 export const setMinioUrl = (url) => {

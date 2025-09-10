@@ -1,4 +1,4 @@
-const { VITE_APP_MINIO_BASE_URL, VITE_APP_MINIO_DEFAULT_PREFIX } = process.env;
+const { VITE_APP_MINIO_BASE_URL, VITE_APP_MINIO_DEFAULT_PREFIX } = getAllEnv();
 const staticSourceUrl = `${VITE_APP_MINIO_BASE_URL + VITE_APP_MINIO_DEFAULT_PREFIX}assets/scene`;
 const sceneConfig = {
   staticSourceUrl,

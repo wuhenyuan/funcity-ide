@@ -109,7 +109,7 @@ const getTimeValue = (val) => {
   return date;
 };
 const state = reactive({
-  baseUrl: process.env.VITE_APP_PUBLIC_PATH,
+  baseUrl: getEnv('VITE_APP_PUBLIC_PATH'),
   // 当前场景是否已分享
   status: false,
   name: '',
