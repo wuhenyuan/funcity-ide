@@ -8,7 +8,7 @@ import { Entity } from './entity';
 import { SceneContext } from './sceneContext';
 import { Service } from './service';
 import { Signal } from './signal';
-import { own } from './disposable';
+import { dispose, own } from './disposable';
 
 type Tickable = { onTick(any) };
 
@@ -17,6 +17,8 @@ function isTickable(obj: any): obj is Tickable {
 }
 
 export class Engine {
+  static current: Engine | null = null;
+
   private _lastTime = 0;
   private _currentTime = 0;
   private _services = new Map<string, Service>();
@@ -43,6 +45,7 @@ export class Engine {
   }
 
   addToScene(scene) {
+    Engine.current = this;
     scene.add(this.world);
 
     this._setupEntity(scene);
@@ -67,6 +70,7 @@ export class Engine {
   start(autoTick = false) {
     if (this._isRunning) throw new Error('Engine is already running');
     this._isRunning = true;
+    Engine.current = this;
 
     if (autoTick) {
       const animation = () => {
@@ -85,6 +89,8 @@ export class Engine {
   }
 
   tick(mockDeltaTime?) {
+    Engine.current = this;
+
     let now = performance.now();
     let deltaTime = performance.now() - this._lastTime;
 
@@ -110,12 +116,12 @@ export class Engine {
 
   dispose() {
     this._services.forEach((service) => {
-      service.onDispose?.(this);
+      dispose(service);
     });
     this._services.clear();
     SceneGraphWalker.traversePostOrder(this.root, (entity) => {
       // @ts-ignore
-      entity.dispose?.();
+      dispose(entity);
     });
   }
 
@@ -160,6 +166,8 @@ export class Engine {
   }
 
   private _setupEntity(root: Entity) {
+    Engine.current = this;
+
     const entityList = [root];
 
     SceneGraphWalker.traversePreOrder(root, (obj) => {
@@ -187,18 +195,6 @@ export class Engine {
         component.onStart?.();
       });
     });
-
-    // SceneGraphWalker.traversePreOrder(root, (obj) => {
-    //   if (!isEntity(obj)) return;
-    //   if (this._startedEntity.has(obj)) return false; // 返回false则停止遍历该分支
-    //   let current = obj as Entity;
-
-    //   this._startedEntity.add(current);
-    //   current.onStart?.();
-    //   current.getComponents().forEach((component) => {
-    //     component.onStart?.();
-    //   });
-    // });
   }
 }
 

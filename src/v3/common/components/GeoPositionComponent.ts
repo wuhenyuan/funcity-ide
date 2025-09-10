@@ -1,28 +1,21 @@
 //@ts-nocheck
 import { useThreeLayer } from '@/v3/utils/contextUtils';
 import { Coordinate } from 'maptalks-gl';
-import { ThreeLayer } from 'maptalks.three';
 import { Vector2, Vector3 } from 'three';
 import { EntityComponent } from '../../core/component';
 
 const _vec3 = new Vector3();
+const _coord = new Coordinate(0, 0);
 
-export class GeoPosition extends EntityComponent {
+export class GeoPositionComponent extends EntityComponent {
   _needSync = false;
-  _coordinate = new Vector2();
+  _coordinate = new Coordinate(0, 0);
 
-  _threeLayer: ThreeLayer;
+  setCoordinate(coord: Coordinate, altitude = 0) {
+    const threeLayer = useThreeLayer();
 
-  get threeLayer() {
-    this._threeLayer ??= useThreeLayer(this.entity);
-    return this._threeLayer;
-  }
-
-  setCoordinate(coord: Coordinate | [number, number], altitude = 0) {
-    this._coordinate.x = coord[0];
-    this._coordinate.y = coord[1];
-
-    this.threeLayer.coordinateToVector3(coord, 0, _vec3);
+    this._coordinate.set(coord.x, coord.y);
+    threeLayer.coordinateToVector3(coord, 0, _vec3);
 
     this.entity.position.x = _vec3.x;
     this.entity.position.y = _vec3.y;

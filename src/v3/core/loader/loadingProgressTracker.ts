@@ -1,7 +1,7 @@
 import { setClassName } from '../classDB';
 import { defineServiceHook, Service } from '../service';
 
-export class LoadingTracker extends Service {
+export class LoadingTrackerService extends Service {
   getProgress() {
     return 1;
   }
@@ -9,6 +9,6 @@ export class LoadingTracker extends Service {
     console.log(`${id} progress: ${progress}`);
   }
 }
-setClassName(LoadingTracker, 'LoadingTracker');
+setClassName(LoadingTrackerService, 'LoadingTrackerService');
 
-export const useLoadingTracker = defineServiceHook(LoadingTracker);
+export const useLoadingTracker = defineServiceHook(LoadingTrackerService);

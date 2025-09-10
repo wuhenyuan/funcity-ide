@@ -11,7 +11,7 @@ class TestService extends Service {
   onTick(deltaTime: number, engine: Engine) {
     this.totalTime += deltaTime;
   }
-  onDispose(engine: Engine) {}
+  dispose() {}
 }
 
 describe('服务测试', () => {
@@ -43,7 +43,7 @@ describe('服务测试', () => {
     });
 
     it('onTick应该被调用', () => {
-      engine.start(false)
+      engine.start(false);
       let time = 0;
       service.onTick = (deltaTime) => {
         time += deltaTime;
@@ -59,11 +59,11 @@ describe('服务测试', () => {
     });
 
     it('引擎销毁的时候, 服务应该被销毁', () => {
-      const onDisposeSpy = vi.spyOn(service, 'onDispose');
+      const onDisposeSpy = vi.spyOn(service, 'dispose');
 
       engine.dispose();
 
-      expect(onDisposeSpy).toHaveBeenCalledWith(engine);
+      expect(onDisposeSpy).toHaveBeenCalled();
       expect(engine.getService('test')).toBeUndefined();
     });
 
@@ -76,7 +76,7 @@ describe('服务测试', () => {
       // 没定义生命周期方法应该获取到 undefined
       expect(minimalService.onStart).toBeUndefined();
       expect(minimalService.onTick).toBeUndefined();
-      expect(minimalService.onDispose).toBeUndefined();
+      expect(minimalService.dispose).toBeUndefined();
 
       expect(() => {
         vi.advanceTimersByTime(2000);

@@ -9,4 +9,8 @@ export abstract class EntityComponent {
   onStart?(): void;
   onTick?(deltaTime: number): void;
   onDispose?(): void;
+
+  dispose(): void {
+    this.onDispose?.();
+  }
 }

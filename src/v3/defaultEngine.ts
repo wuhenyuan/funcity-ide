@@ -12,24 +12,21 @@ export function createDefaultEngine(viewer) {
   const map = viewer.map;
 
   const engine = new Engine();
-  engine.addToScene(scene);
 
   // 注入上下文
-  provideThree(engine.world, { scene, renderer, camera });
-  provideThreeLayer(engine.world, viewer.threeLayer);
-  provideMaptalks(engine.world, map);
+  provideThree(scene, { scene, renderer, camera });
+  provideThreeLayer(scene, viewer.threeLayer);
+  provideMaptalks(scene, map);
 
   // 注入服务
   const services = createEngineDefaultServices(viewer);
   services.forEach((service) => engine.registerService(getObjClassName(service), service));
-
-  scene.add(engine.world);
+  engine.addToScene(scene);
 
   // 测试场景
   testScene(engine);
 
   engine.start(true);
-
   return engine;
 }
 
