@@ -1,0 +1,6 @@
+{
+  "globals": {
+    "getAllEnv": true,
+    "getEnv": true
+  }
+}

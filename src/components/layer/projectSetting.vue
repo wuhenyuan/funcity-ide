@@ -56,7 +56,7 @@
       <div v-else>
         <el-button
           class="purple watermark-button"
-          @click="window.open(process.env.VITE_APP_WEBSITE_PAY)"
+          @click="window.open(getEnv('VITE_APP_WEBSITE_PAY'))"
         >
           <span class="iconfont iconfont-qushuiyin fs-12"></span>
           去水印

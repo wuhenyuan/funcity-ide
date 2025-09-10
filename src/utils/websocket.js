@@ -122,7 +122,7 @@ export const systemNotice = (isOpen) => {
     webSocketNotice.clear();
     return;
   }
-  const { BASE_URL } = process.env;
+  const { BASE_URL } = getAllEnv();
   const token = getToken();
   let timer = null;
   // 系统公告处理

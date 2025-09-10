@@ -6,7 +6,7 @@
  * @Description: 场景设置
  * @FilePath: \funcity-ide\src\views\build\config\envConfig.js
  */
-const { VITE_APP_MINIO_DEFAULT_PREFIX } = process.env;
+const { VITE_APP_MINIO_DEFAULT_PREFIX } = getAllEnv();
 const staticSourceUrl = `${VITE_APP_MINIO_DEFAULT_PREFIX}assets/scene`;
 // 外部场景字典
 export const sceneConfig = {

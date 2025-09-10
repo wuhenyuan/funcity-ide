@@ -9,16 +9,11 @@ import { createRouter, createWebHistory } from 'vue-router';
 import { whiteList } from '@/option/config';
 import { setActive } from '@/utils/auth';
 
-const { VITE_APP_WEBSITE_HOME, VITE_APP_PUBLIC_PATH } = process.env;
+const { VITE_APP_WEBSITE_HOME, VITE_APP_PUBLIC_PATH, VITE_NODE_ENV } = getAllEnv();
 
 const routes = [
   {
     path: '/',
-    name: 'LoginPath',
-    component: () => import('@/views/login/login.vue')
-  },
-  {
-    path: '/login',
     name: 'Login',
     component: () => import('@/views/login/login.vue')
   },
@@ -56,7 +51,7 @@ const routes = [
   {
     path: '/404',
     name: 'notfound',
-    component: () => import(/* webpackChunkName: "404" */ '@/views/userAgree/index.vue')
+    component: () => import(/* webpackChunkName: "404" */ '@/views/login/404.vue')
   },
   {
     path: '/agree',
@@ -71,31 +66,45 @@ const routes = [
   {
     path: '/test',
     name: 'test',
-    component: import('@/views/testPage.vue')
+    component: () => import('@/views/testPage.vue')
   },
   {
     path: '/ctest',
     name: 'ctest',
-    component: import('@/views/cytest/Test.vue')
+    component: () => import('@/views/cytest/Test.vue')
   },
   {
     path: '/v3Debug',
     name: 'v3Debug',
-    component: import('@/views/v3Debug.vue')
+    component: () => import('@/views/v3Debug.vue')
   }
 ];
 
 const router = createRouter({
-  history: createWebHistory(VITE_APP_PUBLIC_PATH),
+  history: createWebHistory(import.meta.env.BASE_URL),
   scrollBehavior: () => ({ top: 0 }),
-  base: VITE_APP_PUBLIC_PATH,
+  // base: VITE_APP_PUBLIC_PATH,
   routes
+});
+router.onError((error, to) => {
+  const token = localStorage.getItem('bi_token');
+  console.error('[路由错误]', error, '目标:', to?.fullPath);
+  if ((to.name === 'cityBuild' || to.name === 'cityView') && token) {
+    router.replace({ name: 'Display' });
+  } else {
+    router.replace({ name: 'notfound' });
+  }
 });
 // eslint-disable-next-line sonarjs/cognitive-complexity
 router.beforeEach((to, from, next) => {
   const userName = localStorage.getItem('userInfo');
   const token = localStorage.getItem('bi_token');
-  if (to.name === 'test' && process.env.NODE_ENV !== 'development') {
+  // 兼容用户习惯 当前跳转为/login 直接跳转到登录页
+  if (to.path === '/login' && to.name === 'Login') {
+    next('/');
+    return;
+  }
+  if (to.name === 'test' && VITE_NODE_ENV !== 'development') {
     next('/404');
   }
   // 当前to.name 包含whiteList时，不校验
@@ -111,7 +120,7 @@ router.beforeEach((to, from, next) => {
   } else if (isUnknownPage) {
     // 未知页面，跳转到登录
     localStorage.clear();
-    next('/login');
+    next('/');
     // eslint-disable-next-line sonarjs/no-collapsible-if
   } else if (to.path === '/' && !userName && !token) {
     setActive('routePath', `${VITE_APP_PUBLIC_PATH}`);

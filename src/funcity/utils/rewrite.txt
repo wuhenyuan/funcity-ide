@@ -1,0 +1,14 @@
+var maxProfit=function(price){
+  let miniPrice=Infinity
+  let maxProfit=0
+  for(let p of price){
+    if(p<miniPrice){
+      miniPrice=p
+    }
+    let profit=p-miniPrice
+    if(profit>maxProfit){
+      maxProfit=profit
+    }
+  }
+  return maxProfit
+}

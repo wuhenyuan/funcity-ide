@@ -317,7 +317,7 @@ const funcityMethod = {
       container: dom.value,
       jsonData: {
         params,
-        baseUrl: process.env.VITE_APP_MINIO_BASE_URL,
+        baseUrl: getEnv('VITE_APP_MINIO_BASE_URL'),
         cityResult: state.cityResult,
         config: {
           onloadprocess: (num) => {
@@ -1131,12 +1131,12 @@ const buildMethod = {
   exportToScrene() {
     const { status, id } = state.cloudData;
     if (status) {
-      window.open(`${process.env.VITE_APP_BI_BASE_URL}/display`, '_blank');
+      window.open(`${getEnv('VITE_APP_BI_BASE_URL')}/display`, '_blank');
     } else {
       cityScenePublish(id, true).then((res) => {
         const { code } = res.data;
         if (code === 200) {
-          window.open(`${process.env.VITE_APP_BI_BASE_URL}/display`, '_blank');
+          window.open(`${getEnv('VITE_APP_BI_BASE_URL')}/display`, '_blank');
         } else {
           ElMessage.error(res.data.message);
         }
@@ -1210,7 +1210,7 @@ const handleMenu = async (params) => {
       break;
     case '预览':
       if (store.state.active.viewSaving) handleSaveViewer();
-      window.open(`${process.env.VITE_APP_PUBLIC_PATH}cityView/${state.id}`, '_blank');
+      window.open(`${getEnv('VITE_APP_PUBLIC_PATH')}cityView/${state.id}`, '_blank');
       break;
     case '导至大屏':
       notPurchaseArea = state.layers.filter((item) => item.name === 'fun城市');

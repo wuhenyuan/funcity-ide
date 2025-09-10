@@ -33,6 +33,7 @@ module.exports = {
     'vue/no-v-model-argument': 'off'
   },
   settings: {
+    'import/core-modules': ['3d-tiles-renderer/plugins'],
     'import/resolver': {
       typescript: {},
       alias: {
@@ -40,5 +41,9 @@ module.exports = {
         extensions: ['.ts', '.js', '.jsx', '.json', '.vue']
       }
     }
+  },
+  globals: {
+    getAllEnv: 'readonly',
+    getEnv: 'readonly'
   }
 };

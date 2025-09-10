@@ -3,9 +3,9 @@ import router from '@/router';
 
 // 根据请求信息指定跳转页面
 const codeMap = {
-  401: '/login',
-  946: '/linkLoseEfficacy',
-  983: '/expired'
+  401: '/', // 未登录 跳转登录页面
+  946: '/linkLoseEfficacy', // 链接失效
+  983: '/expired' // VIP会员已到期 续费页面
 };
 
 export function redirectByCode(code) {

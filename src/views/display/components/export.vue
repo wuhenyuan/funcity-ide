@@ -113,7 +113,7 @@ const handleExport = (info) => {
 const exportSubmit = () => {
   getAllCityLayersInExport(props.exportData.info.exportCityID).then(async () => {
     const { exportCityID, exportCityName } = props.exportData.info;
-    const { VITE_APP_MINIO_BASE_URL, VITE_APP_MINIO_DEFAULT_PREFIX } = process.env;
+    const { VITE_APP_MINIO_BASE_URL, VITE_APP_MINIO_DEFAULT_PREFIX } = getAllEnv();
     let exportFileName = '';
     switch (state.exportType) {
       case 'package_file':

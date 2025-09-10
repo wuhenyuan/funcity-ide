@@ -33,6 +33,7 @@ import { cityScenesQueryById, getCityLayersConfigList } from '@/api/build';
 import { getOpenCity } from '@/api/visual';
 import { round } from 'lodash';
 import { useStore } from 'vuex';
+// eslint-disable-next-line import/no-unresolved
 import * as FTCity from 'funcity-ide';
 import { ElMessage } from 'element-plus';
 // eslint-disable-next-line import/no-extraneous-dependencies
@@ -128,7 +129,7 @@ const setInitCity = (configData) => {
   maptalksCanvas.width = maptalksCanvas.offsetWidth;
   maptalksCanvas.height = maptalksCanvas.offsetHeight;
   console.log(maptalksCanvas, configData);
-  map = new FTCity.Funcity(maptalksCanvas, configData, process.env.VITE_APP_MINIO_BASE_URL, [], {
+  map = new FTCity.Funcity(maptalksCanvas, configData, getEnv('VITE_APP_MINIO_BASE_URL'), [], {
     onloadprocess: (num) => {
       if (state.loadingProcess !== num) {
         console.log(state.loadingProcess, round(num * 100));
@@ -228,7 +229,7 @@ onMounted(() => {
     } else {
       state.isShare = false;
       if (!viewId) {
-        router.push('/login');
+        router.push('/');
       } else {
         initByEditorId(viewId);
       }

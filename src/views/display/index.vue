@@ -387,13 +387,13 @@ import transmission from './components/transmission.vue';
 // import editScene from './components/editScene.vue';
 import templateBox from './components/templateBox.vue';
 
-const { VITE_APP_WEBSITE_HOME } = process.env;
+const { VITE_APP_WEBSITE_HOME, VITE_APP_PUBLIC_PATH, VITE_APP_RESOURCE_BASE_URL } = getAllEnv();
 
 const router = useRouter();
 const store = useStore();
 const state = reactive({
-  shareBaseUrl: process.env.VITE_APP_PUBLIC_PATH,
-  baseUrl: process.env.VITE_APP_RESOURCE_BASE_URL,
+  shareBaseUrl: VITE_APP_PUBLIC_PATH,
+  baseUrl: VITE_APP_RESOURCE_BASE_URL,
   showMoreTemplate: false,
   dialogType: '',
   // 支付弹窗显隐
@@ -491,7 +491,7 @@ const handleOrderVisible = (params) => {
 // };
 // 预览
 const handleViews = (params) => {
-  window.open(`${process.env.VITE_APP_PUBLIC_PATH}cityView/${params.id}`, '_blank');
+  window.open(`${VITE_APP_PUBLIC_PATH}cityView/${params.id}`, '_blank');
 };
 // 进入编辑页
 const handleEdits = (params) => {

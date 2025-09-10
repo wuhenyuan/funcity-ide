@@ -12,11 +12,11 @@ import { setBaseName } from '@/config';
 // 系统接口服务
 const { system, online } = setBaseName;
 const {
-  NODE_ENV,
+  VITE_NODE_ENV,
   VITE_APP_MINIO_BASE_URL,
   VITE_APP_MINIO_DEFAULT_PREFIX,
   VITE_APP_RESOURCE_BASE_URL
-} = process.env || {};
+} = getAllEnv() || {};
 const { WEB_APP_MINIO_BASE_URL, WEB_APP_MINIO_DEFAULT_PREFIX, WEB_APP_RESOURCE_BASE_URL } =
   window.webconfig || {};
 // 分组列表数据
@@ -234,7 +234,7 @@ export const getFile = (url) =>
 export const getJSFile = (url) =>
   request({
     url: `${
-      NODE_ENV === 'production'
+      VITE_NODE_ENV === 'production'
         ? WEB_APP_RESOURCE_BASE_URL || VITE_APP_RESOURCE_BASE_URL
         : // eslint-disable-next-line no-restricted-globals
           location.origin

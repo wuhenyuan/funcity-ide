@@ -66,7 +66,7 @@ const handleRelease = (isPublish) => {
   cityScenePublish(props.info.id, isPublish).then((res) => {
     const { result, code } = res.data;
     if (code === 200) {
-      const { VITE_APP_RESOURCE_BASE_URL } = process.env;
+      const { VITE_APP_RESOURCE_BASE_URL } = getAllEnv();
       state.url = VITE_APP_RESOURCE_BASE_URL + result.path;
       state.status = result.status;
       state.path = result.path;
@@ -86,7 +86,7 @@ watch(
     state.name = n.name;
     state.status = n.status;
     state.path = n.path;
-    state.url = n.status ? process.env.VITE_APP_RESOURCE_BASE_URL + n.path : '';
+    state.url = n.status ? `${getEnv('VITE_APP_RESOURCE_BASE_URL')}${n.path}` : '';
   },
   { deep: true }
 );
