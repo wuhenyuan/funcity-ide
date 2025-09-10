@@ -156,8 +156,19 @@ class CityRenderer {
       ellipsoidCenter: new Vector3(),
       ellipsoidMatrix: new Matrix4()
     };
-
+    // this.atmosphereCenterOffset = new Vector3(17618, -88452, 161900);
+    this.atmosphereCenterOffset = new Vector3(-164500, -122000, 88500);
     this.init();
+  }
+
+  setAtmosphereOffset(x = 0, y = 0, z = 0) {
+    this.atmosphereCenterOffset.set(x, y, z);
+    this.updateAtmosphereMatrix();
+  }
+
+  nudgeAtmosphereOffset(dx = 0, dy = 0, dz = 0) {
+    this.atmosphereCenterOffset.add(new Vector3(dx, dy, dz));
+    this.updateAtmosphereMatrix();
   }
 
   init() {
@@ -181,6 +192,7 @@ class CityRenderer {
     this.scene = scene;
     this.cameraPerspect = cameraPerspect;
     this._init();
+    window.camera = camera;
   }
 
   async _init() {
@@ -285,6 +297,19 @@ class CityRenderer {
     const altitude1 = 4; // 高 100 米
     // maptalk的经纬度坐标
     const vec31 = this.viewer.threeLayer.coordinateToVector3([lng1, lat1], altitude1);
+    const lng2 = 0;
+    const lat2 = 67;
+    const altitude2 = 4; // 高 100 米
+    const vec32 = this.viewer.threeLayer.coordinateToVector3([lng2, lat2], altitude2);
+    // 已经有 vec31, vec32
+    const diff = new Vector3().subVectors(vec31, vec32);
+
+    console.log('差值向量:', diff);
+    console.log('X 差:', diff.x, 'Y 差:', diff.y, 'Z 差:', diff.z);
+
+    // 如果你想要它们之间的距离（标量）
+    const distance = vec31.distanceTo(vec32);
+    console.log('欧式直线距离:', distance);
     // camera.position.copy(vec31);
     // camera.position.set(400, 400, 400);
     this.globe = new Globe(scene, camera, renderer, /* disableControls= */ true, vec31);
@@ -460,7 +485,26 @@ class CityRenderer {
 
   initGui() {
     const gui = new GUI();
+    const atmCenterFolder = gui.addFolder('Atmosphere Center Offset');
+    const updateOffset = () =>
+      this.setAtmosphereOffset(
+        this.atmosphereCenterOffset.x,
+        this.atmosphereCenterOffset.y,
+        this.atmosphereCenterOffset.z
+      );
 
+    atmCenterFolder
+      .add(this.atmosphereCenterOffset, 'x', -5000000, 5000000)
+      .step(1)
+      .onChange(updateOffset);
+    atmCenterFolder
+      .add(this.atmosphereCenterOffset, 'y', -5000000, 5000000)
+      .step(1)
+      .onChange(updateOffset);
+    atmCenterFolder
+      .add(this.atmosphereCenterOffset, 'z', -5000000, 5000000)
+      .step(100)
+      .onChange(updateOffset);
     // Location Controls
     const locationFolder = gui.addFolder('location');
     locationFolder.add(this.params.Location, 'longitude', -180, 180).onChange(() => {
@@ -794,12 +838,24 @@ class CityRenderer {
     );
     geodetic.toECEF(position);
     // console.log('geodetic', geodetic);
-    this.atmosphereLocation.ellipsoidCenter.copy(position).multiplyScalar(-1);
+    this.atmosphereLocation.ellipsoidCenter
+      .copy(position)
+      .multiplyScalar(-1)
+      .add(this.atmosphereCenterOffset);
 
     // Rotate the ellipsoid around the world space origin so that the camera's
     // orientation aligns with X: north, Y: up, Z: east, for example.
+
+    // 先拿到 ENU 三个正交基
     Ellipsoid.WGS84.getEastNorthUpVectors(position, east, north, up);
-    this.atmosphereLocation.ellipsoidMatrix.makeBasis(north, east.multiplyScalar(-1), up).invert();
+
+    // 构造：X=east, Y=north, Z=up  —— 符合 maptalks
+    this.atmosphereLocation.ellipsoidMatrix.makeBasis(east, north, up).invert(); // 需要从世界->局部 或反过来时再按你的管线使用 .invert()
+
+    // 需要从世界->局部再 （按你的管线决定是否取逆）
+
+    // this.atmosphereLocation.ellipsoidMatrix.makeBasis(north, up, east).invert();
+
     if (!this._enuHelper) {
       this._enuHelper = new AxesHelper(100000); // 红 X, 绿 Y, 蓝 Z
       this.scene.add(this._enuHelper);
@@ -853,6 +909,7 @@ class CityRenderer {
       this.atmospherePass.fullscreenMaterial.uniforms.cameraFar.value = this.map.cameraFar;
       this.atmospherePass.fullscreenMaterial.uniforms.cameraNear.value = this.map.cameraNear;
       this.threeLayer.getRenderer()._syncCamera();
+
       this.autoUpdateTimeOfDay();
       this.render();
     };
