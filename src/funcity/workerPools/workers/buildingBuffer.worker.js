@@ -520,26 +520,24 @@ function getBuffersByOptions(opts) {
     const topgeometies = [];
     const sidegeometies = [];
     feaByOpts[feakey].forEach((singleFea) => {
-      const { datas, buildingHeight, buildingAlt } = singleFea;
-      const num = Number(feakey);
-      const buildingfloors = isNaN(num) ? -1 : num;
+      const { datas, buildingHeight, buildingAlt, mapindex } = singleFea;
       const bufferGeo = getExtrudeGeometryParams(datas, buildingHeight, buildingAlt);
       const vertexCount = bufferGeo.position.length / 3;
-      const floors = new Uint32Array(vertexCount);
-      floors.fill(buildingfloors); // 使用 buildingfloors 填充全部
+      const mapindexs = new Uint32Array(vertexCount);
+      mapindexs.fill(mapindex); // 使用 buildingfloors 填充全部
       topgeometies.push({
         position: bufferGeo.position,
         indices: bufferGeo.indices,
         uv: bufferGeo.uv,
         normal: bufferGeo.normal,
-        floors: floors
+        mapindex: mapindexs
       });
       sidegeometies.push({
         position: bufferGeo.position,
         indices: bufferGeo.sideindices,
         uv: bufferGeo.uv,
         normal: bufferGeo.sidenormal,
-        floors: floors
+        mapindex: mapindexs
       });
     });
     const topbuffers = mergeBufferGeometriesAttribute(topgeometies);
@@ -558,7 +556,7 @@ function restorePayloadToOriginalStructure(payload) {
 
   for (const key in payload) {
     restored[key] = payload[key].map((item) => {
-      const { coordBuffer, coordCount, shape, buildingHeight, buildingAlt } = item;
+      const { coordBuffer, coordCount, shape, buildingHeight, buildingAlt, mapindex } = item;
       const coords = new Float64Array(coordBuffer, 0, coordCount * 2);
 
       const datas = [];
@@ -587,6 +585,7 @@ function restorePayloadToOriginalStructure(payload) {
       return {
         buildingHeight,
         buildingAlt,
+        mapindex,
         datas
       };
     });

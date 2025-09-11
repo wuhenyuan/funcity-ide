@@ -2,7 +2,7 @@ import { setMinioUrl } from '../../config';
 // import useGUI from '@/hooks/useGUI';
 import renderPlugins from '../../config/renderPlugins';
 import Tools from '../../utils/Tools';
-import GeoPolygon from '../entity/polygon/GeoPolygon';
+import GeoPolygon from '../entity/polygon/GeoPolygont';
 // import texWaveNormal from '../../data/waterTexture/texWaveNormal.png';
 // import texWavePerturbation from '../../data/waterTexture/texWavePerturbation.png';
 // import { PolygonGeojsonRightOptions } from '../../config/default';

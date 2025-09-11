@@ -5,6 +5,7 @@ index.html
 *.ts
 ftthree.esm.js
 buildingbuffer.js
+buildingbufferT.js
 buildingbuffer1.js
 buildingbuffer2.js
 planbuffer.js

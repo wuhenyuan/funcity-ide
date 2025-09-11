@@ -192,7 +192,6 @@ export default class GeoPolygon {
         );
         resolve(meshs);
       } else {
-        console.log(renderType);
         this.geometrys = this.createGeometryByopt(features).then((res) => {
           this.geometrys = res;
           const meshs = this.createBuilding(this.options.id);
@@ -451,7 +450,6 @@ export default class GeoPolygon {
       // 正在执行：动画片段tween正在执行的时候触发onUpdate
       // tween动画执行期间，.onUpdate()重复执行
       .onUpdate((obj) => {
-        console.log(obj.height);
         meshs.forEach((mesh) => {
           mesh
             .getObject3d()
@@ -585,6 +583,7 @@ export default class GeoPolygon {
   }
 
   setWaterStyleByOpts(opt) {
+    // eslint-disable-next-line no-console
     console.log(opt, this.viewer);
   }
 
@@ -952,7 +951,6 @@ export default class GeoPolygon {
     if (renderType === '水体效果') {
       meshs = this.createWater(this.jsondata, rightOption, this.center);
     } else {
-      console.log(rightOption);
       this.geometrys = await this.createGeometryByopt(features);
       meshs = this.createBuilding();
     }
