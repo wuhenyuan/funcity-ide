@@ -1,8 +1,9 @@
+/* eslint-disable prefer-destructuring */
 /*
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2025-09-11 14:59:44
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2025-09-11 15:50:44
+ * @LastEditTime: 2025-09-11 18:03:36
  * @FilePath: \funcity-ide\src\funcity\core\renderer\CityRenderer.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -166,7 +167,7 @@ const params = {
 };
 
 const LIGHTING_MASK_LAYER = 50;
-const DefaultCenter = [112.113049, 23.498568, 1000];
+const DefaultCenter = [112.113049, 23.498568, -2000];
 class CityRenderer {
   constructor(viewer) {
     this.viewer = viewer;
@@ -175,15 +176,12 @@ class CityRenderer {
     this.threeLayer = viewer.threeLayer;
     this.lightMaskLayer = LIGHTING_MASK_LAYER;
     this.params = params;
-    // eslint-disable-next-line prefer-destructuring
     this.params.Location.longitude = DefaultCenter[0];
-    // eslint-disable-next-line prefer-destructuring
     this.params.Location.latitude = DefaultCenter[1];
+    this.params.Location.height = DefaultCenter[2];
 
     this.offsetPosition = new Vector3(-164500, -110000, 88500);
     this.atmosphereLocation = {
-      ellipsoidCenter: new Vector3(),
-      ellipsoidMatrix: new Matrix4(),
       worldToECEFMatrix: new Matrix4(),
       inertialToECEFMatrix: new Matrix4()
     };
@@ -193,7 +191,7 @@ class CityRenderer {
   addStars(textures) {
     this.stars = new Stars({
       data: '/atmosphere/stars.bin',
-      pointSize: 2,
+      pointSize: 1,
       intensity: 10,
       background: true,
       atmosphereContext: {
