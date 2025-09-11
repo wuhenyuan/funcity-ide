@@ -12,7 +12,7 @@
 
 <script setup>
 // eslint-disable
-import { onMounted } from 'vue';
+import { onBeforeUnmount, onMounted } from 'vue';
 import TestMap from '../../test_map/service/testmap_chao';
 
 function init() {
@@ -21,6 +21,9 @@ function init() {
 }
 onMounted(() => {
   init();
+});
+onBeforeUnmount(() => {
+  window.map.destroy();
 });
 </script>
 

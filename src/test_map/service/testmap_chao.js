@@ -2,7 +2,7 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2025-07-07 15:18:04
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2025-07-07 15:34:47
+ * @LastEditTime: 2025-09-09 17:59:42
  * @FilePath: \funcity-ide\src\test_map\service\testmap_chao.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -11,6 +11,7 @@ import * as THREE from 'three';
 import { ThreeTileLayer } from 'maptalks-three-proxy';
 import CityRenderer from '../../funcity/core/renderer/CityRenderer';
 import { GroupGLLayer, Map } from 'maptalks-gl';
+window.THREE = THREE;
 
 export default class TestMap {
   constructor(containerId) {
@@ -20,7 +21,8 @@ export default class TestMap {
   init(containerId) {
     this.map = new Map(containerId, {
       center: [112.113049, 23.498568],
-      zoom: 14
+      zoom: 14,
+      
     });
 
     this.threeLayer = new ThreeLayer('threeLayer', {
@@ -30,6 +32,14 @@ export default class TestMap {
       fps: 60,
       zIndex: -1
     });
+    // this.threeLayer.originCoordinateToVector = this.threeLayer.coordinateToVector3;
+    // this.threeLayer.coordinateToVector3 = function () {
+    //   const base = this.originCoordinateToVector(this.map._center);
+    //   const pos = this.originCoordinateToVector(...arguments);
+    //   pos.x -= base.x;
+    //   pos.y -= base.y;
+    //   return pos;
+    // };
     this.groupLayer = new GroupGLLayer('group', [this.threeLayer], {
       onlyWebGL1: false
     });
@@ -53,17 +63,22 @@ export default class TestMap {
       subdomains: ['a', 'b', 'c'],
       debug: false,
       renderer: 'gl',
-      maxAvailableZoom: 16
+      maxAvailableZoom: 16,
+      repeatWorld: false
     });
     this.groupLayer.addLayer(baseLayer);
     this.baseLayer = baseLayer;
     if (this.baseLayer && this.baseLayer['group']) {
-      this.defaultMaterial = new THREE.MeshStandardMaterial({
-        transparent: true,
+      this.defaultMaterial = new THREE.MeshPhysicalMaterial({
+        transparent: true
         // color: new THREE.Color().setScalar(params.BaseMap.intensity)
       });
       this.threeLayer.getScene().add(this.baseLayer.group);
       this.baseLayer.getRenderer().defaultMaterial = this.defaultMaterial;
     }
+  }
+
+  destroy() {
+    this.map.remove();
   }
 }

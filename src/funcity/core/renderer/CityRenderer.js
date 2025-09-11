@@ -1,6 +1,19 @@
+/*
+ * @Author: chris.c Chris.C@frontop.cn
+ * @Date: 2025-09-11 14:59:44
+ * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2025-09-11 15:50:44
+ * @FilePath: \funcity-ide\src\funcity\core\renderer\CityRenderer.js
+ * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
+ */
+/* eslint-disable sonarjs/cognitive-complexity */
 /* eslint-disable import/no-extraneous-dependencies */
 /* eslint-disable default-case */
 /* eslint-disable no-param-reassign */
+/*
+ * LightSource的物体无法接收云阴影
+ * aerialPerspectiveEffect.sky = true下无法看到star
+ */
 import {
   EffectComposer,
   EffectPass,
@@ -32,8 +45,10 @@ import {
   NoColorSpace,
   LinearMipMapLinearFilter,
   EquirectangularReflectionMapping,
-  PerspectiveCamera,
-  AxesHelper
+  Data3DTexture,
+  Layers,
+  MeshBasicMaterial,
+  BoxGeometry
 } from 'three';
 import {
   CLOUD_SHAPE_DETAIL_TEXTURE_SIZE,
@@ -42,16 +57,17 @@ import {
 } from '@takram/three-clouds';
 import {
   AerialPerspectiveEffect,
-  PrecomputedTexturesLoader,
   SkyLightProbe,
   SkyMaterial,
   SunDirectionalLight,
   getECIToECEFRotationMatrix,
   getSunDirectionECI,
-  getMoonDirectionECI
+  getMoonDirectionECI,
+  PrecomputedTexturesGenerator,
+  LightingMaskPass
 } from '@takram/three-atmosphere';
 import {
-  createData3DTextureLoaderClass,
+  DataTextureLoader,
   Ellipsoid,
   Geodetic,
   parseUint8Array,
@@ -63,7 +79,7 @@ import { DitheringEffect, LensFlareEffect } from '@takram/three-geospatial-effec
 import { GUI } from 'three/examples/jsm/libs/lil-gui.module.min';
 import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader';
 import { initCloudsGui } from './gui';
-import { Globe } from '../../effects/globe';
+import Stars from './Stars';
 
 const east = new Vector3();
 const north = new Vector3();
@@ -80,7 +96,10 @@ const params = {
   Location: {
     longitude: 0,
     latitude: 67,
-    height: 0
+    height: 0,
+    offsetX: 0,
+    offsetY: 0,
+    offsetZ: 0
   },
   Effects: {
     lensflare: true
@@ -138,37 +157,58 @@ const params = {
     luminanceThreshold: 0.5,
     luminanceSmoothing: 0.5,
     ignoreBackground: true
+  },
+  LightingMask: {
+    showMask: true,
+    invertMask: false,
+    disableMask: false
   }
 };
 
+const LIGHTING_MASK_LAYER = 50;
+const DefaultCenter = [112.113049, 23.498568, 1000];
 class CityRenderer {
   constructor(viewer) {
     this.viewer = viewer;
     this.threeLayer = viewer.threeLayer;
     this.map = viewer.map;
     this.threeLayer = viewer.threeLayer;
-
+    this.lightMaskLayer = LIGHTING_MASK_LAYER;
     this.params = params;
-    this.params.Location.longitude = this.map._center.x;
-    this.params.Location.latitude = this.map._center.y;
+    // eslint-disable-next-line prefer-destructuring
+    this.params.Location.longitude = DefaultCenter[0];
+    // eslint-disable-next-line prefer-destructuring
+    this.params.Location.latitude = DefaultCenter[1];
 
+    this.offsetPosition = new Vector3(-164500, -110000, 88500);
     this.atmosphereLocation = {
       ellipsoidCenter: new Vector3(),
-      ellipsoidMatrix: new Matrix4()
+      ellipsoidMatrix: new Matrix4(),
+      worldToECEFMatrix: new Matrix4(),
+      inertialToECEFMatrix: new Matrix4()
     };
-    // this.atmosphereCenterOffset = new Vector3(17618, -88452, 161900);
-    this.atmosphereCenterOffset = new Vector3(-164500, -122000, 88500);
     this.init();
   }
 
-  setAtmosphereOffset(x = 0, y = 0, z = 0) {
-    this.atmosphereCenterOffset.set(x, y, z);
-    this.updateAtmosphereMatrix();
-  }
-
-  nudgeAtmosphereOffset(dx = 0, dy = 0, dz = 0) {
-    this.atmosphereCenterOffset.add(new Vector3(dx, dy, dz));
-    this.updateAtmosphereMatrix();
+  addStars(textures) {
+    this.stars = new Stars({
+      data: '/atmosphere/stars.bin',
+      pointSize: 2,
+      intensity: 10,
+      background: true,
+      atmosphereContext: {
+        textures,
+        ellipsoid: this.aerialPerspective.ellipsoid,
+        correctAltitude: this.params.Atmsphere.correctAltitude,
+        transientStates: {
+          sunDirection: this.sunDirection,
+          moonDirection: this.moonDirection,
+          ...this.atmosphereLocation
+        }
+      }
+    });
+    this.stars.frustumCulled = false;
+    this.scene.add(this.stars);
   }
 
   init() {
@@ -176,13 +216,6 @@ class CityRenderer {
     const gl = this.threeLayer.getThreeRenderer();
     const scene = this.threeLayer.getScene();
     const camera = this.threeLayer.getCamera();
-    const cameraPerspect = new PerspectiveCamera(
-      60,
-      window.innerWidth / window.innerHeight,
-      1,
-      10000
-    );
-    cameraPerspect.position.set(400, 400, 400);
     gl.shadowMap.enabled = true;
     gl.shadowMap.autoUpdate = true;
     gl.shadowMap.needsUpdate = true;
@@ -190,9 +223,7 @@ class CityRenderer {
     this.renderer = gl;
     this.camera = camera;
     this.scene = scene;
-    this.cameraPerspect = cameraPerspect;
     this._init();
-    window.camera = camera;
   }
 
   async _init() {
@@ -202,11 +233,10 @@ class CityRenderer {
 
     this.sunDirection = new Vector3();
     this.moonDirection = new Vector3();
-    this.rotationMatrix = new Matrix4();
 
     const [epoch, offset] =
-      this.map._center.x != null
-        ? [Date.UTC(2025, 0, 1, 0, 0, 0, 0), this.map._center.x / 15]
+      DefaultCenter[0] != null
+        ? [Date.UTC(2025, 0, 1, 0, 0, 0, 0), DefaultCenter[0] / 15]
         : [+new Date(2025, 0, 1, 0, 0, 0, 0), 0];
 
     this.epoch = epoch;
@@ -215,8 +245,7 @@ class CityRenderer {
     // A midnight sun in summer.
     this.referenceDate = new Date('2000-06-01T10:00:00Z');
     // this.referenceDate = new Date("2025-01-01T03:00:00Z");
-    const height = -0;
-    geodetic = new Geodetic(radians(this.map._center.x), radians(this.map._center.y), height);
+    geodetic = new Geodetic(radians(DefaultCenter[0]), radians(DefaultCenter[1]), DefaultCenter[2]);
     position = geodetic.toECEF();
 
     this.clock = new Clock();
@@ -234,17 +263,12 @@ class CityRenderer {
     // SkyLightProbe computes sky irradiance of its position.
     const skyLight = new SkyLightProbe();
     this.skyLight = skyLight;
-    // skyLight.position.copy(position);
     scene.add(skyLight);
 
     // SunDirectionalLight computes sunlight transmittance to its target position.
     const sunLight = new SunDirectionalLight({ distance: 3000 });
     this.sunLight = sunLight;
-    const lightTargetPosition = {
-      x: 166196.84327879112,
-      y: 33675.57984871868,
-      z: 0
-    };
+    const lightTargetPosition = this.threeLayer.coordinateToVector3(this.map._center);
     sunLight.target.position.copy(lightTargetPosition);
     this.sunLight.intensity = this.params.Light.sunLightIntensity;
     const d = 400;
@@ -258,7 +282,6 @@ class CityRenderer {
     sunLight.shadow.camera.far = 4000;
     sunLight.shadow.mapSize.width = 8192 * 2;
     sunLight.shadow.mapSize.height = 8192 * 2;
-    // sunLight.shadow.bias = -0.000001;
     sunLight.shadow.bias = 0.00001;
     scene.add(sunLight);
     scene.add(sunLight.target);
@@ -275,46 +298,53 @@ class CityRenderer {
     );
     scene.add(group);
 
+    const plane = new Mesh(
+      new PlaneGeometry(1000, 1000, 2, 2),
+      new MeshBasicMaterial({
+        color: 'white'
+        // transparent: true,
+        // opacity: 0.5
+      })
+    );
+    plane.receiveShadow = true;
+    plane.position.copy(this.viewer.threeLayer.coordinateToVector3(this.map._center));
+    plane.position.z = 2;
+    this.plane = plane;
+    scene.add(plane);
     const torusKnot = new Mesh(
       new TorusKnotGeometry(200, 60, 256, 64),
       new MeshPhysicalMaterial({
-        color: 'white',
-        emissive: 0xffffaa, // ✨ 泛光颜色（越亮越明显）
-        emissiveIntensity: 10,
-        roughness: 0.5,
-        ior: 1.45,
-        clearcoat: 1,
-        clearcoatRoughness: 0.1
+        color: 'white'
+        // transparent: true,
+        // opacity: 0.5
+        // roughness: 0.5,
+        // ior: 1.45,
+        // clearcoat: 1,
+        // clearcoatRoughness: 0.1
       })
     );
     torusKnot.castShadow = true;
     torusKnot.receiveShadow = true;
-
+    // torusKnot.position.set(0, 0, 0);
+    torusKnot.position.copy(this.viewer.threeLayer.coordinateToVector3(this.map._center));
+    torusKnot.position.z = 100;
     this.torusKnot = torusKnot;
-    // scene.add(torusKnot);
-    const lng1 = 112.945465;
-    const lat1 = 28.548535;
-    const altitude1 = 4; // 高 100 米
-    // maptalk的经纬度坐标
-    const vec31 = this.viewer.threeLayer.coordinateToVector3([lng1, lat1], altitude1);
-    const lng2 = 0;
-    const lat2 = 67;
-    const altitude2 = 4; // 高 100 米
-    const vec32 = this.viewer.threeLayer.coordinateToVector3([lng2, lat2], altitude2);
-    // 已经有 vec31, vec32
-    const diff = new Vector3().subVectors(vec31, vec32);
 
-    console.log('差值向量:', diff);
-    console.log('X 差:', diff.x, 'Y 差:', diff.y, 'Z 差:', diff.z);
-
-    // 如果你想要它们之间的距离（标量）
-    const distance = vec31.distanceTo(vec32);
-    console.log('欧式直线距离:', distance);
-    // camera.position.copy(vec31);
-    // camera.position.set(400, 400, 400);
-    this.globe = new Globe(scene, camera, renderer, /* disableControls= */ true, vec31);
-    window.golb = this.globe;
-    scene.add(this.globe.tiles.group);
+    const box = new Mesh(
+      new BoxGeometry(500, 500, 500),
+      new MeshPhysicalMaterial({
+        color: 'white'
+        // transparent: true,
+        // opacity: 0.5
+      })
+    );
+    box.castShadow = true;
+    box.receiveShadow = true;
+    box.position.copy(this.viewer.threeLayer.coordinateToVector3(this.map._center));
+    box.position.x += 500;
+    box.position.z = 500;
+    this.box = box;
+    scene.add(box);
 
     renderer.toneMapping = NoToneMapping;
     renderer.toneMappingExposure = this.params.ToneMapping.toneMappingExposure;
@@ -324,16 +354,21 @@ class CityRenderer {
     // Use floating-point render buffer, as radiance/luminance is stored here.
     const composer = new EffectComposer(renderer, {
       frameBufferType: HalfFloatType,
-      multisampling: 8
+      multisampling: 0
     });
     this.composer = composer;
     composer.addPass(new RenderPass(scene, camera));
     const aerialPerspective = new AerialPerspectiveEffect(camera);
-    aerialPerspective.sky = true;
-
-    aerialPerspective.sunIrradiance = true;
-    aerialPerspective.skyIrradiance = true;
+    aerialPerspective.sky = false;
+    aerialPerspective.sunLight = true;
+    aerialPerspective.skyLight = true;
     this.aerialPerspective = aerialPerspective;
+
+    // light mask
+    this.lightMaskLayers = new Layers();
+    this.lightMaskLayers.enable(this.lightMaskLayer);
+    this.lightingMaskPass = new LightingMaskPass(scene, camera);
+    this.lightingMaskPass.selectionLayer = this.lightMaskLayer;
 
     // cloud
     // For the lighting in AerialPerspectiveEffect to work, we must provide a
@@ -355,9 +390,11 @@ class CityRenderer {
     // clouds.cloudLayers[1].altitude = 8000
     window.clouds = clouds;
     composer.addPass(normalPass);
+    composer.addPass(this.lightingMaskPass);
+
     this.atmospherePass = new EffectPass(camera, clouds, aerialPerspective);
     composer.addPass(this.atmospherePass);
-    window.atmospherePass = this.atmospherePass;
+
     this.bloomEffect = new SelectiveBloomEffect(scene, camera, {
       luminanceThreshold: 0.3,
       luminanceSmoothing: 0.2,
@@ -382,20 +419,50 @@ class CityRenderer {
     this.fxaaEffect = new FXAAEffect({ blendFunction: BlendFunction.NORMAL });
     this.fxaaEffectPass = new EffectPass(camera, this.fxaaEffect, this.ditheringEffect);
     this.composer.addPass(this.fxaaEffectPass);
-    new PrecomputedTexturesLoader()
-      .setTypeFromRenderer(renderer)
-      .load('/atmosphere', (textures) => this.onPrecomputedTexturesLoad(textures));
+    // this.ditheringEffectPass = new EffectPass(
+    //   this.camera,
+    //   // this.lensFlareEffect,
+    //   this.toneMappingEffect,
+    //   this.ditheringEffect,
+    // )
+    // this.composer.addPass(this.ditheringEffectPass)
+
+    // // Load precomputed textures.
+    // Generate precomputed textures.
+    const generator = new PrecomputedTexturesGenerator(renderer);
+    generator.update().catch((error) => {
+      console.error(error);
+    });
+    const { textures } = generator;
+
+    Object.assign(this.skyMaterial, textures);
+    this.sunLight.transmittanceTexture = textures.transmittanceTexture;
+    this.skyLight.irradianceTexture = textures.irradianceTexture;
+    Object.assign(this.aerialPerspective, textures);
+    Object.assign(this.clouds, textures);
+    this.addStars(textures);
+    this.updateAtmosphereMatrix();
+    this.threeLayer.getRenderer().renderScene = () => {
+      this.camera.near = this.map.cameraNear;
+      this.camera.far = this.map.cameraFar;
+      this.atmospherePass.fullscreenMaterial.uniforms.cameraFar.value = this.map.cameraFar;
+      this.atmospherePass.fullscreenMaterial.uniforms.cameraNear.value = this.map.cameraNear;
+      this.threeLayer.getRenderer()._syncCamera();
+      this.autoUpdateTimeOfDay();
+      this.render();
+    };
+
     new TextureLoader().load('/clouds/local_weather.png', this.onLocalWeatherLoad.bind(this));
-    new (createData3DTextureLoaderClass(parseUint8Array, {
+    new DataTextureLoader(Data3DTexture, parseUint8Array, {
       width: CLOUD_SHAPE_TEXTURE_SIZE,
       height: CLOUD_SHAPE_TEXTURE_SIZE,
       depth: CLOUD_SHAPE_TEXTURE_SIZE
-    }))().load('/clouds/shape.bin', this.onShapeLoad.bind(this));
-    new (createData3DTextureLoaderClass(parseUint8Array, {
+    }).load('/clouds/shape.bin', this.onShapeLoad.bind(this));
+    new DataTextureLoader(Data3DTexture, parseUint8Array, {
       width: CLOUD_SHAPE_DETAIL_TEXTURE_SIZE,
       height: CLOUD_SHAPE_DETAIL_TEXTURE_SIZE,
       depth: CLOUD_SHAPE_DETAIL_TEXTURE_SIZE
-    }))().load('/clouds/shape_detail.bin', this.onShapeDetailLoad.bind(this));
+    }).load('/clouds/shape_detail.bin', this.onShapeDetailLoad.bind(this));
     new TextureLoader().load('/clouds/turbulence.png', this.onTurbulenceLoad.bind(this));
     new STBNLoader().load('/clouds/stbn.bin', this.onSTBNLoad.bind(this));
     window.addEventListener('resize', () => {
@@ -485,26 +552,7 @@ class CityRenderer {
 
   initGui() {
     const gui = new GUI();
-    const atmCenterFolder = gui.addFolder('Atmosphere Center Offset');
-    const updateOffset = () =>
-      this.setAtmosphereOffset(
-        this.atmosphereCenterOffset.x,
-        this.atmosphereCenterOffset.y,
-        this.atmosphereCenterOffset.z
-      );
 
-    atmCenterFolder
-      .add(this.atmosphereCenterOffset, 'x', -5000000, 5000000)
-      .step(1)
-      .onChange(updateOffset);
-    atmCenterFolder
-      .add(this.atmosphereCenterOffset, 'y', -5000000, 5000000)
-      .step(1)
-      .onChange(updateOffset);
-    atmCenterFolder
-      .add(this.atmosphereCenterOffset, 'z', -5000000, 5000000)
-      .step(100)
-      .onChange(updateOffset);
     // Location Controls
     const locationFolder = gui.addFolder('location');
     locationFolder.add(this.params.Location, 'longitude', -180, 180).onChange(() => {
@@ -518,6 +566,15 @@ class CityRenderer {
     locationFolder.add(this.params.Location, 'height', -30000, 30000).onChange(() => {
       // geodetic.height = value;
       this.updateAtmosphereMatrix();
+    });
+    locationFolder.add(this.params.Location, 'offsetX', -80000, 80000).onChange(() => {
+      this.offsetPosition.x = this.params.Location.offsetX;
+    });
+    locationFolder.add(this.params.Location, 'offsetY', -80000, 80000).onChange(() => {
+      this.offsetPosition.y = this.params.Location.offsetY;
+    });
+    locationFolder.add(this.params.Location, 'offsetZ', -80000, 80000).onChange(() => {
+      this.offsetPosition.z = this.params.Location.offsetZ;
     });
     locationFolder.close();
 
@@ -650,35 +707,34 @@ class CityRenderer {
         this.ambientLight.intensity = value;
       });
 
-    // 灯光
-    const lensFlareEffect = gui.addFolder(`LensFlare Effect`);
-    lensFlareEffect.add(this.params.LensFlareEffect, 'enabled').onChange((value) => {
-      this.lensFlareEffectPass.enabled = value;
-    });
-
-    lensFlareEffect
-      .add(this.params.LensFlareEffect, 'intensity')
-      .min(0)
-      .max(10)
-      .onChange((value) => {
-        this.lensFlareEffect.intensity = value;
+    if (this.lensFlareEffect) {
+      // 灯光
+      const lensFlareEffect = gui.addFolder(`LensFlare Effect`);
+      lensFlareEffect.add(this.params.LensFlareEffect, 'enabled').onChange((value) => {
+        this.lensFlareEffectPass.enabled = value;
       });
-
-    lensFlareEffect
-      .add(this.params.LensFlareEffect, 'thresholdLevel')
-      .min(0)
-      .max(10)
-      .onChange((value) => {
-        this.lensFlareEffect.thresholdLevel = value;
-      });
-
-    lensFlareEffect
-      .add(this.params.LensFlareEffect, 'thresholdRange')
-      .min(0)
-      .max(10)
-      .onChange((value) => {
-        this.lensFlareEffect.thresholdRange = value;
-      });
+      lensFlareEffect
+        .add(this.params.LensFlareEffect, 'intensity')
+        .min(0)
+        .max(10)
+        .onChange((value) => {
+          this.lensFlareEffect.intensity = value;
+        });
+      lensFlareEffect
+        .add(this.params.LensFlareEffect, 'thresholdLevel')
+        .min(0)
+        .max(10)
+        .onChange((value) => {
+          this.lensFlareEffect.thresholdLevel = value;
+        });
+      lensFlareEffect
+        .add(this.params.LensFlareEffect, 'thresholdRange')
+        .min(0)
+        .max(10)
+        .onChange((value) => {
+          this.lensFlareEffect.thresholdRange = value;
+        });
+    }
 
     if (this.smaaEffect) {
       const smaaFolder = gui.addFolder(`SMAA`);
@@ -803,6 +859,24 @@ class CityRenderer {
       });
     }
 
+    if (this.lightingMaskPass) {
+      const lightingMaskFolder = gui.addFolder(`Lighting Mask`);
+      lightingMaskFolder.add(this.params.LightingMask, 'showMask').onChange((value) => {
+        if (value) {
+          this.aerialPerspective.defines.set('DEBUG_SHOW_LIGHTING_MASK', '1');
+        } else {
+          this.aerialPerspective.defines.delete('DEBUG_SHOW_LIGHTING_MASK');
+        }
+        this.aerialPerspective.setChanged();
+      });
+      lightingMaskFolder.add(this.params.LightingMask, 'invertMask').onChange((value) => {
+        this.lightingMaskPass.inverted = value;
+      });
+      lightingMaskFolder.add(this.params.LightingMask, 'disableMask').onChange((value) => {
+        this.lightingMaskPass.enabled = value;
+      });
+    }
+
     setTimeout(() => {
       initCloudsGui(this.clouds);
     }, 3000);
@@ -825,9 +899,13 @@ class CityRenderer {
   }
 
   updateByDate(date) {
-    getECIToECEFRotationMatrix(date, this.rotationMatrix);
-    getSunDirectionECI(date, this.sunDirection).applyMatrix4(this.rotationMatrix);
-    getMoonDirectionECI(date, this.moonDirection).applyMatrix4(this.rotationMatrix);
+    getECIToECEFRotationMatrix(date, this.atmosphereLocation.inertialToECEFMatrix);
+    getSunDirectionECI(date, this.sunDirection).applyMatrix4(
+      this.atmosphereLocation.inertialToECEFMatrix
+    );
+    getMoonDirectionECI(date, this.moonDirection).applyMatrix4(
+      this.atmosphereLocation.inertialToECEFMatrix
+    );
   }
 
   updateAtmosphereMatrix() {
@@ -837,82 +915,84 @@ class CityRenderer {
       this.params.Location.height
     );
     geodetic.toECEF(position);
-    // console.log('geodetic', geodetic);
-    this.atmosphereLocation.ellipsoidCenter
-      .copy(position)
-      .multiplyScalar(-1)
-      .add(this.atmosphereCenterOffset);
+    // position.add(this.offsetPosition);
 
     // Rotate the ellipsoid around the world space origin so that the camera's
     // orientation aligns with X: north, Y: up, Z: east, for example.
-
-    // 先拿到 ENU 三个正交基
     Ellipsoid.WGS84.getEastNorthUpVectors(position, east, north, up);
 
-    // 构造：X=east, Y=north, Z=up  —— 符合 maptalks
-    this.atmosphereLocation.ellipsoidMatrix.makeBasis(east, north, up).invert(); // 需要从世界->局部 或反过来时再按你的管线使用 .invert()
+    // Ellipsoid.WGS84.getNorthUpEastFrame(position, this.atmosphereLocation.worldToECEFMatrix);
+    this.atmosphereLocation.worldToECEFMatrix
+      .makeBasis(east, north, up)
+      .setPosition(position.sub(this.offsetPosition));
+    // .makeBasis(north, east.multiplyScalar(-1), up).setPosition(position)
+    // .invert();
+    // this.atmosphereLocation.worldToECEFMatrix.setPosition(position.add(this.offsetPosition))
 
-    // 需要从世界->局部再 （按你的管线决定是否取逆）
-
-    // this.atmosphereLocation.ellipsoidMatrix.makeBasis(north, up, east).invert();
-
-    if (!this._enuHelper) {
-      this._enuHelper = new AxesHelper(100000); // 红 X, 绿 Y, 蓝 Z
-      this.scene.add(this._enuHelper);
-    }
-
-    // 让 helper 跟随 ENU 基
-    const enuBasis = new Matrix4().makeBasis(east, north, up);
-    enuBasis.decompose(this._enuHelper.position, this._enuHelper.quaternion, this._enuHelper.scale);
-    this._enuHelper.position.copy(position); // 放在该地表点
     this.skyMaterial.sunDirection.copy(this.sunDirection);
     this.skyMaterial.moonDirection.copy(this.moonDirection);
-    this.skyMaterial.ellipsoidCenter.copy(this.atmosphereLocation.ellipsoidCenter);
-    this.skyMaterial.ellipsoidMatrix.copy(this.atmosphereLocation.ellipsoidMatrix);
+    this.skyMaterial.worldToECEFMatrix.copy(this.atmosphereLocation.worldToECEFMatrix);
 
-    this.skyLight.ellipsoidMatrix.copy(this.atmosphereLocation.ellipsoidMatrix); // 更新大气透视效果的太阳方向
-    this.skyLight.ellipsoidCenter.copy(this.atmosphereLocation.ellipsoidCenter);
+    this.skyLight.worldToECEFMatrix.copy(this.atmosphereLocation.worldToECEFMatrix); // 更新大气透视效果的太阳方向
     this.skyLight.sunDirection.copy(this.sunDirection);
     this.skyLight.update();
 
     this.sunLight.sunDirection.copy(this.sunDirection);
-    this.sunLight.ellipsoidCenter.copy(this.atmosphereLocation.ellipsoidCenter);
-    this.sunLight.ellipsoidMatrix.copy(this.atmosphereLocation.ellipsoidMatrix);
+    this.sunLight.worldToECEFMatrix.copy(this.atmosphereLocation.worldToECEFMatrix);
     this.sunLight.update();
+
+    if (
+      this.lightingMaskPass &&
+      this.lightingMaskPass.texture &&
+      !this.atmosphereLocation.lightingMask
+    ) {
+      this.atmosphereLocation.lightingMask = {
+        map: this.lightingMaskPass.texture,
+        channel: 'r'
+      };
+      this.aerialPerspective.lightingMask = this.atmosphereLocation.lightingMask;
+      // this.lightingMaskPass.sunDirection.copy(this.sunDirection);
+    }
 
     if (this.clouds) {
       this.clouds.sunDirection.copy(this.sunDirection);
-      this.clouds.ellipsoidCenter.copy(this.atmosphereLocation.ellipsoidCenter);
-      this.clouds.ellipsoidMatrix.copy(this.atmosphereLocation.ellipsoidMatrix);
+      this.clouds.worldToECEFMatrix.copy(this.atmosphereLocation.worldToECEFMatrix);
+    }
+
+    if (this.stars && this.stars.geometry) {
+      this.stars.update(this.camera);
     }
 
     if (this.aerialPerspective) {
       this.aerialPerspective.sunDirection.copy(this.sunDirection);
       this.aerialPerspective.moonDirection.copy(this.moonDirection);
-      this.aerialPerspective.ellipsoidCenter.copy(this.atmosphereLocation.ellipsoidCenter);
-      this.aerialPerspective.ellipsoidMatrix.copy(this.atmosphereLocation.ellipsoidMatrix);
+      this.aerialPerspective.worldToECEFMatrix.copy(this.atmosphereLocation.worldToECEFMatrix);
+      // this.aerialPerspective.lightingMask = this.atmosphereLocation.lightingMask;
     }
   }
 
-  onPrecomputedTexturesLoad(textures) {
-    Object.assign(this.skyMaterial, textures);
-    this.sunLight.transmittanceTexture = textures.transmittanceTexture;
-    this.skyLight.irradianceTexture = textures.irradianceTexture;
-    Object.assign(this.aerialPerspective, textures);
+  set cloudsEnabled(value) {
+    const _cloudsEnabled = !!value;
+    // this.cloudsPass.enabled = _cloudsEnabled;
+    const cloudsIndex = this.atmospherePass.effects.findIndex((v) => v === this.clouds);
+    if (_cloudsEnabled) {
+      // eslint-disable-next-line no-unused-expressions
+      cloudsIndex < 0 && this.atmospherePass.effects.unshift(this.clouds);
+      this.aerialPerspective.overlay = this.clouds.atmosphereOverlay;
+      this.aerialPerspective.shadowLength = this.clouds.atmosphereShadowLength;
+      this.aerialPerspective.shadow = this.clouds.atmosphereShadow;
+    } else {
+      // eslint-disable-next-line no-unused-expressions
+      cloudsIndex >= 0 && this.atmospherePass.effects.splice(cloudsIndex, 1);
+      this.aerialPerspective.overlay = null;
+      this.aerialPerspective.shadowLength = null;
+      this.aerialPerspective.shadow = null;
+    }
+  }
 
-    Object.assign(this.clouds, textures);
-
-    this.updateAtmosphereMatrix();
-    this.threeLayer.getRenderer().renderScene = () => {
-      this.camera.near = this.map.cameraNear;
-      this.camera.far = this.map.cameraFar;
-      this.atmospherePass.fullscreenMaterial.uniforms.cameraFar.value = this.map.cameraFar;
-      this.atmospherePass.fullscreenMaterial.uniforms.cameraNear.value = this.map.cameraNear;
-      this.threeLayer.getRenderer()._syncCamera();
-
-      this.autoUpdateTimeOfDay();
-      this.render();
-    };
+  set aerialPerspectiveEnabled(value) {
+    const _aerialPerspectiveEnabled = !!value;
+    this.atmospherePass.enabled = _aerialPerspectiveEnabled;
   }
 
   render() {
@@ -927,8 +1007,6 @@ class CityRenderer {
       this.updateAtmosphereMatrix();
       this.composer.render();
     }
-    this.globe.update();
-    // this.globe.tiles.update();
   }
 }
 

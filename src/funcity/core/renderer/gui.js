@@ -249,7 +249,7 @@ export function initCloudsGui(
   const advancedCloudsFolder = gui.addFolder('advanced clouds');
   const advancedCloudsParams = {
     multiScatteringOctaves: effect.clouds.multiScatteringOctaves,
-    accurateSunSkyIrradiance: effect.clouds.accurateSunSkyIrradiance,
+    accurateSunSkyLight: effect.clouds.accurateSunSkyLight,
     accuratePhaseFunction: effect.clouds.accuratePhaseFunction,
     maxIterationCount: effect.clouds.maxIterationCount,
     minStepSize: effect.clouds.minStepSize,
@@ -274,8 +274,8 @@ export function initCloudsGui(
     .onChange((value) => {
       effect.clouds.multiScatteringOctaves = value;
     });
-  advancedCloudsFolder.add(advancedCloudsParams, 'accurateSunSkyIrradiance').onChange((value) => {
-    effect.clouds.accurateSunSkyIrradiance = value;
+  advancedCloudsFolder.add(advancedCloudsParams, 'accurateSunSkyLight').onChange((value) => {
+    effect.clouds.accurateSunSkyLight = value;
   });
   advancedCloudsFolder.add(advancedCloudsParams, 'accuratePhaseFunction').onChange((value) => {
     effect.clouds.accuratePhaseFunction = value;
