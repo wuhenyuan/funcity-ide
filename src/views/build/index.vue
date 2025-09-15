@@ -138,6 +138,7 @@ import { onMounted, reactive, watch, ref, onBeforeUnmount, nextTick, computed, p
 import { useRouter, useRoute } from 'vue-router';
 import { useStore } from 'vuex';
 import html2canvas from 'html2canvas';
+import { snapdom } from '@zumer/snapdom';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import layerDrawer from '@/views/build/components/layerDrawer.vue';
 import layerDialog from '@/components/layer/layerDialog.vue';
@@ -402,18 +403,34 @@ const funcityMethod = {
 const buildMethod = {
   saveScenePic: (scale = 1) => {
     const el = document.getElementById(`map-container`);
-    const options = {
-      width: 1920,
-      height: document.getElementById('map-container').clientHeight,
-      useCORS: true, // 是否尝试使用 CORS 从服务器加载图像
-      allowTaint: false, // 是否允许跨源图像污染画布
-      imageTimeout: 5000, // 设置图片的超时，设置0为禁用
-      scale
+    const captureWithHtml2Canvas = () => {
+      const html2canvasOptions = {
+        width: 1920,
+        height: document.getElementById('map-container').clientHeight,
+        useCORS: true,
+        allowTaint: false,
+        imageTimeout: 5000,
+        scale
+      };
+      return html2canvas(el, html2canvasOptions).then((canvas) => canvas.toDataURL('image/png'));
     };
-    return html2canvas(el, options).then((canvas) => {
-      // 保存当前地图图像 用于列表页渲染
-      return canvas.toDataURL('image/png'); // 转base64
-    });
+    const options = {
+      scale,
+      embedFonts: true,
+      captureArea: el.getBoundingClientRect(),
+      quality: 1.0
+    };
+    try {
+      return snapdom(el, options)
+        .then((canvas) => canvas.toDataURL('image/png'))
+        .catch(() => {
+          console.warn('snapdom截图失败，回退到html2canvas');
+          return captureWithHtml2Canvas();
+        });
+    } catch (error) {
+      console.warn('snapdom不可用，使用html2canvas');
+      return captureWithHtml2Canvas();
+    }
   },
   saveProjectSetting: (val) => {
     cityScenesSave(

@@ -8,6 +8,8 @@
  */
 /* eslint-disable prefer-destructuring */
 /* eslint-disable no-param-reassign */
+/* eslint-disable sonarjs/cognitive-complexity */
+/* eslint-disable no-console */
 // import { HDRJPGLoader } from '@monogrid/gainmap-js';
 import * as THREE from 'three';
 import { RGBELoader } from '../lib/examples/jsm/loaders/RGBELoader.js';
@@ -57,6 +59,31 @@ export default class EnvManager {
     // }
     if (this.skyCloud) {
       this.skyCloud.enabled = this._skyType === 'skyCloud';
+      // 切换天空类型时，同时控制云层和大气透视效果
+      if (this.viewer?.funcity?.cityRenderer) {
+        const renderer = this.viewer.funcity.cityRenderer;
+        // 检查cloudsEnabled是否是setter属性
+        const cloudsEnabledDescriptor = Object.getOwnPropertyDescriptor(
+          Object.getPrototypeOf(renderer),
+          'cloudsEnabled'
+        );
+        // 如果是setter，则使用赋值方式调用
+        if (cloudsEnabledDescriptor && typeof cloudsEnabledDescriptor.set === 'function') {
+          renderer.cloudsEnabled = this._skyType === 'skyCloud';
+        }
+        // 检查aerialPerspectiveEnabled是否是setter属性
+        const aerialPerspectiveEnabledDescriptor = Object.getOwnPropertyDescriptor(
+          Object.getPrototypeOf(renderer),
+          'aerialPerspectiveEnabled'
+        );
+        // 如果是setter，则使用赋值方式调用
+        if (
+          aerialPerspectiveEnabledDescriptor &&
+          typeof aerialPerspectiveEnabledDescriptor.set === 'function'
+        ) {
+          renderer.aerialPerspectiveEnabled = this._skyType === 'skyCloud';
+        }
+      }
     }
   }
 
@@ -71,6 +98,8 @@ export default class EnvManager {
     this.skyBox = this.proxyThreeSkybox();
     // 体积云
     this.skyCloud = this.proxySkyCloud();
+    // 大气
+    this.atmosphere = this.proxyAtmosphere();
   }
 
   // 有向光
@@ -377,31 +406,245 @@ export default class EnvManager {
       enabled: true,
       type: 'sky',
       skyType: 'dynamic', // 动态云
-      cloudType: 2, // 0: 高层云 1: 双层云 2：积云 3：积雨云
-      cloudy: 0.5, // 云层密度 范围[0, 1]
-      speed: 0.04, // 速度 风速 范围[0, 1]
+      coverage: 0.3, // 云层覆盖率
+      speed: 50, // 速度 风速 范围[0, 500]
       angle: 0, // 风向角度 范围[0, 360]
-      enableSunLight: true, // 是否启用太阳光
-      enableCloud: true, // 是否启用云效果
-      time: 15, // 时间（单位时） 范围[0, 24] 日出6， 日落18
-      exposure: 1, // 曝光等级
-      height: 1100, // 云层高度
-      thickness: 0.9 // 云厚度 范围[0, 10]
+      quality: 'medium', // 云质量
+      forceUpdate: null, // 用于强制触发更新
+      cloudLayer: [
+        {
+          channel: 'r',
+          altitude: 2000,
+          height: 650,
+          densityScale: 0.2,
+          shapeAmount: 1,
+          shapeDetailAmount: 1,
+          weatherExponent: 1,
+          shapeAlteringBias: 0.35,
+          coverageFilterWidth: 0.6,
+          shadow: true
+        },
+        {
+          channel: 'g',
+          altitude: 3000,
+          height: 1200,
+          densityScale: 0.2,
+          shapeAmount: 1,
+          shapeDetailAmount: 1,
+          weatherExponent: 1,
+          shapeAlteringBias: 0.35,
+          coverageFilterWidth: 0.6,
+          shadow: true
+        },
+        {
+          channel: 'b',
+          altitude: 4500,
+          height: 500,
+          densityScale: 0.003,
+          shapeAmount: 0.4,
+          shapeDetailAmount: 0,
+          weatherExponent: 1,
+          shapeAlteringBias: 0.35,
+          coverageFilterWidth: 0.5
+        }
+      ]
     };
+    skyCloudConfig.cloudLayer = new Proxy(skyCloudConfig.cloudLayer, {
+      set: (arr, prop, value) => {
+        arr[prop] = value;
+        if (!Number.isNaN(Number(prop)) && Number(prop) >= 0 && Number(prop) < arr.length) {
+          const index = Number(prop);
+          this.updateCloudLayerInRenderer(index, value);
+        }
+        return true;
+      }
+    });
     return new Proxy(skyCloudConfig, {
       get: (target, property) => target[property],
       set: (target, property, value) => {
         target[property] = value;
-        // if (property === 'backgroundUrl') return true;
-        const skymanager = this.viewer.sky;
-        if (!skymanager) return 'cannot find skyLayer';
-        if (property === 'enable' || property === 'isOpen') {
-          skymanager.enabled = value && target.isOpen;
-        } else {
-          // if (property === 'time') {
-          //   target.time = value - 6;
-          // }
-          skymanager.update(target);
+        const renderer = this.viewer?.funcity?.cityRenderer;
+        if (property === 'enabled' && renderer) {
+          try {
+            renderer.cloudsEnabled = value;
+            renderer.aerialPerspectiveEnabled = value;
+          } catch (e) {
+            console.warn('无法设置cloudsEnabled或aerialPerspectiveEnabled:', e);
+          }
+        }
+        if ((property === 'speed' || property === 'angle') && renderer && renderer.clouds) {
+          const angleInRadians = ((target.angle || 0) * Math.PI) / 180;
+          const velocityX = Math.cos(angleInRadians) * (target.speed || 0) * 0.0001;
+          const velocityY = Math.sin(angleInRadians) * (target.speed || 0) * 0.0001;
+          renderer.clouds.localWeatherVelocity.set(velocityX, velocityY);
+          this.updateScene();
+        }
+        if ((property === 'coverage' || property === 'quality') && renderer && renderer.clouds) {
+          if (property === 'coverage') {
+            renderer.clouds.coverage = value;
+          }
+          if (property === 'quality') {
+            renderer.clouds.qualityPreset = value;
+          }
+          this.updateScene();
+        }
+        if (property === 'cloudLayer' && Array.isArray(value)) {
+          const newCloudLayer = new Proxy(value, {
+            set: (arr, prop, val) => {
+              arr[prop] = val;
+              if (!Number.isNaN(Number(prop)) && Number(prop) >= 0 && Number(prop) < arr.length) {
+                const index = Number(prop);
+                this.updateCloudLayerInRenderer(index, val);
+              }
+              return true;
+            }
+          });
+          target.cloudLayer = newCloudLayer;
+          this.updateAllCloudLayers();
+        }
+
+        return true;
+      }
+    });
+  }
+
+  // 更新所有云层
+  updateAllCloudLayers() {
+    const renderer = this.viewer?.funcity?.cityRenderer;
+    if (renderer && renderer.clouds && renderer.clouds.cloudLayers) {
+      const target = this.skyCloud;
+      if (target && target.cloudLayer) {
+        for (
+          let i = 0;
+          i < Math.min(target.cloudLayer.length, renderer.clouds.cloudLayers.length);
+          // eslint-disable-next-line no-plusplus
+          i++
+        ) {
+          this.updateCloudLayerInRenderer(i, target.cloudLayer[i]);
+        }
+      }
+      this.updateScene();
+    }
+  }
+
+  // 更新单个云层
+  // eslint-disable-next-line sonarjs/cognitive-complexity
+  updateCloudLayerInRenderer(index, cloudLayer) {
+    const renderer = this.viewer?.funcity?.cityRenderer;
+    if (
+      !renderer ||
+      !renderer.clouds ||
+      !renderer.clouds.cloudLayers ||
+      !renderer.clouds.cloudLayers[index]
+    ) {
+      console.warn(`无法更新云层[${index}]: renderer或clouds不可用`);
+      return;
+    }
+
+    const cloudLayerRenderer = renderer.clouds.cloudLayers[index];
+    this.updateCloudLayerProperties(cloudLayerRenderer, cloudLayer, index);
+  }
+
+  // 将云层属性更新逻辑拆分到单独的方法中，降低复杂度
+  updateCloudLayerProperties(cloudLayerRenderer, cloudLayer, index) {
+    // 更新类型(channel)
+    if (cloudLayer.channel !== undefined) {
+      cloudLayerRenderer.channel = cloudLayer.channel;
+    }
+    // 更新高度
+    if (cloudLayer.altitude !== undefined) {
+      cloudLayerRenderer.altitude = cloudLayer.altitude;
+    }
+    // 更新厚度
+    if (cloudLayer.height !== undefined) {
+      cloudLayerRenderer.height = cloudLayer.height;
+    }
+    // 处理启用状态和密度
+    this.updateCloudLayerDensity(cloudLayerRenderer, cloudLayer);
+    // 更新形状相关属性
+    this.updateCloudLayerShape(cloudLayerRenderer, cloudLayer);
+    // 更新阴影 (只有前两层支持阴影)
+    if (cloudLayer.shadow !== undefined && index < 2) {
+      cloudLayerRenderer.shadow = cloudLayer.shadow;
+    }
+  }
+
+  // 处理云层密度和启用状态
+  // eslint-disable-next-line class-methods-use-this
+  updateCloudLayerDensity(cloudLayerRenderer, cloudLayer) {
+    // 根据启用状态更新密度
+    if (cloudLayer.enabled !== undefined) {
+      // 保存原始密度值，以便在重新启用时恢复
+      if (cloudLayer.enabled) {
+        // 如果启用，使用配置的密度值
+        if (cloudLayer.densityScale !== undefined) {
+          cloudLayerRenderer.densityScale = cloudLayer.densityScale;
+        }
+      } else {
+        // 如果禁用，将密度设为0，使云层不可见
+        cloudLayerRenderer.densityScale = 0;
+      }
+    } else if (cloudLayer.densityScale !== undefined) {
+      // 如果没有设置enabled但设置了densityScale，直接更新
+      cloudLayerRenderer.densityScale = cloudLayer.densityScale;
+    }
+  }
+
+  // 处理云层形状相关属性
+  // eslint-disable-next-line class-methods-use-this
+  updateCloudLayerShape(cloudLayerRenderer, cloudLayer) {
+    // 更新形状量
+    if (cloudLayer.shapeAmount !== undefined) {
+      cloudLayerRenderer.shapeAmount = cloudLayer.shapeAmount;
+    }
+    // 更新细节形状量
+    if (cloudLayer.shapeDetailAmount !== undefined) {
+      cloudLayerRenderer.shapeDetailAmount = cloudLayer.shapeDetailAmount;
+    }
+  }
+
+  // 更新场景的辅助方法
+  updateScene() {
+    if (this.viewer && this.viewer.funcity && this.viewer.funcity.cityRenderer) {
+      this.viewer.funcity.cityRenderer.updateAtmosphereMatrix();
+    }
+  }
+
+  proxyAtmosphere() {
+    const atmosphereConfig = {
+      toneMappingMode: 'ACES_FILMIC',
+      toneMappingExposure: 4,
+      dayOfYear: 190,
+      timeOfDay: 8.5,
+      speed: 0,
+      enabledAnimation: true
+    };
+
+    return new Proxy(atmosphereConfig, {
+      get: (target, property) => target[property],
+      set: (target, property, value) => {
+        target[property] = value;
+        const renderer = this.viewer.funcity.cityRenderer;
+        if (!renderer) return true;
+
+        // 直接更新 renderer 的 options
+        if (renderer.options) {
+          renderer.options[property] = value;
+        }
+
+        if (property === 'toneMappingMode') {
+          if (renderer.toneMappingEffect) {
+            renderer.toneMappingEffect.mode = value;
+          }
+        } else if (property === 'toneMappingExposure') {
+          if (renderer.renderer) {
+            renderer.renderer.toneMappingExposure = value;
+          }
+          // eslint-disable-next-line sonarjs/no-collapsible-if
+        } else if (property === 'dayOfYear' || property === 'timeOfDay') {
+          if (renderer.dateChange) {
+            renderer.dateChange();
+          }
         }
         return true;
       }

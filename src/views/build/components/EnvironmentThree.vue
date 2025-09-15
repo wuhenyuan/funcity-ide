@@ -343,22 +343,261 @@
           </ft-collapse-item>
         </div>
         <ft-collapse-item title="天空类型">
-          <el-tabs
-            class="sky-tabs"
-            v-model="state.skyType"
-            @tab-click="
-              (e) => (
-                (state.skyType = e.paneName), handleChange('skyType', null, e.paneName, `天空类型`)
-              )
-            "
-          >
+          <el-tabs class="sky-tabs" v-model="state.skyType" @tab-click="handleSkyTypeTabClick">
             <el-tab-pane label="动态天空" name="skyCloud">
-              <el-form-item label="启用">
-                <el-checkbox
-                  v-model="state.skyCloud.isOpen"
-                  @change="handleChange('skyCloud', 'isOpen', state.skyCloud, '动态天空-启用状态')"
-                />
-              </el-form-item>
+              <ft-collapse-item title="色调映射">
+                <el-form-item label="类型">
+                  <ft-select
+                    v-model="state.atmosphere.toneMappingMode"
+                    :dic="toneMappingMode"
+                    @change="
+                      handleChange(
+                        'atmosphere',
+                        'toneMappingMode',
+                        state.atmosphere.toneMappingMode,
+                        `动态天空-色调映射强度`
+                      )
+                    "
+                  ></ft-select>
+                </el-form-item>
+                <el-form-item label="强度">
+                  <ft-slider-input
+                    v-model="state.atmosphere.toneMappingExposure"
+                    :min="0"
+                    :max="10"
+                    :step="0.01"
+                    type="input"
+                    showInput
+                    @change="
+                      handleChange(
+                        'atmosphere',
+                        'toneMappingExposure',
+                        state.atmosphere.toneMappingExposure,
+                        `动态天空-色调映射类型`
+                      )
+                    "
+                  />
+                </el-form-item>
+              </ft-collapse-item>
+              <ft-collapse-item title="时间">
+                <el-form-item label="日期（365D)">
+                  <ft-slider-input
+                    v-model="state.atmosphere.dayOfYear"
+                    :min="0"
+                    :max="365"
+                    :step="1"
+                    type="input"
+                    showInput
+                    @change="
+                      handleChange(
+                        'atmosphere',
+                        'dayOfYear',
+                        state.atmosphere.dayOfYear,
+                        `当地时间-年中日期`
+                      )
+                    "
+                  />
+                </el-form-item>
+                <el-form-item label="时间（24H）">
+                  <ft-slider-input
+                    v-model="state.atmosphere.timeOfDay"
+                    :min="0"
+                    :max="24"
+                    :step="0.1"
+                    type="input"
+                    showInput
+                    @change="
+                      handleChange(
+                        'atmosphere',
+                        'timeOfDay',
+                        state.atmosphere.timeOfDay,
+                        `当地时间-当日时间`
+                      )
+                    "
+                  />
+                </el-form-item>
+              </ft-collapse-item>
+              <ft-collapse-item
+                title="动画"
+                :isDisabled="true"
+                v-model:disabled="state.atmosphere.enabledAnimation"
+                switchShow
+                @change="
+                  handleChange(
+                    'atmosphere',
+                    'enabledAnimation',
+                    !state.atmosphere.enabledAnimation,
+                    `动态天空-启用动画`
+                  )
+                "
+              >
+                <el-form-item label="速度">
+                  <ft-slider-input
+                    v-model="state.atmosphere.speed"
+                    :min="-1"
+                    :max="1"
+                    :step="0.01"
+                    type="input"
+                    showInput
+                    @change="
+                      handleChange('atmosphere', 'speed', state.atmosphere.speed, `动态天空-速度`)
+                    "
+                  />
+                </el-form-item>
+              </ft-collapse-item>
+              <ft-collapse-item title="云">
+                <el-form-item label="渲染质量">
+                  <ft-select
+                    v-model="state.skyCloud.quality"
+                    :dic="cloudQualityOptions"
+                    @change="
+                      handleChange('skyCloud', 'quality', state.skyCloud, `动态天空-渲染质量`)
+                    "
+                  ></ft-select>
+                </el-form-item>
+
+                <el-form-item label="云层密度">
+                  <ft-slider-input
+                    v-model="state.skyCloud.coverage"
+                    :min="0"
+                    :max="1"
+                    :step="0.01"
+                    type="input"
+                    showInput
+                    @change="
+                      handleChange('skyCloud', 'coverage', state.skyCloud, `动态天空-云层密度`)
+                    "
+                  />
+                </el-form-item>
+
+                <el-form-item label="云层风速">
+                  <ft-slider-input
+                    v-model="state.skyCloud.speed"
+                    :min="0"
+                    :max="500"
+                    :step="1"
+                    type="input"
+                    showInput
+                    @change="handleChange('skyCloud', 'speed', state.skyCloud, `动态天空-云层风速`)"
+                  />
+                </el-form-item>
+
+                <el-form-item label="云层风向">
+                  <ft-slider-input
+                    v-model="state.skyCloud.angle"
+                    :min="0"
+                    :max="360"
+                    :step="1"
+                    type="input"
+                    showInput
+                    @change="handleChange('skyCloud', 'angle', state.skyCloud, `动态天空-云层风向`)"
+                  />
+                </el-form-item>
+                <ft-collapse-item title="云层" class="cloud-layer-collapse">
+                  <ft-series-tabs
+                    @tabClick="handleCloudLayerTabClick"
+                    @change="state.cloudLayerTabs = $event"
+                    :option="state.cloudLayerTabsName"
+                    :tabsBoxWidth="204"
+                    ref="cloudLayerSeriesTabs"
+                    class="cloud-layer-tabs"
+                  ></ft-series-tabs>
+
+                  <template v-if="state.skyCloud.cloudLayer.length > 0">
+                    <div
+                      class="cloud-list"
+                      v-for="(item, index) in state.cloudLayerTabsName"
+                      :key="index"
+                    >
+                      <template v-if="state.cloudLayerTabs === item">
+                        <el-form-item label="启用">
+                          <el-checkbox
+                            v-model="state.skyCloud.cloudLayer[index].enabled"
+                            @change="
+                              handleChange(
+                                `skyCloud`,
+                                `cloudLayer[${index}]`,
+                                state.skyCloud,
+                                `云层-启用状态`
+                              )
+                            "
+                          ></el-checkbox>
+                        </el-form-item>
+                        <el-form-item label="类型">
+                          <ft-select
+                            v-model="state.skyCloud.cloudLayer[index].channel"
+                            :dic="cloudTypeOptions"
+                            disabled
+                            @change="
+                              handleChange(
+                                `skyCloud`,
+                                `cloudLayer[${index}]`,
+                                state.skyCloud,
+                                `云层-类型`
+                              )
+                            "
+                          ></ft-select>
+                        </el-form-item>
+                        <el-form-item label="云层高度">
+                          <ft-slider-input
+                            v-model="state.skyCloud.cloudLayer[index].altitude"
+                            :min="500"
+                            :max="10000"
+                            :step="100"
+                            type="input"
+                            showInput
+                            @change="
+                              handleChange(
+                                `skyCloud`,
+                                `cloudLayer[${index}]`,
+                                state.skyCloud,
+                                `云层-高度`
+                              )
+                            "
+                          />
+                        </el-form-item>
+                        <el-form-item label="云层厚度">
+                          <ft-slider-input
+                            v-model="state.skyCloud.cloudLayer[index].height"
+                            :min="100"
+                            :max="2000"
+                            :step="50"
+                            type="input"
+                            showInput
+                            @change="
+                              handleChange(
+                                `skyCloud`,
+                                `cloudLayer[${index}]`,
+                                state.skyCloud,
+                                `云层-厚度`
+                              )
+                            "
+                          />
+                        </el-form-item>
+                        <el-form-item label="阴影">
+                          <el-checkbox
+                            v-model="state.skyCloud.cloudLayer[index].shadow"
+                            @change="
+                              handleChange(
+                                `skyCloud`,
+                                `cloudLayer[${index}]`,
+                                state.skyCloud,
+                                `云层-阴影`
+                              )
+                            "
+                          ></el-checkbox>
+                        </el-form-item>
+                      </template>
+                    </div>
+                  </template>
+                </ft-collapse-item>
+              </ft-collapse-item>
+              <!--<el-form-item label="启用">
+               <el-checkbox
+                 v-model="state.skyCloud.isOpen"
+                 @change="handleChange('skyCloud', 'isOpen', state.skyCloud, '动态天空-启用状态')"
+               />
+             </el-form-item>-->
               <!--<el-form-item label="启用太阳光">
                 <el-switch
                   v-model="state.skyCloud.enableSunLight"
@@ -372,7 +611,7 @@
                   "
                 />
               </el-form-item>-->
-              <el-form-item label="时间(单位时)">
+              <!--<el-form-item label="时间(单位时)">
                 <ft-slider-input
                   v-model="state.skyCloud.time"
                   :min="0"
@@ -474,7 +713,7 @@
                   showInput
                   @change="handleChange('skyCloud', 'angle', state.skyCloud, `动态天空-风向角度`)"
                 />
-              </el-form-item>
+              </el-form-item>-->
             </el-tab-pane>
             <el-tab-pane label="天空盒" name="skyBox">
               <el-form-item label="启用">
@@ -525,50 +764,6 @@
               </el-form-item>
             </el-tab-pane>
           </el-tabs>
-        </ft-collapse-item>
-        <ft-collapse-item title="大气散射">
-          <el-form-item label="曝光强度">
-            <ft-slider-input
-              v-model="state.skyCloud.time"
-              :min="0"
-              :max="100"
-              :step="0.001"
-              type="input"
-              showInput
-              @change="handleChange('skyCloud', 'time', state.skyCloud, `动态天空-时间(单位时)`)"
-            />
-          </el-form-item>
-          <el-form-item label="色彩映射">
-            <ft-select
-              v-model="state.atmosphere.type"
-              :dic="colorType"
-              @change="handleChange('atmosphere', 'type', state.atmosphere, `大气散射-类型`)"
-            ></ft-select>
-          </el-form-item>
-        </ft-collapse-item>
-        <ft-collapse-item title="当地时间">
-          <el-form-item label="dayofYear">
-            <ft-slider-input
-              v-model="state.localTime.dayOfYear"
-              :min="0"
-              :max="365"
-              :step="1"
-              type="input"
-              showInput
-              @change="handleChange('localTime', 'dayOfYear', state.localTime, `当地时间-年中日期`)"
-            />
-          </el-form-item>
-          <el-form-item label="timeOfDay">
-            <ft-slider-input
-              v-model="state.localTime.timeOfDay"
-              :min="0"
-              :max="24"
-              :step="0.1"
-              type="input"
-              showInput
-              @change="handleChange('localTime', 'timeOfDay', state.localTime, `当地时间-当日时间`)"
-            />
-          </el-form-item>
         </ft-collapse-item>
       </template>
       <template v-if="state.sceneActiveTabs === '特效'">
@@ -979,8 +1174,9 @@ import {
   defaultLight,
   defaultSpaceEffect,
   backgroundType,
-  cloudType,
-  colorType
+  toneMappingMode,
+  cloudTypeOptions,
+  cloudQualityOptions
 } from '@/option/layerConfig';
 
 import _, { cloneDeep } from 'lodash';
@@ -1003,6 +1199,7 @@ const props = defineProps({
   moduleId: { type: Number }
 });
 const lightSeriesTabs = ref(null);
+const cloudLayerSeriesTabs = ref(null);
 const sceneData = computed(() => {
   return props.data;
 });
@@ -1020,6 +1217,46 @@ const state = reactive({
   lightsShow: true,
   lightsTabs: '灯光1',
   lightsTabsName: ['灯光1', '灯光2', '灯光3'],
+  cloudLayerActive: 0,
+  cloudLayerTabs: '云层1',
+  cloudLayerTabsName: ['云层1', '云层2', '云层3'],
+  // 初始化默认云层配置，防止undefined错误
+  skyCloud: {
+    cloudLayer: [
+      {
+        channel: 'r',
+        altitude: 2000,
+        height: 650,
+        densityScale: 0.2,
+        shapeAmount: 1,
+        shapeDetailAmount: 1,
+        shadow: true,
+        enabled: true,
+        tabsName: '云层1'
+      },
+      {
+        channel: 'g',
+        altitude: 3000,
+        height: 1200,
+        densityScale: 0.2,
+        shapeAmount: 1,
+        shapeDetailAmount: 1,
+        shadow: true,
+        enabled: true,
+        tabsName: '云层2'
+      },
+      {
+        channel: 'b',
+        altitude: 4500,
+        height: 500,
+        densityScale: 0.003,
+        shapeAmount: 0.4,
+        shapeDetailAmount: 0,
+        enabled: true,
+        tabsName: '云层3'
+      }
+    ]
+  },
   ...sceneData.value,
   effectTabs: '画面特效',
   effectOption: ['画面特效'],
@@ -1036,8 +1273,8 @@ const state = reactive({
     timeOfDay: 8.5
   },
   atmosphere: {
-    type: `ACES_FILMIC` // 初始类型值
-    // 其他大气散射相关属性
+    toneMappingMode: `ACES_FILMIC`,
+    toneMappingExposure: 4
   }
 });
 
@@ -1049,7 +1286,12 @@ const spaceEffectTabsName = computed(() => {
 const handleLightTabClick = (params) => {
   state.lightActive = Number(params.index || 0);
 };
-// 接口更新
+
+const handleCloudLayerTabClick = (params) => {
+  state.cloudLayerActive = Number(params.index || 0);
+};
+
+// eslint-disable-next-line sonarjs/cognitive-complexity
 const handleChange = (name, key, config, historyName) => {
   let result = state[name];
   const envData = ref(props.envData);
@@ -1068,8 +1310,21 @@ const handleChange = (name, key, config, historyName) => {
       envData.value[name].skyboxData.img = skyUpload?.dropList || [];
       state.envConfig[name].skyboxData = envData.value[key]?.skyboxData;
     }
-    // eslint-disable-next-line no-unused-expressions
-    key ? (envData.value[name][key] = state[name][key]) : (envData.value[name] = state[name]);
+    if (typeof key === 'string' && key.startsWith('cloudLayer[')) {
+      const match = key.match(/cloudLayer\[(\d+)\]/);
+      if (match && match[1] !== undefined) {
+        const index = parseInt(match[1], 10);
+        if (!Number.isNaN(index) && index >= 0 && index < state[name].cloudLayer.length) {
+          const tempArray = [...envData.value[name].cloudLayer];
+          tempArray[index] = { ...state[name].cloudLayer[index] };
+          envData.value[name].cloudLayer = tempArray;
+        }
+      }
+    } else {
+      // 常规处理
+      // eslint-disable-next-line no-unused-expressions
+      key ? (envData.value[name][key] = state[name][key]) : (envData.value[name] = state[name]);
+    }
   }
   const params = {
     name,
@@ -1082,6 +1337,17 @@ const handleChange = (name, key, config, historyName) => {
   };
   getAllCityLayersEdit(params);
 };
+
+// 处理天空类型标签点击
+const handleSkyTypeTabClick = (e) => {
+  state.skyType = e.paneName;
+  if (props.envData && props.envData.skyType !== undefined) {
+    const envData = ref(props.envData);
+    envData.value.skyType = e.paneName;
+  }
+  handleChange('skyType', null, e.paneName, `天空类型`);
+};
+
 const handleLights = (type) => {
   const lastLight = state.lights[state.lights.length - 1] || { tabsName: '灯光0' };
   const addLabel =
@@ -1215,6 +1481,43 @@ watch(
       Object.keys(env).forEach((item) => {
         state[item] = env[item];
       });
+
+      // 确保skyCloud.cloudLayer结构正确
+      if (
+        state.skyCloud &&
+        (!state.skyCloud.cloudLayer ||
+          !Array.isArray(state.skyCloud.cloudLayer) ||
+          state.skyCloud.cloudLayer.length < 3)
+      ) {
+        state.skyCloud.cloudLayer = [
+          {
+            channel: 'r',
+            altitude: 2000,
+            height: 650,
+            densityScale: 0.2,
+            shapeAmount: 1,
+            shapeDetailAmount: 1,
+            shadow: true
+          },
+          {
+            channel: 'g',
+            altitude: 3000,
+            height: 1200,
+            densityScale: 0.2,
+            shapeAmount: 1,
+            shapeDetailAmount: 1,
+            shadow: true
+          },
+          {
+            channel: 'b',
+            altitude: 4500,
+            height: 500,
+            densityScale: 0.003,
+            shapeAmount: 0.4,
+            shapeDetailAmount: 0
+          }
+        ];
+      }
     }
   },
   { deep: true, immediate: true }
@@ -1226,6 +1529,46 @@ onMounted(() => {
       return `${item.tabsName}`;
     });
     state.lightsTabs = state.lightsTabsName[0] || '';
+
+    // 确保skyCloud和cloudLayer数组已正确初始化
+    if (!state.skyCloud) {
+      state.skyCloud = {};
+    }
+
+    if (
+      !state.skyCloud.cloudLayer ||
+      !Array.isArray(state.skyCloud.cloudLayer) ||
+      state.skyCloud.cloudLayer.length < 3
+    ) {
+      state.skyCloud.cloudLayer = [
+        {
+          channel: 'r',
+          altitude: 2000,
+          height: 650,
+          densityScale: 0.2,
+          shapeAmount: 1,
+          shapeDetailAmount: 1,
+          shadow: true
+        },
+        {
+          channel: 'g',
+          altitude: 3000,
+          height: 1200,
+          densityScale: 0.2,
+          shapeAmount: 1,
+          shapeDetailAmount: 1,
+          shadow: true
+        },
+        {
+          channel: 'b',
+          altitude: 4500,
+          height: 500,
+          densityScale: 0.003,
+          shapeAmount: 0.4,
+          shapeDetailAmount: 0
+        }
+      ];
+    }
   });
 });
 </script>
@@ -1265,6 +1608,22 @@ onMounted(() => {
     transform: scale(0.8);
   }
 }
+
+/* 云层标签页特定样式 */
+.cloud-layer-collapse {
+  :deep(.el-tabs__header) {
+    width: auto !important;
+    margin: 0;
+  }
+
+  :deep(.el-tabs__item) {
+    height: 30px;
+    line-height: 30px;
+    border-radius: 5px 5px 0px 0px !important;
+    width: auto !important;
+    flex-grow: 0 !important;
+  }
+}
 .form-img {
   width: 100px;
   height: 100px;
@@ -1272,11 +1631,15 @@ onMounted(() => {
 .sky-tabs {
   width: 100%;
   margin: 0 auto;
-  :deep(.el-tabs__header) {
+  :deep(> .el-tabs__header) {
     width: fit-content !important;
     margin: 0 auto;
   }
-  :deep(.el-tabs__item) {
+  :deep(> .el-tabs__content .el-tabs__header) {
+    width: auto !important; /* 恢复子标签页的宽度 */
+    margin: inherit;
+  }
+  :deep(> .el-tabs__header .el-tabs__item) {
     width: 100px;
     border-radius: 0 !important;
     flex-grow: unset !important;

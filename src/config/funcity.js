@@ -154,27 +154,81 @@ export const cityData = [
       ],
       fog: {
         isOpen: false,
-        color: `rgba(210,210,210,1)`,
+        color: `rgba(210, 210, 210, 1)`,
         near: 1,
         far: 10000
       },
-      skyCloud: {
-        isOpen: true,
-        enabled: true,
-        type: 'sky',
-        imageUrl: 'version-test/assets/scene/skyTextures/',
-        skyType: 'dynamic', // 动态云
-        cloudType: 2, // 0: 高层云 1: 双层云 2：积云 3：积雨云
-        cloudy: 0.5, // 云层密度 范围[0, 1]
-        speed: 0.05, // 速度 风速 范围[0, 1]
-        angle: 0, // 风向角度 范围[0, 360]
-        enableSunLight: false, // 是否启用太阳光
-        enableCloud: true, // 是否启用云效果
-        time: 10, // 时间（单位时） 范围[0, 24] 日出6， 日落18
-        exposure: 1, // 曝光等级
-        height: 1100, // 云层高度
-        thickness: 0.9 // 云厚度 范围[0, 10]
+      atmosphere: {
+        toneMappingMode: 'ACES_FILMIC',
+        toneMappingExposure: 4,
+        dayOfYear: 190,
+        timeOfDay: 8.5,
+        speed: 0,
+        enabledAnimation: true
       },
+      skyCloud: {
+        speed: 50,
+        quality: 'medium',
+        angle: 0,
+        coverage: 0.3,
+        cloudLayer: [
+          {
+            enabled: true,
+            channel: 'r',
+            altitude: 2000,
+            height: 650,
+            densityScale: 0.2,
+            shapeAmount: 1,
+            shapeDetailAmount: 1,
+            weatherExponent: 1,
+            shapeAlteringBias: 0.35,
+            coverageFilterWidth: 0.6,
+            shadow: true
+          },
+          {
+            enabled: true,
+            channel: 'g',
+            altitude: 3000,
+            height: 1200,
+            densityScale: 0.2,
+            shapeAmount: 1,
+            shapeDetailAmount: 1,
+            weatherExponent: 1,
+            shapeAlteringBias: 0.35,
+            coverageFilterWidth: 0.6,
+            shadow: true
+          },
+          {
+            enabled: true,
+            channel: 'b',
+            altitude: 4500,
+            height: 500,
+            densityScale: 0.003,
+            shapeAmount: 0.4,
+            shapeDetailAmount: 0,
+            weatherExponent: 1,
+            shapeAlteringBias: 0.35,
+            coverageFilterWidth: 0.5
+          }
+        ]
+      },
+      // skyCloud: {
+      //   isOpen: true,
+      //   enabled: true,
+      //   type: 'sky',
+      //   imageUrl: 'version-test/assets/scene/skyTextures/',
+      //   skyType: 'dynamic', // 动态云
+      //   cloudType: 2, // 0: 高层云 1: 双层云 2：积云 3：积雨云
+      //   cloudy: 0.5, // 云层密度 范围[0, 1]
+      //   speed: 0.05, // 速度 风速 范围[0, 1]
+      //   angle: 0, // 风向角度 范围[0, 360]
+      //   enableSunLight: false, // 是否启用太阳光
+      //   enableCloud: true, // 是否启用云效果
+      //   time: 10, // 时间（单位时） 范围[0, 24] 日出6， 日落18
+      //   exposure: 1, // 曝光等级
+      //   height: 1100, // 云层高度
+      //   thickness: 0.9 // 云厚度 范围[0, 10]
+      // },
       skyType: 'skyCloud',
       renderer: {
         toneMapping: 'Linear',

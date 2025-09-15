@@ -18,6 +18,7 @@ import TWEEN from '@tweenjs/tween.js';
 // import * as reshader from '@maptalks/reshader.gl';
 import { ACESFilmicToneMapping, PCFSoftShadowMap, Vector3 } from 'three';
 import * as THREE from 'three';
+// eslint-disable-next-line import/extensions
 import { TGALoader } from 'three/examples/jsm/loaders/TGALoader.js';
 import { addEventListener, removeEventListener, eventEmit } from './eventHandle/eventHandle';
 import { Encrypt, Decrypt } from '../utils/crypto';
@@ -115,7 +116,7 @@ export class Funcity {
     const params = config;
 
     const { lights, shadow, viewpoint, specialEffects } = params.maptalksMap.options;
-    const { ambient, skyBox, skyCloud, skyType } = params.environment;
+    const { ambient, skyBox, skyCloud, skyType, atmosphere } = params.environment;
 
     const data = {
       defaultView: {
@@ -132,7 +133,8 @@ export class Funcity {
       skyCloud,
       skyType,
       viewpoint,
-      specialEffects
+      specialEffects,
+      atmosphere
     };
     return {
       layers: params.layers,
@@ -228,7 +230,10 @@ export class Funcity {
     // threeLayer.reshader = reshader;
     this.addThree2Coord(threeLayer);
     threeLayer.prepareToDraw = () => {
-      this.cityRenderer = new CityRenderer(viewer);
+      this.cityRenderer = new CityRenderer(viewer, {
+        atmosphere: threeConfig.atmosphere,
+        skyCloud: threeConfig.skyCloud
+      });
 
       this.lightHandler = new LightHandler(viewer, threeConfig.lights);
       this.layerClickHandle = new LayerClickHandle(viewer);

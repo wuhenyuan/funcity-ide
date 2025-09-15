@@ -319,6 +319,18 @@ export const colorType = [
   { label: 'AGX', value: 'hemiLight' },
   { label: 'ACES NEUTRAL', value: 'hemiLight' }
 ];
+export const toneMappingMode = [
+  { label: 'LINEAR', value: 0 },
+  { label: 'REINHARD', value: 1 },
+  { label: 'REINHARD2', value: 2 },
+  { label: 'REINHARD2_ADAPTIVE', value: 3 },
+  { label: 'UNCHARTED2', value: 4 },
+  { label: 'OPTIMIZED_CINEON', value: 5 },
+  { label: 'CINEON', value: 6 },
+  { label: 'ACES_FILMIC', value: 7 },
+  { label: 'AGX', value: 8 },
+  { label: 'NEUTRAL', value: 9 }
+];
 // 灯光阴影质量
 export const mapSize = [
   { label: '超高', value: '16384,16384' },
@@ -354,6 +366,21 @@ export const cloudType = [
   { label: '积云', value: 2 },
   { label: '积雨云', value: 3 }
 ];
+
+// 云层类型选项
+export const cloudTypeOptions = [
+  { label: '积云', value: 'r' },
+  { label: '高积云', value: 'g' },
+  { label: '高层云', value: 'b' }
+];
+
+// 云渲染质量选项
+export const cloudQualityOptions = [
+  { label: '低', value: 'low' },
+  { label: '中', value: 'medium' },
+  { label: '高', value: 'high' }
+];
+
 export const spaceEffectType = [
   // {
   //   label: '萤火虫',

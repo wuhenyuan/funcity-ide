@@ -3,14 +3,14 @@
  * @Date: 2022-01-18 10:39:48
  * @LastEditTime: 2024-03-05 15:26:51
  * @LastEditors: su
- * @Description: 
+ * @Description:
  * @FilePath: \funcity-ide\src\components\ft-element\series-tabs.vue
 -->
 <template>
-  <div class="ft-series-tabs">
+  <div class="ft-series-tabs" :style="`width: ${computedTabsBoxWidth + 39}px;`">
     <i :class="disabledIcon[0]" @click="slide('left')"></i>
     <i :class="disabledIcon[1]" @click="slide('right')"></i>
-    <div :style="`width: ${tabsBoxWidth}px; overflow: hidden; margin-left: 20px;`">
+    <div :style="`width: ${computedTabsBoxWidth}px; overflow: hidden; margin-left: 20px;`">
       <el-tabs
         v-model="active"
         :tab-position="parentOption.position"
@@ -40,6 +40,10 @@ export default {
       default: () => {
         return {};
       }
+    },
+    tabsBoxWidth: {
+      type: Number,
+      default: 243
     }
   },
   data() {
@@ -47,7 +51,6 @@ export default {
       active: '0',
       disabledIcon: ['iconfont-zuojiantou', 'iconfont-youjiantou'],
       marginLeft: 0,
-      tabsBoxWidth: 243,
       tabsMaxNum: 5,
       optionWidth: 48
     };
@@ -61,8 +64,9 @@ export default {
         this.optionLength = newVal.length;
         if (newVal.length !== oldVal.length) {
           this.active = (newVal.length - 1).toString();
-          if (newVal.length >= this.tabsMaxNum) {
-            this.marginLeft = -1 * (newVal.length - this.tabsMaxNum) * this.optionWidth;
+          const maxVisibleTabs = Math.floor(this.computedTabsBoxWidth / this.optionWidth);
+          if (newVal.length >= maxVisibleTabs) {
+            this.marginLeft = -1 * (newVal.length - maxVisibleTabs) * this.optionWidth;
           }
         }
         if (Number(this.active) >= newVal.length) {
@@ -70,6 +74,13 @@ export default {
         }
       },
       deep: true
+    },
+    tabsBoxWidth: {
+      handler() {
+        const maxVisibleTabs = Math.floor(this.computedTabsBoxWidth / this.optionWidth);
+        this.tabsMaxNum = maxVisibleTabs;
+      },
+      immediate: true
     }
   },
   computed: {
@@ -84,6 +95,9 @@ export default {
     },
     optionLength() {
       return this.columnOption.length || 0;
+    },
+    computedTabsBoxWidth() {
+      return this.tabsBoxWidth;
     }
   },
   methods: {
@@ -110,7 +124,7 @@ export default {
         default:
           break;
       }
-      const isRight = this.optionLength * this.optionWidth > this.tabsBoxWidth;
+      const isRight = this.optionLength * this.optionWidth > this.computedTabsBoxWidth;
       if (direction === 'left' && this.marginLeft + this.optionWidth <= 0) {
         this.marginLeft = Number(this.marginLeft) + Number(this.optionWidth);
       }
@@ -129,7 +143,6 @@ export default {
 <style lang="scss" scoped>
 .ft-series-tabs {
   position: relative;
-  width: 282px;
   height: 30px;
   margin-left: 16px;
   background: #3d404c !important;
