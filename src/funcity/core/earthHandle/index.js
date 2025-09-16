@@ -24,6 +24,6 @@ export default class FtEarthHandle {
   }
 
   initViewControl() {
-    this.viewControl = new FtEarthViewControl(this.map, this.earth);
+    this.viewControl = new FtEarthViewControl(this.viewer, this.earth);
   }
 }

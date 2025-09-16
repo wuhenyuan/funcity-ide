@@ -39,6 +39,9 @@ import { MathTool } from '../utils';
 import CityRenderer from './renderer/CityRenderer';
 import Composer from './ThreeManager/composer/composer';
 import { Globe } from '../effects/globe/index';
+
+import FtEarthHandle from './earthHandle';
+import { config3 } from './earthHandle/testconfig';
 // import FtEarth from './earthHandle/ftearth';
 // import TileMaskManager from './tileMaskManager';
 // import ExportUtil from '../utils/exportUtil';
@@ -436,6 +439,9 @@ export class Funcity {
         // 初始化图层
         this.layerHandler = new LayerHandler(viewerObj, styleList, this.options);
         this.layersConfig = this.layerHandler.initLayers(config.layers, 'init');
+
+        const earth = new FtEarthHandle(viewerObj, config3);
+        window.earth = earth;
       };
     };
 
@@ -488,6 +494,8 @@ export class Funcity {
 
       // 图标跟随
       this.tooltips = new FTToolTips(map);
+
+      // 临时加入地球模块
 
       // 初始化视角
       // this.viewControl.flyViews(config.viewpoint.roams);

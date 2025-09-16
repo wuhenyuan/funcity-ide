@@ -26,3 +26,4 @@ src/test_map/service
 src/funcity/core/skyManager
 WorkerManager.js
 WorkerPool.js
+testconfig.js

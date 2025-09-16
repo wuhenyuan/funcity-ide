@@ -22,6 +22,7 @@ import { workerManager } from '../../funcity/workerPools/WorkerManager';
 import { threeLayer } from './../../views/build/config/layerOption';
 import BackgroundImg from '../../assets/texture/background.jpg';
 import { config1, config2, config3 } from './testconfig';
+import { log } from 'three/src/nodes/TSL.js';
 const {
   Group,
   HemisphereLight,
@@ -233,6 +234,25 @@ export default class TestMap {
     // // this.add3dtiles();
     // this.addGltfMaker();
     // this.addGltfMaker();
+    let st = 0;
+    let et = 0;
+    fetch('../../assets/tianhejianzhu.zst', { cache: 'no-cache' })
+      .then((res) => {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        st = new Date();
+        return res.arrayBuffer();
+      })
+      .then((buf) => {
+        // 初始化 WASM（只需一次；多次调用也会复用内部实例）
+        return initZstd().then(() => new Uint8Array(buf));
+      })
+      .then((zst) => {
+        const raw = decompress(zst); // Uint8Array（解压后 JSON 文本）
+        const text = new TextDecoder('utf-8').decode(raw); // 转字符串
+        et = new Date();
+        console.log('解压时间', et.getTime() - st.getTime());
+        return JSON.parse(text); // 解析为对象
+      });
   }
 
   addGltfMaker() {

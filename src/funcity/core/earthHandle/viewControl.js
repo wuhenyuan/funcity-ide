@@ -1,8 +1,9 @@
 import { Spherical } from 'three';
 
 export default class FtEarthViewControl {
-  constructor(map, earth) {
-    this.map = map;
+  constructor(viewer, earth) {
+    this.viewer = viewer;
+    this.map = viewer.map;
     this.earth = earth;
     this.ismoving = false;
     this.isdragging = false;
@@ -48,13 +49,22 @@ export default class FtEarthViewControl {
   updateView() {
     const curzoom = this.curZoom;
     this.earth.updateEffectByZoom(curzoom);
+    const tiles = this.viewer.funcity.layerHandler.labor.tilelayers;
+
     if (curzoom > 6) {
       this.map.setView({ center: this.curPosition });
       if (this.curstate === 'earth') {
         // this.map.setView({ center: this.curPosition });
-        if (this.map.tilelayer) {
-          this.map.tilelayer.setOptions({ opacity: 1 });
+        // 获取底图并显示
+        if (tiles) {
+          tiles.forEach((t) => {
+            const curt = t;
+            if (curt.options.tileType === 'baseMap') {
+              curt.tileLayer.group.visible = true;
+            }
+          });
         }
+
         this.map.setOptions({
           draggable: true
         });
@@ -63,9 +73,17 @@ export default class FtEarthViewControl {
     } else {
       // 需要进入地球视角
       this.map.setView({ center: [0, 0] });
-      if (this.map.tilelayer) {
-        this.map.tilelayer.setOptions({ opacity: 0 });
+      // 获取底图并隐藏
+
+      if (tiles) {
+        tiles.forEach((t) => {
+          const curt = t;
+          if (curt.options.tileType === 'baseMap') {
+            curt.tileLayer.group.visible = false;
+          }
+        });
       }
+
       this.map.setOptions({
         draggable: false
       });
