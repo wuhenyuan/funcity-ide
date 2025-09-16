@@ -15,8 +15,7 @@
 import earcut from 'earcut';
 import * as maptalks from 'maptalks-gl';
 import * as THREE from 'three';
-// import BuildingWorker from 'web-worker:../../workers/buildingBuffer.worker.js';
-// import BuildingWorker from '../../workers/buildingBuffer.worker';
+
 // import { BaseObject } from 'maptalks.three';
 // import { Static } from 'vue';
 // import { setMinioUrl } from '../config';
@@ -175,29 +174,6 @@ export default class BuildingBuffer {
         // });
         resolve(geometrys);
       });
-    });
-  }
-
-  static getbuffers(feaobjs) {
-    const isrollup = false;
-    return new Promise((resolve) => {
-      let buildingWorker = null;
-      if (isrollup) {
-        // buildingWorker = new BuildingWorker();
-      } else {
-        buildingWorker = new Worker(
-          new URL('../../workers/buildingBuffer.worker.js', import.meta.url)
-        );
-      }
-      const startdate = new Date();
-      // console.log('worker处理开始');
-      buildingWorker.postMessage(feaobjs);
-      buildingWorker.onmessage = ({ data }) => {
-        const end = new Date();
-        // console.log('worker处理耗时'+(end-startdate)/1000);
-        resolve(data);
-        buildingWorker.terminate();
-      };
     });
   }
 
