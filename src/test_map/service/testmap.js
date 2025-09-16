@@ -12,7 +12,7 @@ import EffectPlane from '../../funcity/effects/effcetPlane';
 import SkyManager from '../../funcity/core/skyManager';
 // import { get } from '../../utils/http';
 import points from '../data/points.json';
-import GeoPolygon from '../../funcity/core/entity/polygon/GeoPolygonT';
+import GeoPolygon from '../../funcity/core/entity/polygon/GeoPolygont';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import png01 from '../../funcity/data/map/01.png';
