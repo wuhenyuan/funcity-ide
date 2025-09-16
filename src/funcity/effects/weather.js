@@ -99,7 +99,7 @@ class Weather extends BaseObject {
     this.cloudParticles = [];
     const loader = new THREE.TextureLoader();
     loader.load(cloud, (texture) => {
-      const cloudGeometry = new THREE.PlaneBufferGeometry(this.options.area, this.options.area);
+      const cloudGeometry = new THREE.PlaneGeometry(this.options.area, this.options.area);
 
       const cloudMaterial = new THREE.MeshLambertMaterial({
         map: texture,
