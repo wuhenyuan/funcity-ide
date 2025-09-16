@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "vite --force",
     "build:intranet": "vite build --mode intranet",
+    "build:testCity": "vite build --mode testCity",
     "build:preproduction": "vite build --mode preproduction",
     "build:tencent": "vite build --mode tencent",
     "build:intranetForBI": "vite build --mode intranetForBI",
