@@ -4,10 +4,10 @@ export default function RollupFtPlugin() {
   return {
     name: 'rollup-ft-plugin',
     transform(code, id) {
-      if (id.endsWith('buildingbuffer.js')) {
+      if (id.endsWith('GeoPolygont.js')) {
         let aftercode = code.replace(
-          `// import BuildingWorker from 'web-worker:../../workers/buildingBuffer.worker.js';`,
-          `import BuildingWorker from 'web-worker:../../workers/buildingBuffer.worker.js';`
+          `// import BuildingWorker from 'web-worker:../../../workerPools/workers/buildingBuffer.worker.js';`,
+          `import BuildingWorker from 'web-worker:../../../workerPools/workers/buildingBuffer.worker.js';`
         );
         aftercode = aftercode.replace(`const isrollup = false;`, `const isrollup = true;`);
         aftercode = aftercode.replace(
