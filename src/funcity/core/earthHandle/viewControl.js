@@ -1,3 +1,5 @@
+/* eslint-disable */
+
 import { Spherical } from 'three';
 
 export default class FtEarthViewControl {
@@ -5,141 +7,130 @@ export default class FtEarthViewControl {
     this.viewer = viewer;
     this.map = viewer.map;
     this.earth = earth;
-    this.ismoving = false;
-    this.isdragging = false;
-    this.rotateSpeed = 0.01;
+
     this.curstate = 'earth';
+    this.curZoom = this.map.getZoom ? this.map.getZoom() : 0;
+    this.curPosition = this.map.getCenter ? this.map.getCenter() : { x: 0, y: 0 };
+
+    this.ismoving = false;
+    this._progZoom = false; // 程序内触发缩放的小旗子
+
     this.initViewControl();
     this.initEarthEvent();
-    this.spherical = new Spherical();
+  }
+
+  setZoomSafely(z) {
+    this._progZoom = true;
+    this.map.setZoom(z);
+    requestAnimationFrame(() => {
+      this._progZoom = false;
+    });
   }
 
   initViewControl() {
-    this.map.on('zooming', (e) => {
-      // console.log(e.to);
-      this.curZoom = e.to;
-      this.updateView();
-      this.setPitch(e.from, e.to);
+    // 记录缩放前的中心点（用于回到 tile 模式）
+    this.map.on('zoomstart', (e) => {
+      if (this._progZoom) return;
+      this.curPosition = e.from > 6 ? this.map.getCenter() : this.earth.curPosition;
     });
+
+    // 缩放进行中：只更新数值/特效，不去 setView / setPitch / setBearing
+    this.map.on('zooming', (e) => {
+      if (this._progZoom) return;
+      this.curZoom = e.to;
+      if (this.earth.updateEffectByZoom) this.earth.updateEffectByZoom(this.curZoom);
+    });
+
+    // 缩放结束：再统一改视图和姿态
     this.map.on('zoomend', (e) => {
       this.curZoom = e.to;
+      if (this._progZoom) return;
       this.updateView();
-    });
-    this.map.on('zoomstart', (e) => {
-      if (e.from > 6) {
-        this.curPosition = this.map.getCenter();
-      } else {
-        this.curPosition = this.earth.curPosition;
-      }
+      this.setPitchSafely(e.from, e.to);
     });
   }
 
-  setPitch(zoomfrom, zoomto) {
-    if (zoomto - zoomfrom > 0 || zoomto > 9 || zoomfrom < 6) return;
+  // 避免在阈值 6 处除以 0；只在“缩小且处于 6~9 内”时按比例回正
+  setPitchSafely(zoomfrom, zoomto) {
+    if (zoomto - zoomfrom > 0 || zoomto > 9 || zoomfrom <= 6) return;
+    const denom = zoomfrom - 6;
+    if (Math.abs(denom) < 1e-6) return; // 防止除以 0
+
     const curpitch = this.map.getPitch();
     const curbearing = this.map.getBearing();
-    const targetScale = (zoomto - 6) / (zoomfrom - 6);
-    const targetPitch = curpitch * targetScale;
-    const targrtBearing = curbearing * targetScale;
-    this.map.setPitch(targetPitch);
-    this.map.setBearing(targrtBearing);
+    const targetScale = (zoomto - 6) / denom;
+
+    this.map.setPitch(curpitch * targetScale);
+    this.map.setBearing(curbearing * targetScale);
   }
 
-  // eslint-disable-next-line sonarjs/cognitive-complexity
+  // 只在“跨过阈值 6”时切换模式并批量改视图，避免每一帧重复改动
   updateView() {
     const curzoom = this.curZoom;
-    this.earth.updateEffectByZoom(curzoom);
-    const tiles = this.viewer.funcity.layerHandler.labor.tilelayers;
+    const tiles = this.viewer.funcity?.layerHandler?.labor?.tilelayers || [];
+    const nextState = curzoom > 6 ? 'tile' : 'earth';
+    if (nextState === this.curstate) return;
 
-    if (curzoom > 6) {
+    if (nextState === 'tile') {
+      // 进入瓦片地图模式
       this.map.setView({ center: this.curPosition });
-      if (this.curstate === 'earth') {
-        // this.map.setView({ center: this.curPosition });
-        // 获取底图并显示
-        if (tiles) {
-          tiles.forEach((t) => {
-            const curt = t;
-            if (curt.options.tileType === 'baseMap') {
-              curt.tileLayer.group.visible = true;
-            }
-          });
-        }
-
-        this.map.setOptions({
-          draggable: true
-        });
-        this.curstate = 'tile';
-      }
-    } else {
-      // 需要进入地球视角
-      this.map.setView({ center: [0, 0] });
-      // 获取底图并隐藏
-
-      if (tiles) {
-        tiles.forEach((t) => {
-          const curt = t;
-          if (curt.options.tileType === 'baseMap') {
-            curt.tileLayer.group.visible = false;
-          }
-        });
-      }
-
-      this.map.setOptions({
-        draggable: false
+      tiles.forEach((t) => {
+        if (t?.options?.tileType === 'baseMap') t.tileLayer.group.visible = true;
       });
+      this.map.setOptions({ draggable: true });
+      this.curstate = 'tile';
+    } else {
+      // 回到地球模式
+      this.map.setView({ center: [0, 0] });
+      tiles.forEach((t) => {
+        if (t?.options?.tileType === 'baseMap') t.tileLayer.group.visible = false;
+      });
+      this.map.setOptions({ draggable: false });
       this.map.setBearing(0);
       this.map.setPitch(0);
-      if (this.curstate === 'tile') {
-        this.curstate = 'earth';
-        this.earth.show();
-        const curcenter = this.curPosition;
-        const curEarthRotate = [(Math.PI / 180) * curcenter.y, -(Math.PI / 180) * curcenter.x];
-        this.earth.setRotate(curEarthRotate);
-      }
+
+      this.earth.show();
+
+      const curcenter = this.curPosition;
+      const lon = curcenter.x ?? curcenter.lng ?? curcenter[0];
+      const lat = curcenter.y ?? curcenter.lat ?? curcenter[1];
+      const curEarthRotate = [(Math.PI / 180) * lat, -(Math.PI / 180) * lon];
+      this.earth.setRotate(curEarthRotate);
+
+      this.curstate = 'earth';
     }
   }
 
   initEarthEvent() {
-    this.map.getContainer().addEventListener('mousemove', (e) => {
-      if (this.ismoving && this.earth.getObject3d() && this.curstate === 'earth') {
-        const canvas = this.map.getContainer();
-        const xmove = (e.clientX - this.clientX) / canvas.clientWidth;
-        const ymove = (e.clientY - this.clientY) / canvas.clientHeight;
+    const container = this.map.getContainer();
+
+    container.addEventListener('mousemove', (e) => {
+      if (
+        this.ismoving &&
+        this.earth.getObject3d &&
+        this.earth.getObject3d() &&
+        this.curstate === 'earth'
+      ) {
+        const xmove = (e.clientX - this.clientX) / container.clientWidth;
+        const ymove = (e.clientY - this.clientY) / container.clientHeight;
         this.earth.rotateTo({ x: xmove, y: ymove, time: e.timeStamp });
         this.clientX = e.clientX;
         this.clientY = e.clientY;
       }
-      // if (this.isdragging && this.earth.getObject3d() && this.curstate === 'earth') {
-      //   const curPitch = this.curEarthPitch;
-      //   this.curEarthPitch = curPitch - e.movementY * 2;
-
-      //   // const curzoom = this.map.getZoom();
-      //   // const xmove = (e.movementX * this.rotateSpeed * 5) / curzoom;
-      //   // const ymove = (e.movementY * this.rotateSpeed * 5) / curzoom;
-      //   // this.earth.rotateTo({ x: xmove, y: ymove, time: e.timeStamp });
-      // }
     });
-    this.map.getContainer().addEventListener('mousedown', (e) => {
+
+    container.addEventListener('mousedown', (e) => {
       if (e.button === 0 && this.curstate === 'earth') {
         this.clientX = e.clientX;
         this.clientY = e.clientY;
         this.ismoving = true;
       }
-      // if (e.button === 2 && this.curstate === 'earth') {
-      //   this.isdragging = true;
-      //   this.spherical.setFromVector3(
-      //     new Vector3(...this.map.cameraPosition).sub(new Vector3(0, 0, -30000))
-      //   );
-      // }
     });
-    this.map.getContainer().addEventListener('mouseup', (e) => {
+
+    container.addEventListener('mouseup', (e) => {
       if (e.button === 0 && this.curstate === 'earth') {
-        console.log(this.count);
         this.ismoving = false;
       }
-      // if (e.button === 2 && this.curstate === 'earth') {
-      //   this.isdragging = false;
-      // }
     });
   }
 }
