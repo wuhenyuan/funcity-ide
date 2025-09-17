@@ -1,4 +1,4 @@
-export type IDisposable = { dispose(): void } | (() => void);
+export type IDisposable = { dispose(): void };
 
 /**
  * 正向关系图: owner -> Set<owned>
@@ -41,6 +41,19 @@ export function own<T extends IDisposable>(owner: object, owned: T): T {
   reverseMap.set(owned, owner);
 
   return owned;
+}
+
+/**
+ * 注册一个与指定对象关联的清理回调函数。
+ * 当 owner 被 dispose 时，此回调函数会被执行。
+ * @param owner 所有者对象。
+ * @param action 回调函数，在 owner 被销毁时调用。
+ */
+export function ownAction(owner: object, action: () => void): void {
+  const disposable: IDisposable = {
+    dispose: action,
+  };
+  own(owner, disposable);
 }
 
 /**
@@ -111,7 +124,5 @@ export function dispose(target: object): void {
 
   if (typeof (target as IDisposable).dispose === 'function') {
     (target as IDisposable).dispose();
-  } else if (typeof target === 'function') {
-    target();
   }
 }

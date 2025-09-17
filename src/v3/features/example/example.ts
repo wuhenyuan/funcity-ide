@@ -1,16 +1,12 @@
-import { GeoPositionComponent } from '@/v3/common/components/GeoPositionComponent';
-import { setClassName } from '@/v3/core/classDB';
-import { EntityComponent } from '@/v3/core/component';
-import { dispose, own } from '@/v3/core/disposable';
-import { Engine } from '@/v3/core/engine';
-import { Entity } from '@/v3/core/entity';
-import { LoadingTrackerService, useLoadingTracker } from '@/v3/core/loader/loadingProgressTracker';
-import { useMaptalks, useService, useThree } from '@/v3/utils/contextUtils';
-import { el, tr } from 'element-plus/es/locale/index.mjs';
-import { Coordinate } from 'maptalks-gl';
-import { Object3D } from 'three';
-import { BoxGeometry, Mesh, MeshBasicMaterial } from 'three';
-import { lerp } from 'three/src/math/MathUtils.js';
+import { GeoPositionComponent } from '@/v3/common/components/GeoPositionComponent'
+import { setClassName } from '@/v3/core/classDB'
+import { EntityComponent } from '@/v3/core/component'
+import { own } from '@/v3/core/disposable'
+import { Entity } from '@/v3/core/entity'
+import { useLoadingTracker } from '@/v3/core/loader/loadingProgressTracker'
+import { Signal } from '@/v3/core/signal'
+import { useMaptalks, useThree } from '@/v3/utils/contextUtils'
+import { BoxGeometry, Mesh, MeshBasicMaterial } from 'three'
 
 // 自动旋转
 class AutoRotationComponent extends EntityComponent {
@@ -27,6 +23,7 @@ class MapCenterAnchor extends EntityComponent {
 
   onTick(deltaTime: number): void {
     const map = useMaptalks();
+    const { scene, renderer, camera } = useThree();
     const geoPosition = this.entity.ensure(GeoPositionComponent);
 
     geoPosition.setCoordinate(map.getCenter());
@@ -36,10 +33,10 @@ class MapCenterAnchor extends EntityComponent {
 // 虚假的加载进度上报组件
 class FakeLoadingProgress extends EntityComponent {
   onStart(): void {
-    const loadingTracker = useLoadingTracker();
+    const loadingTracker = useLoadingTracker(); //
     loadingTracker.reportProgress(this.entity.uuid, 10);
     setTimeout(() => {
-      // loadingTracker.reportProgress(this.entity.uuid, 100);
+      loadingTracker.reportProgress(this.entity.uuid, 100);
     }, 1000);
   }
   onDispose(): void {
@@ -52,14 +49,28 @@ export class TestEntity extends Entity {
   static {
     setClassName(this, 'TestEntity');
   }
+  onClick = new Signal();
 
   onInit(jsonData: any) {
     // const { scene, renderer, camera } = useThree();
     // const map = useMaptalks();
+    this.getComponent(FakeLoadingProgress);
+    this.getComponentByName('FakeLoadingProgress');
+    this.getComponentByClass(FakeLoadingProgress);
+    this.ensure(FakeLoadingProgress);
+
     this.addComponent(new AutoRotationComponent());
     this.addComponent(new MapCenterAnchor());
     this.addComponent(new FakeLoadingProgress());
+
+    this.ensure(MapCenterAnchor);
+
     this._addBox();
+
+    this.onClick.emit({});
+
+    let handler = this.onClick.addOnce(() => {});
+    handler.dispose();
   }
 
   onStart() {}
@@ -73,7 +84,7 @@ export class TestEntity extends Entity {
     });
 
     let box = new Mesh(geometry, material);
-    box.scale.setScalar(500);
+    box.scale.setScalar(50);
     this.add(box);
 
     // 声明所有权关系,
@@ -83,5 +94,9 @@ export class TestEntity extends Entity {
     // 调用这个可以自动销毁this通过own声明的所有依赖.
     // 同时销毁geometry和material
     // dispose(this);
+  }
+
+  onSave() {
+    // return;
   }
 }

@@ -1,14 +1,14 @@
 import 'reflect-metadata';
-import { BufferGeometry, Mesh, MeshBasicMaterial, Object3D } from 'three';
+import { Object3D } from 'three';
 import { isEntity } from '../utils/entityUtils';
 import { watchSceneDirty } from '../utils/sceneUtils';
 import { SceneGraphWalker } from '../utils/sceneWalker';
 import { getClassName } from './classDB';
+import { dispose, ownAction } from './disposable';
 import { Entity } from './entity';
 import { SceneContext } from './sceneContext';
 import { Service } from './service';
 import { Signal } from './signal';
-import { dispose, own } from './disposable';
 
 type Tickable = { onTick(any) };
 
@@ -56,7 +56,7 @@ export class Engine {
       this._needUpdateTickable = true;
     });
 
-    own(this, unwatch);
+    ownAction(this, unwatch);
   }
 
   private _onObjectEnterTree(entity: Object3D) {
@@ -194,6 +194,7 @@ export class Engine {
       entity.getComponents().forEach((component) => {
         component.onStart?.();
       });
+      entity._started = true;
     });
   }
 }

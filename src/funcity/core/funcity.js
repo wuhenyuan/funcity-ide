@@ -18,7 +18,8 @@ import TWEEN from '@tweenjs/tween.js';
 // import * as reshader from '@maptalks/reshader.gl';
 import { ACESFilmicToneMapping, PCFSoftShadowMap, Vector3 } from 'three';
 import * as THREE from 'three';
-import { TGALoader } from 'three/examples/jsm/loaders/TGALoader.js';
+import { TGALoader } from 'three/examples/jsm/loaders/TGALoader';
+import { createDefaultEngine } from '@/v3/defaultEngine.ts';
 import { addEventListener, removeEventListener, eventEmit } from './eventHandle/eventHandle';
 import { Encrypt, Decrypt } from '../utils/crypto';
 import { mapConfig, sceneConfig } from '../config/default';
@@ -286,6 +287,7 @@ export class Funcity {
       // );
       // threeLayer.addMesh(earth);
       // this.tileMaskManager = new TileMaskManager(viewer, this.layerHandler);
+      this.engine = createDefaultEngine(viewer);
     };
 
     const sceneConfigClone = JSON.parse(JSON.stringify(sceneConfig));

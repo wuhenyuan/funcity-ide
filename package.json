@@ -71,6 +71,7 @@
     "file-saver": "^2.0.5",
     "heatmap.js": "^2.0.5",
     "html2canvas": "^1.4.1",
+    "idb-keyval": "^6.2.2",
     "javascript-obfuscator": "^4.1.0",
     "jszip": "^3.10.1",
     "lodash": "^4.17.21",
