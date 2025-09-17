@@ -63,6 +63,7 @@ export default class GeoPolygon {
       storeSRGB: true // 输出是否保存为 sRGB 编码（颜色贴图时建议 true）
     });
     this.initLayerByOpt(viewer, options);
+    window.geopolygong = this;
   }
 
   setCurStyle(rightSideOptions) {
@@ -152,6 +153,7 @@ export default class GeoPolygon {
       } else {
         this.geometrys = this.createGeometryByopt(features).then((res) => {
           this.geometrys = res;
+          // this.setAttrByopts();
           const meshs = this.createBuilding(this.options.id);
           resolve(meshs);
         });
@@ -247,6 +249,7 @@ export default class GeoPolygon {
     const meshs = [];
     const buildingkeys = Object.keys(this.materials);
     const geoKeys = Object.keys(this.geometrys);
+    console.log(geoKeys);
     geoKeys.forEach((bkey) => {
       let curMat = null;
       if (this.geometrys.other) {
@@ -492,10 +495,14 @@ export default class GeoPolygon {
     // console.log(feas, 'feas');
     const layer = this.viewer.threeLayer;
     const { curstyle } = this;
-    const curfill = curstyle.fill[curstyle.fill.ftMarkerType];
-    const filter = curfill.colorFilter ? curfill.colorFilter : curfill.uvFilter;
+    // const curfill = curstyle.fill[curstyle.fill.ftMarkerType];
+    // const filter = curfill.colorFilter ? curfill.colorFilter : curfill.uvFilter;
 
-    const feaWithIndex = feas.map((fea) => this.setTextureIndex(fea, filter));
+    // const feaWithIndex = feas.map((fea,index) => this.setTextureIndex(fea, filter));
+    const feaWithIndex = feas.map((fea, index) => {
+      fea.feaIndex = index;
+      return fea;
+    });
     return new Promise((resolve) => {
       BuildingBuffer.getGeometriesByOptions({
         workerManager: this.viewer.workerManager,
@@ -509,9 +516,37 @@ export default class GeoPolygon {
     });
   }
 
+  setAttrByopts() {
+    const { curstyle } = this;
+    const curfill = curstyle.fill[curstyle.fill.ftMarkerType];
+    const filter = curfill.colorFilter ? curfill.colorFilter : curfill.uvFilter;
+    const geometrys = this.geometrys.def;
+    const { features } = this.jsondata;
+    const feamapindexes = features.map((feature) => this.setTextureIndex(feature, filter));
+    const topgeo = geometrys[0];
+    const sidegeo = geometrys[1];
+    const topindex = topgeo.attributes.feaIndex.array;
+    const sideindex = sidegeo.attributes.feaIndex.array;
+    const topN = topindex.length;
+    const topmapindex = new Float32Array(topN);
+    for (let i = 0; i < topN; i += 1) {
+      topmapindex[i] = feamapindexes[topindex[i]]; // O(1) 访问，CPU cache 友好
+    }
+
+    const sideN = topindex.length;
+    const sidemapindex = new Float32Array(sideN);
+    for (let i = 0; i < sideN; i += 1) {
+      sidemapindex[i] = feamapindexes[sideindex[i]]; // O(1) 访问，CPU cache 友好
+    }
+    Tools.upsertAttribute(topgeo, 'mapindex', topmapindex);
+    Tools.upsertAttribute(sidegeo, 'mapindex', sidemapindex);
+  }
+
   setTextureIndex(fea, filter) {
     const { curstyle } = this;
     const filterKeys = Object.keys(filter.filterArr);
+    let mapindex = 0;
+
     if (fea.properties[curstyle.heightKey]) {
       const curvalue = fea.properties[curstyle.heightKey];
       filterKeys.forEach((key, index) => {
@@ -519,16 +554,14 @@ export default class GeoPolygon {
           const formernum = index === 0 ? -Infinity : parseFloat(filterKeys[index - 1], 10);
           const curnum = index === filterKeys.length - 1 ? Infinity : parseFloat(key, 10);
           if (curvalue > formernum && curvalue <= curnum) {
-            fea.mapindex = index;
+            mapindex = index;
           }
         } else if (curvalue === key) {
-          fea.mapindex = index;
+          mapindex = index;
         }
       });
-    } else {
-      fea.mapindex = 0;
     }
-    return fea;
+    return mapindex;
   }
 
   handleOptionStyle(rightSideOptions) {

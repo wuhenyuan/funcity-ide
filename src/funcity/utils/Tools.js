@@ -362,4 +362,23 @@ export default class Tools {
     }
     return false;
   }
+
+  static upsertAttribute(geometry, key, array, itemSize = 1) {
+    const attr = geometry.getAttribute(key);
+
+    if (attr) {
+      // 1. 如果长度一致，直接覆盖
+      if (attr.array.length === array.length) {
+        attr.array.set(array);
+        attr.needsUpdate = true;
+      } else {
+        // 2. 长度不一致，重新创建 attribute（老的要手动 dispose）
+        if (attr.dispose) attr.dispose();
+        geometry.setAttribute(key, new THREE.BufferAttribute(array, itemSize));
+      }
+    } else {
+      // 3. 没有就新建
+      geometry.setAttribute(key, new THREE.BufferAttribute(array, itemSize));
+    }
+  }
 }

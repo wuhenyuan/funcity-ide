@@ -59,7 +59,7 @@ export default class BuildingBuffer {
     return data;
   }
 
-  static getBufferGeomitry(position, normal, uv, indices, mapindex) {
+  static getBufferGeomitry(position, normal, uv, indices, feaIndex) {
     if (!position) return;
     const bufferGeomertry = new THREE.BufferGeometry();
     const color = new Float32Array(position.length);
@@ -74,11 +74,11 @@ export default class BuildingBuffer {
     if (uv && uv.length) {
       BuildingBuffer.addAttribute(bufferGeomertry, 'uv', new THREE.BufferAttribute(uv, 2));
     }
-    if (mapindex && mapindex.length) {
+    if (feaIndex && feaIndex.length) {
       BuildingBuffer.addAttribute(
         bufferGeomertry,
-        'mapindex',
-        new THREE.BufferAttribute(mapindex, 1)
+        'feaIndex',
+        new THREE.BufferAttribute(feaIndex, 1)
       );
     }
     bufferGeomertry.setIndex(new THREE.BufferAttribute(indices, 1));
@@ -119,7 +119,7 @@ export default class BuildingBuffer {
       return {
         buildingHeight: item.buildingHeight,
         buildingAlt: item.buildingAlt,
-        mapindex: item.mapindex,
+        feaIndex: item.feaIndex,
         coordBuffer: coordArray.buffer,
         coordCount: flatCoords.length / 2,
         shape // 形状信息保留
@@ -155,7 +155,7 @@ export default class BuildingBuffer {
               normal: new Float32Array(obj.normal),
               position: new Float32Array(obj.position),
               uv: new Float32Array(obj.uv),
-              mapindex: new Float32Array(obj.mapindex)
+              feaIndex: new Float32Array(obj.feaIndex)
             };
           }
         }
@@ -168,14 +168,14 @@ export default class BuildingBuffer {
           topbuffers.normal,
           topbuffers.uv,
           topbuffers.indices,
-          topbuffers.mapindex
+          topbuffers.feaIndex
         );
         const sideBufferGeometry = BuildingBuffer.getBufferGeomitry(
           topbuffers.position,
           sidebuffers.normal,
           topbuffers.uv,
           sidebuffers.indices,
-          topbuffers.mapindex
+          topbuffers.feaIndex
         );
         if (sideBufferGeometry && realHeight) {
           sideBufferGeometry.realHeight = realHeight;
@@ -212,7 +212,7 @@ export default class BuildingBuffer {
       return {
         buildingHeight: layer.distanceToVector3(buildingHeight, buildingHeight).x,
         buildingAlt: layer.distanceToVector3(buildingAlt, buildingAlt).x,
-        mapindex: singleFea.mapindex,
+        feaIndex: singleFea.feaIndex,
         datas
       };
     });
