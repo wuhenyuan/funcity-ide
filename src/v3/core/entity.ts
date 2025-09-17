@@ -12,13 +12,14 @@ export class Entity extends Object3D {
   }
 
   static isEntity(obj) {
-    return obj instanceof Entity
+    return obj instanceof Entity;
   }
 
   private _components = [] as EntityComponent[];
   private _componentsDirty = true;
   private _componentsCache: Record<string, EntityComponent>;
   _engine: Engine | null = null;
+  _started = false;
 
   readonly isEntity = true;
 
@@ -108,14 +109,14 @@ export class Entity extends Object3D {
   addComponent(...components: EntityComponent[]) {
     for (let component of components) {
       if (component.entity) {
-        throw new Error('Component already has an entity');
+        throw new Error(`Component ${component.constructor.name} already has an entity`);
       }
 
       component.entity = this;
       this._components.push(component);
     }
 
-    if (this._engine) {
+    if (this._started) {
       components.forEach((component) => {
         component.onStart?.call(component);
       });

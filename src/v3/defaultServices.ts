@@ -1,5 +1,4 @@
-import { LoadingTrackerService } from './core/loader/loadingProgressTracker';
-import { Service } from './core/service';
+import { LoadingTrackerService } from './core/loader/loadingProgressTracker'
 
 export function createEngineDefaultServices(viewer) {
   return [new LoadingTrackerService()];
