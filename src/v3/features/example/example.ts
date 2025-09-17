@@ -1,12 +1,12 @@
-import { GeoPositionComponent } from '@/v3/common/components/GeoPositionComponent'
-import { setClassName } from '@/v3/core/classDB'
-import { EntityComponent } from '@/v3/core/component'
-import { own } from '@/v3/core/disposable'
-import { Entity } from '@/v3/core/entity'
-import { useLoadingTracker } from '@/v3/core/loader/loadingProgressTracker'
-import { Signal } from '@/v3/core/signal'
-import { useMaptalks, useThree } from '@/v3/utils/contextUtils'
-import { BoxGeometry, Mesh, MeshBasicMaterial } from 'three'
+import { GeoPositionComponent } from '@/v3/common/components/GeoPositionComponent';
+import { setClassName } from '@/v3/core/classDB';
+import { EntityComponent } from '@/v3/core/component';
+import { own } from '@/v3/core/disposable';
+import { Entity } from '@/v3/core/entity';
+import { useLoadingTracker } from '@/v3/core/loadingTracker/loadingProgressTracker';
+import { Signal } from '@/v3/core/signal';
+import { useMaptalks, useThree } from '@/v3/utils/contextUtils';
+import { BoxGeometry, Mesh, MeshBasicMaterial } from 'three';
 
 // 自动旋转
 class AutoRotationComponent extends EntityComponent {
@@ -34,9 +34,9 @@ class MapCenterAnchor extends EntityComponent {
 class FakeLoadingProgress extends EntityComponent {
   onStart(): void {
     const loadingTracker = useLoadingTracker(); //
-    loadingTracker.reportProgress(this.entity.uuid, 10);
+    loadingTracker.reportProgress(this.entity.uuid, 10, 100);
     setTimeout(() => {
-      loadingTracker.reportProgress(this.entity.uuid, 100);
+      loadingTracker.reportProgress(this.entity.uuid, 100, 100);
     }, 1000);
   }
   onDispose(): void {
