@@ -57,9 +57,9 @@ export default defineConfig(({ mode, command }) => {
   const base = baseFromEnv.endsWith('/') ? baseFromEnv : baseFromEnv + '/';
 
   // 仅在 build 时生成 runtime-env.js（dev 不需要）
-  if (command === 'build') {
+  if (command === 'build' && env?.EXPOSE_RUNTIME_ENV === 'true') {
     writeRuntimeEnvFile(env);
-  } else if (command === 'serve') {
+  } else if (command === 'serve' || (command === 'build' && env?.EXPOSE_RUNTIME_ENV === 'false')) {
     clearRuntimeEnvFile();
   }
 
@@ -89,13 +89,14 @@ export default defineConfig(({ mode, command }) => {
           }
         ],
         include: [
-          /\.[ctj]s$/, // 让 .js / .ts / .cjs 文件都能自动导入
+          /\.[cm]?[jt]s$/, // .js/.ts/.cjs/.mjs
           /\.vue$/,
-          /\.vue\?vue/,
           /\.md$/
         ],
+        exclude: [/node_modules/, /\.git/, /dist/],
         // 生成全局声明，哪怕是 JS 项目也无碍（利于 IDE/TS 支持）
-        dts: 'src/auto-imports.d.ts',
+        // dts: 'src/auto-imports.d.ts',
+        dts: process.env.CI ? false : 'src/auto-imports.d.ts',
         // 不用写 imports，直接扫本地目录
         // 会把 src/utils/ 下“所有命名导出”自动注入到任何文件的作用域
         dirs: [
@@ -103,13 +104,11 @@ export default defineConfig(({ mode, command }) => {
         ],
         // 生成 ESLint 配置，避免 “no-undef”
         eslintrc: {
-          enabled: true,
+          enabled: !process.env.CI,
           filepath: './.eslintrc-auto-import.json',
           globalsPropValue: true
         }
       })
-      // splitVendorChunkPlugin(), // 如需更好的默认拆包可打开
-      // web worker loader 仍放在 rollupOptions.plugins 里更清晰，这里保持你的写法
     ],
     optimizeDeps: {
       // 一般无需显式排除 fsevents（仅 macOS 可选依赖），保留你的原注释
