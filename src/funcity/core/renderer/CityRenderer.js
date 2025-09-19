@@ -62,9 +62,15 @@ import {
   STBNLoader
 } from '@takram/three-geospatial';
 import { DitheringEffect, LensFlareEffect } from '@takram/three-geospatial-effects';
-
-// import { GUI } from 'three/examples/jsm/libs/lil-gui.module.min';
 import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader';
+import cloudPng from '@/assets/clouds/local_weather.png';
+import shapeBin from '@/assets/clouds/shape.bin';
+import shapeDetailBin from '@/assets/clouds/shape_detail.bin';
+import turbulencePng from '@/assets/clouds/turbulence.png';
+import stbnBin from '@/assets/clouds/stbn.bin';
+import starsBin from '@/assets/atmosphere/stars.bin';
+// import { GUI } from 'three/examples/jsm/libs/lil-gui.module.min';
+
 // import { initCloudsGui } from './gui';
 import Stars from './Stars';
 
@@ -179,7 +185,7 @@ class CityRenderer {
 
   addStars(textures) {
     this.stars = new Stars({
-      data: '/atmosphere/stars.bin',
+      data: starsBin,
       pointSize: 1,
       intensity: 10,
       background: true,
@@ -407,19 +413,19 @@ class CityRenderer {
       this.render();
     };
 
-    new TextureLoader().load('/clouds/local_weather.png', this.onLocalWeatherLoad.bind(this));
+    new TextureLoader().load(cloudPng, this.onLocalWeatherLoad.bind(this));
     new DataTextureLoader(Data3DTexture, parseUint8Array, {
       width: CLOUD_SHAPE_TEXTURE_SIZE,
       height: CLOUD_SHAPE_TEXTURE_SIZE,
       depth: CLOUD_SHAPE_TEXTURE_SIZE
-    }).load('/clouds/shape.bin', this.onShapeLoad.bind(this));
+    }).load(shapeBin, this.onShapeLoad.bind(this));
     new DataTextureLoader(Data3DTexture, parseUint8Array, {
       width: CLOUD_SHAPE_DETAIL_TEXTURE_SIZE,
       height: CLOUD_SHAPE_DETAIL_TEXTURE_SIZE,
       depth: CLOUD_SHAPE_DETAIL_TEXTURE_SIZE
-    }).load('/clouds/shape_detail.bin', this.onShapeDetailLoad.bind(this));
-    new TextureLoader().load('/clouds/turbulence.png', this.onTurbulenceLoad.bind(this));
-    new STBNLoader().load('/clouds/stbn.bin', this.onSTBNLoad.bind(this));
+    }).load(shapeDetailBin, this.onShapeDetailLoad.bind(this));
+    new TextureLoader().load(turbulencePng, this.onTurbulenceLoad.bind(this));
+    new STBNLoader().load(stbnBin, this.onSTBNLoad.bind(this));
     window.addEventListener('resize', () => {
       this.camera.aspect = window.innerWidth / window.innerHeight;
       this.camera.updateProjectionMatrix();

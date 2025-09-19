@@ -150,6 +150,7 @@ export default defineConfig(({ mode, command }) => {
     },
     // 统一使用标准 base
     base,
+    assetsInclude: ['**/*.bin', '**/*.hdr', '**/*.stbn'],
     // 保留原有的 define 配置 适配BI环境
     define: {
       'process.env': {
