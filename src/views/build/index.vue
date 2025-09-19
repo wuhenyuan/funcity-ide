@@ -1457,7 +1457,7 @@ onMounted(() => {
   window.funcityIde = funcityIde;
   window.ftthree = funcityIde.ftthree;
   // eslint-disable-next-line no-undef
-  registerJs('/cdn/map/fteApp.js')
+  registerJs(`${getEnv('VITE_APP_PUBLIC_PATH')}cdn/map/fteApp.js`)
     .then(() => {
       fteApp = new window.fteApp.App('city');
       fte.value = fteApp;
