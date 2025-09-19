@@ -117,7 +117,6 @@
     "@takram/three-geospatial": "^0.2.0",
     "@types/dat.gui": "^0.7.10",
     "@vue/compiler-sfc": "^3.0.5",
-    "3d-tiles-renderer": "^0.4.8",
     "commitizen": "^4.2.3",
     "cz-conventional-changelog": "^3.3.0",
     "cz-customizable": "^6.3.0",

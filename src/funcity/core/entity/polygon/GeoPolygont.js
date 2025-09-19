@@ -4,8 +4,8 @@
 /*
  * @Author: 苏东鹏
  * @Date: 2023-10-27 15:33:44
- * @LastEditors: cy
- * @LastEditTime: 2024-04-09 16:48:05
+ * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2025-09-19 17:27:20
  * @Description:  Geojson 数据
  */
 // import { GeoJSONVectorTileLayer } from 'maptalks-gl';
@@ -27,7 +27,8 @@ import GeoJsonDecryptor from '../../../utils/GeoJsonDecryptor';
 import Building3DStandardMaterial from './Buidling3DStandardMaterial';
 import TextureArrayToData3D from './TextureArrayToData3D';
 
-// import BuildingWorker from 'web-worker:../../../workerPools/workers/buildingBuffer.worker.js';
+// eslint-disable-next-line import/extensions
+import BuildingWorker from '../../../workerPools/workers/buildingBuffer.worker.js?worker';
 
 export default class GeoPolygon {
   constructor(viewer, options) {
@@ -45,17 +46,20 @@ export default class GeoPolygon {
 
     // 注册buildingworker
 
-    const isrollup = false;
-    let buildingWorker = null;
-    if (isrollup) {
-      // buildingWorker = new BuildingWorker();
-    } else {
-      buildingWorker = new URL(
-        '../../../workerPools/workers/buildingBuffer.worker.js',
-        import.meta.url
-      );
-    }
-    this.viewer.workerManager.register('building', buildingWorker, { size: 'auto', weight: 2 });
+    // const isrollup = false;
+    // let buildingWorker = null;
+    // if (isrollup) {
+    //   // buildingWorker = new BuildingWorker();
+    // } else {
+    //   // buildingWorker = new URL(
+    //   //   '../../../workerPools/workers/buildingBuffer.worker.js',
+    //   //   import.meta.url
+    //   // );
+    // }
+    // function getWorker() {
+    //   return BuildingWorker;
+    // }
+    this.viewer.workerManager.register('building', BuildingWorker, { size: 'auto', weight: 2 });
     this.matbuilder = new TextureArrayToData3D(this.viewer.threeLayer.getThreeRenderer(), {
       width: 1024, // 目标切片宽
       height: 1024, // 目标切片高

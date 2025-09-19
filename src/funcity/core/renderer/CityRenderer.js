@@ -159,7 +159,7 @@ const params = {
 };
 
 const LIGHTING_MASK_LAYER = 50;
-const DefaultCenter = [112.113049, 23.498568, -2000];
+const DefaultCenter = [112.113049, 23.498568, 0];
 
 class CityRenderer {
   constructor(viewer, options) {
@@ -513,7 +513,7 @@ class CityRenderer {
 
   // initGui() {
   //   const gui = new GUI();
-  //
+
   //   // Location Controls
   //   const locationFolder = gui.addFolder('location');
   //   locationFolder.add(this.params.Location, 'longitude', -180, 180).onChange(() => {
@@ -538,7 +538,7 @@ class CityRenderer {
   //     this.offsetPosition.z = this.params.Location.offsetZ;
   //   });
   //   locationFolder.close();
-  //
+
   //   const baseMap = gui.addFolder(`Base Map`);
   //   baseMap
   //     .add(this.params.BaseMap, 'intensity', 0, 1)
@@ -553,10 +553,10 @@ class CityRenderer {
   //         }, 500);
   //       }
   //     });
-  //
+
   //   const toneMappingFolder = gui.addFolder(`Tone Mapping`);
   //   const toneMappingMode = Object.keys(ToneMappingMode);
-  //
+
   //   // Tone Mapping
   //   toneMappingFolder
   //     .add(this.params.ToneMapping, 'toneMappingMode')
@@ -565,14 +565,14 @@ class CityRenderer {
   //       console.log(value);
   //       this.toneMappingEffect.mode = ToneMappingMode[value];
   //     });
-  //
+
   //   toneMappingFolder
   //     .add(this.params.ToneMapping, 'toneMappingExposure', 1, 100)
   //     .onChange((value) => {
   //       console.log(value);
   //       this.renderer.toneMappingExposure = value;
   //     });
-  //
+
   //   // const locationFolder = gui.addFolder(`tone mapping`);
   //   // const locationChange = (value) => {
   //   //   console.log(this.params.Location);
@@ -580,13 +580,13 @@ class CityRenderer {
   //   // locationFolder.add(this.params.Location, 'longitude', -180, 180).onChange(locationChange);
   //   // locationFolder.add(this.params.Location, 'latitude', -90, 90).onChange(locationChange);
   //   // locationFolder.add(this.params.Location, 'altitude', 0, 30000).onChange(locationChange);
-  //
+
   //   // const effectsFolder = gui.addFolder(`Effects`);
   //   // // 镜头光晕
   //   // effectsFolder.add(this.params.Effects, "lensflare").onChange((value) => {
   //   //   this.lensFlareEffectPass.enabled = value;
   //   // });
-  //
+
   //   const dateFolder = gui.addFolder(`Local Date`);
   //   const dateChange = this.dateChange.bind(this);
   //   // 1~365天
@@ -599,9 +599,9 @@ class CityRenderer {
   //     .step(0.00001)
   //     .onChange(dateChange);
   //   dateFolder.add(this.params.LocalDate, 'speed', -0.5, 0.5);
-  //
+
   //   dateFolder.add(this.params.LocalDate, 'enabledAnimation').name('动画');
-  //
+
   //   const atmsphereChange = (attr) => {
   //     this.skyMaterial[attr] = this.params.Atmsphere[attr];
   //     this.sunLight[attr] = this.params.Atmsphere[attr];
@@ -615,7 +615,7 @@ class CityRenderer {
   //   atmosphereFolder.add(this.params.Atmsphere, 'photometric').onChange(() => {
   //     atmsphereChange('photometric');
   //   });
-  //
+
   //   // 空气透视
   //   const aerialPerspective = gui.addFolder(`Aerial Perspective`);
   //   aerialPerspective.add(this.params.AerialPerspective, `enabled`).onChange((value) => {
@@ -639,9 +639,9 @@ class CityRenderer {
   //     .onChange((value) => {
   //       this.atmospherePass.fullscreenMaterial.uniforms.cameraFar.value = value;
   //     });
-  //
+
   //   this.dateChange();
-  //
+
   //   // 灯光
   //   const light = gui.addFolder(`Light`);
   //   light
@@ -651,7 +651,7 @@ class CityRenderer {
   //     .onChange((value) => {
   //       this.skyLight.intensity = value;
   //     });
-  //
+
   //   light
   //     .add(this.params.Light, 'sunLightIntensity', 0, 10)
   //     .step(0.01)
@@ -659,7 +659,7 @@ class CityRenderer {
   //     .onChange((value) => {
   //       this.sunLight.intensity = value;
   //     });
-  //
+
   //   light
   //     .add(this.params.Light, 'ambientLightIntensity', 0, 10)
   //     .step(0.01)
@@ -667,7 +667,7 @@ class CityRenderer {
   //     .onChange((value) => {
   //       this.ambientLight.intensity = value;
   //     });
-  //
+
   //   if (this.lensFlareEffect) {
   //     // 灯光
   //     const lensFlareEffect = gui.addFolder(`LensFlare Effect`);
@@ -696,7 +696,7 @@ class CityRenderer {
   //         this.lensFlareEffect.thresholdRange = value;
   //       });
   //   }
-  //
+
   //   if (this.smaaEffect) {
   //     const smaaFolder = gui.addFolder(`SMAA`);
   //     smaaFolder.add(this.params.SMAA, 'enabled').onChange((value) => {
@@ -727,7 +727,7 @@ class CityRenderer {
   //         this.smaaEffect.edgeDetectionMaterial.predicationScale = value;
   //       });
   //   }
-  //
+
   //   if (this.fxaaEffect) {
   //     const fxaaFolder = gui.addFolder(`FXAA`);
   //     fxaaFolder.add(this.params.FXAA, 'enabled').onChange((value) => {
@@ -766,7 +766,7 @@ class CityRenderer {
   //         this.fxaaEffect.subpixelQuality = value;
   //       });
   //   }
-  //
+
   //   if (this.bloomEffect) {
   //     const bloomFolder = gui.addFolder(`Bloom`);
   //     bloomFolder.add(this.params.Bloom, 'enabled').onChange((value) => {
@@ -819,7 +819,7 @@ class CityRenderer {
   //       this.bloomEffect.ignoreBackground = value;
   //     });
   //   }
-  //
+
   //   if (this.lightingMaskPass) {
   //     const lightingMaskFolder = gui.addFolder(`Lighting Mask`);
   //     lightingMaskFolder.add(this.params.LightingMask, 'showMask').onChange((value) => {
@@ -837,7 +837,7 @@ class CityRenderer {
   //       this.lightingMaskPass.enabled = value;
   //     });
   //   }
-  //
+
   //   setTimeout(() => {
   //     initCloudsGui(this.clouds);
   //   }, 3000);
@@ -1038,7 +1038,7 @@ class CityRenderer {
 
   set cloudsEnabled(value) {
     const _cloudsEnabled = !!value;
-    // this.cloudsPass.enabled = _cloudsEnabled;
+    this._cloudsEnabled = _cloudsEnabled;
     const cloudsIndex = this.atmospherePass.effects.findIndex((v) => v === this.clouds);
     if (_cloudsEnabled) {
       // eslint-disable-next-line no-unused-expressions
@@ -1055,9 +1055,30 @@ class CityRenderer {
     }
   }
 
+  get cloudsEnabled() {
+    return this._cloudsEnabled;
+  }
+
   set aerialPerspectiveEnabled(value) {
     const _aerialPerspectiveEnabled = !!value;
+    this._aerialPerspectiveEnabled = _aerialPerspectiveEnabled;
     this.atmospherePass.enabled = _aerialPerspectiveEnabled;
+  }
+
+  get aerialPerspectiveEnabled() {
+    return this._aerialPerspectiveEnabled;
+  }
+
+  set atmosphereEnabled(value) {
+    const _atmosphereEnabled = !!value;
+    this._atmosphereEnabled = _atmosphereEnabled;
+    this.aerialPerspectiveEnabled = _atmosphereEnabled;
+    this.skyMaterial.visible = _atmosphereEnabled;
+    this.stars.visible = _atmosphereEnabled;
+  }
+
+  get atmosphereEnabled() {
+    return this._atmosphereEnabled;
   }
 
   render() {
