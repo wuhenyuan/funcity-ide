@@ -107,8 +107,7 @@
     "vuedraggable": "^4.1.0",
     "vuex": "^4.0.0",
     "watermark-js-plus": "^1.5.6",
-    "zstd-codec": "^0.1.5",
-    "funcity-ide": "^1.4.50"
+    "zstd-codec": "^0.1.5"
   },
   "devDependencies": {
     "3d-tiles-renderer": "^0.4.8",
