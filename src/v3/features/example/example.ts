@@ -1,12 +1,12 @@
-import { GeoPositionComponent } from '@/v3/common/components/GeoPositionComponent';
-import { setClassName } from '@/v3/core/classDB';
-import { EntityComponent } from '@/v3/core/component';
-import { own } from '@/v3/core/disposable';
-import { Entity } from '@/v3/core/entity';
-import { useLoadingTracker } from '@/v3/core/loadingTracker/loadingProgressTracker';
-import { Signal } from '@/v3/core/signal';
-import { useMaptalks, useThree } from '@/v3/utils/contextUtils';
-import { BoxGeometry, Mesh, MeshBasicMaterial } from 'three';
+import { GeoPositionComponent } from '@/v3/common/components/GeoPositionComponent'
+import { setClassName } from '@/v3/core/classDB'
+import { EntityComponent } from '@/v3/core/component'
+import { own } from '@/v3/core/disposable'
+import { Entity } from '@/v3/core/entity'
+import { useMaptalks, useThree } from '@/v3/core/plugins'
+import { useLoadingTracker } from '@/v3/core/plugins/loadingTracker'
+import { Signal } from '@/v3/core/signal'
+import { BoxGeometry, Mesh, MeshBasicMaterial } from 'three'
 
 // 自动旋转
 class AutoRotationComponent extends EntityComponent {
@@ -67,7 +67,7 @@ export class TestEntity extends Entity {
 
     this._addBox();
 
-    this.onClick.emit({});
+    this.onClick.emit();
 
     let handler = this.onClick.addOnce(() => {});
     handler.dispose();

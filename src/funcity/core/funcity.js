@@ -296,6 +296,7 @@ export class Funcity {
       // threeLayer.addMesh(earth);
       // this.tileMaskManager = new TileMaskManager(viewer, this.layerHandler);
       this.engine = createDefaultEngine(viewer);
+      this.engine.start(true);
     };
 
     const sceneConfigClone = JSON.parse(JSON.stringify(sceneConfig));

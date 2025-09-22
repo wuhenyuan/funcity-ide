@@ -13,7 +13,6 @@ describe('测试模版', () => {
     vi.useFakeTimers();
     scene = new Scene();
     engine = new Engine();
-    engine.addToScene(scene);
 
     engine.start();
     // engine.tick();

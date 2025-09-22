@@ -34,6 +34,12 @@ export class SceneContext {
     object3d.metadata[ContextKey][name] = value;
   }
 
+  static remove(object3d, name) {
+    if (object3d.metadata?.[ContextKey]?.[name]) {
+      object3d.metadata[ContextKey][name] = undefined;
+    }
+  }
+
   /**
    * 清除指定实体上提供的所有上下文值。
    * @param object3d 要清除的实体

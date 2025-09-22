@@ -1,2 +1,2 @@
-// Auto-generated at build time. You can edit this file after deploy.
+// Cleared at dev serve time. Runtime env will be injected only at build.
 window.__APP_ENV__ = {};
