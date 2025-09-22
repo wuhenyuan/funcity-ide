@@ -302,7 +302,7 @@ class CityRenderer {
     // Use floating-point render buffer, as radiance/luminance is stored here.
     const composer = new EffectComposer(renderer, {
       frameBufferType: HalfFloatType,
-      multisampling: 0
+      multisampling: 8
     });
     this.composer = composer;
     composer.addPass(new RenderPass(scene, camera));
@@ -376,17 +376,24 @@ class CityRenderer {
     this.bloomEffectPass = new EffectPass(camera, this.bloomEffect);
     this.composer.addPass(this.bloomEffectPass);
 
+    // // SMAA Effect
+    // this.smaaEffect = new SMAAEffect({
+    //   blendFunction: BlendFunction.NORMAL,
+    //   preset: SMAAPreset.HIGH,
+    //   edgeDetectionMode: EdgeDetectionMode.COLOR,
+    //   predicationMode: PredicationMode.DEPTH
+    // });
+    // const { edgeDetectionMaterial } = this.smaaEffect;
+    // edgeDetectionMaterial.edgeDetectionThreshold = 0.02;
+    // edgeDetectionMaterial.predicationThreshold = 0.002;
+    // edgeDetectionMaterial.predicationScale = 1;
+    // this.smaaEffectPass = new EffectPass(camera, this.smaaEffect);
+    // this.composer.addPass(this.smaaEffectPass);
+
     // fxaa
     this.fxaaEffect = new FXAAEffect({ blendFunction: BlendFunction.NORMAL });
     this.fxaaEffectPass = new EffectPass(camera, this.fxaaEffect, this.ditheringEffect);
     this.composer.addPass(this.fxaaEffectPass);
-    // this.ditheringEffectPass = new EffectPass(
-    //   this.camera,
-    //   // this.lensFlareEffect,
-    //   this.toneMappingEffect,
-    //   this.ditheringEffect,
-    // )
-    // this.composer.addPass(this.ditheringEffectPass)
 
     // // Load precomputed textures.
     // Generate precomputed textures.
@@ -402,6 +409,7 @@ class CityRenderer {
     Object.assign(this.aerialPerspective, textures);
     Object.assign(this.clouds, textures);
     this.addStars(textures);
+    this.dateChange();
     this.updateAtmosphereMatrix();
     this.threeLayer.getRenderer().renderScene = () => {
       this.camera.near = this.map.cameraNear;

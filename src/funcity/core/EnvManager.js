@@ -3,7 +3,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-10-17 09:57:06
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-10-24 11:14:32
+ * @LastEditTime: 2025-09-22 17:45:09
  * @Description: 环境效果管理器
  */
 /* eslint-disable prefer-destructuring */
@@ -51,38 +51,19 @@ export default class EnvManager {
 
   set skyType(value) {
     this._skyType = value;
-    // if (this.skyBox) {
-    //   // if (this.skyBox.isOpen === undefined) {
-    //   //   this.skyBox.isOpen = true;
-    //   // }
-    //   this.skyBox.enable = this._skyType === 'skyBox' && this.skyBox.isOpen;
-    // }
+    if (this.skyBox) {
+      // if (this.skyBox.isOpen === undefined) {
+      //   this.skyBox.isOpen = true;
+      // }
+      this.skyBox.enable = this._skyType === 'skyBox' && this.skyBox.isOpen;
+    }
     if (this.skyCloud) {
       this.skyCloud.enabled = this._skyType === 'skyCloud';
       // 切换天空类型时，同时控制云层和大气透视效果
       if (this.viewer?.funcity?.cityRenderer) {
         const renderer = this.viewer.funcity.cityRenderer;
-        // 检查cloudsEnabled是否是setter属性
-        const cloudsEnabledDescriptor = Object.getOwnPropertyDescriptor(
-          Object.getPrototypeOf(renderer),
-          'cloudsEnabled'
-        );
-        // 如果是setter，则使用赋值方式调用
-        if (cloudsEnabledDescriptor && typeof cloudsEnabledDescriptor.set === 'function') {
-          renderer.cloudsEnabled = this._skyType === 'skyCloud';
-        }
-        // 检查aerialPerspectiveEnabled是否是setter属性
-        const aerialPerspectiveEnabledDescriptor = Object.getOwnPropertyDescriptor(
-          Object.getPrototypeOf(renderer),
-          'aerialPerspectiveEnabled'
-        );
-        // 如果是setter，则使用赋值方式调用
-        if (
-          aerialPerspectiveEnabledDescriptor &&
-          typeof aerialPerspectiveEnabledDescriptor.set === 'function'
-        ) {
-          renderer.aerialPerspectiveEnabled = this._skyType === 'skyCloud';
-        }
+        renderer.cloudsEnabled = this._skyType === 'skyCloud';
+        renderer.atmosphereEnabled = this._skyType === 'skyCloud';
       }
     }
   }

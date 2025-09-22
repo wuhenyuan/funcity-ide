@@ -6,7 +6,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-11-29 15:54:21
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2025-07-07 11:45:40
+ * @LastEditTime: 2025-09-22 11:40:01
  * @Description:Funcity 根模块，用于挂载各个组件
  */
 /* eslint-disable class-methods-use-this */
@@ -476,18 +476,19 @@ export class Funcity {
       // 环境模块
       this.envManager = new EnvManager(viewer);
       this.envManager.skyBox.enable = config.skyType === 'skyBox';
-      // Object.keys(this.envManager).forEach((key) => {
-      //   Object.keys(this.envManager[key]).forEach((subKey) => {
-      //     if (key === 'ambient' || key === 'dirctionLight') return;
-      //     if (config[key]) {
-      //       if (key === 'skyBox' && subKey === 'enable') {
-      //         this.envManager[key][subKey] = config.skyType === 'skyBox';
-      //       } else {
-      //         this.envManager[key][subKey] = config[key][subKey];
-      //       }
-      //     }
-      //   });
-      // });
+      const envKeys = ['skyBox'];
+      envKeys.forEach((key) => {
+        Object.keys(this.envManager[key]).forEach((subKey) => {
+          if (key === 'ambient' || key === 'dirctionLight') return;
+          if (config[key]) {
+            if (key === 'skyBox' && subKey === 'enable') {
+              this.envManager[key][subKey] = config.skyType === 'skyBox';
+            } else {
+              this.envManager[key][subKey] = config[key][subKey];
+            }
+          }
+        });
+      });
       // 视角模块
       this.viewControl = new ViewControl(map);
 
