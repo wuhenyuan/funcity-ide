@@ -1091,6 +1091,7 @@ class CityRenderer {
     } else {
       this.updateByDate(this.referenceDate);
       this.updateAtmosphereMatrix();
+      this.viewer.threeLayer._callbackBaseObjectAnimation();
       this.composer.render();
     }
   }
