@@ -10,7 +10,7 @@ type SignalEvents<T> = {
   signal: T;
 };
 
-export class Signal<T = any> {
+export class Signal<T = void> {
   private _emitter: Emitter<SignalEvents<T>>;
 
   constructor() {

@@ -1,5 +1,5 @@
 export class Resource<T = any> {
-  currentInstance: T;
+  _instance: T;
   sourceUrl: string;
   _dataPromise: any;
   _url: string;
@@ -17,15 +17,15 @@ export class Resource<T = any> {
 
   dispose() {}
 
-  async clone() {
+  async create() {
     return await this.parse(await this._dataPromise, this.sourceUrl);
   }
 
-  async current() {
-    if (!this.currentInstance) {
-      this.currentInstance = await this.parse(await this._dataPromise, this.sourceUrl);
+  async instance() {
+    if (!this._instance) {
+      this._instance = await this.parse(await this._dataPromise, this.sourceUrl);
     }
-    return this.currentInstance;
+    return this._instance;
   }
 
   data() {

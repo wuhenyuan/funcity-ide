@@ -1,16 +1,19 @@
 import 'reflect-metadata';
 import { Object3D } from 'three';
 import { isEntity } from '../utils/entityUtils';
-import { watchSceneDirty } from '../utils/sceneUtils';
+import { watchSceneDirty as watchTreeDirty } from '../utils/sceneUtils';
 import { SceneGraphWalker } from '../utils/sceneWalker';
 import { getClassName } from './classDB';
 import { dispose, ownAction } from './disposable';
 import { Entity } from './entity';
+import { createDefineFactory, Plugin, PluginManager } from './plugin';
 import { SceneContext } from './sceneContext';
 import { Service } from './service';
 import { Signal } from './signal';
 
 type Tickable = { onTick(any) };
+
+export const defineEnginePlugin = createDefineFactory<Engine>();
 
 function isTickable(obj: any): obj is Tickable {
   return typeof obj?.onTick === 'function';
@@ -26,44 +29,73 @@ export class Engine {
   private _startedEntity = new WeakSet();
   private _initedEntity = new WeakSet();
   private _tickables: Set<Tickable> = new Set();
-  private _world: Object3D = new Object3D();
+  private _root: Object3D = new Object3D();
   private _needUpdateTickable = true;
+  private _watchTreeDirtHandler;
+
+  private _pluginMnager = new PluginManager<Engine>();
 
   public timeScale = 1;
+
   public readonly onTickSignal = new Signal<number>();
+  public readonly onReadySignal = new Signal();
 
   get currentTime() {
     return this._currentTime;
   }
 
-  get world() {
-    return this._world;
-  }
-
   get root() {
-    return this._world.parent ?? this._world;
+    return this._root;
   }
 
-  addToScene(scene) {
-    Engine.current = this;
-    scene.add(this.world);
+  constructor(root?: Object3D) {
+    if (!root) {
+      root = new Object3D();
+    }
+    this._setRoot(root);
+  }
 
-    this._setupEntity(scene);
-    SceneContext.provide(scene, 'engine', this);
+  use(plugin: Plugin<Engine>) {
+    return this._pluginMnager.use(plugin);
+  }
 
-    const unwatch = watchSceneDirty(scene, (obj) => {
+  get pluginsManager() {
+    return this._pluginMnager;
+  }
+
+  /**
+   * @deprecated 或许应该通过构造参数传入, 减少时序依赖风险
+   */
+  _setRoot(root) {
+    // TODO 考虑真的有root变更需求的时候迁移依赖, 而不只是移除旧的
+    if (this._root) {
+      SceneContext.remove(this._root, 'engine');
+    }
+    this._root = root;
+
+    SceneContext.provide(root, 'engine', this);
+
+    if (this._watchTreeDirtHandler) {
+      this._watchTreeDirtHandler();
+    }
+
+    this._watchTreeDirtHandler = watchTreeDirty(root, (obj) => {
       this._onObjectEnterTree(obj);
-      this._needUpdateTickable = true;
     });
-
-    ownAction(this, unwatch);
+    ownAction(this, this._watchTreeDirtHandler);
   }
 
   private _onObjectEnterTree(entity: Object3D) {
-    // 注意, 这个函数只是在树中添加entity的时候调用, 本质是 makeSceneDirty(entity)
-    if (isEntity(entity)) {
+    this._needUpdateTickable = true;
+
+    SceneGraphWalker.traversePreOrder(entity, (obj) => {
+      if (!isEntity(obj)) return;
+      obj._engine = this;
+    });
+
+    if (isEntity(entity) && this._isRunning) {
       // @ts-ignore
-      this._setupEntity(entity);
+      this._activateEntityTree(entity);
     }
   }
 
@@ -71,6 +103,10 @@ export class Engine {
     if (this._isRunning) throw new Error('Engine is already running');
     this._isRunning = true;
     Engine.current = this;
+
+    this._pluginMnager.installAll(this);
+
+    this._activateEntityTree(this.root);
 
     if (autoTick) {
       const animation = () => {
@@ -86,6 +122,8 @@ export class Engine {
     this._services.forEach((service) => {
       service.onStart?.(this);
     });
+
+    this.onReadySignal.emit();
   }
 
   tick(mockDeltaTime?) {
@@ -165,18 +203,21 @@ export class Engine {
     return this.getServiceByClass(cls) !== null;
   }
 
-  private _setupEntity(root: Entity) {
+  /**
+   * 从目标节点开始唤醒树上所有Entity
+   */
+  private _activateEntityTree(root: Object3D) {
     Engine.current = this;
 
+    // 收集所有 Entity
     const entityList = [root];
-
     SceneGraphWalker.traversePreOrder(root, (obj) => {
       if (!isEntity(obj)) return;
       // @ts-ignore
-      obj._engine = this;
       entityList.push(obj as Entity);
     });
 
+    // 广播 init
     entityList.forEach((entity) => {
       if (!isEntity(entity)) return;
       if (this._initedEntity.has(entity)) return;
@@ -185,6 +226,7 @@ export class Engine {
       entity.onInit?.(entity.userData?.initData);
     });
 
+    // 广播 start
     entityList.forEach((entity) => {
       if (!isEntity(entity)) return;
       if (this._startedEntity.has(entity)) return;
@@ -199,10 +241,12 @@ export class Engine {
   }
 }
 
+/**
+ * 遍历场景树收集可执行对象
+ * */
 function scanTickabes(root: Object3D) {
   let result = new Set<Tickable>();
 
-  // 遍历场景树收集可执行对象
   SceneGraphWalker.traversePreOrder(root, (item) => {
     if (isEntity(item)) {
       let entity = item as Entity;

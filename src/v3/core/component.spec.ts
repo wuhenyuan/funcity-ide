@@ -1,11 +1,10 @@
 import 'reflect-metadata';
 import { Scene } from 'three';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createTestLifecycleEngine } from '../utils/tests/engineTestUtils';
 import { EntityComponent } from './component';
 import { Engine } from './engine';
 import { Entity } from './entity';
-import { createTestLifecycleEngine } from '../utils/tests/engineTestUtils';
-import { SceneContext } from './sceneContext';
 
 // 创建一个基础的测试组件
 class TestComponent extends EntityComponent {
@@ -56,7 +55,7 @@ describe('组件系统测试', () => {
     vi.useFakeTimers();
     engine = createTestLifecycleEngine();
     scene = new Scene();
-    engine.addToScene(scene);
+    engine._setRoot(scene);
     entity = new Entity();
     testComponent = new TestComponent();
     anotherComponent = new AnotherComponent();

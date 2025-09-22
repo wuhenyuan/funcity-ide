@@ -24,7 +24,7 @@ export class Entity extends Object3D {
   readonly isEntity = true;
 
   getEngine() {
-    return this._engine;
+    return this._engine || Engine.current;
   }
   static?: boolean | undefined;
 

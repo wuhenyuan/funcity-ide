@@ -94,7 +94,7 @@ describe('服务管理测试', () => {
 
   it('上下文，应该能够将引擎注入到场景上下文中', () => {
     const scene = new Scene();
-    engine.addToScene(scene);
+    engine._setRoot(scene);
 
     let entity = new Entity();
     scene.add(entity);

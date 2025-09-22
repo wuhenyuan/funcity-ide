@@ -1,10 +1,8 @@
-import { provideMaptalks, provideThree, provideThreeLayer } from '@/v3/utils/contextUtils'
-import { getObjClassName } from './core/classDB'
-import { Engine } from './core/engine'
-import { GltfRes } from './core/resource/definitions/gltfRes'
-import { resourceLoader } from './core/resource/resourceLoader'
-import { createEngineDefaultServices } from './defaultServices'
-import { TestEntity } from './features/example/example'
+import { Engine } from './core/engine';
+import { loadingTrackerPlugin, maptalksPlugin, threePlugin } from './core/plugins';
+import { GltfRes } from './core/resource/definitions';
+import { resourceLoader } from './core/resource/resourceLoader';
+import { TestEntity } from './features/example/example';
 
 export function createDefaultEngine(viewer) {
   // 外部依赖
@@ -12,36 +10,39 @@ export function createDefaultEngine(viewer) {
   const renderer = viewer.threeLayer.getThreeRenderer();
   const camera = viewer.threeLayer.getCamera();
   const map = viewer.map;
+  const threeLayer = viewer.threeLayer;
 
-  const engine = new Engine();
+  const engine = new Engine(scene);
 
-  // 注入上下文
-  provideThree(scene, { scene, renderer, camera });
-  provideThreeLayer(scene, viewer.threeLayer);
-  provideMaptalks(scene, map);
+  engine
+    .use(maptalksPlugin({ map })) //
+    .use(threePlugin({ threeLayer }))
+    .use(loadingTrackerPlugin());
 
   // 注入服务
-  const services = createEngineDefaultServices(viewer);
-  services.forEach((service) => engine.registerService(getObjClassName(service), service));
-  engine.addToScene(scene);
+  // const services = createEngineDefaultServices(viewer);
+  // services.forEach((service) => engine.registerService(getObjClassName(service), service));
 
   // 测试场景
   // testScene(engine);
 
-  engine.start(true);
   return engine;
 }
 
+/**
+ * 测试场景
+ */
 async function testScene(engine: Engine) {
   let testEntity = new TestEntity();
-  engine.world.add(testEntity);
+  engine.root.add(testEntity);
 
   // 加载进度
   resourceLoader.onDownloadProgress.add((progress) => {
     console.log('progress:', progress);
   });
 
-  let gltf = await resourceLoader.load('/model/building.glb', GltfRes).current();
+  let gltfRes = resourceLoader.load('/model/building.glb', GltfRes);
+  let gltf = await gltfRes.instance();
   gltf.scene.scale.set(1000, 1000, 1000);
 
   testEntity.add(gltf.scene);

@@ -26,10 +26,11 @@ describe('实体测试', () => {
     vi.useFakeTimers();
     scene = new Scene();
     engine = createTestLifecycleEngine();
+    engine._setRoot(scene);
     testEntity = new TestEntity();
     miniEntity = new MiniEntity();
 
-    engine.addToScene(scene);
+    engine.start(false);
   });
 
   afterEach(() => {
@@ -40,10 +41,9 @@ describe('实体测试', () => {
     let onStartSpy = vi.spyOn(testEntity, 'onStart');
     let onTickSpy = vi.spyOn(testEntity, 'onTick');
     let onDisposeSpy = vi.spyOn(testEntity, 'onDispose');
-    
+
     scene.add(testEntity);
 
-    engine.start();
     expect(onStartSpy).toHaveBeenCalled();
 
     vi.advanceTimersByTime(2000);
