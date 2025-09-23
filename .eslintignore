@@ -27,3 +27,5 @@ src/funcity/core/skyManager
 WorkerManager.js
 WorkerPool.js
 testconfig.js
+src\funcity\lib\*
+fix-3d-tiles-plugins.js

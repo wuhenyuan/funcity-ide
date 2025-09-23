@@ -119,7 +119,7 @@ export default class TextureArrayToData3D {
       const prevClearColor = new THREE.Color();
       const prevClearAlpha = this.renderer.getClearAlpha();
       this.renderer.getClearColor(prevClearColor);
-      this.renderer.setClearColor(0x000000, 1.0);
+      this.renderer.setClearColor(0xffffff, 1.0);
 
       for (let z = 0; z < D; z += 1) {
         const tex = inputs[z];

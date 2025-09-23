@@ -12,6 +12,7 @@ import commonjs from '@rollup/plugin-commonjs';
 import images from '@rollup/plugin-image';
 import terser from '@rollup/plugin-terser';
 import json from '@rollup/plugin-json';
+import alias from '@rollup/plugin-alias';
 // eslint-disable-next-line import/no-extraneous-dependencies
 import resolve from '@rollup/plugin-node-resolve';
 // eslint-disable-next-line import/no-extraneous-dependencies
@@ -19,13 +20,16 @@ import webWorkerLoader from 'rollup-plugin-web-worker-loader';
 import RollupFtPlugin from './rollup-ft-plugin.mjs';
 // import builtins from 'rollup-plugin-node-builtins';
 // import globals from 'rollup-plugin-node-globals';
+import fix3DTilesPlugins from './build/fix-3d-tiles-plugins.js';
 
 const extensions = ['.js'];
 
 export default {
   input: './src/funcity/index.js',
   plugins: [
-    resolve(),
+    fix3DTilesPlugins(),
+
+    resolve({ extensions: ['.js', '.mjs', '.ts', '.json'] }),
 
     commonjs({
       runtimeHelpers: false,

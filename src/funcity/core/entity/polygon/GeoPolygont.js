@@ -157,7 +157,7 @@ export default class GeoPolygon {
       } else {
         this.geometrys = this.createGeometryByopt(features).then((res) => {
           this.geometrys = res;
-          // this.setAttrByopts();
+          this.setAttrByopts();
           const meshs = this.createBuilding(this.options.id);
           resolve(meshs);
         });
@@ -253,7 +253,6 @@ export default class GeoPolygon {
     const meshs = [];
     const buildingkeys = Object.keys(this.materials);
     const geoKeys = Object.keys(this.geometrys);
-    console.log(geoKeys);
     geoKeys.forEach((bkey) => {
       let curMat = null;
       if (this.geometrys.other) {
@@ -396,7 +395,7 @@ export default class GeoPolygon {
     return null;
   }
 
-  static loadTextureAsync(url, loader) {
+  static loadTextureAsync(url, loader, type = 'other') {
     return new Promise((resolve, reject) => {
       if (url !== '' && url !== undefined) {
         loader.load(
@@ -410,7 +409,11 @@ export default class GeoPolygon {
           (err) => reject(err)
         );
       } else {
-        resolve(new THREE.Texture());
+        const rgbanum = type === 'other' ? 255 : 0;
+        const data = new Uint8Array([rgbanum, rgbanum, rgbanum, rgbanum]); // RGBA 白色
+        const whiteTex = new THREE.DataTexture(data, 1, 1, THREE.RGBAFormat);
+        whiteTex.needsUpdate = true;
+        resolve(whiteTex);
       }
     });
   }
@@ -423,22 +426,28 @@ export default class GeoPolygon {
     const filterKeys = Object.keys(filter.filterArr);
     const topinputs = [];
     const sideinputs = [];
+    const alphainputs = [];
     let iscolor = false;
+    // 随高度贴图
     filterKeys.forEach((key) => {
       if (filter.filterArr[key].color) {
         topinputs.push(filter.filterArr[key].color);
         sideinputs.push(filter.filterArr[key].color);
+        alphainputs.push('#ffffff');
         iscolor = true;
       } else {
         topinputs.push(setMinioUrl(filter.filterArr[key].topUrl, this.viewer.baseUrl));
         sideinputs.push(setMinioUrl(filter.filterArr[key].sideUrl, this.viewer.baseUrl));
+        alphainputs.push(setMinioUrl(filter.filterArr[key].alphaUrl, this.viewer.baseUrl));
       }
     });
     let toptextures;
     let sidetextures;
+    let alphatextures;
     if (iscolor) {
       toptextures = topinputs;
       sidetextures = sideinputs;
+      alphatextures = alphainputs;
     } else {
       try {
         toptextures = await Promise.all(
@@ -446,6 +455,9 @@ export default class GeoPolygon {
         );
         sidetextures = await Promise.all(
           sideinputs.map((u) => GeoPolygon.loadTextureAsync(u, loader))
+        );
+        alphatextures = await Promise.all(
+          alphainputs.map((u) => GeoPolygon.loadTextureAsync(u, loader))
         );
       } catch (error) {
         // eslint-disable-next-line no-console
@@ -455,6 +467,25 @@ export default class GeoPolygon {
 
     const topdata3d = this.matbuilder.build(toptextures).volume;
     const sidedata3d = this.matbuilder.build(sidetextures).volume;
+    const alphadata3d = this.matbuilder.build(alphatextures).volume;
+
+    // 随高度窗体贴图
+    const windfillarr = curstyle.windowFill.uvFilter.filterArr;
+    const windowinputs = [];
+    Object.keys(windfillarr).forEach((key) => {
+      windowinputs.push(setMinioUrl(windfillarr[key].winodwUrl, this.viewer.baseUrl));
+    });
+    let windowtextures;
+    try {
+      windowtextures = await Promise.all(
+        windowinputs.map((u) => GeoPolygon.loadTextureAsync(u, loader, 'window'))
+      );
+    } catch (error) {
+      // eslint-disable-next-line no-console
+      console.log(error);
+    }
+
+    const windowdata3d = this.matbuilder.build(windowtextures).volume;
 
     const topmat = new Building3DStandardMaterial({
       color: '#ffffff',
@@ -463,7 +494,7 @@ export default class GeoPolygon {
 
       map3D: topdata3d, // 你的 Data3DTexture
       attrName: 'mapindex', // 几何里的属性名（默认就是 'floors'）
-
+      windowAttrName: 'windowindex',
       zMode: 'index', // 'index'：floors=0..D-1；'normalized'：floors=0..1
       zBias: 0.0, // z 方向微调（+0.5/-0.5 一类的小偏置）
       zClamp: true, // z 是否夹到 [0,1]
@@ -475,16 +506,21 @@ export default class GeoPolygon {
       color: '#ffffff',
       roughness: 0.6,
       metalness: 0.2,
-
       map3D: sidedata3d, // 你的 Data3DTexture
-      attrName: 'mapindex', // 几何里的属性名（默认就是 'floors'）
+      alphaMap3D: alphadata3d,
+      emissiveMap3D: windowdata3d,
 
+      attrName: 'mapindex', // 几何里的属性名（默认就是 'floors'）
+      windowAttrName: 'windowindex',
       zMode: 'index', // 'index'：floors=0..D-1；'normalized'：floors=0..1
       zBias: 0.0, // z 方向微调（+0.5/-0.5 一类的小偏置）
       zClamp: true, // z 是否夹到 [0,1]
       srgb: true, // 你的体数据是“颜色”就开；是“数值场”就关
       toneMapped: true // 需要参与色调映射就开；UI/霓虹可关
     });
+    topmat.transparent = true;
+    sidemat.transparent = true;
+
     return [topmat, sidemat];
   }
 
@@ -522,35 +558,45 @@ export default class GeoPolygon {
 
   setAttrByopts() {
     const { curstyle } = this;
+    const windowfill = curstyle.windowFill;
     const curfill = curstyle.fill[curstyle.fill.ftMarkerType];
     const filter = curfill.colorFilter ? curfill.colorFilter : curfill.uvFilter;
     const geometrys = this.geometrys.def;
     const { features } = this.jsondata;
-    const feamapindexes = features.map((feature) => this.setTextureIndex(feature, filter));
+    const feamapindexes = features.map((feature) =>
+      this.setTextureIndex(feature, filter, windowfill)
+    );
     const topgeo = geometrys[0];
     const sidegeo = geometrys[1];
     const topindex = topgeo.attributes.feaIndex.array;
     const sideindex = sidegeo.attributes.feaIndex.array;
     const topN = topindex.length;
     const topmapindex = new Float32Array(topN);
+    const topwindowindex = new Float32Array(topN);
     for (let i = 0; i < topN; i += 1) {
-      topmapindex[i] = feamapindexes[topindex[i]]; // O(1) 访问，CPU cache 友好
+      topmapindex[i] = feamapindexes[topindex[i]].mapindex; // O(1) 访问，CPU cache 友好
+      topwindowindex[i] = feamapindexes[topindex[i]].windowindex; // O(1) 访问，CPU cache 友好
     }
 
     const sideN = topindex.length;
     const sidemapindex = new Float32Array(sideN);
+    const sidewindowindex = new Float32Array(sideN);
     for (let i = 0; i < sideN; i += 1) {
-      sidemapindex[i] = feamapindexes[sideindex[i]]; // O(1) 访问，CPU cache 友好
+      sidemapindex[i] = feamapindexes[sideindex[i]].mapindex; // O(1) 访问，CPU cache 友好
+      sidewindowindex[i] = feamapindexes[sideindex[i]].windowindex; // O(1) 访问，CPU cache 友好
     }
     Tools.upsertAttribute(topgeo, 'mapindex', topmapindex);
     Tools.upsertAttribute(sidegeo, 'mapindex', sidemapindex);
+    Tools.upsertAttribute(topgeo, 'windowindex', topwindowindex);
+    Tools.upsertAttribute(sidegeo, 'windowindex', sidewindowindex);
   }
 
-  setTextureIndex(fea, filter) {
+  setTextureIndex(fea, filter, windowfill) {
     const { curstyle } = this;
     const filterKeys = Object.keys(filter.filterArr);
+    const windowfilterKeys = Object.keys(windowfill.uvFilter.filterArr);
     let mapindex = 0;
-
+    let windowindex = 0;
     if (fea.properties[curstyle.heightKey]) {
       const curvalue = fea.properties[curstyle.heightKey];
       filterKeys.forEach((key, index) => {
@@ -565,7 +611,22 @@ export default class GeoPolygon {
         }
       });
     }
-    return mapindex;
+    // 窗体
+    if (fea.properties[windowfill.fillByKey]) {
+      const curvalue = fea.properties[windowfill.fillByKey];
+      windowfilterKeys.forEach((key, index) => {
+        if (windowfill.uvFilter.fieldType === 'number') {
+          const formernum = index === 0 ? -Infinity : parseFloat(windowfilterKeys[index - 1], 10);
+          const curnum = index === windowfilterKeys.length - 1 ? Infinity : parseFloat(key, 10);
+          if (curvalue > formernum && curvalue <= curnum) {
+            windowindex = index;
+          }
+        } else if (curvalue === key) {
+          windowindex = index;
+        }
+      });
+    }
+    return { mapindex, windowindex };
   }
 
   handleOptionStyle(rightSideOptions) {
@@ -1214,7 +1275,7 @@ export default class GeoPolygon {
     });
   }
 
-  // 设置顶面透明度
+  // 设置顶面透明度 new
   setOpacity(val) {
     this.layer.meshs.forEach((mesh) => {
       mesh.getObject3d().material.opacity = val;
@@ -1224,7 +1285,7 @@ export default class GeoPolygon {
     });
   }
 
-  // 设置填充色
+  // 设置填充色  watch
   // unusable: ssr || aoEffect;
   setFillColor(rgb) {
     this.layer.meshs.forEach((mesh) => {
@@ -1232,7 +1293,7 @@ export default class GeoPolygon {
     });
   }
 
-  // 设置水流颜色
+  // 设置水流颜色 new
   setWaterBaseColor(val) {
     const normColor = GeoPolygon.normalizeColor(val);
     this.styleMap.forEach((style, index) => {
@@ -1244,7 +1305,7 @@ export default class GeoPolygon {
     });
   }
 
-  // 设置水流方向
+  // 设置水流方向 new
   setWaterDirection(val) {
     this.styleMap.forEach((style, index) => {
       if (style.renderPlugin.type === 'water') {
@@ -1255,7 +1316,7 @@ export default class GeoPolygon {
     });
   }
 
-  // 设置水流反射贴图
+  // 设置水流反射贴图 new
   wavePerturbation(val) {
     this.styleMap.forEach((style, index) => {
       if (style.renderPlugin.type === 'water') {
@@ -1266,7 +1327,7 @@ export default class GeoPolygon {
     });
   }
 
-  // 设置水流波浪贴图
+  // 设置水流波浪贴图 new
   setWaveNormal(val) {
     this.styleMap.forEach((style, index) => {
       if (style.renderPlugin.type === 'water') {
@@ -1277,6 +1338,7 @@ export default class GeoPolygon {
     });
   }
 
+  // new
   updateWaterParams(name, value) {
     this.layer.meshs.forEach((water) => water.update(name, value));
   }
@@ -1290,6 +1352,7 @@ export default class GeoPolygon {
     this.viewer.threeLayer.map.fire('zoomend');
   }
 
+  // new
   setWindowIntensity(val) {
     this.layer.meshs.forEach((mesh) => {
       if (mesh.options.options.meshType === 'top') return;
@@ -1303,6 +1366,7 @@ export default class GeoPolygon {
     });
   }
 
+  // new
   setWindowColor(val) {
     this.layer.meshs.forEach((mesh) => {
       if (mesh.options.options.meshType === 'top') return;
@@ -1314,6 +1378,7 @@ export default class GeoPolygon {
     });
   }
 
+  // new
   setintensity(val, type) {
     const matkeys = Object.keys(this.materials);
     matkeys.forEach((key) => {
@@ -1330,6 +1395,7 @@ export default class GeoPolygon {
     });
   }
 
+  // new
   setAoMapIntensity(val) {
     this.layer.meshs.forEach((mesh) => {
       if (mesh.options.options.meshType === 'top') return;
@@ -1340,6 +1406,7 @@ export default class GeoPolygon {
     });
   }
 
+  // new
   setAOenable(bool) {
     this.layer.meshs.forEach((mesh) => {
       if (mesh.options.options.meshType === 'top') return;
@@ -1352,6 +1419,7 @@ export default class GeoPolygon {
     });
   }
 
+  // new change
   settexture(val, type) {
     this.layer.meshs.forEach((mesh) => {
       if (mesh.options.options.meshType === 'top') return;
@@ -1373,6 +1441,7 @@ export default class GeoPolygon {
     });
   }
 
+  // watch
   toggle(isBool) {
     this.options.enable = isBool;
     if (this.layer && this.layer.meshs.length > 0) {
@@ -1382,10 +1451,12 @@ export default class GeoPolygon {
     }
   }
 
+  // watch
   destroy() {
     if (this.layer) this.viewer.threeLayer.removeMesh(this.layer.meshs);
   }
 
+  // new
   static createTestMat() {
     const W = 500;
     const H = 500;
