@@ -30,7 +30,8 @@ module.exports = {
     'prettier/prettier': 'error',
     'arrow-body-style': 'off',
     'prefer-arrow-callback': 'off',
-    'vue/no-v-model-argument': 'off'
+    'vue/no-v-model-argument': 'off',
+    'sonarjs/no-duplicate-string': 'off'
   },
   settings: {
     'import/core-modules': ['3d-tiles-renderer/plugins'],

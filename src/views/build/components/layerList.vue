@@ -276,39 +276,35 @@ const layers = {
     }
   },
   getNodeIcon: (res) => {
-    const { type, dataType } = res;
-    let params = null;
-    // 模型类型
-    const modelType = ['ModelLayer', 'GaussianSplatsLayer', 'BimLayer'];
-    // 特效类型
-    const effectType = ['spaceEffects', 'Weather'];
-    // 底图
-    if (type === 'TileLayer') {
-      params = 'iconfont-exportPic';
-    } else if (type === 'geojson') {
-      switch (dataType) {
-        case 'polygon':
-          params = 'iconfont-miantuceng';
-          break;
-        case 'line':
-          params = 'iconfont-straight';
-          break;
-        case 'point':
-          params = 'iconfont-dingwei';
-          break;
-        default:
-          break;
-      }
-    } else if (type === 'pointcloudlayer') {
-      params = 'iconfont-a-Group480975531';
-    } else if (modelType.includes(type)) {
-      params = 'iconfont-model';
-    } else if (effectType.includes(type)) {
-      params = 'iconfont-xiaoguo';
-    } else if (res.layers) {
-      params = 'iconfont-folder-close';
-    }
-    return params;
+    // eslint-disable-next-line no-shadow
+    const { type, dataType, layers } = res;
+
+    // geojson 子类型映射
+    const geojsonMap = {
+      polygon: 'iconfont-miantuceng',
+      line: 'iconfont-straight',
+      point: 'iconfont-dingwei'
+    };
+
+    // 主类型映射
+    const typeMap = {
+      TileLayer: 'iconfont-exportPic',
+      pointcloudlayer: 'iconfont-a-Group480975531',
+      ModelLayer: 'iconfont-model',
+      GaussianSplatsLayer: 'iconfont-model',
+      BimLayer: 'iconfont-model',
+      spaceEffects: 'iconfont-xiaoguo',
+      Weather: 'iconfont-xiaoguo',
+      geojson: geojsonMap[dataType]
+    };
+
+    // 优先查映射表
+    if (typeMap[type]) return typeMap[type];
+
+    // 兜底情况->有子图层
+    if (layers) return 'iconfont-folder-close';
+
+    return null;
   }
 };
 
@@ -596,7 +592,7 @@ onBeforeUnmount(() => {
   color: #fff;
   cursor: pointer;
   .is-active {
-    background: linear-gradient(180deg, rgba(138, 88, 231, 0.3) 0%, rgba(100, 44, 255, 0.3) 100%);
+    background: var(--system-linear-color-2);
   }
   .el-checkbox {
     width: 20px;

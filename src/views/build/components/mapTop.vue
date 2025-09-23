@@ -3,7 +3,7 @@
     <div class="header-left flex">
       <div class="layer-title flex flex-center fs-16">
         <i class="iconfont"></i>
-        <div class="scene-label">
+        <div class="scene-label" title="单击修改场景名称">
           <!-- <div class="scene-name text-overflow" :title="state.cloudData?.name || '未标题'">
             {{ state.cloudData?.name || '未标题' }}
           </div> -->
@@ -161,10 +161,6 @@ const state = reactive({
   activeHead: '',
   roleList: [],
   headData: null,
-  // rightMenu: [
-  //   { id: 1, label: '预览', enLabel: 'preview', icon: 'iconfont-preview' },
-  //   { id: 2, label: '导至大屏', enLabel: 'export', icon: 'iconfont-dapingguanli' }
-  // ],
   activeLabel: null
 });
 const handleVisible = (visible) => {

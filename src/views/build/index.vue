@@ -345,35 +345,6 @@ const funcityMethod = {
         }
       }
     });
-    // const funcity = new funcityIde.Funcity(
-    //   dom.value,
-    //   params,
-    //   process.env.VITE_APP_MINIO_BASE_URL,
-    //   state.cityResult,
-    //   {
-    //     onloadprocess: (num) => {
-    //       if (state.loadingProcess !== num) {
-    //         state.loadingProcess = num;
-    //         if (num === 1) {
-    //           const config = window.cityMgr.viewer.app.layersConfig;
-    //           const customData = state.layers.find((item) => item.dataType === 'custom');
-    //           if (customData && !config.find((item) => item.dataType === 'custom')) {
-    //             state.layers = [customData, ...config];
-    //           } else {
-    //             state.layers = config;
-    //           }
-    //           state.isAddCity = false;
-
-    //           window.loading.hideLoading();
-    //           state.loadingProcess = 0;
-    //           return;
-    //         }
-    //         window.loading.showLoading({ progress: round(num * 100) });
-    //       }
-    //     },
-    //     showType: 'edit'
-    //   }
-    // );
     const { funcity } = window.cityMgr.viewer;
     const { map, envManager } = funcity;
     // 传值
@@ -1454,6 +1425,7 @@ watch(
 const mapTopRef = ref(null);
 
 onMounted(() => {
+  window.loading.showLoading({ progress: round(0.1) });
   window.funcityIde = funcityIde;
   window.ftthree = funcityIde.ftthree;
   // eslint-disable-next-line no-undef

@@ -767,7 +767,7 @@ onMounted(async () => {
     .content-right {
       width: calc(100% - 260px);
       height: 100%;
-      padding: 20px 40px 10px 40px;
+      padding: 10px 40px 10px 40px;
       box-sizing: border-box;
       .main-header {
         justify-content: space-between;
