@@ -124,7 +124,7 @@
                     :style="{ marginRight: '10px' }"
                     v-model="polygonStyle.fill['1'].fillByKey"
                     :dic="polygonKeys"
-                    @change="handleChange('resetMatAttr', state.data.rightSideOptions)"
+                    @change="handleChange('resetBuildingMap', state.data.rightSideOptions)"
                   />
                   <ft-select
                     v-if="polygonStyle.fill['1'].fillByKey"
@@ -148,7 +148,7 @@
                         resourceType="1"
                         :showFileList="false"
                         :resouceUpload="true"
-                        @change="handleChange('resetStyle', state.data.rightSideOptions)"
+                        @change="handleChange('resetBuildingMap', state.data.rightSideOptions)"
                       />
                     </div>
                     &nbsp;
@@ -162,7 +162,7 @@
                         :accept="['.jpg', '.jpeg', '.png']"
                         bottomLabel="侧面"
                         resourceType="1"
-                        @change="handleChange('resetStyle', state.data.rightSideOptions)"
+                        @change="handleChange('resetBuildingMap', state.data.rightSideOptions)"
                       />
                     </div>
                   </div>
@@ -175,7 +175,7 @@
                     :width="214"
                     :type="polygonStyle.fill['1'].uvFilter.fieldType"
                     :filterList="['topUrl', 'sideUrl']"
-                    @change="handleChange('resetStyle', state.data.rightSideOptions)"
+                    @change="handleChange('resetBuildingMap', state.data.rightSideOptions)"
                   />
                 </template>
               </el-form-item>
@@ -356,7 +356,7 @@
               :style="{ marginRight: '10px' }"
               v-model="polygonStyle.windowFill.fillByKey"
               :dic="polygonKeys"
-              @change="handleChange('fillByKey', state.data.rightSideOptions)"
+              @change="handleChange('resetMatAttr', state.data.rightSideOptions)"
             />
             <ft-select
               v-if="polygonStyle.windowFill.fillByKey"
@@ -378,7 +378,7 @@
                   resourceType="1"
                   :showFileList="false"
                   :resouceUpload="true"
-                  @change="handleChange('filterArr', state.data.rightSideOptions)"
+                  @change="handleChange('resetWindowMap', state.data.rightSideOptions)"
                 />
               </div>
             </div>
@@ -391,7 +391,7 @@
               :type="polygonStyle.windowFill.uvFilter.fieldType"
               :filterList="['winodwUrl']"
               :nameList="{ 0: '窗户' }"
-              @change="handleChange('filterArr', state.data.rightSideOptions)"
+              @change="handleChange('resetWindowMap', state.data.rightSideOptions)"
             />
           </template>
         </el-form-item>

@@ -419,10 +419,72 @@ export default class GeoPolygon {
   }
 
   async getBuildingMat() {
-    const loader = new THREE.TextureLoader();
+    // const loader = new THREE.TextureLoader();
+    const loader = this.getloader();
     const { curstyle } = this;
     const curfill = curstyle.fill[curstyle.fill.ftMarkerType];
     const filter = curfill.colorFilter ? curfill.colorFilter : curfill.uvFilter;
+    const { topdata3d, sidedata3d, alphadata3d } = await this.getBuildingVolume(filter, loader);
+    const windowdata3d = await this.getWindowVolume(loader);
+
+    const topmat = new Building3DStandardMaterial({
+      color: '#ffffff',
+      roughness: 0.6,
+      metalness: 0.2,
+
+      map3D: topdata3d, // 你的 Data3DTexture
+      attrName: 'mapindex', // 几何里的属性名（默认就是 'floors'）
+      windowAttrName: 'windowindex',
+      zMode: 'index', // 'index'：floors=0..D-1；'normalized'：floors=0..1
+      zBias: 0.0, // z 方向微调（+0.5/-0.5 一类的小偏置）
+      zClamp: true, // z 是否夹到 [0,1]
+      srgb: true, // 你的体数据是“颜色”就开；是“数值场”就关
+      toneMapped: true // 需要参与色调映射就开；UI/霓虹可关
+    });
+
+    const sidemat = new Building3DStandardMaterial({
+      color: '#ffffff',
+      roughness: 0.6,
+      metalness: 0.2,
+      map3D: sidedata3d, // 你的 Data3DTexture
+      alphaMap3D: alphadata3d,
+      emissiveMap3D: windowdata3d,
+
+      attrName: 'mapindex', // 几何里的属性名（默认就是 'floors'）
+      windowAttrName: 'windowindex',
+      zMode: 'index', // 'index'：floors=0..D-1；'normalized'：floors=0..1
+      zBias: 0.0, // z 方向微调（+0.5/-0.5 一类的小偏置）
+      zClamp: true, // z 是否夹到 [0,1]
+      srgb: true, // 你的体数据是“颜色”就开；是“数值场”就关
+      toneMapped: true // 需要参与色调映射就开；UI/霓虹可关
+    });
+    topmat.transparent = true;
+    sidemat.transparent = true;
+
+    return [topmat, sidemat];
+  }
+
+  async getWindowVolume(loader) {
+    // 随高度窗体贴图
+    const windfillarr = this.curstyle.windowFill.uvFilter.filterArr;
+    const windowinputs = [];
+    Object.keys(windfillarr).forEach((key) => {
+      windowinputs.push(setMinioUrl(windfillarr[key].winodwUrl, this.viewer.baseUrl));
+    });
+    let windowtextures;
+    try {
+      windowtextures = await Promise.all(
+        windowinputs.map((u) => GeoPolygon.loadTextureAsync(u, loader, 'window'))
+      );
+    } catch (error) {
+      // eslint-disable-next-line no-console
+      console.log(error);
+    }
+
+    return this.matbuilder.build(windowtextures).volume;
+  }
+
+  async getBuildingVolume(filter, loader) {
     const filterKeys = Object.keys(filter.filterArr);
     const topinputs = [];
     const sideinputs = [];
@@ -468,63 +530,12 @@ export default class GeoPolygon {
     const topdata3d = this.matbuilder.build(toptextures).volume;
     const sidedata3d = this.matbuilder.build(sidetextures).volume;
     const alphadata3d = this.matbuilder.build(alphatextures).volume;
-
-    // 随高度窗体贴图
-    const windfillarr = curstyle.windowFill.uvFilter.filterArr;
-    const windowinputs = [];
-    Object.keys(windfillarr).forEach((key) => {
-      windowinputs.push(setMinioUrl(windfillarr[key].winodwUrl, this.viewer.baseUrl));
-    });
-    let windowtextures;
-    try {
-      windowtextures = await Promise.all(
-        windowinputs.map((u) => GeoPolygon.loadTextureAsync(u, loader, 'window'))
-      );
-    } catch (error) {
-      // eslint-disable-next-line no-console
-      console.log(error);
-    }
-
-    const windowdata3d = this.matbuilder.build(windowtextures).volume;
-
-    const topmat = new Building3DStandardMaterial({
-      color: '#ffffff',
-      roughness: 0.6,
-      metalness: 0.2,
-
-      map3D: topdata3d, // 你的 Data3DTexture
-      attrName: 'mapindex', // 几何里的属性名（默认就是 'floors'）
-      windowAttrName: 'windowindex',
-      zMode: 'index', // 'index'：floors=0..D-1；'normalized'：floors=0..1
-      zBias: 0.0, // z 方向微调（+0.5/-0.5 一类的小偏置）
-      zClamp: true, // z 是否夹到 [0,1]
-      srgb: true, // 你的体数据是“颜色”就开；是“数值场”就关
-      toneMapped: true // 需要参与色调映射就开；UI/霓虹可关
-    });
-
-    const sidemat = new Building3DStandardMaterial({
-      color: '#ffffff',
-      roughness: 0.6,
-      metalness: 0.2,
-      map3D: sidedata3d, // 你的 Data3DTexture
-      alphaMap3D: alphadata3d,
-      emissiveMap3D: windowdata3d,
-
-      attrName: 'mapindex', // 几何里的属性名（默认就是 'floors'）
-      windowAttrName: 'windowindex',
-      zMode: 'index', // 'index'：floors=0..D-1；'normalized'：floors=0..1
-      zBias: 0.0, // z 方向微调（+0.5/-0.5 一类的小偏置）
-      zClamp: true, // z 是否夹到 [0,1]
-      srgb: true, // 你的体数据是“颜色”就开；是“数值场”就关
-      toneMapped: true // 需要参与色调映射就开；UI/霓虹可关
-    });
-    topmat.transparent = true;
-    sidemat.transparent = true;
-
-    return [topmat, sidemat];
+    return {
+      topdata3d,
+      sidedata3d,
+      alphadata3d
+    };
   }
-
-  // async getBuildingVolume() {}
 
   static disposeMat(mat) {
     mat.aoMap && mat.aoMap.dispose();
@@ -1089,6 +1100,34 @@ export default class GeoPolygon {
     this.setAttrByopts();
   }
 
+  async resetBuildingMap(value) {
+    this.setCurStyle(value.rightSideOptions);
+    const loader = this.getloader();
+    const { curstyle } = this;
+    const curfill = curstyle.fill[curstyle.fill.ftMarkerType];
+    const filter = curfill.colorFilter ? curfill.colorFilter : curfill.uvFilter;
+    const { topdata3d, sidedata3d, alphadata3d } = await this.getBuildingVolume(filter, loader);
+    this.layer.meshs.forEach((mesh) => {
+      const curmat = mesh.getObject3d().material;
+      curmat.map3D = mesh.options.options.meshType === 'top' ? topdata3d : sidedata3d;
+      curmat.alphaMap3D = alphadata3d;
+      mesh.getObject3d().material.needsUpdate = true;
+    });
+  }
+
+  async resetWindowMap(value) {
+    this.setCurStyle(value.rightSideOptions);
+    const loader = this.getloader();
+    const windowdata3d = await this.getWindowVolume(loader);
+    this.layer.meshs.forEach((mesh) => {
+      if (mesh.options.options.meshType === 'side') {
+        const curmat = mesh.getObject3d().material;
+        curmat.emissiveMap3D = windowdata3d;
+        mesh.getObject3d().material.needsUpdate = true;
+      }
+    });
+  }
+
   // 比对两次参数，判断是否需要重置
   isShouldUpdateAll(rightSideOptions) {
     const { renderType } = rightSideOptions;
@@ -1448,6 +1487,14 @@ export default class GeoPolygon {
         sidemat.needsUpdate = true;
       }
     });
+  }
+
+  getloader() {
+    if (this.loader) {
+      return this.loader;
+    }
+    this.loader = new THREE.TextureLoader();
+    return this.loader;
   }
 
   // watch

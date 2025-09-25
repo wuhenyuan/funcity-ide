@@ -149,6 +149,14 @@ class GeoPolygonLayer {
         this.entities.get(id).resetStyle({ rightSideOptions: value });
       },
 
+      resetBuildingMap: () => {
+        this.entities.get(id).resetBuildingMap({ rightSideOptions: value });
+      },
+
+      resetWindowMap: () => {
+        this.entities.get(id).resetWindowMap({ rightSideOptions: value });
+      },
+
       resetMatAttr: () => {
         this.entities.get(id).resetMatAttr({ rightSideOptions: value });
       },
