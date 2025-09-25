@@ -89,6 +89,7 @@ class GeoPolygonLayer {
   }
 
   update(id, name, value) {
+    console.log(id, name, value);
     const handle = {
       renderType: () => {
         this.switchLayerType(id, value);
@@ -114,9 +115,7 @@ class GeoPolygonLayer {
       },
 
       altitude: () => {
-        this.entities.get(id).setPoisitionZ({
-          altitude: value
-        });
+        this.entities.get(id).setAltitude(value);
       },
 
       altitudeAddkey: () => {
@@ -148,6 +147,10 @@ class GeoPolygonLayer {
 
       resetStyle: () => {
         this.entities.get(id).resetStyle({ rightSideOptions: value });
+      },
+
+      resetMatAttr: () => {
+        this.entities.get(id).resetMatAttr({ rightSideOptions: value });
       },
 
       UVType: () => {

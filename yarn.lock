@@ -2,9 +2,9 @@
 # yarn lockfile v1
 
 
-"3d-tiles-renderer@^0.4.8":
+"3d-tiles-renderer@^0.4.14":
   version "0.4.16"
-  resolved "https://registry.yarnpkg.com/3d-tiles-renderer/-/3d-tiles-renderer-0.4.16.tgz#32d6fd12716bb35a3c3afddfa46060edd63b546e"
+  resolved "http://10.0.3.243:4873/3d-tiles-renderer/-/3d-tiles-renderer-0.4.16.tgz#32d6fd12716bb35a3c3afddfa46060edd63b546e"
   integrity sha512-2zGeUx89pU40yWqYbbLXg2loCzjwEh4NKxK4qUZBE5WNDzkxt7AOmygYF4eFzjcFCeDtCyqtGzRNZtjiBKeNQA==
 
 "@aesoper/normal-utils@^0.1.5":
@@ -1272,6 +1272,11 @@
   version "2.11.7"
   resolved "https://registry.npmjs.org/@sxzz/popperjs-es/-/popperjs-es-2.11.7.tgz"
   integrity sha512-Ccy0NlLkzr0Ex2FKvh2X+OyERHXJ88XJ1MXtsI9y9fGexlaXaVTPzBCRBwIxFkORuOb+uBqeu+RqnpgYTEZRUQ==
+
+"@rollup/plugin-alias@^5.1.1":
+  version "5.1.1"
+  resolved "http://10.0.3.243:4873/@rollup/plugin-alias/-/plugin-alias-5.1.1.tgz#53601d88cda8b1577aa130b4a6e452283605bf26"
+  integrity sha512-PR9zDb+rOzkRb2VD+EuKB7UC41vU5DIwZ5qqCpk0KJudcWAyi8rvYOhS7+L5aZCspw1stTViLgN5v6FF1p5cgQ==
 
 "@rollup/plugin-commonjs@^25.0.7":
   version "25.0.8"
@@ -5694,6 +5699,13 @@ fsevents@~2.3.2, fsevents@~2.3.3:
   version "2.3.3"
   resolved "https://registry.yarnpkg.com/fsevents/-/fsevents-2.3.3.tgz#cac6407785d03675a2a5e1a5305c697b347d90d6"
   integrity sha512-5xoDfX+fL7faATnagmWPpbFtwh/R77WmMMqqHGS65C3vvB0YHrgF+B1YmZ3441tMj5n63k0212XNoJwzlhffQw==
+
+funcity-ide@^1.4.49:
+  version "1.4.56"
+  resolved "http://10.0.3.243:4873/funcity-ide/-/funcity-ide-1.4.56.tgz#cf64d1d3e2cc6424151743ad35e00f00e3a42189"
+  integrity sha512-ABQst733FW4xYKUrtFXFCldm+PbfX80tfy4EiUt86jJh9Qq70ZwwuEIU7Cn6ecR1j6K1oqmJNbzGCtfmiCRP8w==
+  dependencies:
+    patch-package "^8.0.0"
 
 function-bind@^1.1.2:
   version "1.1.2"

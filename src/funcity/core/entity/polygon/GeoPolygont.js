@@ -524,6 +524,8 @@ export default class GeoPolygon {
     return [topmat, sidemat];
   }
 
+  // async getBuildingVolume() {}
+
   static disposeMat(mat) {
     mat.aoMap && mat.aoMap.dispose();
     mat.emissiveMap && mat.emissiveMap.dispose();
@@ -560,11 +562,11 @@ export default class GeoPolygon {
     const { curstyle } = this;
     const windowfill = curstyle.windowFill;
     const curfill = curstyle.fill[curstyle.fill.ftMarkerType];
-    const filter = curfill.colorFilter ? curfill.colorFilter : curfill.uvFilter;
+
     const geometrys = this.geometrys.def;
     const { features } = this.jsondata;
     const feamapindexes = features.map((feature) =>
-      this.setTextureIndex(feature, filter, windowfill)
+      GeoPolygon.setTextureIndex(feature, curfill, windowfill)
     );
     const topgeo = geometrys[0];
     const sidegeo = geometrys[1];
@@ -591,14 +593,14 @@ export default class GeoPolygon {
     Tools.upsertAttribute(sidegeo, 'windowindex', sidewindowindex);
   }
 
-  setTextureIndex(fea, filter, windowfill) {
-    const { curstyle } = this;
+  static setTextureIndex(fea, curfill, windowfill) {
+    const filter = curfill.colorFilter ? curfill.colorFilter : curfill.uvFilter;
     const filterKeys = Object.keys(filter.filterArr);
     const windowfilterKeys = Object.keys(windowfill.uvFilter.filterArr);
     let mapindex = 0;
     let windowindex = 0;
-    if (fea.properties[curstyle.heightKey]) {
-      const curvalue = fea.properties[curstyle.heightKey];
+    if (fea.properties[curfill.fillByKey]) {
+      const curvalue = fea.properties[curfill.fillByKey];
       filterKeys.forEach((key, index) => {
         if (filter.fieldType === 'number') {
           const formernum = index === 0 ? -Infinity : parseFloat(filterKeys[index - 1], 10);
@@ -1005,7 +1007,7 @@ export default class GeoPolygon {
     this.setCurStyle(value.rightSideOptions);
     const rightOption = this.curOptions;
     this.materials = this.createMaterialByopt();
-    this.newmat = this.getBuildingMat();
+    this.newmat = await this.getBuildingMat();
 
     const { features } = this.jsondata;
     const { renderType } = rightOption;
@@ -1016,6 +1018,7 @@ export default class GeoPolygon {
       meshs = this.createWater(this.jsondata, rightOption, this.center);
     } else {
       this.geometrys = await this.createGeometryByopt(features);
+      this.setAttrByopts();
       meshs = this.createBuilding();
     }
 
@@ -1081,6 +1084,11 @@ export default class GeoPolygon {
     this.setUVOffset(value.rightSideOptions);
   }
 
+  resetMatAttr(value) {
+    this.setCurStyle(value.rightSideOptions);
+    this.setAttrByopts();
+  }
+
   // 比对两次参数，判断是否需要重置
   isShouldUpdateAll(rightSideOptions) {
     const { renderType } = rightSideOptions;
@@ -1112,6 +1120,7 @@ export default class GeoPolygon {
     this.setCurStyle(rightSideOptions);
     this.curOptions = rightSideOptions;
     this.geometrys = await this.createGeometryByopt(this.jsondata.features);
+    this.setAttrByopts();
     // this.createGeometryByopt(this.jsondata.features);
     this.layer.meshs.forEach((mesh) => {
       const bkey = mesh.options.options.buildingkey;
@@ -1133,9 +1142,9 @@ export default class GeoPolygon {
   }
 
   // 设置拔高
-  setPoisitionZ(val) {
+  setAltitude(val) {
     this.layer.meshs.forEach((mesh) => {
-      mesh.setBuildingZ(val);
+      mesh.getObject3d().position.z = mesh.centerPt.z + val;
     });
   }
 

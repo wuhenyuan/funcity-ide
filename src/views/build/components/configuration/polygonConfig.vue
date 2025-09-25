@@ -42,7 +42,7 @@
             type="number"
             :controls="false"
             v-model="polygonStyle.altitude"
-            @change="handleChange('GeometryByOpt', state.data.rightSideOptions)"
+            @change="handleChange('altitude', polygonStyle.altitude)"
           ></ft-input>
         </div>
       </el-form-item>
@@ -124,7 +124,7 @@
                     :style="{ marginRight: '10px' }"
                     v-model="polygonStyle.fill['1'].fillByKey"
                     :dic="polygonKeys"
-                    @change="handleChange('resetStyle', state.data.rightSideOptions)"
+                    @change="handleChange('resetMatAttr', state.data.rightSideOptions)"
                   />
                   <ft-select
                     v-if="polygonStyle.fill['1'].fillByKey"
@@ -565,7 +565,7 @@ const handleChangeType = (key, label = 'colorFilter', type) => {
   if (type === 'windowFill') {
     value = { 0: { winodwUrl: '' } };
     params[label].filterArr = value;
-    emits('change', 'fieldType', state.data.rightSideOptions);
+    emits('change', 'resetMatAttr', state.data.rightSideOptions);
   } else {
     if (params[label].fieldType === 'number' && params[label].filterArr.other) {
       params[label].filterArr[0] = params[label].filterArr.other;
@@ -574,7 +574,7 @@ const handleChangeType = (key, label = 'colorFilter', type) => {
       params[label].filterArr.other = params[label].filterArr[0];
       delete params[label].filterArr[0];
     }
-    emits('change', 'resetStyle', state.data.rightSideOptions);
+    emits('change', 'resetMatAttr', state.data.rightSideOptions);
   }
 
   // emits('change', 'fieldType', params[label].fieldType);
