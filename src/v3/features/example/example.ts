@@ -84,7 +84,7 @@ export class TestEntity extends Entity {
     });
 
     let box = new Mesh(geometry, material);
-    box.scale.setScalar(50);
+    box.scale.setScalar(1);
     this.add(box);
 
     // 声明所有权关系,

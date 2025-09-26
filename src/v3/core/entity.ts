@@ -1,8 +1,8 @@
-import { Object3D } from 'three';
-import { makeSceneDirty } from '../utils/sceneUtils';
-import { getClassName, getObjClassName, setClassName } from './classDB';
-import { EntityComponent } from './component';
-import { Engine } from './engine';
+import { Object3D } from 'three'
+import { makeSceneDirty } from '../utils/sceneUtils'
+import { getClassName, getObjClassName, setClassName } from './classDB'
+import { EntityComponent } from './component'
+import { Engine } from './engine'
 
 type ComponentClass = new (...any) => EntityComponent;
 

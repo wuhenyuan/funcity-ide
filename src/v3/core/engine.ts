@@ -32,13 +32,21 @@ export class Engine {
   private _root: Object3D = new Object3D();
   private _needUpdateTickable = true;
   private _watchTreeDirtHandler;
+  private _frameCount = 0;
 
   private _pluginMnager = new PluginManager<Engine>();
 
   public timeScale = 1;
 
+  public userData = {} as Record<string, any>;
+
   public readonly onTickSignal = new Signal<number>();
   public readonly onReadySignal = new Signal();
+  public readonly onPreTickSignal = new Signal<number>();
+  public readonly onPostTickSignal = new Signal<number>();
+  public readonly onEntityActivateSignal = new Signal<Entity>();
+  public readonly onEntityStartedSignal = new Signal<Entity>();
+  public readonly onDisposeSignal = new Signal();
 
   get currentTime() {
     return this._currentTime;
@@ -46,6 +54,14 @@ export class Engine {
 
   get root() {
     return this._root;
+  }
+
+  get tickables() {
+    return this._tickables;
+  }
+
+  get frameId() {
+    return this._frameCount;
   }
 
   constructor(root?: Object3D) {
@@ -127,32 +143,39 @@ export class Engine {
   }
 
   tick(mockDeltaTime?) {
+    // 设置上下文
     Engine.current = this;
 
+    //- 初始化值
     let now = performance.now();
-    let deltaTime = performance.now() - this._lastTime;
-
+    let deltaTime = now - this._lastTime;
     if (mockDeltaTime) {
       deltaTime = mockDeltaTime;
     }
 
+    //- 更新状态
+    this._frameCount++;
     this._lastTime = now;
     this._currentTime += deltaTime;
 
-    this.onTickSignal.emit(deltaTime);
+    //- 广播tick
+    this.onPreTickSignal.emit(deltaTime);
+
     this._services.forEach((service) => {
       service.onTick?.(deltaTime, this);
     });
-
     if (this._needUpdateTickable) {
       this._needUpdateTickable = false;
       this._tickables = scanTickabes(this.root);
     }
 
+    this.onTickSignal.emit(deltaTime);
     this._tickables.forEach((e) => e.onTick?.(deltaTime));
+    this.onPostTickSignal.emit(deltaTime);
   }
 
   dispose() {
+    this._pluginMnager.uninstallAll(this);
     this._services.forEach((service) => {
       dispose(service);
     });
@@ -237,6 +260,8 @@ export class Engine {
         component.onStart?.();
       });
       entity._started = true;
+
+      this.onEntityActivateSignal.emit(entity);
     });
   }
 }

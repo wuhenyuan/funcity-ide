@@ -1,5 +1,6 @@
 import { Engine } from './core/engine';
 import { loadingTrackerPlugin, maptalksPlugin, threePlugin } from './core/plugins';
+import { tagSystemPlugin } from './core/plugins/tagSystem/tagSystemPlugin';
 import { GltfRes } from './core/resource/definitions';
 import { resourceLoader } from './core/resource/resourceLoader';
 import { TestEntity } from './features/example/example';
@@ -15,13 +16,10 @@ export function createDefaultEngine(viewer) {
   const engine = new Engine(scene);
 
   engine
-    .use(maptalksPlugin({ map })) //
-    .use(threePlugin({ threeLayer }))
-    .use(loadingTrackerPlugin());
-
-  // 注入服务
-  // const services = createEngineDefaultServices(viewer);
-  // services.forEach((service) => engine.registerService(getObjClassName(service), service));
+    .use(maptalksPlugin({ map })) // 注入map依赖
+    .use(threePlugin({ threeLayer })) // 注入three依赖
+    .use(loadingTrackerPlugin()) // 加载进度模块
+    .use(tagSystemPlugin()); // 标签系统
 
   // 测试场景
   // testScene(engine);
@@ -43,7 +41,7 @@ async function testScene(engine: Engine) {
 
   let gltfRes = resourceLoader.load('/model/building.glb', GltfRes);
   let gltf = await gltfRes.instance();
-  gltf.scene.scale.set(1000, 1000, 1000);
+  gltf.scene.scale.set(1, 1, 1);
 
   testEntity.add(gltf.scene);
 }

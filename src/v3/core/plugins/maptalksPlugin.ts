@@ -6,8 +6,6 @@ export const maptalksPlugin = defineEnginePlugin(({ map }) => {
   return {
     install(engine) {
       SceneContext.provide(engine.root, 'maptalks:map', map);
-
-      // engine.registerService()
     }
   };
 });

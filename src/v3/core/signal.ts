@@ -10,6 +10,9 @@ type SignalEvents<T> = {
   signal: T;
 };
 
+/**
+ *
+ */
 export class Signal<T = void> {
   private _emitter: Emitter<SignalEvents<T>>;
 
@@ -76,7 +79,6 @@ export class Signal<T = void> {
 
   /**
    * 清理所有资源，使 Signal 失效。
-   * 这是个好习惯，在对象不再需要时调用。
    */
   dispose(): void {
     this.removeAll();

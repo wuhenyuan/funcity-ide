@@ -51,7 +51,7 @@ export function own<T extends IDisposable>(owner: object, owned: T): T {
  */
 export function ownAction(owner: object, action: () => void): void {
   const disposable: IDisposable = {
-    dispose: action,
+    dispose: action
   };
   own(owner, disposable);
 }
@@ -100,18 +100,12 @@ export function getOwnedDisposables(owner: object): IDisposable[] {
  */
 export function dispose(target: object): void {
   // 检查是否已经处理过，实现幂等性
-  if (disposedSet.has(target)) {
-    return;
-  }
+  if (disposedSet.has(target)) return;
 
+  // 添加到已处理对象集合，实现幂等性
   disposedSet.add(target);
-
   const ownedItems = getOwnedDisposables(target);
-
-  // 立即从图中移除 target 的所有权记录，这是为了防止在递归中出现无限循环。
   forwardMap.delete(target);
-
-  // 递归销毁所有子对象
   for (const item of ownedItems) {
     dispose(item);
   }

@@ -5,6 +5,7 @@ const ContextKey = Symbol('Context');
  * 子实体可以从父实体中获取提供的上下文值。
  */
 export class SceneContext {
+  
   /**
    * 从指定实体开始向上查找上下文值。
    * @param object3d 起始实体
