@@ -427,6 +427,11 @@ export default class GeoPolygon {
     const { topdata3d, sidedata3d, alphadata3d } = await this.getBuildingVolume(filter, loader);
     const windowdata3d = await this.getWindowVolume(loader);
 
+    let aotexture = null;
+    if (curstyle.AOMap && curstyle.AOMap.enable) {
+      aotexture = loader.load(setMinioUrl(curstyle.AOMap.AOMapUrl, this.viewer.baseUrl));
+    }
+
     const topmat = new Building3DStandardMaterial({
       color: '#ffffff',
       roughness: 0.6,
@@ -458,6 +463,10 @@ export default class GeoPolygon {
       srgb: true, // 你的体数据是“颜色”就开；是“数值场”就关
       toneMapped: true // 需要参与色调映射就开；UI/霓虹可关
     });
+    if (aotexture) {
+      sidemat.aoMap = aotexture;
+      sidemat.aoMapIntensity = curstyle.AOMap.intensity;
+    }
     topmat.transparent = true;
     sidemat.transparent = true;
 
@@ -1433,11 +1442,7 @@ export default class GeoPolygon {
       const sidemat = this.materials[key][1] ? this.materials[key][1] : this.materials[key];
       if (sidemat) {
         const field = type === 'ao' ? 'aoMapIntensity' : 'emissiveIntensity';
-        const mapfield = type === 'ao' ? 'aoMap' : 'emissiveMap';
         sidemat[field] = val;
-        if (sidemat[mapfield]) {
-          // sidemat[mapfield].needsUpdate = true;
-        }
         sidemat.needsUpdate = true;
       }
     });
@@ -1474,15 +1479,13 @@ export default class GeoPolygon {
       const sidemat = mesh.getObject3d().material;
       if (sidemat) {
         const field = type === 'ao' ? 'aoMap' : 'emissiveMap';
-        const valtexture = new THREE.TextureLoader().load(setMinioUrl(val, this.viewer.baseUrl));
+        const valtexture = this.getloader().load(setMinioUrl(val, this.viewer.baseUrl));
         if (type !== 'ao') {
           valtexture.wrapS = THREE.RepeatWrapping;
           valtexture.wrapT = THREE.RepeatWrapping;
         }
         sidemat[field] = valtexture;
-        if (type === 'window') {
-          sidemat.emissive = new THREE.Color('#ffffff');
-        }
+
         // sidemat[field].needsUpdate = true;
         sidemat.needsUpdate = true;
       }

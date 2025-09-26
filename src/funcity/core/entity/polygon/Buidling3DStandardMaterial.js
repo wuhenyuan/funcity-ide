@@ -39,6 +39,8 @@ export default class Building3DStandardMaterial extends THREE.MeshStandardMateri
 
     this.uvScale = params.uvScale ? params.uvScale.clone() : new THREE.Vector2(1, 1);
     this.uvOffset = params.uvOffset ? params.uvOffset.clone() : new THREE.Vector2(0, 0);
+    this.wuvScale = params.wuvScale ? params.wuvScale.clone() : new THREE.Vector2(1, 1);
+    this.wuvOffset = params.wuvOffset ? params.wuvOffset.clone() : new THREE.Vector2(0, 0);
     this.zMode = params.zMode === 'normalized' ? 1 : 0; // 0=index, 1=normalized
     this.zBias = params.zBias ?? 0.0;
     this.zClamp = params.zClamp ?? true ? 1 : 0;
@@ -75,6 +77,8 @@ export default class Building3DStandardMaterial extends THREE.MeshStandardMateri
       uWdSliceCount: { value: this.wdsliceCount },
       uUVScale: { value: this.uvScale },
       uUVOffset: { value: this.uvOffset },
+      uwUVScale: { value: this.wuvScale },
+      uwUVOffset: { value: this.wuvOffset },
       uZMode: { value: this.zMode },
       uZBias: { value: this.zBias },
       uZClamp: { value: this.zClamp },
@@ -176,12 +180,22 @@ export default class Building3DStandardMaterial extends THREE.MeshStandardMateri
   }
 
   set3DUV(scale = new THREE.Vector2(1, 1), offset = new THREE.Vector2(0, 0)) {
-    this.uvScale.copy(scale);
-    this.uvOffset.copy(offset);
+    if (scale) this.uvScale.copy(scale);
+    if (offset) this.uvOffset.copy(offset);
     const u = this.userData._u;
     if (u) {
-      u.uUVScale.value = this.uvScale;
-      u.uUVOffset.value = this.uvOffset;
+      if (scale) u.uUVScale.value = this.uvScale;
+      if (offset) u.uUVOffset.value = this.uvOffset;
+    }
+  }
+
+  setwind3DUV(scale = new THREE.Vector2(1, 1), offset = new THREE.Vector2(0, 0)) {
+    if (scale) this.wuvScale.copy(scale);
+    if (offset) this.wuvOffset.copy(offset);
+    const u = this.userData._u;
+    if (u) {
+      if (scale) u.wuUVScale.value = this.wuvScale;
+      if (offset) u.wuUVOffset.value = this.wuvOffset;
     }
   }
 
@@ -273,6 +287,7 @@ export default class Building3DStandardMaterial extends THREE.MeshStandardMateri
     // 工具：计算 z & 2D UV
     const sliceCode = `
     vec2 uv2d = vMapUv * uUVScale + uUVOffset;
+    vec2 wuv2d = vMapUv * uwUVScale + uwUVOffset;
     float z;
     float wz;
     if (uZMode == 0) {
@@ -298,6 +313,8 @@ export default class Building3DStandardMaterial extends THREE.MeshStandardMateri
          uniform float uWdSliceCount;
          uniform vec2  uUVScale;
          uniform vec2  uUVOffset;
+         uniform vec2  uwUVScale;
+         uniform vec2  uwUVOffset;
          uniform int   uZMode;   // 0=index, 1=normalized
          uniform float uZBias;
          uniform int   uZClamp;  // bool
