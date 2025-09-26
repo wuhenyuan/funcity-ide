@@ -1283,13 +1283,14 @@ export default class GeoPolygon {
     this.layer.meshs.forEach((mesh) => {
       if (mesh.options.options.meshType === 'top') return;
       const sidemat = mesh.getObject3d().material;
-      sidemat.map.repeat = new THREE.Vector2(1, 50 / val);
-      // sidemat.map.needsUpdate = true;
-      if (sidemat.alphaMap) {
-        sidemat.alphaMap.repeat = new THREE.Vector2(1, 50 / val);
-        // sidemat.alphaMap.needsUpdate = true;
-      }
-      sidemat.needsUpdate = true;
+      sidemat.set3DUV(new THREE.Vector2(1, 50 / val), null);
+      // sidemat.map.repeat = new THREE.Vector2(1, 50 / val);
+      // // sidemat.map.needsUpdate = true;
+      // if (sidemat.alphaMap) {
+      //   sidemat.alphaMap.repeat = new THREE.Vector2(1, 50 / val);
+      //   // sidemat.alphaMap.needsUpdate = true;
+      // }
+      // sidemat.needsUpdate = true;
     });
   }
 
@@ -1309,9 +1310,8 @@ export default class GeoPolygon {
     this.layer.meshs.forEach((mesh) => {
       if (mesh.options.options.meshType === 'top') return;
       const sidemat = mesh.getObject3d().material;
-      sidemat.emissiveMap.offset.set(...val);
+      sidemat.setwind3DUV(null, new THREE.Vector2(...val));
       // sidemat.emissiveMap.needsUpdate = true;
-      sidemat.needsUpdate = true;
     });
   }
 
@@ -1319,7 +1319,7 @@ export default class GeoPolygon {
     this.layer.meshs.forEach((mesh) => {
       if (mesh.options.options.meshType === 'top') return;
       const sidemat = mesh.getObject3d().material;
-      sidemat.emissiveMap.repeat.set(1 / val[0], 1 / val[1]);
+      sidemat.setwind3DUV(new THREE.Vector2(1 / val[0], 1 / val[1]), null);
       // sidemat.emissiveMap.needsUpdate = true;
       sidemat.needsUpdate = true;
     });

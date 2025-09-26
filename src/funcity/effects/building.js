@@ -53,20 +53,23 @@ export default class Building extends BaseObject {
         const wuvoffset = windowFill.UVroll;
         const building = this.getObject3d();
         if (uvoffset && building.material.map) {
-          const curoffset = building.material.map.offset;
+          const curoffset = building.material.uvOffset;
           const ofx = uvoffset[0] / 1000;
           const ofy = uvoffset[1] / 1000;
           // building.material.map.offset.set(curoffset.x + ofx, curoffset.y + ofy);
-          building.material.set3DUV(null, THREE.Vector2(curoffset.x + ofx, curoffset.y + ofy));
+          building.material.set3DUV(null, new THREE.Vector2(curoffset.x + ofx, curoffset.y + ofy));
           // if (building.material.alphaMap) {
           //   building.material.alphaMap.offset.set(curoffset.x + ofx, curoffset.y + ofy);
           // }
         }
         if (windowFill.enable && wuvoffset && building.material.emissiveMap) {
-          const curoffset = building.material.emissiveMap.offset;
+          const curoffset = building.material.wuvOffset;
           const ofx = wuvoffset[0] / 1000;
           const ofy = wuvoffset[1] / 1000;
-          building.material.setwind3DUV(null, THREE.Vector2(curoffset.x + ofx, curoffset.y + ofy));
+          building.material.setwind3DUV(
+            null,
+            new THREE.Vector2(curoffset.x + ofx, curoffset.y + ofy)
+          );
         }
       }
     };

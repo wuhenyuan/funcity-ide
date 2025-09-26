@@ -194,8 +194,8 @@ export default class Building3DStandardMaterial extends THREE.MeshStandardMateri
     if (offset) this.wuvOffset.copy(offset);
     const u = this.userData._u;
     if (u) {
-      if (scale) u.wuUVScale.value = this.wuvScale;
-      if (offset) u.wuUVOffset.value = this.wuvOffset;
+      if (scale) u.uwUVScale.value = this.wuvScale;
+      if (offset) u.uwUVOffset.value = this.wuvOffset;
     }
   }
 
@@ -358,7 +358,7 @@ export default class Building3DStandardMaterial extends THREE.MeshStandardMateri
       '#include <emissivemap_fragment>',
       /* glsl */ `
       #ifdef USE_EMISSIVEMAP
-        vec3 e = TEX3D(uEmissiveMap3D, vec3(uv2d, wz)).rgb;
+        vec3 e = TEX3D(uEmissiveMap3D, vec3(wuv2d, wz)).rgb;
         // vec3 mockcolor = vec3(uv2d,0.0);
         if (uEmissiveSRGB == 1) e = toLinear(e);
         totalEmissiveRadiance *= e; // 调制 emissive
