@@ -31,7 +31,6 @@ const props = defineProps({
 });
 const modelData = ref(props.modelValue);
 const option = computed(() => props.list);
-console.log('%c [ modelData ]-27', 'font-size:13px; background:#82a112; color:#c6e556;', modelData);
 
 const handleChange = (params) => {
   emits('change', emits('update:modelValue', params));
