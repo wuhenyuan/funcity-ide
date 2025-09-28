@@ -1111,6 +1111,7 @@ export default class GeoPolygon {
 
   async resetBuildingMap(value) {
     this.setCurStyle(value.rightSideOptions);
+    this.setAttrByopts();
     const loader = this.getloader();
     const { curstyle } = this;
     const curfill = curstyle.fill[curstyle.fill.ftMarkerType];
@@ -1126,6 +1127,7 @@ export default class GeoPolygon {
 
   async resetWindowMap(value) {
     this.setCurStyle(value.rightSideOptions);
+    this.setAttrByopts();
     const loader = this.getloader();
     const windowdata3d = await this.getWindowVolume(loader);
     this.layer.meshs.forEach((mesh) => {
