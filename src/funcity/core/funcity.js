@@ -128,14 +128,14 @@ export class Funcity {
         'https://t0.tianditu.gov.cn/cia_c/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=cia&STYLE=default&TILEMATRIXSET=w&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&tk=0e018e8c8af00c9073d72c6e4def7729',
       showText: true,
       effects: [
-        {
-          type: 'pic',
-          config: {
-            sourceUrl:
-              'http://10.0.3.243:60034/version-test/cityScene/1407971045/3c6d2d9f-770d-4b34-819e-fb22352d27bc.jpg',
-            isaddNormal: true
-          }
-        },
+        // {
+        //   type: 'pic',
+        //   config: {
+        //     sourceUrl:
+        //       'http://10.0.3.243:60034/version-test/cityScene/1407971045/3c6d2d9f-770d-4b34-819e-fb22352d27bc.jpg',
+        //     isaddNormal: true
+        //   }
+        // },
         {
           type: 'pointArea',
           config: {
@@ -158,13 +158,18 @@ export class Funcity {
         {
           type: 'vec',
           config: {
-            landUrl: '',
-            seaUrl:
-              'http://10.0.3.243:60034/version-test/cityScene/1407968381/bottom_baf183f5-bdad-47e1-ae65-4b2c86523b7a.jpg',
-            landType: 'url', // pic or url
-            seaType: 'url', // pic or url
-            landcolor: '#00073B',
-            seacolor: '#062CBC',
+            land: {
+              url: '',
+              type: 'pic', // pic or color
+              color: '#ff0000',
+              opacity: 1
+            },
+            sea: {
+              url: '',
+              type: 'pic', // pic or color
+              color: '#0000ff',
+              opacity: 1
+            },
             isaddNormal: false
           }
         },

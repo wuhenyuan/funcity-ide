@@ -9,15 +9,18 @@ import {
   Mesh,
   Group,
   Vector2,
-  SRGBColorSpace
+  SRGBColorSpace,
+  LinearSRGBColorSpace
 } from 'three';
 import Atmosphere from './effects/atmosphere';
 import AtmosphereInner from './effects/atmosphereInner';
 import EarthCloud from './effects/cloud';
 import SphereLine from './effects/sphereLine';
 import PointArea from './effects/pointArea';
+import MaskMixStandardMaterial from './maskMixStandardMaterial';
 import earthPic from '../../../assets/texture/earth4k.png';
 import normalpic from '../../../assets/texture/earthnormal.jpg';
+// import ppp from '../../../assets/texture/level1FoamTexture.png';
 // 测试
 
 const LEVEL5X = 32;
@@ -35,7 +38,7 @@ export default class FtEarth extends BaseObject {
 
     this.config = config;
     // this.clock = new Clock();
-    this.normalTexture = new TextureLoader().load(normalpic);
+    this.normalTexture = this.getloader().load(normalpic);
     this.normalTexture.offset.x = 0.25;
     this.normalTexture.wrapS = RepeatWrapping;
     this.canvas = document.createElement('canvas');
@@ -180,74 +183,59 @@ export default class FtEarth extends BaseObject {
   }
 
   initVec(effconfig, index) {
-    this.creatVecMat(effconfig).then((mat) => {
-      const mesh = new Mesh(this.geometry, mat);
-      mesh.material.needsUpdate = true;
-      this.effects[`vecEffect${index}`] = { type: 'vec', object: mesh };
-      this.getObject3d().add(mesh);
-    });
+    const mat = this.creatVecMat(effconfig);
+    const mesh = new Mesh(this.geometry, mat);
+    mesh.material.needsUpdate = true;
+    this.effects[`vecEffect${index}`] = { type: 'vec', object: mesh };
+    this.getObject3d().add(mesh);
   }
 
-  creatVecMat() {
-    return new Promise((reslove) => {
-      const earthImg = new Image();
-      earthImg.src = earthPic;
-      earthImg.onload = () => {
-        const earthtexture = earthImg;
-        const ancherCanvas = document.createElement('canvas');
-        console.log(earthtexture.width, earthtexture.height);
-        ancherCanvas.width = earthtexture.width;
-        ancherCanvas.height = earthtexture.height;
-        const anchorcontext = ancherCanvas.getContext('2d');
-        anchorcontext.drawImage(earthtexture, 0, 0, earthtexture.width, earthtexture.height);
-        const data = anchorcontext.getImageData(0, 0, ancherCanvas.width, ancherCanvas.height);
-        const dLength = ancherCanvas.width * ancherCanvas.height;
-        const { seacolor } = this.config;
-        const { landcolor } = this.config;
-        const seargb = [
-          parseInt(seacolor.slice(1, 3), 16),
-          parseInt(seacolor.slice(3, 5), 16),
-          parseInt(seacolor.slice(5, 7), 16)
-        ];
-        const landrgb = [
-          parseInt(landcolor.slice(1, 3), 16),
-          parseInt(landcolor.slice(3, 5), 16),
-          parseInt(landcolor.slice(5, 7), 16)
-        ];
+  creatVecMat(effconfig) {
+    const maskTex = this.getloader().load(earthPic); // 黑白
+    maskTex.offset.x = 0.25;
+    maskTex.colorSpace = LinearSRGBColorSpace;
 
-        for (let i = 0; i < dLength; i += 1) {
-          for (let numi = 0; numi < 3; numi += 1) {
-            if (data.data[i * 4 + numi] > 127) {
-              data.data[i * 4 + numi] = landrgb[numi];
-            } else {
-              data.data[i * 4 + numi] = seargb[numi];
-            }
-          }
-        }
-        anchorcontext.putImageData(data, 0, 0);
+    const blackTex = this.getloader().load(effconfig.sea.url); // 黑侧
+    const whiteTex = this.getloader().load(effconfig.land.url); // 白侧
+    // 如果有 sRGB 贴图，记得：
+    // blackTex.encoding = THREE.sRGBEncoding;
+    // whiteTex.encoding = THREE.sRGBEncoding;
 
-        const texture = new TextureLoader().load(ancherCanvas.toDataURL('image/jpg', 1));
-        texture.colorSpace = SRGBColorSpace;
-        texture.offset.x = 0.25;
-        texture.wrapS = RepeatWrapping;
-        const mat = new MeshStandardMaterial({
-          map: texture,
-          transparent: true
-          // emissiveMap: texture
-        });
-        if (this.config.isaddNormal) {
-          mat.normalMap = this.normalTexture;
-        }
-        reslove(mat);
-      };
+    return new MaskMixStandardMaterial({
+      maskMap: maskTex,
+      maskChannel: 'r',
+      threshold: 0.5,
+      softness: 0.03,
+      invert: false,
+
+      blackMap: effconfig.sea.url ? blackTex : null, // 若不传则用 blackColor
+      blackColor: effconfig.sea.color,
+      blackSRGB: true,
+
+      whiteMap: effconfig.land.url ? whiteTex : null, // 若不传则用 whiteColor
+      whiteColor: effconfig.land.color,
+      whiteSRGB: true,
+
+      roughness: 0.7,
+      metalness: 0.0 // 其它标准材质属性照常用
     });
+    // return new MeshStandardMaterial({
+    //   map: maskTex,
+    //   roughness: 0.7,
+    //   metalness: 0.0 // 其它标准材质属性照常用
+    // });
+
+    // 运行时切换：颜色 / 贴图
+    // mat.blackMap = null; // 改成只用颜色
+    // mat.setBlackColor('#445566');
+    // mat.whiteMap = whiteTex;
   }
 
   creatLevel4Mat(config) {
     const effectConfig = config || this.config;
     return new Promise((reslove) => {
       this.drawCavans(effectConfig).then((url) => {
-        const texture = new TextureLoader().load(url);
+        const texture = this.getloader().load(url);
         texture.colorSpace = SRGBColorSpace;
         texture.offset.x = 0.25;
         texture.wrapS = RepeatWrapping;
@@ -266,7 +254,7 @@ export default class FtEarth extends BaseObject {
   }
 
   creatPicMat(config) {
-    const texture = new TextureLoader().load(config.sourceUrl);
+    const texture = this.getloader().load(config.sourceUrl);
     texture.colorSpace = SRGBColorSpace;
     texture.offset.x = 0.25;
     texture.wrapS = RepeatWrapping;
@@ -462,6 +450,14 @@ export default class FtEarth extends BaseObject {
         reslove({ img: curimg, ...tile });
       };
     });
+  }
+
+  getloader() {
+    if (this.loader) {
+      return this.loader;
+    }
+    this.loader = new TextureLoader();
+    return this.loader;
   }
 
   _animation() {
