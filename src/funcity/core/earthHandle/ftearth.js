@@ -41,14 +41,9 @@ export default class FtEarth extends BaseObject {
     this.canvas = document.createElement('canvas');
     this.geometry = new SphereGeometry(150000, 64, 32);
     this._createGroup();
-    this.earthMesh = new Mesh(this.geometry, this.material);
-    this.earthMesh.name = 'earthSphere';
-    this.getObject3d().add(this.earthMesh);
+    this.initEffects();
     this.getObject3d().position.set(0, 0, -180000);
     this.atmosphereMeshName = ['glowMeshInner', 'glowOutMeshInner', 'glowOutMesh', 'glowMesh'];
-    this.initEarth();
-    this.initEffects();
-    // 区域线group
     this.rotateOffset = new Vector2(0, 0);
     window.earth = this;
   }
@@ -67,36 +62,52 @@ export default class FtEarth extends BaseObject {
           case 'cloud':
             this.initCloud(effect.config, index);
             break;
-
+          case 'pic':
+            this.initPic(effect.config, index);
+            break;
+          case 'tile':
+            this.initTile(effect.config, index);
+            break;
+          case 'vec':
+            this.initVec(effect.config, index);
+            break;
           default:
             break;
         }
       });
     }
+    this.initAtmosphere();
   }
 
-  initEarth() {
-    switch (this.config.type) {
-      case 'tile':
-        this.creatLevel4Mat().then((mat) => {
-          this.earthMesh.material = mat;
-          this.earthMesh.material.needsUpdate = true;
-        });
-        break;
-      case 'vec':
-        this.creatVecMat().then((mat) => {
-          this.earthMesh.material = mat;
-          this.earthMesh.material.needsUpdate = true;
-        });
-        break;
-      case 'pic':
-        this.earthMesh.material = this.creatPicMat();
-        this.earthMesh.material.needsUpdate = true;
-        break;
-      default:
-        break;
-    }
-    this.initAtmosphere();
+  // initEarth() {
+  //   switch (this.config.type) {
+  //     case 'tile':
+  //       this.creatLevel4Mat().then((mat) => {
+  //         this.earthMesh.material = mat;
+  //         this.earthMesh.material.needsUpdate = true;
+  //       });
+  //       break;
+  //     case 'vec':
+  //       this.creatVecMat().then((mat) => {
+  //         this.earthMesh.material = mat;
+  //         this.earthMesh.material.needsUpdate = true;
+  //       });
+  //       break;
+  //     case 'pic':
+  //       this.earthMesh.material = this.creatPicMat();
+  //       this.earthMesh.material.needsUpdate = true;
+  //       break;
+  //     default:
+  //       break;
+  //   }
+  // }
+
+  initPic(effconfig, index) {
+    const material = this.creatPicMat(effconfig);
+    const mesh = new Mesh(this.geometry, material);
+    mesh.material.needsUpdate = true;
+    this.effects[`picEffect${index}`] = { type: 'pic', object: mesh };
+    this.getObject3d().add(mesh);
   }
 
   initArea(effconfig, index) {
@@ -152,10 +163,29 @@ export default class FtEarth extends BaseObject {
       radius: effconfig.radius,
       cloudUrl: effconfig.cloudUrl,
       speed: effconfig.speed,
-      opacity: effconfig.opacity
+      opacity: effconfig.opacity,
+      direction: effconfig.direction || 0
     });
     this.effects[`cloud${index}`] = { type: 'cloud', object: cloud };
     this.getObject3d().add(cloud.cloud);
+  }
+
+  initTile(effconfig, index) {
+    this.creatLevel4Mat(effconfig).then((mat) => {
+      const mesh = new Mesh(this.geometry, mat);
+      mesh.material.needsUpdate = true;
+      this.effects[`tileEffect${index}`] = { type: 'tile', object: mesh };
+      this.getObject3d().add(mesh);
+    });
+  }
+
+  initVec(effconfig, index) {
+    this.creatVecMat(effconfig).then((mat) => {
+      const mesh = new Mesh(this.geometry, mat);
+      mesh.material.needsUpdate = true;
+      this.effects[`vecEffect${index}`] = { type: 'vec', object: mesh };
+      this.getObject3d().add(mesh);
+    });
   }
 
   creatVecMat() {
@@ -213,10 +243,10 @@ export default class FtEarth extends BaseObject {
     });
   }
 
-  creatLevel4Mat() {
+  creatLevel4Mat(config) {
+    const effectConfig = config || this.config;
     return new Promise((reslove) => {
-      this.drawCavans().then((url) => {
-        console.log(url);
+      this.drawCavans(effectConfig).then((url) => {
         const texture = new TextureLoader().load(url);
         texture.colorSpace = SRGBColorSpace;
         texture.offset.x = 0.25;
@@ -226,7 +256,7 @@ export default class FtEarth extends BaseObject {
           transparent: true
           // emissiveMap: texture
         });
-        if (this.config.isaddNormal) {
+        if (effectConfig.isaddNormal) {
           console.log(this.normalTexture);
           mat.normalMap = this.normalTexture;
         }
@@ -235,8 +265,8 @@ export default class FtEarth extends BaseObject {
     });
   }
 
-  creatPicMat() {
-    const texture = new TextureLoader().load(this.config.sourceUrl);
+  creatPicMat(config) {
+    const texture = new TextureLoader().load(config.sourceUrl);
     texture.colorSpace = SRGBColorSpace;
     texture.offset.x = 0.25;
     texture.wrapS = RepeatWrapping;
@@ -246,18 +276,32 @@ export default class FtEarth extends BaseObject {
       // emissiveMap: texture
     });
 
-    if (this.config.isaddNormal) {
+    if (config.isaddNormal) {
       mat.normalMap = this.normalTexture;
     }
     return mat;
   }
 
-  drawCavans() {
+  drawCavans(config) {
+    const effectConfig = config || this.config;
+
     return new Promise((reslove) => {
+      // 检查sourceUrl是否存在
+      if (!effectConfig.sourceUrl) {
+        console.warn('No sourceUrl provided for tile earth');
+        const curCanvas = this.canvas;
+        curCanvas.width = 256 * LEVEL5X;
+        curCanvas.height = 256 * LEVEL5Y;
+        const ctx = curCanvas.getContext('2d');
+        ctx.clearRect(0, 0, curCanvas.width, curCanvas.height);
+        reslove(curCanvas.toDataURL('image/jpg', 1));
+        return;
+      }
+
       const tilePromiseList = [];
       for (let xindex = 0; xindex < LEVEL5X; xindex += 1) {
         for (let yindex = 0; yindex < LEVEL5Y; yindex += 1) {
-          const url = this.config.sourceUrl
+          const url = effectConfig.sourceUrl
             .replace('{x}', xindex)
             .replace('{y}', yindex)
             .replace('{z}', 5);
@@ -275,7 +319,7 @@ export default class FtEarth extends BaseObject {
       curCanvas.width = 256 * LEVEL5X;
       curCanvas.height = 256 * LEVEL5Y;
       const filterString =
-        this.config.canvasFilter ||
+        effectConfig.canvasFilter ||
         'sepia(0%) brightness(100%) invert(0%) saturate(151%) hue-rotate(0deg) contrast(84%)';
       Promise.all(tilePromiseList).then((res) => {
         const ctx = curCanvas.getContext('2d');
@@ -285,8 +329,8 @@ export default class FtEarth extends BaseObject {
         res.forEach((tile) => {
           ctx.drawImage(tile.img, tile.xindex * 256, tile.yindex * 256);
         });
-        if (this.config.showText && this.config.texturl) {
-          FtEarth.addText(4, this.config.texturl).then((textres) => {
+        if (effectConfig.showText && effectConfig.texturl) {
+          FtEarth.addText(4, effectConfig.texturl).then((textres) => {
             textres.forEach((texttile) => {
               // const props = [
               //   texttile.img,
