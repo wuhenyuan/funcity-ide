@@ -11,7 +11,7 @@ import { SceneContext } from './sceneContext';
 import { Service } from './service';
 import { Signal } from './signal';
 
-type Tickable = { onTick(any) };
+type Tickable = { onTick(deltaTime: number): void };
 
 export const defineEnginePlugin = createDefineFactory<Engine>();
 
@@ -26,26 +26,26 @@ export class Engine {
   private _currentTime = 0;
   private _services = new Map<string, Service>();
   private _isRunning = false;
-  private _startedEntity = new WeakSet();
-  private _initedEntity = new WeakSet();
   private _tickables: Set<Tickable> = new Set();
   private _root: Object3D = new Object3D();
-  private _needUpdateTickable = true;
   private _watchTreeDirtHandler;
   private _frameCount = 0;
+  private _needActivateList: Object3D[] = [];
 
-  private _pluginMnager = new PluginManager<Engine>();
+  private _pluginManager = new PluginManager<Engine>();
 
   public timeScale = 1;
 
   public userData = {} as Record<string, any>;
 
-  public readonly onTickSignal = new Signal<number>();
   public readonly onReadySignal = new Signal();
   public readonly onPreTickSignal = new Signal<number>();
+  public readonly onTickSignal = new Signal<number>();
   public readonly onPostTickSignal = new Signal<number>();
-  public readonly onEntityActivateSignal = new Signal<Entity>();
+  public readonly onEntityInitedSignal = new Signal<Entity>();
   public readonly onEntityStartedSignal = new Signal<Entity>();
+  public readonly onEntityEnterTree = new Signal<Entity>();
+  public readonly onEntityLeaveTree = new Signal<Entity>();
   public readonly onDisposeSignal = new Signal();
 
   get currentTime() {
@@ -65,6 +65,7 @@ export class Engine {
   }
 
   constructor(root?: Object3D) {
+    Engine.current = this;
     if (!root) {
       root = new Object3D();
     }
@@ -72,11 +73,11 @@ export class Engine {
   }
 
   use(plugin: Plugin<Engine>) {
-    return this._pluginMnager.use(plugin);
+    return this._pluginManager.use(plugin);
   }
 
   get pluginsManager() {
-    return this._pluginMnager;
+    return this._pluginManager;
   }
 
   /**
@@ -95,23 +96,42 @@ export class Engine {
       this._watchTreeDirtHandler();
     }
 
-    this._watchTreeDirtHandler = watchTreeDirty(root, (obj) => {
-      this._onObjectEnterTree(obj);
+    this._watchTreeDirtHandler = watchTreeDirty(root, (obj, type) => {
+      this._onSceneDirty(obj, type);
     });
     ownAction(this, this._watchTreeDirtHandler);
   }
 
-  private _onObjectEnterTree(entity: Object3D) {
-    this._needUpdateTickable = true;
+  private _onSceneDirty(entity: Object3D, type: 'enter' | 'leave') {
+    if (type === 'enter') {
+      SceneGraphWalker.traversePreOrder(entity, (obj) => {
+        if (!isEntity(obj)) return;
 
-    SceneGraphWalker.traversePreOrder(entity, (obj) => {
-      if (!isEntity(obj)) return;
-      obj._engine = this;
-    });
+        obj._engine = this;
+        this.onEntityEnterTree.emit(obj);
 
-    if (isEntity(entity) && this._isRunning) {
-      // @ts-ignore
-      this._activateEntityTree(entity);
+        // 收集 tickable
+        if (isTickable(obj)) this._tickables.add(obj);
+        for (let component of obj.getComponents()) {
+          if (isTickable(component)) this._tickables.add(component);
+        }
+      });
+
+      if (isEntity(entity) && this._isRunning) {
+        // 动态添加的 Entity 会在下一帧的 tick 开始时激活 (onInit 和 onStart)
+        this._needActivateList.push(entity);
+      }
+    } else if (type === 'leave') {
+      if (isEntity(entity)) this.onEntityLeaveTree.emit(entity);
+
+      SceneGraphWalker.traversePreOrder(entity, (obj) => {
+        if (!isEntity(obj)) return;
+        
+        if (isTickable(obj)) this._tickables.delete(obj);
+        for (let component of obj.getComponents()) {
+          if (isTickable(component)) this._tickables.delete(component);
+        }
+      });
     }
   }
 
@@ -120,9 +140,7 @@ export class Engine {
     this._isRunning = true;
     Engine.current = this;
 
-    this._pluginMnager.installAll(this);
-
-    this._activateEntityTree(this.root);
+    this._pluginManager.installAll(this);
 
     if (autoTick) {
       const animation = () => {
@@ -138,6 +156,8 @@ export class Engine {
     this._services.forEach((service) => {
       service.onStart?.(this);
     });
+
+    this._activateEntityTree(this.root);
 
     this.onReadySignal.emit();
   }
@@ -158,16 +178,19 @@ export class Engine {
     this._lastTime = now;
     this._currentTime += deltaTime;
 
+    // 处理动态添加的 Entity 的激活 (onInit 和 onStart)
+    // 这些 Entity 在上一帧被添加到场景树中，现在在帧循环的固定时间点激活
+    this._needActivateList.forEach((entity) => {
+      this._activateEntityTree(entity);
+    });
+    this._needActivateList.length = 0;
+
     //- 广播tick
     this.onPreTickSignal.emit(deltaTime);
 
     this._services.forEach((service) => {
       service.onTick?.(deltaTime, this);
     });
-    if (this._needUpdateTickable) {
-      this._needUpdateTickable = false;
-      this._tickables = scanTickabes(this.root);
-    }
 
     this.onTickSignal.emit(deltaTime);
     this._tickables.forEach((e) => e.onTick?.(deltaTime));
@@ -175,11 +198,12 @@ export class Engine {
   }
 
   dispose() {
-    this._pluginMnager.uninstallAll(this);
+    this._pluginManager.uninstallAll(this);
     this._services.forEach((service) => {
       dispose(service);
     });
     this._services.clear();
+    this._tickables.clear();
     SceneGraphWalker.traversePostOrder(this.root, (entity) => {
       // @ts-ignore
       dispose(entity);
@@ -243,47 +267,30 @@ export class Engine {
     // 广播 init
     entityList.forEach((entity) => {
       if (!isEntity(entity)) return;
-      if (this._initedEntity.has(entity)) return;
+      if (entity._inited) return;
 
-      this._initedEntity.add(entity);
-      entity.onInit?.(entity.userData?.initData);
+      entity.onInit?.(entity.userData?.__initData__);
+      entity.getComponents().forEach((component) => {
+        component.onInit?.();
+      });
+
+      entity._inited = true;
+      this.onEntityInitedSignal.emit(entity);
     });
 
     // 广播 start
     entityList.forEach((entity) => {
       if (!isEntity(entity)) return;
-      if (this._startedEntity.has(entity)) return;
+      if (entity._started) return;
 
-      this._startedEntity.add(entity);
       entity.onStart?.();
       entity.getComponents().forEach((component) => {
         component.onStart?.();
       });
-      entity._started = true;
 
-      this.onEntityActivateSignal.emit(entity);
+      entity._started = true;
+      this.onEntityStartedSignal.emit(entity);
+      entity.onStarted.emit();
     });
   }
-}
-
-/**
- * 遍历场景树收集可执行对象
- * */
-function scanTickabes(root: Object3D) {
-  let result = new Set<Tickable>();
-
-  SceneGraphWalker.traversePreOrder(root, (item) => {
-    if (isEntity(item)) {
-      let entity = item as Entity;
-      if (isTickable(entity)) {
-        result.add(entity);
-      }
-      for (let component of entity.getComponents()) {
-        if (isTickable(component)) {
-          result.add(component);
-        }
-      }
-    }
-  });
-  return result;
 }

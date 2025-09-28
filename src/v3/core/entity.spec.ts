@@ -44,9 +44,10 @@ describe('实体测试', () => {
 
     scene.add(testEntity);
 
+    vi.advanceTimersByTime(2000);
+
     expect(onStartSpy).toHaveBeenCalled();
 
-    vi.advanceTimersByTime(2000);
     expect(onTickSpy.mock.calls.length).greaterThan(5);
     expect(onTickSpy).toHaveBeenCalled();
 

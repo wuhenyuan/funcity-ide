@@ -1,51 +1,60 @@
-import { Object3D } from 'three'
-import { makeSceneDirty } from '../utils/sceneUtils'
-import { getClassName, getObjClassName, setClassName } from './classDB'
-import { EntityComponent } from './component'
-import { Engine } from './engine'
+import { Object3D } from 'three';
+import { makeSceneDirty } from '../utils/sceneUtils';
+import { getClassName, getObjClassName, setClassName } from './classDB';
+import { EntityComponent } from './component';
+import { Engine } from './engine';
+import { getOwnedDisposables } from './disposable';
+import { Signal } from './signal';
 
 type ComponentClass = new (...any) => EntityComponent;
 
 export class Entity extends Object3D {
+  // 静态代码块
   static {
     setClassName(Entity, 'Entity');
   }
 
+  // 静态方法
   static isEntity(obj) {
     return obj instanceof Entity;
   }
 
+  // 静态属性
+  static?: boolean | undefined;
+
+  // 实体标识
+  readonly isEntity = true;
+
+  // 状态管理
   private _components = [] as EntityComponent[];
   private _componentsDirty = true;
   private _componentsCache: Record<string, EntityComponent>;
   _engine: Engine | null = null;
   _started = false;
+  _inited = false;
 
-  readonly isEntity = true;
-
-  getEngine() {
-    return this._engine || Engine.current;
-  }
-  static?: boolean | undefined;
-
+  // 标签系统
   tags = new Set<string>();
+
+  // 事件和Promise
+  public readonly onStarted = new Signal();
+  public readonly startedPromise = new Promise((resolve) => {
+    if (this.isStarted) {
+      resolve(this);
+    } else {
+      this.onStarted.addOnce(() => resolve(this));
+    }
+  });
 
   constructor() {
     super();
     this.addEventListener('added', this._onAdd);
+    this.addEventListener('removed', this._onRemove);
   }
 
-  // 抽象生命周期函数
-  /** 初始化和序列化后调用, 此时engine可用 */
-  onInit?(jsonData: any);
-  /** 添加到场景后调用 */
-  onStart?();
-  /** 每帧调用 */
-  onTick?(deltaTime: number);
-  /** 销毁时调用 */
-  onDispose?();
-  /** 序列化保存时调用,需要返回一个序列化数据. 反序列化的时候会传入到onInit 中 */
-  onSave?();
+  get isStarted() {
+    return this._started;
+  }
 
   get components(): Record<string, EntityComponent> {
     if (this._componentsDirty) {
@@ -63,6 +72,22 @@ export class Entity extends Object3D {
       }, {} as Record<string, EntityComponent>);
     }
     return this._componentsCache;
+  }
+
+  // 抽象生命周期函数
+  /** 初始化和序列化后调用, 此时engine可用 */
+  onInit?(jsonData: any);
+  /** 添加到场景后调用 */
+  onStart?();
+  /** 每帧调用 */
+  onTick?(deltaTime: number);
+  /** 销毁时调用 */
+  onDispose?();
+  /** 序列化保存时调用,需要返回一个序列化数据. 反序列化的时候会传入到onInit 中 */
+  onSave?();
+
+  getEngine() {
+    return this._engine || Engine.current;
   }
 
   getComponents() {
@@ -121,7 +146,6 @@ export class Entity extends Object3D {
         component.onStart?.call(component);
       });
     }
-    makeSceneDirty(this);
   }
 
   removeComponent(component: EntityComponent) {
@@ -138,11 +162,16 @@ export class Entity extends Object3D {
     this.onDispose?.();
 
     this.removeEventListener('added', this._onAdd);
+    this.removeEventListener('removed', this._onRemove);
     this._components.forEach((c) => this.removeComponent(c));
     this.removeFromParent();
   }
 
   _onAdd() {
-    makeSceneDirty(this);
+    makeSceneDirty(this, 'enter');
+  }
+
+  _onRemove() {
+    makeSceneDirty(this, 'leave');
   }
 }

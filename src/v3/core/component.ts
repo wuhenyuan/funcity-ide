@@ -6,6 +6,7 @@ export abstract class EntityComponent {
   engine: Engine;
   isDisposed = false;
 
+  onInit?(): void;
   onStart?(): void;
   onTick?(deltaTime: number): void;
   onDispose?(): void;

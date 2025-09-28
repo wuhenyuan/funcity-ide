@@ -78,6 +78,16 @@ export class Signal<T = void> {
   }
 
   /**
+   * 将 Signal 转换为 Promise，在下一次触发时 resolve。
+   * @returns 一个 Promise，在信号下一次触发时 resolve。
+   */
+  toPromise(): Promise<T> {
+    return new Promise<T>((resolve) => {
+      this.addOnce(resolve);
+    });
+  }
+
+  /**
    * 清理所有资源，使 Signal 失效。
    */
   dispose(): void {
