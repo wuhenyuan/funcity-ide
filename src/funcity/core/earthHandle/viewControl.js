@@ -64,6 +64,19 @@ export default class FtEarthViewControl {
     this.map.setBearing(curbearing * targetScale);
   }
 
+  toggleLayerSafely(layerId, visible) {
+    try {
+      const lh = this.viewer?.funcity?.layerHandler;
+      if (!lh?.toggleLayer) {
+        console.warn('[FtEarthViewControl] layerHandler.toggleLayer 不可用');
+        return;
+      }
+      lh.toggleLayer({ id: layerId }, visible);
+    } catch (err) {
+      console.error('[FtEarthViewControl] 切换图层出错:', err);
+    }
+  }
+
   // 只在“跨过阈值 6”时切换模式并批量改视图，避免每一帧重复改动
   updateView() {
     const curzoom = this.curZoom;
@@ -77,6 +90,12 @@ export default class FtEarthViewControl {
       tiles.forEach((t) => {
         if (t?.options?.tileType === 'baseMap') t.tileLayer.group.visible = true;
       });
+      Object.keys(this.viewer.funcity?.layerHandler?.curLayers || {})
+        .slice(2)
+        .forEach((id) => {
+          this.toggleLayerSafely(Number(id), true); // 逐个关闭
+        });
+
       this.map.setOptions({ draggable: true });
       this.curstate = 'tile';
     } else {
@@ -90,7 +109,11 @@ export default class FtEarthViewControl {
       this.map.setPitch(0);
 
       this.earth.show();
-
+      Object.keys(this.viewer.funcity?.layerHandler?.curLayers || {})
+        .slice(2)
+        .forEach((id) => {
+          this.toggleLayerSafely(Number(id), false); // 逐个关闭
+        });
       const curcenter = this.curPosition;
       const lon = curcenter.x ?? curcenter.lng ?? curcenter[0];
       const lat = curcenter.y ?? curcenter.lat ?? curcenter[1];
