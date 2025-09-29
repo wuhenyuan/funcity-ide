@@ -237,6 +237,7 @@ export default class Building3DStandardMaterial extends THREE.MeshStandardMateri
 
   // --------- 着色器注入 ----------
   onBeforeCompile(shader) {
+    super.onBeforeCompile(shader);
     // 1) 合并 uniforms
     Object.assign(shader.uniforms, this.userData._u);
 

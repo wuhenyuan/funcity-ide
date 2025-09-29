@@ -26,7 +26,6 @@ import {
   PlaneGeometry,
   Vector3,
   Matrix4,
-  AmbientLight,
   TextureLoader,
   RedFormat,
   LinearFilter,
@@ -70,7 +69,7 @@ import turbulencePng from '@/assets/clouds/turbulence.png';
 import stbnBin from '@/assets/clouds/stbn.bin';
 import starsBin from '@/assets/atmosphere/stars.bin';
 // import { GUI } from 'three/examples/jsm/libs/lil-gui.module.min';
-
+import { patchMeshStandardMaterial } from '@/utils/material';
 // import { initCloudsGui } from './gui';
 import Stars from './Stars';
 
@@ -158,12 +157,14 @@ const params = {
   }
 };
 
-const LIGHTING_MASK_LAYER = 50;
+const LIGHTING_MASK_LAYER = 10;
 const DefaultCenter = [112.113049, 23.498568, 0];
 
 class CityRenderer {
   constructor(viewer, options) {
     this.viewer = viewer;
+    patchMeshStandardMaterial();
+    // this.options = params;
     this.options = options || {};
     this.threeLayer = viewer.threeLayer;
     this.map = viewer.map;
@@ -180,6 +181,7 @@ class CityRenderer {
       worldToECEFMatrix: new Matrix4(),
       inertialToECEFMatrix: new Matrix4()
     };
+    this.testOffset = new Vector3(0, 0, 0);
     this.init();
   }
 
@@ -261,6 +263,7 @@ class CityRenderer {
     const skyLight = new SkyLightProbe();
     this.skyLight = skyLight;
     scene.add(skyLight);
+    // skyLight.visible = false;
 
     // SunDirectionalLight computes sunlight transmittance to its target position.
     const sunLight = new SunDirectionalLight({ distance: 3000 });
@@ -279,12 +282,12 @@ class CityRenderer {
     sunLight.shadow.camera.far = 4000;
     sunLight.shadow.mapSize.width = 8192 * 2;
     sunLight.shadow.mapSize.height = 8192 * 2;
-    sunLight.shadow.bias = 0.00001;
+    sunLight.shadow.bias = -0.0002;
     scene.add(sunLight);
     scene.add(sunLight.target);
 
-    this.ambientLight = new AmbientLight(0xffffff, 0.1); // 创建环境光
-    scene.add(this.ambientLight);
+    // this.ambientLight = new AmbientLight(0xffffff, 0.1); // 创建环境光
+    // scene.add(this.ambientLight);
 
     const group = new Group();
     this.group = group;
@@ -302,7 +305,7 @@ class CityRenderer {
     // Use floating-point render buffer, as radiance/luminance is stored here.
     const composer = new EffectComposer(renderer, {
       frameBufferType: HalfFloatType,
-      multisampling: 8
+      multisampling: 4
     });
     this.composer = composer;
     composer.addPass(new RenderPass(scene, camera));
@@ -414,8 +417,13 @@ class CityRenderer {
     this.threeLayer.getRenderer().renderScene = () => {
       this.camera.near = this.map.cameraNear;
       this.camera.far = this.map.cameraFar;
-      this.atmospherePass.fullscreenMaterial.uniforms.cameraFar.value = this.map.cameraFar;
-      this.atmospherePass.fullscreenMaterial.uniforms.cameraNear.value = this.map.cameraNear;
+      this.atmospherePass.fullscreenMaterial.uniforms.cameraFar.value =
+        this.map.cameraFar - this.testOffset.y;
+      this.atmospherePass.fullscreenMaterial.uniforms.cameraNear.value =
+        this.map.cameraNear - this.testOffset.x;
+      // if (this.lightingMaskPass) {
+      //   this.lightingMaskPass.depthMaskMaterial.copyCameraSettings(camera)
+      // }
       this.threeLayer.getRenderer()._syncCamera();
       this.autoUpdateTimeOfDay();
       this.render();
@@ -846,9 +854,13 @@ class CityRenderer {
   //     });
   //   }
 
-  //   setTimeout(() => {
-  //     initCloudsGui(this.clouds);
-  //   }, 3000);
+  //   // setTimeout(() => {
+  //   //   initCloudsGui(this.clouds);
+  //   // }, 3000);
+
+  //   const offsetFolder = gui.addFolder(`cameraOffset`);
+  //   offsetFolder.add(this.testOffset, 'x', -80000, 80000).onChange(() => {});
+  //   offsetFolder.add(this.testOffset, 'y', -80000, 80000).onChange(() => {});
   // }
 
   dateChange() {

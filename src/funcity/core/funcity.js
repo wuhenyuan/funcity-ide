@@ -6,7 +6,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-11-29 15:54:21
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2025-09-22 11:40:01
+ * @LastEditTime: 2025-09-26 17:42:59
  * @Description:Funcity 根模块，用于挂载各个组件
  */
 /* eslint-disable class-methods-use-this */
@@ -318,6 +318,7 @@ export class Funcity {
         atmosphere: threeConfig.atmosphere,
         skyCloud: threeConfig.skyCloud
       });
+      this.envManager.skyType = config.skyType;
 
       this.lightHandler = new LightHandler(viewer, threeConfig.lights);
       this.layerClickHandle = new LayerClickHandle(viewer);

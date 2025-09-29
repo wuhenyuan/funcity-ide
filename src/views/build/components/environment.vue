@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-31 14:20:50
- * @LastEditTime: 2024-11-06 11:39:33
+ * @LastEditTime: 2025-09-25 14:36:16
  * @LastEditors: chris.c Chris.C@frontop.cn
  * @Description: 场景设置
  * @FilePath: \funcity-ide\src\views\build\components\environment.vue
@@ -458,6 +458,9 @@ const handleChange = (item, subItem, name) => {
             key: item,
             value: state[name][item]
           });
+          window.viewer.funcity.cityRenderer.sunLight.target.position.copy(
+            window.viewer.threeLayer.coordinateToVector3(state[name][item][0].center)
+          );
         }
       } else if (name !== 'options') {
         const model = subItem ? state[name][item.model][subItem.model] : state[name][item.model];
@@ -502,6 +505,9 @@ const getCameraView = (type) => {
         };
       }
       window.fteEditor.communication('setDefaultView', state.viewsConfig.roams[0]);
+      window.viewer.funcity.cityRenderer.sunLight.target.position.copy(
+        window.viewer.threeLayer.coordinateToVector3(state.viewsConfig.roams[0].center)
+      );
       handleUpdate();
     });
   }
