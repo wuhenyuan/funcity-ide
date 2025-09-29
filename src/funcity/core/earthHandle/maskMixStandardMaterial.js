@@ -14,14 +14,17 @@ export default class MaskMixStandardMaterial extends THREE.MeshStandardMaterial 
    *
    * @param {THREE.Texture} [params.blackMap]       黑侧贴图（可空）
    * @param {THREE.Color|number|string} [params.blackColor=0x000000] 黑侧颜色（当无贴图时用）
+   * @param {number} [params.blackOpacity=1]        黑侧透明度
    * @param {boolean} [params.blackSRGB=true]       黑侧贴图是否为 sRGB 颜色
    *
    * @param {THREE.Texture} [params.whiteMap]       白侧贴图（可空）
    * @param {THREE.Color|number|string} [params.whiteColor=0xffffff] 白侧颜色（当无贴图时用）
+   * @param {number} [params.whiteOpacity=1]        白侧透明度
    * @param {boolean} [params.whiteSRGB=true]       白侧贴图是否为 sRGB 颜色
    *
    * 其余标准材质参数同 MeshStandardMaterial
    */
+  // eslint-disable-next-line sonarjs/cognitive-complexity
   constructor(params = {}) {
     super(params);
 
@@ -41,10 +44,12 @@ export default class MaskMixStandardMaterial extends THREE.MeshStandardMaterial 
 
     this._blackMap = params.blackMap ?? null;
     this.blackColor = new THREE.Color(params.blackColor ?? 0x000000);
+    this.blackOpacity = params.blackOpacity && params.blackOpacity !== 0 ? params.blackOpacity : 1;
     this.blackSRGB = params.blackSRGB ?? true;
 
     this._whiteMap = params.whiteMap ?? null;
     this.whiteColor = new THREE.Color(params.whiteColor ?? 0xffffff);
+    this.whiteOpacity = params.whiteOpacity && params.whiteOpacity !== 0 ? params.whiteOpacity : 1;
     this.whiteSRGB = params.whiteSRGB ?? true;
 
     // uniforms 容器
@@ -57,10 +62,12 @@ export default class MaskMixStandardMaterial extends THREE.MeshStandardMaterial 
 
       uBlackMap: { value: this._blackMap },
       uBlackColor: { value: this.blackColor.clone() },
+      uBlackOpacity: { value: this.blackOpacity },
       uBlackSRGB: { value: this.blackSRGB ? 1 : 0 },
 
       uWhiteMap: { value: this._whiteMap },
       uWhiteColor: { value: this.whiteColor.clone() },
+      uWhiteOpacity: { value: this.whiteOpacity },
       uWhiteSRGB: { value: this.whiteSRGB ? 1 : 0 }
     };
 
@@ -124,6 +131,11 @@ export default class MaskMixStandardMaterial extends THREE.MeshStandardMaterial 
     if (this.userData._u) this.userData._u.uBlackColor.value.copy(this.blackColor);
   }
 
+  setBlackOpacity(o) {
+    this.blackOpacity = o;
+    if (this.userData._u) this.userData._u.uBlackOpacity.value = this.blackOpacity;
+  }
+
   setBlackSRGB(flag) {
     this.blackSRGB = !!flag;
     if (this.userData._u) this.userData._u.uBlackSRGB.value = this.blackSRGB ? 1 : 0;
@@ -132,6 +144,11 @@ export default class MaskMixStandardMaterial extends THREE.MeshStandardMaterial 
   setWhiteColor(c) {
     this.whiteColor.set(c);
     if (this.userData._u) this.userData._u.uWhiteColor.value.copy(this.whiteColor);
+  }
+
+  setWhiteOpacity(o) {
+    this.whiteOpacity = o;
+    if (this.userData._u) this.userData._u.uWhiteOpacity.value = this.whiteOpacity;
   }
 
   setWhiteSRGB(flag) {
@@ -164,10 +181,12 @@ export default class MaskMixStandardMaterial extends THREE.MeshStandardMaterial 
 
          uniform sampler2D uBlackMap;
          uniform vec3      uBlackColor;
+         uniform float     uBlackOpacity;
          uniform int       uBlackSRGB;
 
          uniform sampler2D uWhiteMap;
          uniform vec3      uWhiteColor;
+         uniform float     uWhiteOpacity;
          uniform int       uWhiteSRGB;
 
          // 简单的 sRGB→线性，若你的贴图 encoding 已在 JS 层设定，也可关掉
@@ -200,14 +219,17 @@ export default class MaskMixStandardMaterial extends THREE.MeshStandardMaterial 
             blackRGB = (uBlackSRGB==1) ? toLinear(texB) : texB;
           #endif
 
-          vec3 whiteRGB = uWhiteColor;
+          vec3 whiteRGB = uWhiteColor; 
           #if defined(USE_WHITE_TEX)
             vec3 texW = texture2D(uWhiteMap, vMapUv).rgb;
             whiteRGB = (uWhiteSRGB==1) ? toLinear(texW) : texW;
           #endif
 
+          vec4 blackColor = vec4(blackRGB, uBlackOpacity);
+          vec4 whiteColor = vec4(whiteRGB, uWhiteOpacity);
+
           // 3) 混合
-          vec4 mixedColor = vec4( mix(blackRGB, whiteRGB, t), 1.0 );
+          vec4 mixedColor =  mix(blackColor, whiteColor, t);
 
           // 4) 应用到标准流程（乘以 baseColor）
           diffuseColor = mixedColor;

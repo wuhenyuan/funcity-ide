@@ -61,8 +61,8 @@ export default class GeoPolygon {
     // }
     this.viewer.workerManager.register('building', BuildingWorker, { size: 'auto', weight: 2 });
     this.matbuilder = new TextureArrayToData3D(this.viewer.threeLayer.getThreeRenderer(), {
-      width: 1024, // 目标切片宽
-      height: 1024, // 目标切片高
+      width: 512, // 目标切片宽
+      height: 512, // 目标切片高
       fit: 'cover', // cover / containEdge / stretch
       storeSRGB: true // 输出是否保存为 sRGB 编码（颜色贴图时建议 true）
     });

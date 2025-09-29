@@ -162,15 +162,16 @@ export class Funcity {
               url: '',
               type: 'pic', // pic or color
               color: '#ff0000',
-              opacity: 1
+              opacity: 0.1
             },
             sea: {
               url: '',
               type: 'pic', // pic or color
               color: '#0000ff',
-              opacity: 1
+              opacity: 0.5
             },
-            isaddNormal: false
+            isaddNormal: false,
+            height: 0
           }
         },
         {

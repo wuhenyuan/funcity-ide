@@ -149,11 +149,15 @@ export default class TextureArrayToData3D {
           data.set(this.sliceBuffer, z * this.sliceBuffer.length);
         }
       }
+      inputs.forEach((tex) => {
+        if (tex) {
+          tex.dispose();
+        }
+      });
 
       this.renderer.setRenderTarget(prevTarget);
       this.renderer.setClearColor(prevClearColor, prevClearAlpha);
     }
-
     const volume = new THREE.Data3DTexture(data, this.W, this.H, D);
     volume.format = THREE.RGBAFormat;
     volume.type = THREE.UnsignedByteType;

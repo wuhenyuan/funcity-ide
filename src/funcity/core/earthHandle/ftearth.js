@@ -12,13 +12,18 @@ import {
   SRGBColorSpace,
   LinearSRGBColorSpace
 } from 'three';
+import { KTX2Loader } from 'three/examples/jsm/loaders/KTX2Loader.js';
+
 import Atmosphere from './effects/atmosphere';
 import AtmosphereInner from './effects/atmosphereInner';
 import EarthCloud from './effects/cloud';
 import SphereLine from './effects/sphereLine';
 import PointArea from './effects/pointArea';
 import MaskMixStandardMaterial from './maskMixStandardMaterial';
-import earthPic from '../../../assets/texture/earth4k.png';
+
+// eslint-disable-next-line import/no-unresolved
+// import earthPic from '../../../assets/texture/earth.ktx2?url';
+import earthPic from '../../../assets/texture/earth.jpg';
 import normalpic from '../../../assets/texture/earthnormal.jpg';
 // import ppp from '../../../assets/texture/level1FoamTexture.png';
 // 测试
@@ -27,15 +32,15 @@ const LEVEL5X = 32;
 const LEVEL5Y = 16;
 
 export default class FtEarth extends BaseObject {
-  constructor(config, map) {
+  constructor(config, viewer) {
     super();
     this._initOptions({
-      map,
+      map: viewer.map,
       earthConfig: config,
       bloom: false
     });
     this.effects = {};
-
+    this.viewer = viewer;
     this.config = config;
     // this.clock = new Clock();
     this.normalTexture = this.getloader().load(normalpic);
@@ -185,6 +190,8 @@ export default class FtEarth extends BaseObject {
   initVec(effconfig, index) {
     const mat = this.creatVecMat(effconfig);
     const mesh = new Mesh(this.geometry, mat);
+    const scale = (effconfig.height + 150000) / 150000;
+    mesh.scale.set(scale, scale, scale);
     mesh.material.needsUpdate = true;
     this.effects[`vecEffect${index}`] = { type: 'vec', object: mesh };
     this.getObject3d().add(mesh);
@@ -210,14 +217,17 @@ export default class FtEarth extends BaseObject {
 
       blackMap: effconfig.sea.url ? blackTex : null, // 若不传则用 blackColor
       blackColor: effconfig.sea.color,
+      blackOpacity: effconfig.sea.opacity,
       blackSRGB: true,
 
       whiteMap: effconfig.land.url ? whiteTex : null, // 若不传则用 whiteColor
       whiteColor: effconfig.land.color,
+      whiteOpacity: effconfig.land.opacity,
       whiteSRGB: true,
 
       roughness: 0.7,
-      metalness: 0.0 // 其它标准材质属性照常用
+      metalness: 0.0, // 其它标准材质属性照常用
+      transparent: true
     });
     // return new MeshStandardMaterial({
     //   map: maskTex,
@@ -452,12 +462,16 @@ export default class FtEarth extends BaseObject {
     });
   }
 
-  getloader() {
-    if (this.loader) {
-      return this.loader;
+  getloader(type = 'img') {
+    this.loader ??= new TextureLoader();
+
+    if (!this.ktxloader) {
+      this.ktxloader = new KTX2Loader()
+        .setTranscoderPath('/path/to/basis/') // 包含 basis_transcoder*.wasm / .js
+        .detectSupport(this.viewer.threeLayer.getThreeRenderer());
     }
-    this.loader = new TextureLoader();
-    return this.loader;
+
+    return type === 'img' ? this.loader : this.ktxloader;
   }
 
   _animation() {

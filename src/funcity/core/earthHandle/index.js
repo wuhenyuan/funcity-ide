@@ -18,7 +18,7 @@ export default class FtEarthHandle {
     //     'https://t0.tianditu.gov.cn/cia_c/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=cia&STYLE=default&TILEMATRIXSET=w&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&tk=0e018e8c8af00c9073d72c6e4def7729',
     //   showText: true
     // };
-    const earth = new FtEarth(config, this.map);
+    const earth = new FtEarth(config, this.viewer);
     this.earth = earth;
     this.viewer.threeLayer.addMesh(earth);
   }
