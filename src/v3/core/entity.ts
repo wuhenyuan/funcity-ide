@@ -3,7 +3,6 @@ import { makeSceneDirty } from '../utils/sceneUtils';
 import { getClassName, getObjClassName, setClassName } from './classDB';
 import { EntityComponent } from './component';
 import { Engine } from './engine';
-import { getOwnedDisposables } from './disposable';
 import { Signal } from './signal';
 
 type ComponentClass = new (...any) => EntityComponent;
@@ -33,11 +32,15 @@ export class Entity extends Object3D {
   _started = false;
   _inited = false;
 
+  private _cachedParent: Object3D | null = null;
+
   // 标签系统
   tags = new Set<string>();
 
   // 事件和Promise
   public readonly onStarted = new Signal();
+  public readonly onComponentAdded = new Signal<EntityComponent>();
+  public readonly onComponentRemoved = new Signal<EntityComponent>();
   public readonly startedPromise = new Promise((resolve) => {
     if (this.isStarted) {
       resolve(this);
@@ -141,6 +144,10 @@ export class Entity extends Object3D {
       this._components.push(component);
     }
 
+    components.forEach((component) => {
+      this.onComponentAdded.emit(component);
+    });
+
     if (this._started) {
       components.forEach((component) => {
         component.onStart?.call(component);
@@ -151,6 +158,8 @@ export class Entity extends Object3D {
   removeComponent(component: EntityComponent) {
     this._components = this._components.filter((e) => e != component);
     this._componentsDirty = true;
+
+    this.onComponentRemoved.emit(component);
 
     // @ts-ignore
     component.entity = null;
@@ -169,9 +178,15 @@ export class Entity extends Object3D {
 
   _onAdd() {
     makeSceneDirty(this, 'enter');
+    this._cachedParent = this.parent;
   }
 
   _onRemove() {
-    makeSceneDirty(this, 'leave');
+    if (this.parent === null && this._cachedParent) {
+      makeSceneDirty(this, 'leave', this._cachedParent);
+    } else {
+      makeSceneDirty(this, 'leave');
+    }
+    this._cachedParent = null;
   }
 }

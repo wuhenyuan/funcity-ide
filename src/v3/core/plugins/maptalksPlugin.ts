@@ -1,5 +1,5 @@
 import { Map } from 'maptalks-gl';
-import { defineEnginePlugin, Engine } from '../engine';
+import { defineEnginePlugin, Engine, getEngine } from '../engine';
 import { SceneContext } from '../sceneContext';
 
 export const maptalksPlugin = defineEnginePlugin(({ map }) => {
@@ -10,6 +10,6 @@ export const maptalksPlugin = defineEnginePlugin(({ map }) => {
   };
 });
 
-export function useMaptalks() {
-  return SceneContext.get(Engine.current?.root, 'maptalks:map') as Map;
+export function useMaptalks(entity?) {
+  return SceneContext.get(getEngine(entity).root, 'maptalks:map') as Map;
 }

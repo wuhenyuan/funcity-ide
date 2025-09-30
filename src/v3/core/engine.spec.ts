@@ -1,8 +1,9 @@
 import { describe, it, expect, beforeEach, vi, beforeAll, afterAll, afterEach } from 'vitest';
 import { Engine } from './engine';
 import { Service } from './service';
-import { Scene } from 'three';
 import { Entity } from './entity';
+import { EntityComponent } from './component';
+import { Scene } from 'three';
 import { SceneContext } from './sceneContext';
 import { createTestLifecycleEngine } from '../utils/tests/engineTestUtils';
 
@@ -101,5 +102,80 @@ describe('服务管理测试', () => {
 
     let engineContext = SceneContext.get(entity, 'engine');
     expect(engineContext).toBe(engine);
+  });
+});
+
+describe('Tickable 收集策略测试', () => {
+  let engine: Engine;
+  let testEntity: Entity;
+  let testComponent: any;
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    engine = new Engine();
+    testEntity = new Entity();
+    engine.root.add(testEntity);
+    // 触发 enter 事件
+    testEntity.dispatchEvent({ type: 'added' });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    engine.dispose();
+  });
+
+  it('应该在实体进入树时收集初始 tickable 组件', () => {
+    // 创建一个 Tickable 组件
+    class TickableComponent extends EntityComponent {
+      onTick() {}
+    }
+    testComponent = new TickableComponent();
+    testEntity.addComponent(testComponent);
+
+    expect(engine.tickables.has(testComponent)).toBe(true);
+  });
+
+  it('应该在实体进入树后动态添加 tickable 组件时收集它', () => {
+    // 先添加实体到树
+    expect(engine.tickables.size).toBe(0);
+
+    // 然后添加 Tickable 组件
+    class TickableComponent extends EntityComponent {
+      onTick() {}
+    }
+    testComponent = new TickableComponent();
+    testEntity.addComponent(testComponent);
+
+    expect(engine.tickables.has(testComponent)).toBe(true);
+  });
+
+  it('应该在移除 tickable 组件时从 tickables 中移除它', () => {
+    class TickableComponent extends EntityComponent {
+      onTick() {}
+    }
+    testComponent = new TickableComponent();
+    testEntity.addComponent(testComponent);
+
+    expect(engine.tickables.has(testComponent)).toBe(true);
+
+    testEntity.removeComponent(testComponent);
+
+    expect(engine.tickables.has(testComponent)).toBe(false);
+  });
+
+  it('应该在实体离开树时正确清理 tickables 和信号订阅', () => {
+    class TickableComponent extends EntityComponent {
+      onTick() {}
+    }
+    testComponent = new TickableComponent();
+    testEntity.addComponent(testComponent);
+
+    expect(engine.tickables.has(testComponent)).toBe(true);
+
+    // 移除实体从树
+    // testEntity.dispatchEvent({ type: 'removed' });
+    engine.root.remove(testEntity);
+
+    expect(engine.tickables.has(testComponent)).toBe(false);
   });
 });

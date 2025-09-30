@@ -1,15 +1,19 @@
 import 'reflect-metadata';
 import { Object3D } from 'three';
-import { isEntity } from '../utils/entityUtils';
 import { watchSceneDirty as watchTreeDirty } from '../utils/sceneUtils';
 import { SceneGraphWalker } from '../utils/sceneWalker';
 import { getClassName } from './classDB';
 import { dispose, ownAction } from './disposable';
 import { Entity } from './entity';
+import { EntityComponent } from './component';
 import { createDefineFactory, Plugin, PluginManager } from './plugin';
 import { SceneContext } from './sceneContext';
 import { Service } from './service';
 import { Signal } from './signal';
+
+function isEntity(obj) {
+  return Entity.isEntity(obj);
+}
 
 type Tickable = { onTick(deltaTime: number): void };
 
@@ -31,9 +35,10 @@ export class Engine {
   private _watchTreeDirtHandler;
   private _frameCount = 0;
   private _needActivateList: Object3D[] = [];
-
+  private _componentSignalHandlers = new Map<Entity, { addedHandler: (c: EntityComponent) => void; removedHandler: (c: EntityComponent) => void; }>();
+  
   private _pluginManager = new PluginManager<Engine>();
-
+  
   public timeScale = 1;
 
   public userData = {} as Record<string, any>;
@@ -115,6 +120,17 @@ export class Engine {
         for (let component of obj.getComponents()) {
           if (isTickable(component)) this._tickables.add(component);
         }
+
+        // 订阅组件添加/移除信号
+        const addedHandler = (component: EntityComponent) => {
+          if (isTickable(component)) this._tickables.add(component);
+        };
+        const removedHandler = (component: EntityComponent) => {
+          if (isTickable(component)) this._tickables.delete(component);
+        };
+        obj.onComponentAdded.add(addedHandler);
+        obj.onComponentRemoved.add(removedHandler);
+        this._componentSignalHandlers.set(obj, { addedHandler, removedHandler });
       });
 
       if (isEntity(entity) && this._isRunning) {
@@ -126,7 +142,15 @@ export class Engine {
 
       SceneGraphWalker.traversePreOrder(entity, (obj) => {
         if (!isEntity(obj)) return;
-        
+
+        // 取消订阅组件添加/移除信号
+        const handlers = this._componentSignalHandlers.get(obj);
+        if (handlers) {
+          obj.onComponentAdded.remove(handlers.addedHandler);
+          obj.onComponentRemoved.remove(handlers.removedHandler);
+          this._componentSignalHandlers.delete(obj);
+        }
+
         if (isTickable(obj)) this._tickables.delete(obj);
         for (let component of obj.getComponents()) {
           if (isTickable(component)) this._tickables.delete(component);
@@ -198,6 +222,13 @@ export class Engine {
   }
 
   dispose() {
+    // 清理组件信号订阅
+    this._componentSignalHandlers.forEach((handlers, entity) => {
+      entity.onComponentAdded.remove(handlers.addedHandler);
+      entity.onComponentRemoved.remove(handlers.removedHandler);
+    });
+    this._componentSignalHandlers.clear();
+
     this._pluginManager.uninstallAll(this);
     this._services.forEach((service) => {
       dispose(service);
@@ -293,4 +324,8 @@ export class Engine {
       entity.onStarted.emit();
     });
   }
+}
+
+export function getEngine(entity?) {
+  return entity ? entity.getEngine() : Engine.current;
 }

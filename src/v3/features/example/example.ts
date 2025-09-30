@@ -1,12 +1,19 @@
-import { GeoPositionComponent } from '@/v3/common/components/GeoPositionComponent'
-import { setClassName } from '@/v3/core/classDB'
-import { EntityComponent } from '@/v3/core/component'
-import { own } from '@/v3/core/disposable'
-import { Entity } from '@/v3/core/entity'
-import { useMaptalks, useThree } from '@/v3/core/plugins'
-import { useLoadingTracker } from '@/v3/core/plugins/loadingTracker'
-import { Signal } from '@/v3/core/signal'
-import { BoxGeometry, Mesh, MeshBasicMaterial } from 'three'
+import { GeoPositionComponent } from '@/v3/common/components/GeoPositionComponent';
+import { setClassName } from '@/v3/core/classDB';
+import { EntityComponent } from '@/v3/core/component';
+import { own } from '@/v3/core/disposable';
+import { Entity } from '@/v3/core/entity';
+import { useMaptalks, useThree } from '@/v3/core/plugins';
+import { useLoadingTracker } from '@/v3/core/plugins/loadingTracker';
+import { Signal } from '@/v3/core/signal';
+import {
+  BoxGeometry,
+  Mesh,
+  MeshBasicMaterial,
+  MeshStandardMaterial,
+  SphereGeometry,
+  TextureLoader
+} from 'three';
 
 // 自动旋转
 class AutoRotationComponent extends EntityComponent {
@@ -78,13 +85,16 @@ export class TestEntity extends Entity {
   onTick(deltaTime: number) {}
 
   private _addBox() {
-    const geometry = new BoxGeometry();
-    const material = new MeshBasicMaterial({
-      color: 0xff0000
+    const geometry = new SphereGeometry();
+    const material = new MeshStandardMaterial({
+      color: 0xffffff,
+      map: new TextureLoader().load('/images/404.png')
     });
 
     let box = new Mesh(geometry, material);
-    box.scale.setScalar(1);
+    box.castShadow = true;
+    box.scale.setScalar(300);
+    box.position.z = 100;
     this.add(box);
 
     // 声明所有权关系,
