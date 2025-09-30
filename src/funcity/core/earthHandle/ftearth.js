@@ -23,7 +23,7 @@ import MaskMixStandardMaterial from './maskMixStandardMaterial';
 
 // eslint-disable-next-line import/no-unresolved
 // import earthPic from '../../../assets/texture/earth.ktx2?url';
-import earthPic from '../../../assets/texture/earth.jpg';
+import earthPic from '../../../assets/texture/earth1k.jpg';
 import normalpic from '../../../assets/texture/earthnormal.jpg';
 // import ppp from '../../../assets/texture/level1FoamTexture.png';
 // 测试

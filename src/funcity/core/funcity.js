@@ -21,7 +21,7 @@ import * as THREE from 'three';
 // eslint-disable-next-line import/extensions
 import { TGALoader } from 'three/examples/jsm/loaders/TGALoader.js';
 import { createDefaultEngine } from '@/v3/defaultEngine.ts';
-import skycloud from '@/assets/texture/skycloud.png';
+import skycloud from '@/assets/texture/skycloud1k.png';
 import { addEventListener, removeEventListener, eventEmit } from './eventHandle/eventHandle';
 import { Encrypt, Decrypt } from '../utils/crypto';
 import { mapConfig, sceneConfig } from '../config/default';
