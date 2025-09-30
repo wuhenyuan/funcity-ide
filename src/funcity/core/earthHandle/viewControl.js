@@ -7,9 +7,9 @@ export default class FtEarthViewControl {
     this.viewer = viewer;
     this.map = viewer.map;
     this.earth = earth;
-
-    this.curstate = 'earth';
+    this.curstate = 'tile';
     this.curZoom = this.map.getZoom ? this.map.getZoom() : 0;
+
     this.curPosition = this.map.getCenter ? this.map.getCenter() : { x: 0, y: 0 };
 
     this.ismoving = false;
@@ -85,22 +85,30 @@ export default class FtEarthViewControl {
     if (nextState === this.curstate) return;
 
     if (nextState === 'tile') {
+      this.viewer.funcity.envManager.skyCloud.enabled = true;
+
       // 进入瓦片地图模式
       this.map.setView({ center: this.curPosition });
       tiles.forEach((t) => {
         if (t?.options?.tileType === 'baseMap') t.tileLayer.group.visible = true;
       });
-      Object.keys(this.viewer.funcity?.layerHandler?.curLayers || {})
-        .slice(2)
-        .forEach((id) => {
-          this.toggleLayerSafely(Number(id), true); // 逐个关闭
-        });
+      const curLayers = this.viewer.funcity?.layerHandler?.curLayers || {};
+      const keys = Object.keys(curLayers);
+
+      // 把第一个和 slice(2) 合并
+      [keys[0], ...keys.slice(2)].forEach((id) => {
+        if (id !== undefined) {
+          this.toggleLayerSafely(Number(id), true);
+        }
+      });
 
       this.map.setOptions({ draggable: true });
       this.curstate = 'tile';
     } else {
       // 回到地球模式
       this.map.setView({ center: [0, 0] });
+      this.viewer.funcity.envManager.skyCloud.enabled = false;
+
       tiles.forEach((t) => {
         if (t?.options?.tileType === 'baseMap') t.tileLayer.group.visible = false;
       });
@@ -115,10 +123,15 @@ export default class FtEarthViewControl {
           this.toggleLayerSafely(Number(id), false); // 逐个关闭
         });
       const curcenter = this.curPosition;
-      const lon = curcenter.x ?? curcenter.lng ?? curcenter[0];
-      const lat = curcenter.y ?? curcenter.lat ?? curcenter[1];
-      const curEarthRotate = [(Math.PI / 180) * lat, -(Math.PI / 180) * lon];
-      this.earth.setRotate(curEarthRotate);
+      if (curcenter) {
+        const lon = curcenter.x ?? curcenter.lng ?? curcenter[0];
+        const lat = curcenter.y ?? curcenter.lat ?? curcenter[1];
+        const curEarthRotate = [(Math.PI / 180) * lat, -(Math.PI / 180) * lon];
+        this.earth.setRotate(curEarthRotate);
+        console.log('setRotate', curEarthRotate);
+      } else {
+        this.earth.setRotate([0.5587921309751918, -1.9854104889876962]);
+      }
 
       this.curstate = 'earth';
     }

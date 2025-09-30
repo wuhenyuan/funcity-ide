@@ -4,7 +4,7 @@ export const baseConfig = [
   {
     type: 'TileLayer',
     name: '底图',
-    enable: true,
+    enable: false,
     layerType: 'wmts',
     rightSideOptions: {
       layerName: 'mars:hfgh',
@@ -83,7 +83,7 @@ export const cityData = [
       lights: [
         {
           bias: 0.0001,
-          show: true,
+          show: false,
           type: 'directionalLight',
           angle: 60,
           color: 'rgb(255, 255, 255)',
@@ -107,7 +107,7 @@ export const cityData = [
         },
         {
           bias: 0.0001,
-          show: true,
+          show: false,
           type: 'ambientLight',
           angle: 60,
           color: 'rgba(255,255,255,1)',
@@ -360,11 +360,11 @@ export const cityData = [
         },
         viewpoint: {
           isAutoRotate: false,
-          zoom: [4.7, 22],
+          zoom: [0, 22],
           isRotate: true,
           maxPitch: 88.5,
-          minExtent: [78.73, 10.11],
-          maxExtend: [130.86, 60.04],
+          minExtent: [-180, -90],
+          maxExtend: [180, 180],
           roamGap: 5,
           flyTime: 1,
           roams: [
@@ -372,11 +372,11 @@ export const cityData = [
               // 偏转角
               bearing: 3.22,
               // 坐标
-              center: [112.945465, 28.548535],
+              center: [104.41534288, 37.07580914],
               // 缩放层级
-              zoom: 10,
+              zoom: 3.8,
               // 俯仰角
-              pitch: 9.45,
+              pitch: 0,
               // 间隔时间
               gap: 0,
               // 持续时间
