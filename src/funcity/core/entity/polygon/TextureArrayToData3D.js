@@ -159,6 +159,7 @@ export default class TextureArrayToData3D {
       this.renderer.setClearColor(prevClearColor, prevClearAlpha);
     }
     const volume = new THREE.Data3DTexture(data, this.W, this.H, D);
+    volume.colorSpace = THREE.SRGBColorSpace;
     volume.format = THREE.RGBAFormat;
     volume.type = THREE.UnsignedByteType;
     volume.unpackAlignment = 1;

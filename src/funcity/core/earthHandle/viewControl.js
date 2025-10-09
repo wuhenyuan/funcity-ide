@@ -83,6 +83,7 @@ export default class FtEarthViewControl {
     const tiles = this.viewer.funcity?.layerHandler?.labor?.tilelayers || [];
     const nextState = curzoom > 6 ? 'tile' : 'earth';
     if (nextState === this.curstate) return;
+    const curLayers = this.viewer.funcity?.layerHandler?.curLayers || {};
 
     if (nextState === 'tile') {
       this.viewer.funcity.envManager.skyCloud.enabled = true;
@@ -92,13 +93,14 @@ export default class FtEarthViewControl {
       tiles.forEach((t) => {
         if (t?.options?.tileType === 'baseMap') t.tileLayer.group.visible = true;
       });
-      const curLayers = this.viewer.funcity?.layerHandler?.curLayers || {};
       const keys = Object.keys(curLayers);
 
       // 把第一个和 slice(2) 合并
       [keys[0], ...keys.slice(2)].forEach((id) => {
         if (id !== undefined) {
-          this.toggleLayerSafely(Number(id), true);
+          const visible = curLayers[id].enable === false ? false : true;
+
+          this.toggleLayerSafely(Number(id), visible);
         }
       });
 
@@ -117,7 +119,7 @@ export default class FtEarthViewControl {
       this.map.setPitch(0);
 
       this.earth.show();
-      Object.keys(this.viewer.funcity?.layerHandler?.curLayers || {})
+      Object.keys(curLayers)
         .slice(2)
         .forEach((id) => {
           this.toggleLayerSafely(Number(id), false); // 逐个关闭
