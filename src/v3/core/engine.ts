@@ -10,16 +10,17 @@ import { createDefineFactory, Plugin, PluginManager } from './plugin';
 import { SceneContext } from './sceneContext';
 import { Service } from './service';
 import { Signal } from './signal';
+import { Ticker, setTickGroup } from './ticker'; // Import Ticker and setTickGroup
 
 function isEntity(obj) {
   return Entity.isEntity(obj);
 }
 
-type Tickable = { onTick(deltaTime: number): void };
+// type Tickable = { onTick(deltaTime: number): void }; // This type is now defined in ticker.ts
 
 export const defineEnginePlugin = createDefineFactory<Engine>();
 
-function isTickable(obj: any): obj is Tickable {
+function isTickable(obj: any): obj is import('./ticker').Tickable {
   return typeof obj?.onTick === 'function';
 }
 
@@ -30,20 +31,27 @@ export class Engine {
   private _currentTime = 0;
   private _services = new Map<string, Service>();
   private _isRunning = false;
-  private _tickables: Set<Tickable> = new Set();
+  // private _tickables: Set<Tickable> = new Set(); // 移除旧的 tickables 集合
   private _root: Object3D = new Object3D();
   private _watchTreeDirtHandler;
   private _frameCount = 0;
   private _needActivateList: Object3D[] = [];
-  private _componentSignalHandlers = new Map<Entity, { addedHandler: (c: EntityComponent) => void; removedHandler: (c: EntityComponent) => void; }>();
-  
+  private _componentSignalHandlers = new Map<
+    Entity,
+    { addedHandler: (c: EntityComponent) => void; removedHandler: (c: EntityComponent) => void }
+  >();
+
   private _pluginManager = new PluginManager<Engine>();
-  
+
+  // 添加 ticker 实例
+  public readonly ticker: Ticker;
+
   public timeScale = 1;
 
   public userData = {} as Record<string, any>;
 
   public readonly onReadySignal = new Signal();
+  // onPreTickSignal, onPostTickSignal 现在由 ticker 管理，可以移除或保留并转发
   public readonly onPreTickSignal = new Signal<number>();
   public readonly onTickSignal = new Signal<number>();
   public readonly onPostTickSignal = new Signal<number>();
@@ -61,9 +69,9 @@ export class Engine {
     return this._root;
   }
 
-  get tickables() {
-    return this._tickables;
-  }
+  // get tickables() { // 移除旧的 getter，或提供新的 API 访问 ticker 内容
+  //   return this._tickables;
+  // }
 
   get frameId() {
     return this._frameCount;
@@ -74,6 +82,11 @@ export class Engine {
     if (!root) {
       root = new Object3D();
     }
+    // 初始化 ticker
+    this.ticker = new Ticker();
+    // 在构造函数中连接信号，避免每帧添加
+    this.ticker.onPreTickSignal.add((dt) => this.onPreTickSignal.emit(dt));
+    this.ticker.onPostTickSignal.add((dt) => this.onPostTickSignal.emit(dt));
     this._setRoot(root);
   }
 
@@ -116,17 +129,17 @@ export class Engine {
         this.onEntityEnterTree.emit(obj);
 
         // 收集 tickable
-        if (isTickable(obj)) this._tickables.add(obj);
+        if (isTickable(obj)) this.ticker.add(obj);
         for (let component of obj.getComponents()) {
-          if (isTickable(component)) this._tickables.add(component);
+          if (isTickable(component)) this.ticker.add(component);
         }
 
         // 订阅组件添加/移除信号
         const addedHandler = (component: EntityComponent) => {
-          if (isTickable(component)) this._tickables.add(component);
+          if (isTickable(component)) this.ticker.add(component);
         };
         const removedHandler = (component: EntityComponent) => {
-          if (isTickable(component)) this._tickables.delete(component);
+          if (isTickable(component)) this.ticker.remove(component);
         };
         obj.onComponentAdded.add(addedHandler);
         obj.onComponentRemoved.add(removedHandler);
@@ -151,9 +164,9 @@ export class Engine {
           this._componentSignalHandlers.delete(obj);
         }
 
-        if (isTickable(obj)) this._tickables.delete(obj);
+        if (isTickable(obj)) this.ticker.remove(obj);
         for (let component of obj.getComponents()) {
-          if (isTickable(component)) this._tickables.delete(component);
+          if (isTickable(component)) this.ticker.remove(component);
         }
       });
     }
@@ -217,8 +230,9 @@ export class Engine {
     });
 
     this.onTickSignal.emit(deltaTime);
-    this._tickables.forEach((e) => e.onTick?.(deltaTime));
-    this.onPostTickSignal.emit(deltaTime);
+    // 移除旧的 _tickables.forEach 调用，因为 ticker 会处理
+    this.ticker.tick(deltaTime);
+    // onPostTickSignal 现在由 ticker 的 onPostTickSignal 转发，这里不需要再手动触发
   }
 
   dispose() {
@@ -234,18 +248,29 @@ export class Engine {
       dispose(service);
     });
     this._services.clear();
-    this._tickables.clear();
+    // this._tickables.clear(); // 移除旧的 clear 调用
+    // 清理 ticker 实例
+    this.ticker.onPreTickSignal.removeAll();
+    this.ticker.onPostTickSignal.removeAll();
     SceneGraphWalker.traversePostOrder(this.root, (entity) => {
       // @ts-ignore
       dispose(entity);
     });
   }
 
-  registerService(name, service) {
+  registerService(name, service, options?: { tickGroup?: number }) {
     if (this._services.has(name)) {
       throw new Error(`Service <<${name}>> already exists`);
     }
     this._services.set(name, service);
+
+    // 如果 service 是 Tickable，将其添加到 ticker 并设置 group
+    if (isTickable(service)) {
+      if (options?.tickGroup !== undefined) {
+        setTickGroup(service, options.tickGroup);
+      }
+      this.ticker.add(service);
+    }
 
     if (this._isRunning) {
       service.onStart?.(this);
