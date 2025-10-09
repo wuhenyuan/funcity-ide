@@ -124,10 +124,20 @@ class BaseTileLayer {
     // 目前Layer在threeLayer初始化之后创建，所以可以直接添加
     this.viewer.threeLayer.getScene().add(this.tileLayer.group);
     // 设置默认材质
-    this.tileLayer.getRenderer().defaultMaterial = new MeshStandardMaterial({
-      color: 0xffffff,
-      transparent: true
-    });
+    // this.tileLayer.getRenderer().defaultMaterial = new MeshBasicMaterial({
+    //   color: 0xffffff,
+    //   transparent: true
+    // });
+
+    this.tileLayer.getRenderer().overrideTileMaterialFunc = (e) => {
+      e.texture.colorSpace = 'srgb';
+      return new MeshStandardMaterial({
+        map: e.texture,
+        color: 0xffffff,
+        transparent: true
+      });
+    };
+
     // this.createColorCorrectMaterial();
     // this.tileLayer.getRenderer().defaultMaterial = new MeshBasicMaterial({
     //   color: 0xffffff,
@@ -141,8 +151,8 @@ class BaseTileLayer {
   }
 
   createColorCorrectMaterial() {
-    this.tileLayer.getRenderer().overrideTileMaterialFunc = (data) => {
-      console.log(data);
+    this.tileLayer.getRenderer().overrideTileMaterialFunc = () => {
+      // console.log(data);
       return new MeshBasicMaterial({
         color: 0xffffff,
         transparent: true

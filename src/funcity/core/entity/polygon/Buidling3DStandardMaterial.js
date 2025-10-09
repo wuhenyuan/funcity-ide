@@ -124,6 +124,7 @@ export default class Building3DStandardMaterial extends THREE.MeshStandardMateri
 
   set map3D(tex) {
     this._map3D = tex;
+    tex.colorSpace = 'srgb';
     if (this.userData._u) this.userData._u.uMap3D.value = tex;
     if (tex && tex.isData3DTexture) {
       this.sliceCount = tex.depth;
