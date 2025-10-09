@@ -1057,6 +1057,7 @@ class CityRenderer {
   }
 
   set cloudsEnabled(value) {
+    if (!this.atmospherePass) return;
     const _cloudsEnabled = !!value;
     this._cloudsEnabled = _cloudsEnabled;
     const cloudsIndex = this.atmospherePass.effects.findIndex((v) => v === this.clouds);
@@ -1080,6 +1081,7 @@ class CityRenderer {
   }
 
   set aerialPerspectiveEnabled(value) {
+    if (!this.atmospherePass) return;
     const _aerialPerspectiveEnabled = !!value;
     this._aerialPerspectiveEnabled = _aerialPerspectiveEnabled;
     this.atmospherePass.enabled = _aerialPerspectiveEnabled;
@@ -1090,6 +1092,7 @@ class CityRenderer {
   }
 
   set atmosphereEnabled(value) {
+    if (!this.stars) return;
     const _atmosphereEnabled = !!value;
     this._atmosphereEnabled = _atmosphereEnabled;
     this.aerialPerspectiveEnabled = _atmosphereEnabled;

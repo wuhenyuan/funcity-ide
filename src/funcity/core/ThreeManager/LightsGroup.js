@@ -3,7 +3,7 @@
  * @Author: 苏东鹏
  * @Date: 2023-11-28 10:57:06
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2024-06-13 18:25:10
+ * @LastEditTime: 2025-10-09 11:38:48
  * @Description: 灯光组 初始化
  */
 /* eslint-disable class-methods-use-this */
@@ -341,7 +341,7 @@ export default class LightsGroup {
       directionalLightHelper.cid = `${index}-helper`;
       this.lightGroup.add(directionalLightHelper);
     }
-    this.lightGroup.visible = !!show;
+    directionalLight.visible = !!show;
     this.lightGroup.add(directionalLight);
     return directionalLight;
   }

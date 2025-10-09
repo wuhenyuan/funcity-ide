@@ -1,12 +1,13 @@
 /*
  * @Author: Su
  * @Date: 2023-10-17 16:38:02
- * @LastEditTime: 2024-06-14 11:32:17
+ * @LastEditTime: 2025-10-09 11:43:12
  * @LastEditors: chris.c Chris.C@frontop.cn
  * @Description:
  * @FilePath: \funcity-ide\src\option\layerConfig.js
  */
 import { uuid } from '@/utils/util';
+import { ToneMappingMode } from 'postprocessing';
 
 // 默认灯光数据
 export const defaultLight = {
@@ -319,17 +320,20 @@ export const colorType = [
   { label: 'AGX', value: 'hemiLight' },
   { label: 'ACES NEUTRAL', value: 'hemiLight' }
 ];
-export const toneMappingMode = [
-  { label: 'LINEAR', value: 0 },
+export const toneMappingMode = Object.entries(ToneMappingMode).map((item) => ({
+  label: item[0],
+  value: item[1]
+})) || [
+  { label: 'LINEAR', value: 'LINEAR' },
   { label: 'REINHARD', value: 1 },
   { label: 'REINHARD2', value: 2 },
   { label: 'REINHARD2_ADAPTIVE', value: 3 },
   { label: 'UNCHARTED2', value: 4 },
   { label: 'OPTIMIZED_CINEON', value: 5 },
-  { label: 'CINEON', value: 6 },
-  { label: 'ACES_FILMIC', value: 7 },
-  { label: 'AGX', value: 8 },
-  { label: 'NEUTRAL', value: 9 }
+  { label: 'CINEON', value: 5 },
+  { label: 'ACES_FILMIC', value: 6 },
+  { label: 'AGX', value: 7 },
+  { label: 'NEUTRAL', value: 8 }
 ];
 // 灯光阴影质量
 export const mapSize = [

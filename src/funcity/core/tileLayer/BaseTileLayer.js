@@ -1,6 +1,6 @@
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { ThreeTileLayer } from 'maptalks-three-proxy';
-import { MeshBasicMaterial, MeshLambertMaterial } from 'three';
+import { MeshBasicMaterial, MeshStandardMaterial } from 'three';
 import { generateRandom } from '../../utils/common';
 // import { GUI } from 'dat.gui';
 
@@ -124,7 +124,7 @@ class BaseTileLayer {
     // 目前Layer在threeLayer初始化之后创建，所以可以直接添加
     this.viewer.threeLayer.getScene().add(this.tileLayer.group);
     // 设置默认材质
-    this.tileLayer.getRenderer().defaultMaterial = new MeshLambertMaterial({
+    this.tileLayer.getRenderer().defaultMaterial = new MeshStandardMaterial({
       color: 0xffffff,
       transparent: true
     });
