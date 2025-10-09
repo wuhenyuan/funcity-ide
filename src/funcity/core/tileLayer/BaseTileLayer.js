@@ -1,6 +1,6 @@
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { ThreeTileLayer } from 'maptalks-three-proxy';
-import { MeshBasicMaterial, MeshStandardMaterial } from 'three';
+import { LinearMipmapLinearFilter, MeshBasicMaterial, MeshStandardMaterial } from 'three';
 import { generateRandom } from '../../utils/common';
 // import { GUI } from 'dat.gui';
 
@@ -131,6 +131,12 @@ class BaseTileLayer {
 
     this.tileLayer.getRenderer().overrideTileMaterialFunc = (e) => {
       e.texture.colorSpace = 'srgb';
+      // 设置贴图过滤以兼容mipmap
+      e.texture.minFilter = LinearMipmapLinearFilter;
+      e.texture.anisotropy = 4;
+
+      e.texture.generateMipmaps = true;
+      e.texture.needsUpdate = true;
       return new MeshStandardMaterial({
         map: e.texture,
         color: 0xffffff,
