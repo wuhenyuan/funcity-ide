@@ -80,7 +80,6 @@ export class Engine {
   }
 
   constructor(root?: Object3D) {
-    Engine.setContextEngine(this);
     if (!root) {
       root = new Object3D();
     }
@@ -90,6 +89,8 @@ export class Engine {
     this.ticker.onPreTickSignal.add((dt) => this.onPreTickSignal.emit(dt));
     this.ticker.onPostTickSignal.add((dt) => this.onPostTickSignal.emit(dt));
     this._setRoot(root);
+
+    Engine.setContextEngine(this);
   }
 
   use(plugin: Plugin<Engine>) {
@@ -309,7 +310,7 @@ export class Engine {
   }
 
   hasServiceByName(name) {
-    return !!this.getService(name);
+    return !!this._services.has(name);
   }
 
   /**
