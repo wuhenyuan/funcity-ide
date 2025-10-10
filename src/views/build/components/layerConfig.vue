@@ -1999,7 +1999,9 @@ const state = reactive({
     '发射器设置',
     '速度',
     '重力方向',
-    '扩散'
+    '扩散',
+    '陆地',
+    '海洋'
   ],
   positonLabel: ['X', 'Y', 'Z'],
   // 起始 中部 末端
@@ -2018,7 +2020,12 @@ const activeLayerCom = computed(() => {
     'riseNode',
     'SkyFlyLine',
     'effectPlane',
-    'particleEmitter'
+    'particleEmitter',
+    'lineArea',
+    'cloud',
+    'pointArea',
+    'vecPlaneArea',
+    'plane'
   ];
   const typeArr = ['TerrainService', 'Weather'];
   if (dataTypeArr.includes(dataType)) {

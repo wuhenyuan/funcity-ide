@@ -21,7 +21,7 @@ import * as THREE from 'three';
 // eslint-disable-next-line import/extensions
 import { TGALoader } from 'three/examples/jsm/loaders/TGALoader.js';
 import { createDefaultEngine } from '@/v3/defaultEngine.ts';
-import skycloud from '@/assets/texture/skycloud1k.png';
+import skycloud from '@/assets/texture/skycloud.png';
 import { addEventListener, removeEventListener, eventEmit } from './eventHandle/eventHandle';
 import { Encrypt, Decrypt } from '../utils/crypto';
 import { mapConfig, sceneConfig } from '../config/default';
@@ -120,87 +120,88 @@ export class Funcity {
   formatConfig(config) {
     const params = config;
 
-    const earthEffect = {
-      atmosphere: 'outside', // outside: 外部大气层, inside: 内部大气层,both: 外部和内部大气层, none: 没有大气层
-      canvasFilter:
-        'sepia(0%) brightness(100%) invert(0%) saturate(151%) hue-rotate(0deg) contrast(84%)',
-      texturl:
-        'https://t0.tianditu.gov.cn/cia_c/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=cia&STYLE=default&TILEMATRIXSET=w&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&tk=0e018e8c8af00c9073d72c6e4def7729',
-      showText: true,
-      effects: [
-        // {
-        //   type: 'pic',
-        //   config: {
-        //     sourceUrl:
-        //       'http://10.0.3.243:60034/version-test/cityScene/1407971045/3c6d2d9f-770d-4b34-819e-fb22352d27bc.jpg',
-        //     isaddNormal: true
-        //   }
-        // },
-        {
-          type: 'pointArea',
-          config: {
-            land: {
-              size: 2,
-              interval: 10,
-              color: '#ff0000',
-              opacity: 1,
-              height: 1000
-            },
-            sea: {
-              size: 2,
-              interval: 10,
-              color: '#0000ff',
-              opacity: 1,
-              height: 1000
-            }
-          }
-        },
-        {
-          type: 'vec',
-          config: {
-            land: {
-              url: '',
-              type: 'pic', // pic or color
-              color: '#ff0000',
-              opacity: 0.1
-            },
-            sea: {
-              url: '',
-              type: 'pic', // pic or color
-              color: '#0000ff',
-              opacity: 0.5
-            },
-            isaddNormal: false,
-            height: 0
-          }
-        },
-        {
-          type: 'lineArea',
-          config: {
-            lineWidth: 4,
-            interval: 10,
-            color: '#0fffff',
-            speed: 0.4,
-            url: 'http://10.0.3.243:60034/version-test/cityScene/1407971045/8e709786-818a-4dd1-b88d-0c597ab7de76.geojson',
-            opacity: 1,
-            fill: 'http://10.0.3.243:60034/version-test/cityScene/1407967924/4a239da5-aac7-4412-982b-ffcaa010cbed.png',
-            height: 200
-          }
-        },
-        {
-          type: 'cloud',
-          config: {
-            radius: 180500,
-            cloudUrl: skycloud,
-            speed: 1,
-            opacity: 0.3,
-            direction: 0
-          }
-        }
-      ]
-    };
+    // const earthEffect = {
+    //   atmosphere: 'outside', // outside: 外部大气层, inside: 内部大气层,both: 外部和内部大气层, none: 没有大气层
+    //   effects: [
+    //     {
+    //       type: 'plane',
+    //       config: {
+    //         dataType: 'pic', // pic: 图片, tile: 瓦片
+    //         canvasFilter:
+    //           'sepia(0%) brightness(100%) invert(0%) saturate(151%) hue-rotate(0deg) contrast(84%)',
+    //         texturl:
+    //           'https://t0.tianditu.gov.cn/cia_c/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=cia&STYLE=default&TILEMATRIXSET=w&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&tk=0e018e8c8af00c9073d72c6e4def7729',
+    //         showText: true,
+    //         sourceUrl:
+    //           'http://10.0.3.243:60034/version-test/cityScene/1407971045/3c6d2d9f-770d-4b34-819e-fb22352d27bc.jpg',
+    //         isaddNormal: true
+    //       }
+    //     },
+    //     // {
+    //     //   type: 'pointArea',
+    //     //   config: {
+    //     //     land: {
+    //     //       size: 2,
+    //     //       interval: 10,
+    //     //       color: '#ffffff',
+    //     //       opacity: 1,
+    //     //       height: 1000
+    //     //     },
+    //     //     sea: {
+    //     //       size: 2,
+    //     //       interval: 10,
+    //     //       color: '#0000ff',
+    //     //       opacity: 1,
+    //     //       height: 1000
+    //     //     }
+    //     //   }
+    //     // },
+    //     // {
+    //     //   type: 'vec',
+    //     //   config: {
+    //     //     land: {
+    //     //       url: '',
+    //     //       type: 'pic', // pic or color
+    //     //       color: '#00073B',
+    //     //       opacity: 1
+    //     //     },
+    //     //     sea: {
+    //     //       url: '',
+    //     //       type: 'pic', // pic or color
+    //     //       color: '#062CBC',
+    //     //       opacity: 1
+    //     //     },
+    //     //     isaddNormal: false
+    //     //   }
+    //     // },
+    //     {
+    //       type: 'lineArea',
+    //       config: {
+    //         lineWidth: 4,
+    //         interval: 10,
+    //         color: '#0fffff',
+    //         speed: 0.4,
+    //         url: 'http://10.0.3.243:60034/version-test/cityScene/1407971045/8e709786-818a-4dd1-b88d-0c597ab7de76.geojson',
+    //         opacity: 1,
+    //         fill: 'http://10.0.3.243:60034/version-test/cityScene/1407967924/4a239da5-aac7-4412-982b-ffcaa010cbed.png',
+    //         height: 200
+    //       }
+    //     },
+    //     {
+    //       type: 'cloud',
+    //       config: {
+    //         radius: 180500,
+    //         cloudUrl: skycloud,
+    //         speed: 1,
+    //         opacity: 0.3,
+    //         direction: 0
+    //       }
+    //     }
+    //   ]
+    // };
     const { lights, shadow, viewpoint, specialEffects } = params.maptalksMap.options;
-    const { ambient, skyBox, skyCloud, skyType, atmosphere } = params.environment;
+    const { ambient, skyBox, skyCloud, skyType } = params.environment;
+    const { atmosphere, effects } = params.earthMap;
 
     const data = {
       defaultView: {
@@ -222,7 +223,11 @@ export class Funcity {
     };
     return {
       layers: params.layers,
-      earth: earthEffect,
+      earth: {
+        atmosphere,
+        effects: effects.map((item) => JSON.parse(item))
+      },
+      // earth: earthEffect,
       ...data
     };
   }

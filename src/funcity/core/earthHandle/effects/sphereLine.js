@@ -119,4 +119,76 @@ export default class SphereLine {
       this.line.material.opacity = opacity * this.config.opacity;
     }
   }
+
+  effectUpdate(key, value) {
+    if (typeof key !== 'string') return;
+    this.config[key] = value;
+    this.applyPropertyUpdate(key, value);
+  }
+
+  applyPropertyUpdate(property, value) {
+    if (!this.line) {
+      return;
+    }
+    if (property === 'height') {
+      this.line = this.initLine(this.config);
+      return;
+    }
+    if (property === 'fill') {
+      this.updateMaterial();
+      return;
+    }
+    this.updateMaterialProperty(property, value);
+  }
+
+  updateMaterial() {
+    if (this.line) {
+      const newMaterial = this.getNormalMaterial(this.config);
+      if (this.line.material) {
+        this.line.material.dispose();
+      }
+      this.line.material = newMaterial;
+    }
+  }
+
+  updateMaterialProperty(property, value) {
+    if (!this.line || !this.line.material) {
+      return;
+    }
+    const { material } = this.line;
+    const { uniforms } = material;
+    switch (property) {
+      case 'color':
+        if (uniforms.color && uniforms.color.value) {
+          uniforms.color.value.set(value);
+        }
+        break;
+      case 'lineWidth':
+        if (uniforms.lineWidth) {
+          uniforms.lineWidth.value = value;
+        }
+        break;
+      case 'opacity':
+        if (uniforms.opacity) {
+          uniforms.opacity.value = value;
+        }
+        break;
+      case 'repeatX':
+        this.updateTextureRepeat('x', value);
+        break;
+      case 'repeatY':
+        this.updateTextureRepeat('y', value);
+        break;
+      default:
+        break;
+    }
+  }
+
+  // 更新纹理重复
+  updateTextureRepeat(axis, value) {
+    const { material } = this.line;
+    if (material && material.uniforms && material.uniforms.map && material.uniforms.map.value) {
+      material.uniforms.map.value.repeat[axis] = value;
+    }
+  }
 }

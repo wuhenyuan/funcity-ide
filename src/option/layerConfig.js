@@ -677,7 +677,12 @@ export const layerMenu = {
   上升粒子: 'riseNode',
   上升飞线: 'SkyFlyLine',
   特效面: 'planeEffect',
-  喷射粒子: 'particleEmitter'
+  喷射粒子: 'particleEmitter',
+  流动线: 'lineArea',
+  云层: 'clouds',
+  '点阵（全球海洋、陆地）': 'vecPointArea',
+  '矢量面（全球海洋、陆地）': 'vec',
+  地球面: 'plane'
 };
 
 export const layerList = {

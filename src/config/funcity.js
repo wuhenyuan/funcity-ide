@@ -1,5 +1,7 @@
 /* eslint-disable sonarjs/no-duplicate-string */
 // 默认底图配置
+import skycloud from '../assets/texture/skycloud1k.png';
+
 export const baseConfig = [
   {
     type: 'TileLayer',
@@ -83,7 +85,7 @@ export const cityData = [
       lights: [
         {
           bias: 0.0001,
-          show: false,
+          show: true,
           type: 'directionalLight',
           angle: 60,
           color: 'rgb(255, 255, 255)',
@@ -107,7 +109,7 @@ export const cityData = [
         },
         {
           bias: 0.0001,
-          show: false,
+          show: true,
           type: 'ambientLight',
           angle: 60,
           color: 'rgba(255,255,255,1)',
@@ -394,7 +396,86 @@ export const cityData = [
         enable: true,
         layers: baseConfig
       }
-    ]
+    ],
+    earth: {
+      atmosphere: 'outside', // outside: 外部大气层, inside: 内部大气层,both: 外部和内部大气层, none: 没有大气层
+      effects: [
+        {
+          type: 'plane',
+          config: {
+            dataType: 'pic', // pic: 图片, tile: 瓦片
+            canvasFilter:
+              'sepia(0%) brightness(100%) invert(0%) saturate(151%) hue-rotate(0deg) contrast(84%)',
+            texturl:
+              'https://t0.tianditu.gov.cn/img_c/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=img&STYLE=default&TILEMATRIXSET=w&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&tk=0e018e8c8af00c9073d72c6e4def7729',
+            showText: true,
+            sourceUrl:
+              'http://10.0.3.243:60034/version-test/48422569-0d08-4824-a263-7a6affb8b9b8.jpg',
+            isaddNormal: true
+          }
+        },
+        // {
+        //   type: 'pointArea',
+        //   config: {
+        //     land: {
+        //       size: 2,
+        //       interval: 10,
+        //       color: '#ffffff',
+        //       opacity: 1,
+        //       height: 1000
+        //     },
+        //     sea: {
+        //       size: 2,
+        //       interval: 10,
+        //       color: '#0000ff',
+        //       opacity: 1,
+        //       height: 1000
+        //     }
+        //   }
+        // },
+        // {
+        //   type: 'vec',
+        //   config: {
+        //     land: {
+        //       url: '',
+        //       type: 'pic', // pic or color
+        //       color: '#00073B',
+        //       opacity: 1
+        //     },
+        //     sea: {
+        //       url: '',
+        //       type: 'pic', // pic or color
+        //       color: '#062CBC',
+        //       opacity: 1
+        //     },
+        //     isaddNormal: false
+        //   }
+        // },
+        {
+          type: 'lineArea',
+          config: {
+            lineWidth: 4,
+            interval: 10,
+            color: '#0fffff',
+            speed: 0.4,
+            url: 'http://10.0.3.243:60034/version-test/cityScene/1407971045/8e709786-818a-4dd1-b88d-0c597ab7de76.geojson',
+            opacity: 1,
+            fill: 'http://10.0.3.243:60034/version-test/cityScene/1407967924/4a239da5-aac7-4412-982b-ffcaa010cbed.png',
+            height: 200
+          }
+        },
+        {
+          type: 'cloud',
+          config: {
+            radius: 180500,
+            cloudUrl: skycloud,
+            speed: 1,
+            opacity: 0.3,
+            direction: 0
+          }
+        }
+      ]
+    }
   }
 ];
 

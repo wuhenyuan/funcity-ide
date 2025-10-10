@@ -246,6 +246,7 @@ const state = reactive({
   envData: undefined,
   maptalksMap: {},
   environment: {},
+  earthMap: {},
   layers: [],
   cityTemplate: {
     template: [
@@ -321,11 +322,42 @@ const funcityMethod = {
         baseUrl: getEnv('VITE_APP_MINIO_BASE_URL'),
         cityResult: state.cityResult,
         config: {
+          // eslint-disable-next-line sonarjs/cognitive-complexity
           onloadprocess: (num) => {
             if (state.loadingProcess !== num) {
               state.loadingProcess = num;
               if (num === 1) {
                 const config = window.cityMgr.viewer.funcity.layersConfig;
+
+                if (window.earth?.earth?.effects) {
+                  const nameMapping = {
+                    lineArea: '流动线',
+                    cloud: '云层',
+                    pointArea: '点阵',
+                    vec: '矢量面',
+                    plane: '地球面'
+                  };
+                  const effectsArray = Object.entries(window.earth.earth.effects).map(
+                    ([id, effect]) => {
+                      const layerType = effect.type;
+                      return {
+                        id: parseInt(id, 10),
+                        layerType,
+                        rightSideOptions: effect.object?.config || effect.object?.options,
+                        enable: true,
+                        name: nameMapping[layerType],
+                        type: 'EarthEffect',
+                        tileType: 'earthEffect'
+                      };
+                    }
+                  );
+                  const funEarthLayer = config.find(
+                    (item) => item.dataType === 'base' && item.name === 'fun地球'
+                  );
+                  if (funEarthLayer && funEarthLayer.layers) {
+                    funEarthLayer.layers.push(...effectsArray);
+                  }
+                }
                 const customData = state.layers.find((item) => item.dataType === 'custom');
                 if (customData && !config.find((item) => item.dataType === 'custom')) {
                   state.layers = [customData, ...config];
@@ -497,7 +529,9 @@ const buildMethod = {
         layerHandler.loadSpaceEffectsLayer(layerInfo);
       }
     };
-    handle[type]();
+    if (type !== 'earthEffects') {
+      handle[type]();
+    }
     return type;
   },
   // 获取获取所有树列表
@@ -773,6 +807,7 @@ const buildMethod = {
           callback({
             environment: state.environment,
             maptalksMap: state.maptalksMap,
+            earthMap: state.earthMap,
             layers
           });
         }
@@ -1382,7 +1417,20 @@ watch(
     state.layerInfo = n;
     state.isAddCity = false;
     state.isAddCustom = true;
-    buildMethod.layersAdd(n);
+    if (n.data.type === 'earthEffects') {
+      const data = {
+        name: n.data.effectsType,
+        historyName: '新增图层',
+        type: 'layers',
+        userId: getActive('userInfo').id,
+        moduleId: state.id,
+        config: JSON.stringify({ ...n.data, id: uuid() }),
+        versionCode: 1,
+        activeStatus: true,
+        dataType: 'base'
+      };
+      buildMethod.layersAdd(data, 'base');
+    } else buildMethod.layersAdd(n);
   },
   { deep: true }
 );

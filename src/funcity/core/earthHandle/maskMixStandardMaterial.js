@@ -219,7 +219,7 @@ export default class MaskMixStandardMaterial extends THREE.MeshStandardMaterial 
             blackRGB = (uBlackSRGB==1) ? toLinear(texB) : texB;
           #endif
 
-          vec3 whiteRGB = uWhiteColor; 
+          vec3 whiteRGB = uWhiteColor;
           #if defined(USE_WHITE_TEX)
             vec3 texW = texture2D(uWhiteMap, vMapUv).rgb;
             whiteRGB = (uWhiteSRGB==1) ? toLinear(texW) : texW;

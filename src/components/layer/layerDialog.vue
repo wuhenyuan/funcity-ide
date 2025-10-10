@@ -85,6 +85,7 @@ import particleEmitter from '@/assets/images/effectImg/particleEmitter.png';
 import { getUsedSize } from '@/option/applicationConfig';
 import terrainService from '@/components/layer/components/TerrainService.vue';
 import { debounce } from 'lodash';
+import EarthEffect from '@/components/layer/components/EarthEffect.vue';
 import { get } from '../../utils/http';
 
 const store = useStore();
@@ -96,7 +97,7 @@ const state = reactive({
   menuActive: 1,
   activeTemplate: tileLayerCom,
   active: {},
-  userTree: ['天气', '空间特效'],
+  userTree: ['天气', '空间特效', '地球特效'],
   menuList: [
     {
       id: 1,
@@ -194,15 +195,27 @@ const state = reactive({
         { id: 3, label: '特效面', value: 'spaceEffects', url: planEffect },
         { id: 4, label: '喷射粒子', value: 'particleEmitter', url: particleEmitter }
       ]
+    },
+    {
+      id: 10,
+      label: '地球特效',
+      name: 'earthEffect',
+      template: EarthEffect,
+      disabled: true,
+      systemResouce: [],
+      effectList: [
+        { id: 1, label: '流动线', value: 'lineArea', url: risingParticles },
+        { id: 2, label: '云层', value: 'cloud', url: risingLine },
+        { id: 3, label: '点阵（全球海洋、陆地）', value: 'pointArea', url: planEffect },
+        {
+          id: 4,
+          label: '矢量面（全球海洋、陆地）',
+          value: 'vecPlaneArea',
+          url: particleEmitter
+        },
+        { id: 5, label: '地球面', value: 'plane', url: particleEmitter }
+      ]
     }
-    // {
-    //   id: 3,
-    //   label: '高斯溅射',
-    //   name: 'gaussianSplatsLayer',
-    //   template: GaussianSplatsCom,
-    //   disabled: true,
-    //   systemResouce: []
-    // },
   ]
 });
 

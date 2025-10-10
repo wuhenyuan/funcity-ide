@@ -4,24 +4,48 @@ import {
   Mesh,
   RepeatWrapping,
   TextureLoader,
-  SRGBColorSpace
+  SRGBColorSpace,
+  Group
 } from 'three';
 import earthPic from '../../../../assets/texture/earth4k.png';
 
 // 大气层 泛光
 class PointArea {
   constructor(config) {
-    const baseConfig = { radius: 160000, color: '#7392EB', opacity: 1, size: 3, interval: 10 }; // 默认参数
-    this.config = { ...baseConfig, ...config };
-    this.config.radius = this.config.height + 150000;
-    this.config.size /= 2;
-    this.material = new MeshLambertMaterial({
-      color: this.config.color,
-      transparent: true,
-      depthWrite: false
-      // emissiveMap: texture
-    });
-    this.createPointArea();
+    const baseConfig = {
+      land: {
+        radius: 160000,
+        color: '#7392EB',
+        opacity: 1,
+        size: 3,
+        interval: 10
+      },
+      sea: {
+        radius: 160000,
+        color: '#0000FF',
+        opacity: 1,
+        size: 3,
+        interval: 10
+      }
+    };
+    this.config = {
+      land: { ...baseConfig.land, ...(config.land || {}) },
+      sea: { ...baseConfig.sea, ...(config.sea || {}) }
+    };
+    if (config.land && config.land.height) {
+      this.config.land.radius = config.land.height + 150000;
+    }
+    if (config.sea && config.sea.height) {
+      this.config.sea.radius = config.sea.height + 150000;
+    }
+
+    this.config.land.size /= 2;
+    this.config.sea.size /= 2;
+
+    this.group = new Group();
+
+    this.createLandPointArea();
+    this.createSeaPointArea();
   }
 
   static getInterval(i, ancherCanvas, interval) {
@@ -34,10 +58,17 @@ class PointArea {
     return [interval / curscale, 1 / curscale];
   }
 
-  initMaterial() {
-    const { config } = this;
+  initMaterial(areaType) {
+    const config = this.config[areaType];
+    const material = new MeshLambertMaterial({
+      color: config.color,
+      transparent: true,
+      depthWrite: false
+    });
+
     const earthImg = new Image();
     earthImg.src = earthPic;
+    // eslint-disable-next-line sonarjs/cognitive-complexity
     earthImg.onload = () => {
       const earthtexture = earthImg;
       const ancherCanvas = document.createElement('canvas');
@@ -83,14 +114,14 @@ class PointArea {
       samplingPoint.forEach((point) => {
         const newpoint = [point.point[0], parseInt(point.point[1], 10)];
         const pointcolorR = newpoint[0] * 4 * ancherCanvas.width + newpoint[1] * 4;
-        if (data.data[pointcolorR + 1] > 127) {
+        const isLand = data.data[pointcolorR + 1] > 127;
+        if ((areaType === 'land' && isLand) || (areaType === 'sea' && !isLand)) {
           degreeList.push({
             point: newpoint,
             scale: point.widthscale
           });
         }
       });
-      console.log(degreeList);
       anchorcontext.clearRect(0, 0, ancherCanvas.width, ancherCanvas.height);
       degreeList.forEach((point) => {
         const dreeinfo = point;
@@ -104,7 +135,7 @@ class PointArea {
           0,
           2 * Math.PI
         );
-        anchorcontext.fillStyle = this.config.color;
+        anchorcontext.fillStyle = config.color;
         anchorcontext.fill();
       });
       console.log(ancherCanvas.toDataURL('image/jpg', 1));
@@ -112,33 +143,119 @@ class PointArea {
       texture.colorSpace = SRGBColorSpace;
       texture.offset.x = 0.25;
       texture.wrapS = RepeatWrapping;
-      this.material.map = texture;
-      this.material.needsUpdate = true;
+      material.map = texture;
+      material.needsUpdate = true;
     };
-    //   degreeList.forEach((point) => {
-    //     const sprite = new THREE.Sprite(spriteMaterial);
-    //     sprite.position.set(point[0], point[1], point[2]);
-    //     sprite.scale.set(option.pointsize, option.pointsize, option.pointsize);
-    //     pointSphere.add(sprite);
-    //   });
-    // const material = new MeshLambertMaterial({
-    //   map: texture,
-    //   side: DoubleSide,
-    //   transparent: true,
-    //   fog: false
-    // });
-    // return material;
+
+    return material;
   }
 
-  createPointArea() {
-    this.initMaterial();
-    const geometry = new SphereGeometry(this.config.radius, 64, 64);
-    const pointAreaMesh = new Mesh(geometry, this.material);
-    this.mesh = pointAreaMesh;
+  createLandPointArea() {
+    const material = this.initMaterial('land');
+    const geometry = new SphereGeometry(this.config.land.radius, 64, 64);
+    const landMesh = new Mesh(geometry, material);
+    landMesh.name = 'landPointAreaMesh';
+    this.landMesh = landMesh;
+    this.group.add(landMesh);
+  }
+
+  createSeaPointArea() {
+    const material = this.initMaterial('sea');
+    const geometry = new SphereGeometry(this.config.sea.radius, 64, 64);
+    const seaMesh = new Mesh(geometry, material);
+    seaMesh.name = 'seaPointAreaMesh';
+    this.seaMesh = seaMesh;
+    this.group.add(seaMesh);
+  }
+
+  get mesh() {
+    return this.group;
   }
 
   setOpacity(opacity) {
-    this.mesh.material.opacity = opacity * this.config.opacity;
+    if (this.landMesh && this.landMesh.material) {
+      this.landMesh.material.opacity = opacity * this.config.land.opacity;
+    }
+    if (this.seaMesh && this.seaMesh.material) {
+      this.seaMesh.material.opacity = opacity * this.config.sea.opacity;
+    }
+  }
+
+  effectUpdate(key, value) {
+    let newSize;
+    let newRadius;
+    if (typeof key !== 'string') return;
+
+    const [area, property] = key.split('.');
+    if (!area || !property || (area !== 'land' && area !== 'sea')) {
+      return;
+    }
+    switch (property) {
+      case 'color':
+        this.updateAreaProperty(area, 'color', value);
+        break;
+      case 'size':
+        newSize = value / 2;
+        this.updateAreaProperty(area, 'size', newSize, true);
+        break;
+      case 'interval':
+        this.updateAreaProperty(area, 'interval', value, true);
+        break;
+      case 'height':
+        newRadius = value + 150000;
+        this.updateAreaGeometry(area, newRadius);
+        break;
+      case 'opacity':
+        this.updateAreaProperty(area, 'opacity', value);
+        break;
+      default:
+        console.warn(`Unknown property: ${property} for area: ${area}`);
+    }
+  }
+
+  updateAreaGeometry(area, radius) {
+    this.config[area].radius = radius;
+
+    const mesh = area === 'land' ? this.landMesh : this.seaMesh;
+    if (mesh) {
+      const geometry = new SphereGeometry(radius, 64, 64);
+      mesh.geometry.dispose();
+      mesh.geometry = geometry;
+    }
+
+    return this;
+  }
+
+  updateAreaMaterial(area) {
+    const mesh = area === 'land' ? this.landMesh : this.seaMesh;
+    if (mesh) {
+      const newMaterial = this.initMaterial(area);
+      if (mesh.material) {
+        mesh.material.dispose();
+      }
+      mesh.material = newMaterial;
+    }
+
+    return this;
+  }
+
+  updateAreaProperty(area, property, value, needUpdateMaterial = false) {
+    this.config[area][property] = value;
+
+    const mesh = area === 'land' ? this.landMesh : this.seaMesh;
+    if (mesh) {
+      if (needUpdateMaterial) {
+        this.updateAreaMaterial(area);
+      } else if (mesh.material) {
+        if (property === 'color') {
+          mesh.material.color.set(value);
+        } else if (property === 'opacity') {
+          mesh.material.opacity = value;
+        }
+      }
+    }
+
+    return this;
   }
 }
 

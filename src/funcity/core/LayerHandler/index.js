@@ -56,6 +56,7 @@ export default class LayerHandler {
   }
 
   loadLayers(lyrsdata) {
+    lyrsdata.layers = lyrsdata.layers.filter((item) => item.type !== 'earthEffects');
     if (lyrsdata.layers.length > 0) {
       this.handleProcess(lyrsdata);
     }

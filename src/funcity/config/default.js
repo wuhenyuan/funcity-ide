@@ -3,6 +3,8 @@
 // import buildside2 from '../../assets/images/map/side2.jpg';
 // import buildside3 from '../../assets/images/map/side3.jpg';
 
+import skycloud from '@/assets/texture/skycloud.png';
+
 export const mapConfig = {
   center: [116.39105683, 39.9151731], // 默认位置 北京天安门
   zoom: 16,
@@ -1051,5 +1053,113 @@ export const TrackConfig = {
     markerUrl: '',
     markerWidth: '',
     markerHeight: ''
+  }
+};
+
+export const lineAreaConfig = {
+  type: 'earthEffects',
+  effectsType: 'lineArea',
+  layerType: 'lineArea',
+  name: '流动线',
+  id: 'lineArea',
+  enable: true,
+  rightSideOptions: {
+    lineWidth: 4,
+    interval: 10,
+    color: '#0fffff',
+    speed: 0.4,
+    url: 'http://10.0.3.243:60034/version-test/cityScene/1407971045/8e709786-818a-4dd1-b88d-0c597ab7de76.geojson',
+    opacity: 1,
+    fill: 'http://10.0.3.243:60034/version-test/cityScene/1407967924/4a239da5-aac7-4412-982b-ffcaa010cbed.png',
+    height: 200
+  }
+};
+
+export const cloudsConfig = {
+  type: 'earthEffects',
+  effectsType: 'cloud',
+  layerType: 'cloud',
+  name: '云层',
+  id: 'cloud',
+  enable: true,
+  rightSideOptions: {
+    radius: 180500,
+    cloudUrl: skycloud,
+    speed: 1,
+    opacity: 0.3,
+    direction: 0 // 贴图运动方向，0-360度，0表示向右，90表示向下，180表示向左，270表示向上
+  }
+};
+
+export const pointAreaConfig = {
+  type: 'earthEffects',
+  effectsType: 'pointArea',
+  layerType: 'pointArea',
+  name: '点阵',
+  id: 'pointArea',
+  enable: true,
+  rightSideOptions: {
+    land: {
+      size: 2,
+      interval: 10,
+      color: '#00ff00',
+      opacity: 1,
+      height: 1000
+    },
+    sea: {
+      size: 2,
+      interval: 10,
+      color: '#0000ff',
+      opacity: 1,
+      height: 1000
+    }
+  }
+};
+
+export const vecLayer = {
+  type: 'earthEffects',
+  name: '矢量面',
+  layerType: 'vec',
+  effectsType: 'vec',
+  id: 'vec',
+  enable: true,
+  rightSideOptions: {
+    land: {
+      url: '',
+      type: 'color', // pic or color
+      color: '#00073B',
+      opacity: 1
+    },
+    sea: {
+      url: '',
+      type: 'color', // pic or color
+      color: '#062CBC',
+      opacity: 1
+    },
+    isaddNormal: false
+  }
+};
+
+export const planeConfig = {
+  type: 'earthEffects',
+  effectsType: 'plane',
+  layerType: 'plane',
+  name: '地球面',
+  id: 'planet',
+  enable: true,
+  rightSideOptions: {
+    atmosphere: 'outside', // outside: 外部大气层, inside: 内部大气层,both: 外部和内部大气层, none: 没有大气层
+    dataType: 'pic', // pic: 图片, tile: 瓦片
+    sourceUrl:
+      'http://10.0.3.243:60034/version-test/cityScene/1407971045/3c6d2d9f-770d-4b34-819e-fb22352d27bc.jpg',
+    canvasFilter:
+      'sepia(0%) brightness(100%) invert(0%) saturate(151%) hue-rotate(0deg) contrast(84%)',
+    texturl:
+      'https://t0.tianditu.gov.cn/cia_c/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=cia&STYLE=default&TILEMATRIXSET=w&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&tk=0e018e8c8af00c9073d72c6e4def7729',
+    showText: true,
+    isaddNormal: false,
+    layerFormat: 'png',
+    crs: 'EPSG:3857',
+    token: ''
   }
 };
