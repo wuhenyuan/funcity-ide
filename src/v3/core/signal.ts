@@ -1,22 +1,23 @@
 import mitt, { Emitter, Handler } from 'mitt';
+import { deferred } from '../utils';
 
 // 定义一个更通用的订阅管理对象接口，方便复用
 export interface IDisposable {
   dispose: () => void;
 }
 
-// 定义 Signal 内部使用的事件类型，使其更具体、更安全
+type ConstructorType<T> = new (...args: any[]) => T;
 type SignalEvents<T> = {
   signal: T;
 };
 
 /**
- *
+ * 信号类，用于创建和监听事件。
  */
 export class Signal<T = void> {
   private _emitter: Emitter<SignalEvents<T>>;
 
-  constructor() {
+  constructor(typeArg?: ConstructorType<T>) {
     this._emitter = mitt<SignalEvents<T>>();
   }
 

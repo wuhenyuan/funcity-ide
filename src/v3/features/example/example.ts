@@ -4,16 +4,9 @@ import { EntityComponent } from '@/v3/core/component';
 import { own } from '@/v3/core/disposable';
 import { Entity } from '@/v3/core/entity';
 import { useMaptalks, useThree } from '@/v3/core/plugins';
-import { useLoadingTracker } from '@/v3/core/plugins/loadingTracker';
+import { useLoadingTrackerService } from '@/v3/core/plugins/loadingTracker';
 import { Signal } from '@/v3/core/signal';
-import {
-  BoxGeometry,
-  Mesh,
-  MeshBasicMaterial,
-  MeshStandardMaterial,
-  SphereGeometry,
-  TextureLoader
-} from 'three';
+import { Mesh, MeshStandardMaterial, SphereGeometry, TextureLoader } from 'three';
 
 // 自动旋转
 class AutoRotationComponent extends EntityComponent {
@@ -40,7 +33,7 @@ class MapCenterAnchor extends EntityComponent {
 // 虚假的加载进度上报组件
 class FakeLoadingProgress extends EntityComponent {
   onStart(): void {
-    const loadingTracker = useLoadingTracker(); //
+    const loadingTracker = useLoadingTrackerService(); //
     loadingTracker.reportProgress(this.entity.uuid, 10, 100);
     setTimeout(() => {
       loadingTracker.reportProgress(this.entity.uuid, 100, 100);

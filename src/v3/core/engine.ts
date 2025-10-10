@@ -10,13 +10,11 @@ import { createDefineFactory, Plugin, PluginManager } from './plugin';
 import { SceneContext } from './sceneContext';
 import { Service } from './service';
 import { Signal } from './signal';
-import { Ticker, setTickGroup } from './ticker'; // Import Ticker and setTickGroup
+import { Ticker, setTickGroup } from './ticker';
 
 function isEntity(obj) {
   return Entity.isEntity(obj);
 }
-
-// type Tickable = { onTick(deltaTime: number): void }; // This type is now defined in ticker.ts
 
 export const defineEnginePlugin = createDefineFactory<Engine>();
 
@@ -26,6 +24,15 @@ function isTickable(obj: any): obj is import('./ticker').Tickable {
 
 export class Engine {
   static current: Engine | null = null;
+
+  static onCotextEngineReady = new Signal(Engine);
+  static setContextEngine(engine: Engine) {
+    if (Engine.current == engine) return;
+    if (!engine) return;
+
+    Engine.current = engine;
+    Engine.onCotextEngineReady.emit(engine);
+  }
 
   private _lastTime = 0;
   private _currentTime = 0;
@@ -51,7 +58,6 @@ export class Engine {
   public userData = {} as Record<string, any>;
 
   public readonly onReadySignal = new Signal();
-  // onPreTickSignal, onPostTickSignal 现在由 ticker 管理，可以移除或保留并转发
   public readonly onPreTickSignal = new Signal<number>();
   public readonly onTickSignal = new Signal<number>();
   public readonly onPostTickSignal = new Signal<number>();
@@ -69,16 +75,12 @@ export class Engine {
     return this._root;
   }
 
-  // get tickables() { // 移除旧的 getter，或提供新的 API 访问 ticker 内容
-  //   return this._tickables;
-  // }
-
   get frameId() {
     return this._frameCount;
   }
 
   constructor(root?: Object3D) {
-    Engine.current = this;
+    Engine.setContextEngine(this);
     if (!root) {
       root = new Object3D();
     }
@@ -175,7 +177,7 @@ export class Engine {
   start(autoTick = false) {
     if (this._isRunning) throw new Error('Engine is already running');
     this._isRunning = true;
-    Engine.current = this;
+    Engine.setContextEngine(this);
 
     this._pluginManager.installAll(this);
 
@@ -201,7 +203,7 @@ export class Engine {
 
   tick(mockDeltaTime?) {
     // 设置上下文
-    Engine.current = this;
+    Engine.setContextEngine(this);
 
     //- 初始化值
     let now = performance.now();
@@ -303,14 +305,18 @@ export class Engine {
   }
 
   hasService<T extends typeof Service>(cls: T) {
-    return this.getServiceByClass(cls) !== null;
+    return !!this.getServiceByClass(cls);
+  }
+
+  hasServiceByName(name) {
+    return !!this.getService(name);
   }
 
   /**
    * 从目标节点开始唤醒树上所有Entity
    */
   private _activateEntityTree(root: Object3D) {
-    Engine.current = this;
+    Engine.setContextEngine(this);
 
     // 收集所有 Entity
     const entityList = [root];

@@ -1,5 +1,5 @@
 import { Map } from 'maptalks-gl';
-import { defineEnginePlugin, Engine, getEngine } from '../engine';
+import { defineEnginePlugin, getEngine } from '../engine';
 import { SceneContext } from '../sceneContext';
 
 export const maptalksPlugin = defineEnginePlugin(({ map }) => {

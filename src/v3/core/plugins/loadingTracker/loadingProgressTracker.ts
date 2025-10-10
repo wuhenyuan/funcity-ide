@@ -1,5 +1,4 @@
-import { setClassName } from '../../classDB';
-import { defineServiceHook, Service } from '../../service';
+import { defineService, Service } from '../../service';
 import { Signal } from '../../signal';
 
 export interface ResourceProgress {
@@ -18,7 +17,7 @@ export class LoadingTrackerService extends Service {
     super();
   }
 
-  static _instance;
+  static _instance: LoadingTrackerService;
   static get instance() {
     if (!this._instance) {
       this._instance = new LoadingTrackerService();
@@ -108,7 +107,11 @@ export class LoadingTrackerService extends Service {
     this.clearAllProgress();
   }
 }
-setClassName(LoadingTrackerService, 'LoadingTrackerService');
+// setClassName(LoadingTrackerService, 'LoadingTrackerService');
 
-export const useLoadingTracker = defineServiceHook(LoadingTrackerService);
 export const loadingTracker = LoadingTrackerService.instance;
+
+export const useLoadingTrackerService = defineService(
+  'LoadingTrackerService',
+  () => LoadingTrackerService.instance
+);
