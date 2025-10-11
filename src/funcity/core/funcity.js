@@ -526,10 +526,13 @@ export class Funcity {
         });
         // 设置hdr
         this.envManager.setThreeHdr(config.ambient);
+
+        const earth = new FtEarthHandle(viewerObj, config.earth);
+        viewerObj.earth = earth;
         // 初始化图层
         this.layerHandler = new LayerHandler(viewerObj, styleList, this.options);
         this.layersConfig = this.layerHandler.initLayers(config.layers, 'init');
-        const earth = new FtEarthHandle(viewerObj, config.earth);
+
         window.earth = earth;
       };
     };

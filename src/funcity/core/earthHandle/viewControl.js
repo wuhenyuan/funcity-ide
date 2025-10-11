@@ -11,7 +11,8 @@ export default class FtEarthViewControl {
     this.curZoom = this.map.getZoom ? this.map.getZoom() : 0;
 
     this.curPosition = this.map.getCenter ? this.map.getCenter() : { x: 0, y: 0 };
-
+    this.curprjPosition = this.map.getCenter ? this.map._getPrjCenter() : { x: 0, y: 0 };
+    this.isResetCenter = true;
     this.ismoving = false;
     this._progZoom = false; // 程序内触发缩放的小旗子
 
@@ -29,15 +30,54 @@ export default class FtEarthViewControl {
 
   initViewControl() {
     // 记录缩放前的中心点（用于回到 tile 模式）
+    this.map._zoomTo = (nextZoom, origin) => {
+      this.map._zoomLevel = nextZoom;
+      this.map._calcMatrices();
+      if (origin && this.map._startZoomCoord) {
+        const p = this.map._containerPointToPoint(origin);
+
+        const offset = p._sub(this.map._prjToPoint(this.map._getPrjCenter()));
+        console.log(this.map._startZoomCoord, offset);
+        // const movingPoint = this._containerPointToPoint(origin, undefined, undefined, this._startZoomCoord.z);
+        // const point = this._prjToPoint(this._pointToPrj(movingPoint));
+        // const offset = point._sub(this._prjToPoint(this._getPrjCenter()));
+        let coord = this.map._startZoomCoord;
+        if (this.curstate === 'tile' && this.map._startZoomCoord.x === 0) {
+          coord = this.map.getProjection().project(this.curPosition);
+        }
+        if (this.curstate === 'earth') {
+          coord.x = 0;
+          coord.y = 0;
+        }
+        this.map._setPrjCoordAtOffsetToCenter(coord, offset);
+      }
+    };
+
+    this.map._animateTo = (view, options = {}, step) => {
+      if (this.map._mapAnimPlayer) {
+        this.map._stopAnim(this.map._mapAnimPlayer);
+      }
+      this.map._isInternalAnimation = true;
+
+      console.log('animateTo', view, options, step);
+
+      this.map._mapAnimPlayer = this.map.animateTo(view, options, step);
+      delete this.map._isInternalAnimation;
+      return this.map._mapAnimPlayer;
+    };
     this.map.on('zoomstart', (e) => {
       if (this._progZoom) return;
       this.curPosition = e.from > 6 ? this.map.getCenter() : this.earth.curPosition;
+      this.curprjPosition = this.map._getPrjCenter();
     });
 
     // 缩放进行中：只更新数值/特效，不去 setView / setPitch / setBearing
     this.map.on('zooming', (e) => {
       if (this._progZoom) return;
       this.curZoom = e.to;
+      // if (this.curstate === 'earth') {
+      //   this.map.setCenter([0, 0]);
+      // }
       if (this.earth.updateEffectByZoom) this.earth.updateEffectByZoom(this.curZoom);
     });
 
@@ -89,7 +129,11 @@ export default class FtEarthViewControl {
       this.viewer.funcity.envManager.skyCloud.enabled = true;
 
       // 进入瓦片地图模式
-      this.map.setView({ center: this.curPosition });
+      if (this.isResetCenter) {
+        this.map.setView({ center: this.curPosition });
+      } else {
+        this.isResetCenter = true;
+      }
       tiles.forEach((t) => {
         if (t?.options?.tileType === 'baseMap') t.tileLayer.group.visible = true;
       });
@@ -104,7 +148,7 @@ export default class FtEarthViewControl {
         }
       });
 
-      this.map.setOptions({ draggable: true });
+      this.map.setOptions({ draggable: true, zoomInCenter: false });
       this.curstate = 'tile';
     } else {
       // 回到地球模式
@@ -114,7 +158,7 @@ export default class FtEarthViewControl {
       tiles.forEach((t) => {
         if (t?.options?.tileType === 'baseMap') t.tileLayer.group.visible = false;
       });
-      this.map.setOptions({ draggable: false });
+      this.map.setOptions({ draggable: false, zoomInCenter: true });
       this.map.setBearing(0);
       this.map.setPitch(0);
 

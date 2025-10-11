@@ -514,6 +514,7 @@ export default class LayerHandler {
   fitExtentToLayer(layer) {
     if (!layer) return;
 
+    this.viewer.earth.viewControl.isResetCenter = false;
     if (layer.layers) {
       this.fitExtentToLayer(layer.layers[0]);
     } else {
