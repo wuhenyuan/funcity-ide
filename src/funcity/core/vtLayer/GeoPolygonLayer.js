@@ -89,7 +89,6 @@ class GeoPolygonLayer {
   }
 
   update(id, name, value) {
-    console.log(id, name, value);
     const handle = {
       renderType: () => {
         this.switchLayerType(id, value);

@@ -553,7 +553,7 @@ export default class LayerHandler {
   }
 
   // 控制图层显示隐藏
-  toggleLayer(layer, isBool) {
+  toggleLayer(layer, isBool, isChangeConfig = true) {
     if (!layer) return;
 
     if (layer.layers) {
@@ -564,6 +564,9 @@ export default class LayerHandler {
       if (layer.type === 'TerrainService') {
         this.labor.terrainLabor.toggle(isBool);
         return;
+      }
+      if (isChangeConfig) {
+        this.curLayers[layer.id].enable = isBool;
       }
       const curlayer = this.curLayers[layer.id];
       if (!curlayer) return;

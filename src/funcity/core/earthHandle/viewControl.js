@@ -37,11 +37,8 @@ export default class FtEarthViewControl {
         const p = this.map._containerPointToPoint(origin);
 
         const offset = p._sub(this.map._prjToPoint(this.map._getPrjCenter()));
-        console.log(this.map._startZoomCoord, offset);
-        // const movingPoint = this._containerPointToPoint(origin, undefined, undefined, this._startZoomCoord.z);
-        // const point = this._prjToPoint(this._pointToPrj(movingPoint));
-        // const offset = point._sub(this._prjToPoint(this._getPrjCenter()));
         let coord = this.map._startZoomCoord;
+        // 修复在 tile 模式下，缩放后，中心点不在屏幕中心的问题
         if (this.curstate === 'tile' && this.map._startZoomCoord.x === 0) {
           coord = this.map.getProjection().project(this.curPosition);
         }
@@ -58,8 +55,6 @@ export default class FtEarthViewControl {
         this.map._stopAnim(this.map._mapAnimPlayer);
       }
       this.map._isInternalAnimation = true;
-
-      console.log('animateTo', view, options, step);
 
       this.map._mapAnimPlayer = this.map.animateTo(view, options, step);
       delete this.map._isInternalAnimation;
@@ -111,7 +106,7 @@ export default class FtEarthViewControl {
         console.warn('[FtEarthViewControl] layerHandler.toggleLayer 不可用');
         return;
       }
-      lh.toggleLayer({ id: layerId }, visible);
+      lh.toggleLayer({ id: layerId }, visible, false);
     } catch (err) {
       console.error('[FtEarthViewControl] 切换图层出错:', err);
     }
@@ -174,7 +169,6 @@ export default class FtEarthViewControl {
         const lat = curcenter.y ?? curcenter.lat ?? curcenter[1];
         const curEarthRotate = [(Math.PI / 180) * lat, -(Math.PI / 180) * lon];
         this.earth.setRotate(curEarthRotate);
-        console.log('setRotate', curEarthRotate);
       } else {
         this.earth.setRotate([0.5587921309751918, -1.9854104889876962]);
       }
