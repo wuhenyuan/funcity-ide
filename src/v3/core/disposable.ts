@@ -44,6 +44,17 @@ export function own<T extends IDisposable>(owner: object, owned: T): T {
 }
 
 /**
+ * 创建一个绑定了所有者的 own 函数，用于简化调用。
+ * @param owner 所有者对象。
+ * @returns 返回一个新的函数，该函数接收一个可销毁对象并自动建立所有权。
+ */
+export function ownBy<O extends object>(owner: O) {
+  return <T extends IDisposable>(owned: T): T => {
+    return own(owner, owned);
+  };
+}
+
+/**
  * 注册一个与指定对象关联的清理回调函数。
  * 当 owner 被 dispose 时，此回调函数会被执行。
  * @param owner 所有者对象。

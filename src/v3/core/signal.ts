@@ -29,6 +29,12 @@ export class Signal<T = void> {
     this._emitter.emit('signal', data);
   }
 
+  emitNextTick(data: T) {
+    requestAnimationFrame(() => {
+      this.emit(data);
+    });
+  }
+
   /**
    * 添加一个持久的监听器。
    * 每次信号触发时，该监听器都会被调用。
