@@ -121,7 +121,8 @@ export class Ticker {
           if (meta && meta.targetGroup !== meta.currentGroup) {
             // 如果目标 group 和当前 group 不一致，说明 group 在 tick 过程中被修改了
             // 将其标记为脏，以便在下一帧处理
-            if (!this._dirtyTickables.includes(tickable)) { // 避免重复添加
+            if (!this._dirtyTickables.includes(tickable)) {
+              // 避免重复添加
               this._dirtyTickables.push(tickable);
             }
           }
@@ -131,6 +132,11 @@ export class Ticker {
     }
 
     this.onPostTickSignal.emit(deltaTime);
+  }
+
+  dispose() {
+    this.onPreTickSignal.dispose();
+    this.onPostTickSignal.dispose();
   }
 
   /**
