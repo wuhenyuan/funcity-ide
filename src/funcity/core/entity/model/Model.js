@@ -219,30 +219,10 @@ export default class Model extends BaseObject {
   setColorSpace(type) {
     let ctype = THREE.SRGBColorSpace;
     ctype = type === THREE.SRGBColorSpace ? type : THREE.LinearSRGBColorSpace;
-    const mapList = [
-      'map',
-      'lightMap',
-      'emmisiveMap',
-      'alphaMap',
-      'aoMap',
-      'roughnessMap',
-      'metalnessMap',
-      'normalMap'
-    ];
+
     this.getObject3d().traverse((mesh) => {
-      if (mesh.isMesh) {
-        // eslint-disable-next-line no-shadow
-        mapList.forEach((v) => {
-          if (mesh.material[v]) {
-            mesh.material[v].colorSpace = ctype;
-            mesh.material[v].needsUpdate = true;
-          }
-        });
-        if (ctype === THREE.SRGBColorSpace) {
-          mesh.material.color.convertSRGBToLinear();
-        } else {
-          mesh.material.color.convertLinearToSRGB();
-        }
+      if (mesh.isMesh && mesh.material?.map) {
+        mesh.material.map.colorSpace = ctype;
         mesh.material.needsUpdate = true;
       }
     });
