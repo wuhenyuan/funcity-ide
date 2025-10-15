@@ -116,7 +116,7 @@ describe('Tags 查询功能', () => {
   beforeEach(() => {
     scene = new Scene();
     engine = new Engine();
-    engine._setRoot(scene);
+    engine.setRoot(scene);
     Engine.current = engine;
     // 初始化缓存
     engine.userData.tagCache = new Map<string, Set<Object3D>>();
@@ -204,7 +204,7 @@ describe('Tags 缓存构建', () => {
   it('buildCache 应该构建完整缓存', () => {
     const engine = new Engine();
     const scene = new Scene();
-    engine._setRoot(scene);
+    engine.setRoot(scene);
     // 初始化缓存
     engine.userData.tagCache = new Map<string, Set<Object3D>>();
 
@@ -229,7 +229,7 @@ describe('Tags 缓存构建', () => {
   it('buildCache 应该清空现有缓存', () => {
     const engine = new Engine();
     const scene = new Scene();
-    engine._setRoot(scene);
+    engine.setRoot(scene);
 
     // 先添加一些缓存
     engine.userData.tagCache = new Map([['old', new Set([new Object3D()])]]);

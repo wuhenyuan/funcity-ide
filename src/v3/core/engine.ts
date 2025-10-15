@@ -40,7 +40,7 @@ export class Engine {
   private _root: Object3D = new Object3D();
   private _frameCount = 0;
   private _needActivateList: Entity[] = [];
-  private _observer: EntityComponentObserver;
+  private _sceneObserver: EntityComponentObserver;
   private _pluginManager = new PluginManager<Engine>();
 
   // 添加 ticker 实例
@@ -79,6 +79,9 @@ export class Engine {
   /** 引擎销毁信号 - 当引擎被销毁时触发 */
   public readonly onDisposeSignal = new Signal();
 
+  /** 服务添加信号 - 当服务被添加时触发 */
+  public readonly onServiceAddedSignal = new Signal<Service>();
+
   _initSignals() {
     const traceOwn = ownBy(this);
     traceOwn(this.onReadySignal);
@@ -115,7 +118,7 @@ export class Engine {
     this._initTicker();
     this._initEntityComponentObserver(root);
 
-    this._setRoot(root);
+    this.setRoot(root);
     Engine.setContextEngine(this);
   }
 
@@ -126,11 +129,11 @@ export class Engine {
   }
 
   private _initEntityComponentObserver(root) {
-    this._observer = new EntityComponentObserver(root);
-    this._observer.onEntityEnter.add((entity) => this._handleEntityEnter(entity));
-    this._observer.onEntityLeave.add((entity) => this._handleEntityLeave(entity));
-    this._observer.onComponentEnter.add(([e, c]) => this._handleComponentEnter(e, c));
-    this._observer.onComponentLeave.add(([e, c]) => this._handleComponentLeave(e, c));
+    this._sceneObserver = new EntityComponentObserver(root);
+    this._sceneObserver.onEntityEnter.add((entity) => this._handleEntityEnter(entity));
+    this._sceneObserver.onEntityLeave.add((entity) => this._handleEntityLeave(entity));
+    this._sceneObserver.onComponentEnter.add(([e, c]) => this._handleComponentEnter(e, c));
+    this._sceneObserver.onComponentLeave.add(([e, c]) => this._handleComponentLeave(e, c));
   }
 
   use(plugin: Plugin<Engine>) {
@@ -141,13 +144,14 @@ export class Engine {
     return this._pluginManager;
   }
 
-  start(autoTick = false) {
+  async start(autoTick = false) {
     if (this._isRunning) throw new Error('Engine is already running');
 
     this._isRunning = true;
+
     Engine.setContextEngine(this);
 
-    this._pluginManager.installAll(this);
+    await this._pluginManager.installAll(this);
 
     if (autoTick) {
       const animation = () => {
@@ -159,14 +163,22 @@ export class Engine {
       animation();
     }
 
-    this._lastTime = performance.now();
+    this._lastTime = performance.now(); // 初始化时间, 用于第一次tick
+    let initPromises: Promise<any>[] = [];
+    this._services.forEach((service) => {
+      if (service.onInit) {
+        initPromises.push(service.onInit(this) || Promise.resolve());
+      }
+    });
+    await Promise.all(initPromises);
+
     this._services.forEach((service) => {
       service.onStart?.(this);
     });
 
     // 激活场景中所有已存在的实体
     const existingEntities: Entity[] = [];
-    this._observer.forEachEntity((entity) => existingEntities.push(entity));
+    this._sceneObserver.forEachEntity((entity) => existingEntities.push(entity));
     this._activateEntityList(existingEntities);
 
     this.onReadySignal.emit();
@@ -202,7 +214,7 @@ export class Engine {
   // #region dispose
   dispose() {
     // 销毁观察者
-    this._observer.dispose();
+    this._sceneObserver.dispose();
     this._pluginManager.uninstallAll(this);
 
     this._disposeServices();
@@ -217,30 +229,34 @@ export class Engine {
   }
 
   _disposeEntties() {
-    this._observer.forEachEntity((entity) => {
+    this._sceneObserver.forEachEntity((entity) => {
       dispose(entity);
     });
   }
   // #endregion
 
   // #region service
-  registerService(name: string, service: Service, options?: { tickGroup?: number }) {
+  registerService(name: string, service: Service) {
     if (this._services.has(name)) {
       throw new Error(`Service <<${name}>> already exists`);
     }
     this._services.set(name, service);
 
-    // 如果 service 是 Tickable，将其添加到 ticker 并设置 group
-    if (isTickable(service)) {
-      if (options?.tickGroup !== undefined) {
-        setTickGroup(service, options.tickGroup);
-      }
-      this.ticker.add(service);
-    }
+    const setupService = async () => {
+      await service.onInit?.(this);
 
-    if (this._isRunning) {
-      service.onStart?.(this);
-    }
+      // 如果 service 是 Tickable，将其添加到 ticker 并设置 group
+      if (isTickable(service)) {
+        setTickGroup(service, 0);
+        this.ticker.add(service);
+      }
+      if (this._isRunning) {
+        service.onStart?.(this);
+      }
+    };
+    setupService().then(() => {
+      this.onServiceAddedSignal.emit(service);
+    });
   }
 
   getService(name: string) {
@@ -279,30 +295,46 @@ export class Engine {
 
   observeEntitys(observer: EntitysObserver) {
     // 转发到 EntityComponentObserver 实现
-    return this._observer.observeEntitys(observer);
+    return this._sceneObserver.observeEntitys(observer);
   }
 
   /**
    * 遍历当前场景树中的所有实体
    */
   forEachEntity(callback: (entity: Entity) => void): void {
-    this._observer.forEachEntity(callback);
+    this._sceneObserver.forEachEntity(callback);
   }
 
   /**
-   * @deprecated 或许应该通过构造参数传入, 减少时序依赖风险
+   * 重设引擎的根节点 (root)。
+   *
+   * 默认情况下，此方法会将旧根节点的所有子对象迁移到新根节点，
+   * 以防止因延迟设置根节点导致的实体丢失问题。
+   *
+   * @param root 新的根节点对象
+   * @param options 配置选项
+   * @param options.migrateChildren 是否迁移旧根节点的子对象，默认为 true
    */
-  _setRoot(root: Object3D) {
-    // TODO 考虑真的有root变更需求的时候迁移依赖, 而不只是移除旧的
+  public setRoot(root: Object3D, options?: { migrateChildren?: boolean }) {
+    const migrateChildren = options?.migrateChildren ?? true;
+
+    // 如果需要迁移子节点，且旧根节点存在且不是新根节点
+    if (migrateChildren && this._root && this._root !== root) {
+      // 复制 children 数组以避免在遍历过程中修改
+      const childrenToMove = [...this._root.children];
+      childrenToMove.forEach((child) => root.add(child));
+    }
+
+    // 移动旧 root 的所有上下文到新 root
     if (this._root) {
-      SceneContext.remove(this._root, 'engine');
+      SceneContext.move(this._root, root);
     }
     this._root = root;
 
     SceneContext.provide(root, 'engine', this);
 
     // 通知观察者更新根节点
-    this._observer.setRoot(root);
+    this._sceneObserver.setRoot(root);
   }
 
   private _handleEntityEnter(obj: Entity) {
@@ -381,6 +413,6 @@ export class Engine {
   }
 }
 
-export function getEngine(entity?: Entity) {
-  return entity ? entity.getEngine() : Engine.current;
+export function useEngine(entity?: Entity) {
+  return entity ? entity.getEngine()! : Engine.current!;
 }

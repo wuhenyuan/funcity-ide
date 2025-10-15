@@ -26,7 +26,7 @@ describe('实体测试', () => {
     vi.useFakeTimers();
     scene = new Scene();
     engine = createTestLifecycleEngine();
-    engine._setRoot(scene);
+    engine.setRoot(scene);
     testEntity = new TestEntity();
     miniEntity = new MiniEntity();
 

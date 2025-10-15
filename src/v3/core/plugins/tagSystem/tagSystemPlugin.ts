@@ -2,11 +2,13 @@ import { SceneGraphWalker } from '@/v3/utils/sceneWalker';
 import { Object3D } from 'three';
 import { defineEnginePlugin, Engine } from '../../engine';
 import { ownAction } from '../../disposable';
+import { defineService } from '../../service';
 
 const TAGS_KEY = '__tags__';
 
 export const tagSystemPlugin = defineEnginePlugin(() => {
   return {
+    name: 'tags',
     install(engine) {
       // 初始化标签缓存：Map<tag, Set<objects>>，用于反向索引加速find
       const userData = engine.userData;
@@ -236,3 +238,8 @@ export class Tags {
 }
 
 type FindOptions = { first: boolean; root: Object3D };
+
+// 统一api
+export const useTags = defineService('Tags', (engine) => {
+  return Tags;
+});

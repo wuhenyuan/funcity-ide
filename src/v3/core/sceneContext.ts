@@ -50,4 +50,28 @@ export class SceneContext {
       object3d.metadata[ContextKey] = {};
     }
   }
+
+  /**
+   * 将指定实体上的所有上下文值复制到另一个实体上。
+   * @param fromObject 源实体
+   * @param toObject 目标实体
+   */
+  static copy(fromObject, toObject) {
+    const context = fromObject.metadata?.[ContextKey];
+    if (context) {
+      for (const [name, value] of Object.entries(context)) {
+        this.provide(toObject, name, value);
+      }
+    }
+  }
+
+  /**
+   * 将指定实体上的所有上下文值移动到另一个实体上，并清除源实体上的上下文。
+   * @param fromObject 源实体
+   * @param toObject 目标实体
+   */
+  static move(fromObject, toObject) {
+    this.copy(fromObject, toObject);
+    this.clear(fromObject);
+  }
 }

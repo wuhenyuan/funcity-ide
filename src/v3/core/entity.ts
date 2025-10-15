@@ -7,6 +7,15 @@ import { Signal } from './signal';
 
 type ComponentClass = new (...any) => EntityComponent;
 
+/**
+ * Entity 类是场景中所有实体的基类。
+ * 它继承自 Object3D，因此具有三维对象的所有特性，
+ * 并在此基础上增加了组件系统、标签系统以及生命周期管理等功能。
+ *
+ * @example
+ * const entity = new Entity();
+ * entity.addComponent(new MyComponent());
+ */
 export class Entity extends Object3D {
   // 静态代码块
   static {
@@ -35,7 +44,8 @@ export class Entity extends Object3D {
   private _cachedParent: Object3D | null = null;
 
   // 标签系统
-  tags = new Set<string>();
+  // 改用 useTags() 来使用标签系统
+  // tags = new Set<string>();
 
   // 事件和Promise
   public readonly onStarted = new Signal();

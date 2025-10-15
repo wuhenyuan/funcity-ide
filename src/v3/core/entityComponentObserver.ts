@@ -15,6 +15,12 @@ export type EntitysObserver = {
 const COMPONENT_ADDED_HANDLER = 'EnittyComponentObserver:entityComopnentAdded';
 const COMPONENT_REMOVED_HANDLER = 'EnittyComponentObserver:entityComopnentRemoved';
 
+/**
+ * EntityComponentObserver 类用于观察场景中实体组件的变化。
+ * 它可以监听实体的进入和离开事件，以及实体上组件的添加和移除事件。
+ * 
+ * @class EntityComponentObserver
+ */
 export class EntityComponentObserver {
   public readonly onEntityEnter = new Signal<Entity>();
   public readonly onEntityLeave = new Signal<Entity>();

@@ -18,7 +18,7 @@ describe('tagSystemPlugin 安装', () => {
   beforeEach(() => {
     scene = new Scene();
     engine = new Engine();
-    engine._setRoot(scene);
+    engine.setRoot(scene);
   });
 
   afterEach(() => {
@@ -62,7 +62,7 @@ describe('Tags 基础操作', () => {
   beforeEach(() => {
     scene = new Scene();
     engine = new Engine();
-    engine._setRoot(scene);
+    engine.setRoot(scene);
 
     const plugin = tagSystemPlugin();
     plugin.install(engine);
@@ -129,7 +129,7 @@ describe('缓存管理', () => {
   beforeEach(() => {
     scene = new Scene();
     engine = new Engine();
-    engine._setRoot(scene);
+    engine.setRoot(scene);
 
     const plugin = tagSystemPlugin();
     plugin.install(engine);
@@ -180,7 +180,7 @@ describe('查询方法', () => {
   beforeEach(() => {
     scene = new Scene();
     engine = new Engine();
-    engine._setRoot(scene);
+    engine.setRoot(scene);
 
     const plugin = tagSystemPlugin();
     plugin.install(engine);
@@ -240,7 +240,7 @@ describe('边界情况处理', () => {
   beforeEach(() => {
     scene = new Scene();
     engine = new Engine();
-    engine._setRoot(scene);
+    engine.setRoot(scene);
 
     const plugin = tagSystemPlugin();
     plugin.install(engine);

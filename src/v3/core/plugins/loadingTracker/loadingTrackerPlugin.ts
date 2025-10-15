@@ -1,10 +1,8 @@
-import { defineEnginePlugin } from '../../engine'
-import { LoadingTrackerService } from './loadingProgressTracker'
+import { defineEnginePlugin } from '../../engine';
 
 export const loadingTrackerPlugin = defineEnginePlugin(() => {
   return {
-    install(engine) {
-      engine.registerService('loadingTracker', LoadingTrackerService.instance);
-    }
+    name: 'loadingTrackerPlugin',
+    install(engine) {}
   };
 });

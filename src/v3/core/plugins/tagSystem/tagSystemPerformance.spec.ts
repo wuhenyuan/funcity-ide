@@ -70,7 +70,7 @@ describe('Tag System 性能测试', () => {
   it('增量更新应该比全量重建快一个数量级以上', () => {
     const engine = new Engine();
     const { scene, objects } = createLargeScene(10000, 100);
-    engine._setRoot(scene);
+    engine.setRoot(scene);
 
     const plugin = tagSystemPlugin();
     plugin.install(engine); // 这会触发一次全量构建
@@ -103,7 +103,7 @@ describe('Tag System 性能测试', () => {
   it('增量更新时间应该是常数时间 O(1)，与对象树的深度无关', () => {
     const engine = new Engine();
     const scene = new Scene();
-    engine._setRoot(scene);
+    engine.setRoot(scene);
 
     const plugin = tagSystemPlugin();
     plugin.install(engine);
@@ -151,7 +151,7 @@ describe('Tag System 性能测试', () => {
   it('缓存查询时间应该是常数时间 O(1)，与场景规模无关', () => {
     const engine = new Engine();
     const { scene } = createLargeScene(20000, 200);
-    engine._setRoot(scene);
+    engine.setRoot(scene);
 
     const plugin = tagSystemPlugin();
     plugin.install(engine);
@@ -201,7 +201,7 @@ describe('Tag System 性能测试', () => {
     const OBJECT_COUNT = 50000;
     const TAG_COUNT = 1000; // 模拟大量不同种类的标签
     const { scene } = createLargeScene(OBJECT_COUNT, TAG_COUNT);
-    engine._setRoot(scene);
+    engine.setRoot(scene);
 
     const plugin = tagSystemPlugin();
     plugin.install(engine);
@@ -242,7 +242,7 @@ describe('Tag System 性能测试', () => {
   it('频繁的增量更新应该保持稳定且高效的性能', () => {
     const engine = new Engine();
     const scene = new Scene();
-    engine._setRoot(scene);
+    engine.setRoot(scene);
 
     const plugin = tagSystemPlugin();
     plugin.install(engine);
@@ -277,7 +277,7 @@ describe('Tag System 性能测试', () => {
     const initTime = measurePerformance(() => {
       const engine = new Engine();
       const { scene } = createLargeScene(objectCount, tagCount);
-      engine._setRoot(scene);
+      engine.setRoot(scene);
       const plugin = tagSystemPlugin();
       plugin.install(engine);
     });
@@ -293,7 +293,7 @@ describe('Tag System 性能测试', () => {
   it('内存使用应该可控，标签移除后缓存应相应减少', () => {
     const engine = new Engine();
     const scene = new Scene();
-    engine._setRoot(scene);
+    engine.setRoot(scene);
 
     const plugin = tagSystemPlugin();
     plugin.install(engine);

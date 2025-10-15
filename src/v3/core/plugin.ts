@@ -1,16 +1,14 @@
 // #region types
 export interface PluginMeta {
-  name?: string;
+  name: string;
   version?: string;
 }
 
-export type PluginInstall<Context> = (context: Context) => void | Promise<void>;
-
-export type PluginUninstall<Context> = (context: Context) => void | Promise<void>;
+export type PluginLifecycleFn<Context> = (context: Context) => void | Promise<void>;
 
 export interface Plugin<Context> extends PluginMeta {
-  install: PluginInstall<Context>;
-  uninstall?: PluginUninstall<Context>;
+  install: PluginLifecycleFn<Context>;
+  uninstall?: PluginLifecycleFn<Context>;
   [K: string]: any;
 }
 export type PluginFactory<Context, Options = unknown> = (options?: Options) => Plugin<Context>;
@@ -27,8 +25,15 @@ export class PluginManager<Context> {
     return this;
   }
 
-  installAll(context: Context) {
-    for (const p of this._plugins) p.install(context);
+  getPlugin(name: string): Plugin<Context> | undefined;
+  getPlugin<T>(name: string, factory: () => T): T | undefined;
+  getPlugin<T>(name: string, type: T): T | undefined;
+  getPlugin<T>(name: string, arg?: (() => T) | T): Plugin<Context> | T | undefined {
+    return this._plugins.find((p) => p.name === name);
+  }
+
+  async installAll(context: Context) {
+    for (const p of this._plugins) await p.install(context);
   }
 
   uninstallAll(context: Context) {

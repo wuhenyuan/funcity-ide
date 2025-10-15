@@ -55,7 +55,7 @@ describe('组件系统测试', () => {
     vi.useFakeTimers();
     engine = createTestLifecycleEngine();
     scene = new Scene();
-    engine._setRoot(scene);
+    engine.setRoot(scene);
     entity = new Entity();
     testComponent = new TestComponent();
     anotherComponent = new AnotherComponent();

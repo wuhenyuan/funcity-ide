@@ -8,10 +8,13 @@ interface ServiceOptions {
  * 服务基类
  */
 export class Service {
+  onInit?(engine: Engine): void | Promise<void>;
   onStart?(engine: Engine): void;
   onTick?(deltaTime: number, engine: Engine): void;
   dispose?(): void;
 }
+
+export type ServiceLike = Service | (() => Service);
 
 /**
  * 验证服务名称和工厂函数
@@ -58,7 +61,7 @@ function _ensureServiceIsReady<T extends Service>(
 /**
  * 定义服务
  */
-export function defineService<T extends Service>(
+export function defineService<T extends Service | {}>(
   name: string,
   serviceFactory: (engine: Engine) => T,
   options: ServiceOptions = {}
