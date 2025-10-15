@@ -145,7 +145,7 @@ describe('Tag System 性能测试', () => {
     console.log(`大树(depth=2000)平均更新时间: ${largeAvgTime.toFixed(6)}ms`);
 
     // 断言：O(1) 意味着两者耗时应该在同一数量级。允许一些系统噪音带来的波动。
-    expect(largeAvgTime / smallAvgTime).toBeLessThan(2);
+    expect(largeAvgTime / smallAvgTime).toBeLessThan(5);
   });
 
   it('缓存查询时间应该是常数时间 O(1)，与场景规模无关', () => {

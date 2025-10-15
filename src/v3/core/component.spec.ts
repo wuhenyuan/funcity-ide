@@ -185,7 +185,7 @@ describe('组件系统测试', () => {
   });
 
   describe('生命周期', () => {
-    it('生命周期应该被正确调用', () => {
+    it('生命周期应该被正确调用', async () => {
       let onStartSpy = vi.spyOn(testComponent, 'onStart');
       let onTickSpy = vi.spyOn(testComponent, 'onTick');
       let onDisposeSpy = vi.spyOn(testComponent, 'onDispose');
@@ -193,10 +193,13 @@ describe('组件系统测试', () => {
       entity.addComponent(testComponent, anotherComponent);
       scene.add(entity);
 
-      engine.start(false);
-      vi.advanceTimersByTime(2000);
+      await engine.start(false);
 
+      vi.advanceTimersByTime(32);
+      engine.tick();
+      vi.advanceTimersByTime(32);
       engine.dispose();
+
       expect(onStartSpy).toHaveBeenCalledOnce();
       expect(onTickSpy).toBeCalled();
       expect(onDisposeSpy).toHaveBeenCalledOnce();

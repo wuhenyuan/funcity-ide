@@ -31,19 +31,19 @@ describe('服务测试', () => {
   });
 
   describe('服务生命周期', () => {
-    it('应该在引擎开始时调用 onStart', () => {
+    it('应该在引擎开始时调用 onStart', async () => {
       service = new TestService();
       engine.registerService('test2', service);
       const onStartSpy = vi.spyOn(service, 'onStart');
 
-      engine.start(false);
+      await engine.start(false);
 
       vi.advanceTimersByTime(100);
       expect(onStartSpy).toHaveBeenCalled();
     });
 
-    it('onTick应该被调用', () => {
-      engine.start(false);
+    it('onTick应该被调用', async () => {
+      await engine.start(false);
       let time = 0;
       service.onTick = (deltaTime) => {
         time += deltaTime;

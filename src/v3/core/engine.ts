@@ -244,10 +244,7 @@ export class Engine {
 
     const setupService = async () => {
       await service.onInit?.(this);
-
-      // 如果 service 是 Tickable，将其添加到 ticker 并设置 group
       if (isTickable(service)) {
-        setTickGroup(service, 0);
         this.ticker.add(service);
       }
       if (this._isRunning) {

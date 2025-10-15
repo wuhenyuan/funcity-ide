@@ -10,6 +10,7 @@ export const threePlugin = defineEnginePlugin(({ threeLayer, camera, renderer, s
   renderer ??= tl.getThreeRenderer();
 
   return {
+    name: 'three',
     install(engine) {
       SceneContext.provide(engine.root, 'three:threeLayer', threeLayer);
 
