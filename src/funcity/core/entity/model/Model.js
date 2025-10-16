@@ -223,6 +223,7 @@ export default class Model extends BaseObject {
     this.getObject3d().traverse((mesh) => {
       if (mesh.isMesh && mesh.material?.map) {
         mesh.material.map.colorSpace = ctype;
+        mesh.material.map.needsUpdate = true;
         mesh.material.needsUpdate = true;
       }
     });
