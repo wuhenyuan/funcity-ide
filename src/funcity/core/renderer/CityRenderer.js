@@ -271,7 +271,7 @@ class CityRenderer {
     const lightTargetPosition = this.threeLayer.coordinateToVector3(this.map._center);
     sunLight.target.position.copy(lightTargetPosition);
     this.sunLight.intensity = this.params.Light.sunLightIntensity;
-    const d = 1200;
+    const d = 1600;
     sunLight.castShadow = true;
     sunLight.shadow.intensity = 1.0;
     sunLight.shadow.camera.top = d;
@@ -313,6 +313,7 @@ class CityRenderer {
     aerialPerspective.sky = false;
     aerialPerspective.sunLight = true;
     aerialPerspective.skyLight = true;
+    aerialPerspective.albedoScale = 2 / Math.PI;
     this.aerialPerspective = aerialPerspective;
 
     // light mask
