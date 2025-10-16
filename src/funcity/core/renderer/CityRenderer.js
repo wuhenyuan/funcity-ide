@@ -5,53 +5,28 @@
  * LightSource的物体无法接收云阴影
  * aerialPerspectiveEffect.sky = true下无法看到star
  */
+import starsBin from '@/assets/atmosphere/stars.bin';
+import cloudPng from '@/assets/clouds/local_weather.png';
+import shapeBin from '@/assets/clouds/shape.bin';
+import shapeDetailBin from '@/assets/clouds/shape_detail.bin';
+import stbnBin from '@/assets/clouds/stbn.bin';
+import turbulencePng from '@/assets/clouds/turbulence.png';
 import {
-  EffectComposer,
-  EffectPass,
-  RenderPass,
-  ToneMappingEffect,
-  ToneMappingMode,
-  BlendFunction,
-  NormalPass,
-  FXAAEffect,
-  SelectiveBloomEffect
-} from 'postprocessing';
-import {
-  Clock,
-  Group,
-  HalfFloatType,
-  Mesh,
-  NoToneMapping,
-  PCFSoftShadowMap,
-  PlaneGeometry,
-  Vector3,
-  Matrix4,
-  TextureLoader,
-  RedFormat,
-  LinearFilter,
-  RepeatWrapping,
-  NoColorSpace,
-  LinearMipMapLinearFilter,
-  EquirectangularReflectionMapping,
-  Data3DTexture,
-  Layers
-} from 'three';
+  AerialPerspectiveEffect,
+  getECIToECEFRotationMatrix,
+  getMoonDirectionECI,
+  getSunDirectionECI,
+  LightingMaskPass,
+  PrecomputedTexturesGenerator,
+  SkyLightProbe,
+  SkyMaterial,
+  SunDirectionalLight
+} from '@takram/three-atmosphere';
 import {
   CLOUD_SHAPE_DETAIL_TEXTURE_SIZE,
   CLOUD_SHAPE_TEXTURE_SIZE,
   CloudsEffect
 } from '@takram/three-clouds';
-import {
-  AerialPerspectiveEffect,
-  SkyLightProbe,
-  SkyMaterial,
-  SunDirectionalLight,
-  getECIToECEFRotationMatrix,
-  getSunDirectionECI,
-  getMoonDirectionECI,
-  PrecomputedTexturesGenerator,
-  LightingMaskPass
-} from '@takram/three-atmosphere';
 import {
   DataTextureLoader,
   Ellipsoid,
@@ -61,13 +36,38 @@ import {
   STBNLoader
 } from '@takram/three-geospatial';
 import { DitheringEffect, LensFlareEffect } from '@takram/three-geospatial-effects';
+import {
+  BlendFunction,
+  EffectComposer,
+  EffectPass,
+  FXAAEffect,
+  NormalPass,
+  RenderPass,
+  SelectiveBloomEffect,
+  ToneMappingEffect,
+  ToneMappingMode
+} from 'postprocessing';
+import {
+  Clock,
+  Data3DTexture,
+  EquirectangularReflectionMapping,
+  Group,
+  HalfFloatType,
+  Layers,
+  LinearFilter,
+  LinearMipMapLinearFilter,
+  Matrix4,
+  Mesh,
+  NoColorSpace,
+  NoToneMapping,
+  PCFSoftShadowMap,
+  PlaneGeometry,
+  RedFormat,
+  RepeatWrapping,
+  TextureLoader,
+  Vector3
+} from 'three';
 import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader';
-import cloudPng from '@/assets/clouds/local_weather.png';
-import shapeBin from '@/assets/clouds/shape.bin';
-import shapeDetailBin from '@/assets/clouds/shape_detail.bin';
-import turbulencePng from '@/assets/clouds/turbulence.png';
-import stbnBin from '@/assets/clouds/stbn.bin';
-import starsBin from '@/assets/atmosphere/stars.bin';
 // import { GUI } from 'three/examples/jsm/libs/lil-gui.module.min';
 import { patchMeshStandardMaterial } from '@/utils/material';
 // import { initCloudsGui } from './gui';
@@ -313,7 +313,7 @@ class CityRenderer {
     aerialPerspective.sky = false;
     aerialPerspective.sunLight = true;
     aerialPerspective.skyLight = true;
-    aerialPerspective.albedoScale = 2 / Math.PI;
+    aerialPerspective.albedoScale = 1 / Math.PI;
     this.aerialPerspective = aerialPerspective;
 
     // light mask

@@ -364,7 +364,7 @@
                   <ft-slider-input
                     v-model="state.atmosphere.toneMappingExposure"
                     :min="0"
-                    :max="10"
+                    :max="30"
                     :step="0.01"
                     type="input"
                     showInput
