@@ -271,7 +271,7 @@ class CityRenderer {
     const lightTargetPosition = this.threeLayer.coordinateToVector3(this.map._center);
     sunLight.target.position.copy(lightTargetPosition);
     this.sunLight.intensity = this.params.Light.sunLightIntensity;
-    const d = 400;
+    const d = 1200;
     sunLight.castShadow = true;
     sunLight.shadow.intensity = 1.0;
     sunLight.shadow.camera.top = d;
@@ -280,9 +280,9 @@ class CityRenderer {
     sunLight.shadow.camera.right = d;
     sunLight.shadow.camera.near = 1;
     sunLight.shadow.camera.far = 4000;
-    sunLight.shadow.mapSize.width = 8192 * 2;
-    sunLight.shadow.mapSize.height = 8192 * 2;
-    sunLight.shadow.bias = -0.0002;
+    sunLight.shadow.mapSize.width = 4096;
+    sunLight.shadow.mapSize.height = 4096;
+    sunLight.shadow.bias = -0.002;
     scene.add(sunLight);
     scene.add(sunLight.target);
 
@@ -1020,6 +1020,7 @@ class CityRenderer {
 
     this.skyLight.worldToECEFMatrix.copy(this.atmosphereLocation.worldToECEFMatrix); // 更新大气透视效果的太阳方向
     this.skyLight.sunDirection.copy(this.sunDirection);
+    this.skyLight.intensity = 10;
     this.skyLight.update();
 
     this.sunLight.sunDirection.copy(this.sunDirection);
