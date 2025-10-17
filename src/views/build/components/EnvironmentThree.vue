@@ -1274,7 +1274,7 @@ const state = reactive({
   },
   atmosphere: {
     toneMappingMode: `ACES_FILMIC`,
-    toneMappingExposure: 4
+    toneMappingExposure: 10
   }
 });
 

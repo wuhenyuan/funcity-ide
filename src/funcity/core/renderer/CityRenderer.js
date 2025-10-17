@@ -170,6 +170,7 @@ class CityRenderer {
     this.map = viewer.map;
     this.threeLayer = viewer.threeLayer;
     this.lightMaskLayer = LIGHTING_MASK_LAYER;
+    this.isAutoUpdateShadow = true;
     this.params = params;
     const [longitude, latitude, height] = DefaultCenter;
     this.params.Location.longitude = longitude;
@@ -280,9 +281,11 @@ class CityRenderer {
     sunLight.shadow.camera.right = d;
     sunLight.shadow.camera.near = 1;
     sunLight.shadow.camera.far = 4000;
-    sunLight.shadow.mapSize.width = 4096;
-    sunLight.shadow.mapSize.height = 4096;
+    sunLight.shadow.mapSize.width = 2048;
+    sunLight.shadow.mapSize.height = 2048;
     sunLight.shadow.bias = -0.002;
+    sunLight.shadow.normalBias = 0.002;
+    sunLight.shadow.radius = 4;
     scene.add(sunLight);
     scene.add(sunLight.target);
 
@@ -1021,7 +1024,7 @@ class CityRenderer {
 
     this.skyLight.worldToECEFMatrix.copy(this.atmosphereLocation.worldToECEFMatrix); // 更新大气透视效果的太阳方向
     this.skyLight.sunDirection.copy(this.sunDirection);
-    this.skyLight.intensity = 10;
+    this.skyLight.intensity = 5;
     this.skyLight.update();
 
     this.sunLight.sunDirection.copy(this.sunDirection);
@@ -1056,6 +1059,29 @@ class CityRenderer {
       this.aerialPerspective.worldToECEFMatrix.copy(this.atmosphereLocation.worldToECEFMatrix);
       // this.aerialPerspective.lightingMask = this.atmosphereLocation.lightingMask;
     }
+  }
+
+  _updateShdow() {
+    const shadowCamera = this.sunLight.shadow.camera;
+    const center = this.threeLayer.coordinateToVector3(this.map.getCenter());
+    const height = this.map.cameraWorldMatrix[14];
+    const cameraDistance = this.map.cameraCenterDistance;
+    const factor = Math.max(height, cameraDistance);
+
+    const far = factor * 6;
+    const radius = factor;
+
+    this.sunLight.distance = factor * 2;
+    this.sunLight.target.position.copy(center);
+    this.sunLight.update();
+
+    shadowCamera.left = -radius;
+    shadowCamera.right = radius;
+    shadowCamera.top = radius;
+    shadowCamera.bottom = -radius;
+    shadowCamera.far = far;
+    shadowCamera.near = far * 0.001;
+    shadowCamera.updateProjectionMatrix();
   }
 
   set cloudsEnabled(value) {
@@ -1110,6 +1136,9 @@ class CityRenderer {
     // const date = +this.referenceDate + ((this.clock.getElapsedTime() * (window.s || 1) * 5e6) % 864e5)
     // getSunDirectionECEF(date, this.sunDirection)
     // getMoonDirectionECEF(date, this.moonDirection)
+    if (this.isAutoUpdateShadow) {
+      this._updateShdow();
+    }
 
     if (this.atmosphereDisabled) {
       this.renderer.render(this.scene, this.camera);
