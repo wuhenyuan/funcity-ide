@@ -1,7 +1,8 @@
 import { Engine } from './engine';
 import { Entity } from './entity';
+import { ILifeCycle } from './lifeCycle';
 
-export abstract class EntityComponent {
+export abstract class EntityComponent implements ILifeCycle {
   entity: Entity;
   engine: Engine;
   isDisposed = false;

@@ -23,16 +23,17 @@ function isTickable(obj: any): obj is import('./ticker').Tickable {
 
 export class Engine {
   static current: Engine | null = null;
-  static onCotextEngineReady = new Signal(Engine);
+  static onContextEngineReady = new Signal(Engine);
 
   static setContextEngine(engine: Engine) {
     if (Engine.current == engine) return;
     if (!engine) return;
 
     Engine.current = engine;
-    Engine.onCotextEngineReady.emit(engine);
+    Engine.onContextEngineReady.emit(engine);
   }
 
+  private _isStarted = false;
   private _lastTime = 0;
   private _currentTime = 0;
   private _services = new Map<string, Service>();
@@ -50,7 +51,7 @@ export class Engine {
 
   // #region 信号
   /** 引擎就绪信号 - 当引擎启动完成时触发 */
-  public readonly onReadySignal = new Signal();
+  public readonly onStartedSignal = new Signal();
 
   /** 预更新信号 - 在每帧更新前触发，参数为时间间隔(毫秒) */
   public readonly onPreTickSignal = new Signal<number>();
@@ -84,7 +85,7 @@ export class Engine {
 
   _initSignals() {
     const traceOwn = ownBy(this);
-    traceOwn(this.onReadySignal);
+    traceOwn(this.onStartedSignal);
     traceOwn(this.onPreTickSignal);
     traceOwn(this.onPostTickSignal);
     traceOwn(this.onEntityInitedSignal);
@@ -106,6 +107,10 @@ export class Engine {
 
   get frameId() {
     return this._frameCount;
+  }
+
+  get isStarted() {
+    return this._isStarted;
   }
 
   constructor(root?: Object3D) {
@@ -181,7 +186,8 @@ export class Engine {
     this._sceneObserver.forEachEntity((entity) => existingEntities.push(entity));
     this._activateEntityList(existingEntities);
 
-    this.onReadySignal.emit();
+    this._isStarted = true;
+    this.onStartedSignal.emit();
   }
 
   tick(mockDeltaTime?) {
@@ -218,7 +224,7 @@ export class Engine {
     this._pluginManager.uninstallAll(this);
 
     this._disposeServices();
-    this._disposeEntties(); // 应该销毁吗?
+    this._disposeEntities(); // 应该销毁吗?
   }
 
   _disposeServices() {
@@ -228,7 +234,7 @@ export class Engine {
     this._services.clear();
   }
 
-  _disposeEntties() {
+  _disposeEntities() {
     this._sceneObserver.forEachEntity((entity) => {
       dispose(entity);
     });

@@ -42,13 +42,14 @@ async function testScene(engine: Engine) {
     console.log('progress:', progress);
   });
 
-  let gltfRes = resourceLoader.load(
-    'http://10.0.3.243:60034/version-test/cityScene/1407971789/020e826c-ac87-4784-b275-4e1e4d241ee7.glb',
-    GltfRes
-  );
-  let gltf = await gltfRes.instance();
-  gltf.scene.rotateX(Math.PI / 2);
-  gltf.scene.scale.set(1, 1, 1);
 
-  testEntity.add(gltf.scene);
+  // let gltfRes = resourceLoader.load(
+  //   'http://10.0.3.243:60034/version-test/cityScene/1407971789/020e826c-ac87-4784-b275-4e1e4d241ee7.glb',
+  //   GltfRes
+  // );
+  // let gltf = await gltfRes.instance();
+  // gltf.scene.rotateX(Math.PI / 2);
+  // gltf.scene.scale.set(1, 1, 1);
+
+  // testEntity.add(gltf.scene);
 }

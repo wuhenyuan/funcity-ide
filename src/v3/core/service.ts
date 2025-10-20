@@ -80,7 +80,7 @@ export function defineService<T extends Service | {}>(
     if (Engine.current) {
       handlePreLoad(Engine.current);
     } else {
-      Engine.onCotextEngineReady.addOnce(handlePreLoad);
+      Engine.onContextEngineReady.addOnce(handlePreLoad);
     }
   }
 

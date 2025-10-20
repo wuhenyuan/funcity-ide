@@ -6,7 +6,7 @@ import { Entity } from '@/v3/core/entity';
 import { useMaptalks, useThree } from '@/v3/core/plugins';
 import { useLoadingTrackerService } from '@/v3/core/plugins/loadingTracker';
 import { Signal } from '@/v3/core/signal';
-import { Mesh, MeshStandardMaterial, SphereGeometry, TextureLoader } from 'three';
+import { Mesh, MeshPhysicalMaterial, SphereGeometry } from 'three';
 
 // 自动旋转
 class AutoRotationComponent extends EntityComponent {
@@ -46,6 +46,7 @@ class FakeLoadingProgress extends EntityComponent {
 
 // 测试实体
 export class TestEntity extends Entity {
+  box: any;
   static {
     setClassName(this, 'TestEntity');
   }
@@ -79,9 +80,11 @@ export class TestEntity extends Entity {
 
   private _addBox() {
     const geometry = new SphereGeometry();
-    const material = new MeshStandardMaterial({
-      color: 0xffffff,
-      map: new TextureLoader().load('/images/404.png')
+    const material = new MeshPhysicalMaterial({
+      color: 0xff55ff,
+      emissive: 0xffffff,
+      emissiveIntensity: 10000
+      // map: new TextureLoader().load('/images/404.png')
     });
 
     let box = new Mesh(geometry, material);
@@ -90,6 +93,7 @@ export class TestEntity extends Entity {
     box.position.z = 100;
     this.add(box);
 
+    this.box = box;
     // 声明所有权关系,
     own(this, geometry);
     own(this, material);

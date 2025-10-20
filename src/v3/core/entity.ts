@@ -4,6 +4,7 @@ import { getClassName, getObjClassName, setClassName } from './classDB';
 import { EntityComponent } from './component';
 import { Engine } from './engine';
 import { Signal } from './signal';
+import { ILifeCycle } from './lifeCycle';
 
 type ComponentClass = new (...any) => EntityComponent;
 
@@ -16,7 +17,7 @@ type ComponentClass = new (...any) => EntityComponent;
  * const entity = new Entity();
  * entity.addComponent(new MyComponent());
  */
-export class Entity extends Object3D {
+export class Entity extends Object3D implements ILifeCycle {
   // 静态代码块
   static {
     setClassName(Entity, 'Entity');
