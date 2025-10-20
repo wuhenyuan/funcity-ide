@@ -531,5 +531,7 @@ export const getFileType = (res) => {
   if (!res || typeof res !== 'string') return null;
   const regex = /\.(\w+)$/;
   const match = res.match(regex);
-  return match ? match[1] : null;
+  const fileType = match ? match[1] : null;
+  // 返回小写格式
+  return fileType ? fileType.toLowerCase() : null;
 };
