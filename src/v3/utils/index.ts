@@ -10,6 +10,21 @@ export function deferred<T = void>() {
     _defer.reject = rej;
   });
   _defer.promise = promise;
-  
   return _defer;
+}
+
+export function waitCondition(condition: () => boolean, interval = 200, timeout = 30000) {
+  return new Promise((resolve, reject) => {
+    let intervalTimer = setInterval(() => {
+      if (condition()) {
+        clearInterval(intervalTimer);
+        resolve(true);
+      }
+    }, interval);
+
+    setTimeout(() => {
+      clearInterval(intervalTimer);
+      reject(new Error('timeout'));
+    }, timeout);
+  });
 }

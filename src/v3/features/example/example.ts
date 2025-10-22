@@ -7,6 +7,7 @@ import { useMaptalks, useThree } from '@/v3/core/plugins';
 import { useLoadingTrackerService } from '@/v3/core/plugins/loadingTracker';
 import { Signal } from '@/v3/core/signal';
 import { Mesh, MeshPhysicalMaterial, SphereGeometry } from 'three';
+import { SpectorUtils } from '../debug/spectorUtils';
 
 // 自动旋转
 class AutoRotationComponent extends EntityComponent {
@@ -79,6 +80,8 @@ export class TestEntity extends Entity {
   onTick(deltaTime: number) {}
 
   private _addBox() {
+    const { renderer, camera } = useThree();
+
     const geometry = new SphereGeometry();
     const material = new MeshPhysicalMaterial({
       color: 0xff55ff,
@@ -97,7 +100,14 @@ export class TestEntity extends Entity {
     // 声明所有权关系,
     own(this, geometry);
     own(this, material);
+    box.onBeforeRender = () => {
+      SpectorUtils.setMarker('绘制紫色球体');
+    };
+    box.onAfterRender = () => {
+      SpectorUtils.clearMarker();
+    };
 
+    SpectorUtils.injectMaterial(material, renderer, camera);
     // 调用这个可以自动销毁this通过own声明的所有依赖.
     // 同时销毁geometry和material
     // dispose(this);
