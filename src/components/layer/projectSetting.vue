@@ -135,6 +135,7 @@ const state = reactive({
 });
 const getCameraView = () => {
   window.fteEditor.communication('getMapViewer', {}, (view) => {
+    if (view.log) return;
     state.mapCenter = view;
     const isChanged =
       JSON.stringify(state.mapCenter) !== JSON.stringify(props.data.options.viewpoint.roams[0]);

@@ -489,6 +489,7 @@ const getCameraView = (type) => {
   const { fteEditor } = window;
   if (fteEditor) {
     fteEditor.communication('getMapViewer', {}, (view) => {
+      if (view.log) return;
       const cache = view;
       if (type === 'add') {
         cache.gap = 0;

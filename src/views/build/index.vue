@@ -280,6 +280,7 @@ const handleStartDriver = () => {
 const handleSaveViewer = (val) => {
   let mapCenter;
   window.fteEditor.communication('getMapViewer', {}, (view) => {
+    if (view.log) return;
     // eslint-disable-next-line no-prototype-builtins
     if (val && val.hasOwnProperty('longitude')) {
       mapCenter = {
