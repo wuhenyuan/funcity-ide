@@ -17,12 +17,12 @@
     <div class="pitch">俯仰角：{{ state.mapCenter.pitch.toFixed(2) }}</div>
     <div class="bearing">指北针角度：{{ round(state.mapCenter.bearing, 2) }}</div>
   </div>
-  <ft-select
+  <!-- <ft-select
     class="state-select"
     v-model="state.activeState"
     :dic="state.stateList"
     @change="handleChange"
-  />
+  /> -->
 </template>
 
 <script setup>
@@ -136,12 +136,12 @@ const setInitCity = (configData) => {
 
         state.loadingProcess = num;
         // eslint-disable-next-line no-restricted-globals
+        state.mapCenter = map.map.getView();
         if (num === 1) {
           window.loading.hideLoading();
           return;
         }
         window.loading.showLoading({ progress: round(num * 100) });
-        state.mapCenter = map.map.getView();
         state.targetMap = map.map;
         // 实时更新经纬度以及指北针角度
         cityView.value.addEventListener('mousemove', () => {
@@ -212,11 +212,11 @@ const initByEditorId = (id) => {
   });
 };
 // 切换状态
-const handleChange = () => {
-  if (map) {
-    map.switchSceneById(state.activeState);
-  }
-};
+// const handleChange = () => {
+//   if (map) {
+//     map.switchSceneById(state.activeState);
+//   }
+// };
 onMounted(() => {
   window.loading.showLoading({ progress: 1 });
   nextTick(() => {

@@ -4,9 +4,6 @@
       <div class="layer-title flex flex-center fs-16">
         <i class="iconfont"></i>
         <div class="scene-label" title="单击修改场景名称">
-          <!-- <div class="scene-name text-overflow" :title="state.cloudData?.name || '未标题'">
-            {{ state.cloudData?.name || '未标题' }}
-          </div> -->
           <ft-input
             id="sceneName"
             v-model="state.cloudData.name"
@@ -73,23 +70,6 @@
               </el-dropdown>
             </div>
           </div>
-          <!-- <div
-            :class="[
-              `control-list-item flex flex-center`,
-              { active: item.label === state.activeHead }
-            ]"
-            v-for="item in state.headData.list"
-            :key="item.id"
-            @click="handleMenu(item, 'headData')"
-          >
-            <template v-if="item.disabled">
-              <i :class="`iconfont fs-24 ${item.icon}`"></i>
-              <div class="control-item-description">
-                <div class="list-name">{{ item.label }}</div>
-                <div class="list-name-en">{{ item.enLabel }}</div>
-              </div>
-            </template>
-          </div> -->
         </div>
         <div class="menu-operation flex flex-center">
           <div

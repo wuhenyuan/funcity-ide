@@ -273,17 +273,17 @@ export const resourceMap = ['version-test/assets/scene/skyTextures/'];
 
 // 编辑顶部菜单列表
 export const menuList = [
-  {
-    id: 1,
-    label: '场景状态',
-    status: 'list',
-    enLabel: 'Scene status',
-    icon: 'iconfont-sceneTemp',
-    fontSize: 'fs-26',
-    className: 'scene-status',
-    disabled: true,
-    isDropdown: false
-  },
+  // {
+  //   id: 1,
+  //   label: '场景状态',
+  //   status: 'list',
+  //   enLabel: 'Scene status',
+  //   icon: 'iconfont-sceneTemp',
+  //   fontSize: 'fs-26',
+  //   className: 'scene-status',
+  //   disabled: true,
+  //   isDropdown: false
+  // },
   {
     id: 2,
     label: '效果模板',
