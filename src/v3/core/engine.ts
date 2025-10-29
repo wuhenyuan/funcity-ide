@@ -54,6 +54,7 @@ export class Engine {
   public readonly onStartedSignal = new Signal();
 
   /** 预更新信号 - 在每帧更新前触发，参数为时间间隔(毫秒) */
+  public readonly onReadySignal = new Signal();
   public readonly onPreTickSignal = new Signal<number>();
 
   /** 后更新信号 - 在每帧更新后触发，参数为时间间隔(毫秒) */
@@ -250,16 +251,17 @@ export class Engine {
 
     const setupService = async () => {
       await service.onInit?.(this);
+      service.onStart?.(this);
       if (isTickable(service)) {
         this.ticker.add(service);
       }
-      if (this._isRunning) {
-        service.onStart?.(this);
-      }
     };
-    setupService().then(() => {
-      this.onServiceAddedSignal.emit(service);
-    });
+
+    if (this._isStarted) {
+      setupService().then(() => {
+        this.onServiceAddedSignal.emit(service);
+      });
+    }
   }
 
   getService(name: string) {
@@ -348,7 +350,7 @@ export class Engine {
     if (isTickable(obj)) this.ticker.add(obj);
 
     // 处理动态添加的 Entity 的激活 (onInit 和 onStart)
-    if (this._isRunning) {
+    if (this._isStarted) {
       this._needActivateList.push(obj);
     }
   }

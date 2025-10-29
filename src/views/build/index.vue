@@ -183,7 +183,8 @@ import { getRoleRight } from '@/api/login';
 import { roleEquitiesMessage } from '@/option/applicationConfig';
 import paymentDialog from '@/components/layer/paymentDialog.vue';
 import interfaceDebugger from '@/views/build/components/interfaceDebugger/interfaceDebugger.vue';
-import * as funcityIde from '../../funcity';
+// import * as funcityIde from '../../funcity';
+import * as funcityIde from '../../v3';
 // 全局代理的数据
 const dom = ref();
 const router = useRouter();
@@ -314,7 +315,10 @@ const handleSaveViewer = (val) => {
 
 // funcity方法
 const funcityMethod = {
+  // eslint-disable-next-line sonarjs/cognitive-complexity
   init: (params) => {
+    const isv3 = true;
+
     // eslint-disable-next-line no-use-before-define
     fteApp.initService({
       container: dom.value,
@@ -328,44 +332,46 @@ const funcityMethod = {
             if (state.loadingProcess !== num) {
               state.loadingProcess = num;
               if (num === 1) {
-                const config = window.cityMgr.viewer.funcity.layersConfig;
+                if (!isv3) {
+                  const config = window.cityMgr.viewer.funcity.layersConfig;
 
-                if (window.earth?.earth?.effects) {
-                  const nameMapping = {
-                    lineArea: '流动线',
-                    cloud: '云层',
-                    pointArea: '点阵',
-                    vec: '矢量面',
-                    plane: '地球面'
-                  };
-                  const effectsArray = Object.entries(window.earth.earth.effects).map(
-                    ([id, effect]) => {
-                      const layerType = effect.type;
-                      return {
-                        id: parseInt(id, 10),
-                        layerType,
-                        rightSideOptions: effect.object?.config || effect.object?.options,
-                        enable: true,
-                        name: nameMapping[layerType],
-                        type: 'EarthEffect',
-                        tileType: 'earthEffect'
-                      };
+                  if (window.earth?.earth?.effects) {
+                    const nameMapping = {
+                      lineArea: '流动线',
+                      cloud: '云层',
+                      pointArea: '点阵',
+                      vec: '矢量面',
+                      plane: '地球面'
+                    };
+                    const effectsArray = Object.entries(window.earth.earth.effects).map(
+                      ([id, effect]) => {
+                        const layerType = effect.type;
+                        return {
+                          id: parseInt(id, 10),
+                          layerType,
+                          rightSideOptions: effect.object?.config || effect.object?.options,
+                          enable: true,
+                          name: nameMapping[layerType],
+                          type: 'EarthEffect',
+                          tileType: 'earthEffect'
+                        };
+                      }
+                    );
+                    const funEarthLayer = config.find(
+                      (item) => item.dataType === 'base' && item.name === 'fun地球'
+                    );
+                    if (funEarthLayer && funEarthLayer.layers) {
+                      funEarthLayer.layers.push(...effectsArray);
                     }
-                  );
-                  const funEarthLayer = config.find(
-                    (item) => item.dataType === 'base' && item.name === 'fun地球'
-                  );
-                  if (funEarthLayer && funEarthLayer.layers) {
-                    funEarthLayer.layers.push(...effectsArray);
                   }
+                  const customData = state.layers.find((item) => item.dataType === 'custom');
+                  if (customData && !config.find((item) => item.dataType === 'custom')) {
+                    state.layers = [customData, ...config];
+                  } else {
+                    state.layers = config;
+                  }
+                  state.isAddCity = false;
                 }
-                const customData = state.layers.find((item) => item.dataType === 'custom');
-                if (customData && !config.find((item) => item.dataType === 'custom')) {
-                  state.layers = [customData, ...config];
-                } else {
-                  state.layers = config;
-                }
-                state.isAddCity = false;
 
                 window.loading.hideLoading();
                 state.loadingProcess = 0;
@@ -378,6 +384,8 @@ const funcityMethod = {
         }
       }
     });
+    console.log(window.cityMgr);
+
     const { funcity } = window.cityMgr.viewer;
     const { map, envManager } = funcity;
     // 传值
@@ -386,7 +394,16 @@ const funcityMethod = {
     map.on('zooming zoomend', (e) => {
       state.mapCenter.zoom = e.to !== undefined ? e.to : funcity.map.getZoom();
     });
-    window.cityMgr.viewer.app = funcity;
+    if (isv3) {
+      window.cityMgr.viewer.app.engine.onReadySignal.add(() => {
+        console.log('加载完成');
+
+        window.loading.hideLoading();
+        state.loadingProcess = 0;
+      });
+    } else {
+      window.cityMgr.viewer.app = funcity;
+    }
     return funcity;
   },
   resetLayerThree: (params) => {

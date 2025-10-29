@@ -1,0 +1,65 @@
+import { Engine } from './core/engine.ts';
+// eslint-disable-next-line import/extensions
+import { loadingTrackerPlugin, maptalksPlugin, useMaptalks } from './core/plugins';
+// eslint-disable-next-line import/extensions
+import { tagSystemPlugin } from './core/plugins/tagSystem/tagSystemPlugin';
+
+// 临时使用，后续删除
+import defaultConfig from './defaultConfig';
+
+export default class Funcity {
+  constructor(dom, config, baseUrl, styleList, options = {}) {
+    this.dom = dom;
+    this.config = Funcity.formatConfig(defaultConfig);
+    this.baseUrl = baseUrl;
+    this.styleList = styleList;
+    this.options = options;
+    this.initEngine();
+    // 临时躲避fteapp的检测
+    this.viewer = { funcity: { map: { on: () => {}, getView: () => {} } } };
+  }
+
+  // eslint-disable-next-line consistent-return
+  initEngine() {
+    if (!(this.dom instanceof HTMLElement)) return undefined;
+
+    const engine = new Engine();
+
+    engine
+      .use(maptalksPlugin({ dom: this.dom, config: this.config })) // 注入map依赖
+      .use(loadingTrackerPlugin()) // 加载进度模块
+      .use(tagSystemPlugin()); // 标签系统
+
+    engine.onStartedSignal.add(() => {
+      // eslint-disable-next-line no-unused-expressions
+      this.options.onloadprocess && this.options.onloadprocess(1);
+    });
+    engine.start();
+    this.map = useMaptalks();
+    this.engine = engine;
+  }
+
+  // 临时使用，新配置更新后删除
+  static formatConfig(config) {
+    const params = config;
+    const { viewpoint } = params.maptalksMap;
+    const { ambient, sky, earthAtmosphere } = params.environment;
+
+    const data = {
+      defaultView: {
+        bearing: viewpoint.roams.length > 0 ? viewpoint.roams[0].bearing : 47.92,
+        center: viewpoint.roams.length > 0 ? viewpoint.roams[0].center : [114.382389, 22.722853],
+        pitch: viewpoint.roams.length > 0 ? viewpoint.roams[0].pitch : 79.7,
+        zoom: viewpoint.roams.length > 0 ? viewpoint.roams[0].zoom : 18.24
+      },
+      ambient,
+      sky,
+      viewpoint,
+      earthAtmosphere
+    };
+    return {
+      layers: params.layers,
+      ...data
+    };
+  }
+}

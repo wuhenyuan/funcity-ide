@@ -28,3 +28,16 @@ export function waitCondition(condition: () => boolean, interval = 200, timeout 
     }, timeout);
   });
 }
+
+export function getClassnameByType(layerType: string, subType?: string): string {
+  // 去除首尾空格并转小写
+  const base = layerType?.trim().toLowerCase();
+  const sub = subType?.trim().toLowerCase();
+
+  // 如果 subType 存在且非空，再拼接
+  return sub ? `${base}-${sub}` : base;
+}
+
+export function generateRandom(): string {
+  return Math.random().toString(16).slice(2);
+}
