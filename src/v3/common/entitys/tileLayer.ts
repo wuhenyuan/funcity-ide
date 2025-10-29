@@ -14,7 +14,7 @@ export class TileLayer extends Entity {
   }
   tileLayer: ThreeTileLayer;
   box: any;
-  static registerClass() {
+  static {
     setClassName(this, getClassnameByType('TileLayer', 'wmts'));
   }
 
@@ -82,4 +82,4 @@ export class TileLayer extends Entity {
   }
 }
 
-TileLayer.registerClass();
+// TileLayer.registerClass();
