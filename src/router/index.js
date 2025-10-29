@@ -7,7 +7,7 @@
  */
 import { createRouter, createWebHistory } from 'vue-router';
 import { whiteList } from '@/option/config';
-import { setActive } from '@/utils/auth';
+import { setSession } from '@/utils/auth';
 
 const { VITE_APP_WEBSITE_HOME, VITE_APP_PUBLIC_PATH, VITE_NODE_ENV } = getAllEnv();
 
@@ -123,7 +123,7 @@ router.beforeEach((to, from, next) => {
     next('/');
     // eslint-disable-next-line sonarjs/no-collapsible-if
   } else if (to.path === '/' && !userName && !token) {
-    setActive('routePath', `${VITE_APP_PUBLIC_PATH}`);
+    setSession('routePath', `${VITE_APP_PUBLIC_PATH}`);
     if (VITE_APP_WEBSITE_HOME) {
       window.open(`${VITE_APP_WEBSITE_HOME}`, '_self');
       return;

@@ -91,7 +91,14 @@ import { useStore } from 'vuex';
 import { useRoute, useRouter } from 'vue-router';
 import { loginApi, getRoleRight } from '@/api/login';
 import { Encrypt, Decrypt } from '@/utils/crypto';
-import { setToken, setActive, getActive, deleteActive, deleteSession } from '@/utils/auth';
+import {
+  setToken,
+  setActive,
+  getActive,
+  deleteActive,
+  deleteSession,
+  getSession
+} from '@/utils/auth';
 import { ElLoading, ElMessage } from 'element-plus';
 import registerVue from '@/views/login/register.vue';
 import forgetPassword from '@/views/login/forgetPassword.vue';
@@ -163,7 +170,7 @@ const loginMethod = {
         const setPath =
           redirect && redirect !== '/' && !redirect?.includes('login') ? redirect : '/display';
         // 增加登录后跳转回原地址
-        const routePath = localStorage.getItem('routePath');
+        const routePath = getSession('routePath');
         router.push({ path: loginMethod.getDataAfterSlash(routePath) ? routePath : setPath });
         state.loadingInstance.close();
       } else if (code === 983) {

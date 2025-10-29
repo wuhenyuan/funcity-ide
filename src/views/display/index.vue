@@ -496,7 +496,7 @@ const handleViews = (params) => {
 // 进入编辑页
 const handleEdits = (params) => {
   window.localStorage.setItem('historyCreatTime', new Date().toLocaleString().replaceAll('/', '-'));
-  window.localStorage.setItem('routePath', `/cityBuild/${params.id}`);
+  window.sessionStorage.setItem('routePath', `/cityBuild/${params.id}`);
   router.push({ path: `/cityBuild/${params.id}` });
 };
 // 翻页

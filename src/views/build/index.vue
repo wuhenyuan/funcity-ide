@@ -1147,7 +1147,7 @@ const buildMethod = {
       if (res.data.code === 200) {
         // 2024/02/22 修改 默认跳转回city列表页
         router.push({ path: '/display' });
-        localStorage.removeItem('routePath');
+        sessionStorage.removeItem('routePath');
       }
     });
   },
