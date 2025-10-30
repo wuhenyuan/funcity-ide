@@ -187,6 +187,14 @@ export class Entity extends Object3D implements ILifeCycle {
     this.removeFromParent();
   }
 
+  _setInitData(data) {
+    this.userData.__initData__ = data;
+  }
+
+  _getInitData() {
+    return this.userData.__initData__;
+  }
+
   _onAdd() {
     makeSceneDirty(this, 'enter');
     this._cachedParent = this.parent;

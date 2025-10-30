@@ -1,7 +1,7 @@
 import { defineService, Service } from '../../core/service';
 import { Signal } from '../../core/signal';
 import { classDB } from '../../core/classDB';
-import { getClassnameByType } from '@/v3/utils/index';
+import { getClassnameByType } from '../../utils/index';
 import * as entitys from '../entitys/index';
 // 临时
 import { AmbientLight } from 'three';
@@ -40,7 +40,8 @@ export class LayerHandleService extends Service {
         console.error(`[LayerLoader] 找不到图层类：${classtype}`);
       } else {
         try {
-          const layerInstance = new curClass(lyr);
+          const layerInstance = new curClass();
+          layerInstance._setInitData(lyr);
           engine.root.add(layerInstance);
         } catch (err) {
           console.error(`[LayerLoader] 创建图层实例失败：${classtype}`, err);

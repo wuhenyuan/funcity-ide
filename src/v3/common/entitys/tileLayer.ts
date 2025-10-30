@@ -6,11 +6,8 @@ import { ThreeTileLayer } from 'maptalks-three-proxy';
 import { LinearMipmapLinearFilter, Mesh, MeshBasicMaterial, MeshStandardMaterial } from 'three';
 
 export class TileLayer extends Entity {
-  options: any;
-  constructor(options) {
+  constructor() {
     super();
-
-    this.userData.__initData__ = options;
   }
   tileLayer: ThreeTileLayer;
   box: any;

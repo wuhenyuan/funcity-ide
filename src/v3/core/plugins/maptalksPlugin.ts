@@ -4,13 +4,11 @@ import { GroupGLLayer } from 'maptalks-gl';
 import { ThreeLayer } from 'maptalks.three';
 import { defineEnginePlugin, useEngine } from '../engine';
 import { SceneContext } from '../sceneContext';
-import { defineService } from '../service';
 import { Signal } from '../signal';
-import { LayerHandleService } from '@/v3/common/service/layerHandleService';
-import { deferred } from '@/v3/utils';
+import { deferred } from '../../utils/index';
 
 export const maptalksPlugin = defineEnginePlugin(({ dom, config }) => {
-  const { viewpoint, defaultView, layers } = config;
+  const { viewpoint, defaultView } = config;
   const map = new maptalks.Map(dom, {
     ...defaultView,
     devicePixelRatio: window.devicePixelRatio,
@@ -73,7 +71,6 @@ export const maptalksPlugin = defineEnginePlugin(({ dom, config }) => {
       SceneContext.provide(engine.root, 'maptalks:map', map);
       SceneContext.provide(engine.root, 'three:threeLayer', threeLayer);
       SceneContext.provide(engine.root, 'three:groupLayer', groupLayer);
-      engine.registerService('layerhandler', new LayerHandleService(layers));
     }
   };
 });

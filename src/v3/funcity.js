@@ -1,6 +1,8 @@
+import { LayerHandleService } from './common/service';
+
 import { Engine } from './core/engine.ts';
 // eslint-disable-next-line import/extensions
-import { loadingTrackerPlugin, maptalksPlugin, useMaptalks } from './core/plugins';
+import { loadingTrackerPlugin, maptalksPlugin } from './core/plugins';
 // eslint-disable-next-line import/extensions
 import { tagSystemPlugin } from './core/plugins/tagSystem/tagSystemPlugin';
 
@@ -22,7 +24,7 @@ export default class Funcity {
   // eslint-disable-next-line consistent-return
   initEngine() {
     if (!(this.dom instanceof HTMLElement)) return undefined;
-
+    const { layers } = this.config;
     const engine = new Engine();
 
     engine
@@ -30,12 +32,13 @@ export default class Funcity {
       .use(loadingTrackerPlugin()) // 加载进度模块
       .use(tagSystemPlugin()); // 标签系统
 
+    engine.registerService('layerhandler', new LayerHandleService(layers));
+
     engine.onStartedSignal.add(() => {
       // eslint-disable-next-line no-unused-expressions
       this.options.onloadprocess && this.options.onloadprocess(1);
     });
     engine.start();
-    this.map = useMaptalks();
     this.engine = engine;
   }
 
