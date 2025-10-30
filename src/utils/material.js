@@ -2,6 +2,10 @@
 import { MeshStandardMaterial } from 'three';
 
 export function patchMeshStandardMaterial() {
+  const enable = true;
+  if (!enable) {
+    return;
+  }
   MeshStandardMaterial.prototype.onBeforeCompile = function (shader) {
     shader.fragmentShader = shader.fragmentShader.replace(
       '#include <opaque_fragment>',

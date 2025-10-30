@@ -43,7 +43,6 @@ import {
   FXAAEffect,
   NormalPass,
   RenderPass,
-  SelectiveBloomEffect,
   ToneMappingEffect,
   ToneMappingMode
 } from 'postprocessing';
@@ -135,7 +134,7 @@ const params = {
   },
   FXAA: {
     enabled: true,
-    samples: 2,
+    samples: 12,
     minEdgeThreshold: 0.001,
     maxEdgeThreshold: 0.5,
     subpixelQuality: 0.1
@@ -250,6 +249,10 @@ class CityRenderer {
 
     this.clock = new Clock();
 
+    // ==========================================================
+    // MARK: 天光和太阳光
+    // =============================
+
     // SkyMaterial disables projection. Provide a plane that covers clip space.
     this.skyMaterial = new SkyMaterial({
       // groundAlbedo: new Color(0xff0000)
@@ -305,13 +308,17 @@ class CityRenderer {
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = PCFSoftShadowMap;
 
+    // ==========================================================
+    // MARK: composer
+    // =============================
+
     // Use floating-point render buffer, as radiance/luminance is stored here.
     const composer = new EffectComposer(renderer, {
       frameBufferType: HalfFloatType,
       multisampling: 4
     });
     this.composer = composer;
-    composer.addPass(new RenderPass(scene, camera));
+
     const aerialPerspective = new AerialPerspectiveEffect(camera);
     aerialPerspective.sky = false;
     aerialPerspective.sunLight = true;
@@ -329,6 +336,8 @@ class CityRenderer {
     // For the lighting in AerialPerspectiveEffect to work, we must provide a
     // normal buffer. Alternatively, this can be sourced from the MRT output.
     const normalPass = new NormalPass(scene, camera);
+    this.normalPass = normalPass;
+    normalPass.renderTarget.samples = 4;
     aerialPerspective.normalBuffer = normalPass.texture;
     const clouds = new CloudsEffect(camera);
     this.clouds = clouds;
@@ -358,30 +367,25 @@ class CityRenderer {
     // clouds.cloudLayers[0].altitude = 5750
     // clouds.cloudLayers[1].altitude = 8000
     // window.clouds = clouds;
-    composer.addPass(normalPass);
-    composer.addPass(this.lightingMaskPass);
 
     this.atmospherePass = new EffectPass(camera, clouds, aerialPerspective);
-    composer.addPass(this.atmospherePass);
 
-    this.bloomEffect = new SelectiveBloomEffect(scene, camera, {
-      luminanceThreshold: 0.3,
-      luminanceSmoothing: 0.2,
-      mipmapBlur: true,
-      intensity: 4.0
-    });
-    this.bloomEffect.ignoreBackground = true;
+    // this.bloomEffect = new SelectiveBloomEffect(scene, camera, {
+    //   luminanceThreshold: 0.3,
+    //   luminanceSmoothing: 0.2,
+    //   mipmapBlur: true,
+    //   intensity: 4.0
+    // });
+    // this.bloomEffect.ignoreBackground = true;
     this.toneMappingEffect = new ToneMappingEffect({
       mode: ToneMappingMode[this.options.atmosphere.toneMappingMode]
     });
     this.lensFlareEffect = new LensFlareEffect();
     this.ditheringEffect = new DitheringEffect();
     this.lensFlareEffectPass = new EffectPass(camera, this.lensFlareEffect, this.toneMappingEffect);
-    this.composer.addPass(this.lensFlareEffectPass);
 
     // bloom添加到渲染管线中
-    this.bloomEffectPass = new EffectPass(camera, this.bloomEffect);
-    this.composer.addPass(this.bloomEffectPass);
+    // this.bloomEffectPass = new EffectPass(camera, this.bloomEffect);
 
     // // SMAA Effect
     // this.smaaEffect = new SMAAEffect({
@@ -400,7 +404,17 @@ class CityRenderer {
     // fxaa
     this.fxaaEffect = new FXAAEffect({ blendFunction: BlendFunction.NORMAL });
     this.fxaaEffectPass = new EffectPass(camera, this.fxaaEffect, this.ditheringEffect);
-    this.composer.addPass(this.fxaaEffectPass);
+
+    // ==========================================================
+    // MARK: 渲染管线
+    // =============================
+    composer.addPass(new RenderPass(scene, camera));
+    composer.addPass(normalPass);
+    composer.addPass(this.lightingMaskPass);
+    composer.addPass(this.atmospherePass); //  clouds, aerialPerspective
+    this.composer.addPass(this.lensFlareEffectPass); // lensFlare, toneMapping
+    // this.composer.addPass(this.bloomEffectPass);
+    this.composer.addPass(this.fxaaEffectPass); // fxaa, dithering
 
     // // Load precomputed textures.
     // Generate precomputed textures.
@@ -447,10 +461,12 @@ class CityRenderer {
     new TextureLoader().load(turbulencePng, this.onTurbulenceLoad.bind(this));
     new STBNLoader().load(stbnBin, this.onSTBNLoad.bind(this));
     window.addEventListener('resize', () => {
-      this.camera.aspect = window.innerWidth / window.innerHeight;
+      const w = this.map.width; //  window.innerWidth;
+      const h = this.map.height; // window.innerHeight;
+      this.camera.aspect = w / h;
       this.camera.updateProjectionMatrix();
-      this.renderer.setSize(window.innerWidth, window.innerHeight);
-      this.composer.setSize(window.innerWidth, window.innerHeight);
+      this.renderer.setSize(w, h);
+      this.composer.setSize(w, h);
     });
 
     // this.initEnvironment();
