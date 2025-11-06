@@ -1,4 +1,4 @@
-import { LayerHandleService } from './common/service';
+import { LayerHandleService, AtmosphereService } from './common/service';
 
 import { Engine } from './core/engine.ts';
 // eslint-disable-next-line import/extensions
@@ -24,7 +24,7 @@ export default class Funcity {
   // eslint-disable-next-line consistent-return
   initEngine() {
     if (!(this.dom instanceof HTMLElement)) return undefined;
-    const { layers } = this.config;
+    const { layers, sky } = this.config;
     const engine = new Engine();
 
     engine
@@ -33,13 +33,14 @@ export default class Funcity {
       .use(tagSystemPlugin()); // 标签系统
 
     engine.registerService('layerhandler', new LayerHandleService(layers));
-
+    engine.registerService('atmoisphere', new AtmosphereService(sky));
     engine.onStartedSignal.add(() => {
       // eslint-disable-next-line no-unused-expressions
       this.options.onloadprocess && this.options.onloadprocess(1);
     });
     engine.start();
     this.engine = engine;
+    window.engine = engine;
   }
 
   // 临时使用，新配置更新后删除

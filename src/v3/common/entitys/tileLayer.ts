@@ -1,7 +1,7 @@
-import { Entity } from '@/v3/core/entity';
-import { setClassName } from '@/v3/core/classDB';
-import { useMaptalks, useGroupLayer, useScene } from '@/v3/core/plugins';
-import { getClassnameByType, generateRandom } from '@/v3/utils/index';
+import { Entity } from '../../core/entity';
+import { setClassName } from '../../core/classDB';
+import { useMaptalks, useGroupLayer, useScene } from '../../core/plugins';
+import { getClassnameByType, generateRandom } from '../../utils/index';
 import { ThreeTileLayer } from 'maptalks-three-proxy';
 import { LinearMipmapLinearFilter, Mesh, MeshBasicMaterial, MeshStandardMaterial } from 'three';
 

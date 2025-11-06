@@ -84,7 +84,53 @@ export default {
         toneMappingExposure: 4,
         enabledAnimation: true,
         speed: 0,
-        timeOfDay: 8.5
+        timeOfDay: 8.5,
+        skyCloud: {
+          coverage: 0.3,
+          angle: 0,
+          speed: 50,
+          cloudLayer: [
+            {
+              altitude: 2000,
+              shapeAmount: 1,
+              shapeDetailAmount: 1,
+              coverageFilterWidth: 0.6,
+              shadow: true,
+              densityScale: 0.2,
+              channel: 'r',
+              weatherExponent: 1,
+              shapeAlteringBias: 0.35,
+              enabled: true,
+              height: 650
+            },
+            {
+              altitude: 3000,
+              shapeAmount: 1,
+              shapeDetailAmount: 1,
+              coverageFilterWidth: 0.6,
+              shadow: true,
+              densityScale: 0.2,
+              channel: 'g',
+              weatherExponent: 1,
+              shapeAlteringBias: 0.35,
+              enabled: true,
+              height: 1200
+            },
+            {
+              altitude: 4500,
+              shapeAmount: 0.4,
+              shapeDetailAmount: 0,
+              coverageFilterWidth: 0.5,
+              densityScale: 0.003,
+              channel: 'b',
+              weatherExponent: 1,
+              shapeAlteringBias: 0.35,
+              enabled: true,
+              height: 500
+            }
+          ],
+          quality: 'medium'
+        }
       }
     },
     earthAtmosphere: 'outside'

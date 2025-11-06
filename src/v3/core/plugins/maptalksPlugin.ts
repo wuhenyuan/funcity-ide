@@ -1,6 +1,5 @@
 import * as maptalks from 'maptalks-gl';
 import * as three from 'three';
-import { GroupGLLayer } from 'maptalks-gl';
 import { ThreeLayer } from 'maptalks.three';
 import { defineEnginePlugin, useEngine } from '../engine';
 import { SceneContext } from '../sceneContext';
@@ -42,7 +41,7 @@ export const maptalksPlugin = defineEnginePlugin(({ dom, config }) => {
     zIndex: 1000
   });
 
-  const groupLayer = new GroupGLLayer('group', [threeLayer], {
+  const groupLayer = new maptalks.GroupGLLayer('group', [threeLayer], {
     // sceneConfig: sceneConfigClone,
     onlyWebGL1: false
   });

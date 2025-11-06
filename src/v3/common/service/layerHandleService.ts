@@ -42,8 +42,8 @@ export class LayerHandleService extends Service {
 
   onInit(engine: Engine) {
     // 临时新增环境光
-    const ambientLight = new AmbientLight(0xffffff);
-    engine.root.add(ambientLight);
+    // const ambientLight = new AmbientLight(0xffffff);
+    // engine.root.add(ambientLight);
 
     const layers = this.formatLayer(this.layers);
     layers.forEach((lyr: any) => {
