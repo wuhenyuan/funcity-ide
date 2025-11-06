@@ -29,7 +29,8 @@
     "jsdocs2md": "vuepress-jsdoc --source ./src/funcity --dist . --folder ./docs --exclude=\"./src/funcity/lib/**/*.js\" -w",
     "docs:dev": "vitepress dev docs",
     "docs:build": "vitepress build docs",
-    "output": "javascript-obfuscator public/funcity-ide/src/ftcity.js --output public/funcity-ide/src --debug-protection true"
+    "output": "javascript-obfuscator public/funcity-ide/src/ftcity.js --output public/funcity-ide/src --debug-protection true",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "lint-staged": {
     "*.{vue,js,ts}": "eslint --fix"
@@ -72,6 +73,7 @@
     "events": "^3.3.0",
     "fast-deep-equal": "^2.0.1",
     "file-saver": "^2.0.5",
+    "funcity-ide": "^1.4.49",
     "fzstd": "^0.1.1",
     "heatmap.js": "^2.0.5",
     "html2canvas": "^1.4.1",
@@ -108,15 +110,14 @@
     "vuedraggable": "^4.1.0",
     "vuex": "^4.0.0",
     "watermark-js-plus": "^1.5.6",
-    "zstd-codec": "^0.1.5",
-    "funcity-ide": "^1.4.49"
+    "zstd-codec": "^0.1.5"
   },
   "devDependencies": {
-    "3d-tiles-renderer": "^0.4.14",
     "@commitlint/cli": "^12.1.1",
     "@commitlint/config-conventional": "^12.1.1",
     "@types/dat.gui": "^0.7.10",
     "@vue/compiler-sfc": "^3.0.5",
+    "3d-tiles-renderer": "^0.4.14",
     "commitizen": "^4.2.3",
     "cz-conventional-changelog": "^3.3.0",
     "cz-customizable": "^6.3.0",
@@ -135,6 +136,7 @@
     "rollup-plugin-web-worker-loader": "^1.6.1",
     "sass": "^1.32.11",
     "terser": "^5.29.2",
+    "typescript": "^5.9.3",
     "vite-plugin-glsl": "^1.3.1",
     "vitepress": "^1.3.3",
     "vitepress-jsdoc": "^1.0.4",
