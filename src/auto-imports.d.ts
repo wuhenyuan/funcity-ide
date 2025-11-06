@@ -6,6 +6,6 @@
 // biome-ignore lint: disable
 export {}
 declare global {
-  const getAllEnv: typeof import('./env/env.js')['getAllEnv']
-  const getEnv: typeof import('./env/env.js')['getEnv']
+  const getAllEnv: typeof import('./env/env.js').getAllEnv
+  const getEnv: typeof import('./env/env.js').getEnv
 }

@@ -1,4 +1,5 @@
-import mitt, { Emitter, Handler } from 'mitt';
+import mitt from 'mitt';
+import type { Emitter, Handler } from 'mitt';
 import { deferred } from '../utils';
 
 // 定义一个更通用的订阅管理对象接口，方便复用

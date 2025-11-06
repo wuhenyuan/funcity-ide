@@ -1,3 +1,11 @@
+/*
+ * @Author: hebaodan 2936408361@qq.com
+ * @Date: 2025-11-03 16:25:56
+ * @LastEditors: hebaodan 2936408361@qq.com
+ * @LastEditTime: 2025-11-06 15:51:54
+ * @FilePath: \funcity-ide\src\v3\defaultConfig.js
+ * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
+ */
 export default {
   environment: {
     ambient: { HDR: '' },
@@ -87,6 +95,155 @@ export default {
       dataType: 'custom',
       enable: true,
       layers: [
+        {
+          fileName: '热力点.geojson_',
+          rightSideOptions: {
+            altitude: 5,
+            maxZoom: 22,
+            modelStyle: {
+              isAnimationPlay: true,
+              isAnimationLoop: true,
+              size: 100,
+              shadow: true,
+              bloom: false,
+              rotation: [0, 0, 0],
+              translation: [0, 0, 0],
+              scale: [1, 1, 1],
+              url: ''
+            },
+            minZoom: 0,
+            markerFillOpacity: 1,
+            normalStyle: {
+              collision: false,
+              markerTextOffsetX: 0,
+              markerFile:
+                'version-test/assets/publicResource/publicCity/material/20/8a985656-a1f3-41c4-9ab8-7a456b720a73.png',
+              markerTextOffsetY: 0,
+              markerHeight: 40,
+              fitView: false,
+              markerTextKey: null,
+              markerWidth: 40,
+              markerOffsetY: 0,
+              markerText: {
+                fontFamily: 'Microsoft YaHei',
+                globalAlpha: 1,
+                fontSize: '14px',
+                fontStyle: 'normal',
+                fontColor: '#fff',
+                fontWeight: 500
+              },
+              markerOffsetX: 0
+            },
+            colHeatmapStyle: {
+              colHeight: 1,
+              valuefield: '',
+              gridSize: 50,
+              blur: 30,
+              radius: 15,
+              opacity: 1,
+              colors: {
+                0.1: '#85fff9',
+                0.3: '#beff85',
+                0.5: '#f0e47f',
+                0.7: '#ffa53d',
+                0.9: '#ff0000'
+              }
+            },
+            sparkStyle: {
+              heightFloat: 0,
+              minR: 0.5,
+              color: '#70ddff',
+              size: 90,
+              bloom: true,
+              isRdHFloat: false,
+              blur: 0.47,
+              isRdSFloat: true,
+              sizeAttenuation: true,
+              HCycle: 1.5,
+              opacity: 1,
+              cycle: 1.5
+            },
+            ftMarkerType: 0,
+            heatmap3DStyle: {
+              size: 5,
+              gridScale: 10,
+              countProperty: '',
+              wireframe: false,
+              opacity: 0.5,
+              colors: {
+                1: 'rgb(255,0,0)',
+                0.25: 'rgb(0,1,200)',
+                0.55: 'rgb(0,255,0)',
+                0.85: 'yellow'
+              },
+              height: 1
+            },
+            style: {
+              0: {
+                markerLineColor: [0.2, 0.29, 0.39, 1],
+                markerLineWidth: 1,
+                markerBloom: false,
+                markerHeight: 20,
+                fitView: false,
+                markerFill: [0.53, 0.77, 0.94, 1],
+                markerWidth: 20,
+                bringToTop: false,
+                markerType: 'ellipse'
+              },
+              1: {
+                markerFile: '',
+                markerBloom: false,
+                markerHeight: 20,
+                fitView: false,
+                markerWidth: 20,
+                markerFill: [0.53, 0.77, 0.94, 1],
+                bringToTop: false
+              }
+            },
+            heatmapStyle: {
+              valuefield: '',
+              gridSize: 50,
+              blur: 30,
+              gridPattern: false,
+              radius: 15,
+              opacity: 1,
+              colors: {
+                0.1: '#85fff9',
+                0.3: '#beff85',
+                0.5: '#f0e47f',
+                0.7: '#ffa53d',
+                0.9: '#ff0000'
+              }
+            },
+            renderType: '海量点',
+            clusterStyle: {
+              maxClusterZoom: 18,
+              baseMarkerWidth: 40,
+              markerFile:
+                'version-test/assets/publicResource/publicCity/material/20/8a985656-a1f3-41c4-9ab8-7a456b720a73.png',
+              textSize: 12,
+              markerHeight: 40,
+              textFill: '#fff',
+              markerWidth: 40,
+              textDx: 0,
+              textWeight: 500,
+              textDy: 0,
+              baseMarkerFile:
+                'version-test/assets/publicResource/publicCity/material/20/8a985656-a1f3-41c4-9ab8-7a456b720a73.png',
+              baseMarkerHeight: 40
+            }
+          },
+          enable: true,
+          layerType: 'pointLayer',
+          name: '热力点.geojson_',
+          dropList: [''],
+          id: 2234146,
+          subType: 'geojson',
+          url: 'blob:http://localhost:4051/83c06e1a-a935-48bf-aa7d-2a31d938981e',
+          fileType: 'geojson',
+          originUrl:
+            'version-test/cityScene/1407971997/24d0bc64-fe5a-40b7-952d-a545c0c2090e.geojson'
+        }
         // {
         //   id: 2229686,
         //   layerType: 'earthLayer',
@@ -189,261 +346,261 @@ export default {
       enable: true,
       styleType: '1',
       layers: [
-        // {
-        //   id: 2231973,
-        //   enable: true,
-        //   name: '天河区',
-        //   sortNo: 2231973,
-        //   layers: [
-        //     {
-        //       createdBy: 'caoyang',
-        //       createdTime: '2025-10-20 11:15:10',
-        //       updatedBy: 'caoyang',
-        //       updatedTime: '2025-10-20 11:15:11',
-        //       id: 2231974,
-        //       userId: 88,
-        //       parentId: 2231973,
-        //       name: '建筑',
-        //       featureType: 'building',
-        //       moduleId: '1407971921',
-        //       activeStatus: false,
-        //       layerType: 'geojson',
-        //       subType: 'polygon',
-        //       styleType: '1',
-        //       parentAreaCode: '440100',
-        //       areaCode: '440106',
-        //       areaName: '天河区',
-        //       area: '31453',
-        //       minioUrl: 'city-data/guangdong/440106/building.ftg',
-        //       enable: true,
-        //       rightSideOptions: {
-        //         maxZoom: 22,
-        //         minZoom: 0,
-        //         renderType: 'building',
-        //         renderOrder: 0,
-        //         planStyle: {
-        //           altitudeAddkey: 'height',
-        //           altitude: 0,
-        //           heightKey: 'height',
-        //           heightVal: 1,
-        //           fill: {
-        //             mode: 'color',
-        //             opacity: 1,
-        //             colorRule: {
-        //               field: null,
-        //               fieldType: 'number',
-        //               stops: [{ key: 0, color: 'rgb(233,133,233)' }]
-        //             },
-        //             textureRule: {
-        //               colorAdd: false,
-        //               field: null,
-        //               fieldType: 'number',
-        //               uvMode: 'stretch',
-        //               lightAdd: false,
-        //               stops: [
-        //                 {
-        //                   key: 0,
-        //                   sideUrl: '',
-        //                   topUrl: '',
-        //                   alphaUrl: ''
-        //                 },
-        //                 {
-        //                   key: 7,
-        //                   sideUrl: '',
-        //                   topUrl: '',
-        //                   alphaUrl: ''
-        //                 },
-        //                 {
-        //                   key: 13,
-        //                   sideUrl: '',
-        //                   topUrl: '',
-        //                   alphaUrl: ''
-        //                 }
-        //               ]
-        //             }
-        //           }
-        //         },
-        //         buildingStyle: {
-        //           altitudeAddkey: null,
-        //           altitude: 1,
-        //           opacity: 1,
-        //           heightKey: 'height',
-        //           heightVal: 1,
-        //           fill: {
-        //             mode: 'texture',
-        //             opacity: 1,
-        //             colorRule: {
-        //               field: null,
-        //               fieldType: 'number',
-        //               stops: [{ key: 0, color: 'rgb(233,133,233)' }]
-        //             },
-        //             textureRule: {
-        //               field: 'height',
-        //               fieldType: 'number',
-        //               uvMode: 'stretch',
-        //               lightAdd: false,
-        //               colorAdd: false,
-        //               uvHeight: 20,
-        //               uvOffset: [0, 0],
-        //               stops: [
-        //                 {
-        //                   key: 0,
-        //                   topUrl: '',
-        //                   sideUrl:
-        //                     'version-test/cityScene/1407967924/bd61b1bd-2059-46e3-aa52-0863a73e7509.png',
-        //                   alphaUrl: ''
-        //                 },
-        //                 {
-        //                   key: 20,
-        //                   sideUrl:
-        //                     'version-test/cityScene/1407967924/a7f025b2-f256-423f-b07a-c564fd7ec1a3.jpg',
-        //                   topUrl:
-        //                     'version-test/cityScene/1407967924/d8960899-593c-422c-9a40-bd3e0d28b532.jpg',
-        //                   alphaUrl: ''
-        //                 },
-        //                 {
-        //                   key: 40,
-        //                   sideUrl:
-        //                     'version-test/cityScene/1407967924/bdaa766a-df7b-451c-ba5e-c87d9076be43.jpg',
-        //                   topUrl:
-        //                     'version-test/cityScene/1407967924/480ca93b-3b76-4d5b-9e53-6970a5e60f62.jpg',
-        //                   alphaUrl: ''
-        //                 },
-        //                 {
-        //                   key: 50,
-        //                   sideUrl:
-        //                     'version-test/cityScene/1407967924/62547ffa-d544-4be9-bce4-e4d05c6175cd.png',
-        //                   topUrl:
-        //                     'version-test/cityScene/1407967924/23b8b68f-4093-4e48-b3e8-029d6910b496.jpg',
-        //                   alphaUrl: ''
-        //                 },
-        //                 {
-        //                   key: 80,
-        //                   sideUrl:
-        //                     'version-test/cityScene/1407967924/1afc0d82-d819-4b52-845f-0af17127fa89.jpg',
-        //                   topUrl:
-        //                     'version-test/cityScene/1407967924/b90eabf3-c844-476d-9d2f-db4cb26d64ea.jpg',
-        //                   alphaUrl: ''
-        //                 },
-        //                 {
-        //                   key: 100,
-        //                   sideUrl:
-        //                     'version-test/cityScene/1407967924/7ff9a7db-67c9-4ff9-848a-1448973332d1.jpg',
-        //                   topUrl:
-        //                     'version-test/cityScene/1407967924/4c13b730-555c-45f2-8be1-aa81d10ead02.jpg',
-        //                   alphaUrl: ''
-        //                 },
-        //                 {
-        //                   key: 150,
-        //                   sideUrl:
-        //                     'version-test/cityScene/1407967924/24869356-c9a3-474c-8fdb-f4f738f4f020.jpg',
-        //                   topUrl:
-        //                     'version-test/cityScene/1407967924/44517544-edcb-42cc-9eac-8daea55e83b7.jpg',
-        //                   alphaUrl: ''
-        //                 },
-        //                 {
-        //                   key: 200,
-        //                   sideUrl:
-        //                     'version-test/cityScene/1407967924/9bd9a911-56ad-4a1c-9a45-d829731983cd.png',
-        //                   topUrl:
-        //                     'version-test/cityScene/1407967924/23648321-f319-4d9a-a5b4-0f845b158d8c.jpg',
-        //                   alphaUrl:
-        //                     'version-test/cityScene/1407967924/ae8fcef0-d0a5-4143-a785-4c4a3d840fa2.png'
-        //                 },
-        //                 {
-        //                   key: 210,
-        //                   sideUrl:
-        //                     'version-test/cityScene/1407967924/d0f9bff0-466a-4108-bb77-469f7b067828.jpg',
-        //                   topUrl:
-        //                     'version-test/cityScene/1407967924/d7000027-4288-41ff-a5c4-37bda0eeb5ff.jpg',
-        //                   alphaUrl:
-        //                     'version-test/cityScene/1407967924/5eb96422-6dd7-40d1-b929-fbb1943b05b5.jpg'
-        //                 },
-        //                 {
-        //                   key: 250,
-        //                   sideUrl:
-        //                     'version-test/cityScene/1407967924/3aed76d2-8c1c-4d01-a72e-bb47d3f4c06e.jpg',
-        //                   topUrl:
-        //                     'version-test/cityScene/1407967924/51e6b32f-fbd1-41a7-9ca6-3835974a7c05.jpg',
-        //                   alphaUrl:
-        //                     'version-test/cityScene/1407967924/b5b6626a-f190-4e33-b641-466f607bb638.jpg'
-        //                 },
-        //                 {
-        //                   key: 300,
-        //                   sideUrl:
-        //                     'version-test/cityScene/1407967924/c6671b2d-0734-48ea-b1b6-a2a91c034ed8.jpg',
-        //                   topUrl:
-        //                     'version-test/cityScene/1407967924/f1e35bba-603e-423e-8489-29da56a530b8.jpg',
-        //                   alphaUrl:
-        //                     'version-test/cityScene/1407967924/016afacb-b0b3-4501-ad53-2ea156e66eec.jpg'
-        //                 },
-        //                 {
-        //                   key: 500,
-        //                   sideUrl:
-        //                     'version-test/cityScene/1407967924/183f64fb-b0fa-49ea-9a73-bce98544cc8e.png',
-        //                   topUrl:
-        //                     'version-test/cityScene/1407967924/be61b604-a950-4f1c-9ecf-e8ef5398377e.jpg',
-        //                   alphaUrl:
-        //                     'version-test/cityScene/1407967924/bfe7d041-c6a1-477e-86d8-7ec4038c7d4a.png'
-        //                 }
-        //               ]
-        //             }
-        //           }
-        //         },
-        //         windowFill: {
-        //           enable: true,
-        //           lightIntensity: 5,
-        //           field: '',
-        //           //   "UVType": "环绕",
-        //           windowColor: 'rgb(255, 255, 255)',
-        //           fieldType: 'number',
-        //           stops: [
-        //             {
-        //               key: 0,
-        //               windowUrl:
-        //                 'version-test/cityScene/1407967924/1920e984-12b3-4b13-ab86-a2998244bebc.png'
-        //             },
-        //             {
-        //               key: 200,
-        //               windowUrl:
-        //                 'version-test/cityScene/1407967924/1920e984-12b3-4b13-ab86-a2998244bebc.png'
-        //             },
-        //             {
-        //               key: 400,
-        //               windowUrl:
-        //                 'version-test/cityScene/1407967924/88827969-d048-47d4-81b9-c8365a9bf303.png'
-        //             }
-        //           ],
-        //           uvScale: [1, 1],
-        //           uvOffset: [0.5, 0],
-        //           uvSize: [10, 10],
-        //           uvScroll: [0, 0]
-        //         },
-        //         aoMap: {
-        //           intensity: 1.5,
-        //           enable: true,
-        //           url: 'version-test/cityScene/1407967924/060c1590-f801-49db-8d39-dbed5ae93001.png'
-        //         },
-        //         waterStyle: {
-        //           waterColor: 'rgb(53,53,53)',
-        //           altitudeAddkey: '无',
-        //           altitude: 2,
-        //           waveDepth: 0.5,
-        //           baseStrength: 0.01,
-        //           reflectionNormal:
-        //             'version-test/cityScene/1407970246/34b8655b-84bd-43cf-949e-2af41fbc2e86.jpg',
-        //           waveDensity: 2,
-        //           directionDeg: 180,
-        //           reflectionMap:
-        //             'version-test/cityScene/1407970246/7b9b6bea-d826-4d0c-8d3b-0ebfde9be1a2.png',
-        //           speed: 1,
-        //           baseOpacity: 1
-        //         }
-        //       }
-        //     }
-        //   ],
-        //   purchase: true
-        // }
+        {
+          id: 2231973,
+          enable: true,
+          name: '天河区',
+          sortNo: 2231973,
+          layers: [
+            {
+              createdBy: 'caoyang',
+              createdTime: '2025-10-20 11:15:10',
+              updatedBy: 'caoyang',
+              updatedTime: '2025-10-20 11:15:11',
+              id: 2231974,
+              userId: 88,
+              parentId: 2231973,
+              name: '建筑',
+              featureType: 'building',
+              moduleId: '1407971921',
+              activeStatus: false,
+              layerType: 'pointLayer',
+              subType: 'geojson',
+              styleType: '1',
+              parentAreaCode: '440100',
+              areaCode: '440106',
+              areaName: '天河区',
+              area: '31453',
+              minioUrl: 'city-data/guangdong/440106/building.ftg',
+              enable: true,
+              rightSideOptions: {
+                maxZoom: 22,
+                minZoom: 0,
+                renderType: 'building',
+                renderOrder: 0,
+                planStyle: {
+                  altitudeAddkey: 'height',
+                  altitude: 0,
+                  heightKey: 'height',
+                  heightVal: 1,
+                  fill: {
+                    mode: 'color',
+                    opacity: 1,
+                    colorRule: {
+                      field: null,
+                      fieldType: 'number',
+                      stops: [{ key: 0, color: 'rgb(233,133,233)' }]
+                    },
+                    textureRule: {
+                      colorAdd: false,
+                      field: null,
+                      fieldType: 'number',
+                      uvMode: 'stretch',
+                      lightAdd: false,
+                      stops: [
+                        {
+                          key: 0,
+                          sideUrl: '',
+                          topUrl: '',
+                          alphaUrl: ''
+                        },
+                        {
+                          key: 7,
+                          sideUrl: '',
+                          topUrl: '',
+                          alphaUrl: ''
+                        },
+                        {
+                          key: 13,
+                          sideUrl: '',
+                          topUrl: '',
+                          alphaUrl: ''
+                        }
+                      ]
+                    }
+                  }
+                },
+                buildingStyle: {
+                  altitudeAddkey: null,
+                  altitude: 1,
+                  opacity: 1,
+                  heightKey: 'height',
+                  heightVal: 1,
+                  fill: {
+                    mode: 'texture',
+                    opacity: 1,
+                    colorRule: {
+                      field: null,
+                      fieldType: 'number',
+                      stops: [{ key: 0, color: 'rgb(233,133,233)' }]
+                    },
+                    textureRule: {
+                      field: 'height',
+                      fieldType: 'number',
+                      uvMode: 'stretch',
+                      lightAdd: false,
+                      colorAdd: false,
+                      uvHeight: 20,
+                      uvOffset: [0, 0],
+                      stops: [
+                        {
+                          key: 0,
+                          topUrl: '',
+                          sideUrl:
+                            'version-test/cityScene/1407967924/bd61b1bd-2059-46e3-aa52-0863a73e7509.png',
+                          alphaUrl: ''
+                        },
+                        {
+                          key: 20,
+                          sideUrl:
+                            'version-test/cityScene/1407967924/a7f025b2-f256-423f-b07a-c564fd7ec1a3.jpg',
+                          topUrl:
+                            'version-test/cityScene/1407967924/d8960899-593c-422c-9a40-bd3e0d28b532.jpg',
+                          alphaUrl: ''
+                        },
+                        {
+                          key: 40,
+                          sideUrl:
+                            'version-test/cityScene/1407967924/bdaa766a-df7b-451c-ba5e-c87d9076be43.jpg',
+                          topUrl:
+                            'version-test/cityScene/1407967924/480ca93b-3b76-4d5b-9e53-6970a5e60f62.jpg',
+                          alphaUrl: ''
+                        },
+                        {
+                          key: 50,
+                          sideUrl:
+                            'version-test/cityScene/1407967924/62547ffa-d544-4be9-bce4-e4d05c6175cd.png',
+                          topUrl:
+                            'version-test/cityScene/1407967924/23b8b68f-4093-4e48-b3e8-029d6910b496.jpg',
+                          alphaUrl: ''
+                        },
+                        {
+                          key: 80,
+                          sideUrl:
+                            'version-test/cityScene/1407967924/1afc0d82-d819-4b52-845f-0af17127fa89.jpg',
+                          topUrl:
+                            'version-test/cityScene/1407967924/b90eabf3-c844-476d-9d2f-db4cb26d64ea.jpg',
+                          alphaUrl: ''
+                        },
+                        {
+                          key: 100,
+                          sideUrl:
+                            'version-test/cityScene/1407967924/7ff9a7db-67c9-4ff9-848a-1448973332d1.jpg',
+                          topUrl:
+                            'version-test/cityScene/1407967924/4c13b730-555c-45f2-8be1-aa81d10ead02.jpg',
+                          alphaUrl: ''
+                        },
+                        {
+                          key: 150,
+                          sideUrl:
+                            'version-test/cityScene/1407967924/24869356-c9a3-474c-8fdb-f4f738f4f020.jpg',
+                          topUrl:
+                            'version-test/cityScene/1407967924/44517544-edcb-42cc-9eac-8daea55e83b7.jpg',
+                          alphaUrl: ''
+                        },
+                        {
+                          key: 200,
+                          sideUrl:
+                            'version-test/cityScene/1407967924/9bd9a911-56ad-4a1c-9a45-d829731983cd.png',
+                          topUrl:
+                            'version-test/cityScene/1407967924/23648321-f319-4d9a-a5b4-0f845b158d8c.jpg',
+                          alphaUrl:
+                            'version-test/cityScene/1407967924/ae8fcef0-d0a5-4143-a785-4c4a3d840fa2.png'
+                        },
+                        {
+                          key: 210,
+                          sideUrl:
+                            'version-test/cityScene/1407967924/d0f9bff0-466a-4108-bb77-469f7b067828.jpg',
+                          topUrl:
+                            'version-test/cityScene/1407967924/d7000027-4288-41ff-a5c4-37bda0eeb5ff.jpg',
+                          alphaUrl:
+                            'version-test/cityScene/1407967924/5eb96422-6dd7-40d1-b929-fbb1943b05b5.jpg'
+                        },
+                        {
+                          key: 250,
+                          sideUrl:
+                            'version-test/cityScene/1407967924/3aed76d2-8c1c-4d01-a72e-bb47d3f4c06e.jpg',
+                          topUrl:
+                            'version-test/cityScene/1407967924/51e6b32f-fbd1-41a7-9ca6-3835974a7c05.jpg',
+                          alphaUrl:
+                            'version-test/cityScene/1407967924/b5b6626a-f190-4e33-b641-466f607bb638.jpg'
+                        },
+                        {
+                          key: 300,
+                          sideUrl:
+                            'version-test/cityScene/1407967924/c6671b2d-0734-48ea-b1b6-a2a91c034ed8.jpg',
+                          topUrl:
+                            'version-test/cityScene/1407967924/f1e35bba-603e-423e-8489-29da56a530b8.jpg',
+                          alphaUrl:
+                            'version-test/cityScene/1407967924/016afacb-b0b3-4501-ad53-2ea156e66eec.jpg'
+                        },
+                        {
+                          key: 500,
+                          sideUrl:
+                            'version-test/cityScene/1407967924/183f64fb-b0fa-49ea-9a73-bce98544cc8e.png',
+                          topUrl:
+                            'version-test/cityScene/1407967924/be61b604-a950-4f1c-9ecf-e8ef5398377e.jpg',
+                          alphaUrl:
+                            'version-test/cityScene/1407967924/bfe7d041-c6a1-477e-86d8-7ec4038c7d4a.png'
+                        }
+                      ]
+                    }
+                  }
+                },
+                windowFill: {
+                  enable: true,
+                  lightIntensity: 5,
+                  field: '',
+                  //   "UVType": "环绕",
+                  windowColor: 'rgb(255, 255, 255)',
+                  fieldType: 'number',
+                  stops: [
+                    {
+                      key: 0,
+                      windowUrl:
+                        'version-test/cityScene/1407967924/1920e984-12b3-4b13-ab86-a2998244bebc.png'
+                    },
+                    {
+                      key: 200,
+                      windowUrl:
+                        'version-test/cityScene/1407967924/1920e984-12b3-4b13-ab86-a2998244bebc.png'
+                    },
+                    {
+                      key: 400,
+                      windowUrl:
+                        'version-test/cityScene/1407967924/88827969-d048-47d4-81b9-c8365a9bf303.png'
+                    }
+                  ],
+                  uvScale: [1, 1],
+                  uvOffset: [0.5, 0],
+                  uvSize: [10, 10],
+                  uvScroll: [0, 0]
+                },
+                aoMap: {
+                  intensity: 1.5,
+                  enable: true,
+                  url: 'version-test/cityScene/1407967924/060c1590-f801-49db-8d39-dbed5ae93001.png'
+                },
+                waterStyle: {
+                  waterColor: 'rgb(53,53,53)',
+                  altitudeAddkey: '无',
+                  altitude: 2,
+                  waveDepth: 0.5,
+                  baseStrength: 0.01,
+                  reflectionNormal:
+                    'version-test/cityScene/1407970246/34b8655b-84bd-43cf-949e-2af41fbc2e86.jpg',
+                  waveDensity: 2,
+                  directionDeg: 180,
+                  reflectionMap:
+                    'version-test/cityScene/1407970246/7b9b6bea-d826-4d0c-8d3b-0ebfde9be1a2.png',
+                  speed: 1,
+                  baseOpacity: 1
+                }
+              }
+            }
+          ],
+          purchase: true
+        }
       ],
       notPurchaseCityArea: [],
       notPurchaseTotalPrice: 0

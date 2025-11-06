@@ -1,3 +1,11 @@
+/*
+ * @Author: hebaodan 2936408361@qq.com
+ * @Date: 2025-10-29 17:19:57
+ * @LastEditors: hebaodan 2936408361@qq.com
+ * @LastEditTime: 2025-11-05 16:06:59
+ * @FilePath: \funcity-ide\src\v3\common\service\layerHandleService.ts
+ * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
+ */
 import { defineService, Service } from '../../core/service';
 import { Signal } from '../../core/signal';
 import { classDB } from '../../core/classDB';
@@ -5,9 +13,14 @@ import { getClassnameByType } from '../../utils/index';
 import * as entitys from '../entitys/index';
 // 临时
 import { AmbientLight } from 'three';
-
+import type { MapConfig, MapGroup } from '../type/mapConfig.d.ts'
+import type { Engine } from '../../core/engine.ts';
+const renderTypeToKey: Record<string, string> = {
+  'TileLayer': 'tilelayer-wmts',
+  'pointLayer': 'pointlayer-geojson',
+};
 export class LayerHandleService extends Service {
-  layers: any;
+  layers: MapConfig;
   constructor(layers?: any) {
     super();
     console.log(entitys);
@@ -27,15 +40,18 @@ export class LayerHandleService extends Service {
   static onLayerAddedSignal = new Signal();
   static onLayerRemovedSignal = new Signal();
 
-  onInit(engine) {
+  onInit(engine: Engine) {
     // 临时新增环境光
     const ambientLight = new AmbientLight(0xffffff);
     engine.root.add(ambientLight);
 
     const layers = this.formatLayer(this.layers);
     layers.forEach((lyr: any) => {
+      const renderType = lyr.layerType
       const classtype = getClassnameByType(lyr.layerType, lyr.subType);
-      const curClass = classDB.get(classtype);
+      const key = renderTypeToKey[renderType];
+      const curClass = classDB.get(key);
+
       if (!curClass) {
         console.error(`[LayerLoader] 找不到图层类：${classtype}`);
       } else {
@@ -47,6 +63,8 @@ export class LayerHandleService extends Service {
           console.error(`[LayerLoader] 创建图层实例失败：${classtype}`, err);
         }
       }
+
+
     });
   }
 
@@ -59,8 +77,8 @@ export class LayerHandleService extends Service {
     }
   }
 
-  formatLayer(layers: any[]): any[] {
-    return layers.flatMap((group: any) => {
+  formatLayer(layers: MapConfig) {
+    return layers.flatMap<MapGroup>((group) => {
       switch (group?.dataType) {
         case 'custom': {
           // layers 为字符串数组（或混合），逐个安全解析
