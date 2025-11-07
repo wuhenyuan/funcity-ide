@@ -2,7 +2,7 @@
  * @Author: hebaodan 2936408361@qq.com
  * @Date: 2025-11-03 16:59:20
  * @LastEditors: hebaodan 2936408361@qq.com
- * @LastEditTime: 2025-11-06 16:19:56
+ * @LastEditTime: 2025-11-06 17:51:12
  * @FilePath: \funcity-ide\src\v3\common\entitys\pointLayer.ts
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -49,7 +49,7 @@ export class PointLayer extends Entity {
         console.log(entitys);
     }
     static {
-        setClassName(this, getClassnameByType('PointLayer', 'geojson'));
+        setClassName(this, getClassnameByType('geojsonLayer', 'point'));
     }
     /** 外部通过 _setInitData 传进来的原始配置 */
     private _cfg?: { url?: string; data?: any;[k: string]: any };

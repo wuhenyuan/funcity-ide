@@ -1,4 +1,4 @@
-import { EntityComponent } from '@/v3/core/component'
+import { EntityComponent } from '../../../core/component'
 export class ModelPointComponent extends EntityComponent {
     constructor() {
         super();

@@ -2,7 +2,7 @@
  * @Author: hebaodan 2936408361@qq.com
  * @Date: 2025-10-29 17:19:57
  * @LastEditors: hebaodan 2936408361@qq.com
- * @LastEditTime: 2025-11-05 16:06:59
+ * @LastEditTime: 2025-11-06 18:03:52
  * @FilePath: \funcity-ide\src\v3\common\service\layerHandleService.ts
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -15,10 +15,6 @@ import * as entitys from '../entitys/index';
 import { AmbientLight } from 'three';
 import type { MapConfig, MapGroup } from '../type/mapConfig.d.ts'
 import type { Engine } from '../../core/engine.ts';
-const renderTypeToKey: Record<string, string> = {
-  'TileLayer': 'tilelayer-wmts',
-  'pointLayer': 'pointlayer-geojson',
-};
 export class LayerHandleService extends Service {
   layers: MapConfig;
   constructor(layers?: any) {
@@ -47,10 +43,8 @@ export class LayerHandleService extends Service {
 
     const layers = this.formatLayer(this.layers);
     layers.forEach((lyr: any) => {
-      const renderType = lyr.layerType
       const classtype = getClassnameByType(lyr.layerType, lyr.subType);
-      const key = renderTypeToKey[renderType];
-      const curClass = classDB.get(key);
+      const curClass = classDB.get(classtype);
 
       if (!curClass) {
         console.error(`[LayerLoader] 找不到图层类：${classtype}`);

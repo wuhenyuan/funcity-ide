@@ -2,7 +2,7 @@
  * @Author: hebaodan 2936408361@qq.com
  * @Date: 2025-11-03 16:25:56
  * @LastEditors: hebaodan 2936408361@qq.com
- * @LastEditTime: 2025-11-06 15:51:54
+ * @LastEditTime: 2025-11-06 17:47:03
  * @FilePath: \funcity-ide\src\v3\defaultConfig.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -280,11 +280,11 @@ export default {
             }
           },
           enable: true,
-          layerType: 'pointLayer',
+          layerType: 'geojsonLayer',
           name: '热力点.geojson_',
           dropList: [''],
           id: 2234146,
-          subType: 'geojson',
+          subType: 'point',
           url: 'blob:http://localhost:4051/83c06e1a-a935-48bf-aa7d-2a31d938981e',
           fileType: 'geojson',
           originUrl:
@@ -410,8 +410,8 @@ export default {
               featureType: 'building',
               moduleId: '1407971921',
               activeStatus: false,
-              layerType: 'pointLayer',
-              subType: 'geojson',
+              layerType: 'geojsonLayer',
+              subType: 'polygon',
               styleType: '1',
               parentAreaCode: '440100',
               areaCode: '440106',

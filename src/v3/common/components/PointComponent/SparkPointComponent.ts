@@ -1,4 +1,4 @@
-import { EntityComponent } from '@/v3/core/component'
+import { EntityComponent } from '../../../core/component'
 export class SparkPointComponent extends EntityComponent {
     constructor() {
         super();
