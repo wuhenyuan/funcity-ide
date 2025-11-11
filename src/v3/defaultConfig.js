@@ -285,10 +285,8 @@ export default {
           dropList: [''],
           id: 2234146,
           subType: 'point',
-          url: 'blob:http://localhost:4051/83c06e1a-a935-48bf-aa7d-2a31d938981e',
           fileType: 'geojson',
-          originUrl:
-            'version-test/cityScene/1407971997/24d0bc64-fe5a-40b7-952d-a545c0c2090e.geojson'
+          url: 'version-test/cityScene/1407971997/24d0bc64-fe5a-40b7-952d-a545c0c2090e.geojson'
         }
         // {
         //   id: 2229686,
@@ -417,7 +415,7 @@ export default {
               areaCode: '440106',
               areaName: '天河区',
               area: '31453',
-              minioUrl: 'city-data/guangdong/440106/building.ftg',
+              url: 'city-data/guangdong/440106/building.ftg',
               enable: true,
               rightSideOptions: {
                 maxZoom: 22,

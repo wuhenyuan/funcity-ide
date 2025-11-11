@@ -8,4 +8,5 @@
  */
 import { TileLayer } from './tileLayer';
 import { PointLayer } from './pointLayer';
-export { TileLayer, PointLayer };
+import { PolygonLayer } from './polygonLayer';
+export { TileLayer, PointLayer, PolygonLayer };

@@ -29,7 +29,7 @@ export default class Funcity {
 
     engine
       .use(maptalksPlugin({ dom: this.dom, config: this.config })) // 注入map依赖
-      .use(loadingTrackerPlugin()) // 加载进度模块
+      .use(loadingTrackerPlugin(this.baseUrl)) // 加载进度模块
       .use(tagSystemPlugin()); // 标签系统
 
     engine.registerService('layerhandler', new LayerHandleService(layers));

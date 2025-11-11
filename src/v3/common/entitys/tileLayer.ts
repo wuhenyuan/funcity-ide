@@ -9,8 +9,7 @@ export class TileLayer extends Entity {
   constructor() {
     super();
   }
-  tileLayer: ThreeTileLayer;
-  box: any;
+  tileLayer?: ThreeTileLayer;
   static {
     setClassName(this, getClassnameByType('TileLayer', 'wmts'));
   }

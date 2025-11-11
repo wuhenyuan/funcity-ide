@@ -2,6 +2,8 @@ import axios, { AxiosInstance, ResponseType } from 'axios';
 import { Signal } from '../signal';
 import { createIdbCache } from './utils/indexDBCache2';
 import { Resource } from './resource';
+import { setMinioUrl } from './utils/setMinioUrl';
+import { set } from 'idb-keyval';
 
 // 定义资源类的类型约束
 interface ResourceConstructor<T = any> {
@@ -21,6 +23,7 @@ class ResourceLoader {
   _resources = new Map<string, Resource<any>>();
   _indexCache: ReturnType<typeof createIdbCache>;
   axios: AxiosInstance;
+  baseUrl = '';
 
   onDownloadProgress = new Signal<CustomProgressEvent>();
 
@@ -38,7 +41,9 @@ class ResourceLoader {
     // 立即发出开始加载事件，避免0/0导致NaN
     this._emitProgress(url, 0, 1, 'loading');
 
-    let data = this._fetchByCache(url, resourceCls.responseType);
+    const requestUrl = setMinioUrl(url, this.baseUrl);
+
+    let data = this._fetchByCache(requestUrl, resourceCls.responseType);
 
     // @ts-ignore
     let resource = new resourceCls(data, url);
@@ -48,6 +53,10 @@ class ResourceLoader {
 
   clearCache() {
     this._indexCache.clear();
+  }
+
+  setBaseUrl(url: string) {
+    this.baseUrl = url;
   }
 
   /**

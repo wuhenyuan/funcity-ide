@@ -13,7 +13,7 @@ import { getClassnameByType } from '../../utils/index';
 import * as entitys from '../entitys/index';
 // 临时
 import { AmbientLight } from 'three';
-import type { MapConfig, MapGroup } from '../type/mapConfig.d.ts'
+import type { MapConfig, MapGroup } from '../type/mapConfig.d.ts';
 import type { Engine } from '../../core/engine.ts';
 export class LayerHandleService extends Service {
   layers: MapConfig;
@@ -57,8 +57,6 @@ export class LayerHandleService extends Service {
           console.error(`[LayerLoader] 创建图层实例失败：${classtype}`, err);
         }
       }
-
-
     });
   }
 
@@ -82,7 +80,7 @@ export class LayerHandleService extends Service {
           // 二级结构：group.layers -> city -> city.layers
           return (group.layers ?? [])
             .flatMap((city: any) => city?.layers ?? [])
-            .filter((lyr: any) => lyr?.minioUrl != null) // 过滤掉 minioUrl 为 null 的
+            .filter((lyr: any) => lyr?.url != null) // 过滤掉 minioUrl 为 null 的
             .map((lyr: any) => ({
               ...lyr,
               rightSideOptions: this.parseMaybeJSON(lyr?.rightSideOptions)
