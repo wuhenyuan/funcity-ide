@@ -2,7 +2,7 @@
  * @Author: hebaodan 2936408361@qq.com
  * @Date: 2025-11-03 16:25:56
  * @LastEditors: hebaodan 2936408361@qq.com
- * @LastEditTime: 2025-11-06 17:47:03
+ * @LastEditTime: 2025-11-11 16:25:29
  * @FilePath: \funcity-ide\src\v3\defaultConfig.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -226,6 +226,8 @@ export default {
             },
             style: {
               0: {
+                // 矢量
+                // 图形
                 markerLineColor: [0.2, 0.29, 0.39, 1],
                 markerLineWidth: 1,
                 markerBloom: false,
@@ -237,6 +239,8 @@ export default {
                 markerType: 'ellipse'
               },
               1: {
+                // 图片
+                // 填充
                 markerFile: '',
                 markerBloom: false,
                 markerHeight: 20,
@@ -286,7 +290,92 @@ export default {
           id: 2234146,
           subType: 'point',
           fileType: 'geojson',
-          url: 'version-test/cityScene/1407971997/24d0bc64-fe5a-40b7-952d-a545c0c2090e.geojson'
+          url: ''
+          // url: 'version-test/cityScene/1407971997/24d0bc64-fe5a-40b7-952d-a545c0c2090e.geojson'
+        },
+        {
+          fileName: 'work12_B.geojson_',
+          rightSideOptions: {
+            ftMaterialType: 'ripple',
+            style_rippleWall: {
+              altitude: 1,
+              img: {
+                color: '#fff',
+                repeatX: 100,
+                bloom: false,
+                fill: '',
+                speed: 0,
+                direction: 1
+              },
+              ripple: {
+                color: '#9999FF',
+                bloom: false,
+                num: 3,
+                hiz: 0.15,
+                speed: 10
+              },
+              opacity: 0.5,
+              height: 1000
+            },
+            maxZoom: 22,
+            style_od: {
+              altitude: 1,
+              random: false,
+              curveNum: 20,
+              color: '#fff',
+              odFill: null,
+              repeatX: 1,
+              bloom: false,
+              repeatY: 1,
+              opacity: 1,
+              lineWidth: 1,
+              speed: 1,
+              height: 10
+            },
+            style_tube: {
+              altitude: 1,
+              symbol: {
+                metallicFactor: 0,
+                roughnessFactor: 0,
+                linePatternFile: '',
+                linePatternGap: 0,
+                lineColor: '#ffffff',
+                lineHeight: 10,
+                uvScale: [1, 1],
+                linePatternAnimSpeed: 0
+              },
+              dataConfig: {
+                lineWidthKey: '',
+                metric: 'm',
+                lineWidthVal: 10,
+                radialSegments: 8,
+                type: 'round-tube'
+              }
+            },
+            minZoom: 0,
+            style: {
+              altitude: 1,
+              color: '#fff',
+              repeatX: 1,
+              bloom: false,
+              repeatY: 1,
+              opacity: 1,
+              fill: null,
+              lineWidth: 5,
+              speed: 1
+            },
+            renderType: '普通线'
+          },
+          enable: true,
+          dataType: 'line',
+          name: 'work12_B.geojson_',
+          dropList: [''],
+          id: 2234885,
+          layerType: 'geojsonLayer',
+          subType: 'point',
+          type: 'geojson',
+          url: 'version-test/cityScene/1407972024/175ee555-0c7d-48bc-8dac-599a6434fd7e.geojson',
+          fileType: 'geojson'
         }
         // {
         //   id: 2229686,

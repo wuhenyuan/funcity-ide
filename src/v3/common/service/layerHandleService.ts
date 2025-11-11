@@ -2,7 +2,7 @@
  * @Author: hebaodan 2936408361@qq.com
  * @Date: 2025-10-29 17:19:57
  * @LastEditors: hebaodan 2936408361@qq.com
- * @LastEditTime: 2025-11-06 18:03:52
+ * @LastEditTime: 2025-11-11 14:54:10
  * @FilePath: \funcity-ide\src\v3\common\service\layerHandleService.ts
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -43,18 +43,18 @@ export class LayerHandleService extends Service {
 
     const layers = this.formatLayer(this.layers);
     layers.forEach((lyr: any) => {
-      const classtype = getClassnameByType(lyr.layerType, lyr.subType);
-      const curClass = classDB.get(classtype);
+      const classType = getClassnameByType(lyr.layerType, lyr.subType);
+      const curClass = classDB.get(classType);
 
       if (!curClass) {
-        console.error(`[LayerLoader] 找不到图层类：${classtype}`);
+        console.error(`[LayerLoader] 找不到图层类：${classType}`);
       } else {
         try {
           const layerInstance = new curClass();
           layerInstance._setInitData(lyr);
           engine.root.add(layerInstance);
         } catch (err) {
-          console.error(`[LayerLoader] 创建图层实例失败：${classtype}`, err);
+          console.error(`[LayerLoader] 创建图层实例失败：${classType}`, err);
         }
       }
     });

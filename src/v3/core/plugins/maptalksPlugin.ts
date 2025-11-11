@@ -5,7 +5,7 @@ import { defineEnginePlugin, useEngine } from '../engine';
 import { SceneContext } from '../sceneContext';
 import { Signal } from '../signal';
 import { deferred } from '../../utils/index';
-
+import type { Map as MaptalksMap } from 'maptalks';
 export const maptalksPlugin = defineEnginePlugin(({ dom, config }) => {
   const { viewpoint, defaultView } = config;
   const map = new maptalks.Map(dom, {
@@ -74,8 +74,8 @@ export const maptalksPlugin = defineEnginePlugin(({ dom, config }) => {
   };
 });
 
-export function useMaptalks(entity?) {
-  return SceneContext.get(useEngine(entity).root, 'maptalks:map') as maptalks.Map;
+export function useMaptalks(entity?): MaptalksMap {
+  return SceneContext.get(useEngine(entity).root, 'maptalks:map')
 }
 
 export function useThreeLayer(entity?) {
