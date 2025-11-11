@@ -2,7 +2,7 @@
  * @Author: hebaodan 2936408361@qq.com
  * @Date: 2025-11-03 16:25:56
  * @LastEditors: hebaodan 2936408361@qq.com
- * @LastEditTime: 2025-11-11 16:25:29
+ * @LastEditTime: 2025-11-11 16:51:01
  * @FilePath: \funcity-ide\src\v3\defaultConfig.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -372,7 +372,7 @@ export default {
           dropList: [''],
           id: 2234885,
           layerType: 'geojsonLayer',
-          subType: 'point',
+          subType: 'line',
           type: 'geojson',
           url: 'version-test/cityScene/1407972024/175ee555-0c7d-48bc-8dac-599a6434fd7e.geojson',
           fileType: 'geojson'
