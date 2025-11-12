@@ -386,14 +386,6 @@ export const cloudQualityOptions = [
 ];
 
 export const spaceEffectType = [
-  // {
-  //   label: '萤火虫',
-  //   value: 'glowworm'
-  // },
-  // {
-  //   label: '烟花',
-  //   value: 'fireworks'
-  // },
   {
     label: '信息雨',
     value: 'skyFlyLine'
@@ -406,14 +398,6 @@ export const spaceEffectType = [
     label: '雪',
     value: 'snow'
   }
-  // {
-  //   label: '道路实线',
-  //   value: 'soildLine'
-  // },
-  // {
-  //   label: '围墙',
-  //   value: 'repeatWall'
-  // }
 ];
 export const lutMap = [
   {
