@@ -5,7 +5,7 @@ import { ResponseType } from 'axios';
 /**
  * 定义资源类型的工厂函数
  */
-export function defineResource<R extends ResponseType | undefined = undefined, T = any>(
+export function defineResource<R extends ResponseType | undefined | 'url', T = any>(
   options: ResourceDefineOption<R, T>
 ): typeof Resource<T> {
   const { parse, responseType, dispose } = options;

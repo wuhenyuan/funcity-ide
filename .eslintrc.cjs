@@ -19,7 +19,11 @@ module.exports = {
     'plugin:sonarjs/recommended',
     'plugin:prettier/recommended'
   ],
+
+  parser: '@babel/eslint-parser',
+
   parserOptions: {
+    requireConfigFile: false, // 不需要单独 babel 配置文件
     ecmaVersion: 12,
     sourceType: 'module'
   },

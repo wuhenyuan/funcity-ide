@@ -95,7 +95,7 @@ class ResourceLoader {
   /**
    * 从网络或者缓存中获取数据
    */
-  private async _fetchByCache(url: string, resourceType?: ResponseType) {
+  private async _fetchByCache(url: string, resourceType?: ResponseType | 'url') {
     let cache = await this._indexCache.get(url);
     if (cache) {
       // 缓存命中，使用估算大小
@@ -103,23 +103,26 @@ class ResourceLoader {
       this._emitProgress(url, estimatedSize, estimatedSize, 'cached');
       return cache;
     }
+    if (resourceType === 'url') {
+      return url;
+    } else {
+      let response = await this.axios.get(url, {
+        responseType: resourceType || 'arraybuffer',
+        onDownloadProgress: (progressEvent) => {
+          // 网络加载时的实时进度
+          this._handleDownloadProgress(url, progressEvent);
+        }
+      });
+      this._indexCache.set(url, response.data);
 
-    let response = await this.axios.get(url, {
-      responseType: resourceType || 'arraybuffer',
-      onDownloadProgress: (progressEvent) => {
-        // 网络加载时的实时进度
-        this._handleDownloadProgress(url, progressEvent);
-      }
-    });
-    this._indexCache.set(url, response.data);
-
-    // 网络加载完成，使用实际大小
-    const actualSize =
-      response.data.byteLength ||
-      response.data.length ||
-      this._estimateResourceSize(response.data, url);
-    this._emitProgress(url, actualSize, actualSize, 'completed');
-    return response.data;
+      // 网络加载完成，使用实际大小
+      const actualSize =
+        response.data.byteLength ||
+        response.data.length ||
+        this._estimateResourceSize(response.data, url);
+      this._emitProgress(url, actualSize, actualSize, 'completed');
+      return response.data;
+    }
   }
 
   /**

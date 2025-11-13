@@ -42,15 +42,15 @@ const rules = [
       return joinUrl(base, prefixed);
     }
   },
-  {
-    name: 'httpBase',
-    match: (_url: string, base: string) => base.includes('http'),
-    handle: (url: string, base: string) => (pattern.test(url) ? url : base + url)
-  },
+  // {
+  //   name: 'httpBase',
+  //   match: (_url: string, base: string) => base.includes('http'),
+  //   handle: (url: string, base: string) => (pattern.test(url) ? url : base + url)
+  // },
   {
     name: 'replaceVersionTest',
     match: (url: string) => url.includes('version-test'),
-    handle: (url: string, base: string) => url.replace('version-test', base)
+    handle: (url: string, base: string) => base + url
   }
 ];
 

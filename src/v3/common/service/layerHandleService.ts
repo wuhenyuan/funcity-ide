@@ -11,8 +11,7 @@ import { Signal } from '../../core/signal';
 import { classDB } from '../../core/classDB';
 import { getClassnameByType } from '../../utils/index';
 import * as entitys from '../entitys/index';
-// 临时
-import { AmbientLight } from 'three';
+
 import type { MapConfig, MapGroup } from '../type/mapConfig.d.ts';
 import type { Engine } from '../../core/engine.ts';
 export class LayerHandleService extends Service {

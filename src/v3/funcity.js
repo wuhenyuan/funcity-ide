@@ -38,7 +38,7 @@ export default class Funcity {
       // eslint-disable-next-line no-unused-expressions
       this.options.onloadprocess && this.options.onloadprocess(1);
     });
-    engine.start();
+    engine.start(true);
     this.engine = engine;
     window.engine = engine;
   }

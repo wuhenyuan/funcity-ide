@@ -150,7 +150,7 @@ export class Engine {
     return this._pluginManager;
   }
 
-  async start(autoTick = false) {
+  async start(autoTick = true) {
     if (this._isRunning) throw new Error('Engine is already running');
 
     this._isRunning = true;

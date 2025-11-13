@@ -29,3 +29,6 @@ WorkerPool.js
 testconfig.js
 src\funcity\lib\*
 fix-3d-tiles-plugins.js
+src/v3/common/material
+BufferBuilder.js
+GeometryBuilder.js
