@@ -1,0 +1,254 @@
+import { Coordinate } from 'maptalks-gl';
+import { Entity } from '../../core/entity';
+import { setClassName } from '../../core/classDB';
+import {
+  useMaptalks,
+  useGroupLayer,
+  useScene,
+  useRenderer,
+  useThreeLayer
+} from '../../core/plugins';
+import { resourceLoader } from '../../core/resource/resourceLoader.ts';
+import { getClassnameByType, generateRandom } from '../../utils/index';
+import { GltfRes } from '../../core/resource/definitions/gltfRes.ts';
+import { GeoPositionComponent } from '../components/GeoPositionComponent';
+import { Resource } from './../../core/resource/resource';
+import {
+  Mesh,
+  Group,
+  SphereGeometry,
+  Texture,
+  RepeatWrapping,
+  SRGBColorSpace,
+  MeshStandardMaterial,
+  Color,
+  CanvasTexture,
+  MeshLambertMaterial
+} from 'three';
+import { TextureRes } from '../../core/resource/definitions/textureRes.js';
+import normalpic from '../../../assets/texture/earthnormal.jpg';
+
+// 定义常量
+const LEVEL5X = 32;
+const LEVEL5Y = 16;
+
+export class EarthPlaneLayer extends Entity {
+  public jsonData!: any;
+  texture: Texture;
+  normalTexture: Texture;
+  mesh: Mesh | Group;
+  canvas: HTMLCanvasElement;
+  constructor() {
+    super();
+  }
+  static {
+    setClassName(this, getClassnameByType('earthLayer', 'plane'));
+  }
+
+  onInit(jsonData: any) {
+    this.jsonData = jsonData;
+    const { rightSideOptions } = jsonData;
+    this._addPlane(rightSideOptions);
+    // let handler = this.onClick.addOnce(() => {});
+    // handler.dispose(jsonData);
+  }
+
+  private async _addPlane(rightSideOptions: any) {
+    this.normalTexture = await resourceLoader.load(normalpic, TextureRes).instance();
+    this.canvas = document.createElement('canvas');
+    const material =
+      rightSideOptions.dataType === 'pic'
+        ? await this.creatPicMat(rightSideOptions)
+        : await this.creatLevel4Mat(rightSideOptions);
+    const geometry = new SphereGeometry(180000, 64, 64);
+    const mesh = new Mesh(geometry, material);
+    this.add(mesh);
+    this.mesh = mesh;
+  }
+
+  async creatPicMat(rightSideOptions) {
+    if (!rightSideOptions.url) {
+      return new MeshStandardMaterial({
+        color: new Color(0x1a2b3c),
+        transparent: true
+      });
+    }
+
+    // 如果有 canvasFilter，需要通过 canvas 处理图片
+    if (rightSideOptions.canvasFilter) {
+      const mat = new MeshStandardMaterial({
+        transparent: true
+      });
+
+      // 加载图片并应用滤镜
+      const img = new Image();
+      img.setAttribute('crossOrigin', 'anonymous');
+      img.onload = () => {
+        // 创建临时 canvas 应用滤镜
+        const tempCanvas = document.createElement('canvas');
+        tempCanvas.width = img.width;
+        tempCanvas.height = img.height;
+        const ctx = tempCanvas.getContext('2d');
+
+        // 应用滤镜
+        if (ctx) {
+          ctx.filter = rightSideOptions.canvasFilter || '';
+          ctx.drawImage(img, 0, 0);
+        }
+
+        // 从 canvas 创建纹理
+        const texture = new CanvasTexture(tempCanvas);
+        texture.colorSpace = SRGBColorSpace;
+        texture.offset.x = 0.25;
+        texture.wrapS = RepeatWrapping;
+        texture.needsUpdate = true;
+
+        mat.map = texture;
+        mat.needsUpdate = true;
+
+        if (rightSideOptions.isaddNormal && this.normalTexture) {
+          mat.normalMap = this.normalTexture;
+        }
+      };
+      img.src = rightSideOptions.url;
+
+      return mat;
+    }
+
+    const texture = await resourceLoader.load(rightSideOptions.url, TextureRes).instance();
+    texture.colorSpace = SRGBColorSpace;
+    texture.offset.x = 0.25;
+    texture.wrapS = RepeatWrapping;
+    const mat = new MeshStandardMaterial({
+      map: texture,
+      transparent: true
+      // emissiveMap: texture
+    });
+
+    if (rightSideOptions.isaddNormal && this.normalTexture) {
+      mat.normalMap = this.normalTexture;
+    }
+    return mat;
+  }
+
+  async creatLevel4Mat(rightSideOptions) {
+    const texurl = await this.drawCavans(rightSideOptions);
+    const texture = await resourceLoader.load(texurl, TextureRes).instance();
+    texture.colorSpace = SRGBColorSpace;
+    texture.offset.x = 0.25;
+    texture.wrapS = RepeatWrapping;
+    const mat = new MeshStandardMaterial({
+      map: texture,
+      transparent: true
+      // emissiveMap: texture
+    });
+    if (rightSideOptions.isaddNormal && this.normalTexture) {
+      console.log(this.normalTexture);
+      mat.normalMap = this.normalTexture;
+    }
+    return mat;
+  }
+
+  drawCavans(rightSideOptions) {
+    const effectConfig = rightSideOptions;
+
+    return new Promise((reslove) => {
+      // 检查sourceUrl是否存在
+      if (!effectConfig.texturl) {
+        console.warn('No sourceUrl provided for tile earth');
+        const curCanvas = this.canvas;
+        curCanvas.width = 256 * LEVEL5X;
+        curCanvas.height = 256 * LEVEL5Y;
+        const ctx = curCanvas.getContext('2d');
+        ctx.clearRect(0, 0, curCanvas.width, curCanvas.height);
+        reslove(curCanvas.toDataURL('image/jpg', 1));
+        return;
+      }
+
+      const tilePromiseList = [];
+      for (let xindex = 0; xindex < LEVEL5X; xindex += 1) {
+        for (let yindex = 0; yindex < LEVEL5Y; yindex += 1) {
+          const url = effectConfig.url
+            .replace('{x}', xindex)
+            .replace('{y}', yindex)
+            .replace('{z}', 5);
+          const tileinfo = {
+            width: 256,
+            height: 256,
+            url,
+            xindex,
+            yindex
+          };
+          tilePromiseList.push(EarthPlaneLayer.loadTile(tileinfo));
+        }
+      }
+      const curCanvas = this.canvas;
+      curCanvas.width = 256 * LEVEL5X;
+      curCanvas.height = 256 * LEVEL5Y;
+      const filterString =
+        effectConfig.canvasFilter ||
+        'sepia(0%) brightness(100%) invert(0%) saturate(151%) hue-rotate(0deg) contrast(84%)';
+      Promise.all(tilePromiseList).then((res) => {
+        const ctx = curCanvas.getContext('2d');
+        ctx.globalAlpha = 1;
+        ctx.filter = filterString || '';
+        ctx.clearRect(0, 0, curCanvas.width, curCanvas.height);
+        res.forEach((tile) => {
+          ctx.drawImage(tile.img, tile.xindex * 256, tile.yindex * 256);
+        });
+        // if (effectConfig.showText && effectConfig.texturl) {
+        //   Plane.addText(4, effectConfig.texturl).then((textres) => {
+        //     textres.forEach((texttile) => {
+        //       ctx.drawImage(
+        //         texttile.img,
+        //         texttile.xindex * texttile.width,
+        //         texttile.yindex * texttile.height
+        //       );
+        //     });
+        //     reslove(curCanvas.toDataURL('image/jpg', 1));
+        //   });
+        // } else {
+        reslove(curCanvas.toDataURL('image/jpg', 1));
+        // }
+      });
+    });
+  }
+
+  static loadTile(tile: any): Promise<any> {
+    return new Promise((reslove) => {
+      const curimg = new Image();
+      curimg.setAttribute('crossOrigin', 'anonymous');
+      curimg.width = tile.width;
+      curimg.height = tile.height;
+      curimg.src = tile.url;
+      curimg.onload = () => {
+        reslove({ img: curimg, ...tile });
+      };
+      curimg.onerror = () => {
+        // 创建一个空白图像作为替代
+        const canvas = document.createElement('canvas');
+        canvas.width = tile.width;
+        canvas.height = tile.height;
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          ctx.fillStyle = '#1a2b3c';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+
+        reslove({ img: canvas, ...tile });
+      };
+    });
+  }
+
+  onStart() {}
+
+  onTick(deltaTime: number) {}
+
+  onDispose() {
+    this.remove(this.mesh);
+  }
+
+  onSave() {
+    // return;
+  }
+}

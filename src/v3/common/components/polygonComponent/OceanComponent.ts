@@ -472,6 +472,10 @@ class OceanComponent extends EntityComponent {
       });
     }
   }
+
+  onDispose() {
+    this.entity?.remove(this.mesh);
+  }
 }
 
 export default OceanComponent;

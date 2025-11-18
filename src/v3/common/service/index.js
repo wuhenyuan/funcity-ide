@@ -1,4 +1,6 @@
 import { LayerHandleService } from './layerHandleService.ts';
 import { AtmosphereService } from './atmosphere/atmosphereService.ts';
+import { EarthService } from './earthService.ts';
+import { ViewControlService } from './viewControlService.ts';
 // eslint-disable-next-line import/prefer-default-export
-export { LayerHandleService, AtmosphereService };
+export { LayerHandleService, AtmosphereService, EarthService, ViewControlService };

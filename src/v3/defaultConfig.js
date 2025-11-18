@@ -377,39 +377,61 @@ export default {
           url: 'version-test/cityScene/1407972039/bbc1f5cf-30b1-4c08-b6ef-466db7325c2d.geojson',
           // url: 'version-test/cityScene/1407972024/175ee555-0c7d-48bc-8dac-599a6434fd7e.geojson',
           fileType: 'geojson'
+        },
+
+        {
+          name: 'SM_feiji_1',
+          fileName: 'SM_feiji_1',
+          layerType: 'modelLayer',
+          id: 2235539,
+          subType: '',
+          url: 'version-test/assets/publicResource/publicModel/model/2114/160dac5f-ff48-46b0-a2a5-7e399c251988.glb',
+          enable: true,
+          index: '0-0',
+          updatedTime: '2025-11-14 10:30:59',
+          rightSideOptions: {
+            colorSpace: 'srgb',
+            isAnimationPlay: true,
+            renderOrder: 1,
+            isAnimationLoop: true,
+            maxZoom: 22,
+            rotation: [90, 0, 0],
+            minZoom: 0,
+            scale: [1, 1, 1],
+            position: [113.37, 23.13, 2.0345648455609435]
+          }
+        },
+        {
+          id: 2229686,
+          layerType: 'earthLayer',
+          subType: 'plane',
+          name: '真实地球',
+          enable: true,
+          rightSideOptions: {
+            canvasFilter:
+              'sepia(0%) brightness(100%) invert(0%) saturate(151%) hue-rotate(0deg) contrast(84%)',
+            url: 'http://10.0.3.243:60034/version-test/48422569-0d08-4824-a263-7a6affb8b9b8.jpg',
+            dataType: 'pic',
+            showText: true,
+            isaddNormal: true,
+            texturl:
+              'https://t0.tianditu.gov.cn/img_c/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=img&STYLE=default&TILEMATRIXSET=w&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&tk=0e018e8c8af00c9073d72c6e4def7729'
+          }
+        },
+        {
+          id: 2229688,
+          layerType: 'earthLayer',
+          subType: 'cloud',
+          name: '云层',
+          enable: true,
+          rightSideOptions: {
+            cloudUrl: '/src/assets/texture/skycloud1k.png',
+            height: 500,
+            opacity: 0.3,
+            speed: 1,
+            direction: 0
+          }
         }
-        // {
-        //   id: 2229686,
-        //   layerType: 'earthLayer',
-        //   subType: 'plane',
-        //   name: '真实地球',
-        //   enable: true,
-        //   rightSideOptions: {
-        //     canvasFilter:
-        //       'sepia(0%) brightness(100%) invert(0%) saturate(151%) hue-rotate(0deg) contrast(84%)',
-        //     sourceUrl:
-        //       'http://10.0.3.243:60034/version-test/48422569-0d08-4824-a263-7a6affb8b9b8.jpg',
-        //     dataType: 'pic',
-        //     showText: true,
-        //     isaddNormal: true,
-        //     texturl:
-        //       'https://t0.tianditu.gov.cn/img_c/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=img&STYLE=default&TILEMATRIXSET=w&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&tk=0e018e8c8af00c9073d72c6e4def7729'
-        //   }
-        // },
-        // {
-        //   id: 2229688,
-        //   layerType: 'earthLayer',
-        //   subType: 'cloud',
-        //   name: '云层',
-        //   enable: true,
-        //   rightSideOptions: {
-        //     cloudUrl: '/src/assets/texture/skycloud1k.png',
-        //     radius: 180500,
-        //     opacity: 0.3,
-        //     speed: 1,
-        //     direction: 0
-        //   }
-        // }
       ]
     },
     {
@@ -562,7 +584,7 @@ export default {
                   heightVal: 1,
                   fill: {
                     mode: 'texture',
-                    opacity: 1,
+                    opacity: 0.86,
                     colorRule: {
                       field: null,
                       fieldType: 'number',
@@ -574,108 +596,102 @@ export default {
                       uvMode: 'stretch',
                       lightAdd: false,
                       colorAdd: false,
-                      uvHeight: 20,
+                      uvHeight: 30,
                       uvOffset: [0, 0],
                       stops: [
                         {
                           key: 0,
                           topUrl: '',
                           sideUrl:
-                            'version-test/cityScene/1407967924/bd61b1bd-2059-46e3-aa52-0863a73e7509.png',
+                            'version-test/cityScene/1407972021/bd61b1bd-2059-46e3-aa52-0863a73e7509.png',
                           alphaUrl: ''
                         },
                         {
                           key: 20,
                           sideUrl:
-                            'version-test/cityScene/1407967924/a7f025b2-f256-423f-b07a-c564fd7ec1a3.jpg',
+                            'version-test/cityScene/1407972021/c62deec3-e24c-4eba-b114-92c580f0313d.png',
                           topUrl:
-                            'version-test/cityScene/1407967924/d8960899-593c-422c-9a40-bd3e0d28b532.jpg',
+                            'version-test/cityScene/1407972021/d8960899-593c-422c-9a40-bd3e0d28b532.jpg',
                           alphaUrl: ''
                         },
                         {
                           key: 40,
                           sideUrl:
-                            'version-test/cityScene/1407967924/bdaa766a-df7b-451c-ba5e-c87d9076be43.jpg',
+                            'version-test/cityScene/1407972021/bdaa766a-df7b-451c-ba5e-c87d9076be43.jpg',
                           topUrl:
-                            'version-test/cityScene/1407967924/480ca93b-3b76-4d5b-9e53-6970a5e60f62.jpg',
+                            'version-test/cityScene/1407972021/480ca93b-3b76-4d5b-9e53-6970a5e60f62.jpg',
                           alphaUrl: ''
                         },
                         {
                           key: 50,
                           sideUrl:
-                            'version-test/cityScene/1407967924/62547ffa-d544-4be9-bce4-e4d05c6175cd.png',
+                            'version-test/cityScene/1407972021/c51f1ee6-2f76-4662-a3f7-cb3e9ffa64ac.png',
                           topUrl:
-                            'version-test/cityScene/1407967924/23b8b68f-4093-4e48-b3e8-029d6910b496.jpg',
+                            'version-test/cityScene/1407972021/23b8b68f-4093-4e48-b3e8-029d6910b496.jpg',
                           alphaUrl: ''
                         },
                         {
                           key: 80,
                           sideUrl:
-                            'version-test/cityScene/1407967924/1afc0d82-d819-4b52-845f-0af17127fa89.jpg',
+                            'version-test/cityScene/1407972021/1afc0d82-d819-4b52-845f-0af17127fa89.jpg',
                           topUrl:
-                            'version-test/cityScene/1407967924/b90eabf3-c844-476d-9d2f-db4cb26d64ea.jpg',
+                            'version-test/cityScene/1407972021/b90eabf3-c844-476d-9d2f-db4cb26d64ea.jpg',
                           alphaUrl: ''
                         },
                         {
                           key: 100,
                           sideUrl:
-                            'version-test/cityScene/1407967924/7ff9a7db-67c9-4ff9-848a-1448973332d1.jpg',
+                            'version-test/cityScene/1407972021/1304f7a5-7b47-4971-a105-3ef354dd7df8.png',
                           topUrl:
-                            'version-test/cityScene/1407967924/4c13b730-555c-45f2-8be1-aa81d10ead02.jpg',
+                            'version-test/cityScene/1407972021/4c13b730-555c-45f2-8be1-aa81d10ead02.jpg',
                           alphaUrl: ''
                         },
                         {
-                          key: 150,
+                          key: 180,
                           sideUrl:
-                            'version-test/cityScene/1407967924/24869356-c9a3-474c-8fdb-f4f738f4f020.jpg',
+                            'version-test/cityScene/1407972021/f8ffb710-84b9-4f20-8221-818004802793.png',
+                          topUrl: '',
+                          alphaUrl: ''
+                        },
+                        {
+                          key: 190,
+                          sideUrl:
+                            'version-test/cityScene/1407972021/cd12268b-f0d5-49da-85f6-862bf3762d56.png',
                           topUrl:
-                            'version-test/cityScene/1407967924/44517544-edcb-42cc-9eac-8daea55e83b7.jpg',
+                            'version-test/cityScene/1407972021/51e6b32f-fbd1-41a7-9ca6-3835974a7c05.jpg',
                           alphaUrl: ''
                         },
                         {
                           key: 200,
                           sideUrl:
-                            'version-test/cityScene/1407967924/9bd9a911-56ad-4a1c-9a45-d829731983cd.png',
+                            'version-test/cityScene/1407972021/157c726f-7d83-4d4a-a312-2449937608ee.png',
                           topUrl:
-                            'version-test/cityScene/1407967924/23648321-f319-4d9a-a5b4-0f845b158d8c.jpg',
-                          alphaUrl:
-                            'version-test/cityScene/1407967924/ae8fcef0-d0a5-4143-a785-4c4a3d840fa2.png'
-                        },
-                        {
-                          key: 210,
-                          sideUrl:
-                            'version-test/cityScene/1407967924/d0f9bff0-466a-4108-bb77-469f7b067828.jpg',
-                          topUrl:
-                            'version-test/cityScene/1407967924/d7000027-4288-41ff-a5c4-37bda0eeb5ff.jpg',
-                          alphaUrl:
-                            'version-test/cityScene/1407967924/5eb96422-6dd7-40d1-b929-fbb1943b05b5.jpg'
+                            'version-test/cityScene/1407972021/f1e35bba-603e-423e-8489-29da56a530b8.jpg',
+                          alphaUrl: ''
                         },
                         {
                           key: 250,
-                          sideUrl:
-                            'version-test/cityScene/1407967924/3aed76d2-8c1c-4d01-a72e-bb47d3f4c06e.jpg',
                           topUrl:
-                            'version-test/cityScene/1407967924/51e6b32f-fbd1-41a7-9ca6-3835974a7c05.jpg',
-                          alphaUrl:
-                            'version-test/cityScene/1407967924/b5b6626a-f190-4e33-b641-466f607bb638.jpg'
+                            'version-test/cityScene/1407972021/c8f00d4c-8d37-45ba-a5f0-7015308dfc60.jpg',
+                          sideUrl:
+                            'version-test/cityScene/1407972021/848593df-1418-442b-9744-757ca96a4f91.png',
+                          alphaUrl: ''
                         },
                         {
-                          key: 300,
-                          sideUrl:
-                            'version-test/cityScene/1407967924/c6671b2d-0734-48ea-b1b6-a2a91c034ed8.jpg',
+                          key: 350,
                           topUrl:
-                            'version-test/cityScene/1407967924/f1e35bba-603e-423e-8489-29da56a530b8.jpg',
-                          alphaUrl:
-                            'version-test/cityScene/1407967924/016afacb-b0b3-4501-ad53-2ea156e66eec.jpg'
+                            'version-test/cityScene/1407972021/c8f00d4c-8d37-45ba-a5f0-7015308dfc60.jpg',
+                          sideUrl:
+                            'version-test/cityScene/1407972021/4b1fdcb3-452f-41c0-a392-7832972bea20.png',
+                          alphaUrl: ''
                         },
                         {
-                          key: 500,
-                          sideUrl:
-                            'version-test/cityScene/1407967924/183f64fb-b0fa-49ea-9a73-bce98544cc8e.png',
+                          key: 5000,
                           topUrl:
-                            'version-test/cityScene/1407967924/be61b604-a950-4f1c-9ecf-e8ef5398377e.jpg',
-                          alphaUrl:
-                            'version-test/cityScene/1407967924/bfe7d041-c6a1-477e-86d8-7ec4038c7d4a.png'
+                            'version-test/cityScene/1407972021/c8f00d4c-8d37-45ba-a5f0-7015308dfc60.jpg',
+                          sideUrl:
+                            'version-test/cityScene/1407972021/c1c2d221-a3bf-4ac8-9b15-18b6f4c3be74.png',
+                          alphaUrl: ''
                         }
                       ]
                     }

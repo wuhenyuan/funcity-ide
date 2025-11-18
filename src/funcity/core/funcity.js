@@ -20,7 +20,7 @@ import { ACESFilmicToneMapping, PCFSoftShadowMap, Vector3 } from 'three';
 import * as THREE from 'three';
 // eslint-disable-next-line import/extensions
 import { TGALoader } from 'three/examples/jsm/loaders/TGALoader.js';
-import { createDefaultEngine } from '@/v3/defaultEngine.ts';
+// import { createDefaultEngine } from '@/v3/defaultEngine.ts';
 import skycloud from '@/assets/texture/skycloud.png';
 import { addEventListener, removeEventListener, eventEmit } from './eventHandle/eventHandle';
 import { Encrypt, Decrypt } from '../utils/crypto';

@@ -10,4 +10,15 @@ import { TileLayer } from './tileLayer';
 import { lineLayer } from './lineLayer';
 import { PointLayer } from './pointLayer';
 import { PolygonLayer } from './polygonLayer';
-export { TileLayer, PointLayer, PolygonLayer, lineLayer };
+import { ModelLayer } from './modelLayer';
+import { EarthCloudLayer } from './earthCloudLayer';
+import { EarthPlaneLayer } from './earthPlaneLayer';
+export {
+  TileLayer,
+  PointLayer,
+  PolygonLayer,
+  lineLayer,
+  ModelLayer,
+  EarthPlaneLayer,
+  EarthCloudLayer
+};

@@ -58,10 +58,9 @@ export class PolygonLayer extends Entity {
     this.ensure(GeoPositionComponent).setCoordinate(this.center);
     // this.jsonData.
     if (jsonData.rightSideOptions.renderType === 'building') {
-      this.ensure(OceanComponent);
-
-      // this.ensure(SpaceAreaComponent);
+      this.ensure(SpaceAreaComponent);
     } else {
+      this.ensure(OceanComponent);
     }
   }
 

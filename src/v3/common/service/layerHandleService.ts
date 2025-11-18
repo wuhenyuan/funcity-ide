@@ -14,6 +14,7 @@ import * as entitys from '../entitys/index';
 
 import type { MapConfig, MapGroup } from '../type/mapConfig.d.ts';
 import type { Engine } from '../../core/engine.ts';
+import { useEarth } from '../../core/plugins/earthViewPlugin.ts';
 export class LayerHandleService extends Service {
   layers: MapConfig;
   constructor(layers?: any) {
@@ -51,7 +52,11 @@ export class LayerHandleService extends Service {
         try {
           const layerInstance = new curClass();
           layerInstance._setInitData(lyr);
-          engine.root.add(layerInstance);
+          if (lyr.layerType === 'earthLayer') {
+            useEarth().add(layerInstance);
+          } else {
+            engine.root.add(layerInstance);
+          }
         } catch (err) {
           console.error(`[LayerLoader] 创建图层实例失败：${classType}`, err);
         }
