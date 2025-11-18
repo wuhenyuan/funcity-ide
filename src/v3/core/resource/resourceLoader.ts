@@ -51,6 +51,10 @@ class ResourceLoader {
     return resource;
   }
 
+  getMinioUrl(url: string) {
+    return setMinioUrl(url, this.baseUrl);
+  }
+
   clearCache() {
     this._indexCache.clear();
   }
