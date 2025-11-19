@@ -131,7 +131,7 @@ export class EarthPlaneLayer extends Entity {
     return mat;
   }
 
-  async creatLevel4Mat(rightSideOptions) {
+  async creatLevel4Mat(rightSideOptions: any) {
     const texurl = await this.drawCavans(rightSideOptions);
     const texture = await resourceLoader.load(texurl, TextureRes).instance();
     texture.colorSpace = SRGBColorSpace;

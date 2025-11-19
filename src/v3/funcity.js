@@ -24,7 +24,7 @@ export default class Funcity {
   // eslint-disable-next-line consistent-return
   initEngine() {
     if (!(this.dom instanceof HTMLElement)) return undefined;
-    const { layers, sky, earthAtmosphere } = this.config;
+    const { layers, sky, earthAtmosphere, viewpoint } = this.config;
     const engine = new Engine();
 
     engine.onEntityAddedSignal.add((entity) => {
@@ -36,7 +36,7 @@ export default class Funcity {
       .use(maptalksPlugin({ dom: this.dom, config: this.config })) // 注入map依赖
       .use(loadingTrackerPlugin(this.baseUrl)) // 加载进度模块
       .use(tagSystemPlugin())
-      .use(earthViewPlugin(earthAtmosphere)); // 标签系统
+      .use(earthViewPlugin({ earthAtmosphere, viewpoint })); // 标签系统
 
     engine.registerService('layerhandler', new LayerHandleService(layers));
     engine.registerService('atmoisphere', new AtmosphereService(sky));

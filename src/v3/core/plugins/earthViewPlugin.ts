@@ -4,12 +4,13 @@ import { useMaptalks } from './maptalksPlugin';
 import { ViewControlService, EarthService } from '../../common/service';
 import { Earth } from '../../common/entitys/earth/earth';
 
-export const earthViewPlugin = defineEnginePlugin((earthAtmosphere) => {
+export const earthViewPlugin = defineEnginePlugin((options) => {
+  const { earthAtmosphere, viewpoint } = options;
   return {
     name: 'earthViewPlugin',
     async install(engine) {
       const map = useMaptalks();
-      const viewserve = new ViewControlService(map);
+      const viewserve = new ViewControlService(map, viewpoint);
       const earth = new Earth(earthAtmosphere);
       engine.root.add(earth);
       engine.registerService('viewControlService', viewserve);

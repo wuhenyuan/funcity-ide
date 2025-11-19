@@ -12,12 +12,14 @@ export class ViewControlService extends Service {
   player: any;
   isAutoRotate: boolean = false;
   zoom: [number, number] = [0, 20]; // 缩放
+  viewPoint: any;
   minExtent: [number, number] = [110, 20]; // 最小坐标
   maxExtend: [number, number] = [114, 23]; // 最大坐标
-  constructor(map?: any) {
+  constructor(map?: any, viewpoint?: any) {
     super();
 
     this.map = map;
+    this.viewPoint = viewpoint;
     return new Proxy(this, {
       get: (target, property) => target[property],
       set: (target: ViewControlService, property: string, value: any) => {
