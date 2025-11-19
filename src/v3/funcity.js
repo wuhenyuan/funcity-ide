@@ -5,6 +5,7 @@ import { Engine } from './core/engine.ts';
 import { loadingTrackerPlugin, maptalksPlugin, earthViewPlugin } from './core/plugins';
 // eslint-disable-next-line import/extensions
 import { tagSystemPlugin } from './core/plugins/tagSystem/tagSystemPlugin';
+import { commonCommands } from './common/command/index.ts';
 
 // 临时使用，后续删除
 import defaultConfig from './defaultConfig';
@@ -45,6 +46,7 @@ export default class Funcity {
       this.options.onloadprocess && this.options.onloadprocess(1);
     });
     engine.start(true);
+    engine.registerCommand(commonCommands);
     this.engine = engine;
     window.engine = engine;
   }

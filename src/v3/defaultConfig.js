@@ -425,7 +425,7 @@ export default {
           name: '云层',
           enable: true,
           rightSideOptions: {
-            cloudUrl: '/src/assets/texture/skycloud1k.png',
+            url: '/src/assets/texture/skycloud1k.png',
             height: 500,
             opacity: 0.3,
             speed: 1,

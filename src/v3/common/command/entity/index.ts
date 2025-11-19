@@ -1,0 +1,68 @@
+import { useMaptalks, useThreeLayer } from '../../../core/plugins';
+import { defineCommand } from '../../../core/command/defineCommand';
+import { CommandDefinition } from '../../../core/command/types';
+import { Engine } from '../../../core/engine';
+
+export const entityCommands: CommandDefinition[] = [
+  defineCommand({
+    name: 'showEntity',
+    description: '显示指定实体',
+    parameters: [{ name: 'entityId', required: true, description: '实体ID' }],
+    execute: async (engine: Engine, entityId: string) => {
+      const entity = engine.getEntityById(entityId);
+      if (!entity) {
+        throw new Error(`实体'${entityId}'未找到`);
+      }
+      // entity.setVisible(true);
+      return `Entity '${entityId}' shown`;
+    }
+  }),
+  defineCommand({
+    name: 'setEntityProperty',
+    description: '修改实体属性',
+    parameters: [
+      { name: 'entityId', required: true, description: '实体ID' },
+      { name: 'key', required: true, description: '属性名称' },
+      { name: 'value', required: true, description: '属性值' }
+    ],
+    execute: async (engine: Engine, entityId: string, key: string, value: any) => {
+      const entity = engine.getEntityById(entityId);
+      if (!entity) {
+        throw new Error(`实体'${entityId}'未找到`);
+      }
+      (entity as any)[key] = value; // 设置实体属性
+      return `Entity '${entityId}' property '${key}' set to '${value}'`;
+    }
+  }),
+
+  defineCommand({
+    name: 'fitEntityExtent',
+    description: '视角缩放到所选实体范围',
+    parameters: [{ name: 'entityId', required: true, description: '实体ID' }],
+    execute: async (engine: Engine, entityId: string) => {
+      const entity = engine.getEntityById(entityId);
+      if (!entity) {
+        throw new Error(`实体'${entityId}'未找到`);
+      }
+      const extent = entity.getExtent();
+      if (extent === null) {
+        throw new Error(`实体id为'${entityId}'的extent为空`);
+      }
+      const threelayer = useThreeLayer(entity);
+      if (extent?.isBox3) {
+        const minCoord = threelayer.vector3ToCoordinate([extent.min.x, extent.min.y, extent.min.z]);
+        const maxCoord = threelayer.vector3ToCoordinate([extent.max.x, extent.max.y, extent.max.z]);
+        const mapextent = {
+          xmin: minCoord.x,
+          ymin: minCoord.y,
+          xmax: maxCoord.x,
+          ymax: maxCoord.y
+        };
+        useMaptalks(entity).fitExtent(mapextent, 0);
+      } else {
+        useMaptalks(entity).fitExtent(extent, 0);
+      }
+      return `实体 '${entityId}' 已缩放'`;
+    }
+  })
+];

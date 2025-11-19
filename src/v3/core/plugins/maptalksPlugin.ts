@@ -41,6 +41,33 @@ export const maptalksPlugin = defineEnginePlugin(({ dom, config }) => {
     zIndex: 1000
   });
 
+  threeLayer.vector3ToCoordinate = function (coordinate: any, z: number, out: three.Vector3) {
+    const TEMP_COORD = new maptalks.Coordinate(0, 0);
+    const TEMP_POINT = new maptalks.Point(0, 0);
+    const isArray = Array.isArray(coordinate);
+    if (isArray) {
+      // eslint-disable-next-line prefer-destructuring
+      TEMP_COORD.x = coordinate[0];
+      // eslint-disable-next-line prefer-destructuring
+      TEMP_COORD.y = coordinate[1];
+    } else if (!(coordinate instanceof maptalks.Coordinate)) {
+      coordinate = new maptalks.Coordinate(coordinate);
+    }
+    const res = map.getGLRes ? map.getGLRes() : map.getGLZoom();
+    let p = null;
+    if (map.coordToPointAtRes) {
+      p = map.pointAtResToCoordinate(isArray ? TEMP_COORD : coordinate, res, TEMP_POINT);
+    } else {
+      p = map.pointToCoordinate(isArray ? TEMP_COORD : coordinate, res, TEMP_POINT);
+    }
+    if (out) {
+      out.x = p.x;
+      out.y = p.y;
+      out.z = z;
+    }
+    return { x: p.x, y: p.y, z };
+  };
+
   const groupLayer = new maptalks.GroupGLLayer('group', [threeLayer], {
     // sceneConfig: sceneConfigClone,
     onlyWebGL1: false
@@ -75,7 +102,7 @@ export const maptalksPlugin = defineEnginePlugin(({ dom, config }) => {
 });
 
 export function useMaptalks(entity?): MaptalksMap {
-  return SceneContext.get(useEngine(entity).root, 'maptalks:map')
+  return SceneContext.get(useEngine(entity).root, 'maptalks:map');
 }
 
 export function useThreeLayer(entity?) {

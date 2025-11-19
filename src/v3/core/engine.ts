@@ -13,6 +13,7 @@ import { Signal } from './signal';
 import { setTickGroup, Ticker } from './ticker';
 import { CommandManager } from './command/CommandManager';
 import { defaultCommands } from './command/defaultCommands';
+import { CommandDefinition } from './command/types';
 
 function isEntity(obj) {
   return Entity.isEntity(obj);
@@ -235,6 +236,14 @@ export class Engine {
 
     this._disposeServices();
     this._disposeEntities(); // 应该销毁吗?
+  }
+
+  registerCommand(command: CommandDefinition[] | CommandDefinition) {
+    if (Array.isArray(command)) {
+      return this._commandManager.registerBatch(command);
+    } else {
+      this._commandManager.register(command);
+    }
   }
 
   _disposeServices() {

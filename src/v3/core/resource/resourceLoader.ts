@@ -33,6 +33,9 @@ class ResourceLoader {
   }
 
   load<T = any>(url: string, resourceCls: ResourceConstructor<T>, option?: any): Resource<T> {
+    if (!url) {
+      throw new Error('url is required');
+    }
     let resourceKey = `${url}__${resourceCls.name || JSON.stringify(resourceCls)}`;
     if (this._resources.has(resourceKey)) {
       return this._resources.get(resourceKey)!;
