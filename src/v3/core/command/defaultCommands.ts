@@ -1,7 +1,6 @@
 import { defineCommand } from './defineCommand';
 import { CommandDefinition } from './types';
 import { Engine } from '../engine';
-import { tileLayerCommands } from '../../common/entitys/tileLayerCommands';
 
 export const defaultCommands: CommandDefinition[] = [
   defineCommand({
@@ -28,5 +27,21 @@ export const defaultCommands: CommandDefinition[] = [
       return `Entity '${entityId}' shown`;
     }
   }),
-  ...tileLayerCommands
+  defineCommand({
+    name: 'setEntityProperty',
+    description: '显示指定实体',
+    parameters: [
+      { name: 'entityId', required: true, description: '实体ID' },
+      { name: 'key', required: true, description: '属性名称' },
+      { name: 'value', required: true, description: '属性值' },
+    ],
+    execute: async (engine: Engine, entityId: string, key: string, value: any) => {
+      const entity = engine.getEntityById(entityId);
+      if (!entity) {
+        throw new Error(`Entity '${entityId}' not found`);
+      }
+      (entity as any).jsonData[key] = value; // 设置实体属性
+      return `Entity '${entityId}' property '${key}' set to '${value}'`;
+    }
+  }),
 ];

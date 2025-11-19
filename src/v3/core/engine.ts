@@ -433,9 +433,9 @@ export class Engine {
   getEntityById(entityId: string): Entity | undefined {
     let foundEntity: Entity | undefined = undefined;
     this.forEachEntity((entity) => {
-      if (entity.userData?.__initData__.id === Number(entityId)) {
+      if (entity.userData.id === Number(entityId)) {
         foundEntity = entity;
-        return false; // 停止遍历
+        return false;
       }
     });
     return foundEntity;
