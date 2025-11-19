@@ -6,3 +6,4 @@ dist-ssr
 docs
 
 .kilocode
+.vscode/settings.json

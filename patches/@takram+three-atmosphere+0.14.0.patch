@@ -1,8 +1,18 @@
 diff --git a/node_modules/@takram/three-atmosphere/build/shared.js b/node_modules/@takram/three-atmosphere/build/shared.js
-index 0b9491a..1ffcecf 100644
+index 0b9491a..331d4b8 100644
 --- a/node_modules/@takram/three-atmosphere/build/shared.js
 +++ b/node_modules/@takram/three-atmosphere/build/shared.js
-@@ -233,10 +233,49 @@ vec3 getSunSkyIrradiance(
+@@ -148,6 +148,9 @@ uniform vec3 moonDirection;
+ uniform float moonAngularRadius;
+ uniform float lunarRadianceScale;
+ uniform float albedoScale;
++uniform float atmosphereScale;
++uniform float atmosphereDecayDistance;
++
+ 
+ #ifdef HAS_LIGHTING_MASK
+ uniform sampler2D lightingMaskBuffer;
+@@ -233,10 +236,49 @@ vec3 getSunSkyIrradiance(
  
  #if defined(TRANSMITTANCE) || defined(INSCATTER)
  
@@ -10,8 +20,8 @@ index 0b9491a..1ffcecf 100644
 +// ===== 曲率保持缩放方案 =====
 +void applyCurvaturePreservingScaling(inout vec3 positionECEF, inout vec3 cameraPosition) {
 +  // 缩放参数
-+  const float SCALE_FACTOR = 10.0;
-+  const float DECAY_DISTANCE = 10.0; // 衰减距离
++  float SCALE_FACTOR = atmosphereScale;
++  float DECAY_DISTANCE = atmosphereDecayDistance; // 衰减距离
 +
 +  // 计算相机位置的地球表面点
 +  vec3 cameraSurfaceNormal = normalize(cameraPosition);
@@ -54,7 +64,7 @@ index 0b9491a..1ffcecf 100644
      positionECEF,
      shadowLength,
      sunDirection,
-@@ -452,6 +491,9 @@ void mainImage(const vec4 inputColor, const vec2 uv, out vec4 outputColor) {
+@@ -452,6 +494,9 @@ void mainImage(const vec4 inputColor, const vec2 uv, out vec4 outputColor) {
    float sunTransmittance = 1.0;
    #endif // HAS_SHADOW
  
@@ -64,7 +74,7 @@ index 0b9491a..1ffcecf 100644
    vec3 radiance;
    #if defined(SUN_LIGHT) || defined(SKY_LIGHT)
    radiance = getSunSkyIrradiance(positionECEF, normalECEF, inputColor.rgb, sunTransmittance);
-@@ -464,7 +506,7 @@ void mainImage(const vec4 inputColor, const vec2 uv, out vec4 outputColor) {
+@@ -464,7 +509,7 @@ void mainImage(const vec4 inputColor, const vec2 uv, out vec4 outputColor) {
    #endif // defined(SUN_LIGHT) || defined(SKY_LIGHT)
  
    #if defined(TRANSMITTANCE) || defined(INSCATTER)
@@ -73,7 +83,7 @@ index 0b9491a..1ffcecf 100644
    #endif // defined(TRANSMITTANCE) || defined(INSCATTER)
  
    outputColor = vec4(radiance, inputColor.a);
-@@ -473,6 +515,7 @@ void mainImage(const vec4 inputColor, const vec2 uv, out vec4 outputColor) {
+@@ -473,6 +518,7 @@ void mainImage(const vec4 inputColor, const vec2 uv, out vec4 outputColor) {
    outputColor.rgb = outputColor.rgb * (1.0 - overlay.a) + overlay.rgb;
    #endif // HAS_OVERLAY
  }
@@ -81,3 +91,31 @@ index 0b9491a..1ffcecf 100644
  `, Un = `uniform mat4 inverseViewMatrix;
  uniform mat4 inverseProjectionMatrix;
  uniform vec3 cameraPosition;
+@@ -718,6 +764,8 @@ class L extends Xt {
+             geometricErrorCorrectionAmount: new l(0),
+             sunDirection: new l((R == null ? void 0 : R.clone()) ?? new g()),
+             albedoScale: new l(F ?? H0),
++            atmosphereScale: new l(1),
++            atmosphereDecayDistance: new l(10),
+             moonDirection: new l((Q == null ? void 0 : Q.clone()) ?? new g()),
+             moonAngularRadius: new l(G0),
+             lunarRadianceScale: new l(F0),
+@@ -907,6 +955,18 @@ class L extends Xt {
+   set albedoScale(e) {
+     this.uniforms.get("albedoScale").value = e;
+   }
++  get atmosphereScale() {
++    return this.uniforms.get("atmosphereScale").value;
++  }
++  set atmosphereScale(e) {
++    this.uniforms.get("atmosphereScale").value = e;
++  }
++  get atmosphereDecayDistance() {
++    return this.uniforms.get("atmosphereDecayDistance").value;
++  }
++  set atmosphereDecayDistance(e) {
++    this.uniforms.get("atmosphereDecayDistance").value = e;
++  }
+   get moonDirection() {
+     return this.uniforms.get("moonDirection").value;
+   }

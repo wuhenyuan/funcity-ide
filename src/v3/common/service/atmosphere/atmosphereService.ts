@@ -361,6 +361,10 @@ export class AtmosphereService extends Service {
     aerialPerspective.sunLight = true;
     aerialPerspective.skyLight = true;
     aerialPerspective.albedoScale = 1 / Math.PI;
+
+    aerialPerspective.atmosphereScale = 1; // 大气坐标缩放比例
+    aerialPerspective.atmosphereDecayDistance = 10; // 缩放比例衰减系数, 值越大衰减越慢
+
     this.aerialPerspective = aerialPerspective;
 
     // light mask
