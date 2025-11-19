@@ -60,7 +60,7 @@ export class EarthPlaneLayer extends Entity {
       rightSideOptions.dataType === 'pic'
         ? await this.creatPicMat(rightSideOptions)
         : await this.creatLevel4Mat(rightSideOptions);
-    const geometry = new SphereGeometry(180000, 64, 64);
+    const geometry = new SphereGeometry(150000, 64, 64);
     const mesh = new Mesh(geometry, material);
     this.add(mesh);
     this.mesh = mesh;

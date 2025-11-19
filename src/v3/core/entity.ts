@@ -1,4 +1,4 @@
-import { Object3D } from 'three';
+import { Object3D, Box3 } from 'three';
 import { makeSceneDirty } from '../utils/sceneUtils';
 import { getClassName, getObjClassName, setClassName } from './classDB';
 import { EntityComponent } from './component';
@@ -176,6 +176,34 @@ export class Entity extends Object3D implements ILifeCycle {
     component.entity = null;
     component.isDisposed = true;
     component.onDispose?.();
+  }
+
+  getExtent() {
+    const box = new Box3();
+    const tempBox = new Box3();
+    let hasGeometry = false;
+
+    this.updateMatrixWorld(true);
+
+    this.traverse((obj) => {
+      // 跳过没有 geometry 的对象
+      if (obj.isMesh && obj.geometry) {
+        if (obj.geometry.boundingBox === null) {
+          obj.geometry.computeBoundingBox();
+        }
+
+        tempBox.copy(obj.geometry.boundingBox).applyMatrix4(obj.matrixWorld);
+
+        if (!hasGeometry) {
+          box.copy(tempBox);
+          hasGeometry = true;
+        } else {
+          box.union(tempBox);
+        }
+      }
+    });
+
+    return hasGeometry ? box : null;
   }
 
   dispose() {

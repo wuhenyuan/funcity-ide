@@ -127,7 +127,14 @@ export class EarthService extends Service {
     if (this.earth) {
       this.earth.visible = nextState === 'tile' ? false : true;
     }
+    // 切换图层
     this.switchLayerByMapType(nextState);
+
+    // 切换大气
+    useEngine()
+      .getService('atmoisphere')
+      .setCloudVisible(nextState === 'tile');
+
     if (nextState === 'tile') {
       // 打开大气
       // this.viewer.funcity.envManager.skyCloud.enabled = true;

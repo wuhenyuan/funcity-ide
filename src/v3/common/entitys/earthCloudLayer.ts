@@ -46,7 +46,7 @@ export class EarthCloudLayer extends Entity {
       depthWrite: false
     });
     material.formerOpacity = rightSideOptions.opacity;
-    const geometry = new SphereGeometry(rightSideOptions.height + 180000, 64, 64);
+    const geometry = new SphereGeometry(rightSideOptions.height + 150000, 64, 64);
     const mesh = new Mesh(geometry, material);
     this.add(mesh);
     this.mesh = mesh;

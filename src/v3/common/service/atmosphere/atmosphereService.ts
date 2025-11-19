@@ -236,6 +236,24 @@ export class AtmosphereService extends Service {
     this._init();
   }
 
+  setCloudVisible(visible: boolean) {
+    const cloudsIndex = this.atmospherePass.effects.findIndex((v) => v === this.clouds);
+    if (visible) {
+      // eslint-disable-next-line no-unused-expressions
+      cloudsIndex < 0 && this.atmospherePass.effects.unshift(this.clouds);
+      this.aerialPerspective.overlay = this.clouds.atmosphereOverlay;
+      this.aerialPerspective.shadowLength = this.clouds.atmosphereShadowLength;
+      this.aerialPerspective.shadow = this.clouds.atmosphereShadow;
+    } else {
+      // eslint-disable-next-line no-unused-expressions
+      cloudsIndex >= 0 && this.atmospherePass.effects.splice(cloudsIndex, 1);
+      this.aerialPerspective.overlay = null;
+      this.aerialPerspective.shadowLength = null;
+      this.aerialPerspective.shadow = null;
+    }
+    this.atmospherePass.enabled = visible;
+  }
+
   async _init() {
     useMaptalks().options.cameraFarUndergroundInMeter = 1000000;
     const scene = useScene();
