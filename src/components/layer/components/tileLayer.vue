@@ -140,8 +140,8 @@ const arcgisTileLayer = reactive({
 });
 const currentLevel = ref(0);
 onMounted(() => {
-  const layers = window.viewer.groupLayer.layers.filter(
-    (item) => item.type !== 'ThreeLayer' && item._zIndex > 1
+  const layers = window.engine.root.children.filter(
+    (item) => item.tileLayer && item.tileLayer._zIndex > 1
   );
   currentLevel.value = layers.length + 2;
 });

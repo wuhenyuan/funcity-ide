@@ -56,8 +56,8 @@ export class PluginManager<Context> {
 /**
  * 插件定义工厂
  */
-export function createDefineFactory<Context>() {
-  return function definePluginFactory<F extends PluginFactory<Context, any>>(factory: F): F {
+export function definePluginFactory<Context>() {
+  return function definePlugin<F extends PluginFactory<Context, any>>(factory: F): F {
     return factory;
   };
 }

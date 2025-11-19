@@ -5,17 +5,20 @@ import { EntityComponent } from './component';
 import { dispose, own, ownBy } from './disposable';
 import { Entity } from './entity';
 import { EntityComponentObserver, EntitysObserver } from './entityComponentObserver';
-import { createDefineFactory, Plugin, PluginManager } from './plugin';
+import { Plugin, PluginManager } from './plugin';
+import { definePluginFactory } from './plugin';
 import { SceneContext } from './sceneContext';
 import { Service } from './service';
 import { Signal } from './signal';
 import { setTickGroup, Ticker } from './ticker';
+import { CommandManager } from './command/CommandManager';
+import { defaultCommands } from './command/defaultCommands';
 
 function isEntity(obj) {
   return Entity.isEntity(obj);
 }
 
-export const defineEnginePlugin = createDefineFactory<Engine>();
+export const defineEnginePlugin = definePluginFactory<Engine>();
 
 function isTickable(obj: any): obj is import('./ticker').Tickable {
   return typeof obj?.onTick === 'function';
@@ -43,6 +46,7 @@ export class Engine {
   private _needActivateList: Entity[] = [];
   private _sceneObserver: EntityComponentObserver;
   private _pluginManager = new PluginManager<Engine>();
+  public _commandManager: CommandManager;
 
   // 添加 ticker 实例
   public timeScale = 1;
@@ -126,6 +130,7 @@ export class Engine {
 
     this.setRoot(root);
     Engine.setContextEngine(this);
+    this._commandManager = new CommandManager(this); // Initialize command manager
   }
 
   private _initTicker() {
@@ -158,6 +163,9 @@ export class Engine {
     Engine.setContextEngine(this);
 
     await this._pluginManager.installAll(this);
+
+    // 安装插件后注册默认命令
+    this._commandManager.registerBatch(defaultCommands);
 
     if (autoTick) {
       const animation = () => {
@@ -223,6 +231,7 @@ export class Engine {
     // 销毁观察者
     this._sceneObserver.dispose();
     this._pluginManager.uninstallAll(this);
+    dispose(this._commandManager); // Dispose command manager
 
     this._disposeServices();
     this._disposeEntities(); // 应该销毁吗?
@@ -415,6 +424,21 @@ export class Engine {
       this.onEntityStartedSignal.emit(entity);
       entity.onStarted.emit();
     });
+  }
+
+  get command() {
+    return this._commandManager.getProxy();
+  }
+
+  getEntityById(entityId: string): Entity | undefined {
+    let foundEntity: Entity | undefined = undefined;
+    this.forEachEntity((entity) => {
+      if (entity.userData?.__initData__.id === Number(entityId)) {
+        foundEntity = entity;
+        return false; // 停止遍历
+      }
+    });
+    return foundEntity;
   }
 }
 
