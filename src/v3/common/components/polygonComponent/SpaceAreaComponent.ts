@@ -4,15 +4,13 @@
 import earcut from 'earcut';
 import * as turf from '@turf/turf';
 import * as maptalks from 'maptalks-gl';
-import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
-import { PMREMGenerator } from 'three';
 import * as THREE from 'three';
 import { getGeometriesByOptions } from './utils/GeometryBuilder';
 import Building3DStandardMaterial from '../../material/Building3DStandardMaterial.js';
 
 import { EntityComponent } from '../../../core/component.ts';
 import { GeoPositionComponent } from '../GeoPositionComponent.ts';
-import { useMaptalks, useScene, useRenderer, useThreeLayer } from '../../../core/plugins/index.ts';
+import { useThreeLayer } from '../../../core/plugins/index.ts';
 
 import { resourceLoader } from '../../../core/resource/resourceLoader.js';
 import { TextureRes } from '../../../core/resource/definitions/textureRes.js';

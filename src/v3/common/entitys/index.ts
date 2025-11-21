@@ -12,7 +12,9 @@ import { PointLayer } from './pointLayer';
 import { PolygonLayer } from './polygonLayer';
 import { ModelLayer } from './modelLayer';
 import { EarthCloudLayer } from './earthCloudLayer';
+import { EarthLineLayer } from './earthLineLayer';
 import { EarthPlaneLayer } from './earthPlaneLayer';
+import { omit } from 'node_modules/@types/lodash';
 export {
   TileLayer,
   PointLayer,
@@ -20,5 +22,6 @@ export {
   lineLayer,
   ModelLayer,
   EarthPlaneLayer,
-  EarthCloudLayer
+  EarthCloudLayer,
+  EarthLineLayer
 };

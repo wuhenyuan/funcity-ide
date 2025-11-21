@@ -2,6 +2,7 @@ import { useMaptalks, useThreeLayer } from '../../../core/plugins';
 import { defineCommand } from '../../../core/command/defineCommand';
 import { CommandDefinition } from '../../../core/command/types';
 import { Engine } from '../../../core/engine';
+import * as maptalks from 'maptalks-gl';
 
 export const entityCommands: CommandDefinition[] = [
   defineCommand({
@@ -52,15 +53,15 @@ export const entityCommands: CommandDefinition[] = [
       if (extent?.isBox3) {
         const minCoord = threelayer.vector3ToCoordinate([extent.min.x, extent.min.y, extent.min.z]);
         const maxCoord = threelayer.vector3ToCoordinate([extent.max.x, extent.max.y, extent.max.z]);
-        const mapextent = {
+        const mapextent = new maptalks.Extent({
           xmin: minCoord.x,
           ymin: minCoord.y,
           xmax: maxCoord.x,
           ymax: maxCoord.y
-        };
-        useMaptalks(entity).fitExtent(mapextent, 0);
+        });
+        engine.getService('earthService')?.fitEntityExtent(mapextent, 0);
       } else {
-        useMaptalks(entity).fitExtent(extent, 0);
+        engine.getService('earthService')?.fitEntityExtent(extent, 0);
       }
       return `实体 '${entityId}' 已缩放'`;
     }
