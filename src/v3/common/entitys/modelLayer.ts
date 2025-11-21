@@ -13,13 +13,14 @@ import { getClassnameByType, generateRandom } from '../../utils/index';
 import { GltfRes } from '../../core/resource/definitions/gltfRes.ts';
 import { GeoPositionComponent } from '../components/GeoPositionComponent';
 import { Resource } from './../../core/resource/resource';
-import { Mesh, Group, MathUtils } from 'three';
+import { Mesh, Group, MathUtils, AnimationMixer, AnimationClip, LoopRepeat, LoopOnce } from 'three';
 
 export class ModelLayer extends Entity {
   public jsonData!: any;
   public center!: any;
   public centerPt!: Coordinate;
   mesh: Mesh | Group;
+  animationPlayer?: AnimationClip;
   private _rawJsonData: any; // 用于存储原始 jsonData，避免代理循环
 
   constructor() {
@@ -29,18 +30,53 @@ export class ModelLayer extends Entity {
     setClassName(this, getClassnameByType('modelLayer', ''));
   }
 
+  get roPosition() {
+    return this.jsonData.rightSideOptions.position;
+  }
+  set roPosition(v: Array<number>) {
+    this.jsonData.rightSideOptions.position = v;
+    this.ensure(GeoPositionComponent).setCoordinate(this.jsonData.rightSideOptions.position);
+  }
+
+  get roRotation() {
+    return this.jsonData.rightSideOptions.rotation;
+  }
+  set roRotation(v: Array<number>) {
+    this.jsonData.rightSideOptions.rotation = v;
+    this.mesh.rotation.set(
+      ...this.jsonData.rightSideOptions.rotation.map((v: number) => MathUtils.degToRad(v))
+    );
+  }
+
+  get roScale() {
+    return this.jsonData.rightSideOptions.scale;
+  }
+  set roScale(v: Array<number>) {
+    this.jsonData.rightSideOptions.scale = v;
+    this.mesh.scale.set(...this.jsonData.rightSideOptions.scale);
+  }
+
+  get isAnimationLoop() {
+    return this.jsonData.rightSideOptions.isAnimationLoop;
+  }
+  set isAnimationLoop(v: boolean) {
+    this.jsonData.rightSideOptions.isAnimationLoop = v;
+    if (this.animationPlayer) {
+      this.animationPlayer.loop = v ? LoopRepeat : LoopOnce;
+    }
+  }
+
+  get isAnimationPlay() {
+    return this.jsonData.rightSideOptions.isAnimationPlay;
+  }
+  set isAnimationPlay(v: boolean) {
+    this.jsonData.rightSideOptions.isAnimationPlay = v;
+    this.toggleAnimationPlay(v);
+  }
+
   onInit(jsonData: any) {
-    this._rawJsonData = jsonData; // Store original data
-    this.jsonData = new Proxy(this._rawJsonData, {
-      set: (target, property, value, receiver) => {
-        const result = Reflect.set(target, property, value, receiver);
-        // 仅在 rightSideOptions 或其他需要立即反映到模型上的属性发生变化时更新模型
-        if (property === 'rightSideOptions' || property === 'name' || property === 'visible') {
-          this.updateModelProperties();
-        }
-        return result;
-      }
-    });
+    this.jsonData = jsonData; // Store original data
+
     const { rightSideOptions } = this.jsonData; // Use the proxied jsonData
     this.ensure(GeoPositionComponent).setCoordinate(rightSideOptions.position);
     this._addModel(this.jsonData);
@@ -51,34 +87,27 @@ export class ModelLayer extends Entity {
   private async _addModel(jsonData: any) {
     const gltf = await resourceLoader.load(jsonData.url, GltfRes).instance();
     console.log(gltf);
-    const model = gltf.scene;
+    const { animations, scene } = gltf;
+
+    const model = scene;
     this.mesh = model;
+    this.roRotation = jsonData.rightSideOptions.rotation;
+    this.roScale = jsonData.rightSideOptions.scale;
+    if (animations.length > 0) {
+      const mixer = new AnimationMixer(scene);
+      this.animationPlayer = mixer.clipAction(animations[0]);
+      this.animationPlayer.loop = jsonData.rightSideOptions.isAnimationLoop ? LoopRepeat : LoopOnce;
+      this.toggleAnimationPlay(jsonData.rightSideOptions.isAnimationPlay);
+    }
     (this as any).add(model);
-    this.updateModelProperties(); // Initial update after model is added
   }
 
-  private updateModelProperties() {
-    if (this.mesh && this.jsonData && this.jsonData.rightSideOptions) {
-      const { rotation, position } = this.jsonData.rightSideOptions;
-      if (rotation) {
-        this.mesh.rotation.set(
-          ...rotation.map((v: number) => MathUtils.degToRad(v))
-        );
-      }
-      // 更新缩放
-      if (this.jsonData.rightSideOptions.scale) {
-        const { scale } = this.jsonData.rightSideOptions;
-        this.mesh.scale.set(scale[0], scale[1], scale[2]);
-      }
-      // 更新可见性
-      if (this.mesh instanceof Group && this.jsonData.visible !== undefined) {
-        this.mesh.visible = this.jsonData.visible;
-      }
-      // 你可以在这里添加更多需要更新的属性 (例如 position, scale)
-      // 例如:
-      // if (position) {
-      //   this.ensure(GeoPositionComponent).setCoordinate(position);
-      // }
+  toggleAnimationPlay(isBool: boolean) {
+    if (!this.animationPlayer) return;
+    if (isBool) {
+      this.animationPlayer.play();
+    } else {
+      this.animationPlayer.stop();
     }
   }
 

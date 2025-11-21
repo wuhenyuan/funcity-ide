@@ -159,10 +159,7 @@ export class EarthService extends Service {
       this.map.setPitch(0);
       const curcenter = this.mapCenter;
       if (curcenter) {
-        const lon = curcenter.x ?? curcenter.lng ?? curcenter[0];
-        const lat = curcenter.y ?? curcenter.lat ?? curcenter[1];
-        const curEarthRotate = [(Math.PI / 180) * lat, -(Math.PI / 180) * lon];
-        this.earth?.setRotate(curEarthRotate);
+        this.earth?.setRotate(this.getRotateByCenter(curcenter));
       } else {
         this.earth?.setRotate([0.5587921309751918, -1.9854104889876962]);
       }
@@ -215,5 +212,75 @@ export class EarthService extends Service {
         isDraging = false;
       }
     });
+  }
+
+  fitEntityExtent(extent: any) {
+    const curzoom = this.map.getZoom();
+
+    if (curzoom > 6) {
+      this.map.fitExtent(extent, -1);
+    } else {
+      const zoom = this.map.getFitZoom(extent) - 1;
+      let center = extent.getCenter();
+      console.log(extent, zoom, center);
+      // const zoom = 12;
+      const totalzoom = zoom - curzoom;
+      const dur = totalzoom * 130;
+      const dur1 = ((zoom - 6.2) / (zoom - curzoom)) * dur;
+      const dur2 = dur - dur1;
+
+      this.map.animateTo(
+        {
+          zoom: 6.2,
+          center: [0, 0],
+          pitch: 0,
+          bearing: 0
+        },
+        {
+          duration: dur2,
+          easing: '‌linear'
+        },
+        (frame: any) => {
+          console.log(frame);
+          const curposition = this.lerpPoint(this.mapCenter, center, frame.state.delta);
+          this.earth?.setRotate(this.getRotateByCenter(curposition));
+          this.mapCenter = curposition;
+
+          if (frame.state.playState === 'finished') {
+            this.map.animateTo(
+              {
+                bearing: 3.8999999999999777,
+                center: [113.36573569, 23.16595483],
+                pitch: 0,
+                zoom: 12.682238173075278
+              },
+              {
+                duration: dur1,
+                easing: '‌linear'
+              },
+              (frame: any) => {
+                if (frame.state.playState === 'finished') {
+                  console.log('animation finished');
+                }
+              }
+            );
+          }
+        }
+      );
+    }
+  }
+
+  lerpPoint(a: { x: number; y: number }, b: { x: number; y: number }, t: number) {
+    return {
+      x: a.x + (b.x - a.x) * t,
+      y: a.y + (b.y - a.y) * t
+    };
+  }
+
+  getRotateByCenter(center: any) {
+    const lon = center.x ?? center.lng ?? center[0];
+    const lat = center.y ?? center.lat ?? center[1];
+    const curEarthRotate = [(Math.PI / 180) * lat, -(Math.PI / 180) * lon];
+    return curEarthRotate;
   }
 }

@@ -5,7 +5,7 @@
  * @class GeoJsonDecryptor
  * @classdesc 一个用于解密二进制数据并将其转换为 GeoJSON 格式的类。
  */
-
+/* eslint-disable */
 export default class GeoJsonDecryptor {
   constructor(prefix = 'ftb', parts = 10) {
     this.prefix = prefix;
@@ -56,26 +56,19 @@ export default class GeoJsonDecryptor {
     throw new Error('不支持的输入类型：请传 URL / ArrayBuffer / Blob / TypedArray / string');
   }
 
-  // async loadFile(url) {
-  //   try {
-  //     const response = await fetch(url);
-  //     const arrayBuffer = await response.arrayBuffer();
-  //     // 开始计时解密操作
-  //     const startTime = performance.now();
-  //     await this.decryptAndConvertToGeoJSON(arrayBuffer, url);
-  //     const endTime = performance.now();
-  //     // 计算解密时间
-  //     const decryptTime = endTime - startTime;
-  //     const decrypte = this.geojson;
-  //     // console.log(`GeoJSON 解密时间: ${decryptTime} ms`);
-  //     return { decrypte, decryptTime }; // 返回解密后的GeoJSON数据
-  //     // console.timeEnd(`Loading + Decryption Time for ${url}`); // 结束计时并输出时间
-  //   } catch (error) {
-  //     console.error('文件加载失败：', error);
-  //     // alert('无法加载文件，请检查URL是否正确。');
-  //     return null;
-  //   }
-  // }
+  async loadFile(url) {
+    try {
+      const response = await fetch(url);
+      const arrayBuffer = await response.arrayBuffer();
+      await this.decryptAndConvertToGeoJSON(arrayBuffer, url);
+      const decrypte = this.geojson;
+      return { decrypte }; // 返回解密后的GeoJSON数据
+    } catch (error) {
+      console.error('文件加载失败：', error);
+      // alert('无法加载文件，请检查URL是否正确。');
+      return null;
+    }
+  }
 
   /**
    * 解密并将ftg转换为 GeoJSON 格式。

@@ -410,7 +410,7 @@ export default {
           rightSideOptions: {
             canvasFilter:
               'sepia(0%) brightness(100%) invert(0%) saturate(151%) hue-rotate(0deg) contrast(84%)',
-            url: 'http://10.0.3.243:60034/version-test/48422569-0d08-4824-a263-7a6affb8b9b8.jpg',
+            url: 'http://10.0.3.243:60034/version-test/f3d83509-6d5e-45e4-a66c-ba3967f46d64.jpg',
             dataType: 'pic',
             showText: true,
             isaddNormal: true,
@@ -430,6 +430,22 @@ export default {
             opacity: 0.3,
             speed: 1,
             direction: 0
+          }
+        },
+        {
+          id: 2229699,
+          layerType: 'earthLayer',
+          subType: 'line',
+          name: '边界线',
+          enable: true,
+          rightSideOptions: {
+            lineWidth: 4,
+            color: '#0fffff',
+            speed: 0.4,
+            url: 'http://10.0.3.243:60034/version-test/cityScene/1407971045/8e709786-818a-4dd1-b88d-0c597ab7de76.geojson',
+            opacity: 1,
+            fill: 'http://10.0.3.243:60034/version-test/cityScene/1407967924/4a239da5-aac7-4412-982b-ffcaa010cbed.png',
+            height: 200
           }
         }
       ]
