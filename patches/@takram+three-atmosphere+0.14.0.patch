@@ -1,97 +1,133 @@
 diff --git a/node_modules/@takram/three-atmosphere/build/shared.js b/node_modules/@takram/three-atmosphere/build/shared.js
-index 0b9491a..331d4b8 100644
+index 0b9491a..1cad4c6 100644
 --- a/node_modules/@takram/three-atmosphere/build/shared.js
 +++ b/node_modules/@takram/three-atmosphere/build/shared.js
 @@ -148,6 +148,9 @@ uniform vec3 moonDirection;
  uniform float moonAngularRadius;
  uniform float lunarRadianceScale;
  uniform float albedoScale;
-+uniform float atmosphereScale;
-+uniform float atmosphereDecayDistance;
-+
++uniform float atmosphereScale; // 你的 100.0
++uniform vec3 cameraPosition; // 场景单位
++uniform vec3 altitudeCorrection;
  
  #ifdef HAS_LIGHTING_MASK
  uniform sampler2D lightingMaskBuffer;
-@@ -233,10 +236,49 @@ vec3 getSunSkyIrradiance(
+@@ -174,7 +177,7 @@ uniform int frame;
+ 
+ #ifdef HAS_SHADOW_LENGTH
+ uniform sampler2D shadowLengthBuffer;
+-#endif // HAS_SHADOW_LENGTH
++#endif
+ 
+ varying vec3 vCameraPosition;
+ varying vec3 vRayDirection;
+@@ -233,10 +236,16 @@ vec3 getSunSkyIrradiance(
  
  #if defined(TRANSMITTANCE) || defined(INSCATTER)
  
 -void applyTransmittanceInscatter(const vec3 positionECEF, float shadowLength, inout vec3 radiance) {
-+// ===== 曲率保持缩放方案 =====
-+void applyCurvaturePreservingScaling(inout vec3 positionECEF, inout vec3 cameraPosition) {
-+  // 缩放参数
-+  float SCALE_FACTOR = atmosphereScale;
-+  float DECAY_DISTANCE = atmosphereDecayDistance; // 衰减距离
-+
-+  // 计算相机位置的地球表面点
-+  vec3 cameraSurfaceNormal = normalize(cameraPosition);
-+  vec3 cameraSurfacePoint = cameraSurfaceNormal * ATMOSPHERE.bottom_radius;
-+
-+  // 计算目标位置相对于相机表面点的位置
-+  vec3 relativePos = positionECEF - cameraSurfacePoint;
-+  float distance = length(relativePos);
-+
-+  if (distance > 0.0) {
-+    vec3 direction = normalize(relativePos);
-+
-+    // 非线性缩放：近距离缩放更大，远距离保持曲率
-+    float nonlinearScale = 1.0 + (SCALE_FACTOR - 1.0) * exp(-distance / DECAY_DISTANCE);
-+
-+    // 应用缩放到目标位置
-+    positionECEF = cameraSurfacePoint + direction * distance * nonlinearScale;
-+
-+    // 同时缩放相机位置，保持相对距离关系
-+    vec3 cameraRelativePos = cameraPosition - cameraSurfacePoint;
-+    float cameraDistance = length(cameraRelativePos);
-+    if (cameraDistance > 0.0) {
-+      vec3 cameraDirection = normalize(cameraRelativePos);
-+      float cameraScale = 1.0 + (SCALE_FACTOR - 1.0) * exp(-cameraDistance / DECAY_DISTANCE);
-+      cameraPosition = cameraSurfacePoint + cameraDirection * cameraDistance * cameraScale;
-+    }
-+  }
-+}
-+
++// 修改：增加 cameraPosition 参数，不依赖全局 vCameraPosition
 +void applyTransmittanceInscatter(
 +  const vec3 positionECEF,
-+  const vec3 cameraPosition,
++  const vec3 cameraPosition, // 显式传入修正后的相机位置
 +  float shadowLength,
 +  inout vec3 radiance
 +) {
    vec3 transmittance;
    vec3 inscatter = GetSkyRadianceToPoint(
 -    vCameraPosition,
-+    cameraPosition,
++    cameraPosition, // 使用修正后的相机位置
      positionECEF,
      shadowLength,
      sunDirection,
-@@ -452,6 +494,9 @@ void mainImage(const vec4 inputColor, const vec2 uv, out vec4 outputColor) {
-   float sunTransmittance = 1.0;
-   #endif // HAS_SHADOW
+@@ -416,7 +425,7 @@ void mainImage(const vec4 inputColor, const vec2 uv, out vec4 outputColor) {
+   }
+   depth = reverseLogDepth(depth, cameraNear, cameraFar);
  
-+  vec3 scaledCameraPosition = vCameraPosition;
-+  applyCurvaturePreservingScaling(positionECEF, scaledCameraPosition);
+-  // Reconstruct position and normal in world space.
++  // 1. 基础坐标重构 (精度有限，但用于逻辑计算没问题)
+   vec3 viewPosition = screenToView(
+     uv,
+     depth,
+@@ -435,17 +444,49 @@ void mainImage(const vec4 inputColor, const vec2 uv, out vec4 outputColor) {
+ 
+   vec3 worldPosition = (inverseViewMatrix * vec4(viewPosition, 1.0)).xyz;
+   vec3 worldNormal = (inverseViewMatrix * vec4(viewNormal, 0.0)).xyz;
 +
++  // float atmosphereScale = 100.;
++
++  // 2. 原始 ECEF (用于几何校正和阴影)
++  // 这些计算使用原始坐标，不做 scale，保证几何匹配
+   vec3 positionECEF = (worldToECEFMatrix * vec4(worldPosition, 1.0)).xyz;
+   positionECEF = positionECEF * METER_TO_LENGTH_UNIT + vGeometryAltitudeCorrection;
+   vec3 normalECEF = (worldToECEFMatrix * vec4(worldNormal, 0.0)).xyz;
+ 
++  // 3. 【核心修改】Center-Relative Scaling (适用于大气散射计算)
++  // 我们在 "场景原点(相机投影点)" 建立一个缩放中心，保证 1单位 = 100米 的效果
++
++  // 3.1 定义缩放中心：相机在地面上的投影 (Z=0)
++  // 这样垂直方向(Z)保持高度感，水平方向随距离放大
++  vec3 centerPosition = vec3(cameraPosition.x, cameraPosition.y, 0.0);
++
++  // 3.2 计算 目标点 相对于中心的缩放位置
++  vec3 worldPositionCC = (worldPosition - centerPosition) * atmosphereScale;
++
++  // 3.3 计算 相机点 相对于中心的缩放位置
++  // 这一步之前漏掉了/算错了，导致相机和目标不在同一个比例尺下
++  vec3 cameraPositionCC = (cameraPosition - centerPosition) * atmosphereScale;
++  // 注意：对于 Z-up，(cameraPosition - centerPosition) 实际上就是 vec3(0, 0, cameraPosition.z)
++  // 所以 cameraPositionCC 就是 vec3(0, 0, cameraPosition.z * atmosphereScale)
++
++  // 3.4 转换到 ECEF (应用地球矩阵)
++  // 使用 worldToECEFMatrix 将我们缩放后的局部坐标系转换到地球表面
++  vec3 positionECEF_CC = (worldToECEFMatrix * vec4(worldPositionCC, 1.0)).xyz;
++  positionECEF_CC = positionECEF_CC * METER_TO_LENGTH_UNIT + vGeometryAltitudeCorrection;
++
++  vec3 cameraPositionECEF_CC = (worldToECEFMatrix * vec4(cameraPositionCC, 1.0)).xyz;
++  cameraPositionECEF_CC = (cameraPositionECEF_CC + altitudeCorrection) * METER_TO_LENGTH_UNIT;
++
+   #ifdef CORRECT_GEOMETRIC_ERROR
+-  correctGeometricError(positionECEF, normalECEF);
+-  #endif // CORRECT_GEOMETRIC_ERROR
++  // 使用 Scaling 后的坐标进行校正，或者不校正(如果不明显)
++  // 这里使用 Scaling 后的坐标，保证大气计算的球体拟合
++  correctGeometricError(positionECEF_CC, normalECEF);
++  #endif
+ 
+   #ifdef HAS_SHADOW
+   float stbn = getSTBN();
+   float radius = getShadowRadius(worldPosition);
++  // 阴影依然使用原始坐标 (worldPosition, positionECEF)，因为 shadow map 没变
+   float opticalDepth = sampleShadowOpticalDepth(worldPosition, positionECEF, radius, stbn);
+   float sunTransmittance = exp(-opticalDepth);
+   #else // HAS_SHADOW
+@@ -454,17 +495,20 @@ void mainImage(const vec4 inputColor, const vec2 uv, out vec4 outputColor) {
+ 
    vec3 radiance;
    #if defined(SUN_LIGHT) || defined(SKY_LIGHT)
-   radiance = getSunSkyIrradiance(positionECEF, normalECEF, inputColor.rgb, sunTransmittance);
-@@ -464,7 +509,7 @@ void mainImage(const vec4 inputColor, const vec2 uv, out vec4 outputColor) {
-   #endif // defined(SUN_LIGHT) || defined(SKY_LIGHT)
+-  radiance = getSunSkyIrradiance(positionECEF, normalECEF, inputColor.rgb, sunTransmittance);
++  // 使用 Scaling 后的位置计算光照
++  radiance = getSunSkyIrradiance(positionECEF_CC, normalECEF, inputColor.rgb, sunTransmittance);
++
+   #ifdef HAS_LIGHTING_MASK
+   float lightingMask = texture(lightingMaskBuffer, uv).LIGHTING_MASK_CHANNEL_;
+   radiance = mix(inputColor.rgb, radiance, lightingMask);
+-  #endif // HAS_LIGHTING_MASK
+-  #else // defined(SUN_LIGHT) || defined(SKY_LIGHT)
++  #endif
++  #else
+   radiance = inputColor.rgb;
+-  #endif // defined(SUN_LIGHT) || defined(SKY_LIGHT)
++  #endif
  
    #if defined(TRANSMITTANCE) || defined(INSCATTER)
 -  applyTransmittanceInscatter(positionECEF, shadowLength, radiance);
-+  applyTransmittanceInscatter(positionECEF, scaledCameraPosition, shadowLength, radiance);
++  // 关键：传入 Scaling 后的 目标ECEF 和 相机ECEF
++  applyTransmittanceInscatter(positionECEF_CC, cameraPositionECEF_CC, shadowLength, radiance);
    #endif // defined(TRANSMITTANCE) || defined(INSCATTER)
  
    outputColor = vec4(radiance, inputColor.a);
-@@ -473,6 +518,7 @@ void mainImage(const vec4 inputColor, const vec2 uv, out vec4 outputColor) {
-   outputColor.rgb = outputColor.rgb * (1.0 - overlay.a) + overlay.rgb;
-   #endif // HAS_OVERLAY
- }
-+
- `, Un = `uniform mat4 inverseViewMatrix;
- uniform mat4 inverseProjectionMatrix;
- uniform vec3 cameraPosition;
-@@ -718,6 +764,8 @@ class L extends Xt {
+@@ -718,6 +762,8 @@ class L extends Xt {
              geometricErrorCorrectionAmount: new l(0),
              sunDirection: new l((R == null ? void 0 : R.clone()) ?? new g()),
              albedoScale: new l(F ?? H0),
@@ -100,7 +136,7 @@ index 0b9491a..331d4b8 100644
              moonDirection: new l((Q == null ? void 0 : Q.clone()) ?? new g()),
              moonAngularRadius: new l(G0),
              lunarRadianceScale: new l(F0),
-@@ -907,6 +955,18 @@ class L extends Xt {
+@@ -907,6 +953,18 @@ class L extends Xt {
    set albedoScale(e) {
      this.uniforms.get("albedoScale").value = e;
    }
