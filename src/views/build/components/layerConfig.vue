@@ -10,8 +10,8 @@
   <div class="layer-config">
     <el-form-item label="图层名称">
       <ft-input
-        :disabled="state.isSceneStatus || state.data.area || state.data.type === 'TileLayer'"
         v-model="state.data.name"
+        :disabled="state.isSceneStatus || state.data.area || state.data.type === 'TileLayer'"
         @change="handleChange('name', state.data.name)"
       />
     </el-form-item>
@@ -38,7 +38,7 @@
         </div>
       </template>
       <template v-else>
-        <el-form-item label="层级设置" v-if="state.showZoom">
+        <el-form-item v-if="state.showZoom" label="层级设置">
           <ftSliderInput
             v-model="state.zoomInterval"
             range
@@ -46,16 +46,20 @@
             :min="0"
             :max="22"
             :step="0.1"
-            showInput
+            show-input
           />
         </el-form-item>
         <component
-          v-if="activeLayerCom"
-          @change="handleChange"
+          :is="
+            DefineAsyncComponent({
+              loader: Modeuls[getUrl(state.isV3 ? v3ActiveLayerCom : activeLayerCom)]
+            })
+          "
+          v-if="state.isV3 ? v3ActiveLayerCom : activeLayerCom"
           v-model="state"
           :data="state.data"
-          :polygonKey="props.polygonKey"
-          :is="DefineAsyncComponent({ loader: Modeuls[getUrl(activeLayerCom)] })"
+          :polygon-key="props.polygonKey"
+          @change="handleChange"
         />
 
         <!-- 底图设置 -->
@@ -71,7 +75,7 @@
                 />
               </el-form-item>
               <template v-if="state.data.layerType === 'wmts'">
-                <el-form-item label="底图层级" v-if="state.data.rightSideOptions.zIndex">
+                <el-form-item v-if="state.data.rightSideOptions.zIndex" label="底图层级">
                   <el-input
                     v-model="state.data.rightSideOptions.zIndex"
                     placeholder="请输入底图层级"
@@ -80,8 +84,8 @@
                 </el-form-item>
                 <el-form-item label="url">
                   <ft-input
-                    type="textarea"
                     v-model="state.data.rightSideOptions.url"
+                    type="textarea"
                     placeholder="请输入url"
                     @change="handleChange('url', state.data)"
                   />
@@ -113,8 +117,8 @@
               <template v-if="state.data.layerType === 'wms'">
                 <el-form-item label="url">
                   <el-input
-                    type="textarea"
                     v-model="state.data.rightSideOptions.urlTemplate"
+                    type="textarea"
                     placeholder="请输入url"
                     @change="
                       handleChange('urlTemplate', state.data.rightSideOptions.urlTemplate, _)
@@ -179,8 +183,8 @@
               <template v-if="state.data.layerType === 'arcgis'">
                 <el-form-item label="url">
                   <el-input
-                    type="textarea"
                     v-model="state.data.rightSideOptions.urlTemplate"
+                    type="textarea"
                     placeholder="请输入url"
                     @change="
                       handleChange('urlTemplate', state.data.rightSideOptions.urlTemplate, _)
@@ -204,85 +208,85 @@
             </el-form-item> -->
             </el-collapse-item>
             <ft-collapse-item
-              name="颜色校正"
-              title="颜色校正"
-              :isDisabled="true"
-              switchShow
               v-if="state.data.rightSideOptions.maskOptions"
               v-model:disabled="state.data.rightSideOptions.maskOptions.enable"
+              name="颜色校正"
+              title="颜色校正"
+              :is-disabled="true"
+              switch-show
               @handleVisible="
                 handleChange('enable', state.data.rightSideOptions.maskOptions.enable, _)
               "
             >
               <el-form-item label="亮度">
                 <ft-slider-input
+                  v-model="state.data.rightSideOptions.maskOptions.brightness"
                   :min="0"
                   :max="800"
                   :step="1"
                   type="input"
-                  showInput
-                  v-model="state.data.rightSideOptions.maskOptions.brightness"
+                  show-input
                   @change="handleChange('brightness', state.data.rightSideOptions.maskOptions, _)"
                 />
               </el-form-item>
               <el-form-item label="对比度">
                 <ft-slider-input
+                  v-model="state.data.rightSideOptions.maskOptions.contrast"
                   :min="0"
                   :max="200"
                   :step="1"
                   type="input"
-                  showInput
-                  v-model="state.data.rightSideOptions.maskOptions.contrast"
+                  show-input
                   @change="handleChange('contrast', state.data.rightSideOptions.maskOptions, _)"
                 />
               </el-form-item>
               <el-form-item label="色调">
                 <ft-slider-input
+                  v-model="state.data.rightSideOptions.maskOptions['hue-rotate']"
                   :min="0"
                   :max="360"
                   :step="1"
                   type="input"
-                  showInput
-                  v-model="state.data.rightSideOptions.maskOptions['hue-rotate']"
+                  show-input
                   @change="handleChange('hue-rotate', state.data.rightSideOptions.maskOptions, _)"
                 />
               </el-form-item>
               <el-form-item label="反转">
                 <ft-slider-input
+                  v-model="state.data.rightSideOptions.maskOptions.invert"
                   :min="0"
                   :max="100"
                   :step="1"
                   type="input"
-                  showInput
-                  v-model="state.data.rightSideOptions.maskOptions.invert"
+                  show-input
                   @change="handleChange('invert', state.data.rightSideOptions.maskOptions, _)"
                 />
               </el-form-item>
               <el-form-item label="饱和度">
                 <ft-slider-input
+                  v-model="state.data.rightSideOptions.maskOptions.saturate"
                   :min="0"
                   :max="2000"
                   :step="1"
                   type="input"
-                  showInput
-                  v-model="state.data.rightSideOptions.maskOptions.saturate"
+                  show-input
                   @change="handleChange('saturate', state.data.rightSideOptions.maskOptions, _)"
                 />
               </el-form-item>
               <el-form-item label="深褐色">
                 <ft-slider-input
+                  v-model="state.data.rightSideOptions.maskOptions.sepia"
                   :min="0"
                   :max="100"
                   :step="1"
                   type="input"
-                  showInput
-                  v-model="state.data.rightSideOptions.maskOptions.sepia"
+                  show-input
                   @change="handleChange('sepia', state.data.rightSideOptions.maskOptions, _)"
                 />
               </el-form-item>
             </ft-collapse-item>
           </template>
-          <el-collapse-item name="基础设置" title="基础设置" v-if="state.styleConfig">
+          <el-collapse-item v-if="state.styleConfig" name="基础设置" title="基础设置">
             <el-form-item label="图层类型">
               <ft-select
                 v-model="state.data.rightSideOptions.renderType"
@@ -293,28 +297,28 @@
               </ft-select>
             </el-form-item>
             <el-form-item
-              label="透明度"
               v-if="
                 state.data.dataType === 'line' &&
                 state.data.rightSideOptions.renderType !== '地下管线'
               "
+              label="透明度"
             >
               <ft-slider-input
+                v-model="lineStyle.opacity"
                 :min="0"
                 :max="1"
                 :step="0.01"
-                showInput
-                v-model="lineStyle.opacity"
+                show-input
                 @change="handleChange('opacity', lineStyle.opacity, _)"
               />
 
               <ft-slider-input
                 v-if="state.data.dataType === 'point'"
+                v-model="state.data.rightSideOptions.markerFillOpacity"
                 :min="0"
                 :max="1"
                 :step="0.01"
-                showInput
-                v-model="state.data.rightSideOptions.markerFillOpacity"
+                show-input
                 @change="
                   handleChange(
                     'markerFillOpacity',
@@ -332,9 +336,9 @@
               label="离地高度"
             >
               <ft-input
+                v-model="lineStyle.altitude"
                 type="number"
                 :controls="false"
-                v-model="lineStyle.altitude"
                 @change="handleChange('altitude', lineStyle.altitude, _)"
               ></ft-input>
             </el-form-item>
@@ -346,9 +350,9 @@
               label="高度"
             >
               <ft-input
+                v-model="lineStyle.height"
                 type="number"
                 :controls="false"
-                v-model="lineStyle.height"
                 @change="handleChange('height', lineStyle.height, _)"
               ></ft-input>
             </el-form-item>
@@ -360,9 +364,9 @@
               label="飞线高度"
             >
               <ft-input
+                v-model="lineStyle.height"
                 type="number"
                 :controls="false"
-                v-model="lineStyle.height"
                 @change="handleChange('height', state.data.rightSideOptions.style_od.height, _)"
               ></ft-input>
             </el-form-item>
@@ -374,9 +378,9 @@
               label="段数"
             >
               <ft-input
+                v-model="lineStyle.curveNum"
                 type="number"
                 :controls="false"
-                v-model="lineStyle.curveNum"
                 @change="handleChange('curveNum', state.data.rightSideOptions.style_od.curveNum, _)"
               ></ft-input>
             </el-form-item>
@@ -436,8 +440,8 @@
 
                 <span class="item-label">×</span>
                 <ft-input
-                  type="number"
                   v-model="state.data.rightSideOptions.style_tube.dataConfig.lineWidthVal"
+                  type="number"
                   @change="
                     handleChange(
                       'lineWidthVal',
@@ -472,21 +476,21 @@
               label="离地高度"
             >
               <ft-input
+                v-model="state.data.rightSideOptions.altitude"
                 type="number"
                 :controls="false"
-                v-model="state.data.rightSideOptions.altitude"
                 @change="handleChange('altitude', state.data.rightSideOptions.altitude, _)"
               ></ft-input>
             </el-form-item>
           </el-collapse-item>
-          <el-collapse-item name="效果设置" title="效果设置" v-if="state.styleConfig">
+          <el-collapse-item v-if="state.styleConfig" name="效果设置" title="效果设置">
             <template v-if="state.data.dataType === 'line'">
               <template v-if="state.data.rightSideOptions.renderType === '普通线'">
                 <el-form-item label="颜色填充">
                   <ft-color-picker
                     v-model="state.styleConfig.color"
                     format="rgb"
-                    showInput
+                    show-input
                     @change="handleChange('color', state.styleConfig.color, _)"
                   />
                 </el-form-item>
@@ -497,10 +501,10 @@
                       v-model="state.styleConfig.fill"
                       :multiple="false"
                       :accept="['.jpg', '.jpeg', '.png']"
-                      :showFileList="true"
-                      :resouceUpload="true"
-                      resourceType="1"
-                      systemResouce="[2,5]"
+                      :show-file-list="true"
+                      :resouce-upload="true"
+                      resource-type="1"
+                      system-resouce="[2,5]"
                       @change="handleChange('fill', state.styleConfig.fill, _)"
                     />
                   </div>
@@ -508,31 +512,31 @@
                 <template v-if="state.styleConfig.fill">
                   <el-form-item label="x轴缩放">
                     <ft-slider-input
+                      v-model="state.styleConfig.repeatX"
                       :min="-10"
                       :max="10"
                       :step="0.1"
-                      showInput
-                      v-model="state.styleConfig.repeatX"
+                      show-input
                       @change="handleChange('repeatX', state.styleConfig.repeatX, _)"
                     ></ft-slider-input>
                   </el-form-item>
                   <el-form-item label="y轴缩放">
                     <ft-slider-input
+                      v-model="state.styleConfig.repeatY"
                       :min="-10"
                       :max="10"
                       :step="0.1"
-                      showInput
-                      v-model="state.styleConfig.repeatY"
+                      show-input
                       @change="handleChange('repeatY', state.styleConfig.repeatY, _)"
                     ></ft-slider-input>
                   </el-form-item>
                   <el-form-item label="速度">
                     <ft-slider-input
+                      v-model="state.styleConfig.speed"
                       :min="-10"
                       :max="10"
                       :step="0.1"
-                      showInput
-                      v-model="state.styleConfig.speed"
+                      show-input
                       @change="handleChange('speed', state.styleConfig.speed, _)"
                     ></ft-slider-input>
                   </el-form-item>
@@ -556,7 +560,7 @@
                   <ft-color-picker
                     v-model="lineStyle.color"
                     format="rgb"
-                    showInput
+                    show-input
                     @change="handleChange('color', lineStyle.color, _)"
                   />
                 </el-form-item>
@@ -567,9 +571,9 @@
                       v-model="lineStyle.odFill"
                       :multiple="false"
                       :accept="['.jpg', '.jpeg', '.png']"
-                      :showFileList="true"
-                      :resouceUpload="true"
-                      resourceType="1"
+                      :show-file-list="true"
+                      :resouce-upload="true"
+                      resource-type="1"
                       @change="handleChange('odFill', lineStyle.odFill, _)"
                     />
                   </div>
@@ -577,32 +581,32 @@
                 <template v-if="lineStyle.odFill">
                   <el-form-item label="x轴缩放">
                     <ft-slider-input
+                      v-model="lineStyle.repeatX"
                       :min="-10"
                       :max="10"
                       :step="0.1"
-                      showInput
-                      v-model="lineStyle.repeatX"
+                      show-input
                       @change="handleChange('repeatX', lineStyle.repeatX, _)"
                     />
                   </el-form-item>
                   <el-form-item label="y轴缩放">
                     <ft-slider-input
+                      v-model="lineStyle.repeatY"
                       :min="-10"
                       :max="10"
                       :step="0.1"
-                      showInput
-                      v-model="lineStyle.repeatY"
+                      show-input
                       @change="handleChange('repeatY', lineStyle.repeatY, _)"
                     />
                   </el-form-item>
                 </template>
                 <el-form-item label="速度">
                   <ft-slider-input
+                    v-model="lineStyle.speed"
                     :min="-10"
                     :max="10"
                     :step="0.1"
-                    showInput
-                    v-model="lineStyle.speed"
+                    show-input
                     @change="handleChange('speed', lineStyle.speed, _)"
                   />
                 </el-form-item>
@@ -637,23 +641,23 @@
                         v-model="lineStyle.ripple.color"
                         format="rgb"
                         :alpha="true"
-                        showInput
+                        show-input
                         @change="handleChange('color', lineStyle.ripple.color, _)"
                       />
                     </el-form-item>
                     <el-form-item label="上升速度">
                       <ft-input
+                        v-model="lineStyle.ripple.speed"
                         type="number"
                         :step="0.001"
-                        v-model="lineStyle.ripple.speed"
                         @change="handleChange('speed', lineStyle.ripple.speed, _)"
                       />
                     </el-form-item>
                     <el-form-item label="间隔数">
                       <ft-input
+                        v-model="lineStyle.ripple.num"
                         type="number"
                         :step="0.1"
-                        v-model="lineStyle.ripple.num"
                         @change="handleChange('num', lineStyle.ripple.num, _)"
                       />
                     </el-form-item>
@@ -678,7 +682,7 @@
                         v-model="lineStyle.img.color"
                         format="rgb"
                         :alpha="true"
-                        showInput
+                        show-input
                         @change="handleChange('color', lineStyle.img.color, _)"
                       />
                     </el-form-item>
@@ -688,27 +692,27 @@
                           v-model="lineStyle.img.fill"
                           :multiple="false"
                           :accept="['.jpg', '.jpeg', '.png']"
-                          resourceType="1"
-                          :showFileList="true"
-                          :resouceUpload="true"
-                          systemResouce="[2,5]"
+                          resource-type="1"
+                          :show-file-list="true"
+                          :resouce-upload="true"
+                          system-resouce="[2,5]"
                           @change="handleChange('fill', lineStyle.img, _)"
                         />
                       </div>
                     </el-form-item>
                     <el-form-item label="速度">
                       <ft-input
+                        v-model="lineStyle.img.speed"
                         type="number"
                         :min="0"
-                        v-model="lineStyle.img.speed"
                         @change="handleChange('speed', lineStyle.img.speed, _)"
                       />
                     </el-form-item>
                     <el-form-item label="平铺数量">
                       <ft-input
+                        v-model="lineStyle.img.repeatX"
                         type="number"
                         :min="0"
-                        v-model="lineStyle.img.repeatX"
                         @change="handleChange('repeatX', lineStyle.img.repeatX, _)"
                       />
                     </el-form-item>
@@ -737,7 +741,7 @@
                     <ft-color-picker
                       v-model="lineStyle.symbol.lineColor"
                       format="rgb"
-                      showInput
+                      show-input
                       @change="handleChange('lineColor', lineStyle.symbol.lineColor, _)"
                     />
                   </el-form-item>
@@ -747,10 +751,10 @@
                         v-model="lineStyle.symbol.linePatternFile"
                         :multiple="false"
                         :accept="['.jpg', '.jpeg', '.png']"
-                        resourceType="1"
-                        :showFileList="true"
-                        :resouceUpload="true"
-                        systemResouce="[2,5]"
+                        resource-type="1"
+                        :show-file-list="true"
+                        :resouce-upload="true"
+                        system-resouce="[2,5]"
                         @change="
                           handleChange('linePatternFile', lineStyle.symbol.linePatternFile, _)
                         "
@@ -760,32 +764,32 @@
                   <el-form-item label="缩放比例">
                     <div class="flex flex-100">
                       <ft-input
+                        v-model="lineStyle.symbol.uvScale[0]"
                         type="number"
-                        bottomLabel="x"
+                        bottom-label="x"
                         :min="-1"
                         :max="1"
                         :step="0.01"
-                        v-model="lineStyle.symbol.uvScale[0]"
                         @change="handleChange('uvScale', lineStyle.symbol.uvScale, _)"
                       ></ft-input>
                       <ft-input
+                        v-model="lineStyle.symbol.uvScale[1]"
                         type="number"
-                        bottomLabel="y"
+                        bottom-label="y"
                         :min="-1"
                         :max="1"
                         :step="0.01"
-                        v-model="lineStyle.symbol.uvScale[1]"
                         @change="handleChange('uvScale', lineStyle.symbol.uvScale, _)"
                       ></ft-input>
                     </div>
                   </el-form-item>
                   <el-form-item label="填充动画">
                     <ft-slider-input
+                      v-model="lineStyle.symbol.linePatternAnimSpeed"
                       :min="-10"
                       :max="10"
                       :step="0.1"
-                      showInput
-                      v-model="lineStyle.symbol.linePatternAnimSpeed"
+                      show-input
                       @change="
                         handleChange(
                           'linePatternAnimSpeed',
@@ -797,31 +801,31 @@
                   </el-form-item>
                   <el-form-item label="纹理间隔">
                     <ft-input
+                      v-model="lineStyle.symbol.linePatternGap"
                       :min="0"
                       :step="0.1"
                       type="number"
-                      showInput
-                      v-model="lineStyle.symbol.linePatternGap"
+                      show-input
                       @change="handleChange('linePatternGap', lineStyle.symbol.linePatternGap, _)"
                     />
                   </el-form-item>
                   <el-form-item label="金属度">
                     <ft-slider-input
+                      v-model="lineStyle.symbol.metallicFactor"
                       :min="0"
                       :max="1"
                       :step="0.01"
-                      showInput
-                      v-model="lineStyle.symbol.metallicFactor"
+                      show-input
                       @change="handleChange('metallicFactor', lineStyle.symbol.metallicFactor, _)"
                     />
                   </el-form-item>
                   <el-form-item label="粗糙度">
                     <ft-slider-input
+                      v-model="lineStyle.symbol.roughnessFactor"
                       :min="0"
                       :max="1"
                       :step="0.01"
-                      showInput
-                      v-model="lineStyle.symbol.roughnessFactor"
+                      show-input
                       @change="handleChange('roughnessFactor', lineStyle.symbol.roughnessFactor, _)"
                     />
                   </el-form-item>
@@ -836,10 +840,10 @@
                       v-model="state.data.rightSideOptions.normalStyle.markerFile"
                       :multiple="false"
                       :accept="['.jpg', '.jpeg', '.png']"
-                      resourceType="1"
-                      :showFileList="true"
-                      :resouceUpload="true"
-                      systemResouce="[2,5]"
+                      resource-type="1"
+                      :show-file-list="true"
+                      :resouce-upload="true"
+                      system-resouce="[2,5]"
                       @change="
                         handleChange('markerFile', state.data.rightSideOptions.normalStyle, _)
                       "
@@ -853,19 +857,19 @@
                 <el-form-item label="尺寸">
                   <div class="flex">
                     <ft-input
-                      type="number"
                       v-model="state.data.rightSideOptions.normalStyle.markerWidth"
+                      type="number"
                       :min="0"
-                      bottomLabel="宽度"
+                      bottom-label="宽度"
                       @change="
                         handleChange('markerWidth', state.data.rightSideOptions.normalStyle, _)
                       "
                     />
                     <ft-input
-                      type="number"
                       v-model="state.data.rightSideOptions.normalStyle.markerHeight"
+                      type="number"
                       :min="0"
-                      bottomLabel="高度"
+                      bottom-label="高度"
                       @change="
                         handleChange('markerHeight', state.data.rightSideOptions.normalStyle, _)
                       "
@@ -875,17 +879,17 @@
                 <el-form-item label="图片偏移">
                   <div class="flex">
                     <ft-input
-                      type="number"
                       v-model="state.data.rightSideOptions.normalStyle.markerOffsetX"
-                      bottomLabel="水平"
+                      type="number"
+                      bottom-label="水平"
                       @change="
                         handleChange('markerOffsetX', state.data.rightSideOptions.normalStyle, _)
                       "
                     />
                     <ft-input
-                      type="number"
                       v-model="state.data.rightSideOptions.normalStyle.markerOffsetY"
-                      bottomLabel="垂直"
+                      type="number"
+                      bottom-label="垂直"
                       @change="
                         handleChange('markerOffsetY', state.data.rightSideOptions.normalStyle, _)
                       "
@@ -904,9 +908,9 @@
                 <el-form-item label="文字偏移">
                   <div class="flex">
                     <ft-input
-                      type="number"
                       v-model="state.data.rightSideOptions.normalStyle.markerTextOffsetX"
-                      bottomLabel="水平"
+                      type="number"
+                      bottom-label="水平"
                       @change="
                         handleChange(
                           'markerTextOffsetX',
@@ -916,9 +920,9 @@
                       "
                     />
                     <ft-input
-                      type="number"
                       v-model="state.data.rightSideOptions.normalStyle.markerTextOffsetY"
-                      bottomLabel="垂直"
+                      type="number"
+                      bottom-label="垂直"
                       @change="
                         handleChange(
                           'markerTextOffsetY',
@@ -972,17 +976,17 @@
                   <el-form-item label="高度">
                     <div class="flex">
                       <ft-input
-                        type="number"
                         v-model="state.data.rightSideOptions.altitude"
+                        type="number"
                         :min="0"
-                        bottomLabel="静止高度"
+                        bottom-label="静止高度"
                         @change="handleChange('altitude', state.data.rightSideOptions.altitude, _)"
                       />
                       <ft-input
-                        type="number"
                         v-model="state.data.rightSideOptions.sparkStyle.heightFloat"
+                        type="number"
                         :min="0"
-                        bottomLabel="偏移高度"
+                        bottom-label="偏移高度"
                         @change="
                           handleChange(
                             'heightFloat',
@@ -995,12 +999,12 @@
                   </el-form-item>
                   <el-form-item label="浮动频率">
                     <ft-slider-input
+                      v-model="state.data.rightSideOptions.sparkStyle.HCycle"
                       :min="0"
                       :max="50"
                       :step="1"
                       type="input"
-                      showInput
-                      v-model="state.data.rightSideOptions.sparkStyle.HCycle"
+                      show-input
                       @change="
                         handleChange('HCycle', state.data.rightSideOptions.sparkStyle.HCycle, _)
                       "
@@ -1022,31 +1026,31 @@
                 <ft-collapse-item title="呼吸效果">
                   <el-form-item label="尺寸">
                     <ft-input
+                      v-model="state.data.rightSideOptions.sparkStyle.size"
                       type="number"
                       :min="0"
-                      v-model="state.data.rightSideOptions.sparkStyle.size"
                       @change="handleChange('size', state.data.rightSideOptions.sparkStyle.size, _)"
                     />
                   </el-form-item>
                   <el-form-item label="最小比例">
                     <ft-slider-input
+                      v-model="state.data.rightSideOptions.sparkStyle.minR"
                       :min="0"
                       :max="1"
                       :step="0.01"
                       type="input"
-                      showInput
-                      v-model="state.data.rightSideOptions.sparkStyle.minR"
+                      show-input
                       @change="handleChange('minR', state.data.rightSideOptions.sparkStyle.minR, _)"
                     />
                   </el-form-item>
                   <el-form-item label="呼吸频率">
                     <ft-slider-input
+                      v-model="state.data.rightSideOptions.sparkStyle.cycle"
                       :min="0"
                       :max="50"
                       :step="1"
                       type="input"
-                      showInput
-                      v-model="state.data.rightSideOptions.sparkStyle.cycle"
+                      show-input
                       @change="
                         handleChange('cycle', state.data.rightSideOptions.sparkStyle.cycle, _)
                       "
@@ -1067,23 +1071,23 @@
                 </ft-collapse-item>
                 <el-form-item label="边缘模糊">
                   <ft-slider-input
+                    v-model="state.data.rightSideOptions.sparkStyle.blur"
                     :min="0"
                     :max="1"
                     :step="0.01"
                     type="input"
-                    showInput
-                    v-model="state.data.rightSideOptions.sparkStyle.blur"
+                    show-input
                     @change="handleChange('blur', state.data.rightSideOptions.sparkStyle.blur, _)"
                   />
                 </el-form-item>
                 <el-form-item label="透明度">
                   <ft-slider-input
+                    v-model="state.data.rightSideOptions.sparkStyle.opacity"
                     :min="0"
                     :max="1"
                     :step="0.01"
                     type="input"
-                    showInput
-                    v-model="state.data.rightSideOptions.sparkStyle.opacity"
+                    show-input
                     @change="
                       handleChange('opacity', state.data.rightSideOptions.sparkStyle.opacity, _)
                     "
@@ -1093,7 +1097,7 @@
                   <ft-color-picker
                     v-model="state.data.rightSideOptions.sparkStyle.color"
                     format="rgb"
-                    showInput
+                    show-input
                     @change="handleChange('color', state.data.rightSideOptions.sparkStyle.color, _)"
                   />
                 </el-form-item>
@@ -1117,9 +1121,9 @@
                 </el-form-item>
               </template>
               <el-tabs
+                v-if="state.data.rightSideOptions.renderType === '海量点'"
                 v-model="state.data.rightSideOptions.ftMarkerType"
                 @tab-change="handleChange('ftMarkerType', store.state.active.layerActive, _)"
-                v-if="state.data.rightSideOptions.renderType === '海量点'"
               >
                 <el-tab-pane label="矢量" :name="0">
                   <el-form-item label="图形">
@@ -1136,24 +1140,24 @@
                       v-model="state.styleConfig['0'].markerFill"
                       format="rgb"
                       :alpha="true"
-                      showInput
+                      show-input
                       @change="handleChange('markerFill', state.styleConfig['0'].markerFill, _)"
                     />
                   </el-form-item>
                   <el-form-item label="尺寸">
                     <div class="flex">
                       <ft-input
-                        type="number"
                         v-model="state.styleConfig['0'].markerWidth"
+                        type="number"
                         :min="0"
-                        bottomLabel="宽度"
+                        bottom-label="宽度"
                         @change="handleChange('markerWidth', state.styleConfig['0'].markerWidth, _)"
                       ></ft-input>
                       <ft-input
-                        type="number"
                         v-model="state.styleConfig['0'].markerHeight"
+                        type="number"
                         :min="0"
-                        bottomLabel="高度"
+                        bottom-label="高度"
                         @change="
                           handleChange('markerHeight', state.styleConfig['0'].markerHeight, _)
                         "
@@ -1162,9 +1166,9 @@
                   </el-form-item>
                   <el-form-item label="描边宽度">
                     <ft-input
+                      v-model="state.styleConfig['0'].markerLineWidth"
                       type="number"
                       :min="0"
-                      v-model="state.styleConfig['0'].markerLineWidth"
                       @change="
                         handleChange('markerLineWidth', state.styleConfig['0'].markerLineWidth, _)
                       "
@@ -1175,7 +1179,7 @@
                       v-model="state.styleConfig['0'].markerLineColor"
                       format="rgb"
                       :alpha="true"
-                      showInput
+                      show-input
                       @change="
                         handleChange('markerLineColor', state.styleConfig['0'].markerLineColor, _)
                       "
@@ -1207,10 +1211,10 @@
                         v-model="state.styleConfig['1'].markerFile"
                         :multiple="false"
                         :accept="['.jpg', '.jpeg', '.png']"
-                        resourceType="1"
-                        :showFileList="true"
-                        :resouceUpload="true"
-                        systemResouce="[2,5]"
+                        resource-type="1"
+                        :show-file-list="true"
+                        :resouce-upload="true"
+                        system-resouce="[2,5]"
                         @change="handleChange('markerFile', state.styleConfig['1'].markerFile, _)"
                       >
                         <template #newbtn>
@@ -1222,17 +1226,17 @@
                   <el-form-item label="尺寸">
                     <div class="flex">
                       <ft-input
-                        type="number"
                         v-model="state.styleConfig['1'].markerWidth"
+                        type="number"
                         :min="0"
-                        bottomLabel="宽度"
+                        bottom-label="宽度"
                         @change="handleChange('markerWidth', state.styleConfig['1'].markerWidth, _)"
                       ></ft-input>
                       <ft-input
-                        type="number"
                         v-model="state.styleConfig['1'].markerHeight"
+                        type="number"
                         :min="0"
-                        bottomLabel="高度"
+                        bottom-label="高度"
                         @change="
                           handleChange('markerHeight', state.styleConfig['1'].markerHeight, _)
                         "
@@ -1244,7 +1248,7 @@
                       v-model="state.styleConfig['1'].markerFill"
                       format="rgb"
                       :alpha="true"
-                      showInput
+                      show-input
                       @change="handleChange('markerFill', state.styleConfig['1'].markerFill, _)"
                     />
                   </el-form-item>
@@ -1271,12 +1275,12 @@
               <template v-if="state.data.rightSideOptions.renderType === '热力图'">
                 <el-form-item label="半径">
                   <ft-slider-input
+                    v-model="state.data.rightSideOptions.heatmapStyle.radius"
                     :min="0"
                     :max="300"
                     :step="1"
                     type="input"
-                    showInput
-                    v-model="state.data.rightSideOptions.heatmapStyle.radius"
+                    show-input
                     @change="
                       handleChange(
                         'heatmapradius',
@@ -1288,12 +1292,12 @@
                 </el-form-item>
                 <el-form-item label="模糊度">
                   <ft-slider-input
+                    v-model="state.data.rightSideOptions.heatmapStyle.blur"
                     :min="0"
                     :max="300"
                     :step="1"
                     type="input"
-                    showInput
-                    v-model="state.data.rightSideOptions.heatmapStyle.blur"
+                    show-input
                     @change="
                       handleChange('heatmapblur', state.data.rightSideOptions.heatmapStyle.blur, _)
                     "
@@ -1301,23 +1305,23 @@
                 </el-form-item>
                 <el-form-item label="离地高度">
                   <ft-slider-input
+                    v-model="state.data.rightSideOptions.altitude"
                     type="input"
                     :min="0"
                     :max="5000000"
                     :step="1"
-                    showInput
-                    v-model="state.data.rightSideOptions.altitude"
+                    show-input
                     @change="handleChange('altitude', state.data.rightSideOptions.altitude, _)"
                   />
                 </el-form-item>
                 <el-form-item label="透明度">
                   <ft-slider-input
+                    v-model="state.data.rightSideOptions.heatmapStyle.opacity"
                     :min="0"
                     :max="1"
                     :step="0.01"
                     type="input"
-                    showInput
-                    v-model="state.data.rightSideOptions.heatmapStyle.opacity"
+                    show-input
                     @change="
                       handleChange(
                         'heatmapopacity',
@@ -1358,16 +1362,16 @@
                   ></el-checkbox>
                 </el-form-item>
                 <el-form-item
-                  label="网格大小"
                   v-if="state.data.rightSideOptions.heatmapStyle.gridPattern"
+                  label="网格大小"
                 >
                   <ft-slider-input
+                    v-model="state.data.rightSideOptions.heatmapStyle.gridSize"
                     :min="0"
                     :max="300"
                     :step="1"
                     type="input"
-                    showInput
-                    v-model="state.data.rightSideOptions.heatmapStyle.gridSize"
+                    show-input
                     @change="
                       handleChange('gridSize', state.data.rightSideOptions.heatmapStyle.gridSize, _)
                     "
@@ -1377,12 +1381,12 @@
               <template v-if="state.data.rightSideOptions.renderType === '柱状热力'">
                 <el-form-item label="半径">
                   <ft-slider-input
+                    v-model="state.data.rightSideOptions.colHeatmapStyle.radius"
                     :min="0"
                     :max="300"
                     :step="1"
                     type="input"
-                    showInput
-                    v-model="state.data.rightSideOptions.colHeatmapStyle.radius"
+                    show-input
                     @change="
                       handleChange(
                         'heatmapradius',
@@ -1394,12 +1398,12 @@
                 </el-form-item>
                 <el-form-item label="模糊度">
                   <ft-slider-input
+                    v-model="state.data.rightSideOptions.colHeatmapStyle.blur"
                     :min="0"
                     :max="300"
                     :step="1"
                     type="input"
-                    showInput
-                    v-model="state.data.rightSideOptions.colHeatmapStyle.blur"
+                    show-input
                     @change="
                       handleChange(
                         'heatmapblur',
@@ -1411,23 +1415,23 @@
                 </el-form-item>
                 <el-form-item label="离地高度">
                   <ft-slider-input
+                    v-model="state.data.rightSideOptions.altitude"
                     type="input"
                     :min="0"
                     :max="500"
                     :step="1"
-                    showInput
-                    v-model="state.data.rightSideOptions.altitude"
+                    show-input
                     @change="handleChange('altitude', state.data.rightSideOptions.altitude, _)"
                   />
                 </el-form-item>
                 <el-form-item label="透明度">
                   <ft-slider-input
+                    v-model="state.data.rightSideOptions.colHeatmapStyle.opacity"
                     :min="0"
                     :max="1"
                     :step="0.01"
                     type="input"
-                    showInput
-                    v-model="state.data.rightSideOptions.colHeatmapStyle.opacity"
+                    show-input
                     @change="
                       handleChange(
                         'heatmapopacity',
@@ -1457,12 +1461,12 @@
                 </el-form-item>
                 <el-form-item label="热力图高度">
                   <ft-slider-input
+                    v-model="state.data.rightSideOptions.colHeatmapStyle.colHeight"
                     :min="0"
                     :max="5000"
                     :step="0.1"
                     type="input"
-                    showInput
-                    v-model="state.data.rightSideOptions.colHeatmapStyle.colHeight"
+                    show-input
                     @change="
                       handleChange(
                         'colHeight',
@@ -1474,12 +1478,12 @@
                 </el-form-item>
                 <el-form-item label="网格大小">
                   <ft-slider-input
+                    v-model="state.data.rightSideOptions.colHeatmapStyle.gridSize"
                     :min="0"
                     :max="30"
                     :step="1"
                     type="input"
-                    showInput
-                    v-model="state.data.rightSideOptions.colHeatmapStyle.gridSize"
+                    show-input
                     @change="
                       handleChange(
                         'gridSize',
@@ -1493,23 +1497,23 @@
               <template v-if="state.data.rightSideOptions.renderType === '三维热力'">
                 <el-form-item label="半径">
                   <ft-slider-input
+                    v-model="state.data.rightSideOptions.heatmap3DStyle.size"
                     :min="0"
                     :max="300"
                     :step="1"
                     type="input"
-                    showInput
-                    v-model="state.data.rightSideOptions.heatmap3DStyle.size"
+                    show-input
                     @change="handleChange('size', state.data.rightSideOptions.heatmap3DStyle, _)"
                   />
                 </el-form-item>
                 <el-form-item label="模糊度">
                   <ft-slider-input
+                    v-model="state.data.rightSideOptions.heatmap3DStyle.gridScale"
                     :min="0"
                     :max="300"
                     :step="1"
                     type="input"
-                    showInput
-                    v-model="state.data.rightSideOptions.heatmap3DStyle.gridScale"
+                    show-input
                     @change="
                       handleChange('gridScale', state.data.rightSideOptions.heatmap3DStyle, _)
                     "
@@ -1517,23 +1521,23 @@
                 </el-form-item>
                 <el-form-item label="离地高度">
                   <ft-slider-input
+                    v-model="state.data.rightSideOptions.altitude"
                     type="input"
                     :min="0"
                     :max="500"
                     :step="1"
-                    showInput
-                    v-model="state.data.rightSideOptions.altitude"
+                    show-input
                     @change="handleChange('altitude', state.data.rightSideOptions.altitude, _)"
                   />
                 </el-form-item>
                 <el-form-item label="透明度">
                   <ft-slider-input
+                    v-model="state.data.rightSideOptions.heatmap3DStyle.opacity"
                     :min="0"
                     :max="1"
                     :step="0.01"
                     type="input"
-                    showInput
-                    v-model="state.data.rightSideOptions.heatmap3DStyle.opacity"
+                    show-input
                     @change="
                       handleChange('opacity', state.data.rightSideOptions.heatmap3DStyle.opacity, _)
                     "
@@ -1541,8 +1545,8 @@
                 </el-form-item>
                 <el-form-item label="高度拉伸">
                   <ft-input
-                    type="number"
                     v-model="state.data.rightSideOptions.heatmap3DStyle.height"
+                    type="number"
                     @change="
                       handleChange('height', state.data.rightSideOptions.heatmap3DStyle.height, _)
                     "
@@ -1581,10 +1585,10 @@
                     <ft-upload
                       v-model="state.data.rightSideOptions.modelStyle.url"
                       :multiple="false"
-                      resourceType="0"
-                      :showFileList="true"
-                      :resouceUpload="true"
-                      systemResouce="[1,4]"
+                      resource-type="0"
+                      :show-file-list="true"
+                      :resouce-upload="true"
+                      system-resouce="[1,4]"
                       :type="0"
                       @change="handleChange('url', state.data.rightSideOptions.modelStyle.url, _)"
                     >
@@ -1596,25 +1600,25 @@
                 </el-form-item>
                 <el-form-item label="模型尺寸">
                   <ft-input
-                    type="number"
-                    showInput
                     v-model="state.data.rightSideOptions.modelStyle.size"
+                    type="number"
+                    show-input
                     @change="handleChange('size', state.data.rightSideOptions.modelStyle.size, _)"
                   />
                 </el-form-item>
                 <ft-collapse-item title="旋转">
                   <el-form-item
-                    :label="state.positonLabel[i]"
                     v-for="(key, i) in state.data.rightSideOptions.modelStyle.rotation"
                     :key="i"
+                    :label="state.positonLabel[i]"
                   >
                     <ft-slider-input
+                      v-model="state.data.rightSideOptions.modelStyle.rotation[i]"
                       :min="-360"
                       :max="360"
                       :step="1"
                       type="input"
-                      showInput
-                      v-model="state.data.rightSideOptions.modelStyle.rotation[i]"
+                      show-input
                       @change="
                         handleChange('rotation', state.data.rightSideOptions.modelStyle.rotation, _)
                       "
@@ -1623,14 +1627,14 @@
                 </ft-collapse-item>
                 <ft-collapse-item title="缩放">
                   <el-form-item
-                    :label="state.positonLabel[i]"
                     v-for="(key, i) in state.data.rightSideOptions.modelStyle.scale"
                     :key="i"
+                    :label="state.positonLabel[i]"
                   >
                     <ft-input
-                      type="number"
-                      showInput
                       v-model="state.data.rightSideOptions.modelStyle.scale[i]"
+                      type="number"
+                      show-input
                       @change="
                         handleChange('scale', state.data.rightSideOptions.modelStyle.scale, _)
                       "
@@ -1639,14 +1643,14 @@
                 </ft-collapse-item>
                 <ft-collapse-item title="偏移">
                   <el-form-item
-                    :label="state.positonLabel[i]"
                     v-for="(key, i) in state.data.rightSideOptions.modelStyle.translation"
                     :key="i"
+                    :label="state.positonLabel[i]"
                   >
                     <ft-input
-                      type="number"
-                      showInput
                       v-model="state.data.rightSideOptions.modelStyle.translation[i]"
+                      type="number"
+                      show-input
                       @change="
                         handleChange(
                           'translation',
@@ -1675,12 +1679,12 @@
               <template v-if="state.data.rightSideOptions.renderType === '点聚合'">
                 <el-form-item label="最大聚合等级">
                   <ft-slider-input
+                    v-model="state.data.rightSideOptions.clusterStyle.maxClusterZoom"
                     :min="0"
                     :max="22"
                     :step="1"
                     type="input"
-                    showInput
-                    v-model="state.data.rightSideOptions.clusterStyle.maxClusterZoom"
+                    show-input
                     @change="
                       handleChange(
                         'maxClusterZoom',
@@ -1698,10 +1702,10 @@
                           v-model="state.data.rightSideOptions.clusterStyle.baseMarkerFile"
                           :multiple="false"
                           :accept="['.jpg', '.jpeg', '.png']"
-                          resourceType="1"
-                          :showFileList="true"
-                          :resouceUpload="true"
-                          systemResouce="[2,5]"
+                          resource-type="1"
+                          :show-file-list="true"
+                          :resouce-upload="true"
+                          system-resouce="[2,5]"
                           @change="
                             handleChange(
                               'baseMarkerFile',
@@ -1719,10 +1723,10 @@
                     <el-form-item label="尺寸">
                       <div class="flex">
                         <ft-input
-                          type="number"
                           v-model="state.data.rightSideOptions.clusterStyle.baseMarkerWidth"
+                          type="number"
                           :min="0"
-                          bottomLabel="宽度"
+                          bottom-label="宽度"
                           @change="
                             handleChange(
                               'baseMarkerWidth',
@@ -1732,10 +1736,10 @@
                           "
                         />
                         <ft-input
-                          type="number"
                           v-model="state.data.rightSideOptions.clusterStyle.baseMarkerHeight"
+                          type="number"
                           :min="0"
-                          bottomLabel="高度"
+                          bottom-label="高度"
                           @change="
                             handleChange(
                               'baseMarkerHeight',
@@ -1752,10 +1756,10 @@
                           v-model="state.data.rightSideOptions.clusterStyle.markerFile"
                           :multiple="false"
                           :accept="['.jpg', '.jpeg', '.png']"
-                          resourceType="1"
-                          :showFileList="true"
-                          :resouceUpload="true"
-                          systemResouce="[2,5]"
+                          resource-type="1"
+                          :show-file-list="true"
+                          :resouce-upload="true"
+                          system-resouce="[2,5]"
                           @change="
                             handleChange(
                               'markerFile',
@@ -1773,10 +1777,10 @@
                     <el-form-item label="尺寸">
                       <div class="flex">
                         <ft-input
-                          type="number"
                           v-model="state.data.rightSideOptions.clusterStyle.markerWidth"
+                          type="number"
                           :min="0"
-                          bottomLabel="宽度"
+                          bottom-label="宽度"
                           @change="
                             handleChange(
                               'markerWidth',
@@ -1786,10 +1790,10 @@
                           "
                         />
                         <ft-input
-                          type="number"
                           v-model="state.data.rightSideOptions.clusterStyle.markerHeight"
+                          type="number"
                           :min="0"
-                          bottomLabel="高度"
+                          bottom-label="高度"
                           @change="
                             handleChange(
                               'markerHeight',
@@ -1807,10 +1811,10 @@
                     <el-form-item label="字体">
                       <div class="flex">
                         <ft-input
-                          type="number"
                           v-model="state.data.rightSideOptions.clusterStyle.textSize"
+                          type="number"
                           :min="0"
-                          bottomLabel="大小"
+                          bottom-label="大小"
                           @change="
                             handleChange(
                               'textSize',
@@ -1820,11 +1824,11 @@
                           "
                         />
                         <ft-input
-                          type="number"
                           v-model="state.data.rightSideOptions.clusterStyle.textWeight"
+                          type="number"
                           :min="0"
                           :step="100"
-                          bottomLabel="粗细"
+                          bottom-label="粗细"
                           @change="
                             handleChange(
                               'textWeight',
@@ -1838,9 +1842,9 @@
                     <el-form-item label="偏移">
                       <div class="flex">
                         <ft-input
-                          type="number"
                           v-model="state.data.rightSideOptions.clusterStyle.textDx"
-                          bottomLabel="水平"
+                          type="number"
+                          bottom-label="水平"
                           @change="
                             handleChange(
                               'textDx',
@@ -1850,9 +1854,9 @@
                           "
                         />
                         <ft-input
-                          type="number"
                           v-model="state.data.rightSideOptions.clusterStyle.textDy"
-                          bottomLabel="垂直"
+                          type="number"
+                          bottom-label="垂直"
                           @change="
                             handleChange(
                               'textDy',
@@ -1867,7 +1871,7 @@
                       <ft-color-picker
                         v-model="state.data.rightSideOptions.clusterStyle.textFill"
                         format="rgb"
-                        showInput
+                        show-input
                         @change="
                           handleChange(
                             'textFill',
@@ -1883,10 +1887,11 @@
             </template>
           </el-collapse-item>
           <ft-collapse-item
-            title="默认动画"
-            :isDisabled="true"
+            v-if="state.data.rightSideOptions.renderType === '模型点'"
             v-model:disabled="state.data.rightSideOptions.modelStyle.isAnimationPlay"
-            switchShow
+            title="默认动画"
+            :is-disabled="true"
+            switch-show
             @handleVisible="
               handleChange(
                 'isAnimationPlay',
@@ -1894,7 +1899,6 @@
                 _
               )
             "
-            v-if="state.data.rightSideOptions.renderType === '模型点'"
           >
             <el-form-item label="是否循环">
               <el-switch
@@ -1968,6 +1972,7 @@ const props = defineProps({
   }
 });
 const state = reactive({
+  isV3: getEnv('VITE_APP_CITY_VERSION') === '3.0',
   isSceneStatus: false,
   roleName: '',
   data: {},
@@ -2035,7 +2040,37 @@ const activeLayerCom = computed(() => {
   } else if (typeArr.includes(type)) {
     name = `${type}Config`;
   }
-
+  return name;
+});
+const v3ActiveLayerCom = computed(() => {
+  const { dataType, layerType, type, subType } = state.data;
+  let name = '';
+  const dataTypeArr = ['polygon', 'model'];
+  const subTypeArr = ['cloud', 'plane'];
+  const layerTypeArr = [
+    'modelLayer',
+    'geo3dTiles',
+    'PointCloudTiles',
+    'BimTiles',
+    'gaussianSplats',
+    'riseNode',
+    'SkyFlyLine',
+    'effectPlane',
+    'particleEmitter',
+    'lineArea',
+    'pointArea',
+    'vecPlaneArea'
+  ];
+  const typeArr = ['TerrainService', 'Weather'];
+  if (subTypeArr.includes(subType)) {
+    name = `${subType}Config`;
+  } else if (dataTypeArr.includes(dataType)) {
+    name = `${dataType}Config`;
+  } else if (layerTypeArr.includes(layerType)) {
+    name = `${layerType}Config`;
+  } else if (typeArr.includes(type)) {
+    name = `${type}Config`;
+  }
   return name;
 });
 const dateTypeArr = {

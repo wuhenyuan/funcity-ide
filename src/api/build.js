@@ -11,6 +11,7 @@ import { setBaseName } from '@/config';
 
 // 系统接口服务
 const { system, online, order } = setBaseName;
+const VITE_APP_CITY_VERSION = getEnv('VITE_APP_CITY_VERSION');
 /**
  *  大屏封面-上传资源 关联资产库
  * fileType 文件类型 1.个人大屏文件,2.个人页面资产,3.个人场景资产,4.城市编辑器资产
@@ -142,7 +143,10 @@ export const getLayersAdd = (params) => {
   return request({
     url: `${system}/cityLayers/add`,
     method: 'post',
-    data: params,
+    data: {
+      params,
+      newVersion: VITE_APP_CITY_VERSION === '3.0'
+    },
     config: { showLoading: true }
   });
 };

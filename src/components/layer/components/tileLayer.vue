@@ -140,9 +140,17 @@ const arcgisTileLayer = reactive({
 });
 const currentLevel = ref(0);
 onMounted(() => {
-  const layers = window.engine.root.children.filter(
-    (item) => item.tileLayer && item.tileLayer._zIndex > 1
-  );
+  const VITE_APP_CITY_VERSION = getEnv('VITE_APP_CITY_VERSION');
+  let layers;
+  if (VITE_APP_CITY_VERSION === '3.0') {
+    layers = window.engine.root.children.filter(
+      (item) => item.tileLayer && item.tileLayer._zIndex > 1
+    );
+  } else {
+    layers = window.viewer.groupLayer.layers.filter(
+      (item) => item.type !== 'ThreeLayer' && item._zIndex > 1
+    );
+  }
   currentLevel.value = layers.length + 2;
 });
 const handleSubmit = (type) => {

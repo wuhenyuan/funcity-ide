@@ -9,36 +9,36 @@
 <template>
   <div class="fun-container">
     <mapTop
+      v-if="state.cloudData"
       ref="mapTopRef"
       :data="state.cloudData"
       @click="handleMenu"
-      v-if="state.cloudData"
       @start-driver="state.beginnerGuide = true"
       @proj-setting="state.showProjectSetting = true"
     />
     <div id="build-container" class="build-container flex">
       <layerDrawer
+        v-model="state.stateList"
         :class="`layerDrawer vivify ${state.layerDrawer ? 'fadeInLeft' : 'fadeOutLeft'}`"
         :data="state.layers"
-        :stateList="state.stateList"
-        v-model="state.stateList"
-        :moduleId="state.id"
+        :state-list="state.stateList"
+        :module-id="state.id"
         @handleSort="buildMethod.getLayersRelationList()"
         @handleBtn="layerDrawerFun"
         @to-pay="state.showPayment = true"
       />
-      <div id="map-container" class="map-container" ref="dom"></div>
+      <div id="map-container" ref="dom" class="map-container"></div>
       <rangeSelect
         v-show="!state.isSceneStatus"
-        @click="handleRangeClick"
         :style="{ left: state.layerDrawer ? '320px' : '20px' }"
+        @click="handleRangeClick"
       />
       <mapControl
-        :targetMap="state.targetMap"
+        :target-map="state.targetMap"
         :bearing="bearing"
-        :isShowRight="state.propertyDrawer"
+        :is-show-right="state.propertyDrawer"
       />
-      <div class="mapInfo flex flex-center" v-if="state.mapCenter">
+      <div v-if="state.mapCenter" class="mapInfo flex flex-center">
         <div class="lot">经度：{{ state.mapCenter.center[0] }}</div>
         <div class="lat">纬度：{{ state.mapCenter.center[1] }}</div>
         <div class="pitch">俯仰角：{{ state.mapCenter.pitch.toFixed(2) }}</div>
@@ -59,11 +59,11 @@
         <!-- 全局场景设置 -->
         <el-tabs
           v-else-if="state.activeMenu === 'scene'"
-          type="card"
           v-model="state.activeName"
+          type="card"
           class="demo-tabs"
         >
-          <el-tab-pane :name="item.name" v-for="item in state.tabsData" :key="item.id">
+          <el-tab-pane v-for="item in state.tabsData" :key="item.id" :name="item.name">
             <template #label>
               <div class="tabs-label">
                 <i :class="`iconfont ${item.icon}`"></i>
@@ -73,15 +73,15 @@
             <!-- 场景效果 -->
             <EnvironmentThree
               v-if="state.activeName === 'EnvironmentThree' && state.envData"
-              :moduleId="state.id"
-              :envData="state.envData"
+              :module-id="state.id"
+              :env-data="state.envData"
               :data="state.environment"
             ></EnvironmentThree>
             <!-- 全局设置 -->
             <environmentCom
               v-if="state.activeName === 'Environment' && state.envData"
-              :moduleId="state.id"
-              :envData="state.envData"
+              :module-id="state.id"
+              :env-data="state.envData"
               :data="state.maptalksMap"
             ></environmentCom>
             <!-- 图层设置 -->
@@ -93,8 +93,8 @@
                 </div>
               </div>
               <layerConfig
-                :polygonKey="state.polygonKey"
-                :pointKey="state.pointKey"
+                :polygon-key="state.polygonKey"
+                :point-key="state.pointKey"
                 :disabled="state.isSceneStatus"
                 :name="state.layerConfig.name"
                 @changeTemplate="handleFreeEffect"
@@ -105,31 +105,31 @@
       </div>
     </div>
   </div>
-  <layerDialog v-model="state.showLayerDialog" v-if="state.showLayerDialog" />
+  <layerDialog v-if="state.showLayerDialog" v-model="state.showLayerDialog" />
   <beginnerGuide
-    v-model="state.beginnerGuide"
     v-if="state.beginnerGuide"
-    :stepsCityGuide="state.stepsCityGuide"
-    :stepsEditorGuide="state.stepsEditorGuide"
+    v-model="state.beginnerGuide"
+    :steps-city-guide="state.stepsCityGuide"
+    :steps-editor-guide="state.stepsEditorGuide"
     @start-driver="handleStartDriver"
     @close-driver="state.beginnerGuide = false"
   />
   <projectSetting
-    v-model="state.showProjectSetting"
     v-if="state.showProjectSetting"
+    v-model="state.showProjectSetting"
     :data="state.maptalksMap"
     @save-viewer="(res) => handleSaveViewer(res)"
     @save-project="(res) => buildMethod.saveProjectSetting(res)"
   />
   <paymentDialog
-    v-model="state.showPayment"
     v-if="state.showPayment"
+    v-model="state.showPayment"
     @closeDialog="state.showPayment = false"
   />
   <interfaceDebugger
-    @closeDrawer="handleCloseDebugger"
-    :drawer-show="state.showInterfaceDebugger"
     v-model="state.showInterfaceDebugger"
+    :drawer-show="state.showInterfaceDebugger"
+    @closeDrawer="handleCloseDebugger"
   />
 </template>
 
@@ -185,6 +185,8 @@ import paymentDialog from '@/components/layer/paymentDialog.vue';
 import interfaceDebugger from '@/views/build/components/interfaceDebugger/interfaceDebugger.vue';
 // import * as funcityIde from '../../funcity';
 import * as funcityIde from '../../v3';
+import defaultConfig from '../../v3/defaultConfig';
+
 // 全局代理的数据
 const dom = ref();
 const router = useRouter();
@@ -317,7 +319,7 @@ const handleSaveViewer = (val) => {
 const funcityMethod = {
   // eslint-disable-next-line sonarjs/cognitive-complexity
   init: (params) => {
-    const isv3 = true;
+    const isv3 = getEnv('VITE_APP_CITY_VERSION') === '3.0';
 
     // eslint-disable-next-line no-use-before-define
     fteApp.initService({
@@ -371,6 +373,29 @@ const funcityMethod = {
                     state.layers = config;
                   }
                   state.isAddCity = false;
+                } else {
+                  const { layers } = window.engine.getService('layerhandler');
+                  const customLayer = layers.find((layer) => layer.dataType === 'custom');
+                  const baseLayer = layers.find((layer) => layer.dataType === 'base');
+                  const cityLayer = layers.find((layer) => layer.dataType === 'system');
+
+                  if (customLayer && baseLayer && customLayer.layers) {
+                    const earthLayersToMove = customLayer.layers.filter(
+                      (layer) => layer.layerType === 'earthLayer'
+                    );
+                    if (earthLayersToMove.length > 0) {
+                      if (!baseLayer.layers) {
+                        baseLayer.layers = [];
+                      }
+                      baseLayer.layers.push(...earthLayersToMove);
+                      customLayer.layers = customLayer.layers.filter(
+                        (layer) => layer.layerType !== 'earthLayer'
+                      );
+                    }
+                  }
+                  state.layers = [customLayer, baseLayer, cityLayer].filter(
+                    (item) => item !== undefined
+                  );
                 }
 
                 window.loading.hideLoading();
@@ -384,16 +409,17 @@ const funcityMethod = {
         }
       }
     });
-    console.log(window.cityMgr);
-
     const { funcity } = window.cityMgr.viewer;
-    const { map, envManager } = funcity;
+    // const { map, envManager } = funcity;
     // 传值
-    state.envData = envManager;
+    state.envData = defaultConfig.environment;
+    const { map } = window.cityMgr.viewer.app.engine.getService('earthService');
     state.targetMap = map;
-    map.on('zooming zoomend', (e) => {
-      state.mapCenter.zoom = e.to !== undefined ? e.to : funcity.map.getZoom();
-    });
+    if (map) {
+      map.on('zooming zoomend', (e) => {
+        state.mapCenter.zoom = e.to !== undefined ? e.to : funcity.map.getZoom();
+      });
+    }
     if (isv3) {
       window.cityMgr.viewer.app.engine.onReadySignal.add(() => {
         console.log('加载完成');

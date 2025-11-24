@@ -8,12 +8,12 @@ import { tagSystemPlugin } from './core/plugins/tagSystem/tagSystemPlugin';
 import { commonCommands } from './common/command/index.ts';
 
 // 临时使用，后续删除
-import defaultConfig from './defaultConfig';
+// import defaultConfig from './defaultConfig';
 
 export default class Funcity {
   constructor(dom, config, baseUrl, styleList, options = {}) {
     this.dom = dom;
-    this.config = Funcity.formatConfig(defaultConfig);
+    this.config = Funcity.formatConfig(config);
     this.baseUrl = baseUrl;
     this.styleList = styleList;
     this.options = options;

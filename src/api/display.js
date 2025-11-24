@@ -10,6 +10,7 @@ import request from '@/utils/axios';
 import { setBaseName } from '@/config';
 
 const { system, online, suffix } = setBaseName;
+const VITE_APP_CITY_VERSION = getEnv('VITE_APP_CITY_VERSION');
 // 场景-添加
 export const cityScenesAdd = (params) => {
   return request({
@@ -69,7 +70,9 @@ export const cityScenesDeleteBatch = (params) => {
 // 城市编辑器图层-初始化接口
 export const cityLayersinit = (moduleId, params) => {
   return request({
-    url: `${system}/cityLayers/init?moduleId=${moduleId}&stateId=0`,
+    url: `${system}/cityLayers/init?moduleId=${moduleId}&stateId=0&newVersion=${
+      VITE_APP_CITY_VERSION === '3.0'
+    }`,
     method: 'post',
     data: { data: params },
     config: { showLoading: true }

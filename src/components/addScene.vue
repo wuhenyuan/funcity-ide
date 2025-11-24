@@ -13,23 +13,23 @@
     width="30%"
     destroy-on-close
     center
-    @close="handleClose"
     :close-on-click-modal="false"
+    @close="handleClose"
   >
-    <el-form class="sceneForm" ref="sceneDialog">
+    <el-form ref="sceneDialog" class="sceneForm">
       <el-form-item label="场景名称：">
         <el-input
-          autofocus
           v-model="sceneModel.sceneName"
+          autofocus
           placeholder="请输入场景名称"
           @keyup.enter="handleSubmit"
         ></el-input>
       </el-form-item>
       <el-form-item label="场景分组：">
         <ft-select
+          v-model="sceneModel.groupId"
           placeholder="请选择场景分组"
           :dic="sceneModel.groupList"
-          v-model="sceneModel.groupId"
         ></ft-select>
       </el-form-item>
       <el-form-item>
@@ -50,8 +50,10 @@ import { formatDate } from '@/utils/util';
 import { cityScenesAdd, cityLayersinit, cityScenesEdit } from '@/api/display';
 import { getActive } from '@/utils/auth';
 import { ElMessage } from 'element-plus';
-import { cityData } from '@/config/funcity';
+import { cityData, v3CityData } from '@/config/funcity';
 import { roleEquitiesMessage } from '@/option/applicationConfig';
+
+const VITE_APP_CITY_VERSION = getEnv('VITE_APP_CITY_VERSION');
 
 // 对接后台后删除
 const store = useStore();
@@ -163,7 +165,8 @@ const handleSubmit = () => {
     if (res.data.code !== 200) return;
     // 新建场景-发送默认场景数据
     const { id } = res.data.result;
-    cityLayersinit(id, cityData).then((params) => {
+    const data = VITE_APP_CITY_VERSION === '3.0' ? v3CityData : cityData;
+    cityLayersinit(id, data).then((params) => {
       if (params.data.code === 200) {
         router.push({ path: `/cityBuild/${res.data.result.id}` });
       }
