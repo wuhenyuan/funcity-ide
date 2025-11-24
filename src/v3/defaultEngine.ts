@@ -1,3 +1,11 @@
+/*
+ * @Author: hebaodan 2936408361@qq.com
+ * @Date: 2025-11-03 16:25:56
+ * @LastEditors: hebaodan 2936408361@qq.com
+ * @LastEditTime: 2025-11-24 10:35:45
+ * @FilePath: \funcity-ide\src\v3\defaultEngine.ts
+ * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
+ */
 import { patchMeshStandardMaterial } from '@/utils/material';
 import { Engine } from './core/engine';
 import { loadingTrackerPlugin, maptalksPlugin, threePlugin } from './core/plugins';
@@ -5,7 +13,7 @@ import { tagSystemPlugin } from './core/plugins/tagSystem/tagSystemPlugin';
 import { GltfRes } from './core/resource/definitions';
 import { resourceLoader } from './core/resource/resourceLoader';
 import { TestEntity } from './features/example/example';
-
+import * as THREE from 'three';
 patchMeshStandardMaterial();
 
 export function createDefaultEngine(viewer) {
@@ -15,7 +23,7 @@ export function createDefaultEngine(viewer) {
   const camera = viewer.threeLayer.getCamera();
   const map = viewer.map;
   const threeLayer = viewer.threeLayer;
-
+  scene.background = new THREE.Color(0xe94560)
   const engine = new Engine(scene);
 
   engine

@@ -75,9 +75,9 @@ import {
   ToneMappingMode
 } from 'postprocessing';
 import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader';
-
+import BackgroundImg from '../../assets/texture/background.jpg';
 import Stars from './stars';
-
+import * as THREE from 'three';
 let geodetic: Geodetic;
 let position: Vector3;
 
@@ -259,6 +259,20 @@ export class AtmosphereService extends Service {
     const scene = useScene();
     const camera = useCamera();
     const renderer = useRenderer();
+    // scene.background = new THREE.Color(0xe94560)
+    const loader = new THREE.TextureLoader();
+    loader.load(
+      BackgroundImg,
+      (tex) => {
+        tex.colorSpace = THREE.SRGBColorSpace;
+        scene.background = tex
+        console.log('背景贴图加载成功');
+      },
+      undefined,
+      (err) => {
+        console.error('背景贴图加载失败', err);
+      }
+    );
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.autoUpdate = true;
     renderer.shadowMap.needsUpdate = true;
@@ -269,9 +283,9 @@ export class AtmosphereService extends Service {
     const [epoch, offset] =
       AtmosphereService.DefaultCenter[0] != null
         ? (() => {
-            const [longitude] = AtmosphereService.DefaultCenter;
-            return [Date.UTC(2025, 0, 1, 0, 0, 0, 0), longitude / 15];
-          })()
+          const [longitude] = AtmosphereService.DefaultCenter;
+          return [Date.UTC(2025, 0, 1, 0, 0, 0, 0), longitude / 15];
+        })()
         : [+new Date(2025, 0, 1, 0, 0, 0, 0), 0];
 
     this.epoch = epoch;
@@ -299,7 +313,8 @@ export class AtmosphereService extends Service {
     sky.name = 'sky';
     scene.add(sky);
     this.sky = sky;
-
+    this.sky.layers.enable(0); // 只在默认层渲染
+    this.sky.layers.disable(this.lightMaskLayer); // 明确不进 10 层
     // SkyLightProbe computes sky irradiance of its position.
     const skyLight = new SkyLightProbe();
     this.skyLight = skyLight;
@@ -533,6 +548,8 @@ export class AtmosphereService extends Service {
       }
     });
     this.stars.frustumCulled = false;
+    this.stars.layers.enable(0);
+    this.stars.layers.disable(this.lightMaskLayer);
     useScene().add(this.stars);
   }
 

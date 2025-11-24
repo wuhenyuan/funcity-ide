@@ -126,15 +126,34 @@ export class EarthService extends Service {
     if (nextState === this.mapType) return;
     if (this.earth) {
       this.earth.visible = nextState === 'tile' ? false : true;
+      const obj = this.earth
+      obj.layers.enable(10);
+      if (obj) {
+        obj.traverse((child) => {
+          if (child.isMesh) {
+            // 默认层照常
+            child.layers.enable(0);
+            // 额外开启 lighting mask 层
+            child.layers.enable(10);
+          }
+        });
+      }
+      console.log('log ~ index.js:34 ~ FtEarthHandle ~ initEarth ~ obj:', obj);
     }
     // 切换图层
     this.switchLayerByMapType(nextState);
 
     // 切换大气
-    useEngine()
-      .getService('atmoisphere')
+    useEngine().getService('atmoisphere')
       .setCloudVisible(nextState === 'tile');
-
+    const cityRenderer = useEngine().getService('atmoisphere')
+    if (cityRenderer) {
+      // 地球模式：打开大气；瓦片模式：关掉大气
+      cityRenderer.atmosphereEnabled = nextState === 'tile';
+      console.log("log ~ earthService.ts:140 ~ EarthService ~ updateView ~ cityRenderer.atmosphereEnabled:", cityRenderer.atmosphereEnabled)
+      // 如果你想同时关掉云，也可以：
+      cityRenderer.cloudsEnabled = nextState === 'tile';
+    }
     if (nextState === 'tile') {
       // 打开大气
       // this.viewer.funcity.envManager.skyCloud.enabled = true;
