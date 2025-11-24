@@ -314,7 +314,8 @@ export class AtmosphereService extends Service {
     scene.add(sky);
     this.sky = sky;
     this.sky.layers.enable(0); // 只在默认层渲染
-    this.sky.layers.disable(this.lightMaskLayer); // 明确不进 10 层
+    // this.sky.layers.disable(this.lightMaskLayer); // 明确不进 10 层
+    // console.log('this.lightMaskLayer',this.lightMaskLayer)
     // SkyLightProbe computes sky irradiance of its position.
     const skyLight = new SkyLightProbe();
     this.skyLight = skyLight;
