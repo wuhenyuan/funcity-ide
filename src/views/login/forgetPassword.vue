@@ -1,9 +1,9 @@
 <template>
   <div class="login-container enter-x-animation">
     <el-form
+      ref="validateForm"
       :model="forgotForm"
       :rules="rules"
-      ref="validateForm"
       class="register-body"
       :hide-required-asterisk="false"
     >
@@ -12,11 +12,11 @@
         <div class="flex canSendCaptchaContent">
           <ft-input v-model="forgotForm.email" placeholder="邮箱，用于接收验证码"> </ft-input>
           <div
-            class="canSendCaptcha"
             v-if="state.canSendCaptcha"
+            class="canSendCaptcha"
             icon="el-icon-s-promotion"
-            @click="handleSendCaptcha"
             :disabled="sendingCaptcha"
+            @click="handleSendCaptcha"
           >
             <span class="iconfont iconfont-fabu1"></span>
             发送验证码
@@ -24,7 +24,7 @@
           <div
             v-else
             class="canSendCaptcha"
-            style="background: #3d404c; color: #fff; cursor: not-allowed"
+            style="background: #3d404c; color: var(--ft-color-white); cursor: not-allowed"
           >
             {{ state.countdown }}
           </div>
@@ -35,15 +35,15 @@
       </el-form-item>
       <el-form-item prop="newPassword">
         <el-input
-          type="password"
           v-model="forgotForm.newPassword"
+          type="password"
           placeholder="新密码(需要包含字母大小写、特殊字符、数字,至少八位)"
         ></el-input>
       </el-form-item>
       <el-form-item prop="newPasswordTwice">
         <el-input
-          type="password"
           v-model="forgotForm.newPasswordTwice"
+          type="password"
           placeholder="确认新密码"
         ></el-input>
       </el-form-item>
@@ -229,7 +229,7 @@ $assets: '@img';
   line-height: 42px;
   text-align: center;
   background: var(--system-linear-color);
-  color: #fff;
+  color: var(--ft-color-white);
   cursor: pointer;
 }
 
@@ -372,7 +372,7 @@ input {
 .el-cascader-node:not(.is-disabled):focus,
 .el-cascader-node:not(.is-disabled):hover {
   background: var(--system-linear-color) !important;
-  color: #fff;
+  color: var(--ft-color-white);
   font-weight: bold;
 }
 .el-popper__arrow::before {

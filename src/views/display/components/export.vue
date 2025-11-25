@@ -199,11 +199,11 @@ const exportSubmit = () => {
         transform: translate(0, -50%);
       }
       &.active {
-        color: #ffffff;
+        color: var(--ft-color-white);
       }
       &.active::before {
         background: linear-gradient(180deg, #8b58e7 0%, #642cff 100%);
-        border-color: #ffffff;
+        border-color: var(--ft-color-white);
       }
       &.isDisabled {
         cursor: not-allowed;
@@ -222,7 +222,7 @@ const exportSubmit = () => {
       height: 32px;
       border-radius: 4px;
       font-size: 12px;
-      color: #fff;
+      color: var(--ft-color-white);
       letter-spacing: 0.2px;
       cursor: pointer;
       border-color: transparent;

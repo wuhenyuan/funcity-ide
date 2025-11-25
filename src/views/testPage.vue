@@ -19,7 +19,7 @@ const state = reactive({
   position: relative;
   width: 100%;
   height: 100%;
-  background: #000;
+  background: var(--ft-color-black);
   box-sizing: border-box;
   margin: 0 auto;
   .box {

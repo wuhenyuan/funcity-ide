@@ -11,7 +11,7 @@
   >
     <p class="description">FunCity是一款创建3D城市的web端工具。简单好用，仅需3步。</p>
     <div class="steps">
-      <div class="step" v-for="(item, index) in steps" :key="index">
+      <div v-for="(item, index) in steps" :key="index" class="step">
         <div class="step-icon">
           <img :src="item.img" alt="" :width="32" />
         </div>
@@ -130,7 +130,7 @@ const handleStartDriver = () => {
       height: 32px;
       border-radius: 4px;
       font-size: 12px;
-      color: #fff;
+      color: var(--ft-color-white);
       letter-spacing: 0.2px;
       cursor: pointer;
       border-color: transparent;

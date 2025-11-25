@@ -150,6 +150,7 @@ import rangeSelect from '@/views/build/components/rangeSelect.vue';
 import layerConfig from '@/views/build/components/layerConfig.vue';
 import mapControl from '@/views/build/components/mapControl.vue';
 import effectTemplate from '@/views/build/components/effectTemplate.vue';
+// eslint-disable-next-line import/no-cycle
 import {
   cityScenesSave,
   getAllCityLayers,
@@ -1331,10 +1332,10 @@ const handleMenu = async (params) => {
         `${state.id}.json`
       );
       break;
-    case '场景状态':
-      state.isSceneStatus = params.active;
-      state.activeMenu = 'scene';
-      break;
+    // case '场景状态':
+    //   state.isSceneStatus = params.active;
+    //   state.activeMenu = 'scene';
+    //   break;
     case '帮助':
       state.activeMenu = 'scene';
       break;
@@ -1392,18 +1393,6 @@ const layerDrawerFun = (params) => {
           });
           // 重设数据类型
           buildMethod.getLayerConfig(customLayerConfig);
-          // 由于目前只支持我的数据图层进行复制，复制后直接将Config数据更新到layers中，不需要刷新树
-          // buildMethod.initLeftTree(
-          //   state.id,
-          //   () => {
-          //     buildMethod.getLayerConfig(JSON.parse(res.data.result.config));
-          //   },
-          //   true
-          // );
-          // store.commit('updateActiveField', {
-          //   fields: ['layersAdd'],
-          //   values: [res.data.result.id]
-          // });
         });
       }
       break;
@@ -1601,7 +1590,7 @@ const handleCloseDebugger = ({ closeMenu }) => {
     text-align: left;
     padding-left: 16px;
     font-size: 12px;
-    color: #fff;
+    color: var(--ft-color-white);
     .sub-label {
       color: #666666;
       margin-top: 8px;
@@ -1632,7 +1621,7 @@ const handleCloseDebugger = ({ closeMenu }) => {
     overflow: hidden;
     color: #b4b7c1;
     background: #232630;
-    border-left: 1px solid #000000;
+    border-left: 1px solid var(--ft-color-black);
     position: absolute;
     right: 0;
     :deep(.el-tabs) {
@@ -1649,7 +1638,7 @@ const handleCloseDebugger = ({ closeMenu }) => {
         .el-tabs__item {
           flex-grow: 1;
           border: none !important;
-          color: var(--white-color);
+          color: var(--ft-color-white);
           background-color: #383b47;
           &.is-active {
             background: var(--system-linear-color);

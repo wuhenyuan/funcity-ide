@@ -9,8 +9,8 @@
 <template>
   <div class="header-user">
     <el-badge :value="state.roleInfo?.roleName || '普通用户'" class="item">
-      <el-avatar class="user-image" v-if="avatar" :src="avatar" fit="contain" />
-      <img class="user-image" v-else src="@img/login/head.png" alt="" />
+      <el-avatar v-if="avatar" class="user-image" :src="avatar" fit="contain" />
+      <img v-else class="user-image" src="@img/login/head.png" alt="" />
     </el-badge>
     <div class="user-setting">
       <el-dropdown :teleported="false" trigger="click" @command="handleCommand">
@@ -120,7 +120,7 @@ watch(
   .user-image {
     width: 28px;
     height: 28px;
-    border: 1px solid #ffffff;
+    border: 1px solid var(--ft-color-white);
     border-radius: 50%;
     margin: 0 10px;
     background: var(--system-text-color);
@@ -133,7 +133,7 @@ watch(
     font-size: 14px;
     color: #bfbfbf;
     & > span {
-      color: #ffffff;
+      color: var(--ft-color-white);
     }
   }
   .team-group {
@@ -173,7 +173,7 @@ watch(
       text-overflow: ellipsis;
       white-space: nowrap;
       &:hover {
-        color: #ffffff;
+        color: var(--ft-color-white);
       }
     }
   }

@@ -13,43 +13,43 @@
       <div class="setting-content-title">
         自动保存缩略图
         <el-switch
-          class="switch-auto-save"
           v-model="state.autoSavePic"
+          class="switch-auto-save"
           @change="handleSave('autoSavePic', false, state.autoSavePic)"
         />
       </div>
       <div class="setting-content-title">初始视角</div>
       <ft-radio
+        v-model="state.viewSaving"
         class="radio-group"
         :model-value="state.viewSaving"
-        v-model="state.viewSaving"
         :list="state.viewsType"
         @change="handleSave('viewSaving', false, state.viewSaving)"
       />
-      <el-button class="cameraView purple" v-if="!state.viewSaving" @click="getCameraView">
+      <el-button v-if="!state.viewSaving" class="cameraView purple" @click="getCameraView">
         拾取当前视角
       </el-button>
-      <div class="perspective-info" v-if="!state.viewSaving">
+      <div v-if="!state.viewSaving" class="perspective-info">
         <div v-for="(item, index) in perspective" :key="index" class="perspective-info-item">
           <span class="info-label">{{ item.label }}</span>
           <ft-input
+            v-model="state.perspectiveInfo[item.value]"
             type="number"
             :unit="item.unit"
             :min="item.min"
             :max="item.max"
-            showInput
+            show-input
             :controls="true"
             size="small"
-            v-model="state.perspectiveInfo[item.value]"
             @change="emit('saveViewer', state.perspectiveInfo)"
           />
         </div>
       </div>
-      <div class="setting-content-title" v-if="store.state.active.infoByApplication.cityWatermark">
+      <div v-if="store.state.active.infoByApplication.cityWatermark" class="setting-content-title">
         启动水印
         <el-switch
-          class="switch-auto-save"
           v-model="state.waterMark.show"
+          class="switch-auto-save"
           @change="handleSave('waterMark', 'show', state.waterMark.show)"
         />
       </div>
@@ -65,9 +65,9 @@
       <template v-if="store.state.active.infoByApplication.cityWatermark && state.waterMark.show">
         <el-form-item label="内容">
           <ft-input
-            :controls="false"
-            showInput
             v-model="state.waterMark.content"
+            :controls="false"
+            show-input
             @change="handleSave('waterMark', 'text', state.waterMark.content)"
           />
         </el-form-item>
@@ -84,12 +84,12 @@
         </el-form-item>
         <el-form-item label="旋转角度">
           <ft-slider-input
-            class="direction-input"
             v-model="state.waterMark.rotate"
+            class="direction-input"
             :max="180"
             :min="-180"
             :step="1"
-            showInput
+            show-input
             @change="handleSave('waterMark', 'rotate', state.waterMark.rotate)"
           />
         </el-form-item>
@@ -193,7 +193,7 @@ watch(
         font-family: PingFangSC-Medium, sans-serif;
         font-weight: 500;
         font-size: 12px;
-        color: #fff !important;
+        color: var(--ft-color-white) !important;
         line-height: 12px;
       }
       .el-dialog__headerbtn {
@@ -273,7 +273,7 @@ watch(
           font-size: 12px;
           font-family: PingFangSC, PingFangSC-Regular, sans-serif;
           font-weight: 400;
-          color: #fff;
+          color: var(--ft-color-white);
           flex-shrink: 0;
         }
         .ft-input {
@@ -301,7 +301,7 @@ watch(
           font-size: 12px;
           font-family: PingFangSC, PingFangSC-Regular, sans-serif;
           font-weight: 400;
-          color: #fff;
+          color: var(--ft-color-white);
         }
         .el-form-item__content {
           padding-right: 0;

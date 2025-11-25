@@ -24,45 +24,45 @@
         <img v-else-if="state.imgUrl" :src="state.imgUrl" alt="" />
         <video v-else-if="state.videoUrl" :src="state.videoUrl" :muted="false" :loop="true"></video>
         <img v-else-if="props.staticUrl" :src="props.staticUrl" alt="" />
-        <img class="main-list-img" v-else src="@img/bg/default_content_item.png" alt="" />
+        <img v-else class="main-list-img" src="@img/bg/default_content_item.png" alt="" />
         <!-- <img v-else :src="getFileUrl(cardUrl)" alt="" /> -->
         <!-- 是否显示右上角图标 -->
         <div v-if="showTipImg" :class="`tip-img ${state.tipIcon}`"></div>
         <el-tooltip content="复制">
-          <div class="card-icon icon-copy" v-if="props.resourceType === 1">
+          <div v-if="props.resourceType === 1" class="card-icon icon-copy">
             <span class="iconfont iconfont-copy fs-14" @click.stop="emit('handleCopy')" />
           </div>
         </el-tooltip>
         <el-tooltip content="删除">
-          <div class="card-icon icon-delete" v-if="props.resourceType === 1">
+          <div v-if="props.resourceType === 1" class="card-icon icon-delete">
             <span class="iconfont iconfont-shanchu1 fs-14" @click.stop="emit('handleDelete')" />
           </div>
         </el-tooltip>
       </div>
-      <div class="card-info flex flex-wrap flex-center" v-if="name">
+      <div v-if="name" class="card-info flex flex-wrap flex-center">
         <el-input
           v-if="state.editableNode"
-          class="node-label text-overflow"
+          ref="inputComp"
           v-model="state.editableNode"
+          class="node-label text-overflow"
+          size="small"
           @change="handleChangeLabel(state.editableNode)"
           @blur="
             state.editableNode = null;
             state.activeEdit = null;
           "
-          size="small"
-          ref="inputComp"
         />
         <div
-          class="card-item card-label text-overflow flex"
           v-else
+          class="card-item card-label text-overflow flex"
           @mouseover="state.activeEdit = name"
           @mouseleave="state.activeEdit = null"
         >
           <span class="text-overflow">{{ name }}</span>
           <el-tooltip content="编辑">
             <div
-              class="iconfont iconfont-bianji"
               v-if="state.activeEdit === name && props.resourceType === 1"
+              class="iconfont iconfont-bianji"
               @click="showInput(name)"
             />
           </el-tooltip>
@@ -263,7 +263,7 @@ watch(
   position: relative;
   overflow: hidden;
   .card-box-border {
-    background: #fff;
+    background: var(--ft-color-white);
     width: 100%;
     height: 100%;
     background: linear-gradient(rgba(220, 225, 255, 0.15), rgba(220, 225, 255, 0.4));

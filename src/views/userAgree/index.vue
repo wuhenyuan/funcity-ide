@@ -239,8 +239,8 @@
 </template>
 <style lang="scss" scoped>
 .user-agree {
-  background: #fff;
-  color: #000;
+  background: var(--ft-color-white);
+  color: var(--ft-color-black);
   text-align: left;
   h2 {
     font-weight: 700;

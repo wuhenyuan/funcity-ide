@@ -5,20 +5,20 @@
     destroy-on-close
     center
     :close-on-click-modal="false"
-    @close="order.stopPolling"
     title="购买城市"
     top="32vh"
+    @close="order.stopPolling"
   >
     <div class="flex">
       <span class="dialog-label">付款方式：</span>
       <div
-        :class="[`pay-type ${state.payForm.type === item.value ? 'active' : ''}`]"
         v-for="item in state.typeList"
         :key="item.label"
+        :class="[`pay-type ${state.payForm.type === item.value ? 'active' : ''}`]"
         @click="handleChangeType(item)"
       >
         <img :src="item.src" alt="" />
-        <span class="list-item" v-if="item.label">{{ item.label }}</span>
+        <span v-if="item.label" class="list-item">{{ item.label }}</span>
       </div>
     </div>
     <div class="flex amount-area">
@@ -31,7 +31,7 @@
         }}
       </span>
     </div>
-    <div class="flex fs-12 purchase" ref="purchaseAgreement">
+    <div ref="purchaseAgreement" class="flex fs-12 purchase">
       <el-checkbox v-model="state.payForm.agree" />
       我已阅读并同意遵守
       <a href="/agree" target="_blank" class="purchase-agreement">《购买协议》</a>
@@ -45,15 +45,15 @@
       </div>
     </slot>
     <el-dialog
+      v-model="state.showCodePay"
       class="code-pay"
       destroy-on-close
       center
       :modal="false"
       width="310px"
       :close-on-click-modal="false"
-      @close="order.stopPolling"
       :title="`${state.payForm.type === 'wechat' ? '微信' : '支付宝'}扫码支付`"
-      v-model="state.showCodePay"
+      @close="order.stopPolling"
     >
       <div class="code-pay-content">
         <span class="notice">
@@ -131,8 +131,8 @@ const order = {
       width: 145,
       height: 145,
       color: {
-        dark: '#000000', // 二维码线条颜色
-        light: '#ffffff' // 二维码背景颜色
+        dark: 'var(--ft-color-black)', // 二维码线条颜色
+        light: 'var(--ft-color-white)' // 二维码背景颜色
       }
     });
   },
@@ -288,7 +288,7 @@ onBeforeUnmount(() => {
     text-align: left;
     padding: 10px 20px;
     .el-dialog__title {
-      color: #fff !important;
+      color: var(--ft-color-white) !important;
     }
     .el-dialog__headerbtn {
       width: 45px;
@@ -325,7 +325,7 @@ onBeforeUnmount(() => {
     }
     .active {
       border: 1px solid #8b58e7;
-      color: #fff;
+      color: var(--ft-color-white);
     }
     .amount-area {
       line-height: 35px;
@@ -357,7 +357,7 @@ onBeforeUnmount(() => {
       height: 32px;
       border-radius: 4px;
       font-size: 12px;
-      color: #fff;
+      color: var(--ft-color-white);
       letter-spacing: 0.2px;
       border-color: transparent;
     }
@@ -450,7 +450,7 @@ onBeforeUnmount(() => {
       .el-button {
         border-radius: 4px;
         font-size: 14px;
-        color: #fff;
+        color: var(--ft-color-white);
         letter-spacing: 0.2px;
         border-color: transparent;
         padding: 0 15px;

@@ -9,8 +9,8 @@
 <template>
   <div class="layer-drawer">
     <div
-      class="screenType"
       v-if="state.typeVisible"
+      class="screenType"
       :style="{ height: state.typeDropDown ? '200px' : '30px' }"
     >
       <div class="screenType-header flex flex-center fs-14">
@@ -23,7 +23,7 @@
           ></span>
         </div>
       </div>
-      <div class="screenType-content" v-if="state.typeDropDown">
+      <div v-if="state.typeDropDown" class="screenType-content">
         <draggable
           :list="state.typeList"
           item-key="name"
@@ -32,25 +32,25 @@
         >
           <template #item="{ element }">
             <div
+              v-if="element.tableId !== 0"
               :class="[`type-list flex`, { isActive: element.id === state.activeType.id }]"
               @click="handleClickType('list', element)"
               @contextmenu.prevent="handleContentMenu($event, element)"
-              v-if="element.tableId !== 0"
             >
               <span class="iconfont iconfont-yemian fs-12"></span>
               <ft-input
-                :autofocus="true"
                 v-if="state.editableNode && state.editableNode.id === element.id"
-                class="node-label"
                 v-model="element.name"
+                :autofocus="true"
+                class="node-label"
                 @change="handleClickType('change', element)"
                 @blur="handleBlur"
               ></ft-input>
               <span
+                v-else
                 :id="element.id"
                 class="node-label fs-12"
                 @dblclick.stop="handleDblClick(element)"
-                v-else
               >
                 {{ element.name }}
               </span>
@@ -65,11 +65,11 @@
       @click="handleClickMenu"
     />
     <el-tabs
-      type="border-card"
       v-model="state.active"
+      type="border-card"
       class="tabs-container"
-      @tab-change="handleChange"
       :style="{ height: state.typeVisible ? 'calc(100% - 240px)' : 'calc(100% - 30px)' }"
+      @tab-change="handleChange"
     >
       <el-tab-pane name="图层" label="图层">
         <div class="drawer-header flex flex-justify-evenly flex-align-center">
@@ -78,11 +78,15 @@
             :key="item.id"
             :class="`iconfont fs-14 iconfont-${item.icon}`"
             :title="item.title"
-            @click="handleClickBtn(item)"
             :disabled="item.disabled || !state.userTree.includes(item.title)"
+            @click="handleClickBtn(item)"
           ></i>
         </div>
-        <layerListCom :list="state.layerList" :userTree="state.userTree" @to-pay="emits('toPay')" />
+        <layerListCom
+          :list="state.layerList"
+          :user-tree="state.userTree"
+          @to-pay="emits('toPay')"
+        />
       </el-tab-pane>
       <!-- <el-tab-pane name="历史记录" label="历史记录">
         <div class="history-content">
@@ -468,7 +472,7 @@ onBeforeUnmount(() => {
   width: 100%;
   height: 39px;
   line-height: 39px;
-  border-bottom: 1px solid #000;
+  border-bottom: 1px solid var(--ft-color-black);
   box-sizing: border-box;
   i {
     margin-right: 10px;
@@ -476,7 +480,7 @@ onBeforeUnmount(() => {
     font-size: 12px;
     cursor: pointer;
     &:hover {
-      color: #fff;
+      color: var(--ft-color-white);
     }
     &[disabled='true'] {
       color: var(--system-text-color);
@@ -537,7 +541,7 @@ onBeforeUnmount(() => {
 .history-content {
   height: 100%;
   overflow: auto;
-  color: #fff;
+  color: var(--ft-color-white);
   .history-list {
     height: 40px;
     line-height: 40px;
@@ -588,7 +592,7 @@ onBeforeUnmount(() => {
       text-align: left;
       padding: 0 6px 0 15px;
       box-sizing: border-box;
-      color: #fff;
+      color: var(--ft-color-white);
       cursor: pointer;
       .iconfont {
         padding-right: 4px;

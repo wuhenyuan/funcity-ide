@@ -1,9 +1,9 @@
 <template>
   <div class="login-container enter-x-animation">
     <el-form
+      ref="validateForm"
       :model="loginForm"
       :rules="rules"
-      ref="validateForm"
       label-width="1em"
       class="register-body"
       :hide-required-asterisk="false"
@@ -13,8 +13,8 @@
         <el-input
           v-model="loginForm.username"
           placeholder="用户名"
-          @keyup.enter="submit"
           suffix-icon="iconfont-yonghu"
+          @keyup.enter="submit"
         />
       </el-form-item>
       <el-form-item prop="realname">
@@ -34,9 +34,9 @@
       </el-form-item>
       <el-form-item prop="region">
         <el-cascader
+          v-model="loginForm.region"
           popper-class="citySelect"
           placeholder="请选择所在城市"
-          v-model="loginForm.region"
           :options="cityOptions"
           :teleported="false"
           :props="state.cityOptionsProps"
@@ -360,7 +360,7 @@ input {
 .el-cascader-node:not(.is-disabled):focus,
 .el-cascader-node:not(.is-disabled):hover {
   background: var(--system-linear-color) !important;
-  color: #fff;
+  color: var(--ft-color-white);
   font-weight: bold;
 }
 .el-popper__arrow::before {

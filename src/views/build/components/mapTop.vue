@@ -1,5 +1,5 @@
 <template>
-  <div class="build-header flex" v-if="!state.isFullScreen">
+  <div v-if="!state.isFullScreen" class="build-header flex">
     <div class="header-left flex">
       <div class="layer-title flex flex-center fs-16">
         <i class="iconfont"></i>
@@ -7,22 +7,22 @@
           <ft-input
             id="sceneName"
             v-model="state.cloudData.name"
-            @blur="handleSceneName"
             placeholder="请输入场景名称"
+            @blur="handleSceneName"
           />
         </div>
       </div>
-      <div class="menu flex flex-justify-between" v-if="state.headData">
+      <div v-if="state.headData" class="menu flex flex-justify-between">
         <div class="control-list flex">
           <div v-for="item in state.headData.list" :key="item.id">
             <div v-if="!item.isDropdown">
               <div
+                v-if="item.disabled"
+                :key="item.id"
                 :class="[
                   `control-list-item flex flex-center ${item.className}`,
                   { active: item.label === state.activeHead }
                 ]"
-                v-if="item.disabled"
-                :key="item.id"
                 @click="handleMenu(item, 'headData')"
               >
                 <i :class="`iconfont ${item.fontSize} ${item.icon}`"></i>
@@ -37,17 +37,17 @@
                 :teleported="false"
                 popper-class="help-popper"
                 trigger="click"
+                :class="item.className"
                 @command="dropDownHandler"
                 @visible-change="handleVisible"
-                :class="item.className"
               >
                 <div
+                  v-if="item.disabled"
+                  :key="item.id"
                   :class="[
                     `control-list-item flex flex-center`,
                     { active: item.label === state.activeHead }
                   ]"
-                  v-if="item.disabled"
-                  :key="item.id"
                   @click="handleMenu(item, 'headData')"
                 >
                   <i :class="`iconfont ${item.fontSize} ${item.icon}`"></i>
@@ -73,10 +73,10 @@
         </div>
         <div class="menu-operation flex flex-center">
           <div
-            :class="[`menu-operation-item`, { active: item.active, disabled: item?.show }]"
-            :title="item.label"
             v-for="item in state.headData.common"
             :key="item.id"
+            :class="[`menu-operation-item`, { active: item.active, disabled: item?.show }]"
+            :title="item.label"
             @click="handleMenu(item)"
           >
             <i :class="`iconfont ${item.icon}`"></i>
@@ -84,14 +84,14 @@
         </div>
       </div>
     </div>
-    <div class="header-right control-list flex flex-center" v-if="state.headData">
+    <div v-if="state.headData" class="header-right control-list flex flex-center">
       <template v-if="state.activeHead !== '场景状态' && state.viewRole">
         <div
           v-for="item in state.headData.rightMenu"
           :key="item.id"
-          @click="handleMenu({ label: item.label })"
           class="save-btn flex flex-center control-list-item"
           :class="{ export_scene: item.label === '导至大屏' }"
+          @click="handleMenu({ label: item.label })"
         >
           <i :class="`iconfont fs-24 ${item.icon}`"></i>
           <div class="control-item-description">
@@ -101,7 +101,7 @@
         </div>
       </template>
 
-      <div @click="callbackScene" class="close-btn right-item" title="退出">
+      <div class="close-btn right-item" title="退出" @click="callbackScene">
         <i class="iconfont iconfont-closeToHomepage fs-18"></i>
       </div>
     </div>
@@ -299,7 +299,7 @@ defineExpose({
   color: var(--system-text-color);
   box-sizing: border-box;
   align-items: center;
-  border-bottom: 1px solid #000000;
+  border-bottom: 1px solid var(--ft-color-black);
   .header-left {
     width: 100%;
     padding-right: 20px;
@@ -388,7 +388,7 @@ defineExpose({
           border-radius: 4px;
           &.active {
             background: var(--system-linear-color);
-            color: #fff;
+            color: var(--ft-color-white);
           }
           &.disabled {
             display: none;
@@ -417,7 +417,7 @@ defineExpose({
       }
       &.active {
         background-image: url('@img/top_bt_select.png') !important;
-        color: #fff !important;
+        color: var(--ft-color-white) !important;
       }
     }
   }

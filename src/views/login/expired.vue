@@ -27,7 +27,7 @@ export default {
 .expired-layout {
   width: 100%;
   height: 100%;
-  color: #ffffff;
+  color: var(--ft-color-white);
   font-size: 16px;
   font-family: 'siayuan-normal';
   letter-spacing: 1px;

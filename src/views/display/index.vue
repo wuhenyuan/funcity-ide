@@ -7,13 +7,13 @@
  * @FilePath: \funcity-ide\src\views\display\index.vue
 -->
 <template>
-  <div class="display-container fun-container" ref="displayContainer">
+  <div ref="displayContainer" class="display-container fun-container">
     <div class="fun-header flex">
       <img src="@img/frontop_logo.png" alt="" />
       <UserInfoVue />
     </div>
     <div class="display-content flex">
-      <menuGroup @click="handleClickGroup" :update="state.updateGroup" />
+      <menuGroup :update="state.updateGroup" @click="handleClickGroup" />
       <div class="content-right">
         <!-- 精选模板 -->
         <templateBox v-model="state.showMoreTemplate" />
@@ -34,10 +34,10 @@
                 <template #dropdown>
                   <el-dropdown-menu>
                     <el-dropdown-item
-                      v-model="state.page.sortType"
-                      :command="item.label"
                       v-for="item in state.timeOrderList"
                       :key="item.id"
+                      v-model="state.page.sortType"
+                      :command="item.label"
                     >
                       {{ item.label }}
                     </el-dropdown-item>
@@ -50,7 +50,7 @@
                 {{ store.state.active.infoByApplication?.cityScenesNum }}
               </span>
             </div>
-            <div class="search-box flex flex-center" v-if="roleIncludes('查询')">
+            <div v-if="roleIncludes('查询')" class="search-box flex flex-center">
               <!-- <el-button type="primary" @click="state.showLayerDialog = true">新建</el-button> -->
               <!-- 搜索 -->
               <el-input
@@ -79,16 +79,16 @@
 
           <!-- 平铺 -->
           <div
+            v-if="state.revealName === '平铺'"
             :class="[
               'main-content vivify fadeInRight',
               { 'flex flex-wrap flex-row': state.revealName === '平铺' }
             ]"
-            v-if="state.revealName === '平铺'"
           >
             <div
+              v-if="roleIncludes('新建')"
               class="main-list"
               @click="state.showLayerDialog = true"
-              v-if="roleIncludes('新建')"
             >
               <div class="main-list__item">
                 <img class="main-list-img" src="@img/bg/default_content_item_add.jpg" alt="" />
@@ -98,35 +98,35 @@
               </div>
             </div>
             <div
-              class="main-list"
               v-for="(item, index) in state.list"
               :key="item.id"
+              class="main-list"
               @mouseover="item._menu = true"
               @mouseout="item._menu = false"
             >
               <div class="main-list__item">
                 <img
-                  class="main-list-img"
                   v-if="item.thumbnailUrl"
+                  class="main-list-img"
                   :src="setMinioUrl(item.thumbnailUrl)"
                   alt=""
                 />
-                <img class="main-list-img" v-else src="@img/bg/default_content_item.png" alt="" />
-                <div class="content__menu flex-row" v-show="item._menu">
-                  <div class="content__btn" @click="handleViews(item)" v-if="roleIncludes('预览')">
+                <img v-else class="main-list-img" src="@img/bg/default_content_item.png" alt="" />
+                <div v-show="item._menu" class="content__menu flex-row">
+                  <div v-if="roleIncludes('预览')" class="content__btn" @click="handleViews(item)">
                     预览
                   </div>
-                  <div class="content__btn" @click="handleEdits(item)" v-if="roleIncludes('编辑')">
+                  <div v-if="roleIncludes('编辑')" class="content__btn" @click="handleEdits(item)">
                     编辑
                   </div>
                   <div class="content__view">
-                    <el-tooltip content="发布配置" v-if="roleIncludes('发布')">
+                    <el-tooltip v-if="roleIncludes('发布')" content="发布配置">
                       <span
                         class="iconfont iconfont-fabu1 fs-18"
                         @click="handleUtils(item, index, '发布')"
                       />
                     </el-tooltip>
-                    <el-tooltip content="场景分享" v-if="roleIncludes('分享')">
+                    <el-tooltip v-if="roleIncludes('分享')" content="场景分享">
                       <span
                         :class="[`iconfont iconfont-share fs-18`, { disabled: isDev }]"
                         @click="handleUtils(item, index, '分享')"
@@ -141,33 +141,33 @@
                         @click="handleMulti(item, index)"
                       ></span>
                     </el-tooltip> -->
-                    <el-tooltip content="传送" v-if="roleIncludes('传送')">
+                    <el-tooltip v-if="roleIncludes('传送')" content="传送">
                       <span
                         :class="[`iconfont iconfont-chuansong fs-14`, { disabled: isDev }]"
                         @click="handleUtils(item, index, '传送')"
                       />
                     </el-tooltip>
-                    <el-tooltip content="复制" v-if="roleIncludes('复制')">
+                    <el-tooltip v-if="roleIncludes('复制')" content="复制">
                       <span
                         :class="[`iconfont iconfont-copy fs-14`, { disabled: isDev }]"
                         @click="handleUtils(item, index, '复制')"
                       />
                     </el-tooltip>
-                    <el-tooltip content="修改" v-if="roleIncludes('修改')">
+                    <el-tooltip v-if="roleIncludes('修改')" content="修改">
                       <span
                         class="iconfont iconfont-bianji fs-14"
                         @click="handleUtils(item, index, '修改')"
                       />
                     </el-tooltip>
                     <!-- <el-tooltip content="导出" v-if="userId == item.userId && item.type !== 3"> -->
-                    <el-tooltip content="导出" v-if="roleIncludes('导出')">
+                    <el-tooltip v-if="roleIncludes('导出')" content="导出">
                       <span
                         :class="[`iconfont iconfont-clouddownload fs-14`, { disabled: isDev }]"
                         @click="handleUtils(item, index, '导出')"
                       />
                     </el-tooltip>
                     <!-- <el-tooltip content="删除" v-if="userId == item.userId && item.type !== 3"> -->
-                    <el-tooltip content="删除" v-if="roleIncludes('删除')">
+                    <el-tooltip v-if="roleIncludes('删除')" content="删除">
                       <span
                         class="iconfont iconfont-shanchu1 fs-14"
                         @click="handleDel(item, index)"
@@ -181,33 +181,33 @@
                 <div class="name" :title="item.name">{{ item.name || '未命名' }}</div>
                 <div class="status">
                   <img
-                    title="已发布"
                     v-if="item.status"
+                    title="已发布"
                     src="@img/icon/iconfont-yifabu.svg"
                     alt=""
                   />
-                  <img title="未发布" v-else src="@img/icon/iconfont-weifabu.svg" alt="" />
+                  <img v-else title="未发布" src="@img/icon/iconfont-weifabu.svg" alt="" />
                   <img
-                    title="已分享"
                     v-if="item.shareStatus"
+                    title="已分享"
                     src="@img/icon/iconfont-yifenxiang.svg"
                     alt=""
                   />
-                  <img title="未分享" v-else src="@img/icon/iconfont-weifenxiang.svg" alt="" />
+                  <img v-else title="未分享" src="@img/icon/iconfont-weifenxiang.svg" alt="" />
                 </div>
               </div>
             </div>
             <!-- </div> -->
           </div>
           <div
+            v-else
             :class="[
               'main-content vivify fadeInRight',
               { 'flex flex-wrap flex-row': state.revealName === '平铺' }
             ]"
-            v-else
           >
             <div class="operation-btns">
-              <el-button @click="handleDeleteBatch" class="purple">
+              <el-button class="purple" @click="handleDeleteBatch">
                 <i class="iconfont iconfont-shanchu1"></i>
                 删除
               </el-button>
@@ -241,9 +241,9 @@
               <el-table-column property="size" label="场景分享地址">
                 <template #default="scope">
                   <div
-                    @dblclick="copyText(shareUrl(scope.row.shareCode, 'shareScreen'))"
-                    class="break-word"
                     v-if="scope.row.shareStatus"
+                    class="break-word"
+                    @dblclick="copyText(shareUrl(scope.row.shareCode, 'shareScreen'))"
                   >
                     {{ shareUrl(scope.row.shareCode) || '--' }}
                   </div>
@@ -252,9 +252,9 @@
               <el-table-column property="size" label="配置发布地址">
                 <template #default="scope">
                   <div
-                    @dblclick="copyText(getPublishUrl(scope.row.path))"
-                    class="break-word"
                     v-if="scope.row.status"
+                    class="break-word"
+                    @dblclick="copyText(getPublishUrl(scope.row.path))"
                   >
                     {{ getPublishUrl(scope.row.path) }}
                   </div>
@@ -263,6 +263,7 @@
               <el-table-column property="backgroundUrl" label="图片" width="80">
                 <template #default="scope">
                   <el-image
+                    v-if="scope.row.thumbnailUrl"
                     class="list-item-img"
                     :src="setMinioUrl(scope.row.thumbnailUrl)"
                     :zoom-rate="1.2"
@@ -270,7 +271,6 @@
                     :min-scale="0.2"
                     :initial-index="400"
                     fit="contain"
-                    v-if="scope.row.thumbnailUrl"
                   />
                 </template>
               </el-table-column>
@@ -291,13 +291,13 @@
             </el-table>
           </div>
           <el-pagination
-            @current-change="handleCurrentChange"
             :page-size="state.page.size"
             :current-page="state.page.current"
             background
             layout="total,prev, pager, next"
             :total="state.page.total"
             class="flex-center"
+            @current-change="handleCurrentChange"
           />
         </template>
       </div>
@@ -318,15 +318,15 @@
   <shareScene
     v-if="state.isShare"
     :visible="state.isShare"
-    @close="handleCloseDialog"
     :info="state.activeInfo"
+    @close="handleCloseDialog"
   />
   <!-- 发布 -->
   <release-scene
     v-if="state.isRelease"
     :visible="state.isRelease"
-    @close="handleCloseDialog"
     :info="state.activeInfo"
+    @close="handleCloseDialog"
   />
   <!-- 传送 -->
   <transmission
@@ -344,17 +344,17 @@
     @close="state.isEdit = false"
   /> -->
   <ExportComp
-    v-model="state.exportDialog"
     v-if="state.exportDialog"
-    @close-export="state.exportDialog = false"
+    v-model="state.exportDialog"
     :export-data="{ info: state.exportCityInfo }"
+    @close-export="state.exportDialog = false"
   />
   <paymentDialog
-    :sceneId="state.activeInfo.id"
+    v-if="state.showPayment"
+    v-model="state.showPayment"
+    :scene-id="state.activeInfo.id"
     :amount="state.notPurchaseArea.amount"
     :not-purchase-area="state.notPurchaseArea.notPurchaseCityArea"
-    v-model="state.showPayment"
-    v-if="state.showPayment"
     @closeDialog="state.showPayment = false"
   />
 </template>
@@ -366,6 +366,7 @@ import { useStore } from 'vuex';
 import { getActive } from '@/utils/auth';
 import addScene from '@/components/addScene.vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
+// eslint-disable-next-line import/no-cycle
 import {
   cityScenesCopy,
   cityScenesList,
@@ -804,7 +805,7 @@ onMounted(async () => {
           width: 120px;
           height: 30px;
           line-height: 30px;
-          color: #fff;
+          color: var(--ft-color-white);
           background: var(--system-linear-color);
           border-radius: 50px;
           border: none;
@@ -914,7 +915,7 @@ onMounted(async () => {
           }
           .cell {
             box-sizing: border-box !important;
-            color: var(--white-color);
+            color: var(--ft-color-white);
             span[data-status='已发布'],
             span[data-status='已分享'] {
               color: var(--system-color);
@@ -924,7 +925,7 @@ onMounted(async () => {
             padding: 5px 10px;
             background: #ff5500;
             border-radius: 6px;
-            color: var(--white-color);
+            color: var(--ft-color-white);
             cursor: default;
           }
         }
@@ -967,14 +968,14 @@ onMounted(async () => {
     margin: 0 5px;
     border-radius: 4px 4px 4px 4px;
     background-image: linear-gradient(180deg, #8b58e7, #642cff);
-    color: #fff;
+    color: var(--ft-color-white);
     cursor: pointer;
   }
   .content__view {
     position: absolute;
     top: 70%;
     span {
-      color: #fff;
+      color: var(--ft-color-white);
       margin-right: 10px;
       cursor: pointer;
       position: relative;

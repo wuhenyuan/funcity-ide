@@ -53,6 +53,6 @@ const handleSubmit = () => {
 }
 :deep(.el-checkbox) {
   width: 20%;
-  color: var(--white-color);
+  color: var(--ft-color-white);
 }
 </style>

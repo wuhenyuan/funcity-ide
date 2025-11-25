@@ -1,6 +1,7 @@
 /*********************默认颜色***********************/
 :root {
   --system-color: #8b58e7;
+  --system-border-color: #642cff;
   --system-linear-color: linear-gradient(180deg, #8b58e7 0%, #642cff 100%);
   --system-linear-color-2: linear-gradient(
     180deg,
@@ -10,11 +11,10 @@
   --system-tip-color: red;
   --system-text-color: #bfbfbf;
   --purple-color: #9483ff;
-  --white-color: #ffffff;
+  --white-color: var(--ft-color-white);
   --blue-color: #7ecaff;
   --panel-bg-color: #232630;
   --item-bg-color: #3d404c;
-  --border-color: #000;
   --font-color: #bcc9d4;
   --border-color: #3e4049;
   --dialog-bg-color: #0f1014;
@@ -25,6 +25,9 @@
   --el-border-color-light: #282e3a !important;
   --el-border-color-lighter: #282e3a !important;
   --el-text-color-regular: #859094 !important;
+  // 默认颜色
+  --ft-color-black: #000000;
+  --ft-color-white: #ffffff;
 }
 html,
 body {

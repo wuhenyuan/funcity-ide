@@ -44,7 +44,7 @@ class DrawTool {
         vertexSymbol: {
           markerType: 'ellipse',
           markerFill: '#642cff',
-          // markerLineColor: '#000',
+          // markerLineColor: 'var(--ft-color-black)',
           markerLineWidth: 0,
           markerWidth: 10,
           markerHeight: 10
@@ -58,13 +58,13 @@ class DrawTool {
             textHorizontalAlignment: 'right',
             textDx: 15,
             markerLineColor: '#b4b3b3',
-            markerFill: '#000'
+            markerFill: 'var(--ft-color-black)'
           },
           boxStyle: {
             padding: [10, 6],
             symbol: {
               markerType: 'square',
-              markerFill: '#000',
+              markerFill: 'var(--ft-color-black)',
               markerFillOpacity: 0.9,
               markerLineColor: '#b4b3b3'
             }
@@ -73,7 +73,7 @@ class DrawTool {
         clearButtonSymbol: [
           {
             markerType: 'square',
-            markerFill: '#000',
+            markerFill: 'var(--ft-color-black)',
             markerLineColor: '#b4b3b3',
             markerLineWidth: 2,
             markerWidth: 15,
@@ -164,7 +164,7 @@ class DrawTool {
             padding: [10, 6],
             symbol: {
               markerType: 'square',
-              markerFill: '#000',
+              markerFill: 'var(--ft-color-black)',
               markerFillOpacity: 0.9,
               markerLineColor: '#b4b3b3'
             }
@@ -173,7 +173,7 @@ class DrawTool {
         clearButtonSymbol: [
           {
             markerType: 'square',
-            markerFill: '#000',
+            markerFill: 'var(--ft-color-black)',
             markerLineColor: '#b4b3b3',
             markerLineWidth: 2,
             markerWidth: 15,

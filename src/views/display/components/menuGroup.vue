@@ -30,9 +30,9 @@
               }`"
             ></span>
             <el-input
-              class="el-tree-node__label"
-              v-model="state.activeEdit.name"
               v-if="data.id === state.activeEdit.id"
+              v-model="state.activeEdit.name"
+              class="el-tree-node__label"
               @blur="handleBlur()"
             ></el-input>
             <span v-else class="el-tree-node__label">{{ node.label }}</span>
@@ -50,13 +50,13 @@
                 ></span>
               </template>
               <template v-else>
-                <span class="node-info-list el-tree-node__count" v-if="!data.children">
+                <span v-if="!data.children" class="node-info-list el-tree-node__count">
                   {{ data.count }}
                 </span>
                 <span
-                  @click.stop="handleClickControl('add', node, data)"
-                  class="node-info-list iconfont iconfont-tianjia fs-12"
                   v-else
+                  class="node-info-list iconfont iconfont-tianjia fs-12"
+                  @click.stop="handleClickControl('add', node, data)"
                 ></span>
               </template>
             </div>
@@ -66,9 +66,9 @@
     </div>
   </div>
   <el-dialog
+    v-model="state.addGroup.visible"
     title="新建分组"
     class="add-group-dialog common-dialog"
-    v-model="state.addGroup.visible"
   >
     <el-form-item label="分组名称：">
       <ft-input v-model="state.addGroup.name" placeholder="请输入分组名称"></ft-input>
@@ -230,7 +230,7 @@ onMounted(() => {
     padding-left: 4px;
   }
   .is-current .el-tree-node__label {
-    color: var(--white-color) !important;
+    color: var(--ft-color-white) !important;
   }
   .el-input {
     background-color: var(--panel-bg-color);
@@ -247,7 +247,7 @@ onMounted(() => {
 .layout-aside {
   width: 260px !important;
   height: 100%;
-  border-right: 1px solid #000;
+  border-right: 1px solid var(--ft-color-black);
   background-size: 100% 100%;
   background-image: url('@img/bg/left_list_bg.png');
   background-repeat: no-repeat;
@@ -256,7 +256,7 @@ onMounted(() => {
     line-height: 40px;
     background: #292b38;
     text-align: center;
-    color: var(--white-color);
+    color: var(--ft-color-white);
     font-size: 14px;
     font-family: AlibabaPuHuiTiR;
   }

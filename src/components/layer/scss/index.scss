@@ -2,7 +2,7 @@
   width: 100%;
   .el-upload-dragger {
     background-color: #0f1014 !important;
-    color: var(--white-color);
+    color: var(--ft-color-white);
     border: 1px solid #393b4a !important;
     &:hover {
       border: 1px solid #642cff !important;
@@ -26,7 +26,7 @@
     border-radius: 4px;
     font-size: 14px;
     font-family: SourceHanSansCN;
-    color: #fff;
+    color: var(--ft-color-white);
     padding: 1px 11px !important;
     &::placeholder {
       color: rgba(177, 214, 252, 0.5);
@@ -41,7 +41,7 @@
     }
   }
   .el-input-group__append {
-    color: #fff;
+    color: var(--ft-color-white);
     border-left: none;
     background-color: rgba(177, 214, 252, 0.1) !important;
   }
@@ -56,7 +56,7 @@
   border-radius: 4px;
   font-size: 14px;
   font-family: SourceHanSansCN;
-  color: #fff;
+  color: var(--ft-color-white);
   &:hover {
     border: 1px solid #642cff !important;
   }
@@ -98,7 +98,7 @@
       height: 30px;
       line-height: 30px;
       background-color: #0f1014 !important;
-      color: var(--white-color);
+      color: var(--ft-color-white);
     }
   }
   .el-textarea__inner {
@@ -118,7 +118,7 @@
   width: 120px;
   height: 30px;
   line-height: 30px;
-  color: #fff;
+  color: var(--ft-color-white);
   //   background: -webkit-gradient(linear, left top, left bottom, from(#8b58e7), to(#642cff));
   background: var(--system-linear-color);
   border-radius: 50px;

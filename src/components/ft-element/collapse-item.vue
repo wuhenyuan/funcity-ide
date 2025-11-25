@@ -14,24 +14,24 @@
       @click.stop="onDisabled"
     ></i>
     <div v-if="type === 'dataSeries' && state.isSeriesTabs" class="iconBox">
-      <i class="iconfont-shanchu1 add_delete" @click.stop="handleItem('delete')" title="删除"></i>
+      <i class="iconfont-shanchu1 add_delete" title="删除" @click.stop="handleItem('delete')"></i>
       <i
         class="iconfont-xianshi_tianjia add_delete"
-        @click.stop="handleItem('add')"
         title="添加"
+        @click.stop="handleItem('add')"
       ></i>
       <i
         v-if="playShow"
         class="iconfont-bofang add_delete"
-        @click.stop="handleItem('play')"
         title="演示"
+        @click.stop="handleItem('play')"
       ></i>
     </div>
     <el-collapse v-model="state.activeNames" @change="handleChange">
       <el-collapse-item
+        ref="collapseItem"
         :title="title"
         :disabled="isDisabled"
-        ref="collapseItem"
         :name="state.itemName"
       >
         <slot></slot>
@@ -45,24 +45,24 @@
       @click.stop="handleClick"
     ></i>
     <div v-if="type === 'dataSeries' && state.isSeriesTabs" class="iconBox">
-      <i class="iconfont-shanchu1 add_delete" @click.stop="handleItem('delete')" title="删除"></i>
+      <i class="iconfont-shanchu1 add_delete" title="删除" @click.stop="handleItem('delete')"></i>
       <i
         class="iconfont-xianshi_tianjia add_delete"
-        @click.stop="handleItem('add')"
         title="添加"
+        @click.stop="handleItem('add')"
       ></i>
       <i
         v-if="playShow"
         class="iconfont-bofang add_delete"
-        @click.stop="handleItem('play')"
         title="演示"
+        @click.stop="handleItem('play')"
       ></i>
     </div>
     <el-collapse v-model="state.activeNames" @change="handleChange">
       <el-collapse-item
+        ref="collapseItem"
         :title="title"
         :disabled="state.curDisabled"
-        ref="collapseItem"
         :name="state.itemName"
       >
         <slot></slot>
@@ -183,11 +183,11 @@ onMounted(() => {
   }
   .el-icon-remove-outline,
   .el-icon-remove {
-    color: #fff;
+    color: var(--ft-color-white);
   }
   .add_delete {
     font-size: 14px;
-    color: #fff;
+    color: var(--ft-color-white);
   }
 }
 .iconBox {

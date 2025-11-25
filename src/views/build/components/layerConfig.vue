@@ -2246,7 +2246,7 @@ watch(
     font-size: 12px;
     text-align: center;
     font-weight: 500;
-    color: #fff;
+    color: var(--ft-color-white);
     line-height: 20px;
     margin: 32px 0 20px 0;
     display: inline-block;
@@ -2266,7 +2266,7 @@ watch(
   .changeTemplate {
     display: block;
     background-color: #3d404c;
-    color: #fff;
+    color: var(--ft-color-white);
     border-radius: 4px;
     border: none;
     margin: 0 auto;

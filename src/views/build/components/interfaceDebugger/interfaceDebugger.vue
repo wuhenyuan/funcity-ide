@@ -3,7 +3,6 @@
     <el-drawer
       v-model="state.drawerShow"
       :modal="false"
-      @open="openDrawer"
       :modal-append-to-body="false"
       :close-on-click-modal="false"
       :before-close="handleClose"
@@ -11,20 +10,21 @@
       size="780px"
       direction="ltr"
       custom-class="interface-debugger-drawer"
+      @open="openDrawer"
     >
       <template #header>
         <div class="flex flex-align-center debugger-title">
           <div>接口调试器</div>
           <div class="btn-list flex">
             <div
-              @click="handleTestTypeChange('single')"
               :class="`debugger-btn ${testType === 'single' ? 'active' : ''}`"
+              @click="handleTestTypeChange('single')"
             >
               单体测试
             </div>
             <div
-              @click="handleTestTypeChange('synthesis')"
               :class="`debugger-btn ${testType === 'synthesis' ? 'active' : ''}`"
+              @click="handleTestTypeChange('synthesis')"
             >
               综合测试
             </div>
@@ -44,9 +44,9 @@
               <!-- 场景列表 -->
               <ft-collapse-item
                 v-if="index === 0"
+                v-model:disabled="contain.sceneObjListShow"
                 title="场景"
-                :disabled.sync="contain.sceneObjListShow"
-                switchShow
+                switch-show
                 class="scene-collapse"
               >
                 <!-- 新增场景列表渲染，移除多余的滚动容器 -->
@@ -60,7 +60,7 @@
                   >
                     <div class="scene-item-content">
                       <span class="scene-name">{{ scene.name }}</span>
-                      <div class="scene-operations" v-show="selectedSceneIndex === idx">
+                      <div v-show="selectedSceneIndex === idx" class="scene-operations">
                         <i
                           :class="[scene.visible ? 'iconfont-yanjing' : 'iconfont-biyanjing']"
                           @click.stop="toggleSceneVisibility(scene, idx)"
@@ -82,12 +82,12 @@
                   <div class="collapse-item">
                     <!-- 具体操作 -->
                     <div
+                      v-for="({ label, value }, detailIndex) in detail"
+                      :key="detailIndex"
                       class="collapse-item-detail fs-12"
                       :class="{
                         highlight: lastIndexList[0] === index && lastIndexList[1] === detailIndex
                       }"
-                      v-for="({ label, value }, detailIndex) in detail"
-                      :key="detailIndex"
                       :label="label"
                       @click="handleClick(label, value, [index, detailIndex])"
                     >
@@ -98,24 +98,24 @@
               </div>
             </el-tab-pane>
           </el-tabs>
-          <div class="synthesis-container" v-else>
+          <div v-else class="synthesis-container">
             <div class="synthesis-list">
               <div
-                :class="`synthesis-item ${activeTest === item.label ? 'active' : ''}`"
                 v-for="(item, index) in testList"
                 :key="item"
+                :class="`synthesis-item ${activeTest === item.label ? 'active' : ''}`"
                 @click="handleTest('select', item)"
               >
                 <el-input
-                  @click="handleStop"
                   v-if="editTest === item.label"
-                  v-model="newTestName"
                   :ref="`testNameInput${index}`"
+                  v-model="newTestName"
+                  @click="handleStop"
                   @change="handleBtnClickByType('renameEnd', item, index)"
                   @blur="editTest = ''"
                 />
                 <span v-else>{{ item.label }}</span>
-                <div class="synthesis-operation" v-if="editTest !== item.label">
+                <div v-if="editTest !== item.label" class="synthesis-operation">
                   <i
                     class="iconfont-bianji"
                     @click.stop="handleBtnClickByType('renameStart', item, index)"
@@ -138,25 +138,25 @@
               <div class="code-btn" @click="handleBtnClickByType('execute')">执行</div>
               <div class="code-btn" @click="handleBtnClickByType('renew')">恢复</div>
               <div
-                class="code-btn"
                 v-if="testType === 'single'"
+                class="code-btn"
                 @click="handleBtnClickByType('add')"
               >
                 <i class="iconfont-tianjia"></i>
                 添加至综合测试
               </div>
-              <div class="code-btn" v-else @click="handleBtnClickByType('save')">保存</div>
+              <div v-else class="code-btn" @click="handleBtnClickByType('save')">保存</div>
             </div>
           </div>
           <!-- 代码块 -->
           <div class="code-editor-container">
-            <div class="code-editor-mask" v-if="testType === 'synthesis' && !activeTest">
+            <div v-if="testType === 'synthesis' && !activeTest" class="code-editor-mask">
               <h2>请选择综合测试</h2>
             </div>
             <ft-monaco-editor
               v-show="!(testType === 'synthesis' && !activeTest)"
-              :height="500"
               v-model="code"
+              :height="500"
             />
           </div>
           <!-- 事件日志 -->
@@ -170,9 +170,9 @@
             <!-- 日志内容列表 -->
             <div class="code-event-log-list">
               <div
-                class="code-event-log-item"
                 v-for="(item, index) in contain.eventLog"
                 :key="index"
+                class="code-event-log-item"
               >
                 <div class="code-log-time fs-14">{{ item.time }}</div>
                 <pre class="log-content">{{ item.detail }}</pre>
@@ -737,7 +737,7 @@ const toggleSceneVisibility = (scene, idx) => {
   :deep(.el-drawer).ltr {
     position: absolute;
     width: 780px !important;
-    border-right: 1px solid #000;
+    border-right: 1px solid var(--ft-color-black);
     background: #232630;
     pointer-events: auto;
   }
@@ -754,9 +754,9 @@ const toggleSceneVisibility = (scene, idx) => {
     margin: 0;
     padding: 15px 20px;
     background: #232630;
-    color: #fff;
+    color: var(--ft-color-white);
     .el-drawer__close-btn {
-      color: #fff;
+      color: var(--ft-color-white);
 
       &:hover {
         color: #642cff;
@@ -781,7 +781,7 @@ const toggleSceneVisibility = (scene, idx) => {
         background: #383b47;
         user-select: none;
         &.active {
-          color: #fff;
+          color: var(--ft-color-white);
           background-image: linear-gradient(180deg, #8b58e7 0%, #642cff 100%);
         }
       }
@@ -815,7 +815,7 @@ const toggleSceneVisibility = (scene, idx) => {
           border-bottom: 2px solid #642cff !important;
 
           &.is-active {
-            color: #fff;
+            color: var(--ft-color-white);
             background-image: linear-gradient(180deg, #8b58e7 0%, #642cff 100%);
           }
         }
@@ -879,11 +879,11 @@ const toggleSceneVisibility = (scene, idx) => {
             margin-top: 2px;
           }
           &:hover {
-            color: #fff;
+            color: var(--ft-color-white);
             background: #383b47;
           }
           &.highlight {
-            color: #fff;
+            color: var(--ft-color-white);
             background-image: linear-gradient(180deg, #8b58e7 0%, #642cff 100%);
           }
         }
@@ -919,7 +919,7 @@ const toggleSceneVisibility = (scene, idx) => {
               background: #383b47;
             }
             &.active {
-              color: #fff;
+              color: var(--ft-color-white);
               background-image: linear-gradient(180deg, #8b58e7 0%, #642cff 100%);
             }
             .synthesis-operation {
@@ -929,7 +929,7 @@ const toggleSceneVisibility = (scene, idx) => {
                 margin-left: 8px;
                 cursor: pointer;
                 &:hover {
-                  color: #fff;
+                  color: var(--ft-color-white);
                 }
               }
             }
@@ -957,7 +957,7 @@ const toggleSceneVisibility = (scene, idx) => {
             margin-right: 6px;
           }
           &:hover {
-            color: #fff;
+            color: var(--ft-color-white);
             background-image: linear-gradient(180deg, #8b58e7 0%, #642cff 100%);
           }
         }
@@ -990,7 +990,7 @@ const toggleSceneVisibility = (scene, idx) => {
           cursor: pointer;
           user-select: none;
           &:hover {
-            color: #fff;
+            color: var(--ft-color-white);
             background-image: linear-gradient(180deg, #8b58e7 0%, #642cff 100%);
           }
         }
@@ -1033,7 +1033,7 @@ const toggleSceneVisibility = (scene, idx) => {
             cursor: pointer;
             user-select: none;
             &:hover {
-              color: #fff;
+              color: var(--ft-color-white);
               background-image: linear-gradient(180deg, #8b58e7 0%, #642cff 100%);
             }
           }
@@ -1107,12 +1107,12 @@ const toggleSceneVisibility = (scene, idx) => {
     padding: 15px 20px !important;
     border-bottom: 1px solid #393a3c !important;
     .el-dialog__title {
-      color: #fff !important;
+      color: var(--ft-color-white) !important;
       font-size: 16px;
     }
     .el-dialog__headerbtn {
       .el-dialog__close {
-        color: #fff;
+        color: var(--ft-color-white);
       }
     }
   }
@@ -1143,17 +1143,17 @@ const toggleSceneVisibility = (scene, idx) => {
           user-select: none;
           &:hover {
             background-image: linear-gradient(180deg, #8b58e7 0%, #642cff 100%);
-            color: #fff;
+            color: var(--ft-color-white);
           }
           &.active {
-            color: #fff;
+            color: var(--ft-color-white);
             background-image: linear-gradient(180deg, #8b58e7 0%, #642cff 100%);
           }
           &.new-item {
             display: flex;
             align-items: center;
             background-image: linear-gradient(180deg, #8b58e7 0%, #642cff 100%);
-            color: #fff;
+            color: var(--ft-color-white);
             margin-bottom: 0;
             i {
               font-size: 14px;
@@ -1173,7 +1173,7 @@ const toggleSceneVisibility = (scene, idx) => {
       color: #b4b7c1;
       border-radius: 4px;
       &.el-button--primary {
-        color: #fff;
+        color: var(--ft-color-white);
         background: #642cff;
         &:hover {
           opacity: 0.8;
@@ -1199,7 +1199,7 @@ const toggleSceneVisibility = (scene, idx) => {
     }
 
     &-active {
-      color: #fff;
+      color: var(--ft-color-white);
       background-image: linear-gradient(180deg, #8b58e7 0%, #642cff 100%);
     }
 
@@ -1223,7 +1223,7 @@ const toggleSceneVisibility = (scene, idx) => {
         i {
           font-size: 14px;
           cursor: pointer;
-          color: #ffffff;
+          color: var(--ft-color-white);
           opacity: 0.8;
           transition: opacity 0.3s ease;
 

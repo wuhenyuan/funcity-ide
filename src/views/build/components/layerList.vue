@@ -25,8 +25,8 @@
       >
         <div class="node-info flex flex-center">
           <span
-            style="padding-right: 10px"
             v-if="userTree.includes('显隐')"
+            style="padding-right: 10px"
             :class="`iconfont ${node.data.enable ? 'iconfont-yanjing' : 'iconfont-biyanjing'}`"
             @click.stop="handleVisible(node)"
           />
@@ -34,34 +34,34 @@
           <!-- 名称修改 -->
           <ft-input
             v-if="state.editableNode && state.editableNode.id === data.id"
-            class="node-label text-overflow"
             v-model="state.editableNode.name"
+            class="node-label text-overflow"
             @change="handleChangeLabel(state.editableNode)"
             @blur="state.editableNode = null"
           />
           <span
-            class="node-label text-overflow"
-            :id="node.data.id"
             v-else
+            :id="node.data.id"
+            class="node-label text-overflow"
             @dblclick="handleEditable(data, node)"
           >
             {{ node.label }}
           </span>
         </div>
         <span v-if="node.level === 1 && data.name === 'fun城市'">
-          <span @click.stop="emits('toPay')" class="icon-item iconfont iconfont-gouwuche fs-14" />
+          <span class="icon-item iconfont iconfont-gouwuche fs-14" @click.stop="emits('toPay')" />
         </span>
         <span
           v-show="
             state.isMouseId !== data.id && node.level === 2 && node.parent.data.name === 'fun城市'
           "
         >
-          <el-tag class="paidTag unpaid" type="danger" v-if="!node.data.purchase">未支付</el-tag>
+          <el-tag v-if="!node.data.purchase" class="paidTag unpaid" type="danger">未支付</el-tag>
         </span>
         <span v-show="state.isMouseId === data.id && node.level !== 1 && userTree.includes('定位')">
           <span
-            @click.stop="handlePosition(data, node)"
             class="icon-item iconfont iconfont-position fs-14"
+            @click.stop="handlePosition(data, node)"
           />
         </span>
       </div>
@@ -69,7 +69,7 @@
   </el-tree>
   <contentMenu
     v-if="state.showContentMenu"
-    :dataTool="state.dataTool"
+    :data-tool="state.dataTool"
     :position="state.contentMenuPosition"
     @click="handleClickMenu"
   />
@@ -589,7 +589,7 @@ onBeforeUnmount(() => {
 <style lang="scss" scoped>
 .layer-list {
   text-align: left;
-  color: #fff;
+  color: var(--ft-color-white);
   cursor: pointer;
   .is-active {
     background: var(--system-linear-color-2);
@@ -643,7 +643,7 @@ onBeforeUnmount(() => {
 .iconfont-gouwuche {
   color: #bfbfbf;
   &:hover {
-    color: #fff;
+    color: var(--ft-color-white);
   }
 }
 

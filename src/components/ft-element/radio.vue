@@ -52,7 +52,7 @@ const handleChange = (params) => {
     }
     &.is-checked {
       :deep(.el-radio__label) {
-        color: #fff;
+        color: var(--ft-color-white);
       }
     }
   }

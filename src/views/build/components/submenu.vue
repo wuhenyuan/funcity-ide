@@ -1,6 +1,7 @@
 <template>
   <el-menu
     v-if="store.state.mutual.iconStatus || status"
+    ref="suMenu"
     :unique-opened="true"
     class="nav"
     mode="horizontal"
@@ -8,14 +9,13 @@
     text-color="#B4B7C1"
     menu-trigger="click"
     close-on-click-outside="true"
-    ref="suMenu"
   >
     <el-sub-menu
+      v-for="(item, index) in baseList"
+      :key="index"
       class="nav-container"
       popper-class="nav-container"
       :index="index + ''"
-      v-for="(item, index) in baseList"
-      :key="index"
       :teleported="false"
     >
       <template #title>
@@ -28,9 +28,9 @@
         <div class="menu-aside">
           <div class="menu-aside-list">
             <div
-              :class="`menu-aside-item ${activeAside === cindex ? 'mapActive' : ''}`"
               v-for="(citem, cindex) in item.children"
               :key="cindex"
+              :class="`menu-aside-item ${activeAside === cindex ? 'mapActive' : ''}`"
               :title="citem.label"
               @click.stop="handleActiveAside(cindex)"
             >
@@ -38,7 +38,7 @@
             </div>
           </div>
           <template v-if="item.label === '我的'">
-            <div class="aside-operate flex flex-justify-between" v-if="item.label === '我的'">
+            <div v-if="item.label === '我的'" class="aside-operate flex flex-justify-between">
               <div
                 class="iconfont iconfont-addIcon"
                 title="添加分组"
@@ -60,7 +60,7 @@
             isExistSecondLevelMenu(item.children[activeAside]) ? 'menu-content-category' : ''
           ]"
         >
-          <div class="menu-tabs-box" v-if="isExistSecondLevelMenu(item.children[activeAside])">
+          <div v-if="isExistSecondLevelMenu(item.children[activeAside])" class="menu-tabs-box">
             <!-- 二级分类（例如：全部、工业、住宅等） -->
             <el-tabs v-model="categoryValue">
               <el-tab-pane
@@ -77,12 +77,12 @@
             class="menu-content-list flex flex-wrap scrollContent"
             :style="`height: ${isExistSecondLevelMenu(item.children[activeAside]) ? 332 : 338}px`"
           >
-            <div class="usehove upload" v-if="item.label === '我的'">
+            <div v-if="item.label === '我的'" class="usehove upload">
               <img
-                @click="handleOperate('openUploadMaterialDialog', item)"
                 class="add"
                 :src="addImage"
                 title="添加上传"
+                @click="handleOperate('openUploadMaterialDialog', item)"
               />
               <span class="tips">上传图标</span>
             </div>
@@ -111,7 +111,7 @@
                       class="top-close iconfont iconfont-closeToHomepage"
                       @click.stop="handleOperate('deleteMaterial', subItem)"
                     ></i>
-                    <div class="inside-img" v-if="activeMenu === index">
+                    <div v-if="activeMenu === index" class="inside-img">
                       <img
                         v-if="getMaterialCover(subItem)"
                         :src="getMaterialCover(subItem)"
@@ -120,8 +120,8 @@
                       />
                       <!-- 没有封面则展示默认icon -->
                       <img
-                        height="40px"
                         v-else
+                        height="40px"
                         :src="getMaterialTypeIcon(subItem.resourceType)"
                         @dragstart="handleOperate('dragstart', subItem)"
                         @dragend="handleOperate('dragAddComponent', $event)"
@@ -134,12 +134,12 @@
                 <!-- 具体内容 -->
                 <el-menu-item
                   v-for="(subItem, subIndex) in baseListDetail"
-                  @click="handleAdd(subItem, true)"
                   :key="`${index}-${subIndex}`"
                   class="menu-content-item"
                   :index="`${index}-${subIndex}`"
+                  @click="handleAdd(subItem, true)"
                 >
-                  <div class="usehove" v-if="subItem">
+                  <div v-if="subItem" class="usehove">
                     <div
                       :class="`top-text ${subItem.isUpload ? 'ellipsis' : ''}`"
                       :title="`${subItem.label}`"
@@ -147,11 +147,11 @@
                       {{ subItem.label }}
                     </div>
                     <i
-                      class="top-close iconfont iconfont-closeToHomepage"
                       v-if="subItem.isUpload"
+                      class="top-close iconfont iconfont-closeToHomepage"
                       @click.stop="handleDelete(subItem.option, subIndex)"
                     ></i>
-                    <div class="inside-img" v-if="activeMenu === index">
+                    <div v-if="activeMenu === index" class="inside-img">
                       <img
                         :src="setMinioUrl(subItem.img || subItem.url)"
                         @dragstart="markComponent(subItem)"
@@ -164,23 +164,23 @@
             </template>
           </div>
           <div
-            style="color: #b4b7c1; text-align: center; position: absolute; top: 50%; left: 50%"
             v-if="baseListDetail.length === 0"
+            style="color: #b4b7c1; text-align: center; position: absolute; top: 50%; left: 50%"
           >
             暂无数据
           </div>
           <el-pagination
-            small
             v-if="baseListDetail.length"
+            small
             style="width: 100%; text-align: center"
-            @size-change="handleSizeChange"
-            @current-change="hanldeCurrentChange"
             :current-page="page.current"
             :page-size="page.pageSize"
             :page-sizes="[9, 18, 45, 99]"
             :pager-count="5"
             layout="slot, prev, pager, next, sizes"
             :total="page.total"
+            @size-change="handleSizeChange"
+            @current-change="hanldeCurrentChange"
           >
             <template #default>
               <span class="el-pagination__total is-first"> 共 {{ page.total }} 条 </span>
@@ -307,7 +307,7 @@ const handleOperate = () => {
   left: 300px;
   z-index: 10;
   border-bottom: rgba(24, 27, 36, 0.8);
-  border-left: 1px solid #000;
+  border-left: 1px solid var(--ft-color-black);
   :deep(.el-icon) {
     display: none;
   }
@@ -320,7 +320,7 @@ const handleOperate = () => {
     background-color: #1a1e28;
     height: 100%;
     overflow: auto;
-    border-right: 1px solid #000000;
+    border-right: 1px solid var(--ft-color-black);
     position: relative;
     &-list {
       height: calc(100% - 30px);
@@ -341,7 +341,7 @@ const handleOperate = () => {
       // padding: 0 20px;
       &.mapActive {
         background-image: var(--system-linear-color);
-        color: #fff;
+        color: var(--ft-color-white);
       }
       &.editIcon {
         padding: 0 10px;
@@ -418,7 +418,7 @@ const handleOperate = () => {
     height: 78px;
     line-height: 78px;
     text-align: center;
-    background-color: #000000;
+    background-color: var(--ft-color-black);
     img {
       width: 100%;
       max-height: 78px;
@@ -449,7 +449,7 @@ const handleOperate = () => {
     }
     &:hover {
       .top-text {
-        color: #fff;
+        color: var(--ft-color-white);
       }
     }
     &.upload {
@@ -458,7 +458,7 @@ const handleOperate = () => {
     .add {
       width: 100%;
       height: 100%;
-      background-color: #000000;
+      background-color: var(--ft-color-black);
       object-fit: contain;
       cursor: pointer;
     }

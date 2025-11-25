@@ -3,24 +3,24 @@
     <ft-select v-model="newFontFamily" :dic="sysFontFamily" />
     <div class="flex mid-line">
       <ft-input
+        v-model="newFontSize"
         type="number"
         unit="px"
         :min="0"
         :max="100"
-        v-model="newFontSize"
         class="font-size-input"
       />
       <ft-input
+        v-model="newGlobalAlpha"
         type="number"
         class="opacity-input"
         unit="%"
         :min="0"
         :max="100"
-        v-model="newGlobalAlpha"
       />
     </div>
     <div class="flex mid-line">
-      <ft-color-picker v-if="fontColor" format="rgb" showInput v-model="newFontColor" />
+      <ft-color-picker v-if="fontColor" v-model="newFontColor" format="rgb" show-input />
     </div>
     <div class="flex" :style="{ marginTop: fontColor ? '' : '12px' }">
       <div :class="{ button: true, btn_active: !state.isFontWeight }" @click="changeFontWeight">
@@ -31,18 +31,18 @@
       </div>
       <ft-input
         v-if="type === 'table'"
-        type="number"
         v-model="newLetterSpacing"
+        type="number"
         unit="px"
-        bottomLabel="字距"
+        bottom-label="字距"
         :controls="false"
       />
       <ft-input
-        type="number"
         v-if="type === 'table'"
         v-model="newLineHeight"
+        type="number"
         unit="px"
-        bottomLabel="行距"
+        bottom-label="行距"
         :controls="false"
       />
     </div>
@@ -183,7 +183,7 @@ const changeFontStyle = () => {
     font-size: 16px;
     font-family: Source Han Sans CN-Normal, Source Han Sans CN;
     font-weight: 400;
-    color: #ffffff;
+    color: var(--ft-color-white);
     line-height: 25px;
     text-align: center;
     cursor: pointer;

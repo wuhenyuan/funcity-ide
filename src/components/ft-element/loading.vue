@@ -1,12 +1,12 @@
 <template>
   <transition name="animation">
-    <div id="funCity-loading-mask" v-if="visable" ref="loading">
+    <div v-if="visable" id="funCity-loading-mask" ref="loading">
       <div class="loading-container">
         <video class="custom-loading-video" :src="loadingVideo" autoplay loop muted />
         <div class="custom-loading-bar-box" :style="{ backgroundImage: `url(${progressBottom})` }">
           <div
-            id="custom-loading-bar"
             v-if="progress"
+            id="custom-loading-bar"
             :style="{ width: `${progress}%`, backgroundImage: `url(${progressBg})` }"
           ></div>
         </div>
@@ -20,7 +20,7 @@ import progressBottom from '../../assets/images/loading/progress-bottom.png';
 import progressBg from '../../assets/images/loading/progress.png';
 
 export default {
-  name: 'loading-progress',
+  name: 'LoadingProgress',
   data() {
     return {
       loadingVideo,
@@ -35,15 +35,15 @@ export default {
       progress: 0
     };
   },
+  mounted() {
+    this.visable = false;
+  },
   methods: {
     hideLoading() {
       setTimeout(() => {
         this.visable = false;
       }, 500);
     }
-  },
-  mounted() {
-    this.visable = false;
   }
 };
 </script>
@@ -70,7 +70,7 @@ export default {
     transform: translate(-50%, -50%);
     text-shadow: 0 0 10px #00fced;
     font-size: 24px;
-    color: #fff;
+    color: var(--ft-color-white);
     font-family: '优设标题黑';
   }
   .custom-loading-bar-box {

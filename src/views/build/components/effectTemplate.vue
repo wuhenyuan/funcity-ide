@@ -4,13 +4,13 @@
     <div class="template-header">效果模板</div>
     <div class="template-list-container">
       <div
-        :class="`${item.type}-template-container`"
         v-for="item in state.template"
         :key="item.name"
+        :class="`${item.type}-template-container`"
       >
         <div class="title">{{ item.name }}</div>
         <div class="list-content">
-          <div class="item" v-for="subItem in item.list" :key="subItem.id">
+          <div v-for="subItem in item.list" :key="subItem.id" class="item">
             <span class="main-list-title">{{ subItem.name }}</span>
             <div
               :class="[
@@ -20,7 +20,7 @@
             >
               <div class="thumbnail" @click="handleClick(subItem)">
                 <img v-if="subItem.picPath" :src="setMinioUrl(subItem.picPath)" alt="" />
-                <img class="main-list-img" v-else src="@img/bg/default_content_item.png" alt="" />
+                <img v-else class="main-list-img" src="@img/bg/default_content_item.png" alt="" />
                 <div :class="`map-template-type map-template-type-${subItem.needRole}`"></div>
               </div>
             </div>
@@ -58,7 +58,7 @@ onMounted(() => {});
   .template-header {
     height: 40px;
     line-height: 40px;
-    color: var(--white-color);
+    color: var(--ft-color-white);
     background: var(--system-linear-color);
   }
   .template-list-container {
@@ -67,7 +67,7 @@ onMounted(() => {});
     .title {
       font-size: 16px !important;
       font-weight: 400;
-      color: #fff !important;
+      color: var(--ft-color-white) !important;
       padding: 12px 16px;
       text-align: left;
       border: none;
@@ -89,7 +89,7 @@ onMounted(() => {});
         cursor: pointer;
         position: relative;
         margin-bottom: 20px;
-        box-shadow: 0 0 0 #000;
+        box-shadow: 0 0 0 var(--ft-color-black);
         border-radius: 6px;
         &:last-child {
           margin-bottom: 5px;
@@ -107,7 +107,7 @@ onMounted(() => {});
           border-radius: 6px;
           border: 1px solid #262626;
           box-sizing: border-box;
-          background-color: #000;
+          background-color: var(--ft-color-black);
           background-size: 100% 100%;
           background-position: 50%;
           background-repeat: no-repeat;

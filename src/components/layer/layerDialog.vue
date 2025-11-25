@@ -18,14 +18,14 @@
         @select="handleSelectMenu"
       >
         <div
-          @click.stop="handleClickMenu(item)"
-          class="menu-list"
           v-for="item in state.menuList"
           :key="item.id"
+          class="menu-list"
+          @click.stop="handleClickMenu(item)"
         >
           <el-menu-item
-            :index="item.id"
             v-if="item.disabled && state.userTree.includes(item.label)"
+            :index="item.id"
           >
             <span>{{ item.label }}</span>
           </el-menu-item>
@@ -48,14 +48,14 @@
     <div class="container">
       <component
         :is="state.activeTemplate"
-        :isAddLayer="true"
+        v-model="state.layerInfo"
+        :is-add-layer="true"
         :type="state.active.type"
         :active="state.active"
-        :resourceType="state.active?.resourceType || 0"
+        :resource-type="state.active?.resourceType || 0"
         :accept="state.active.accept"
-        :systemResouce="state.active.systemResouce"
-        :effectList="state.active.effectList"
-        v-model="state.layerInfo"
+        :system-resouce="state.active.systemResouce"
+        :effect-list="state.active.effectList"
         @change="handleChange"
       />
     </div>
@@ -331,7 +331,7 @@ onMounted(() => {
     text-align: left;
     padding: 10px !important;
     .el-dialog__title {
-      color: #fff !important;
+      color: var(--ft-color-white) !important;
     }
   }
   .el-dialog__body {
@@ -355,7 +355,7 @@ onMounted(() => {
     .el-menu {
       width: 150px;
       height: calc(100% - 2em);
-      border-right: 1px solid #000;
+      border-right: 1px solid var(--ft-color-black);
       .el-menu-item {
         height: 36px;
         line-height: 36px;
@@ -368,7 +368,7 @@ onMounted(() => {
       width: calc(100% - 150px);
       height: 100%;
       overflow: auto;
-      color: #ffffff;
+      color: var(--ft-color-white);
       //padding: 5px 0px;
       // background-color: #181a24;
       box-sizing: border-box;

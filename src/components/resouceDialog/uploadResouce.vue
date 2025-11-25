@@ -18,9 +18,9 @@
       >
         <el-form-item label="类型:">
           <ft-radio
-            @change="handleRadio"
             v-model="formData.resourceType"
             :list="state.typeList"
+            @change="handleRadio"
           ></ft-radio>
         </el-form-item>
         <!-- <div class="tips" v-if="formData.resourceType === 0">*模型文件必须小于100M</div> -->
@@ -40,8 +40,8 @@
               />
               <template v-if="formData.file">
                 <div
-                  class="shapeFile-area"
                   v-if="formData.resourceType === 4 && state.zipContent.length > 0"
+                  class="shapeFile-area"
                 >
                   <div class="folder ml-8">
                     <span class="iconfont uinnova iconfont-zip mr-4"></span>
@@ -49,9 +49,9 @@
                   </div>
                   <div class="flex flex-wrap folder-content">
                     <div
-                      class="folder-item pl-10 ml-24"
                       v-for="item in state.zipContent"
                       :key="item"
+                      class="folder-item pl-10 ml-24"
                     >
                       <span class="iconfont uinnova iconfont-picture mr-4"></span>
                       {{ item }}
@@ -60,33 +60,33 @@
                 </div>
                 <template v-else>
                   <!-- 模型 -->
-                  <img class="upload-view" v-if="formData.resourceType === 0" :src="modelImg" />
+                  <img v-if="formData.resourceType === 0" class="upload-view" :src="modelImg" />
                   <!-- 图片 -->
                   <img
-                    class="upload-view"
                     v-else-if="formData.resourceType === 1"
+                    class="upload-view"
                     :src="getFileUrl(formData.file)"
                   />
                   <!-- 视频 -->
                   <img
-                    class="upload-view"
                     v-else-if="formData.resourceType === 2"
+                    class="upload-view"
                     :src="formData.file"
                   />
                   <!-- hdr -->
                   <div
+                    v-else-if="formData.resourceType === 3"
                     class="upload-view"
                     :style="{ backgroundImage: `url(${state.hdrPreview})` }"
-                    v-else-if="formData.resourceType === 3"
                   />
-                  <img class="upload-view" v-else src="@img/bg/default_content_item.png" alt="" />
+                  <img v-else class="upload-view" src="@img/bg/default_content_item.png" alt="" />
                 </template>
               </template>
               <div v-else class="el-upload__text flex flex-center flex-wrap">
                 <img src="@/assets/images/assets-upload.png" />
                 <span class="upload-tip flex-100">
                   单击或拖放文件至此处进行上传 <br />
-                  <span class="tip" v-if="state.tip">{{ state.tip }}</span>
+                  <span v-if="state.tip" class="tip">{{ state.tip }}</span>
                 </span>
               </div>
             </div>
@@ -117,7 +117,7 @@
                   skyImgFolder.zip
                 </div>
                 <ul>
-                  <li class="pl-10 ml-24" v-for="item in state.zipRule" :key="item">
+                  <li v-for="item in state.zipRule" :key="item" class="pl-10 ml-24">
                     <span class="iconfont uinnova iconfont-picture mr-4"></span>
                     {{ item }}
                   </li>
@@ -128,13 +128,12 @@
               <el-upload
                 v-model="formData.file"
                 :multiple="false"
-                :showFileList="false"
+                :show-file-list="false"
                 :accept="accept"
-                resourceType="-1"
+                resource-type="-1"
                 :drag="true"
                 action="#"
                 :auto-upload="true"
-                :show-file-list="false"
                 :on-remove="handleRemove"
                 :http-request="uploadFile"
               />
@@ -475,7 +474,7 @@ onBeforeUnmount(() => {
       height: 200px;
       line-height: 24px;
       background: #222;
-      color: #fff;
+      color: var(--ft-color-white);
     }
   }
   .upload-zip {
@@ -520,7 +519,7 @@ onBeforeUnmount(() => {
   .remove {
     height: 20px;
     line-height: 20px;
-    color: #fff;
+    color: var(--ft-color-white);
     position: absolute;
     font-size: 16px;
     right: 5px;

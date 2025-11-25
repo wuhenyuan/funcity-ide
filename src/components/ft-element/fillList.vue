@@ -7,23 +7,23 @@
  * @FilePath: \funcity-ide\src\components\ft-element\fillList.vue
 -->
 <template>
-  <div class="fill-list-content" :style="{ width: `${width || 40}px` }" ref="fillContent">
+  <div ref="fillContent" class="fill-list-content" :style="{ width: `${width || 40}px` }">
     <div
       :class="['fill-list flex', { 'fill-list-img': markerType === 'img' }]"
       @click="handleClick"
     >
       <div
-        :class="['fill-list-item', { 'fill-list-item-img': markerType === 'img' }]"
         v-for="item in state.data"
         :key="item"
+        :class="['fill-list-item', { 'fill-list-item-img': markerType === 'img' }]"
         :style="{ background: listBgStyle(item) }"
       ></div>
       <i class="fs-12 iconfont iconfont-shangjiantou shangjiantou"></i>
     </div>
     <el-dialog
+      v-model="state.visible"
       title="设置样式"
       class="collClassify"
-      v-model="state.visible"
       width="290"
       :append-to-body="false"
       :before-close="dialogBeforeClose"
@@ -32,57 +32,57 @@
       <div class="content">
         <div class="dialog-fill-content">
           <div
-            class="dialog-fill-list flex flex-center"
             v-for="(item, index) in state.data"
             :key="item"
+            class="dialog-fill-list flex flex-center"
           >
             <template v-if="state.type === 'number'">
-              <ft-input :controls="false" v-model="item.minName" :disabled="true" />
+              <ft-input v-model="item.minName" :controls="false" :disabled="true" />
               <div class="line">-</div>
               <ft-input
+                v-model="item.maxName"
                 :controls="false"
                 :type="index === state.data.length - 1 ? 'text' : 'number'"
                 :disabled="index === state.data.length - 1"
-                v-model="item.maxName"
                 @change="handleInput(item)"
               />
             </template>
             <template v-else>
               <ft-input
+                v-model="item.label"
                 type="text"
                 :disabled="allowDelete ? false : !index"
-                v-model="item.label"
-                @change="handleInput(item)"
                 class="stringList"
+                @change="handleInput(item)"
               />
               &nbsp;
             </template>
             &nbsp;
             <ft-color-picker
               v-if="markerType === 'color'"
-              class="fill-color-picker"
               v-model="item.color"
+              class="fill-color-picker"
               format="rgb"
-              :showInput="false"
+              :show-input="false"
               @change="handleChangeColor(item)"
             />
             <!-- 图片  -->
             <template v-else>
               <div
-                class="upload-box"
-                :title="state.nameList[subIndex]"
                 v-for="(subItem, subIndex) in filterList"
                 :key="subIndex"
+                class="upload-box"
+                :title="state.nameList[subIndex]"
               >
                 <ft-upload
                   v-model="item[subItem]"
                   :multiple="false"
                   size="small"
                   :accept="['.jpg', '.jpeg', '.png']"
-                  resourceType="1"
-                  :showFileList="false"
-                  :resouceUpload="true"
-                  systemResource="[2,5]"
+                  resource-type="1"
+                  :show-file-list="false"
+                  :resouce-upload="true"
+                  system-resource="[2,5]"
                   @change="handleChangeimg(item, subItem)"
                 >
                 </ft-upload>
@@ -96,12 +96,12 @@
           </div>
         </div>
 
-        <div class="list-add flex flex-center" v-if="state.visibleAdd">
+        <div v-if="state.visibleAdd" class="list-add flex flex-center">
           <ft-input
+            v-model="state.addModel"
             class="list-add-input"
             :type="state.type === 'number' ? 'number' : 'text'"
             :controls="false"
-            v-model="state.addModel"
           />
           <i class="iconfont iconfont-xuanzhong" @click="handleAdd"></i>
           <i
@@ -109,7 +109,7 @@
             @click="cancelAdd"
           ></i>
         </div>
-        <span class="addFillContent" @click="state.visibleAdd = true" v-if="!state.visibleAdd">
+        <span v-if="!state.visibleAdd" class="addFillContent" @click="state.visibleAdd = true">
           <i class="iconfont iconfont-addIcon"></i>&nbsp;添加字段
         </span>
       </div>
@@ -169,7 +169,7 @@ const markerType = computed(() => {
   return props.markerType;
 });
 const listBgStyle = (item) => {
-  let style = item[filterList[0]];
+  let style = item[filterList.value[0]];
   if (markerType.value !== 'color') {
     const url = filterList.value.length > 1 ? item[filterList.value[1]] : item[filterList.value[0]];
     style = `url(${setMinioUrl(url)})`;
@@ -595,7 +595,7 @@ onMounted(() => {
 .shangjiantou {
   position: absolute;
   right: 3px;
-  color: #ffffff;
+  color: var(--ft-color-white);
 }
 :deep(.el-input) {
   .el-input__wrapper {

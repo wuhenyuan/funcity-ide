@@ -26,16 +26,16 @@
     >
       <!-- <template v-if="!modelData || state.showTip"> -->
       <template v-if="uploadSize === 'large'">
-        <div class="upload-tips" v-if="!modelData || state.showTip">
+        <div v-if="!modelData || state.showTip" class="upload-tips">
           <slot name="newbtn"></slot>
           <el-button v-if="showFileList" class="purple" @click.stop="resouceDialogVisible = true">
             选择素材
           </el-button>
-          <el-button class="purple" v-if="isHDR">点击上传</el-button>
+          <el-button v-if="isHDR" class="purple">点击上传</el-button>
           <i
             v-if="modelData && state.showTip"
-            @click.stop="handleRemove"
             class="remove iconfont iconfont-shanchu1"
+            @click.stop="handleRemove"
           ></i>
         </div>
       </template>
@@ -46,7 +46,7 @@
       </template>
       <!-- 显示资源 -->
       <template v-if="modelData">
-        <ft-image :url="modelData" :showTipImg="false" />
+        <ft-image :url="modelData" :show-tip-img="false" />
       </template>
     </el-upload>
     <div
@@ -57,27 +57,27 @@
       @click="handleResoceClick"
     >
       <template v-if="modelData">
-        <ft-image :url="modelData" :showTipImg="false" />
+        <ft-image :url="modelData" :show-tip-img="false" />
         <template v-if="uploadSize === 'small' && modelData && state.showTip">
-          <i @click.stop="handleRemove" class="remove iconfont iconfont-shanchu1"></i>
+          <i class="remove iconfont iconfont-shanchu1" @click.stop="handleRemove"></i>
         </template>
       </template>
-      <div class="upload-tips" v-if="showFileList && (!modelData || state.showResBotton)">
+      <div v-if="showFileList && (!modelData || state.showResBotton)" class="upload-tips">
         <i
           v-if="modelData && state.showTip"
-          @click.stop="handleRemove"
           class="remove iconfont iconfont-shanchu1"
+          @click.stop="handleRemove"
         ></i>
         <el-button class="purple" @click.stop="resouceDialogVisible = true"> 选择素材 </el-button>
       </div>
     </div>
-    <div class="bottomLabel" v-if="bottomLabel">
+    <div v-if="bottomLabel" class="bottomLabel">
       {{ bottomLabel }}
     </div>
   </div>
   <ft-dialog
-    class="resouceDialog"
     v-if="resouceDialogVisible"
+    class="resouceDialog"
     title="素材选择"
     :visible="resouceDialogVisible"
     @close="resouceDialogVisible = false"
@@ -86,8 +86,8 @@
       v-model="modelData"
       :accept="acceptType"
       :type="props.type"
-      :resourceType="resourceType"
-      :systemResouce="props.systemResouce"
+      :resource-type="resourceType"
+      :system-resouce="props.systemResouce"
       @change="handleChangeResouce"
       @close="resouceDialogVisible = false"
     />
@@ -250,7 +250,7 @@ img {
   .remove {
     height: 20px;
     line-height: 20px;
-    color: #fff;
+    color: var(--ft-color-white);
     position: absolute;
     font-size: 16px;
     right: 5px;

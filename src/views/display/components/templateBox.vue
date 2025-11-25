@@ -1,6 +1,6 @@
 <template>
   <!-- 精选模板 -->
-  <div class="selected-templates" v-if="!showMore">
+  <div v-if="!showMore" class="selected-templates">
     <div class="template-header flex flex-justify-between">
       <span class="title fs-18">精选模板</span>
       <span class="subtitle fs-14" @click="showMoreFun">
@@ -11,30 +11,30 @@
       <el-carousel height="220px" :autoplay="false">
         <el-carousel-item v-for="item in state.list" :key="item">
           <div class="template-list flex flex-justify-start">
-            <div class="main-list" v-for="key in item" :key="key.id">
+            <div v-for="key in item" :key="key.id" class="main-list">
               <div
                 class="main-list__item"
                 @mouseover="key._menu = true"
                 @mouseout="key._menu = false"
               >
                 <img
-                  class="main-list-img"
                   v-if="key.thumbnailUrl"
+                  class="main-list-img"
                   :src="setMinioUrl(key.thumbnailUrl)"
                   alt=""
                 />
-                <img class="main-list-img" v-else src="@img/bg/default_content_item.png" alt="" />
-                <div class="content__menu flex-row" v-show="key._menu">
+                <img v-else class="main-list-img" src="@img/bg/default_content_item.png" alt="" />
+                <div v-show="key._menu" class="content__menu flex-row">
                   <div
-                    class="content__btn"
                     v-if="state.userTree.includes('预览')"
+                    class="content__btn"
                     @click="handleViews(key)"
                   >
                     预览
                   </div>
                   <div
-                    class="content__btn"
                     v-if="state.userTree.includes('创建')"
+                    class="content__btn"
                     @click="handleEdits(key)"
                   >
                     创建
@@ -51,7 +51,7 @@
     </div>
   </div>
   <!-- 更多模板 -->
-  <div :class="`template-content-more  vivify ${showMore ? 'fadeInRight' : 'fadeOutRight'}`" v-else>
+  <div v-else :class="`template-content-more  vivify ${showMore ? 'fadeInRight' : 'fadeOutRight'}`">
     <div class="template-header flex flex-justify-between">
       <span class="title fs-18">更多模板</span>
       <div class="subtitle flex flex-align-between">
@@ -62,26 +62,26 @@
     </div>
     <div class="template-content">
       <div class="template-list flex flex-justify-start flex-wrap">
-        <div class="main-list" v-for="key in state.moreList" :key="key.id">
+        <div v-for="key in state.moreList" :key="key.id" class="main-list">
           <div class="main-list__item" @mouseover="key._menu = true" @mouseout="key._menu = false">
             <img
-              class="main-list-img"
               v-if="key.thumbnailUrl"
+              class="main-list-img"
               :src="setMinioUrl(key.thumbnailUrl)"
               alt=""
             />
-            <img class="main-list-img" v-else src="@img/bg/default_content_item.png" alt="" />
-            <div class="content__menu flex-row" v-show="key._menu">
+            <img v-else class="main-list-img" src="@img/bg/default_content_item.png" alt="" />
+            <div v-show="key._menu" class="content__menu flex-row">
               <div
-                class="content__btn"
                 v-if="state.userTree.includes('预览')"
+                class="content__btn"
                 @click="handleViews(key)"
               >
                 预览
               </div>
               <div
-                class="content__btn"
                 v-if="state.userTree.includes('创建')"
+                class="content__btn"
                 @click="handleEdits(key)"
               >
                 创建
@@ -95,13 +95,13 @@
       </div>
     </div>
     <el-pagination
-      @current-change="handleCurrentChange"
       :page-size="state.page.size"
       :current-page="state.page.current"
       background
       layout="total,prev, pager, next"
       :total="state.page.total"
       class="flex-center"
+      @current-change="handleCurrentChange"
     />
   </div>
 </template>
@@ -238,12 +238,12 @@ onMounted(() => {
   :deep(.el-button) {
     border-radius: 4px;
     border: none;
-    color: #fff;
+    color: var(--ft-color-white);
     padding: 0;
     padding: 0 20px;
     border: 1px solid #393b4a;
     &:hover {
-      color: #fff;
+      color: var(--ft-color-white);
     }
   }
 }
@@ -343,13 +343,13 @@ onMounted(() => {
   }
   .el-table {
     .cell {
-      color: var(--white-color);
+      color: var(--ft-color-white);
     }
     span[data-status='0'] {
       padding: 5px 10px;
       background: #ff5500;
       border-radius: 6px;
-      color: var(--white-color);
+      color: var(--ft-color-white);
       cursor: default;
     }
   }
@@ -389,14 +389,14 @@ onMounted(() => {
     margin: 0 5px;
     border-radius: 4px 4px 4px 4px;
     background-image: linear-gradient(180deg, #8b58e7, #642cff);
-    color: #fff;
+    color: var(--ft-color-white);
     cursor: pointer;
   }
   .content__view {
     position: absolute;
     top: 70%;
     span {
-      color: #fff;
+      color: var(--ft-color-white);
       margin-right: 10px;
       cursor: pointer;
       position: relative;

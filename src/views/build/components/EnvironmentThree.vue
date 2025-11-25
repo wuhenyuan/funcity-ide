@@ -10,18 +10,18 @@
   <el-tabs v-model="state.sceneActiveTabs">
     <ft-collapse-item
       title="灯光"
-      :isSeriesTabs="true"
+      :is-series-tabs="true"
       type="dataSeries"
       @handleSeries="handleLights"
     >
       <ft-series-tabs
+        ref="lightSeriesTabs"
+        :option="state.lightsTabsName"
         @tabClick="handleLightTabClick"
         @change="state.lightsTabs = $event"
-        :option="state.lightsTabsName"
-        ref="lightSeriesTabs"
       ></ft-series-tabs>
       <template v-if="state.lights.length">
-        <div class="light-list" v-for="(item, index) in state.lightsTabsName" :key="index">
+        <div v-for="(item, index) in state.lightsTabsName" :key="index" class="light-list">
           <template v-if="state.lightsTabs === item">
             <el-form-item label="启用">
               <el-checkbox
@@ -30,8 +30,8 @@
               ></el-checkbox>
             </el-form-item>
             <el-form-item
-              label="开启辅助"
               v-if="['spotLight', 'directionalLight'].includes(state.lights[index].type)"
+              label="开启辅助"
             >
               <el-checkbox
                 v-model="state.lights[index].isHelper"
@@ -52,7 +52,7 @@
                 :max="state.lights[index].type === 'spotLight' ? 5000000 : 50"
                 :step="0.1"
                 type="input"
-                showInput
+                show-input
                 @change="handleChange('lights', 'intensity', state.lights[index], `灯光-强度`)"
               >
               </ft-slider-input>
@@ -62,7 +62,7 @@
                 <ft-color-picker
                   v-model="state.lights[index].skyColor"
                   format="rgb"
-                  showInput
+                  show-input
                   @change="handleChange('lights', 'skyColor', state.lights[index], `灯光-天空颜色`)"
                 />
               </el-form-item>
@@ -70,26 +70,26 @@
                 <ft-color-picker
                   v-model="state.lights[index].groundColor"
                   format="rgb"
-                  showInput
+                  show-input
                   @change="
                     handleChange('lights', 'groundColor', state.lights[index], `灯光-地面颜色`)
                   "
                 />
               </el-form-item>
             </template>
-            <el-form-item label="颜色" v-else>
+            <el-form-item v-else label="颜色">
               <ft-color-picker
                 v-model="state.lights[index].color"
                 format="rgb"
-                showInput
+                show-input
                 @change="handleChange('lights', 'color', state.lights[index], `灯光-颜色`)"
               />
             </el-form-item>
             <template v-if="!['ambientLight', 'hemiLight'].includes(state.lights[index].type)">
               <el-form-item label="距离">
                 <ft-input
-                  type="number"
                   v-model="state.lights[index].distance"
+                  type="number"
                   :controls="false"
                   @change="handleChange('lights', 'distance', state.lights[index], `灯光-距离`)"
                 ></ft-input>
@@ -100,7 +100,7 @@
                     v-model="state.lights[index].rotateY"
                     :min="-180"
                     :max="180"
-                    showInput
+                    show-input
                     @change="handleChange('lights', 'rotateY', state.lights[index], `灯光-旋转角`)"
                   >
                   </ft-slider-input>
@@ -110,7 +110,7 @@
                     v-model="state.lights[index].rotateX"
                     :min="-90"
                     :max="90"
-                    showInput
+                    show-input
                     @change="handleChange('lights', 'rotateX', state.lights[index], `灯光-俯仰角`)"
                   >
                   </ft-slider-input>
@@ -122,7 +122,7 @@
                     v-model="state.lights[index].angle"
                     :min="0"
                     :max="90"
-                    showInput
+                    show-input
                     @change="handleChange('lights', 'angle', state.lights[index], `灯光-最大范围`)"
                   >
                   </ft-slider-input>
@@ -130,13 +130,13 @@
               </template>
               <template v-if="['pointLight', 'spotLight'].includes(state.lights[index].type)">
                 <ft-collapse-item name="起点位置" title="起点位置">
-                  <el-form-item :label="value" v-for="(value, i) in state.positionLabel" :key="i">
+                  <el-form-item v-for="(value, i) in state.positionLabel" :key="i" :label="value">
                     <div class="flex flex-center-between">
                       <ft-input
-                        type="number"
                         v-model="state.lights[index].position[i]"
+                        type="number"
                         :controls="false"
-                        showInput
+                        show-input
                         @change="
                           handleChange(
                             'lights',
@@ -152,12 +152,12 @@
               </template>
               <template v-if="state.lights[index].type !== 'pointLight'">
                 <ft-collapse-item name="焦点位置" title="焦点位置">
-                  <el-form-item :label="value" v-for="(value, i) in state.positionLabel" :key="i">
+                  <el-form-item v-for="(value, i) in state.positionLabel" :key="i" :label="value">
                     <ft-input
+                      v-model="state.lights[index].target[i]"
                       type="number"
                       :controls="false"
-                      showInput
-                      v-model="state.lights[index].target[i]"
+                      show-input
                       @change="
                         handleChange(
                           'lights',
@@ -182,19 +182,19 @@
               </template>
               <div class="second_collapse">
                 <ft-collapse-item
-                  title="阴影"
-                  :isDisabled="true"
                   v-model:disabled="state.lights[index].isCastShadow"
-                  switchShow
+                  title="阴影"
+                  :is-disabled="true"
+                  switch-show
                   @change="handleChange('lights', 'isCastShadow', state.lights[index], `灯光-阴影`)"
                 >
                   <el-form-item
-                    label="范围尺寸"
                     v-if="state.lights[index].type === 'directionalLight'"
+                    label="范围尺寸"
                   >
                     <ft-input
-                      type="number"
                       v-model="state.lights[index].shadowArea"
+                      type="number"
                       :controls="false"
                       @change="
                         handleChange('lights', 'shadowArea', state.lights[index], `灯光-范围尺寸`)
@@ -203,8 +203,8 @@
                   </el-form-item>
                   <el-form-item label="偏移">
                     <ft-input
-                      type="number"
                       v-model="state.lights[index].bias"
+                      type="number"
                       :controls="false"
                       @change="handleChange('lights', 'bias', state.lights[index], `灯光-偏移`)"
                     ></ft-input>
@@ -219,8 +219,8 @@
                   <template v-if="state.lights[index].type === 'spotLight'">
                     <el-form-item label="聚焦">
                       <ft-input
-                        type="number"
                         v-model="state.lights[index].focus"
+                        type="number"
                         :controls="false"
                         @change="handleChange('lights', 'focus', state.lights[index], `灯光-聚焦`)"
                       ></ft-input>
@@ -228,8 +228,8 @@
                   </template>
                   <el-form-item label="半径">
                     <ft-input
-                      type="number"
                       v-model="state.lights[index].radius"
+                      type="number"
                       :controls="false"
                       @change="handleChange('lights', 'radius', state.lights[index], `灯光-半径`)"
                     ></ft-input>
@@ -244,33 +244,33 @@
     <div v-for="subItem in sceneForm" :key="subItem.name">
       <ft-collapse-item
         v-if="subItem.type === 'collapse'"
-        :title="subItem.name"
-        :isDisabled="subItem.disabled"
         v-model:disabled="state[subItem.model].enable"
-        switchShow
+        :title="subItem.name"
+        :is-disabled="subItem.disabled"
+        switch-show
         @handleVisible="handleSceneChange(subItem, { model: subItem.subModel })"
       >
-        <div class="form-item-list" v-for="config in subItem.config" :key="config.name">
-          <el-form-item :label="config.name" v-if="getConcatResult(config, subItem)">
+        <div v-for="config in subItem.config" :key="config.name" class="form-item-list">
+          <el-form-item v-if="getConcatResult(config, subItem)" :label="config.name">
             <ft-color-picker
               v-if="config.type === 'color'"
               v-model="state[subItem.model][config.model]"
               :format="config.format"
-              showInput
+              show-input
               @change="handleSceneChange(subItem, config)"
             />
             <ftSliderInput
               v-if="config.type === `slider-input`"
+              v-model="state[subItem.model][config.model]"
               :min="config.min"
               :max="config.max"
               :step="config.step"
-              showInput
-              v-model="state[subItem.model][config.model]"
+              show-input
               @change="handleSceneChange(subItem, config)"
             />
             <el-select
-              v-model="state[subItem.model][config.model]"
               v-if="config.type === 'select'"
+              v-model="state[subItem.model][config.model]"
               @change="handleSceneChange(subItem, config)"
             >
               <el-option
@@ -285,11 +285,11 @@
                 <ft-upload
                   v-model="state[subItem.model][config.model]"
                   :multiple="false"
-                  :showFileList="config.showFileList || false"
+                  :show-file-list="config.showFileList || false"
                   :accept="config.accept"
-                  :resourceType="config.resourceType"
-                  :resouceUpload="config.resouceUpload"
-                  :systemResouce="[2, 5, 6]"
+                  :resource-type="config.resourceType"
+                  :resouce-upload="config.resouceUpload"
+                  :system-resouce="[2, 5, 6]"
                   @change="handleSceneChange(subItem, config)"
                 />
               </div>
@@ -299,7 +299,7 @@
       </ft-collapse-item>
     </div>
     <ft-collapse-item title="天空类型">
-      <el-tabs class="sky-tabs" v-model="state.skyType" @tab-click="handleSkyTypeTabClick">
+      <el-tabs v-model="state.skyType" class="sky-tabs" @tab-click="handleSkyTypeTabClick">
         <el-tab-pane label="动态天空" name="skyCloud">
           <ft-collapse-item title="色调映射">
             <el-form-item label="类型">
@@ -323,7 +323,7 @@
                 :max="30"
                 :step="0.01"
                 type="input"
-                showInput
+                show-input
                 @change="
                   handleChange(
                     'atmosphere',
@@ -343,7 +343,7 @@
                 :max="365"
                 :step="1"
                 type="input"
-                showInput
+                show-input
                 @change="
                   handleChange(
                     'atmosphere',
@@ -361,7 +361,7 @@
                 :max="24"
                 :step="0.1"
                 type="input"
-                showInput
+                show-input
                 @change="
                   handleChange(
                     'atmosphere',
@@ -374,10 +374,10 @@
             </el-form-item>
           </ft-collapse-item>
           <ft-collapse-item
-            title="动画"
-            :isDisabled="true"
             v-model:disabled="state.atmosphere.enabledAnimation"
-            switchShow
+            title="动画"
+            switch-show
+            :is-disabled="true"
             @change="
               handleChange(
                 'atmosphere',
@@ -394,7 +394,7 @@
                 :max="1"
                 :step="0.01"
                 type="input"
-                showInput
+                show-input
                 @change="
                   handleChange('atmosphere', 'speed', state.atmosphere.speed, `动态天空-速度`)
                 "
@@ -417,7 +417,7 @@
                 :max="1"
                 :step="0.01"
                 type="input"
-                showInput
+                show-input
                 @change="handleChange('skyCloud', 'coverage', state.skyCloud, `动态天空-云层密度`)"
               />
             </el-form-item>
@@ -429,7 +429,7 @@
                 :max="500"
                 :step="1"
                 type="input"
-                showInput
+                show-input
                 @change="handleChange('skyCloud', 'speed', state.skyCloud, `动态天空-云层风速`)"
               />
             </el-form-item>
@@ -441,25 +441,25 @@
                 :max="360"
                 :step="1"
                 type="input"
-                showInput
+                show-input
                 @change="handleChange('skyCloud', 'angle', state.skyCloud, `动态天空-云层风向`)"
               />
             </el-form-item>
             <ft-collapse-item title="云层" class="cloud-layer-collapse">
               <ft-series-tabs
+                ref="cloudLayerSeriesTabs"
+                :option="state.cloudLayerTabsName"
+                :tabs-box-width="204"
+                class="cloud-layer-tabs"
                 @tabClick="handleCloudLayerTabClick"
                 @change="state.cloudLayerTabs = $event"
-                :option="state.cloudLayerTabsName"
-                :tabsBoxWidth="204"
-                ref="cloudLayerSeriesTabs"
-                class="cloud-layer-tabs"
               ></ft-series-tabs>
 
               <template v-if="state.skyCloud.cloudLayer.length > 0">
                 <div
-                  class="cloud-list"
                   v-for="(item, index) in state.cloudLayerTabsName"
                   :key="index"
+                  class="cloud-list"
                 >
                   <template v-if="state.cloudLayerTabs === item">
                     <el-form-item label="启用">
@@ -497,7 +497,7 @@
                         :max="10000"
                         :step="100"
                         type="input"
-                        showInput
+                        show-input
                         @change="
                           handleChange(
                             `skyCloud`,
@@ -515,7 +515,7 @@
                         :max="2000"
                         :step="50"
                         type="input"
-                        showInput
+                        show-input
                         @change="
                           handleChange(
                             `skyCloud`,
@@ -570,18 +570,18 @@
               v-if="state.skyBox.backgroundType === '颜色'"
               v-model="state.skyBox.backgroundColor"
               :format="rgb"
-              showInput
+              show-input
               @change="handleChange('skyBox', 'backgroundColor', state.skyBox, '天空盒-背景样式')"
             />
-            <div class="upload-box" v-else>
+            <div v-else class="upload-box">
               <ft-upload
                 v-model="state.skyBox.backgroundUrl"
                 :multiple="false"
-                :showFileList="true"
+                :show-file-list="true"
                 accept="[.zip]"
-                :resourceType="5"
-                :resouceUpload="true"
-                :systemResouce="[2, 5, 6]"
+                :resource-type="5"
+                :resouce-upload="true"
+                :system-resouce="[2, 5, 6]"
                 @change="handleChange('skyBox', 'backgroundUrl', state.skyBox, '天空盒-背景样式')"
               />
             </div>
@@ -1055,7 +1055,7 @@ onMounted(() => {
     cursor: pointer;
   }
   .active {
-    color: #fff;
+    color: var(--ft-color-white);
     background-image: var(--system-linear-color);
   }
 }

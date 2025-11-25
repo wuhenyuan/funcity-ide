@@ -7,10 +7,10 @@
  * @FilePath: \funcity-ide\src\views\view\index.vue
 -->
 <template>
-  <div class="cityView" id="cityView" ref="cityView">
-    <canvas ref="maptalkcanvas" id="maptalkcanvas" class="maptalks-canvas"></canvas>
+  <div id="cityView" ref="cityView" class="cityView">
+    <canvas id="maptalkcanvas" ref="maptalkcanvas" class="maptalks-canvas"></canvas>
   </div>
-  <div class="mapInfo flex flex-center" v-if="state.mapCenter">
+  <div v-if="state.mapCenter" class="mapInfo flex flex-center">
     <div class="lot">经度：{{ state.mapCenter.center[0] }}</div>
     <div class="lat">纬度：{{ state.mapCenter.center[1] }}</div>
     <div class="pitch">俯仰角：{{ state.mapCenter.pitch.toFixed(2) }}</div>
@@ -23,11 +23,11 @@
     >
       {{ state.activeStateName }}
     </div>
-    <div class="state-list" v-if="state.showList">
+    <div v-if="state.showList" class="state-list">
       <div
-        :class="`list-item ${item.label === state.activeStateName ? 'active' : ''}`"
         v-for="item in state.stateList"
         :key="item.id"
+        :class="`list-item ${item.label === state.activeStateName ? 'active' : ''}`"
         @click="handleChange(item)"
       >
         {{ item.label }}
@@ -38,7 +38,7 @@
 
 <script>
 export default {
-  name: 'frontopCloud',
+  name: 'FrontopCloud',
   props: {
     option: {
       type: Object,
@@ -62,6 +62,13 @@ export default {
         id: null
       }
     };
+  },
+  mounted() {
+    window.loading.showLoading({ progress: 1 });
+    this.$nextTick(() => {
+      // 获取场景配置
+      this.initData(this.option.scenes || this.option);
+    });
   },
   methods: {
     /**
@@ -180,13 +187,6 @@ export default {
         this.cityMap.switchSceneById(this.state.activeState);
       }
     }
-  },
-  mounted() {
-    window.loading.showLoading({ progress: 1 });
-    this.$nextTick(() => {
-      // 获取场景配置
-      this.initData(this.option.scenes || this.option);
-    });
   }
 };
 </script>
@@ -293,7 +293,7 @@ export default {
 
 .state-select .state-list .list-item.active {
   background: linear-gradient(180deg, #8b58e7 0%, #642cff 100%);
-  color: #fff;
+  color: var(--ft-color-white);
 }
 
 .state-select .state-list .list-item:hover {

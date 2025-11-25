@@ -42,7 +42,7 @@ export default {
   align-items: center;
   justify-content: center;
   text-align: center;
-  color: #ffffff;
+  color: var(--ft-color-white);
   font-family: Source Han Sans CN-Normal, Source Han Sans CN;
   background-color: #181a24;
   .content-bg,
@@ -87,14 +87,14 @@ export default {
     .action {
       width: 100px;
       cursor: pointer;
-      color: #000000;
+      color: var(--ft-color-black);
       border: 1px solid;
       padding: 5px 5px;
       letter-spacing: 1px;
       border-radius: 20px;
       margin: 0 auto;
       transition: transform 0.25s ease-in-out;
-      background-color: #ffffff;
+      background-color: var(--ft-color-white);
       &:hover {
         // background-image: linear-gradient(180deg, #8b58e7, #642CFF);
         transform: scale(1.05);

@@ -7,20 +7,20 @@
  * @FilePath: \funcity-ide\src\views\view\index.vue
 -->
 <template>
-  <div class="shareScreenBox" v-if="state.loading">
+  <div v-if="state.loading" class="shareScreenBox">
     <template v-if="state.hasPassword">
       <div class="release-mark flex flex-column flex-center">
         <!-- <div class="password-container"> -->
         <div class="title fs-12">已打开密码保护，请输入密码</div>
         <div class="flex">
-          <ft-input type="password" v-model="state.password"></ft-input>
+          <ft-input v-model="state.password" type="password"></ft-input>
           <el-button type="primary" @click="handleSubmit">确认</el-button>
           <!-- </div> -->
         </div>
       </div>
     </template>
     <template v-else>
-      <viewIndex :hasPassword="state.hasPassword" :password="state.password"></viewIndex>
+      <viewIndex :has-password="state.hasPassword" :password="state.password"></viewIndex>
     </template>
   </div>
 </template>
@@ -29,6 +29,7 @@
 import viewIndex from '@/views/view/index.vue';
 import { ElMessage } from 'element-plus';
 import { nextTick, onMounted, reactive } from 'vue';
+// eslint-disable-next-line import/no-cycle
 import { getOpenCheck } from '@/api/visual';
 import { useRouter } from 'vue-router';
 // import { useStore } from 'vuex';
@@ -90,7 +91,7 @@ onMounted(() => {
   .release-mark {
     width: 100%;
     height: 100%;
-    color: #ffffff;
+    color: var(--ft-color-white);
     text-align: left;
     background-color: #181a24;
     & > div {
@@ -103,7 +104,7 @@ onMounted(() => {
     }
     :deep(.el-button) {
       border-radius: 6px;
-      color: #fff;
+      color: var(--ft-color-white);
       padding: 7px 20px;
       border-color: var(--system-color);
       background-image: var(--system-linear-color);

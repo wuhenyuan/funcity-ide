@@ -197,16 +197,7 @@
   @include flex-align-start();
   @include flex-justify-start();
 }
-// 文字
-.text-left {
-  text-align: left;
-}
-.text-right {
-  text-align: right;
-}
-.text-center {
-  text-align: center;
-}
+
 .flex-100 {
   flex: 1 0 100%;
 }

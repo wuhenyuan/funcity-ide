@@ -22,21 +22,21 @@
       </el-form-item>
       <el-form-item label="数据源地址" :rules="rules.isRequired">
         <el-input
-          type="textarea"
           v-model="vectorSlice.urlTemplate"
+          type="textarea"
           placeholder="请输入数据源地址"
           :disabled="vectorSlice.dataSource != '自定义矢量底图服务'"
         ></el-input>
       </el-form-item>
       <el-form-item
+        v-if="vectorSlice.dataSource === 'mapbox矢量底图服务'"
         label="token"
         :rules="rules.isRequired"
-        v-if="vectorSlice.dataSource === 'mapbox矢量底图服务'"
       >
         <el-input v-model="vectorSlice.token" placeholder="请输入token"></el-input>
       </el-form-item>
     </template>
-    <div class="checkData" v-else>
+    <div v-else class="checkData">
       请选择数据
       <el-button @click="handleCheckAll">全选</el-button>
       <el-checkbox-group v-model="vectorSlice.checkData" :indeterminate="state.isIndeterminate">
@@ -46,7 +46,7 @@
   </el-form>
   <div class="form-footer">
     <el-button type="purpole" @click="handleStep">{{ state.step }}</el-button>
-    <el-button type="primary" v-if="state.step === '上一步'" @click="handleSubmit">确认</el-button>
+    <el-button v-if="state.step === '上一步'" type="primary" @click="handleSubmit">确认</el-button>
   </div>
 </template>
 
@@ -116,6 +116,6 @@ watch(
 }
 :deep(.el-checkbox) {
   width: 20%;
-  color: var(--white-color);
+  color: var(--ft-color-white);
 }
 </style>

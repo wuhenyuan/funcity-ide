@@ -10,34 +10,34 @@
   <div class="resouce-container">
     <div class="header flex">
       <div
-        :class="[`header-item`, { active: item.id === state.activeHeader }]"
         v-for="item in state.headerData"
         :key="item"
+        :class="[`header-item`, { active: item.id === state.activeHeader }]"
         @click="handleChangeTab(item)"
       >
         {{ item.name }}
       </div>
       <div class="tools flex flex-center">
         <ft-sidenav
+          v-model="state.time"
           label="时间"
           :active="true"
           :data="[1, 2]"
-          v-model="state.time"
           @change="getAssetDetailList(1)"
         />
         <ft-select
           v-if="state.activeHeader === 1"
+          v-model="state.customResourceType"
           style="width: auto; margin-right: 10px"
           :dic="state.customResourceTypeList"
-          v-model="state.customResourceType"
           @change="getAssetDetailList(1)"
         ></ft-select>
         <el-input
           v-model="state.search"
           placeholder="输入关键字搜索"
           prefix="<span class='iconfont fs-14 iconfont-sousuo'></span>"
-          @change="getAssetDetailList(1)"
           :clearable="true"
+          @change="getAssetDetailList(1)"
         >
           <template #suffix>
             <span class="iconfont iconfont-sousuo fs-14"></span>
@@ -50,22 +50,23 @@
       <div class="menu-background-asset">
         <div :class="`menu ${props.isAddLayer ? 'menu-is-add-layer' : ''}`">
           <div
-            @click.stop="handleClickMenu(item)"
+            v-for="item in state.headerData[state.activeHeader].list"
+            :key="item.id"
             :class="[
               `menu-list`,
               { active: state.menuActive === item.id || state.menuActive?.id === item.id }
             ]"
-            v-for="item in state.headerData[state.activeHeader].list"
-            :key="item.id"
             :title="item.label"
+            @click.stop="handleClickMenu(item)"
           >
             <div class="menu-label text-overflow">
               <span class="iconfont iconfont-folder-close fs-12"></span>
               {{ item.label || item.name }}
             </div>
-            <div class="subMenu" v-if="item.list">
+            <div v-if="item.list" class="subMenu">
               <div
-                @click.stop="handleClickMenu(subItem)"
+                v-for="subItem in item.list"
+                :key="subItem.id"
                 :class="[
                   `subMenu-list text-overflow`,
                   {
@@ -74,8 +75,7 @@
                       state.menuActive?.id === `${subItem.id}`
                   }
                 ]"
-                v-for="subItem in item.list"
-                :key="subItem.id"
+                @click.stop="handleClickMenu(subItem)"
               >
                 <span class="iconfont iconfont-folder-close fs-12"></span>
                 {{ subItem.label || subItem.name }}
@@ -83,7 +83,7 @@
             </div>
           </div>
         </div>
-        <div class="user-asset" v-if="!props.isAddLayer">
+        <div v-if="!props.isAddLayer" class="user-asset">
           <i class="iconfont iconfont-rongliang" />
           <span>
             {{ store.state.active.userAssetSize?.useSize }}
@@ -93,35 +93,35 @@
         </div>
       </div>
       <!-- 右侧列表 -->
-      <div class="content" v-loading="state.loading">
+      <div v-loading="state.loading" class="content">
         <div class="content-card">
           <div class="img-list flex flex-wrap">
             <div
+              v-if="state.activeHeader === 1"
               class="upload-box"
               @click="(state.showUploadResouce = true), (state.visible = true)"
-              v-if="state.activeHeader === 1"
             >
               <img :src="state.uploadImg" alt="" />
               <span class="upload-text">上传本应用资产</span>
             </div>
             <ft-image
-              :class="[`img-item`, { active: state.chooseImg.id === item.id }]"
               v-for="item in state.menuData"
               :key="item"
-              :fullInfo="item"
-              :isAddDialog="true"
+              :class="[`img-item`, { active: state.chooseImg.id === item.id }]"
+              :full-info="item"
+              :is-add-dialog="true"
+              :choose-i-d="state.chooseImg.id"
+              :data="item"
+              :resource-type="state.activeHeader"
+              :url="getUrlKey(item)"
+              :name="item.name || item.label"
+              :file-name="item.fileName"
               @click="handleChoose(item)"
+              :time="item.updatedTime"
               @dblclick="handleSetModel(item)"
               @handle-copy="handleChangeInfo(item, 'copy')"
               @handle-delete="handleChangeInfo(item, 'delete')"
               @handle-edit="handleSave"
-              :chooseID="state.chooseImg.id"
-              :data="item"
-              :resourceType="state.activeHeader"
-              :url="getUrlKey(item)"
-              :name="item.name || item.label"
-              :fileName="item.fileName"
-              :time="item.updatedTime"
             />
           </div>
         </div>
@@ -131,20 +131,20 @@
             background
             layout="prev, pager, next"
             :page-size="state.pageQuery.pageSize"
-            @current-change="getAssetDetailList"
             :total="state.pageQuery.pageTotal"
             :current-page="state.pageQuery.current"
+            @current-change="getAssetDetailList"
           />
         </div>
       </div>
     </div>
   </div>
   <uploadResouce
-    @close="state.visible = false"
     v-if="state.showUploadResouce && state.visible"
     v-model="state.showUploadResouce"
-    :formInfo="formData"
-    :resourceType="resourceType"
+    :form-info="formData"
+    :resource-type="resourceType"
+    @close="state.visible = false"
   />
 </template>
 
@@ -656,7 +656,7 @@ onMounted(() => {
     width: 101px;
     cursor: pointer;
     &.active {
-      color: #ffffff !important;
+      color: var(--ft-color-white) !important;
       background: rgba(80, 84, 99, 0.8) !important;
       position: relative;
       &::after {
@@ -728,19 +728,19 @@ onMounted(() => {
       .menu-label {
         padding: 0 12px !important;
         &:hover {
-          color: var(--white-color);
+          color: var(--ft-color-white);
         }
       }
 
       &.active .menu-label {
-        color: var(--white-color);
+        color: var(--ft-color-white);
         background: var(--system-linear-color);
       }
     }
     .subMenu-list {
       padding-left: 24px;
       &.active {
-        color: var(--white-color);
+        color: var(--ft-color-white);
         background: var(--system-linear-color);
       }
     }
@@ -783,7 +783,7 @@ onMounted(() => {
       img {
         width: 100%;
         height: 100%;
-        background: #000;
+        background: var(--ft-color-black);
         object-fit: contain;
       }
       .upload-text {

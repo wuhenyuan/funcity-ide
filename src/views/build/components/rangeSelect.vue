@@ -7,17 +7,19 @@
       ></span>
     </div>
     <!-- 下拉 -->
-    <div class="range-drop-down vivify pullDown" v-if="state.dropVisible">
+    <div v-if="state.dropVisible" class="range-drop-down vivify pullDown">
       <ft-input
         v-model="state.searchContent"
-        @change="handleSearch"
         :prefix="state.prefixIcon"
         placeholde="搜索区域"
         :clearable="true"
+        @change="handleSearch"
       />
       <!-- 热门城市  存在已选中城市 其他城市置灰-->
       <div class="hotCities flex flex-wrap">
         <div
+          v-for="item in state.hotCity"
+          :key="item"
           :class="[
             `cityItem`,
             {
@@ -25,22 +27,20 @@
               notActive: state.selectCityCode && state.selectCityCode !== item.code
             }
           ]"
-          v-for="item in state.hotCity"
-          :key="item"
         >
           <span class="cityItem-label" @click.stop="handleHotCity(item, $event)">
             {{ item.name }}
           </span>
           <div
-            class="city-counties flex flex-wrap range-dialog"
             v-if="state.activeHotCity === item.name"
+            class="city-counties flex flex-wrap range-dialog"
           >
             <div class="angle"></div>
             <div
-              :class="[`counties-item`, { active: isActiveCounties(subItem) }]"
-              @click.stop="handleHotCounties(subItem)"
               v-for="subItem in item.properties"
               :key="subItem"
+              :class="[`counties-item`, { active: isActiveCounties(subItem) }]"
+              @click.stop="handleHotCounties(subItem)"
             >
               {{ trim(subItem.name) }}
             </div>
@@ -49,9 +49,9 @@
       </div>
       <div class="custom-tabs flex">
         <div
-          :class="[`tabs-item`, { active: state.activeTab === index }]"
           v-for="(item, index) in state.tabsData"
           :key="item"
+          :class="[`tabs-item`, { active: state.activeTab === index }]"
           @click.stop="state.activeTab = index"
         >
           {{ item.label }}
@@ -60,28 +60,28 @@
       <div class="city-selector">
         <div class="city-index flex flex-wrap">
           <div
-            class="item item-index"
             v-for="item in initCityData"
             :key="item"
+            class="item item-index"
             @click.stop="handleLetter(item.name)"
           >
             {{ item.name }}
           </div>
         </div>
         <div id="groupedCitiesWrapper" class="city-wrapper thing-scroll">
-          <div class="row flex" :id="`row${item.name}`" v-for="item in initCityData" :key="item">
+          <div v-for="item in initCityData" :id="`row${item.name}`" :key="item" class="row flex">
             <div class="name letter fs-24">{{ item.name }}</div>
             <div class="content">
               <div
-                class="province province-item flex flex-wrap"
                 v-for="subItem in item.children"
                 :key="subItem"
+                class="province province-item flex flex-wrap"
               >
                 <div class="province-name">{{ subItem.name }}:</div>
                 <div
-                  class="city city-item flex flex-wrap"
                   v-for="city in subItem.children"
                   :key="city"
+                  class="city city-item flex flex-wrap"
                 >
                   <div
                     :class="[
@@ -98,23 +98,23 @@
                     {{ city.name }}
                   </div>
                   <div
-                    :class="[
-                      `city-contents flex flex-wrap  range-dialog vivify pullRight`,
-                      {
-                        cityContentActive: state.activeCity === city.name
-                      }
-                    ]"
                     v-if="
                       state.activeCity === city.name &&
                       (state.selectCityCode
                         ? Number(state.selectCityCode) === Number(city.code)
                         : true)
                     "
+                    :class="[
+                      `city-contents flex flex-wrap  range-dialog vivify pullRight`,
+                      {
+                        cityContentActive: state.activeCity === city.name
+                      }
+                    ]"
                   >
                     <div
-                      :class="[`item`, { active: isActiveCounties(subCity) }]"
                       v-for="subCity in state.cityWrapper"
                       :key="subCity"
+                      :class="[`item`, { active: isActiveCounties(subCity) }]"
                       @click.stop="handleHotCounties(subCity)"
                     >
                       {{ trim(subCity.name) }}
@@ -136,9 +136,9 @@
             <div class="ranges-total flex flex-wrap">
               <div class="ranges-list-container flex flex-wrap">
                 <div
-                  class="ranges-item"
                   v-for="(item, index) in state.activeHotProperties"
                   :key="item"
+                  class="ranges-item"
                 >
                   {{ trim(item.name) }}
                   <i
@@ -150,7 +150,7 @@
             </div>
           </template>
 
-          <div class="ranges-current" v-else>
+          <div v-else class="ranges-current">
             <p class="total-num-empty">
               <span>请在上方选择所需区域</span>
             </p>
@@ -463,7 +463,7 @@ onMounted(() => {
   position: fixed;
   left: 320px;
   top: 80px;
-  color: var(--white-color);
+  color: var(--ft-color-white);
   max-width: 360px;
   transition: all 0.5s ease;
   & > * {
@@ -489,7 +489,7 @@ onMounted(() => {
     .range-select {
       flex-shrink: 0;
       height: 34px;
-      color: #fff;
+      color: var(--ft-color-white);
       font-size: 16px;
       text-decoration: none;
       .range-choose-container {
@@ -575,7 +575,7 @@ onMounted(() => {
             cursor: pointer;
             border-bottom: 1px solid transparent;
             &:hover {
-              color: var(--white-color);
+              color: var(--ft-color-white);
             }
             &.active {
               color: var(--system-color);
@@ -615,7 +615,7 @@ onMounted(() => {
     justify-content: center;
     font-size: 12px;
     font-weight: 400;
-    color: #fff;
+    color: var(--ft-color-white);
     line-height: 17px;
     cursor: pointer;
   }
@@ -649,7 +649,7 @@ onMounted(() => {
       .city {
         font-size: 12px;
         font-weight: 300;
-        color: var(--white-color);
+        color: var(--ft-color-white);
         transition: all 0.3s;
         display: flex;
         flex-direction: column;
@@ -752,7 +752,7 @@ onMounted(() => {
         opacity: 0.3;
         font-weight: 400;
         font-size: 12px;
-        color: #fff;
+        color: var(--ft-color-white);
         letter-spacing: 0;
         text-align: center;
       }
