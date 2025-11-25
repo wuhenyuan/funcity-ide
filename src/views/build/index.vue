@@ -33,11 +33,7 @@
         :style="{ left: state.layerDrawer ? '320px' : '20px' }"
         @click="handleRangeClick"
       />
-      <mapControl
-        :target-map="state.targetMap"
-        :bearing="bearing"
-        :is-show-right="state.propertyDrawer"
-      />
+      <mapControl :bearing="bearing" :is-show-right="state.propertyDrawer" />
       <div v-if="state.mapCenter" class="mapInfo flex flex-center">
         <div class="lot">经度：{{ state.mapCenter.center[0] }}</div>
         <div class="lat">纬度：{{ state.mapCenter.center[1] }}</div>
@@ -71,20 +67,26 @@
               </div>
             </template>
             <!-- 场景效果 -->
-            <EnvironmentThree
-              v-if="state.activeName === 'EnvironmentThree' && state.envData"
+            <EnvironmentThreeV3
+              v-if="state.activeName === 'EnvironmentThree' && state.envData && isv3"
               :module-id="state.id"
               :env-data="state.envData"
               :data="state.environment"
-            ></EnvironmentThree>
+            />
             <!-- 全局设置 -->
+            <EnvironmentThree
+              v-if="state.activeName === 'EnvironmentThree' && state.envData && !isv3"
+              :module-id="state.id"
+              :env-data="state.envData"
+              :data="state.environment"
+            />
+            <!-- 图层设置 -->
             <environmentCom
-              v-if="state.activeName === 'Environment' && state.envData"
+              v-if="state.activeName === 'Environment' && state.envData && !isv3"
               :module-id="state.id"
               :env-data="state.envData"
               :data="state.maptalksMap"
-            ></environmentCom>
-            <!-- 图层设置 -->
+            />
             <template v-if="state.activeName === 'Rendering' && state.layerConfig">
               <div class="layer-name fs-14">
                 {{ state.layerConfig.name }}<br />
@@ -143,8 +145,9 @@ import { ElMessage, ElMessageBox } from 'element-plus';
 import layerDrawer from '@/views/build/components/layerDrawer.vue';
 import layerDialog from '@/components/layer/layerDialog.vue';
 import beginnerGuide from '@/components/layer/beginnerGuide.vue';
-import environmentCom from '@/views/build/components/environment.vue';
-import EnvironmentThree from '@/views/build/components/EnvironmentThree.vue';
+// import environmentCom from '@/views/build/components/environment.vue';
+// import EnvironmentThree from '@/views/build/components/EnvironmentThree.vue';
+import EnvironmentThreeV3 from '@/views/build/components/EnvironmentThreeV3.vue';
 import mapTop from '@/views/build/components/mapTop.vue';
 import rangeSelect from '@/views/build/components/rangeSelect.vue';
 import layerConfig from '@/views/build/components/layerConfig.vue';
@@ -169,7 +172,7 @@ import { formatDate, uuid, mergeData } from '@/utils/util';
 import { downloadBase64Image, base64ToFile, exportFileJSON, registerJs } from '@/utils/file';
 import { getActive, setActive } from '@/utils/auth';
 import useFrontToMap from '@/hooks/useFrontToMap';
-import { ceil, debounce, round } from 'lodash';
+import { ceil, cloneDeep, debounce, round } from 'lodash';
 import { addEventListener } from '@/funcity/core/eventHandle/eventHandle';
 import {
   PointGeojsonRightOptions,
@@ -186,7 +189,6 @@ import paymentDialog from '@/components/layer/paymentDialog.vue';
 import interfaceDebugger from '@/views/build/components/interfaceDebugger/interfaceDebugger.vue';
 // import * as funcityIde from '../../funcity';
 import * as funcityIde from '../../v3';
-import defaultConfig from '../../v3/defaultConfig';
 import defaultStyle from '../../v3/defaultStyle';
 
 // 全局代理的数据
@@ -198,6 +200,9 @@ const list = layerList;
 const menu = layerMenu;
 let fteApp = null;
 const fte = ref(null);
+
+const isv3 = getEnv('VITE_APP_CITY_VERSION') === '3.0';
+
 provide('fteEditor', fte);
 
 const state = reactive({
@@ -321,8 +326,6 @@ const handleSaveViewer = (val) => {
 const funcityMethod = {
   // eslint-disable-next-line sonarjs/cognitive-complexity
   init: (params) => {
-    const isv3 = getEnv('VITE_APP_CITY_VERSION') === '3.0';
-
     // eslint-disable-next-line no-use-before-define
     fteApp.initService({
       container: dom.value,
@@ -412,27 +415,23 @@ const funcityMethod = {
         }
       }
     });
-    const { funcity } = window.cityMgr.viewer;
-    // const { map, envManager } = funcity;
-    // 传值
-    state.envData = defaultConfig.environment;
-    const { map } = window.cityMgr.viewer.app.engine.getService('earthService');
-    state.targetMap = map;
-    if (map) {
-      map.on('zooming zoomend', (e) => {
-        state.mapCenter.zoom = e.to !== undefined ? e.to : funcity.map.getZoom();
-      });
-    }
-    if (isv3) {
-      window.cityMgr.viewer.app.engine.onReadySignal.add(() => {
-        console.log('加载完成');
 
+    if (isv3) {
+      state.envData = cloneDeep(params.environment);
+      window.engine.onReadySignal.add(() => {
+        console.log('加载完成');
         window.loading.hideLoading();
         state.loadingProcess = 0;
       });
-    } else {
-      window.cityMgr.viewer.app = funcity;
+      return window.engine;
     }
+    const { funcity } = window.cityMgr.viewer;
+    const { map, envManager } = funcity;
+    state.envData = envManager;
+    map.on('zooming zoomend', (e) => {
+      state.mapCenter.zoom = e.to !== undefined ? e.to : funcity.map.getZoom();
+    });
+    window.cityMgr.viewer.app = funcity;
     return funcity;
   },
   resetLayerThree: (params) => {
@@ -441,14 +440,14 @@ const funcityMethod = {
       return item.name === 'fun城市';
     })[0];
     window.cityMgr.viewer.app.resetLayerThree(curCityLayer);
-  },
-  switchScene: (params) => {
-    window.cityMgr.viewer.app.eventHandle.switchScene({
-      environment: state.environment,
-      maptalksMap: state.maptalksMap,
-      layers: params.layers || state.layers
-    });
   }
+  // switchScene: (params) => {
+  //   window.cityMgr.viewer.app.eventHandle.switchScene({
+  //     environment: state.environment,
+  //     maptalksMap: state.maptalksMap,
+  //     layers: params.layers || state.layers
+  //   });
+  // }
 };
 const buildMethod = {
   saveScenePic: (scale = 1) => {
@@ -854,7 +853,6 @@ const buildMethod = {
           callback({
             environment: state.environment,
             maptalksMap: state.maptalksMap,
-            earthMap: state.earthMap,
             layers
           });
         }
@@ -1470,20 +1468,20 @@ watch(
   { deep: true }
 );
 // 监听状态切换
-watch(
-  () => store.state.active.updateActiveState,
-  (n) => {
-    // 避免初始化状态时触发
-    if (n.tableId === state.activeState) return;
-    state.activeState = n.tableId;
-    // 切换状态 初始化场景tabs
-    state.tabsData = state.globalTabs;
-    state.activeName = state.tabsData[0].name;
-    state.layers = [];
-    buildMethod.initLeftTree(state.id, funcityMethod.switchScene, true, true);
-  },
-  { deep: true }
-);
+// watch(
+//   () => store.state.active.updateActiveState,
+//   (n) => {
+//     // 避免初始化状态时触发
+//     if (n.tableId === state.activeState) return;
+//     state.activeState = n.tableId;
+//     // 切换状态 初始化场景tabs
+//     state.tabsData = state.globalTabs;
+//     state.activeName = state.tabsData[0].name;
+//     state.layers = [];
+//     buildMethod.initLeftTree(state.id, funcityMethod.switchScene, true, true);
+//   },
+//   { deep: true }
+// );
 
 // 监听当前图层选中
 watch(
@@ -1498,12 +1496,12 @@ watch(
   },
   { immediate: true, deep: true }
 );
-watch(
-  () => state.envData?.skyType,
-  (n) => {
-    if (n) state.environment.skyType = n;
-  }
-);
+// watch(
+//   () => state.envData?.skyType,
+//   (n) => {
+//     if (n) state.environment.skyType = n;
+//   }
+// );
 
 const mapTopRef = ref(null);
 

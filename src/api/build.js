@@ -144,7 +144,7 @@ export const getLayersAdd = (params) => {
     url: `${system}/cityLayers/add`,
     method: 'post',
     data: {
-      params,
+      ...params,
       newVersion: VITE_APP_CITY_VERSION === '3.0'
     },
     config: { showLoading: true }

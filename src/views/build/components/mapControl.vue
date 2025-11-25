@@ -1,34 +1,24 @@
 <template>
   <div class="map-control flex flex-center" :style="mapControlStyle">
     <div
-      :class="[`control-list`, { isActive: item.isActive }]"
       v-for="(item, index) in state.list"
       :key="item.id"
+      :class="[`control-list`, { isActive: item.isActive }]"
       :title="item.name"
-      @click="handleClick(item, index)"
       :style="{ display: item.disabled ? 'none' : 'inline-block' }"
+      @click="handleClick(item, index)"
     >
-      <i :class="`list-item iconfont ${item.icon}`" v-if="item.icon"></i>
-      <span class="list-item" v-if="item.label">{{ item.label }}</span>
+      <i v-if="item.icon" :class="`list-item iconfont ${item.icon}`"></i>
+      <span v-if="item.label" class="list-item">{{ item.label }}</span>
     </div>
   </div>
 </template>
 
 <script setup>
-import {
-  reactive,
-  defineProps,
-  watch,
-  ref,
-  computed,
-  onMounted,
-  nextTick,
-  onBeforeUnmount
-} from 'vue';
+import { reactive, defineProps, computed, onMounted, nextTick, onBeforeUnmount } from 'vue';
 import { useStore } from 'vuex';
 import screenfull from 'screenfull';
 
-const isWatchZoom = ref(false);
 const store = useStore();
 const props = defineProps({
   targetMap: undefined,
@@ -145,15 +135,6 @@ const handleClick = (e) => {
   }
 };
 
-watch(
-  () => props.targetMap,
-  (n) => {
-    if (n && !isWatchZoom.value) {
-      isWatchZoom.value = true;
-    }
-  },
-  { immediate: true }
-);
 const handlerKeyDown = (event) => {
   // 进入全屏 当前为F11并且未处于全屏状态
   if (event.keyCode === 122 && !state.isFullscreen) {
