@@ -17,11 +17,12 @@ import type { Engine } from '../../core/engine';
 import { useEarth } from '../../core/plugins/earthViewPlugin';
 export class LayerHandleService extends Service {
   layers: MapConfig;
-  constructor(layers?: any) {
+  styleList: any;
+  constructor(layers?: any, styleList?: any) {
     super();
     console.log(entitys);
-
     this.layers = layers;
+    this.styleList = styleList;
   }
 
   static _instance: LayerHandleService;
@@ -43,6 +44,7 @@ export class LayerHandleService extends Service {
 
     const layers = this.formatLayer(this.layers);
     layers.forEach((lyr: any) => {
+      if (!lyr.rightSideOptions) return;
       const classType = getClassnameByType(lyr.layerType, lyr.subType);
       const curClass = classDB.get(classType);
 
@@ -86,10 +88,23 @@ export class LayerHandleService extends Service {
           return (group.layers ?? [])
             .flatMap((city: any) => city?.layers ?? [])
             .filter((lyr: any) => lyr?.url != null) // 过滤掉 minioUrl 为 null 的
-            .map((lyr: any) => ({
-              ...lyr,
-              rightSideOptions: this.parseMaybeJSON(lyr?.rightSideOptions)
-            }));
+            .map((lyr: any) => {
+              let rightSideOptions = this.parseMaybeJSON(lyr?.rightSideOptions);
+              let enable = lyr.enable;
+              if (this.styleList) {
+                const curstyle = this.styleList.filter((st: any) => {
+                  return st.type === lyr.featureType;
+                })[0];
+                enable = !!curstyle;
+                if (curstyle && !rightSideOptions) {
+                  rightSideOptions = curstyle.rightSideOptions;
+                }
+              }
+              return {
+                ...lyr,
+                rightSideOptions: rightSideOptions
+              };
+            });
         }
         case 'base': {
           // 基础底图：规范化 rightSideOptions，并打上 tileType

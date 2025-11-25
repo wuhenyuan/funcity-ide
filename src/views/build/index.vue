@@ -187,6 +187,7 @@ import interfaceDebugger from '@/views/build/components/interfaceDebugger/interf
 // import * as funcityIde from '../../funcity';
 import * as funcityIde from '../../v3';
 import defaultConfig from '../../v3/defaultConfig';
+import defaultStyle from '../../v3/defaultStyle';
 
 // 全局代理的数据
 const dom = ref();
@@ -328,7 +329,8 @@ const funcityMethod = {
       jsonData: {
         params,
         baseUrl: getEnv('VITE_APP_MINIO_BASE_URL'),
-        cityResult: state.cityResult,
+        // cityResult: state.cityResult,
+        cityResult: isv3 ? defaultStyle : state.cityResult,
         config: {
           // eslint-disable-next-line sonarjs/cognitive-complexity
           onloadprocess: (num) => {

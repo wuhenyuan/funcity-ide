@@ -6,16 +6,24 @@ import * as maptalks from 'maptalks-gl';
 
 export const entityCommands: CommandDefinition[] = [
   defineCommand({
-    name: 'showEntity',
+    name: 'setEntityVisitable',
     description: '显示指定实体',
-    parameters: [{ name: 'entityId', required: true, description: '实体ID' }],
-    execute: async (engine: Engine, entityId: string) => {
+    parameters: [
+      { name: 'entityId', required: true, description: '实体ID' },
+      { name: 'visible', required: true, description: '是否可见' }
+    ],
+    execute: async (engine: Engine, entityId: string, visible: boolean) => {
       const entity = engine.getEntityById(entityId);
       if (!entity) {
         throw new Error(`实体'${entityId}'未找到`);
       }
+      if (entity.setVisible) {
+        entity.setVisible(visible);
+      } else {
+        entity.visible = visible;
+      }
       // entity.setVisible(true);
-      return `Entity '${entityId}' shown`;
+      return `Entity '${entityId}' setVisible to '${visible}'`;
     }
   }),
   defineCommand({

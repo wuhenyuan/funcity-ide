@@ -18,6 +18,7 @@ export default class Funcity {
     this.styleList = styleList;
     this.options = options;
     this.initEngine();
+    window.funcity = this;
     // 临时躲避fteapp的检测
     this.viewer = { funcity: { map: { on: () => {}, getView: () => {} } } };
   }
@@ -42,7 +43,7 @@ export default class Funcity {
     engine.registerService('atmoisphere', new AtmosphereService(sky));
     engine.registerService('lights', new LightService(lights));
     engine.registerService('hdr', new HdrService(ambient));
-    engine.registerService('layerhandler', new LayerHandleService(layers));
+    engine.registerService('layerhandler', new LayerHandleService(layers, this.styleList));
     engine.onStartedSignal.add(() => {
       // eslint-disable-next-line no-unused-expressions
       this.options.onloadprocess && this.options.onloadprocess(1);
