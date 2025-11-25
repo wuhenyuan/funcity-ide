@@ -1,17 +1,14 @@
 import { defineService, Service } from '../../core/service';
-import { Signal } from '../../core/signal';
-import { classDB } from '../../core/classDB';
-import { getClassnameByType } from '../../utils/index';
-import * as entitys from '../entitys/index';
-
-import type { MapConfig, MapGroup } from '../type/mapConfig.d.ts';
 import type { Engine } from '../../core/engine.ts';
 import * as maptalks from 'maptalks-gl';
+
 export class ViewControlService extends Service {
   map: any;
   player: any;
   isAutoRotate: boolean = false;
   zoom: [number, number] = [0, 20]; // 缩放
+  isRotate: boolean = false; // 旋转角限制
+  maxPitch: number = 60;
   viewPoint: any;
   minExtent: [number, number] = [110, 20]; // 最小坐标
   maxExtend: [number, number] = [114, 23]; // 最大坐标
@@ -50,7 +47,9 @@ export class ViewControlService extends Service {
     return this._instance;
   }
 
-  onInit(engine: Engine) {}
+  onInit(engine: Engine) {
+
+  }
 
   onTick(deltaTime: number, engine: Engine): void {
     if (this.isAutoRotate && this.map) {
