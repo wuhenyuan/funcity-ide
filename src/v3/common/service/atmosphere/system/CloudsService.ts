@@ -89,6 +89,36 @@ export class CloudsService {
         }
     }
 
+    updateCloudLayerProp(index: number, key: string, value: any): void {
+        const layer = this.clouds.cloudLayers[index];
+        if (!layer) return;
+        switch (key) {
+            case 'altitude':
+                layer.altitude = value;
+                break;
+            case 'height':
+                layer.height = value;
+                break;
+            case 'shapeAmount':
+                layer.shapeAmount = value;
+                break;
+            case 'shapeDetailAmount':
+                layer.shapeDetailAmount = value;
+                break;
+            case 'shadow':
+                layer.shadow = value;
+                break;
+            case 'enabled':
+                layer.densityScale = value
+                    ? (value.densityScale ?? layer.densityScale)
+                    : 0;
+                break;
+            case 'densityScale':
+                layer.densityScale = value;
+                break;
+        }
+    }
+
     update(): void {
         if (!this.clouds) return;
         this.clouds.sunDirection.copy(this.transientStates.sunDirection);
@@ -110,14 +140,18 @@ export class CloudsService {
             this.clouds.qualityPreset = value;
         }
 
-        if (key === 'cloudLayer') {
-            if (index !== undefined) {
-                this.options.cloudLayer[index] = value;
-                this.updateCloudLayer(index, value);
-            }
-            // this.options.cloudLayer = value;
-            // this.updateCloudLayers(value);
+        if (this.options.cloudLayer[index] && this.options.cloudLayer[index][key] !== undefined) {
+            this.options.cloudLayer[index][key] = value;
+            this.updateCloudLayerProp(index, key, value);
         }
+        // if (key === 'cloudLayer') {
+        //     if (index !== undefined) {
+        //         this.options.cloudLayer[index] = value;
+        //         this.updateCloudLayer(index, value);
+        //     }
+        //     // this.options.cloudLayer = value;
+        //     // this.updateCloudLayers(value);
+        // }
     }
 
     dispose(): void {
