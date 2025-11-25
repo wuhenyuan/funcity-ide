@@ -1,0 +1,120 @@
+/*
+ * @Author: chris.c Chris.C@frontop.cn
+ * @Date: 2025-11-20 11:03:47
+ * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2025-11-20 20:20:14
+ * @FilePath: \funcity-ide\src\v3\common\service\atmosphere\system\LightingService.ts
+ * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
+ */
+import { Mesh, PlaneGeometry, Scene, Vector3 } from 'three';
+import {
+    SkyLightProbe,
+    SkyMaterial,
+    SunDirectionalLight
+} from '@takram/three-atmosphere';
+import type { AtmosphereTransientStates } from './AtmosphereContext';
+import { useMaptalks, useThreeLayer } from '@/v3/core/plugins';
+
+export class LightingService {
+    public skyMaterial: SkyMaterial;
+    public sky: Mesh;
+    public skyLight: SkyLightProbe;
+    public sunLight: SunDirectionalLight;
+
+    constructor(
+        private scene: Scene,
+        private transientStates: AtmosphereTransientStates
+    ) {
+        this.initSky();
+        this.initSkyLight();
+        this.initSunLight();
+        this.allocateTexture();
+    }
+
+    private initSky(): void {
+        this.skyMaterial = new SkyMaterial();
+        this.sky = new Mesh(new PlaneGeometry(2, 2), this.skyMaterial);
+        this.sky.frustumCulled = false;
+        this.sky.name = 'sky';
+        this.scene.add(this.sky);
+    }
+
+    private initSkyLight(): void {
+        this.skyLight = new SkyLightProbe();
+        this.skyLight.intensity = 5;
+        this.scene.add(this.skyLight);
+    }
+
+    private initSunLight(): void {
+        this.sunLight = new SunDirectionalLight({ distance: 3000 });
+
+        const d = 1600;
+        this.sunLight.castShadow = true;
+        this.sunLight.shadow.intensity = 1.0;
+        this.sunLight.shadow.camera.top = d;
+        this.sunLight.shadow.camera.bottom = -d;
+        this.sunLight.shadow.camera.left = -d;
+        this.sunLight.shadow.camera.right = d;
+        this.sunLight.shadow.camera.near = 1;
+        this.sunLight.shadow.camera.far = 4000;
+        this.sunLight.shadow.mapSize.width = 2048;
+        this.sunLight.shadow.mapSize.height = 2048;
+        this.sunLight.shadow.bias = -0.002;
+        this.sunLight.shadow.normalBias = 0.002;
+        this.sunLight.shadow.radius = 4;
+
+        
+        // 设置光照目标位置  
+        const lightTargetPosition = useThreeLayer().coordinateToVector3(
+            useMaptalks()._center
+        );
+        this.sunLight.target.position.copy(lightTargetPosition);
+        this.sunLight.intensity = 1;
+        
+        this.scene.add(this.sunLight);
+        this.scene.add(this.sunLight.target);
+
+    }
+
+    allocateTexture() {
+        // 分配纹理到各个服务
+        if (this.transientStates?.textures) {
+            const textures = this.transientStates.textures;  
+            Object.assign(this.skyMaterial, textures);
+            this.sunLight.transmittanceTexture = textures.transmittanceTexture;
+            this.skyLight.irradianceTexture = textures.irradianceTexture;
+        }
+    }
+
+    update(): void {
+        this.skyMaterial.sunDirection.copy(this.transientStates.sunDirection);
+        this.skyMaterial.moonDirection.copy(this.transientStates.moonDirection);
+        this.skyMaterial.worldToECEFMatrix.copy(this.transientStates.worldToECEFMatrix);
+
+        this.skyLight.worldToECEFMatrix.copy(this.transientStates.worldToECEFMatrix);
+        this.skyLight.sunDirection.copy(this.transientStates.sunDirection);
+        this.skyLight.update();
+
+        this.sunLight.sunDirection.copy(this.transientStates.sunDirection);
+        this.sunLight.worldToECEFMatrix.copy(this.transientStates.worldToECEFMatrix);
+        this.sunLight.update();
+    }
+
+    updateShadow(center: Vector3, factor: number): void {
+        const shadowCamera = this.sunLight.shadow.camera;
+        const far = factor * 6;
+        const radius = factor;
+
+        this.sunLight.distance = factor * 2;
+        this.sunLight.target.position.copy(center);
+        this.sunLight.update();
+
+        shadowCamera.left = -radius;
+        shadowCamera.right = radius;
+        shadowCamera.top = radius;
+        shadowCamera.bottom = -radius;
+        shadowCamera.far = far;
+        shadowCamera.near = far * 0.001;
+        shadowCamera.updateProjectionMatrix();
+    }
+}

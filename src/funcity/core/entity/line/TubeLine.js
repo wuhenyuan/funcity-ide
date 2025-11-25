@@ -52,7 +52,7 @@ class TubeLine {
    * @param {*} data
    */
   create(options, data) {
-    const { id, rightSideOptions } = options;
+    const { id, rightSideOptions, enable } = options;
     // eslint-disable-next-line camelcase
     const { style_tube } = JSON.parse(JSON.stringify(rightSideOptions));
     if (style_tube.symbol.linePatternFile)
@@ -82,6 +82,7 @@ class TubeLine {
       maxZoom
     });
     this.lyr.addTo(this.viewer.map.getLayer('group'));
+    this.lyr[enable ? 'show' : 'hide']();
     this.setAltitude(style_tube.altitude || 1);
   }
 

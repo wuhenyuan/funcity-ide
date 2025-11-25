@@ -84,6 +84,7 @@ export class EarthService extends Service {
       if (this.earth?.updateEffectByZoom) this.earth?.updateEffectByZoom(this.mapZoom);
     });
 
+
     // 缩放结束：再统一改视图和姿态
     this.map.on('zoomend', (e) => {
       this.mapZoom = e.to;
@@ -145,7 +146,7 @@ export class EarthService extends Service {
 
     // 切换大气
     useEngine().getService('atmoisphere')
-      .setCloudVisible(nextState === 'tile');
+      .composerService.setCloudVisible(nextState === 'tile');
     // const cityRenderer = useEngine().getService('atmoisphere').sky.layers.disable(0)
     // if (cityRenderer) {
     //   // 地球模式：打开大气；瓦片模式：关掉大气
@@ -154,9 +155,10 @@ export class EarthService extends Service {
     //   // 如果你想同时关掉云，也可以：
     //   // cityRenderer.cloudsEnabled = nextState === 'tile';
     // }
+
     if (nextState === 'tile') {
-      useEngine().getService('atmoisphere').sky.layers.disable(10)
-      useEngine().getService('atmoisphere').sky.layers.enable(0);
+      useEngine().getService('atmoisphere').lightingService.sky.layers.disable(10)
+      useEngine().getService('atmoisphere').lightingService.sky.layers.enable(0);
       // 打开大气
       // this.viewer.funcity.envManager.skyCloud.enabled = true;
 
@@ -170,8 +172,8 @@ export class EarthService extends Service {
       this.map.setOptions({ draggable: true, zoomInCenter: false });
       this.mapType = 'tile';
     } else {
-      useEngine().getService('atmoisphere').sky.layers.disable(0)
-      useEngine().getService('atmoisphere').sky.layers.enable(10);
+      useEngine().getService('atmoisphere').lightingService.sky.layers.disable(0)
+      useEngine().getService('atmoisphere').lightingService.sky.layers.enable(10);
       // 回到地球模式
       this.map.setView({ center: [0, 0] });
       // 关闭大气

@@ -21,6 +21,8 @@ import {
 export interface AtmosphereTransientStates {
   /** 太阳方向（世界空间） */
   sunDirection: THREE.Vector3;
+
+  moonDirection: THREE.Vector3;
   /** 惯性系 -> ECEF 旋转矩阵 */
   inertialToECEFMatrix: THREE.Matrix4;
   /** world -> ECEF 矩阵（材质需要） */

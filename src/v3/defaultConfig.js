@@ -2,7 +2,7 @@
  * @Author: hebaodan 2936408361@qq.com
  * @Date: 2025-11-03 16:25:56
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2025-11-18 16:13:22
+ * @LastEditTime: 2025-11-21 11:46:51
  * @FilePath: \funcity-ide\src\v3\defaultConfig.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -763,6 +763,35 @@ export default {
                   baseOpacity: 1
                 }
               }
+            },
+            {
+              createdBy: 'chao',
+              createdTime: '2025-11-20 20:58:51',
+              updatedBy: 'chao',
+              updatedTime: '2025-11-20 20:58:53',
+              id: 2238432,
+              userId: 145,
+              parentId: 2238422,
+              name: '高速公路',
+              type: 'motorway',
+              moduleId: '1407972140',
+              minioIds: '[]',
+              dataJson: '{}',
+              activeStatus: false,
+              dataType: 'system',
+              styleType: '1',
+              parentAreaCode: '440100',
+              layerType: 'geojsonLayer',
+              subType: 'line',
+              areaCode: '440106',
+              areaName: '天河区',
+              area: '12224',
+              // url: 'city-data/guangdong/440106/nationalroad.ftg',
+              url: 'city-data/guangdong/440106/motorway.ftg',
+              enable: true,
+              rightSideOptions:
+                '{"ftMaterialType":"ripple","style_rippleWall":{"altitude":1,"img":{"bloom":false,"color":"#fff","repeatX":100,"fill":"","speed":0,"direction":1},"ripple":{"bloom":false,"color":"#9999FF","num":3,"hiz":0.15,"speed":10},"opacity":0.5,"height":1000},"maxZoom":22,"style_od":{"altitude":1,"bloom":false,"color":"#ffffff","repeatX":1,"curveNum":20,"repeatY":1,"opacity":1,"speed":1,"lineWidth":500,"height":5000},"style_tube":{"symbol":{"metallicFactor":0,"roughnessFactor":0,"linePatternGap":0,"linePatternFile":"","lineColor":"#ffffff","lineHeight":10,"uvScale":[1,1],"linePatternAnimSpeed":0},"altitude":1,"dataConfig":{"lineWidthKey":"","metric":"m","lineWidthVal":10,"radialSegments":8,"type":"round-tube"}},"minZoom":0,"style":{"altitude":1,"bloom":true,"color":"rgb(196, 228, 198)","repeatX":1,"repeatY":0.5,"fill":"version-test/cityScene/1407967924/5ad20918-76f3-40fd-a733-1f9e5ceeda3f.png","opacity":1,"speed":-1,"lineWidth":5},"renderType":"普通线"}',
+              newVersion: true
             }
           ],
           purchase: true

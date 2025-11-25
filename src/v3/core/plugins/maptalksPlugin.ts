@@ -116,7 +116,7 @@ export function useScene(entity?) {
   return SceneContext.get(useEngine(entity).root, 'three:scene') as three.Scene;
 }
 export function useCamera(entity?) {
-  return SceneContext.get(useEngine(entity).root, 'three:camera') as three.Camera;
+  return SceneContext.get(useEngine(entity).root, 'three:camera') as three.PerspectiveCamera;
 }
 export function useRenderer(entity?) {
   return SceneContext.get(useEngine(entity).root, 'three:renderer') as three.WebGLRenderer;

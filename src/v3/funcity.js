@@ -39,9 +39,9 @@ export default class Funcity {
       .use(tagSystemPlugin())
       .use(earthViewPlugin({ earthAtmosphere, viewpoint })); // 标签系统
 
-    engine.registerService('layerhandler', new LayerHandleService(layers));
     engine.registerService('atmoisphere', new AtmosphereService(sky));
     engine.registerService('hdr', new HdrService(ambient));
+    engine.registerService('layerhandler', new LayerHandleService(layers));
     engine.onStartedSignal.add(() => {
       // eslint-disable-next-line no-unused-expressions
       this.options.onloadprocess && this.options.onloadprocess(1);
