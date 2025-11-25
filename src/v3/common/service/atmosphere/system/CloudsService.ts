@@ -95,7 +95,7 @@ export class CloudsService {
         this.clouds.worldToECEFMatrix.copy(this.transientStates.worldToECEFMatrix);
     }
 
-    setOptions(key: string, value: any): void {
+    setOptions(key: string, value: any, index: number): void {
         if (!this.clouds) return;
         if (['speed', 'angle'].includes(key)) {
             this.options[key] = value;
@@ -111,8 +111,12 @@ export class CloudsService {
         }
 
         if (key === 'cloudLayer') {
-            this.options.cloudLayer = value;
-            this.updateCloudLayers(value);
+            if (index !== undefined) {
+                this.options.cloudLayer[index] = value;
+                this.updateCloudLayer(index, value);
+            }
+            // this.options.cloudLayer = value;
+            // this.updateCloudLayers(value);
         }
     }
 
