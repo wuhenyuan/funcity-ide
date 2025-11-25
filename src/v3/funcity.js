@@ -1,4 +1,4 @@
-import { LayerHandleService, AtmosphereService, HdrService } from './common/service';
+import { LayerHandleService, AtmosphereService, HdrService, LightService } from './common/service';
 
 import { Engine } from './core/engine.ts';
 // eslint-disable-next-line import/extensions
@@ -25,7 +25,7 @@ export default class Funcity {
   // eslint-disable-next-line consistent-return
   initEngine() {
     if (!(this.dom instanceof HTMLElement)) return undefined;
-    const { layers, sky, earthAtmosphere, viewpoint, ambient } = this.config;
+    const { layers, sky, earthAtmosphere, viewpoint, ambient, lights } = this.config;
     const engine = new Engine();
 
     engine.onEntityAddedSignal.add((entity) => {
@@ -40,6 +40,7 @@ export default class Funcity {
       .use(earthViewPlugin({ earthAtmosphere, viewpoint })); // 标签系统
 
     engine.registerService('atmoisphere', new AtmosphereService(sky));
+    engine.registerService('lights', new LightService(lights));
     engine.registerService('hdr', new HdrService(ambient));
     engine.registerService('layerhandler', new LayerHandleService(layers));
     engine.onStartedSignal.add(() => {
@@ -56,7 +57,7 @@ export default class Funcity {
   static formatConfig(config) {
     const params = config;
     const { viewpoint } = params.maptalksMap;
-    const { ambient, sky, earthAtmosphere } = params.environment;
+    const { ambient, sky, earthAtmosphere, lights } = params.environment;
 
     const data = {
       defaultView: {
@@ -68,7 +69,8 @@ export default class Funcity {
       ambient,
       sky,
       viewpoint,
-      earthAtmosphere
+      earthAtmosphere,
+      lights
     };
     return {
       layers: params.layers,
