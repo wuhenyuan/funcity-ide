@@ -30,5 +30,38 @@ export const layerHandleServiceCommands: CommandDefinition[] = [
       service.addEntityByCfg(lyrcfg);
       return `图层已经添加完成`;
     }
+  }),
+
+  defineCommand({
+    name: 'removeLayers',
+    description: '新增图层',
+    parameters: [{ name: 'layers', required: true, description: '图层列表' }],
+    execute: async (engine: Engine, layers: any) => {
+      const service = engine.getService('layerhandler');
+
+      service.removeLayers(layers);
+      return `图层已经删除完成`;
+    }
+  }),
+
+  defineCommand({
+    name: 'fitExtentToLayers',
+    description: '新增图层',
+    parameters: [{ name: 'layers', required: true, description: '图层列表' }],
+    execute: async (engine: Engine, layers: any) => {
+      let id = null;
+      if (layers.layers) {
+        id = layers.layers[0].id;
+      } else {
+        id = layers.id;
+      }
+      if (!id) {
+        throw new Error(`图层未找到`);
+      }
+      if (id) {
+        engine.command.fitEntityExtent.execute(id);
+      }
+      return `图层已经缩放完成`;
+    }
   })
 ];

@@ -81,6 +81,49 @@ export class LayerHandleService extends Service {
     this.addEntities(this.layers);
   }
 
+  removeLayers(layers: any) {
+    if (layers.layers) {
+      layers.layers.forEach((layer: any) => {
+        this.remove(layer);
+      });
+    } else {
+      this.remove(layers);
+    }
+  }
+
+  remove(layer: any) {
+    const engine = useEngine();
+    const entity = engine.getEntityById(layer.id);
+    if (entity) {
+      // if(layer.layerType === 'earthLayer') {
+      //   useEarth().remove(entity);
+      // }else{
+      entity.parent.remove(entity);
+      // }
+    }
+    this.layers = this.deleteLayerById(this.layers, layer.id);
+  }
+  deleteLayerById(json: any, targetId: any) {
+    if (Array.isArray(json)) {
+      // 如果当前是数组 → 过滤掉 id 匹配的对象
+      return json
+        .filter((item) => !(item && typeof item === 'object' && item.id === targetId))
+        .forEach((item) => this.deleteLayerById(item, targetId)); // 继续递归数组里的对象
+    }
+
+    if (json && typeof json === 'object') {
+      // 遍历对象属性
+      const newObj: any = {};
+      for (const key in json) {
+        newObj[key] = this.deleteLayerById(json[key], targetId);
+      }
+      return newObj;
+    }
+
+    // 基本类型直接返回
+    return json;
+  }
+
   parseMaybeJSON(v: unknown): unknown {
     if (typeof v !== 'string') return v;
     try {
