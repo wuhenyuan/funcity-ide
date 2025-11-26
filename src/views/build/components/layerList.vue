@@ -237,6 +237,9 @@ const layers = {
       { ...result, stateId: store.state.active.updateActiveState.tableId || 0 },
       false
     );
+    if (!params.layers) {
+      window.cityMgr.viewer.app.engine.command.setEntityVisitable.execute(params.id, params.enable);
+    }
     window.fteEditor.communication('toggleLayer', params);
   },
   mapLayers: (e) => {
@@ -345,7 +348,8 @@ const handleClick = (e, node) => {
 const handlePosition = (params, node) => {
   // eslint-disable-next-line no-unused-expressions
   if (params) {
-    window.fteEditor.communication('setExtentToLayer', params, () => {}, params.id);
+    window.cityMgr.viewer.app.engine.command.fitExtentToLayers.execute(params, true);
+    // window.fteEditor.communication('setExtentToLayer', params, () => {}, params.id);
   }
   if (state.isMouseId === params.id) return;
   handleClick(params, node);
