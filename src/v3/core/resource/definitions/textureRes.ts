@@ -16,7 +16,9 @@ export const ColorTextureRes = defineResource({
   responseType: 'url',
   parse(data: string, sourceUrl: string) {
     return new Promise<Texture>((resolve, reject) => {
-      new RGBELoader().load(data, resolve, reject);
+      new RGBELoader().load(data, (texture) => {
+        resolve(texture);
+      }, () => {}, reject);
     });
   }
 });
