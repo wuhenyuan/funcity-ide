@@ -22,7 +22,8 @@ import {
   NormalPointComponent,
   SparkPointComponent
 } from '../components';
-import * as entitys from '../entitys/index';
+import { useLoadingTrackerService, LoadingTrackerService } from '../../core/plugins/loadingTracker';
+
 export interface PointInitData {
   geojson: any;
   config: any;
@@ -48,22 +49,25 @@ const renderTypeToComp: Record<string, any> = {
   柱状热力: HeatmapPointComponent
 };
 export class PointLayer extends Entity {
+  loadingTracker: LoadingTrackerService;
+
   constructor() {
     super();
-    console.log(entitys);
+    this.loadingTracker = useLoadingTrackerService();
   }
   static {
     setClassName(this, getClassnameByType('geojsonLayer', 'point'));
   }
   /** 外部通过 _setInitData 传进来的原始配置 */
-  private _cfg?: { url?: string; data?: any;[k: string]: any };
+  private _cfg?: { url?: string; data?: any; [k: string]: any };
   private _geojson: any | null = null;
   private _sub?: { dispose: () => void };
   async onInit(jsonData: any) {
     this._cfg = jsonData;
+    this.loadingTracker.reportProgress(this._cfg?.id, 10, 100);
     try {
       const url = jsonData.url?.trim();
-      if (!url) return
+      if (!url) return;
       const sourceType = url?.toLowerCase().endsWith('.ftg') ? 'minio' : 'origin';
       // 根据加密情况选择解析器类型
       const ResourceCtor = sourceType === 'minio' ? EncryptedGeoJsonRes : JsonRes;
@@ -103,6 +107,7 @@ export class PointLayer extends Entity {
     };
     const comp = new CompCtor(initData);
     this.addComponent(comp);
+    this.loadingTracker.reportProgress(this._cfg?.id, 100, 100);
   }
   onTick(deltaTime: number) {
     // 每帧更新逻辑

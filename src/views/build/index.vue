@@ -337,6 +337,8 @@ const funcityMethod = {
         config: {
           // eslint-disable-next-line sonarjs/cognitive-complexity
           onloadprocess: (num) => {
+            console.log(num);
+
             if (state.loadingProcess !== num) {
               state.loadingProcess = num;
               if (num === 1) {
@@ -602,13 +604,18 @@ const buildMethod = {
     if (import.meta.env.DEV) {
       window.map = funcity.map;
     }
-    state.mapCenter = funcity.map.getView();
+    funcity.command.getMapView.execute().then((view) => {
+      state.mapCenter = view;
+    });
+
     const mapDom = document.getElementById('map-container');
     // 实时更新经纬度以及指北针角度
     mapDom.addEventListener(
       'mousemove',
       debounce(() => {
-        state.mapCenter = funcity.map.getView();
+        funcity.command.getMapView.execute().then((view) => {
+          state.mapCenter = view;
+        });
       }, 0)
     );
   },

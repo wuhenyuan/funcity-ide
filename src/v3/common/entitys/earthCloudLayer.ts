@@ -4,14 +4,17 @@ import { resourceLoader } from '../../core/resource/resourceLoader';
 import { getClassnameByType } from '../../utils/index';
 import { Mesh, Group, SphereGeometry, Texture, RepeatWrapping, MeshLambertMaterial } from 'three';
 import { TextureRes } from '../../core/resource/definitions/textureRes.js';
+import { useLoadingTrackerService, LoadingTrackerService } from '../../core/plugins/loadingTracker';
 
 export class EarthCloudLayer extends Entity {
   public jsonData!: any;
   texture: Texture;
   mesh: Mesh | Group;
+  loadingTracker: LoadingTrackerService;
 
   constructor() {
     super();
+    this.loadingTracker = useLoadingTrackerService();
   }
 
   static {
@@ -20,6 +23,8 @@ export class EarthCloudLayer extends Entity {
 
   onInit(jsonData: any) {
     this.jsonData = jsonData;
+    this.loadingTracker.reportProgress(this.jsonData.id, 10, 100);
+
     const { rightSideOptions } = jsonData;
     this._addCloud(rightSideOptions);
   }
@@ -103,6 +108,7 @@ export class EarthCloudLayer extends Entity {
 
     this.add(mesh);
     this.mesh = mesh;
+    this.loadingTracker.reportProgress(this.jsonData.id, 100, 100);
   }
 
   onStart() {}

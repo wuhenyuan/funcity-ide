@@ -18,6 +18,7 @@ import { Resource } from './../../core/resource/resource';
 import { OceanComponent } from '../components/polygonComponent';
 import { SpaceAreaComponent } from '../components/polygonComponent';
 import * as turf from '@turf/turf';
+import { useLoadingTrackerService, LoadingTrackerService } from '../../core/plugins/loadingTracker';
 
 export class PolygonLayer extends Entity {
   textureBuilder!: TextureArrayToData3D;
@@ -25,8 +26,11 @@ export class PolygonLayer extends Entity {
   public jsonData!: any;
   public center!: any;
   public centerPt!: Coordinate;
+  loadingTracker: LoadingTrackerService;
+
   constructor() {
     super();
+    this.loadingTracker = useLoadingTrackerService();
   }
   static {
     setClassName(this, getClassnameByType('geojsonLayer', 'polygon'));
@@ -40,6 +44,8 @@ export class PolygonLayer extends Entity {
       storeSRGB: true // 输出是否保存为 sRGB 编码（颜色贴图时建议 true）
     });
     this.jsonData = jsonData;
+    this.loadingTracker.reportProgress(this.jsonData.id, 10, 100);
+
     this._addlayer(jsonData);
     // let handler = this.onClick.addOnce(() => {});
     // handler.dispose(jsonData);
@@ -62,6 +68,7 @@ export class PolygonLayer extends Entity {
     } else {
       this.ensure(OceanComponent);
     }
+    this.loadingTracker.reportProgress(this.jsonData.id, 100, 100);
   }
 
   onStart() {}

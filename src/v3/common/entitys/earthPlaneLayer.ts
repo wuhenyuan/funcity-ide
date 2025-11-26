@@ -27,6 +27,7 @@ import {
 } from 'three';
 import { TextureRes } from '../../core/resource/definitions/textureRes.js';
 import normalpic from '../../../assets/texture/earthnormal.jpg';
+import { useLoadingTrackerService, LoadingTrackerService } from '../../core/plugins/loadingTracker';
 
 // 定义常量
 const LEVEL5X = 32;
@@ -38,8 +39,10 @@ export class EarthPlaneLayer extends Entity {
   normalTexture: Texture;
   mesh: Mesh | Group;
   canvas: HTMLCanvasElement;
+  loadingTracker: LoadingTrackerService;
   constructor() {
     super();
+    this.loadingTracker = useLoadingTrackerService();
   }
   static {
     setClassName(this, getClassnameByType('earthLayer', 'plane'));
@@ -47,6 +50,7 @@ export class EarthPlaneLayer extends Entity {
 
   onInit(jsonData: any) {
     this.jsonData = jsonData;
+    this.loadingTracker.reportProgress(this.jsonData.id, 10, 100);
     const { rightSideOptions } = jsonData;
     this._addPlane(rightSideOptions);
     // let handler = this.onClick.addOnce(() => {});
@@ -63,6 +67,7 @@ export class EarthPlaneLayer extends Entity {
     const geometry = new SphereGeometry(150000, 64, 64);
     const mesh = new Mesh(geometry, material);
     this.add(mesh);
+    this.loadingTracker.reportProgress(this.jsonData.id, 100, 100);
     this.mesh = mesh;
   }
 

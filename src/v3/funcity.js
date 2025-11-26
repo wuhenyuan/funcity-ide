@@ -6,6 +6,7 @@ import { loadingTrackerPlugin, maptalksPlugin, earthViewPlugin } from './core/pl
 // eslint-disable-next-line import/extensions
 import { tagSystemPlugin } from './core/plugins/tagSystem/tagSystemPlugin';
 import { commonCommands } from './common/command/index.ts';
+import { useLoadingTrackerService } from './core/plugins/loadingTracker/index.ts';
 
 // 临时使用，后续删除
 // import defaultConfig from './defaultConfig';
@@ -28,12 +29,8 @@ export default class Funcity {
     if (!(this.dom instanceof HTMLElement)) return undefined;
     const { layers, sky, earthAtmosphere, viewpoint, ambient, lights } = this.config;
     const engine = new Engine();
-
-    engine.onEntityAddedSignal.add((entity) => {
-      console.log(entity);
-      console.log(engine.getService('earthService'));
-    });
-
+    const loadingTracker = useLoadingTrackerService();
+    loadingTracker.reportProgress('enginestart', 10, 100);
     engine
       .use(maptalksPlugin({ dom: this.dom, config: this.config })) // 注入map依赖
       .use(loadingTrackerPlugin(this.baseUrl)) // 加载进度模块
@@ -45,8 +42,11 @@ export default class Funcity {
     engine.registerService('hdr', new HdrService(ambient));
     engine.registerService('layerhandler', new LayerHandleService(layers, this.styleList));
     engine.onStartedSignal.add(() => {
+      loadingTracker.reportProgress('enginestart', 100, 100);
+    });
+    loadingTracker.onTotalProgressChanged.add((progress) => {
       // eslint-disable-next-line no-unused-expressions
-      this.options.onloadprocess && this.options.onloadprocess(1);
+      this.options.onloadprocess && this.options.onloadprocess(progress);
     });
     engine.start(true);
     engine.registerCommand(commonCommands);

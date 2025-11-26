@@ -14,17 +14,21 @@ import { GltfRes } from '../../core/resource/definitions/gltfRes.ts';
 import { GeoPositionComponent } from '../components/GeoPositionComponent';
 import { Resource } from './../../core/resource/resource';
 import { Mesh, Group, MathUtils, AnimationMixer, AnimationClip, LoopRepeat, LoopOnce } from 'three';
+import { useLoadingTrackerService, LoadingTrackerService } from '../../core/plugins/loadingTracker';
 
 export class ModelLayer extends Entity {
   public jsonData!: any;
   public center!: any;
   public centerPt!: Coordinate;
   mesh: Mesh | Group;
+  loadingTracker: LoadingTrackerService;
+
   animationPlayer?: AnimationClip;
   private _rawJsonData: any; // 用于存储原始 jsonData，避免代理循环
 
   constructor() {
     super();
+    this.loadingTracker = useLoadingTrackerService();
   }
   static {
     setClassName(this, getClassnameByType('modelLayer', ''));
@@ -76,6 +80,7 @@ export class ModelLayer extends Entity {
 
   onInit(jsonData: any) {
     this.jsonData = jsonData; // Store original data
+    this.loadingTracker.reportProgress(this.jsonData.id, 10, 100);
 
     const { rightSideOptions } = this.jsonData; // Use the proxied jsonData
     this.ensure(GeoPositionComponent).setCoordinate(rightSideOptions.position);
@@ -100,6 +105,7 @@ export class ModelLayer extends Entity {
       this.toggleAnimationPlay(jsonData.rightSideOptions.isAnimationPlay);
     }
     (this as any).add(model);
+    this.loadingTracker.reportProgress(this.jsonData.id, 100, 100);
   }
 
   toggleAnimationPlay(isBool: boolean) {

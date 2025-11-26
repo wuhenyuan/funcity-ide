@@ -15,17 +15,28 @@ import { resourceLoader } from '../../core/resource/resourceLoader.ts';
 import { JsonRes } from '../../core/resource/definitions/builtinResources';
 import { EncryptedGeoJsonRes } from '../../core/resource/definitions/encryptedGeoJsonRes.ts';
 import { computeLineExtent } from '../components/LineComponent/lineUtils/LineUtils.js';
-import { NormalLineComponent, RippleWallLineComponent, TubeLineComponent } from '../components/index.ts';
+import {
+  NormalLineComponent,
+  RippleWallLineComponent,
+  TubeLineComponent
+} from '../components/index.ts';
 import GeoJsonDecryptor from '../../utils/GeoJsonDecryptor';
 import { setMinioUrl } from '../../core/resource/utils/setMinioUrl';
+import { useLoadingTrackerService, LoadingTrackerService } from '../../core/plugins/loadingTracker';
+
 export class lineLayer extends Entity {
   /** 外部通过 _setInitData 传进来的原始配置 */
-  private options: { url?: string; data?: any;[k: string]: any };
+  public jsonData!: any;
+  private options: { url?: string; data?: any; [k: string]: any };
   private _geojson: any | null = null;
   public center: maptalks.Coordinate | null | undefined = null;
   public extent: maptalks.Extent | null = null;
   private _sub?: { dispose: () => void };
-  private _currentRenderComponent: NormalLineComponent | RippleWallLineComponent | TubeLineComponent;
+  private _currentRenderComponent:
+    | NormalLineComponent
+    | RippleWallLineComponent
+    | TubeLineComponent;
+  loadingTracker: LoadingTrackerService;
 
   name = 'lineLayer';
   static {
@@ -34,19 +45,20 @@ export class lineLayer extends Entity {
 
   constructor() {
     super();
+    this.loadingTracker = useLoadingTrackerService();
   }
 
   async onInit(jsonData: any) {
-    console.log("log ~ lineLayer.ts:30 ~ lineLayer ~ onInit ~ jsonData:", jsonData)
+    console.log('log ~ lineLayer.ts:30 ~ lineLayer ~ onInit ~ jsonData:', jsonData);
     this.options = jsonData;
-    
+    this.loadingTracker.reportProgress(this.options.id, 10, 100);
     try {
       const url = jsonData.url?.trim();
       if (!url) return;
 
       const sourceType = url?.toLowerCase().endsWith('.ftg') ? 'minio' : 'origin';
       // 根据加密情况选择解析器类型
-      const decryptor = new GeoJsonDecryptor()
+      const decryptor = new GeoJsonDecryptor();
       // const ResourceCtor = sourceType === 'minio' ? EncryptedGeoJsonRes : JsonRes;
       // const encRes = resourceLoader.load(url, ResourceCtor);
       // const geojson = await encRes.instance();
@@ -67,7 +79,7 @@ export class lineLayer extends Entity {
           throw new Error('解密后的数据无效');
         }
         this._geojson = decrypte;
-        const geojsonGeo = maptalks.GeoJSON.toGeometry(this._geojson)
+        const geojsonGeo = maptalks.GeoJSON.toGeometry(this._geojson);
         this.extent = computeLineExtent(geojsonGeo);
         this.center = this.extent?.getCenter();
 
@@ -75,7 +87,6 @@ export class lineLayer extends Entity {
           this.switchRenderType();
         }
       });
-
     } catch (error) {
       console.error('处理文件时发生错误:', error);
       this._geojson = null; // 失败时清空
@@ -86,7 +97,6 @@ export class lineLayer extends Entity {
 
   onStart() {
     // 组件会在引擎启动时自动调用 onStart
-
   }
 
   onTick(deltaTime: number) {
@@ -113,13 +123,12 @@ export class lineLayer extends Entity {
       this.removeComponent(this._currentRenderComponent);
     }
     const renderMap = {
-      '普通线': NormalLineComponent,
+      普通线: NormalLineComponent,
       '3D围栏': RippleWallLineComponent,
-      '地下管线': TubeLineComponent
-    }
+      地下管线: TubeLineComponent
+    };
     this._currentRenderComponent = new renderMap[this.options.rightSideOptions.renderType]();
     this.addComponent(this._currentRenderComponent);
+    this.loadingTracker.reportProgress(this.options.id, 100, 100);
   }
-
 }
-

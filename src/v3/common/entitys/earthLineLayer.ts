@@ -20,6 +20,7 @@ import * as BufferGeometryUtils from 'three/examples/jsm/utils/BufferGeometryUti
 import * as meshline from '../components/LineComponent/meshline/main';
 import { TextureRes } from '../../core/resource/definitions/textureRes.js';
 import { GeoUtil } from '../components/LineComponent/lineUtils/GeoUtil';
+import { useLoadingTrackerService, LoadingTrackerService } from '../../core/plugins/loadingTracker';
 
 export class EarthLineLayer extends Entity {
   public jsonData!: any;
@@ -27,6 +28,7 @@ export class EarthLineLayer extends Entity {
   mesh: Mesh | Group;
   jsonRes?: any;
   geoutil: GeoUtil;
+  loadingTracker: LoadingTrackerService;
 
   // ======== 这里自动绑定配置项的内部存储 ========
   private _lineWidth = 4;
@@ -39,6 +41,7 @@ export class EarthLineLayer extends Entity {
   constructor() {
     super();
     this.geoutil = new GeoUtil();
+    this.loadingTracker = useLoadingTrackerService();
   }
 
   /** ========== GET / SET 区域（这里是你要的核心） ========== */
@@ -147,6 +150,7 @@ export class EarthLineLayer extends Entity {
 
   onInit(jsonData: any) {
     this.jsonData = jsonData;
+    this.loadingTracker.reportProgress(this.jsonData.id, 10, 100);
     const { rightSideOptions } = jsonData;
 
     // 从 rightSideOptions 初始化属性
@@ -209,6 +213,7 @@ export class EarthLineLayer extends Entity {
 
     this.mesh = line;
     this.add(line);
+    this.loadingTracker.reportProgress(this.jsonData.id, 100, 100);
   }
 
   async getNormalMaterial(rightSideOptions: any) {

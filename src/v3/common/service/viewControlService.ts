@@ -47,9 +47,7 @@ export class ViewControlService extends Service {
     return this._instance;
   }
 
-  onInit(engine: Engine) {
-
-  }
+  onInit(engine: Engine) {}
 
   onTick(deltaTime: number, engine: Engine): void {
     if (this.isAutoRotate && this.map) {
@@ -96,7 +94,8 @@ export class ViewControlService extends Service {
   }
 
   getView() {
-    return this.map.getView();
+    const view = this.map.getView();
+    return view;
   }
 
   /**
