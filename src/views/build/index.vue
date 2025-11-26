@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-11 14:27:48
- * @LastEditTime: 2024-11-18 17:29:20
- * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2025-11-26 11:14:03
+ * @LastEditors: hebaodan 2936408361@qq.com
  * @Description:
  * @FilePath: \funcity-ide\src\views\build\index.vue
 -->
@@ -1569,7 +1569,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
   state.id = null;
   if (window.cityMgr.viewer.app) {
-    window.cityMgr.viewer.app.remove();
+    // window.cityMgr.viewer.app.remove();
     localStorage.removeItem('thumbnail_url');
   }
   window.loading.hideLoading();
