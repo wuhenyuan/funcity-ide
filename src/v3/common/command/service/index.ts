@@ -12,9 +12,11 @@ import { Engine } from '../../../core/engine';
 import { atmosphereServiceCommands } from './atmosphereServiceCommand';
 import { lightServiceCommands } from './lightServiceCommand';
 import { viewControlServiceCommands } from './viewControlServiceCommand';
+import { layerHandleServiceCommands } from './layerHandleServiceCommand';
 
 export const serviceCommands: CommandDefinition[] = [
-    ...atmosphereServiceCommands,
-    ...lightServiceCommands,
-    ...viewControlServiceCommands
+  ...atmosphereServiceCommands,
+  ...lightServiceCommands,
+  ...viewControlServiceCommands,
+  ...layerHandleServiceCommands
 ];

@@ -9,11 +9,11 @@
 import { defineService, Service } from '../../core/service';
 import { Signal } from '../../core/signal';
 import { classDB } from '../../core/classDB';
-import { getClassnameByType } from '../../utils/index';
+import { getClassnameByType, deepMerge } from '../../utils/index';
 import * as entitys from '../entitys/index';
 
 import type { MapConfig, MapGroup } from '../type/mapConfig.d';
-import type { Engine } from '../../core/engine';
+import { useEngine, type Engine } from '../../core/engine';
 import { useEarth } from '../../core/plugins/earthViewPlugin';
 export class LayerHandleService extends Service {
   layers: MapConfig;
@@ -21,6 +21,8 @@ export class LayerHandleService extends Service {
   constructor(layers?: any, styleList?: any) {
     super();
     console.log(entitys);
+    console.log(layers);
+
     this.layers = layers;
     this.styleList = styleList;
   }
@@ -38,33 +40,45 @@ export class LayerHandleService extends Service {
   static onLayerRemovedSignal = new Signal();
 
   onInit(engine: Engine) {
-    // 临时新增环境光
-    // const ambientLight = new AmbientLight(0xffffff);
-    // engine.root.add(ambientLight);
+    this.addEntities(this.layers);
+  }
 
-    const layers = this.formatLayer(this.layers);
-    layers.forEach((lyr: any) => {
-      if (!lyr.rightSideOptions) return;
-      const classType = getClassnameByType(lyr.layerType, lyr.subType);
-      const curClass = classDB.get(classType);
-
-      if (!curClass) {
-        console.error(`[LayerLoader] 找不到图层类：${classType}`);
-      } else {
-        try {
-          const layerInstance = new curClass();
-          layerInstance._setInitData(lyr);
-          layerInstance.userData.id = lyr.id;
-          if (lyr.layerType === 'earthLayer') {
-            useEarth().add(layerInstance);
-          } else {
-            engine.root.add(layerInstance);
-          }
-        } catch (err) {
-          console.error(`[LayerLoader] 创建图层实例失败：${classType}`, err);
-        }
-      }
+  addEntities(layers: any) {
+    const formatlayers = this.formatLayer(layers);
+    formatlayers.forEach((lyr: any) => {
+      this.addEntityByCfg(lyr);
     });
+  }
+
+  addEntityByCfg(cfg: any) {
+    const engine = useEngine();
+    if (!cfg.rightSideOptions) return;
+    // 已经存在的图层不再添加
+    if (engine.getEntityById(cfg.id)) return;
+    const classType = getClassnameByType(cfg.layerType, cfg.subType);
+    const curClass = classDB.get(classType);
+
+    if (!curClass) {
+      console.error(`[LayerLoader] 找不到图层类：${classType}`);
+    } else {
+      try {
+        const layerInstance = new curClass();
+        layerInstance._setInitData(cfg);
+        layerInstance.userData.id = cfg.id;
+        if (cfg.layerType === 'earthLayer') {
+          useEarth().add(layerInstance);
+        } else {
+          cfg.root.add(layerInstance);
+        }
+      } catch (err) {
+        console.error(`[LayerLoader] 创建图层实例失败：${classType}`, err);
+      }
+    }
+  }
+
+  addLayers(layers: any) {
+    this.layers = deepMerge(this.layers, layers);
+    this.addEntities(this.layers);
   }
 
   parseMaybeJSON(v: unknown): unknown {
