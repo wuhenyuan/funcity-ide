@@ -48,6 +48,7 @@ export class LayerHandleService extends Service {
     formatlayers.forEach((lyr: any) => {
       this.addEntityByCfg(lyr);
     });
+    return formatlayers;
   }
 
   addEntityByCfg(cfg: any) {
@@ -78,7 +79,13 @@ export class LayerHandleService extends Service {
 
   addLayers(layers: any) {
     this.layers = deepMerge(this.layers, layers);
-    this.addEntities(this.layers);
+    const formatlayers = this.addEntities(this.layers);
+    return this.extractLayerIdsFromSource(formatlayers, layers);
+  }
+
+  addLayer(layer: any) {
+    this.layers = deepMerge(this.layers, [{ name: '我的数据', layers: [layer] }]);
+    this.addEntityByCfg(layer);
   }
 
   removeLayers(layers: any) {
@@ -219,5 +226,45 @@ export class LayerHandleService extends Service {
           return []; // 未知 dataType 直接忽略
       }
     });
+  }
+
+  extractLayerIdsFromSource(json: any, result = new Set<number | string>()) {
+    if (Array.isArray(json)) {
+      json.forEach((item) => {
+        // --- 字符串 JSON ---
+        if (typeof item === 'string') {
+          try {
+            const parsed = JSON.parse(item);
+            if (parsed && typeof parsed === 'object' && 'id' in parsed) {
+              result.add(parsed.id);
+            }
+          } catch {
+            // 不是 JSON 字符串就忽略
+          }
+          return;
+        }
+
+        // --- 对象 ---
+        if (item && typeof item === 'object') {
+          if ('id' in item) {
+            result.add(item.id);
+          }
+          extractLayerIdsFromSource(item, result); // 递归
+          return;
+        }
+
+        // 基本类型忽略
+      });
+      return result;
+    }
+
+    // 对象 → 递归所有 key
+    if (json && typeof json === 'object') {
+      for (const key in json) {
+        extractLayerIdsFromSource(json[key], result);
+      }
+    }
+
+    return result;
   }
 }

@@ -13,8 +13,7 @@ export const layerHandleServiceCommands: CommandDefinition[] = [
       if (!service) {
         throw new Error(`服务 'layerhandler' 未找到`);
       }
-      service.addLayers(cityLayers);
-      return `图层已经添加完成`;
+      return service.addLayers(cityLayers);
     }
   }),
 
@@ -27,7 +26,7 @@ export const layerHandleServiceCommands: CommandDefinition[] = [
       if (!service) {
         throw new Error(`服务 'layerhandler' 未找到`);
       }
-      service.addEntityByCfg(lyrcfg);
+      service.addLayer(lyrcfg);
       return `图层已经添加完成`;
     }
   }),
