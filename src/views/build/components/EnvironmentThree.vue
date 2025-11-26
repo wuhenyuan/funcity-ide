@@ -963,7 +963,7 @@ onMounted(() => {
 </script>
 
 <style lang="scss" scoped>
-@import './scss/index.scss';
+@use './scss/index.scss';
 .light-list {
   width: 100%;
 }

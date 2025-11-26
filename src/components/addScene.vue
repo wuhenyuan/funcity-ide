@@ -210,7 +210,7 @@ onMounted(() => {});
 </script>
 
 <style lang="scss" scoped>
-@import './layer/scss/index.scss';
+@use './layer/scss/index.scss';
 
 .scene-footer {
   text-align: right;

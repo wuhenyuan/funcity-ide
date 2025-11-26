@@ -73,20 +73,21 @@
               :env-data="state.envData"
               :data="state.environment"
             />
-            <!-- 全局设置 -->
+
             <EnvironmentThree
               v-if="state.activeName === 'EnvironmentThree' && state.envData && !isv3"
               :module-id="state.id"
               :env-data="state.envData"
               :data="state.environment"
             />
-            <!-- 图层设置 -->
+            <!-- 全局设置 -->
             <environmentCom
-              v-if="state.activeName === 'Environment' && state.envData && !isv3"
+              v-if="state.activeName === 'Environment' && state.envData"
               :module-id="state.id"
               :env-data="state.envData"
               :data="state.maptalksMap"
             />
+            <!-- 图层设置 -->
             <template v-if="state.activeName === 'Rendering' && state.layerConfig">
               <div class="layer-name fs-14">
                 {{ state.layerConfig.name }}<br />
@@ -145,7 +146,7 @@ import { ElMessage, ElMessageBox } from 'element-plus';
 import layerDrawer from '@/views/build/components/layerDrawer.vue';
 import layerDialog from '@/components/layer/layerDialog.vue';
 import beginnerGuide from '@/components/layer/beginnerGuide.vue';
-// import environmentCom from '@/views/build/components/environment.vue';
+import environmentCom from '@/views/build/components/environment.vue';
 // import EnvironmentThree from '@/views/build/components/EnvironmentThree.vue';
 import EnvironmentThreeV3 from '@/views/build/components/EnvironmentThreeV3.vue';
 import mapTop from '@/views/build/components/mapTop.vue';
@@ -443,13 +444,6 @@ const funcityMethod = {
     })[0];
     window.cityMgr.viewer.app.resetLayerThree(curCityLayer);
   }
-  // switchScene: (params) => {
-  //   window.cityMgr.viewer.app.eventHandle.switchScene({
-  //     environment: state.environment,
-  //     maptalksMap: state.maptalksMap,
-  //     layers: params.layers || state.layers
-  //   });
-  // }
 };
 const buildMethod = {
   saveScenePic: (scale = 1) => {
@@ -585,21 +579,6 @@ const buildMethod = {
   // 获取获取所有树列表
   initScene: (params) => {
     const funcity = funcityMethod.init(params);
-    // funcity.eventEmit = eventEmitter;
-    // addEventListener('sendInfo', (res) => {
-    //   const labels = [...document.getElementsByClassName('node-label')];
-    //   if (labels) {
-    //     labels.forEach((tag) => {
-    //       if (
-    //         tag.innerText === res.name &&
-    //         tag.id === `${res.layerId}` &&
-    //         store.state.active.layerActive.id !== res.layerId
-    //       ) {
-    //         tag.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-    //       }
-    //     });
-    //   }
-    // });
     // 开发环境挂载
     if (import.meta.env.DEV) {
       window.map = funcity.map;

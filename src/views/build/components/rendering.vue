@@ -7,7 +7,7 @@
  * @FilePath: \funcity-ide\src\views\build\components\rendering.vue
 -->
 <template>
-  <el-collapse accordion v-model="state.active">
+  <el-collapse v-model="state.active" accordion>
     <el-collapse-item name="渲染设置" title="渲染设置">
       <el-form-item label="渲染模式">
         <el-select
@@ -25,8 +25,8 @@
       </el-form-item>
       <!-- 地面不显示 -->
       <el-form-item
-        label="添加侧面"
         v-if="state.renderSetting.type === 'lit' && state.name !== '地面'"
+        label="添加侧面"
       >
         <el-switch
           v-model="state.renderSetting.isAddSurface"
@@ -35,10 +35,10 @@
       </el-form-item>
     </el-collapse-item>
     <el-tabs
-      id="texture"
-      type="card"
-      v-model="state.texture"
       v-if="state.renderSetting.isAddSurface"
+      id="texture"
+      v-model="state.texture"
+      type="card"
       @tab-click="handleSurface"
     >
       <el-tab-pane label="顶面材质" name="顶面材质"></el-tab-pane>
@@ -51,7 +51,7 @@
       :name="item.name"
       :title="item.name"
     >
-      <template #title v-if="item.disabled">
+      <template v-if="item.disabled" #title>
         <div class="flex collapse-title-content">
           <span class="collapse-title">{{ item.name }}</span>
           <span
@@ -62,12 +62,12 @@
           ></span>
         </div>
       </template>
-      <div class="form-item-list" v-for="subItem in item.config" :key="subItem.name">
-        <el-form-item :label="subItem.name" v-if="formItemVisivle(item, subItem)">
+      <div v-for="subItem in item.config" :key="subItem.name" class="form-item-list">
+        <el-form-item v-if="formItemVisivle(item, subItem)" :label="subItem.name">
           <template v-if="subItem.type === `slider-input`">
             <el-slider
-              :show-tooltip="false"
               v-model="state[item.model][subItem.model]"
+              :show-tooltip="false"
               :step="subItem.step"
               :min="subItem.min"
               :max="subItem.max"
@@ -92,8 +92,8 @@
             <el-input v-model="state[item.model][subItem.model]" disabled placeholder=""></el-input>
           </div>
           <el-select
-            v-model="state[item.model][subItem.model]"
             v-if="subItem.type === 'select'"
+            v-model="state[item.model][subItem.model]"
             @change="handleChange(item.name, subItem.model, state[item.model][subItem.model])"
           >
             <el-option
@@ -111,8 +111,8 @@
           ></el-switch>
           <template v-if="subItem.type === 'input-number'">
             <el-input-number
-              class="ft-input-number"
               v-model="state[item.model][subItem.model]"
+              class="ft-input-number"
               :step="subItem.step"
               :min="subItem.min"
               :max="subItem.max"
@@ -417,7 +417,7 @@ watch(
 </script>
 
 <style lang="scss" scoped>
-@import './scss/index.scss';
+@use './scss/index.scss';
 #texture {
   height: 40px !important;
 }
