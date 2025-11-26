@@ -39,12 +39,12 @@ export class LayerHandleService extends Service {
   static onLayerAddedSignal = new Signal();
   static onLayerRemovedSignal = new Signal();
 
-  onInit(engine: Engine) {
-    this.addEntities(this.layers);
+  onInit() {
+    this.addEntities();
   }
 
-  addEntities(layers: any) {
-    const formatlayers = this.formatLayer(layers);
+  addEntities() {
+    const formatlayers = this.formatLayer(this.layers);
     formatlayers.forEach((lyr: any) => {
       this.addEntityByCfg(lyr);
     });
@@ -68,7 +68,7 @@ export class LayerHandleService extends Service {
         if (cfg.layerType === 'earthLayer') {
           useEarth().add(layerInstance);
         } else {
-          cfg.root.add(layerInstance);
+          engine.root.add(layerInstance);
         }
       } catch (err) {
         console.error(`[LayerLoader] 创建图层实例失败：${classType}`, err);
