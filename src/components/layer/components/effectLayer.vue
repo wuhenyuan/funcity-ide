@@ -10,19 +10,19 @@
   <div class="content-card">
     <div class="img-list flex flex-wrap">
       <ft-image
-        :class="[`img-item`, { active: state.chooseImg.id === item.id }]"
         v-for="item in state.effectData"
         :key="item"
-        :fullInfo="item"
-        :isAddDialog="true"
+        :class="[`img-item`, { active: state.chooseImg.id === item.id }]"
+        :full-info="item"
+        :is-add-dialog="true"
+        :choose-i-d="state.chooseImg.id"
+        :static-url="item.url"
+        :data="item"
+        :resource-type="state.activeHeader"
+        :name="item.name || item.label"
+        :file-name="item.label"
         @click="handleChoose(item)"
         @dblclick="handleSetEffect(item)"
-        :chooseID="state.chooseImg.id"
-        :staticUrl="item.url"
-        :data="item"
-        :resourceType="state.activeHeader"
-        :name="item.name || item.label"
-        :fileName="item.label"
       />
     </div>
   </div>
@@ -86,7 +86,7 @@ onMounted(() => {});
 </script>
 
 <style lang="scss" scoped>
-@import '../scss/index.scss';
+@use '../scss/index.scss';
 .content-card {
   height: calc(100% - 30px);
   overflow: auto;

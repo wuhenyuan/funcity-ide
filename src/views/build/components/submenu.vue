@@ -298,7 +298,7 @@ const handleOperate = () => {
 };
 </script>
 <style lang="scss" scoped>
-@import './scss/navmenu.scss';
+@use './scss/navmenu.scss';
 
 .nav {
   width: calc(100% - 641px);

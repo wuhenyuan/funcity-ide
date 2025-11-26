@@ -7,158 +7,13 @@
  * @FilePath: \funcity-ide\src\views\build\components\environment.vue
 -->
 <template>
-  <el-tabs class="environment-tabs" v-model="state.sceneActiveTabs">
+  <el-tabs v-model="state.sceneActiveTabs" class="environment-tabs">
     <el-tab-pane
-      :label="item.label"
-      :name="item.label"
       v-for="item in state.sceneTabs"
       :key="item.id"
+      :label="item.label"
+      :name="item.label"
     >
-      <template v-if="state.sceneActiveTabs === '特效'">
-        <div class="collapse-content" v-for="subItem in specialEffectsForm" :key="subItem.name">
-          <ft-collapse-item
-            v-if="subItem.type === 'collapse'"
-            :title="subItem.name"
-            accordion
-            :isDisabled="subItem.disabled"
-            v-model:disabled="state.specialEffectsConfig[subItem.model].enable"
-            switchShow
-            @handleVisible="
-              handleChange(subItem, { model: subItem.subModel }, 'specialEffectsConfig')
-            "
-          >
-            <div class="form-item-list" v-for="config in subItem.config" :key="config.name">
-              <el-form-item :label="config.name">
-                <template v-if="config.type === `slider-input`">
-                  <ftSliderInput
-                    :min="config.min"
-                    :max="config.max"
-                    :step="config.step"
-                    showInput
-                    v-model="state.specialEffectsConfig[subItem.model][config.model]"
-                    @change="handleChange(subItem, config, 'specialEffectsConfig')"
-                  ></ftSliderInput>
-                </template>
-                <template v-if="config.type === 'switch'">
-                  <el-switch
-                    v-model="state.specialEffectsConfig[subItem.model][config.model]"
-                    :model-value="Boolean(state.specialEffectsConfig[subItem.model][config.model])"
-                    @change="handleChange(subItem, config, 'specialEffectsConfig')"
-                  ></el-switch>
-                </template>
-              </el-form-item>
-            </div>
-          </ft-collapse-item>
-          <el-form-item v-else-if="subItem.type === 'switch'" :label="subItem.name">
-            <el-switch
-              v-model="state.specialEffectsConfig[subItem.model][subItem.subModel]"
-              :model-value="Boolean(state.specialEffectsConfig[subItem.model][subItem.subModel])"
-              @change="handleChange(subItem, '', 'specialEffectsConfig')"
-            ></el-switch>
-          </el-form-item>
-        </div>
-        <ft-collapse-item title="有向光" switchShow>
-          <el-form-item label="方向 X">
-            <ftSliderInput
-              :min="-1"
-              :max="1"
-              :step="0.01"
-              showInput
-              v-model="state.dirctionLight.dirctionX"
-              @change="handleEnvChange('dirctionLight')"
-            />
-          </el-form-item>
-          <el-form-item label="方向 Y">
-            <ftSliderInput
-              :min="-1"
-              :max="1"
-              :step="0.01"
-              showInput
-              v-model="state.dirctionLight.dirctionY"
-              @change="handleEnvChange('dirctionLight')"
-            />
-          </el-form-item>
-          <el-form-item label="方向 Z">
-            <ftSliderInput
-              :min="-1"
-              :max="1"
-              :step="0.01"
-              showInput
-              v-model="state.dirctionLight.dirctionZ"
-              @change="handleEnvChange('dirctionLight')"
-            />
-          </el-form-item>
-          <el-form-item label="颜色">
-            <ft-color-picker
-              v-model="state.dirctionLight.color"
-              format="rgb"
-              showInput
-              @change="handleEnvChange('dirctionLight')"
-            />
-          </el-form-item>
-        </ft-collapse-item>
-        <ft-collapse-item title="环境光" switchShow>
-          <el-form-item label="色相">
-            <ftSliderInput
-              :min="-1"
-              :max="1"
-              :step="0.01"
-              showInput
-              v-model="state.ambient.hue"
-              @change="handleEnvChange('ambient')"
-            />
-          </el-form-item>
-          <el-form-item label="饱和度">
-            <ftSliderInput
-              :min="-1"
-              :max="1"
-              :step="0.01"
-              showInput
-              v-model="state.ambient.saturability"
-              @change="handleEnvChange('ambient')"
-            />
-          </el-form-item>
-          <el-form-item label="明度">
-            <ftSliderInput
-              :min="-1"
-              :max="1"
-              :step="0.01"
-              showInput
-              v-model="state.ambient.brightness"
-              @change="handleEnvChange('ambient')"
-            />
-          </el-form-item>
-          <el-form-item label="曝光">
-            <ftSliderInput
-              :min="-1"
-              :max="1"
-              :step="0.01"
-              showInput
-              v-model="state.ambient.exposure"
-              @change="handleEnvChange('ambient')"
-            />
-          </el-form-item>
-          <el-form-item label="方向">
-            <ftSliderInput
-              :min="-180"
-              :max="180"
-              :step="1"
-              showInput
-              v-model="state.ambient.orientation"
-              @change="handleEnvChange('ambient')"
-            />
-          </el-form-item>
-          <!--<el-form-item label="质量">
-              <ft-select
-                v-model="state.ambient.quality"
-                :dic="qualityAll"
-                placeholder="placeholder"
-                @change="handleEnvChange('ambient')"
-              >
-              </ft-select>
-            </el-form-item>-->
-        </ft-collapse-item>
-      </template>
       <template v-if="state.sceneActiveTabs === '视角'">
         <el-button class="cameraView purple" @click="getCameraView('reset')">
           获取相机当前视角
@@ -172,21 +27,21 @@
         <el-form-item label="缩放">
           <div class="flex flex-center-between flex-100">
             <ft-input
+              v-model="state.viewsConfig.zoom[0]"
               type="number"
               :controls="false"
               :min="0"
               :max="22"
-              v-model="state.viewsConfig.zoom[0]"
-              bottomLabel="最小值"
+              bottom-label="最小值"
               @change="handleChange('zoom', '视角-缩放最小值', 'viewsConfig')"
             ></ft-input>
             <ft-input
+              v-model="state.viewsConfig.zoom[1]"
               type="number"
               :controls="false"
               :min="0"
               :max="22"
-              v-model="state.viewsConfig.zoom[1]"
-              bottomLabel="最大值"
+              bottom-label="最大值"
               @change="handleChange('zoom', '视角-缩放最大值', 'viewsConfig')"
             ></ft-input>
           </div>
@@ -199,9 +54,9 @@
         </el-form-item>
         <el-form-item label="最大俯仰角">
           <ft-input
-            type="number"
             v-model="state.viewsConfig.maxPitch"
-            controlsPosition="right"
+            type="number"
+            controls-position="right"
             :max="89.5"
             :min="1"
             @change="handleChange('maxPitch', '视角-最大俯仰角', 'viewsConfig')"
@@ -210,20 +65,20 @@
         <el-form-item label="最小坐标">
           <div class="flex flex-center-between flex-100">
             <ft-input
+              v-model="state.viewsConfig.minExtent[0]"
               type="number"
               :controls="false"
               :max="180"
               :min="-180"
-              v-model="state.viewsConfig.minExtent[0]"
               unit="X"
               @change="handleChange('minExtent', '视角-最小坐标-X', 'viewsConfig')"
             ></ft-input>
             <ft-input
+              v-model="state.viewsConfig.minExtent[1]"
               type="number"
               :controls="false"
               :max="90"
               :min="-90"
-              v-model="state.viewsConfig.minExtent[1]"
               unit="Y"
               @change="handleChange('minExtent', '视角-最小坐标-Y', 'viewsConfig')"
             ></ft-input>
@@ -232,43 +87,34 @@
         <el-form-item label="最大坐标">
           <div class="flex flex-center-between">
             <ft-input
+              v-model="state.viewsConfig.maxExtend[0]"
               type="number"
               :controls="false"
-              v-model="state.viewsConfig.maxExtend[0]"
               unit="X"
               @change="handleChange('maxExtend', '视角-最大坐标-X', 'viewsConfig')"
             ></ft-input>
             <ft-input
+              v-model="state.viewsConfig.maxExtend[1]"
               type="number"
               :controls="false"
-              v-model="state.viewsConfig.maxExtend[1]"
               unit="Y"
               @change="handleChange('maxExtend', '视角-最大坐标-Y', 'viewsConfig')"
             ></ft-input>
           </div>
         </el-form-item>
-        <!-- <el-form-item label="漫游间隔">
-          <ft-input
-            type="number"
-            :controls="false"
-            v-model="state.viewsConfig.roamGap"
-            unit="s"
-            @change="handleChange('roamGap', '漫游间隔', 'viewsConfig')"
-          ></ft-input>
-        </el-form-item> -->
         <ft-collapse-item
           title="视角漫游"
-          :isSeriesTabs="true"
+          :is-series-tabs="true"
           type="dataSeries"
-          :playShow="true"
+          :play-show="true"
           @handleSeries="handleRomas"
         >
           <ft-series-tabs
+            :option="romesTabsName"
             @tabClick="handleRoamsTabClick"
             @change="state.romasTabs = $event"
-            :option="romesTabsName"
           ></ft-series-tabs>
-          <div class="romes-list" v-for="(item, index) in romesTabsName" :key="index">
+          <div v-for="(item, index) in romesTabsName" :key="index" class="romes-list">
             <template v-if="state.romasTabs === item">
               <el-form-item label="缩放层级">
                 <ft-input
@@ -282,21 +128,21 @@
               <el-form-item label="坐标">
                 <div class="flex flex-center-between flex-100">
                   <ft-input
+                    v-model="state.viewsConfig.roams[index].center[0]"
                     type="number"
                     :controls="false"
                     :min="-180"
                     :max="180"
-                    v-model="state.viewsConfig.roams[index].center[0]"
-                    bottomLabel="X"
+                    bottom-label="X"
                     @change="handleChange('roams', '视角-视角漫游-坐标X', 'viewsConfig')"
                   ></ft-input>
                   <ft-input
+                    v-model="state.viewsConfig.roams[index].center[1]"
                     type="number"
                     :controls="false"
                     :min="-90"
                     :max="90"
-                    v-model="state.viewsConfig.roams[index].center[1]"
-                    bottomLabel="Y"
+                    bottom-label="Y"
                     @change="handleChange('roams', '视角-视角漫游-坐标Y', 'viewsConfig')"
                   ></ft-input>
                 </div>
@@ -346,7 +192,6 @@
 <script setup>
 import { reactive, defineProps, watch, computed, ref, onMounted } from 'vue';
 import EnvManager from '@/funcity/core/EnvManager';
-import { specialEffectsForm } from '@/views/build/config/formConfig';
 import { getAllCityLayersEdit } from '@/api/build';
 import { formatDate } from '@/utils/util';
 import { useStore } from 'vuex';
@@ -373,19 +218,15 @@ const enviromentData = computed(() => {
   return props.envData;
 });
 const state = reactive({
-  sceneActiveTabs: '特效',
+  sceneActiveTabs: '视角',
   sceneActive: '有向光',
   romasTabs: '视角1',
   romasTabsIndex: 0,
   effectsActive: '开启后处理',
-  sceneTabs: [
-    { id: 1, label: '特效' },
-    { id: 2, label: '视角' }
-  ],
+  sceneTabs: [{ id: 1, label: '视角' }],
   active: '',
   envConfig: {},
   ...enviromentData.value,
-  specialEffectsConfig: null,
   viewsConfig: null
 });
 // const romesTabsName = computed(() => {
@@ -397,9 +238,6 @@ onMounted(() => {
     romesTabsName.value.push(`视角${index + 1}`);
   });
 });
-// const getConcatResult = (config, subItem) => {
-//   return config.hasOwnProperty('concat') ? state.sceneConfig[subItem.model][config.concat] : true;
-// };
 
 // 接口更新
 const handleUpdate = (name) => {
@@ -408,7 +246,7 @@ const handleUpdate = (name) => {
     type: 'maptalksMap',
     moduleId: moduleId.value,
     config: JSON.stringify({
-      ...state.envConfig.options,
+      ...state.envConfig,
       updatedTime: formatDate()
     }),
     updatedTime: formatDate(),
@@ -416,12 +254,6 @@ const handleUpdate = (name) => {
     stateId: store.state.active.updateActiveState.tableId || 0
   };
   return getAllCityLayersEdit(params);
-};
-
-const handleEnvChange = (name) => {
-  const envData = ref(props.envData);
-  envData.value[name] = state[name];
-  handleUpdate(name);
 };
 
 // eslint-disable-next-line sonarjs/cognitive-complexity
@@ -433,18 +265,6 @@ const handleChange = (item, subItem, name) => {
   const envData = ref(props.envData);
   const itemName = item?.model;
   const subItemName = subItem?.model;
-  // 针对天空盒图片单独处理处理
-  if (itemName === 'skyBox' && subItemName === 'backgroundUrl') {
-    const skyUpload = store.state.active.uploadUpdate;
-
-    envData.value[itemName].skyboxData.name = skyUpload?.name || '';
-    envData.value[itemName].skyboxData.img = skyUpload?.dropList || [];
-    envData.value[itemName].skyboxData = {
-      name: skyUpload?.name || '',
-      img: skyUpload?.dropList || []
-    };
-    state.envConfig.options[itemName].skyboxData = envData.value[itemName].skyboxData;
-  }
   // 请求接口保存数据
   handleUpdate(name === 'viewsConfig' || name === 'options' ? `修改-${subItem}` : historyName).then(
     (res) => {
@@ -554,10 +374,7 @@ watch(
   (env) => {
     if (Object.keys(env).length > 0) {
       state.envConfig = env;
-      // state.envConfig = cloneDeep(env);
-      const { dirctionLight, shadow, specialEffects, viewpoint } = state.envConfig.options;
-      state.sceneConfig = { dirctionLight, shadow };
-      state.specialEffectsConfig = specialEffects;
+      const { viewpoint } = state.envConfig;
       state.viewsConfig = viewpoint;
     }
   },
@@ -566,7 +383,7 @@ watch(
 </script>
 
 <style lang="scss" scoped>
-@import './scss/index.scss';
+@use './scss/index.scss';
 :deep(.cameraView) {
   border-radius: 5px !important;
   padding: 0 20px;

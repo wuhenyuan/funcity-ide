@@ -46,5 +46,5 @@ const handleSubmit = () => {
 </script>
 
 <style lang="scss" scoped>
-@import '../scss/index.scss';
+@use '../scss/index.scss';
 </style>

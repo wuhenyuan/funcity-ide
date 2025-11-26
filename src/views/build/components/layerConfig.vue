@@ -2219,7 +2219,7 @@ watch(
 );
 </script>
 <style lang="scss" scoped>
-@import './scss/index.scss';
+@use './scss/index.scss';
 .item-label {
   font-size: 18px;
   color: rgba(240, 248, 255, 0.573);

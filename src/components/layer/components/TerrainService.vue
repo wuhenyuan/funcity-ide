@@ -47,7 +47,7 @@ const handleSubmit = () => {
 </script>
 
 <style lang="scss" scoped>
-@import '../scss/index.scss';
+@use '../scss/index.scss';
 .checkData {
   padding: 10px 30px;
 }

@@ -20,13 +20,13 @@
       </el-select>
     </el-form-item>
     <el-form-item
+      v-if="GeoJson.format === '本地文件'"
       label="GeoJson文件"
       :rules="rules.isRequired"
-      v-if="GeoJson.format === '本地文件'"
     >
       <el-upload
-        ref="fileInput"
         id="file"
+        ref="fileInput"
         class="filepath"
         drag
         accept=".geojson"
@@ -196,7 +196,7 @@ const handleSubmit = () => {
 </script>
 
 <style lang="scss" scoped>
-@import '../scss/index.scss';
+@use '../scss/index.scss';
 .viewData {
   padding: 10px 30px;
   box-sizing: border-box;
