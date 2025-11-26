@@ -84,7 +84,6 @@ export class EarthService extends Service {
       if (this.earth?.updateEffectByZoom) this.earth?.updateEffectByZoom(this.mapZoom);
     });
 
-
     // 缩放结束：再统一改视图和姿态
     this.map.on('zoomend', (e) => {
       this.mapZoom = e.to;
@@ -127,7 +126,7 @@ export class EarthService extends Service {
     if (nextState === this.mapType) return;
     if (this.earth) {
       this.earth.visible = nextState === 'tile' ? false : true;
-      const obj = this.earth
+      const obj = this.earth;
       obj.layers.enable(10);
       if (obj) {
         obj.traverse((child) => {
@@ -145,7 +144,8 @@ export class EarthService extends Service {
     this.switchLayerByMapType(nextState);
 
     // 切换大气
-    useEngine().getService('atmoisphere')
+    useEngine()
+      .getService('atmoisphere')
       .composerService.setCloudVisible(nextState === 'tile');
     // const cityRenderer = useEngine().getService('atmoisphere').sky.layers.disable(0)
     // if (cityRenderer) {
@@ -157,7 +157,7 @@ export class EarthService extends Service {
     // }
 
     if (nextState === 'tile') {
-      useEngine().getService('atmoisphere').lightingService.sky.layers.disable(10)
+      useEngine().getService('atmoisphere').lightingService.sky.layers.disable(10);
       useEngine().getService('atmoisphere').lightingService.sky.layers.enable(0);
       // 打开大气
       // this.viewer.funcity.envManager.skyCloud.enabled = true;
@@ -172,7 +172,7 @@ export class EarthService extends Service {
       this.map.setOptions({ draggable: true, zoomInCenter: false });
       this.mapType = 'tile';
     } else {
-      useEngine().getService('atmoisphere').lightingService.sky.layers.disable(0)
+      useEngine().getService('atmoisphere').lightingService.sky.layers.disable(0);
       useEngine().getService('atmoisphere').lightingService.sky.layers.enable(10);
       // 回到地球模式
       this.map.setView({ center: [0, 0] });
@@ -274,10 +274,10 @@ export class EarthService extends Service {
           if (frame.state.playState === 'finished') {
             this.map.animateTo(
               {
-                bearing: 3.8999999999999777,
-                center: [113.36573569, 23.16595483],
+                bearing: 0,
+                center: [center.x, center.y],
                 pitch: 0,
-                zoom: 12.682238173075278
+                zoom: zoom
               },
               {
                 duration: dur1,
