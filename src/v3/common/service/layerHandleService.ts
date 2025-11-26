@@ -103,24 +103,68 @@ export class LayerHandleService extends Service {
     }
     this.layers = this.deleteLayerById(this.layers, layer.id);
   }
-  deleteLayerById(json: any, targetId: any) {
+  deleteLayerById(json: any, targetId: any): any {
+    // ===== 1. 处理数组 =====
     if (Array.isArray(json)) {
-      // 如果当前是数组 → 过滤掉 id 匹配的对象
       return json
-        .filter((item) => !(item && typeof item === 'object' && item.id === targetId))
-        .forEach((item) => this.deleteLayerById(item, targetId)); // 继续递归数组里的对象
+        .map((item) => {
+          // ---- A. item 是字符串（可能是 JSON）----
+          if (typeof item === 'string') {
+            try {
+              const parsed = JSON.parse(item);
+
+              // 若解析成功且为对象
+              if (parsed && typeof parsed === 'object') {
+                // 1) 有 id 且命中 → 删除
+                if (parsed.id === targetId) {
+                  return null;
+                }
+
+                // 2) 有 id 但不命中 → 保留原字符串，不递归
+                if ('id' in parsed) {
+                  return item;
+                }
+
+                // 3) 无 id → 保留原字符串，不递归
+                return item;
+              }
+
+              // 非对象 → 保留原字符串
+              return item;
+            } catch (err) {
+              // JSON.parse 失败 → 保留原字符串
+              return item;
+            }
+          }
+
+          // ---- B. item 是对象 ----
+          if (item && typeof item === 'object') {
+            // 1) 有 id 且命中 → 删除
+            if ('id' in item && item.id === targetId) {
+              return null;
+            }
+
+            // 2) 继续递归处理对象
+            return this.deleteLayerById(item, targetId);
+          }
+
+          // ---- C. 其他基本类型 → 保留 ----
+          return item;
+        })
+        .filter((item) => item !== null); // 删除 null 项
     }
 
+    // ===== 2. 处理对象（递归所有字段） =====
     if (json && typeof json === 'object') {
-      // 遍历对象属性
       const newObj: any = {};
       for (const key in json) {
+        if (!Object.prototype.hasOwnProperty.call(json, key)) continue;
         newObj[key] = this.deleteLayerById(json[key], targetId);
       }
       return newObj;
     }
 
-    // 基本类型直接返回
+    // ===== 3. 基本类型直接返回 =====
     return json;
   }
 
