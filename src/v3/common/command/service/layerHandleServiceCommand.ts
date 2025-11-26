@@ -34,7 +34,7 @@ export const layerHandleServiceCommands: CommandDefinition[] = [
 
   defineCommand({
     name: 'removeLayers',
-    description: '新增图层',
+    description: '删除图层',
     parameters: [{ name: 'layers', required: true, description: '图层列表' }],
     execute: async (engine: Engine, layers: any) => {
       const service = engine.getService('layerhandler');
@@ -46,7 +46,7 @@ export const layerHandleServiceCommands: CommandDefinition[] = [
 
   defineCommand({
     name: 'fitExtentToLayers',
-    description: '新增图层',
+    description: '定位到图层文件',
     parameters: [{ name: 'layers', required: true, description: '图层列表' }],
     execute: async (engine: Engine, layers: any) => {
       let id = null;
