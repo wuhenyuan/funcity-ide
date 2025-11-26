@@ -24,7 +24,6 @@ export class ViewControlService extends Service {
         target[property] = value;
 
         const handle = {
-          
           zoom: () => this.setZoom(...(value as [number, number])),
           isRotate: () => this.lockRotate(value),
           maxPitch: () => this.setMaxPitch(value),
@@ -88,9 +87,7 @@ export class ViewControlService extends Service {
         );
       });
     };
-    // eslint-disable-next-line no-restricted-syntax
     for (const view of views) {
-      // eslint-disable-next-line no-await-in-loop
       await viewAnimation(view);
     }
   }
@@ -139,7 +136,6 @@ export class ViewControlService extends Service {
    */
   setMaxPitch(value) {
     if (typeof value !== 'number') return new Error(`非法值：${value}`);
-    // eslint-disable-next-line no-nested-ternary
     const val = value > 89 ? 89 : value < 1 ? 1 : value;
     this.map.setOptions(
       Object.assign(this.map.options, {
@@ -177,36 +173,4 @@ export class ViewControlService extends Service {
     return newExtent;
   }
 
-  /**
-   * 开启自动旋转
-   */
-  rotatePlay() {
-    if (!this.rotatePlayer) {
-      this.rotatePlayer = maptalks.animation.Animation.animate(
-        {},
-        { easing: 'linear', duration: 15 * 1000, repeat: true },
-        () => {
-          this.map.setBearing(this.map.getBearing() + 0.1);
-        }
-      );
-    }
-    this.rotatePlayer.play();
-  }
-
-  /**
-   * 停止自动旋转
-   */
-  rotatePause() {
-    if (this.rotatePlayer) {
-      this.rotatePlayer.pause();
-    }
-  }
-
-  /**
-   * 控制自动旋转
-   * @param {boolean} isAutoRotate
-   */
-  autoRotate(isAutoRotate) {
-    isAutoRotate ? this.rotatePlay() : this.rotatePause();
-  }
 }

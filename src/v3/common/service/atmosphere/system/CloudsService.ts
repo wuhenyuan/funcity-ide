@@ -1,6 +1,12 @@
 import { Camera } from 'three';
-import { CloudsEffect } from '@takram/three-clouds';
+import { CloudsEffect, CloudLayer } from '@takram/three-clouds';
 import type { AtmosphereTransientStates } from './AtmosphereContext';
+
+declare module '@takram/three-clouds' {
+    interface CloudLayer {
+        originDensityScale?: number;
+    }
+}
 
 export class CloudsService {
     public clouds: CloudsEffect;
@@ -28,6 +34,11 @@ export class CloudsService {
         this.clouds.cloudLayers[0].altitude = 2000;
         this.clouds.cloudLayers[1].altitude = 3000;
         this.clouds.cloudLayers[2].altitude = 5000;
+
+        // 记录初始云层密度
+        this.clouds.cloudLayers.forEach((layer) => {
+            layer.originDensityScale = layer.densityScale;
+        });
 
         // 初始化云层参数
         if (this.options) {
@@ -79,7 +90,7 @@ export class CloudsService {
             layer.shapeDetailAmount = config.shapeDetailAmount;
         }
         if (config.shadow !== undefined) layer.shadow = config.shadow;
-
+        if (config.channel !== undefined) layer.channel = config.channel;
         if (config.enabled !== undefined) {
             layer.densityScale = config.enabled
                 ? (config.densityScale ?? layer.densityScale)
@@ -108,9 +119,12 @@ export class CloudsService {
             case 'shadow':
                 layer.shadow = value;
                 break;
+            case 'channel':
+                layer.channel = value;
+                break;
             case 'enabled':
                 layer.densityScale = value
-                    ? (value.densityScale ?? layer.densityScale)
+                    ? (layer.originDensityScale ?? 0.2)
                     : 0;
                 break;
             case 'densityScale':
