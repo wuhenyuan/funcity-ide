@@ -12,6 +12,7 @@ export class ViewControlService extends Service {
   viewPoint: any;
   minExtent: [number, number] = [110, 20]; // 最小坐标
   maxExtend: [number, number] = [114, 23]; // 最大坐标
+  rotatePlayer: any;
   constructor(map?: any, viewpoint?: any) {
     super();
 
@@ -23,6 +24,7 @@ export class ViewControlService extends Service {
         target[property] = value;
 
         const handle = {
+          
           zoom: () => this.setZoom(...(value as [number, number])),
           isRotate: () => this.lockRotate(value),
           maxPitch: () => this.setMaxPitch(value),
@@ -47,9 +49,9 @@ export class ViewControlService extends Service {
     return this._instance;
   }
 
-  onInit(engine: Engine) {}
+  onInit(engine: Engine) { }
 
-  onTick(deltaTime: number, engine: Engine): void {
+  onTick(deltaTime: number): void {
     if (this.isAutoRotate && this.map) {
       this.map.setBearing(this.map.getBearing() + 0.1);
     }
@@ -173,5 +175,38 @@ export class ViewControlService extends Service {
     const newExtent = new maptalks.Extent(currentExtent.xmin, currentExtent.ymin, xmax, ymax);
     this.map.setMaxExtent(newExtent);
     return newExtent;
+  }
+
+  /**
+   * 开启自动旋转
+   */
+  rotatePlay() {
+    if (!this.rotatePlayer) {
+      this.rotatePlayer = maptalks.animation.Animation.animate(
+        {},
+        { easing: 'linear', duration: 15 * 1000, repeat: true },
+        () => {
+          this.map.setBearing(this.map.getBearing() + 0.1);
+        }
+      );
+    }
+    this.rotatePlayer.play();
+  }
+
+  /**
+   * 停止自动旋转
+   */
+  rotatePause() {
+    if (this.rotatePlayer) {
+      this.rotatePlayer.pause();
+    }
+  }
+
+  /**
+   * 控制自动旋转
+   * @param {boolean} isAutoRotate
+   */
+  autoRotate(isAutoRotate) {
+    isAutoRotate ? this.rotatePlay() : this.rotatePause();
   }
 }

@@ -168,16 +168,6 @@ export class Engine {
     // 安装插件后注册默认命令
     this._commandManager.registerBatch(defaultCommands);
 
-    if (autoTick) {
-      const animation = () => {
-        this.tick();
-        if (this._isRunning) {
-          requestAnimationFrame(animation);
-        }
-      };
-      animation();
-    }
-
     this._lastTime = performance.now(); // 初始化时间, 用于第一次tick
     let initPromises: Promise<any>[] = [];
     this._services.forEach((service) => {
@@ -189,7 +179,21 @@ export class Engine {
 
     this._services.forEach((service) => {
       service.onStart?.(this);
+      if (isTickable(service)) {
+        this.ticker.add(service);
+      }
     });
+
+    if (autoTick) {
+      const animation = () => {
+        this.tick();
+        if (this._isRunning) {
+          requestAnimationFrame(animation);
+        }
+      };
+      animation();
+    }
+
 
     // 激活场景中所有已存在的实体
     const existingEntities: Entity[] = [];

@@ -1,7 +1,7 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-31 14:20:50
- * @LastEditTime: 2025-09-25 14:36:16
+ * @LastEditTime: 2025-11-26 20:01:13
  * @LastEditors: chris.c Chris.C@frontop.cn
  * @Description: 场景设置
  * @FilePath: \funcity-ide\src\views\build\components\environment.vue
@@ -242,11 +242,11 @@ onMounted(() => {
 // 接口更新
 const handleUpdate = (name) => {
   const params = {
-    name: 'options',
+    name: 'viewpoint',
     type: 'maptalksMap',
     moduleId: moduleId.value,
     config: JSON.stringify({
-      ...state.envConfig,
+      ...state.viewsConfig,
       updatedTime: formatDate()
     }),
     updatedTime: formatDate(),
@@ -272,15 +272,11 @@ const handleChange = (item, subItem, name) => {
 
       // 视角单独处理
       if (name === 'viewsConfig') {
-        const { fteEditor } = window;
-        if (fteEditor) {
-          fteEditor.communication('setViewControlProps', {
-            key: item,
-            value: state[name][item]
-          });
-          window.viewer.funcity.cityRenderer.sunLight.target.position.copy(
-            window.viewer.threeLayer.coordinateToVector3(state[name][item][0].center)
-          );
+        if (window.engine) {
+          window.engine.command.updateViewControlOption.execute(item, state[name][item]);
+          // window.viewer.funcity.cityRenderer.sunLight.target.position.copy(
+          //   window.viewer.threeLayer.coordinateToVector3(state[name][item][0].center)
+          // );
         }
       } else if (name !== 'options') {
         const model = subItem ? state[name][item.model][subItem.model] : state[name][item.model];
@@ -327,9 +323,9 @@ const getCameraView = (type) => {
       };
     }
     // window.fteEditor.communication('setDefaultView', state.viewsConfig.roams[0]);
-    window.viewer.funcity.cityRenderer.sunLight.target.position.copy(
-      window.viewer.threeLayer.coordinateToVector3(state.viewsConfig.roams[0].center)
-    );
+    // window.viewer.funcity.cityRenderer.sunLight.target.position.copy(
+    //   window.viewer.threeLayer.coordinateToVector3(state.viewsConfig.roams[0].center)
+    // );
     handleUpdate();
   });
   //   });
@@ -339,13 +335,7 @@ const getCameraView = (type) => {
 const handleRomas = (params) => {
   switch (params) {
     case 'play':
-      // eslint-disable-next-line no-case-declarations
-      const jsonData = {
-        roams: state.viewsConfig.roams
-      };
-      window.fteEditor.communication('roamingCamera', jsonData, () => {
-        // console.log(result);
-      });
+      window.engine.command.flyViews.execute(state.viewsConfig.roams);
       break;
     case 'add':
       getCameraView('add');
