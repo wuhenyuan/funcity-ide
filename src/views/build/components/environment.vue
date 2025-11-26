@@ -306,32 +306,34 @@ const handleChange = (item, subItem, name) => {
 };
 // 获取相机当前视角
 const getCameraView = (type) => {
-  const { fteEditor } = window;
-  if (fteEditor) {
-    fteEditor.communication('getMapViewer', {}, (view) => {
-      if (view.log) return;
-      const cache = view;
-      if (type === 'add') {
-        cache.gap = 0;
-        cache.duration = 1.5;
-        // 视角漫游数新增
-        state.viewsConfig.roams.push(cache);
-        romesTabsName.value.push(
-          `视角${Number(romesTabsName.value[romesTabsName.value.length - 1].slice(2)) + 1}`
-        );
-      } else if (type === 'reset') {
-        state.viewsConfig.roams[state.romasTabsIndex] = {
-          ...state.viewsConfig.roams[state.romasTabsIndex],
-          ...cache
-        };
-      }
-      window.fteEditor.communication('setDefaultView', state.viewsConfig.roams[0]);
-      window.viewer.funcity.cityRenderer.sunLight.target.position.copy(
-        window.viewer.threeLayer.coordinateToVector3(state.viewsConfig.roams[0].center)
+  // const { fteEditor } = window;
+  // if (fteEditor) {
+  //   fteEditor.communication('getMapViewer', {}, (view) => {
+  window.engine.command.getMapView.execute().then((view) => {
+    if (view.log) return;
+    const cache = view;
+    if (type === 'add') {
+      cache.gap = 0;
+      cache.duration = 1.5;
+      // 视角漫游数新增
+      state.viewsConfig.roams.push(cache);
+      romesTabsName.value.push(
+        `视角${Number(romesTabsName.value[romesTabsName.value.length - 1].slice(2)) + 1}`
       );
-      handleUpdate();
-    });
-  }
+    } else if (type === 'reset') {
+      state.viewsConfig.roams[state.romasTabsIndex] = {
+        ...state.viewsConfig.roams[state.romasTabsIndex],
+        ...cache
+      };
+    }
+    // window.fteEditor.communication('setDefaultView', state.viewsConfig.roams[0]);
+    window.viewer.funcity.cityRenderer.sunLight.target.position.copy(
+      window.viewer.threeLayer.coordinateToVector3(state.viewsConfig.roams[0].center)
+    );
+    handleUpdate();
+  });
+  //   });
+  // }
 };
 // 视角漫游操作
 const handleRomas = (params) => {
