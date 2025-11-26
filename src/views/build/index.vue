@@ -905,8 +905,9 @@ const buildMethod = {
         fields: ['layerActive', 'layerRemove'],
         values: ['', selected]
       });
-      const { engine } = window.cityMgr.viewer.app;
-      await engine.command.removeLayer.execute(selected.id);
+
+      // window.cityMgr.viewer.app.removeLayer(selected);
+      window.engine.command.removeLayers.execute(selected);
 
       state.layers = state.layers.reduce((acc, item) => {
         // eslint-disable-next-line no-param-reassign

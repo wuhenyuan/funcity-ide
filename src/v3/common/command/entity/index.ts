@@ -73,5 +73,19 @@ export const entityCommands: CommandDefinition[] = [
       }
       return `实体 '${entityId}' 已缩放'`;
     }
+  }),
+
+  defineCommand({
+    name: 'getConfigByEntityId',
+    description: '根据实体ID获取配置',
+    parameters: [{ name: 'entityId', required: true, description: '实体ID' }],
+    execute: async (engine: Engine, entityId: string, key: string, value: any) => {
+      const entity = engine.getEntityById(entityId);
+      if (!entity) {
+        throw new Error(`实体'${entityId}'未找到`);
+      }
+
+      return entity.userData.__initData__;
+    }
   })
 ];
