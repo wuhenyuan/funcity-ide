@@ -343,69 +343,28 @@ const funcityMethod = {
             if (state.loadingProcess !== num) {
               state.loadingProcess = num;
               if (num === 1) {
-                if (!isv3) {
-                  const config = window.cityMgr.viewer.funcity.layersConfig;
+                const { layers } = window.engine.getService('layerhandler');
+                const customLayer = layers.find((layer) => layer.dataType === 'custom');
+                const baseLayer = layers.find((layer) => layer.dataType === 'base');
+                const cityLayer = layers.find((layer) => layer.dataType === 'system');
 
-                  if (window.earth?.earth?.effects) {
-                    const nameMapping = {
-                      lineArea: '流动线',
-                      cloud: '云层',
-                      pointArea: '点阵',
-                      vec: '矢量面',
-                      plane: '地球面'
-                    };
-                    const effectsArray = Object.entries(window.earth.earth.effects).map(
-                      ([id, effect]) => {
-                        const layerType = effect.type;
-                        return {
-                          id: parseInt(id, 10),
-                          layerType,
-                          rightSideOptions: effect.object?.config || effect.object?.options,
-                          enable: true,
-                          name: nameMapping[layerType],
-                          type: 'EarthEffect',
-                          tileType: 'earthEffect'
-                        };
-                      }
-                    );
-                    const funEarthLayer = config.find(
-                      (item) => item.dataType === 'base' && item.name === 'fun地球'
-                    );
-                    if (funEarthLayer && funEarthLayer.layers) {
-                      funEarthLayer.layers.push(...effectsArray);
-                    }
-                  }
-                  const customData = state.layers.find((item) => item.dataType === 'custom');
-                  if (customData && !config.find((item) => item.dataType === 'custom')) {
-                    state.layers = [customData, ...config];
-                  } else {
-                    state.layers = config;
-                  }
-                  state.isAddCity = false;
-                } else {
-                  const { layers } = window.engine.getService('layerhandler');
-                  const customLayer = layers.find((layer) => layer.dataType === 'custom');
-                  const baseLayer = layers.find((layer) => layer.dataType === 'base');
-                  const cityLayer = layers.find((layer) => layer.dataType === 'system');
-
-                  if (customLayer && baseLayer && customLayer.layers) {
-                    const earthLayersToMove = customLayer.layers.filter(
-                      (layer) => layer.layerType === 'earthLayer'
-                    );
-                    if (earthLayersToMove.length > 0) {
-                      if (!baseLayer.layers) {
-                        baseLayer.layers = [];
-                      }
-                      baseLayer.layers.push(...earthLayersToMove);
-                      customLayer.layers = customLayer.layers.filter(
-                        (layer) => layer.layerType !== 'earthLayer'
-                      );
-                    }
-                  }
-                  state.layers = [customLayer, baseLayer, cityLayer].filter(
-                    (item) => item !== undefined
+                if (customLayer && baseLayer && customLayer.layers) {
+                  const earthLayersToMove = customLayer.layers.filter(
+                    (layer) => layer.layerType === 'earthLayer'
                   );
+                  if (earthLayersToMove.length > 0) {
+                    if (!baseLayer.layers) {
+                      baseLayer.layers = [];
+                    }
+                    baseLayer.layers.push(...earthLayersToMove);
+                    customLayer.layers = customLayer.layers.filter(
+                      (layer) => layer.layerType !== 'earthLayer'
+                    );
+                  }
                 }
+                state.layers = [customLayer, baseLayer, cityLayer].filter(
+                  (item) => item !== undefined
+                );
 
                 window.loading.hideLoading();
                 state.loadingProcess = 0;
@@ -533,47 +492,50 @@ const buildMethod = {
   },
   // 获取geojson图层配置数据
   getLayerConfig: (layerInfo) => {
-    const { map, layerHandler } = window.cityMgr.viewer.app;
+    const { engine } = window.cityMgr.viewer.app;
+    const map = engine.getService('earthService');
     const type = layerInfo?.data?.type || layerInfo?.type || layerInfo?.name;
     if (!map) return '地图未初始化';
-    const handle = {
-      TileLayer: () => {
-        layerHandler.loadTiles(layerInfo);
-      },
-      '3DTilesLayer': () => {
-        layerHandler.load3DTiles(layerInfo);
-      },
-      pointcloudlayer: () => {
-        layerHandler.load3DTiles(layerInfo);
-      },
-      BimLayer: () => {
-        layerHandler.load3DTiles(layerInfo);
-      },
-      矢量切片: () => {
-        layerHandler.loadVectorTileLayer(layerInfo);
-      },
-      geojson: () => {
-        layerHandler.loadGeojson(JSON.parse(JSON.stringify(layerInfo)), { isinit: false });
-      },
-      TerrainService: () => {
-        layerHandler.loadTerrain(layerInfo);
-      },
-      ModelLayer: () => {
-        layerHandler.loadModel(layerInfo);
-      },
-      GaussianSplatsLayer: () => {
-        layerHandler.loadGussain(layerInfo);
-      },
-      Weather: () => {
-        layerHandler.loadWeatherLayer(layerInfo);
-      },
-      spaceEffects: () => {
-        layerHandler.loadSpaceEffectsLayer(layerInfo);
-      }
-    };
-    if (type !== 'earthEffects') {
-      handle[type]();
-    }
+    // const handle = {
+    //   TileLayer: () => {
+    //     // layerHandler.loadTiles(layerInfo);
+    //   },
+    //   '3DTilesLayer': () => {
+    //     // layerHandler.load3DTiles(layerInfo);
+    //   },
+    //   pointcloudlayer: () => {
+    //     // layerHandler.load3DTiles(layerInfo);
+    //   },
+    //   BimLayer: () => {
+    //     // layerHandler.load3DTiles(layerInfo);
+    //   },
+    //   矢量切片: () => {
+    //     // layerHandler.loadVectorTileLayer(layerInfo);
+    //   },
+    //   geojson: () => {
+    //     // layerHandler.loadGeojson(JSON.parse(JSON.stringify(layerInfo)), { isinit: false });
+    //   },
+    //   TerrainService: () => {
+    //     // layerHandler.loadTerrain(layerInfo);
+    //   },
+    //   ModelLayer: () => {
+    //     layerHandler.loadModel(layerInfo);
+    //
+    //   },
+    //   GaussianSplatsLayer: () => {
+    //     // layerHandler.loadGussain(layerInfo);
+    //   },
+    //   Weather: () => {
+    //     // layerHandler.loadWeatherLayer(layerInfo);
+    //   },
+    //   spaceEffects: () => {
+    //     // layerHandler.loadSpaceEffectsLayer(layerInfo);
+    //   }
+    // };
+    // if (type !== 'earthEffects') {
+    //   handle[type]();
+    // }
+    engine.command.addLayer.execute(layerInfo);
     return type;
   },
   // 获取获取所有树列表
@@ -943,8 +905,8 @@ const buildMethod = {
         fields: ['layerActive', 'layerRemove'],
         values: ['', selected]
       });
-
-      window.cityMgr.viewer.app.removeLayer(selected);
+      const { engine } = window.cityMgr.viewer.app;
+      await engine.command.removeLayer.execute(selected.id);
 
       state.layers = state.layers.reduce((acc, item) => {
         // eslint-disable-next-line no-param-reassign

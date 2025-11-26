@@ -861,7 +861,7 @@ export const GaussianSplatsDefault = {
 // 模型配置
 export const ModelConfig = {
   type: 'ModelLayer',
-  dataType: 'model',
+  layerType: 'modelLayer',
   url: '',
   name: 'model1',
   id: 'model1',

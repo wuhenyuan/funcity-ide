@@ -135,7 +135,7 @@ export const v3BaseConfig = [
     enable: true,
     rightSideOptions: {
       url: '/src/assets/texture/skycloud1k.png',
-      height: 500,
+      height: 161966,
       opacity: 0.3,
       speed: 1,
       direction: 0

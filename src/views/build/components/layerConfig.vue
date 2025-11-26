@@ -52,10 +52,10 @@
         <component
           :is="
             DefineAsyncComponent({
-              loader: Modeuls[getUrl(state.isV3 ? v3ActiveLayerCom : activeLayerCom)]
+              loader: Modeuls[getUrl(v3ActiveLayerCom)]
             })
           "
-          v-if="state.isV3 ? v3ActiveLayerCom : activeLayerCom"
+          v-if="v3ActiveLayerCom"
           v-model="state"
           :data="state.data"
           :polygon-key="props.polygonKey"
@@ -2013,35 +2013,6 @@ const state = reactive({
   directionLabel: ['起始', '中部', '末端'],
   ambientLight: null
 });
-const activeLayerCom = computed(() => {
-  const { dataType, layerType, type } = state.data;
-  let name = '';
-  const dataTypeArr = ['polygon', 'model'];
-  const layerTypeArr = [
-    'geo3dTiles',
-    'PointCloudTiles',
-    'BimTiles',
-    'gaussianSplats',
-    'riseNode',
-    'SkyFlyLine',
-    'effectPlane',
-    'particleEmitter',
-    'lineArea',
-    'cloud',
-    'pointArea',
-    'vecPlaneArea',
-    'plane'
-  ];
-  const typeArr = ['TerrainService', 'Weather'];
-  if (dataTypeArr.includes(dataType)) {
-    name = `${dataType}Config`;
-  } else if (layerTypeArr.includes(layerType)) {
-    name = `${layerType}Config`;
-  } else if (typeArr.includes(type)) {
-    name = `${type}Config`;
-  }
-  return name;
-});
 const v3ActiveLayerCom = computed(() => {
   const { dataType, layerType, type, subType } = state.data;
   let name = '';
@@ -2121,6 +2092,8 @@ const handleChange = (name, value, configName) => {
   getAllCityLayersEdit(params).then((res) => {
     const { code } = res.data;
     if (code !== 200) return;
+    const { engine } = window.cityMgr.viewer.app;
+    engine.command.setEntityProperty.execute(state.data.id, name, value);
     store.commit('updateActiveField', {
       fields: ['layerActiveObj'],
       values: [{ name, value, configName, config }]

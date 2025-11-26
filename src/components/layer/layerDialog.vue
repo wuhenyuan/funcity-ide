@@ -254,33 +254,32 @@ const getJsonData = async (result, url) => {
 const handleChange = (result) => {
   if (state.menuActive === 5) {
     // 模型// 更新模型位置-position
-    window.fteEditor.communication('getMapCenter', {}, (center) => {
-      const mapCenter = center;
-      let modelConfigClone;
-      const isGaussian = gaussianType.includes(getFileType(result.url));
+    const { engine } = window.cityMgr.viewer.app;
+    const mapCenter = engine.getService('earthService').map.getCenter();
+    let modelConfigClone;
+    const isGaussian = gaussianType.includes(getFileType(result.url));
 
-      // 模型区分高斯溅射和模型
-      if (isGaussian) {
-        modelConfigClone = DataGenerator.generateGaussianDefault({ url: getFileUrl(result.url) });
-        modelConfigClone.name = result.name;
-      } else {
-        modelConfigClone = JSON.parse(JSON.stringify(ModelConfig));
-      }
+    // 模型区分高斯溅射和模型
+    if (isGaussian) {
+      modelConfigClone = DataGenerator.generateGaussianDefault({ url: getFileUrl(result.url) });
+      modelConfigClone.name = result.name;
+    } else {
+      modelConfigClone = JSON.parse(JSON.stringify(ModelConfig));
+    }
 
-      modelConfigClone.rightSideOptions.position = [mapCenter.x, mapCenter.y, 0];
-      const data = isGaussian
-        ? modelConfigClone
-        : {
-            ...modelConfigClone,
-            fileName: result.name,
-            name: result.coverName,
-            url: result.url,
-            fileType: 'model'
-          };
-      store.commit('updateActiveField', {
-        fields: ['layerInfo'],
-        values: [{ name: 'model', data }]
-      });
+    modelConfigClone.rightSideOptions.position = [mapCenter.x, mapCenter.y, 0];
+    const data = isGaussian
+      ? modelConfigClone
+      : {
+          ...modelConfigClone,
+          fileName: result.name,
+          name: result.coverName,
+          url: result.url,
+          fileType: 'model'
+        };
+    store.commit('updateActiveField', {
+      fields: ['layerInfo'],
+      values: [{ name: 'model', data }]
     });
   } else if (state.menuActive === 6) {
     // 矢量

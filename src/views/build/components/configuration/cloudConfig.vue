@@ -2,49 +2,49 @@
   <el-collapse v-model="state.layerActive" class="layer-collapse">
     <el-form-item label="方向">
       <ft-slider-input
+        v-model="state.data.rightSideOptions.direction"
         :min="0"
         :max="360"
         :step="1"
-        showInput
-        v-model="state.data.rightSideOptions.direction"
+        show-input
         @change="handleChange('direction', state.data.rightSideOptions.direction, _)"
       />
     </el-form-item>
     <el-form-item label="速度">
       <ft-slider-input
+        v-model="state.data.rightSideOptions.speed"
         :min="0"
         :max="1"
         :step="0.1"
-        showInput
-        v-model="state.data.rightSideOptions.speed"
+        show-input
         @change="handleChange('speed', state.data.rightSideOptions.speed, _)"
       />
     </el-form-item>
     <el-form-item label="透明度">
       <ft-slider-input
+        v-model="state.data.rightSideOptions.opacity"
         :min="0"
         :max="1"
         :step="0.01"
-        showInput
-        v-model="state.data.rightSideOptions.opacity"
+        show-input
         @change="handleChange('opacity', state.data.rightSideOptions.opacity, _)"
       />
     </el-form-item>
     <el-form-item label="半径">
       <ft-slider-input
-        :min="150000"
-        :max="200000"
-        :step="1"
-        showInput
         v-model="state.data.rightSideOptions.radius"
-        @change="handleChange('radius', state.data.rightSideOptions.radius, _)"
+        :min="15000"
+        :max="50000"
+        :step="1"
+        show-input
+        @change="handleChange('height', state.data.rightSideOptions.radius, _)"
       />
     </el-form-item>
   </el-collapse>
 </template>
 
 <script setup>
-import { defineProps, reactive, watch } from 'vue';
+import { defineProps, reactive, watch, defineEmits } from 'vue';
 import _ from 'lodash';
 
 const props = defineProps({
@@ -59,12 +59,10 @@ const props = defineProps({
 });
 const state = reactive({ ...props.modelValue });
 
-// const emits = defineEmits(['change', 'update:modelValue']);
+const emits = defineEmits(['change', 'update:modelValue']);
 
 const handleChange = (key, value) => {
-  window.earth.earth.effects[state.data.id].object.effectUpdate(key, value);
-  // window.earth.earth[]
-  // emits('change', key, value);
+  emits('change', key, value);
 };
 
 watch(

@@ -28,7 +28,7 @@
           :step="i === 2 ? 0.01 : 0.0001"
           type="number"
           show-input
-          @change="handleChange('position', state.data.rightSideOptions.position)"
+          @change="handleChange('roPosition', state.data.rightSideOptions.position)"
         />
       </el-form-item>
     </el-collapse-item>
@@ -45,7 +45,7 @@
           :step="1"
           type="input"
           show-input
-          @change="handleChange('rotation', state.data.rightSideOptions.rotation)"
+          @change="handleChange('roRotation', state.data.rightSideOptions.rotation)"
         />
       </el-form-item>
     </el-collapse-item>
@@ -59,7 +59,7 @@
           v-model="state.data.rightSideOptions.scale[i]"
           type="number"
           show-input
-          @change="handleChange('scale', state.data.rightSideOptions.scale)"
+          @change="handleChange('roScale', state.data.rightSideOptions.scale)"
         />
       </el-form-item>
     </el-collapse-item>
@@ -68,7 +68,7 @@
       title="默认动画"
       :is-disabled="true"
       switch-show
-      @handleVisible="handleChange('isAnimationPlay', state.data.rightSideOptions.isAnimationPlay)"
+      @handleVisible="handleChange('isAnimationLoop', state.data.rightSideOptions.isAnimationPlay)"
     >
       <el-form-item label="是否循环">
         <el-switch
