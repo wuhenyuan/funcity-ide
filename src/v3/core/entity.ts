@@ -180,30 +180,8 @@ export class Entity extends Object3D implements ILifeCycle {
 
   getExtent() {
     const box = new Box3();
-    const tempBox = new Box3();
-    let hasGeometry = false;
-
-    this.updateMatrixWorld(true);
-
-    this.traverse((obj) => {
-      // 跳过没有 geometry 的对象
-      if (obj.isMesh && obj.geometry) {
-        if (obj.geometry.boundingBox === null) {
-          obj.geometry.computeBoundingBox();
-        }
-
-        tempBox.copy(obj.geometry.boundingBox).applyMatrix4(obj.matrixWorld);
-
-        if (!hasGeometry) {
-          box.copy(tempBox);
-          hasGeometry = true;
-        } else {
-          box.union(tempBox);
-        }
-      }
-    });
-
-    return hasGeometry ? box : null;
+    box.setFromObject(this);
+    return box.isEmpty() ? null : box;
   }
 
   dispose() {

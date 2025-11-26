@@ -282,11 +282,11 @@ export class Engine {
     }
   }
 
-  getService(name: string) {
+  getService<T extends Service>(name: string) {
     if (!this._services.has(name)) {
       console.warn(`Service <<${name}>> not found`);
     }
-    return this._services.get(name);
+    return this._services.get(name) as T;
   }
 
   getOrCreateService<T extends typeof Service>(cls: T) {

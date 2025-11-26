@@ -1,4 +1,4 @@
-import { SceneGraphWalker } from '@/v3/utils/sceneWalker';
+import { SceneGraphWalker } from '../../../utils/sceneWalker';
 import { Object3D } from 'three';
 import { defineEnginePlugin, Engine } from '../../engine';
 import { ownAction } from '../../disposable';

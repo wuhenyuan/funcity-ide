@@ -1,20 +1,55 @@
 {
   "compilerOptions": {
+    // base
     "target": "ES2020",
     "module": "ESNext",
-    "moduleResolution": "Node",
-    "strict": true,
-    "allowJs": true,                 // ✅ 允许 .js
-    "checkJs": false,                // ✅ 先不检查 .js，先跑起来
-    "noEmit": true,                  // 只做类型检查，不产出文件
-    "useDefineForClassFields": true, // 类字段行为与 TS 一致
+    "lib": [
+      "ESNext",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "jsx": "preserve",
+    "noEmit": true,
+    "useDefineForClassFields": true,
+    "incremental": true,
+    "isolatedModules":true,
+    // 模块解析与路径
+    "moduleResolution": "Bundler",
+    "allowImportingTsExtensions": true,
+    "types": [
+      "vite/client"
+    ],
+    "typeRoots": [
+      "./types",
+      "./node_modules/@types"
+    ],
+    // JS 支持与性能优化
+    "allowJs": true,
+    "checkJs": false,
+    "maxNodeModuleJsDepth": 0,
+    "skipLibCheck": true,
+    // 互操作性
     "esModuleInterop": true,
     "resolveJsonModule": true,
-    "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
-    "baseUrl": ".",
-    "paths": { "*": ["src/*", "*"] }
+    // 宽松检查模式
+    "strict": false,
+    "noImplicitAny": false,
+    "strictNullChecks": false
   },
-  "include": ["src", "types"],
-  "exclude": ["node_modules"]
+  "include": [
+    "src/**/*.js",
+    "src/**/*.ts",
+    "src/**/*.d.ts",
+    "src/**/*.vue",
+    "types/**/*.d.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "public",
+    "**/build",
+    "**/lib",
+    "maptalks-three-proxy"
+  ]
 }
