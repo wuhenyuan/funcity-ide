@@ -120,7 +120,7 @@ export const v3BaseConfig = [
     rightSideOptions: {
       canvasFilter:
         'sepia(0%) brightness(100%) invert(0%) saturate(151%) hue-rotate(0deg) contrast(84%)',
-      url: 'http://10.0.3.243:60034/version-test/48422569-0d08-4824-a263-7a6affb8b9b8.jpg',
+      url: 'http://10.0.3.243:60034/version-test/f3d83509-6d5e-45e4-a66c-ba3967f46d64.jpg',
       dataType: 'pic',
       showText: true,
       isaddNormal: true,
