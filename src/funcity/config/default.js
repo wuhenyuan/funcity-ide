@@ -492,8 +492,8 @@ export const PolygonGeojsonRightOptions = {
   layerType: 'geojsonlayer',
   subType: 'polygon',
   // 图层类型
-  renderType: '建筑效果', // 区域面 || 建筑效果 || 水体效果
-  renderOrder: 0, // 渲染层级 0-10
+  renderType: 'building',
+  renderOrder: 0,
   planStyle: {
     altitudeAddkey: 'height',
     altitude: 0,
