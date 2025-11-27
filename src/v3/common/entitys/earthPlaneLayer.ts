@@ -67,11 +67,11 @@ export class EarthPlaneLayer extends Entity {
   }
 
   // ---------- 新增 Getter / Setter：更换贴图 URL ----------
-  get textureUrl() {
+  get addressUrl() {
     return this.jsonData?.rightSideOptions?.url;
   }
 
-  set textureUrl(newUrl: string) {
+  set addressUrl(newUrl: string) {
     if (!newUrl) return;
 
     this.jsonData.rightSideOptions.url = newUrl;

@@ -6,14 +6,14 @@
           <el-form-item label="填充">
             <div class="upload-box">
               <ft-upload
-                v-model="state.data.rightSideOptions.sourceUrl"
+                v-model="state.data.rightSideOptions.url"
                 :multiple="false"
                 :accept="['.jpg', '.jpeg', '.png']"
-                :showFileList="true"
-                :resouceUpload="true"
-                resourceType="1"
-                systemResouce="[2,5]"
-                @change="handleChange('sourceUrl', state.data.rightSideOptions.sourceUrl, _)"
+                :show-file-list="true"
+                :resouce-upload="true"
+                resource-type="1"
+                system-resouce="[2,5]"
+                @change="handleChange('addressUrl', state.data.rightSideOptions.url, _)"
               />
             </div>
           </el-form-item>
@@ -21,8 +21,8 @@
         <el-tab-pane label="地址" name="tile">
           <el-form-item label="url">
             <ft-input
-              type="textarea"
               v-model="state.data.rightSideOptions.texturl"
+              type="textarea"
               placeholder="请输入url"
               @change="handleChange('texturl', state.data.rightSideOptions.texturl)"
             />
@@ -44,8 +44,8 @@
           </el-form-item>
           <el-form-item label="token">
             <ft-input
-              type="textarea"
               v-model="state.data.rightSideOptions.token"
+              type="textarea"
               placeholder="请输入token"
               @change="handleChange('token', state.data.rightSideOptions.token)"
             />
@@ -56,67 +56,67 @@
     <ft-collapse-item name="颜色校正" title="颜色校正">
       <el-form-item label="亮度">
         <ft-slider-input
+          v-model="colorCorrection.brightness"
           :min="0"
           :max="200"
           :step="1"
           type="input"
-          showInput
-          v-model="colorCorrection.brightness"
+          show-input
           @change="handleChange('canvasFilter', generateCanvasFilter())"
         />
       </el-form-item>
       <el-form-item label="对比度">
         <ft-slider-input
+          v-model="colorCorrection.contrast"
           :min="0"
           :max="200"
           :step="1"
           type="input"
-          showInput
-          v-model="colorCorrection.contrast"
+          show-input
           @change="handleChange('canvasFilter', generateCanvasFilter())"
         />
       </el-form-item>
       <el-form-item label="色调">
         <ft-slider-input
+          v-model="colorCorrection['hue-rotate']"
           :min="0"
           :max="360"
           :step="1"
           type="input"
-          showInput
-          v-model="colorCorrection['hue-rotate']"
+          show-input
           @change="handleChange('canvasFilter', generateCanvasFilter())"
         />
       </el-form-item>
       <el-form-item label="反转">
         <ft-slider-input
+          v-model="colorCorrection.invert"
           :min="0"
           :max="100"
           :step="1"
           type="input"
-          showInput
-          v-model="colorCorrection.invert"
+          show-input
           @change="handleChange('canvasFilter', generateCanvasFilter())"
         />
       </el-form-item>
       <el-form-item label="饱和度">
         <ft-slider-input
+          v-model="colorCorrection.saturate"
           :min="0"
           :max="2000"
           :step="1"
           type="input"
-          showInput
-          v-model="colorCorrection.saturate"
+          show-input
           @change="handleChange('canvasFilter', generateCanvasFilter())"
         />
       </el-form-item>
       <el-form-item label="深褐">
         <ft-slider-input
+          v-model="colorCorrection.sepia"
           :min="0"
           :max="100"
           :step="1"
           type="input"
-          showInput
-          v-model="colorCorrection.sepia"
+          show-input
           @change="handleChange('canvasFilter', generateCanvasFilter())"
         />
       </el-form-item>
@@ -125,7 +125,7 @@
 </template>
 
 <script setup>
-import { defineProps, reactive, watch, onMounted, ref } from 'vue';
+import { defineProps, reactive, watch, onMounted, ref, defineEmits } from 'vue';
 import _ from 'lodash';
 import { imageType } from '@/option/layerConfig';
 
@@ -151,7 +151,7 @@ const colorCorrection = reactive({
   sepia: 0
 });
 
-// const emits = defineEmits(['change', 'update:modelValue']);
+const emits = defineEmits(['change', 'update:modelValue']);
 
 const handleChange = (key, value) => {
   if (key.includes('.')) {
@@ -163,9 +163,7 @@ const handleChange = (key, value) => {
   } else {
     // 先更新 rightSideOptions
     state.data.rightSideOptions[key] = value;
-    // 然后调用 effectUpdate
-    window.earth.earth.effects[state.data.id].object.effectUpdate(key, value);
-    // emits('change', key, value);
+    emits('change', key, value);
   }
 };
 
