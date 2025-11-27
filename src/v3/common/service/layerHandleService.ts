@@ -16,7 +16,7 @@ import type { MapConfig, MapGroup } from '../type/mapConfig.d';
 import { useEngine, type Engine } from '../../core/engine';
 import { useEarth } from '../../core/plugins/earthViewPlugin';
 export class LayerHandleService extends Service {
-  layers: MapConfig;
+  layers: any;
   styleList: any;
   constructor(layers?: any, styleList?: any) {
     super();
@@ -24,6 +24,7 @@ export class LayerHandleService extends Service {
     console.log(layers);
 
     this.layers = layers;
+
     this.styleList = styleList;
   }
 
@@ -44,11 +45,10 @@ export class LayerHandleService extends Service {
   }
 
   addEntities() {
-    const formatlayers = this.formatLayer(this.layers);
-    formatlayers.forEach((lyr: any) => {
+    this.layers = this.formatLayer(this.layers);
+    this.layers.forEach((lyr: any) => {
       this.addEntityByCfg(lyr);
     });
-    return formatlayers;
   }
 
   addEntityByCfg(cfg: any) {
@@ -78,24 +78,22 @@ export class LayerHandleService extends Service {
   }
 
   addLayers(layers: any) {
-    let added = null;
-    if (this.layers.find((v: any) => v.dataType === 'system')) {
-      const mergedobj = deepMerge(this.layers, layers);
-      this.layers = mergedobj.merged;
-      added = mergedobj.added;
-    } else {
-      this.layers.push(layers);
-      added = layers;
-    }
+    const inputlayers = this.formatLayer(layers);
+    const curlayers = this.formatLayer(this.layers);
+    const mergedobj = deepMerge(curlayers, inputlayers);
+    this.layers = mergedobj.merged;
+
+    const added = mergedobj.added;
 
     console.log(added);
-
-    const formatlayers = this.addEntities(this.layers);
-    return this.extractLayersFromSource(added, formatlayers, []);
+    this.layers.forEach((lyr: any) => {
+      this.addEntityByCfg(lyr);
+    });
+    return added;
   }
 
   addLayer(layer: any) {
-    const mergedobj = deepMerge(this.layers, [{ name: '我的数据', layers: [layer] }]);
+    const mergedobj = deepMerge(this.layers, [layer]);
     this.layers = mergedobj.merged;
     this.addEntityByCfg(layer);
   }
@@ -120,7 +118,7 @@ export class LayerHandleService extends Service {
       entity.parent.remove(entity);
       // }
     }
-    this.layers = this.deleteLayerById(this.layers, layer.id);
+    this.layers = this.layers = this.layers.filter((item: any) => item.id !== layer.id);
   }
   deleteLayerById(json: any, targetId: any): any {
     // ===== 1. 处理数组 =====

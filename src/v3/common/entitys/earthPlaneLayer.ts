@@ -48,6 +48,55 @@ export class EarthPlaneLayer extends Entity {
     setClassName(this, getClassnameByType('earthLayer', 'plane'));
   }
 
+  // ---------- 新增 Getter / Setter：是否添加 Normal ----------
+  get isaddNormal() {
+    return this.jsonData?.rightSideOptions?.isaddNormal;
+  }
+
+  set isaddNormal(val: boolean) {
+    if (!this.mesh) return;
+    this.jsonData.rightSideOptions.isaddNormal = val;
+
+    if (val && this.normalTexture) {
+      (this.mesh.material as any).normalMap = this.normalTexture;
+    } else {
+      (this.mesh.material as any).normalMap = null;
+    }
+
+    (this.mesh.material as any).needsUpdate = true;
+  }
+
+  // ---------- 新增 Getter / Setter：更换贴图 URL ----------
+  get textureUrl() {
+    return this.jsonData?.rightSideOptions?.url;
+  }
+
+  set textureUrl(newUrl: string) {
+    if (!newUrl) return;
+
+    this.jsonData.rightSideOptions.url = newUrl;
+
+    // 重新加载贴图
+    resourceLoader
+      .load(newUrl, TextureRes)
+      .instance()
+      .then((texture) => {
+        texture.colorSpace = SRGBColorSpace;
+        texture.offset.x = 0.25;
+        texture.wrapS = RepeatWrapping;
+
+        const mat = this.mesh.material as any;
+        mat.map = texture;
+
+        // 如果需要 normalMap，则自动恢复 normal
+        if (this.jsonData.rightSideOptions.isaddNormal && this.normalTexture) {
+          mat.normalMap = this.normalTexture;
+        }
+
+        mat.needsUpdate = true;
+      });
+  }
+
   async onInit(jsonData: any) {
     this.jsonData = jsonData;
     this.loadingTracker.reportProgress(this.jsonData.id, 10, 100);
