@@ -370,35 +370,6 @@
             />
           </div>
         </el-form-item>
-        <!--<el-form-item label="贴图">
-          <template v-if="!state.data.rightSideOptions.windowFill.fillByKey">
-            <div class="flex flex-100 uvFilter-content">
-              <div class="upload-box upload-box-small flex-50">
-                <ft-upload
-                  v-model="state.data.rightSideOptions.windowFill.uvFilter.filterArr[0].winodwUrl"
-                  :multiple="false"
-                  size="small"
-                  :accept="['.jpg', '.jpeg', '.png']"
-                  resourceType="1"
-                  :showFileList="false"
-                  :resouceUpload="true"
-                  @change="handleChange('resetWindowMap', state.data.rightSideOptions)"
-                />
-              </div>
-            </div>
-          </template>
-          <template v-else>
-            <ftFillList
-              v-model="state.data.rightSideOptions.windowFill.uvFilter.filterArr"
-              markerType="img"
-              :width="214"
-              :type="state.data.rightSideOptions.windowFill.uvFilter.fieldType"
-              :filterList="['winodwUrl']"
-              :nameList="{ 0: '窗户' }"
-              @change="handleChange('resetWindowMap', state.data.rightSideOptions)"
-            />
-          </template>
-        </el-form-item>-->
         <el-form-item label="窗体颜色">
           <ft-color-picker
             v-model="state.data.rightSideOptions.windowFill.windowColor"
@@ -421,72 +392,6 @@
             "
           ></ft-slider-input>
         </el-form-item>
-        <!--        <el-form-item label="窗体偏移">
-                  <div class="flex flex-100">
-                    <ft-input
-                      type="number"
-                      bottomLabel="x"
-                      :min="-1"
-                      :max="1"
-                      :step="0.01"
-                      v-model="state.data.rightSideOptions.windowFill.UVOffset[0]"
-                      @change="handleChange('windowUVOffset', state.data.rightSideOptions.windowFill.UVOffset)"
-                    ></ft-input>
-                    <ft-input
-                      type="number"
-                      bottomLabel="y"
-                      :min="-1"
-                      :max="1"
-                      :step="0.01"
-                      v-model="state.data.rightSideOptions.windowFill.UVOffset[1]"
-                      @change="handleChange('windowUVOffset', state.data.rightSideOptions.windowFill.UVOffset)"
-                    ></ft-input>
-                  </div>
-                </el-form-item>
-        <el-form-item label="窗体重复">
-                  <div class="flex flex-100">
-                    <ft-input
-                      type="number"
-                      bottomLabel="x"
-                      :min="-1"
-                      :max="1"
-                      :step="0.01"
-                      v-model="state.data.rightSideOptions.windowFill.UVscale[0]"
-                      @change="handleChange('windowUVscale', state.data.rightSideOptions.windowFill.UVscale)"
-                    ></ft-input>
-                    <ft-input
-                      type="number"
-                      bottomLabel="y"
-                      :min="-1"
-                      :max="1"
-                      :step="0.01"
-                      v-model="state.data.rightSideOptions.windowFill.UVscale[1]"
-                      @change="handleChange('windowUVscale', state.data.rightSideOptions.windowFill.UVscale)"
-                    ></ft-input>
-                  </div>
-                </el-form-item>
-                <el-form-item label="窗体滚动">
-                  <div class="flex flex-100">
-                    <ft-input
-                      type="number"
-                      bottomLabel="x"
-                      :min="-1"
-                      :max="1"
-                      :step="0.01"
-                      v-model="state.data.rightSideOptions.windowFill.UVroll[0]"
-                      @change="handleChange('UVroll', state.data.rightSideOptions)"
-                    ></ft-input>
-                    <ft-input
-                      type="number"
-                      bottomLabel="y"
-                      :min="-1"
-                      :max="1"
-                      :step="0.01"
-                      v-model="state.data.rightSideOptions.windowFill.UVroll[1]"
-                      @change="handleChange('UVroll', state.data.rightSideOptions)"
-                    ></ft-input>
-                  </div>
-                </el-form-item>-->
       </ft-collapse-item>
       <ft-collapse-item
         v-model:disabled="state.data.rightSideOptions.aoMap.enable"
@@ -536,6 +441,7 @@ const props = defineProps({
   polygonKey: { type: Array }
 });
 const polygonKeys = computed(() => {
+  console.log('%c [  ]-445', 'font-size:13px; background:#19c4be; color:#5dffff;', props);
   if (!props.polygonKey || !Array.isArray(props.polygonKey)) {
     console.error('polygonKey is not a valid array');
     return [{ label: '无', value: null }]; // 返回默认值
@@ -556,11 +462,11 @@ const fillType = [
   { id: 1, label: 'Number', value: 'number' },
   { id: 2, label: 'String', value: 'string' }
 ];
-const style = {
-  区域面: 'planStyle',
-  建筑效果: 'buildingStyle',
-  水体效果: 'waterStyle'
-};
+// const style = {
+//   区域面: 'planStyle',
+//   建筑效果: 'buildingStyle',
+//   水体效果: 'waterStyle'
+// };
 const renderType = computed(() => {
   return state.data.rightSideOptions.renderType;
 });
@@ -602,22 +508,12 @@ const getDropList = (n) => {
 };
 watch(
   () => props.modelValue,
-  (n, o) => {
+  (n) => {
     const newData = n.data;
-    const oldData = o?.data || null;
     state.data = newData;
-    const newRenderType = state.data.rightSideOptions.renderType;
-    const newpolygonStyle = newData.rightSideOptions[style[newRenderType]];
-    const oldpolygonStyle = oldData?.rightSideOptions?.[style[newRenderType]];
-    if (oldpolygonStyle && newpolygonStyle?.fill) {
-      const oldFillType = oldpolygonStyle.fill?.ftMarkerType;
-      const newFillType = newpolygonStyle.fill.ftMarkerType;
 
-      if (oldFillType !== newFillType) {
-        newpolygonStyle.fill.ftMarkerType = oldFillType;
-      }
-    }
-    polygonStyle.value = newpolygonStyle;
+    const newRenderType = state.data.rightSideOptions.renderType;
+    polygonStyle.value = state.data.rightSideOptions[`${newRenderType}Style`];
     getDropList(state.data);
   },
   { deep: true, immediate: true }

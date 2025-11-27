@@ -17,7 +17,7 @@
       v-model="state.active"
       type="border-card"
       class="tabs-container"
-      :style="{ height: 'calc(100% - 240px)' }"
+      :style="{ height: 'calc(100% - 30px)' }"
       @tab-change="handleChange"
     >
       <el-tab-pane name="图层" label="图层">

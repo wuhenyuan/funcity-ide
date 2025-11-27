@@ -217,7 +217,8 @@ const handleSceneName = () => {
 watch(
   () => store.state.active.userTree,
   (n) => {
-    const mapTop = n.children.find((item) => item.component === 'mapTop')?.children || [];
+    if (!n) return;
+    const mapTop = n?.children.find((item) => item.component === 'mapTop')?.children || [];
     const roleListName = mapTop.map((item) => item.name) || [];
     // const roleList = menuList.filter((item) => roleListName.includes(item.label));
     // 需要在权限列表中修改
