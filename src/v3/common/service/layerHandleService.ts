@@ -83,15 +83,39 @@ export class LayerHandleService extends Service {
 
   addLayers(layers: any) {
     const inputlayers = this.formatLayer([layers]);
-    const added = [];
     inputlayers.forEach((lyr: any) => {
       if (!this.layers.has(lyr.id) && lyr.rightSideOptions) {
-        added.push(lyr);
         this.layers.set(lyr.id, lyr);
         this.addEntityByCfg(lyr);
       }
     });
-    return added;
+    return this.replaceLayersByMap(layers, this.layers);
+  }
+
+  replaceLayersByMap(tree: any, layerMap: Map<number | string, any>) {
+    // 数组情况 → 遍历每项
+    if (Array.isArray(tree)) {
+      return tree.map((item) => this.replaceLayersByMap(item, layerMap));
+    }
+
+    // 对象情况
+    if (tree && typeof tree === 'object') {
+      // 如果节点有 id 且 map 中存在对应 layer → 整个节点替换
+      if ('id' in tree && layerMap.has(tree.id)) {
+        return layerMap.get(tree.id); // 替换
+      }
+
+      // 否则递归处理内部字段
+      const newObj: any = {};
+      for (const key in tree) {
+        if (!Object.prototype.hasOwnProperty.call(tree, key)) continue;
+        newObj[key] = this.replaceLayersByMap(tree[key], layerMap);
+      }
+      return newObj;
+    }
+
+    // 基础类型直接返回
+    return tree;
   }
 
   addLayer(layer: any) {
