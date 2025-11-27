@@ -10,14 +10,13 @@
 import { defineResource } from './common';
 import GeoJsonDecryptor from '@/v3/utils/GeoJsonDecryptor';
 
-export const EncryptedGeoJsonRes = defineResource<'json', any>({
-    responseType: 'json',
-    async parse(encText, sourceUrl) {
-        const decryptor = new GeoJsonDecryptor();
-        const enc = new TextEncoder();
-        const ac = enc.encode(encText).buffer
-        const decrypte = await decryptor.decryptAndConvertToGeoJSON(ac);
-        return decrypte;                    // 返回解密后的 GeoJSON 对象
-    }
+export const EncryptedGeoJsonRes = defineResource<'arraybuffer', any>({
+  responseType: 'arraybuffer',
+  async parse(encText, sourceUrl) {
+    const decryptor = new GeoJsonDecryptor();
+    // const enc = new TextEncoder();
+    // const ac = enc.encode(encText).buffer;
+    const decrypte = await decryptor.decryptAndConvertToGeoJSON(encText);
+    return decrypte; // 返回解密后的 GeoJSON 对象
+  }
 });
-
