@@ -810,7 +810,7 @@ const handleChange = (name, func, key, value, historyName, index) => {
       // state.envConfig[name].skyboxData = envData.value[key]?.skyboxData;
     }
     // 常规处理（大气、云）
-    window.engine.command[func].execute(key, value, index);
+    window.cityMgr.viewer.app.engine.command[func].execute(key, value, index);
   }
   const params = {
     name,
@@ -890,13 +890,11 @@ const handleUpdate = (name, historyName) => {
   return getAllCityLayersEdit(params);
 };
 
-// eslint-disable-next-line sonarjs/cognitive-complexity
 const handleSceneChange = (item, subItem) => {
   const historyName = subItem.name
     ? `修改${state.sceneActiveTabs}-${item.name}-${subItem?.name}`
     : `修改${state.sceneActiveTabs}-${item?.name}`;
 
-  // const envData = ref(props.envData);
   const itemName = item?.model;
   const subItemName = subItem?.model;
   // 针对天空盒图片单独处理处理
@@ -914,9 +912,7 @@ const handleSceneChange = (item, subItem) => {
   // 请求接口保存数据
   handleUpdate(itemName, historyName).then((res) => {
     if (res.data.code !== 200) return;
-    // envLocalData.value[itemName][subItemName] = subItem
-    //   ? state[item.model][subItem.model]
-    //   : state[item.model];
+    window.cityMgr.viewer.app.engine.command.setThreeHdr.execute(state.sceneData.ambient.HDR);
     // 通知更新历史记录
     store.commit('updateActiveField', {
       fields: ['change'],

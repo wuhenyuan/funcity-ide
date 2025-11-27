@@ -37,6 +37,7 @@ export class EarthCloudLayer extends Entity {
   get height() {
     return this.jsonData.rightSideOptions.height;
   }
+
   set height(v: number) {
     this.jsonData.rightSideOptions.height = v;
     if (this.mesh) {
@@ -50,6 +51,7 @@ export class EarthCloudLayer extends Entity {
   get speed() {
     return this.jsonData.rightSideOptions.speed;
   }
+
   set speed(v: number) {
     this.jsonData.rightSideOptions.speed = v;
   }
@@ -58,6 +60,7 @@ export class EarthCloudLayer extends Entity {
   get direction() {
     return this.jsonData.rightSideOptions.direction;
   }
+
   set direction(v: number) {
     this.jsonData.rightSideOptions.direction = v;
   }
@@ -66,6 +69,7 @@ export class EarthCloudLayer extends Entity {
   get url() {
     return this.jsonData.rightSideOptions.url;
   }
+
   set url(newUrl: string) {
     this.jsonData.rightSideOptions.url = newUrl;
     this._reloadTexture(newUrl);
@@ -103,7 +107,7 @@ export class EarthCloudLayer extends Entity {
 
     material.formerOpacity = rightSideOptions.opacity;
 
-    const geometry = new SphereGeometry(rightSideOptions.height + 150000, 64, 64);
+    const geometry = new SphereGeometry(rightSideOptions.height, 64, 64);
     const mesh = new Mesh(geometry, material);
 
     this.add(mesh);
@@ -111,7 +115,8 @@ export class EarthCloudLayer extends Entity {
     this.loadingTracker.reportProgress(this.jsonData.id, 100, 100);
   }
 
-  onStart() {}
+  onStart() {
+  }
 
   /** --------------------------
    *  云层偏移动画
@@ -131,5 +136,6 @@ export class EarthCloudLayer extends Entity {
     this.remove(this.mesh);
   }
 
-  onSave() {}
+  onSave() {
+  }
 }

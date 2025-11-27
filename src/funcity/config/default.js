@@ -489,191 +489,195 @@ export const PolygonGeojsonRightOptions = {
   // zoomId: '0-22',
   maxZoom: 22,
   minZoom: 0,
+  layerType: 'geojsonlayer',
+  subType: 'polygon',
   // 图层类型
-  renderType: '区域面', // 区域面 || 建筑效果 || 水体效果
+  renderType: '建筑效果', // 区域面 || 建筑效果 || 水体效果
   renderOrder: 0, // 渲染层级 0-10
   planStyle: {
-    // 离地高度(defaultAltitude)
-    altitudeAddkey: 'height', // 加上字段 跟拔高设置一样
-    altitude: 10,
-    // 拔高(altitudeScale)
+    altitudeAddkey: 'height',
+    altitude: 0,
     heightKey: 'height',
     heightVal: 1,
     fill: {
-      ftMarkerType: 0, // 0颜色/1贴图/2模型
-      0: {
-        fillByKey: null, // 根据字段大小贴图   所在类型：【0,1】
-        opacity: 1, // 透明度  所在类型：【0,1】
-        colorFilter: {
-          // 所在类型：【0】
-          // 数值从0-1 一个数值代表一个节点
-          fieldType: 'number',
-          filterArr: {
-            0: {
-              // eslint-disable-next-line sonarjs/no-duplicate-string
-              color: 'rgb(233,133,233)'
-            }
-          }
-        }
-      },
-      1: {
-        fillByKey: '', // 根据字段大小贴图   所在类型：【0,1】
-        opacity: 1, // 透明度  所在类型：【0,1】
-        uvFilter: {
-          // 所在类型：【1】
-          // 数值从0-1 一个数值代表一个节点
-          fieldType: 'number',
-          filterArr: {
-            0: {
-              topUrl: '',
-              sideUrl: ''
-            },
-            13: {
-              topUrl: '',
-              sideUrl: ''
-            }
-          }
-        },
-        UVType: '拉伸', // 贴图样式 所在类型：【1】
-        ColorAdd: false, // 颜色叠加  所在类型：【1】
-        lightAdd: false // 亮度叠加 所在类型：【1】
-      }
-    },
-    windowFill: {
-      // enable: false, // 是否启用
-      // windowUrl: '', // 贴图地址
-      // windowColor: 'rgb(233,133,233)', // 窗体颜色
-      // intensity: 1, // 窗体亮度
-      // UVOffset: [0, 0], // 窗体偏移
-      // UVscale: [1, 1] // 窗体重复
-      enable: false, // 是否启用
-      fillByKey: '', // 根据字段大小贴图
-      // UVType: '环绕', // 贴图样式，分【环绕】和【随贴图】两种形式
-      windowColor: 'rgb(233,133,233)', // 窗体颜色
-      lightIntensity: 10,
-      uvFilter: {
+      mode: 'color',
+      opacity: 1,
+      colorRule: {
+        field: null,
         fieldType: 'number',
-        filterArr: {
-          0: {
-            winodwUrl: ''
-          },
-          13: {
-            winodwUrl: ''
-          }
-        }
+        stops: [{ key: 0, color: 'rgb(233,133,233)' }]
       },
-      UVOffset: [0, 0], // 窗体偏移
-      UVscale: [1, 1], // 窗体重复
-      UVroll: [1, 1] // 窗体滚动
-    },
-    AOMap: {
-      enable: false, // 是否启用
-      AOMapUrl: '', // 贴图地址
-      intensity: 1 // A0强度
+      textureRule: {
+        colorAdd: false,
+        field: null,
+        fieldType: 'number',
+        uvMode: 'stretch',
+        lightAdd: false,
+        stops: [
+          {
+            key: 0,
+            sideUrl: '',
+            topUrl: '',
+            alphaUrl: ''
+          },
+          {
+            key: 7,
+            sideUrl: '',
+            topUrl: '',
+            alphaUrl: ''
+          },
+          {
+            key: 13,
+            sideUrl: '',
+            topUrl: '',
+            alphaUrl: ''
+          }
+        ]
+      }
     }
   },
   buildingStyle: {
-    // 离地高度(defaultAltitude)
-    altitudeAddkey: '无', // 加上字段 跟拔高设置一样
-    altitude: 0,
-    // 拔高(altitudeScale)
+    altitudeAddkey: null,
+    altitude: 1,
+    opacity: 1,
     heightKey: 'height',
     heightVal: 1,
-    opacity: 1, // 透明度
     fill: {
-      ftMarkerType: 1, // 0颜色/1贴图/2模型
-      0: {
-        fillByKey: '', // 根据字段大小贴图   所在类型：【0,1】
-        opacity: 1, // 透明度  所在类型：【0,1】
-        colorFilter: {
-          // 所在类型：【0】
-          // 数值从0-1 一个数值代表一个节点
-          fieldType: 'number',
-          filterArr: {
-            0: {
-              color: 'rgb(233,133,233)'
-            }
-          }
-        }
-      },
-      1: {
-        fillByKey: '', // 根据字段大小贴图   所在类型：【0,1】
-        opacity: 1, // 透明度  所在类型：【0,1】
-        uvFilter: {
-          // 所在类型：【1】
-          // 数值从0-1 一个数值代表一个节点
-          fieldType: 'number',
-          filterArr: {
-            0: {
-              topUrl: '',
-              sideUrl: ''
-            },
-            13: {
-              topUrl: '',
-              sideUrl: ''
-            }
-          }
-        },
-        UVType: '拉伸', // 贴图样式 所在类型：【1】
-        UVHeight: 1, // 贴图高度 所在类型：【1】
-        UVOffset: [0, 0], // 贴图滚动 所在类型：【1】
-        ColorAdd: false, // 颜色叠加  所在类型：【1】
-        lightAdd: false // 亮度叠加 所在类型：【1】
-      }
-    },
-    windowFill: {
-      enable: false, // 是否启用
-      fillByKey: '', // 根据字段大小贴图
-      // UVType: '环绕', // 贴图样式，分【环绕】和【随贴图】两种形式
-      windowColor: 'rgb(233,133,233)', // 窗体颜色
-      lightIntensity: 10,
-      uvFilter: {
+      mode: 'texture',
+      opacity: 0.86,
+      colorRule: {
+        field: null,
         fieldType: 'number',
-        filterArr: {
-          0: {
-            winodwUrl: ''
-          },
-          13: {
-            winodwUrl: ''
-          }
-        }
+        stops: [{ key: 0, color: 'rgb(233,133,233)' }]
       },
-      UVOffset: [0, 0], // 窗体偏移
-      UVscale: [1, 1], // 窗体重复
-      UVroll: [1, 1] // 窗体滚动
-    },
-    AOMap: {
-      enable: false, // 是否启用
-      AOMapUrl: '', // 贴图地址
-      intensity: 1 // A0强度
+      textureRule: {
+        field: 'height',
+        fieldType: 'number',
+        uvMode: 'stretch',
+        lightAdd: false,
+        colorAdd: false,
+        uvHeight: 30,
+        uvOffset: [0, 0],
+        stops: [
+          {
+            key: 0,
+            topUrl: '',
+            sideUrl: 'version-test/cityScene/1407972021/bd61b1bd-2059-46e3-aa52-0863a73e7509.png',
+            alphaUrl: ''
+          },
+          {
+            key: 20,
+            sideUrl: 'version-test/cityScene/1407972021/c62deec3-e24c-4eba-b114-92c580f0313d.png',
+            topUrl: 'version-test/cityScene/1407972021/d8960899-593c-422c-9a40-bd3e0d28b532.jpg',
+            alphaUrl: ''
+          },
+          {
+            key: 40,
+            sideUrl: 'version-test/cityScene/1407972021/bdaa766a-df7b-451c-ba5e-c87d9076be43.jpg',
+            topUrl: 'version-test/cityScene/1407972021/480ca93b-3b76-4d5b-9e53-6970a5e60f62.jpg',
+            alphaUrl: ''
+          },
+          {
+            key: 50,
+            sideUrl: 'version-test/cityScene/1407972021/c51f1ee6-2f76-4662-a3f7-cb3e9ffa64ac.png',
+            topUrl: 'version-test/cityScene/1407972021/23b8b68f-4093-4e48-b3e8-029d6910b496.jpg',
+            alphaUrl: ''
+          },
+          {
+            key: 80,
+            sideUrl: 'version-test/cityScene/1407972021/1afc0d82-d819-4b52-845f-0af17127fa89.jpg',
+            topUrl: 'version-test/cityScene/1407972021/b90eabf3-c844-476d-9d2f-db4cb26d64ea.jpg',
+            alphaUrl: ''
+          },
+          {
+            key: 100,
+            sideUrl: 'version-test/cityScene/1407972021/1304f7a5-7b47-4971-a105-3ef354dd7df8.png',
+            topUrl: 'version-test/cityScene/1407972021/4c13b730-555c-45f2-8be1-aa81d10ead02.jpg',
+            alphaUrl: ''
+          },
+          {
+            key: 180,
+            sideUrl: 'version-test/cityScene/1407972021/f8ffb710-84b9-4f20-8221-818004802793.png',
+            topUrl: '',
+            alphaUrl: ''
+          },
+          {
+            key: 190,
+            sideUrl: 'version-test/cityScene/1407972021/cd12268b-f0d5-49da-85f6-862bf3762d56.png',
+            topUrl: 'version-test/cityScene/1407972021/51e6b32f-fbd1-41a7-9ca6-3835974a7c05.jpg',
+            alphaUrl: ''
+          },
+          {
+            key: 200,
+            sideUrl: 'version-test/cityScene/1407972021/157c726f-7d83-4d4a-a312-2449937608ee.png',
+            topUrl: 'version-test/cityScene/1407972021/f1e35bba-603e-423e-8489-29da56a530b8.jpg',
+            alphaUrl: ''
+          },
+          {
+            key: 250,
+            topUrl: 'version-test/cityScene/1407972021/c8f00d4c-8d37-45ba-a5f0-7015308dfc60.jpg',
+            sideUrl: 'version-test/cityScene/1407972021/848593df-1418-442b-9744-757ca96a4f91.png',
+            alphaUrl: ''
+          },
+          {
+            key: 350,
+            topUrl: 'version-test/cityScene/1407972021/c8f00d4c-8d37-45ba-a5f0-7015308dfc60.jpg',
+            sideUrl: 'version-test/cityScene/1407972021/4b1fdcb3-452f-41c0-a392-7832972bea20.png',
+            alphaUrl: ''
+          },
+          {
+            key: 5000,
+            topUrl: 'version-test/cityScene/1407972021/c8f00d4c-8d37-45ba-a5f0-7015308dfc60.jpg',
+            sideUrl: 'version-test/cityScene/1407972021/c1c2d221-a3bf-4ac8-9b15-18b6f4c3be74.png',
+            alphaUrl: ''
+          }
+        ]
+      }
     }
   },
-  waterStyle: {
-    // 离地高度(defaultAltitude)
-    altitudeAddkey: '无', // 加上字段 跟拔高设置一样
-    altitude: 2,
-    waveDensity: 2, // 波浪密度
-    waveDepth: 0.5, // 波浪深度
-    baseStrength: 0.01, // 基础贴图强度
-    baseOpacity: 1, // 基础贴图强度
-    waterSpeed: 1, // 水体速度，取值范围，0-1 替换默认值
-    waterDirection: 180, // 水体方向，取值范围，0-360，单位度 替换默认值
-    waterColor: 'rgb(53,53,53)', // 水体基础色，归一化的4位数组 颜色叠加 替换默认值
-    reflectionNormal: 'version-test/cityScene/1407970246/34b8655b-84bd-43cf-949e-2af41fbc2e86.jpg', // 反射法线纹理地址 替换默认值
-    reflectionMap: 'version-test/cityScene/1407970246/7b9b6bea-d826-4d0c-8d3b-0ebfde9be1a2.png' // 基础贴图 替换默认值
+  windowFill: {
+    enable: true,
+    lightIntensity: 5,
+    field: '',
+    //   "UVType": "环绕",
+    windowColor: 'rgb(255, 255, 255)',
+    fieldType: 'number',
+    stops: [
+      {
+        key: 0,
+        windowUrl: 'version-test/cityScene/1407967924/1920e984-12b3-4b13-ab86-a2998244bebc.png'
+      },
+      {
+        key: 200,
+        windowUrl: 'version-test/cityScene/1407967924/1920e984-12b3-4b13-ab86-a2998244bebc.png'
+      },
+      {
+        key: 400,
+        windowUrl: 'version-test/cityScene/1407967924/88827969-d048-47d4-81b9-c8365a9bf303.png'
+      }
+    ],
+    uvScale: [1, 1],
+    uvOffset: [0.5, 0],
+    uvSize: [10, 10],
+    uvScroll: [0, 0]
   },
-  // 没有使用
-  oceanStyle: {
-    textureWidth: 512,
-    textureHeight: 512,
-    sunColor: 0xffffff, // 太阳折射颜色
-    waterNormals: null, // 反射法线纹理地址
-    sunDirection: null, // 太阳方向
-    waterColor: '#42a5f6', // 水面颜色
-    distortionScale: 3.7,
-    altitude: 0, // 离地高度
-    waterSpeed: 1, // 水体速度
-    alpha: 1 // 透明度
+  aoMap: {
+    intensity: 1.5,
+    enable: true,
+    url: 'version-test/cityScene/1407967924/060c1590-f801-49db-8d39-dbed5ae93001.png'
+  },
+  waterStyle: {
+    waterColor: 'rgb(53,53,53)',
+    altitudeAddkey: '无',
+    altitude: 2,
+    waveDepth: 0.5,
+    baseStrength: 0.01,
+    reflectionNormal: 'version-test/cityScene/1407970246/34b8655b-84bd-43cf-949e-2af41fbc2e86.jpg',
+    waveDensity: 2,
+    directionDeg: 180,
+    reflectionMap: 'version-test/cityScene/1407970246/7b9b6bea-d826-4d0c-8d3b-0ebfde9be1a2.png',
+    speed: 1,
+    baseOpacity: 1
   }
 };
 

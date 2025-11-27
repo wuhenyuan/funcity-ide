@@ -32,12 +32,12 @@
     </el-form-item>
     <el-form-item label="半径">
       <ft-slider-input
-        v-model="state.data.rightSideOptions.radius"
-        :min="15000"
-        :max="50000"
+        v-model="state.data.rightSideOptions.height"
+        :min="1500"
+        :max="500000"
         :step="1"
         show-input
-        @change="handleChange('height', state.data.rightSideOptions.radius, _)"
+        @change="handleChange('height', state.data.rightSideOptions.height, _)"
       />
     </el-form-item>
   </el-collapse>

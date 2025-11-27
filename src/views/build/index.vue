@@ -65,14 +65,7 @@
             </template>
             <!-- 场景效果 -->
             <EnvironmentThreeV3
-              v-if="state.activeName === 'EnvironmentThree' && state.envData && isv3"
-              :module-id="state.id"
-              :env-data="state.envData"
-              :data="state.environment"
-            />
-
-            <EnvironmentThree
-              v-if="state.activeName === 'EnvironmentThree' && state.envData && !isv3"
+              v-if="state.activeName === 'EnvironmentThree' && state.envData"
               :module-id="state.id"
               :env-data="state.envData"
               :data="state.environment"
@@ -137,6 +130,7 @@
 import { onMounted, reactive, watch, ref, onBeforeUnmount, nextTick, computed, provide } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useStore } from 'vuex';
+// eslint-disable-next-line import/no-cycle
 import {
   downloadSceneImage,
   downloadBase64Image,
@@ -155,7 +149,6 @@ import rangeSelect from '@/views/build/components/rangeSelect.vue';
 import layerConfig from '@/views/build/components/layerConfig.vue';
 import mapControl from '@/views/build/components/mapControl.vue';
 import effectTemplate from '@/views/build/components/effectTemplate.vue';
-// eslint-disable-next-line import/no-cycle
 import {
   cityScenesSave,
   getAllCityLayers,
@@ -235,7 +228,7 @@ const state = reactive({
     { id: 2, label: '全局设置', name: 'Environment', icon: 'iconfont-yemianshezhi' }
   ],
   layerTabs: [{ id: 1, label: '图层设置', name: 'Rendering', icon: 'iconfont-interactive_btn' }],
-  polygonKey: null,
+  polygonKey: [],
   pointKey: null,
   tabsData: [],
   isPostProcessing: true,
@@ -341,28 +334,7 @@ const funcityMethod = {
             if (state.loadingProcess !== num) {
               state.loadingProcess = num;
               if (num === 1) {
-                const { layers } = window.engine.getService('layerhandler');
-                const customLayer = layers.find((layer) => layer.dataType === 'custom');
-                const baseLayer = layers.find((layer) => layer.dataType === 'base');
-                const cityLayer = layers.find((layer) => layer.dataType === 'system');
-
-                if (customLayer && baseLayer && customLayer.layers) {
-                  const earthLayersToMove = customLayer.layers.filter(
-                    (layer) => layer.layerType === 'earthLayer'
-                  );
-                  if (earthLayersToMove.length > 0) {
-                    if (!baseLayer.layers) {
-                      baseLayer.layers = [];
-                    }
-                    baseLayer.layers.push(...earthLayersToMove);
-                    customLayer.layers = customLayer.layers.filter(
-                      (layer) => layer.layerType !== 'earthLayer'
-                    );
-                  }
-                }
-                state.layers = [customLayer, baseLayer, cityLayer].filter(
-                  (item) => item !== undefined
-                );
+                state.layers = params.layers;
 
                 window.loading.hideLoading();
                 state.loadingProcess = 0;

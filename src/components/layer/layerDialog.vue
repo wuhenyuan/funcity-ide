@@ -237,13 +237,16 @@ const handleClickMenu = debounce(
 );
 const getJsonData = async (result, url) => {
   const geojson = await get(url);
+  const config = DataGenerator.generateGeojson(geojson);
   const data = {
-    ...DataGenerator.generateGeojson(geojson),
+    ...config,
     fileName: result.name,
     name: result.coverName,
     url: result.url,
     dropList: result.dropList,
-    fileType: result.type
+    fileType: result.type,
+    layerType: config.rightSideOptions.layerType,
+    subType: config.rightSideOptions.subType
   };
   store.commit('updateActiveField', {
     fields: ['layerInfo'],
