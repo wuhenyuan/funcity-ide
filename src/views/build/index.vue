@@ -137,14 +137,18 @@
 import { onMounted, reactive, watch, ref, onBeforeUnmount, nextTick, computed, provide } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useStore } from 'vuex';
-import html2canvas from 'html2canvas';
-import { snapdom } from '@zumer/snapdom';
+import {
+  downloadSceneImage,
+  downloadBase64Image,
+  base64ToFile,
+  exportFileJSON,
+  registerJs
+} from '@/utils/file';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import layerDrawer from '@/views/build/components/layerDrawer.vue';
 import layerDialog from '@/components/layer/layerDialog.vue';
 import beginnerGuide from '@/components/layer/beginnerGuide.vue';
 import environmentCom from '@/views/build/components/environment.vue';
-// import EnvironmentThree from '@/views/build/components/EnvironmentThree.vue';
 import EnvironmentThreeV3 from '@/views/build/components/EnvironmentThreeV3.vue';
 import mapTop from '@/views/build/components/mapTop.vue';
 import rangeSelect from '@/views/build/components/rangeSelect.vue';
@@ -165,7 +169,6 @@ import {
 import { cityScenePublish } from '@/api/visual';
 import { cityStyleList, cityStyleChat } from '@/api/style';
 import { formatDate, uuid, mergeData } from '@/utils/util';
-import { downloadBase64Image, base64ToFile, exportFileJSON, registerJs } from '@/utils/file';
 import { getActive, setActive } from '@/utils/auth';
 import useFrontToMap from '@/hooks/useFrontToMap';
 import { ceil, cloneDeep, debounce, round } from 'lodash';
@@ -400,37 +403,6 @@ const funcityMethod = {
   }
 };
 const buildMethod = {
-  saveScenePic: (scale = 1) => {
-    const el = document.getElementById(`map-container`);
-    const captureWithHtml2Canvas = () => {
-      const html2canvasOptions = {
-        width: 1920,
-        height: document.getElementById('map-container').clientHeight,
-        useCORS: true,
-        allowTaint: false,
-        imageTimeout: 5000,
-        scale
-      };
-      return html2canvas(el, html2canvasOptions).then((canvas) => canvas.toDataURL('image/png'));
-    };
-    const options = {
-      scale,
-      embedFonts: true,
-      captureArea: el.getBoundingClientRect(),
-      quality: 1.0
-    };
-    try {
-      return snapdom(el, options)
-        .then((canvas) => canvas.toDataURL('image/png'))
-        .catch(() => {
-          console.warn('snapdom截图失败，回退到html2canvas');
-          return captureWithHtml2Canvas();
-        });
-    } catch (error) {
-      console.warn('snapdom不可用，使用html2canvas');
-      return captureWithHtml2Canvas();
-    }
-  },
   saveProjectSetting: (val) => {
     cityScenesSave(
       {
@@ -447,7 +419,7 @@ const buildMethod = {
   },
   // 保存封面
   saveSceneImage: (scale) => {
-    buildMethod.saveScenePic(scale).then((dataURL) => {
+    downloadSceneImage(scale).then((dataURL) => {
       const file = base64ToFile(dataURL);
       const formdata = new FormData();
       const fileParams = {
@@ -772,7 +744,7 @@ const buildMethod = {
         }
 
         // 更新场景状态图层
-        if (state.isAddCity) buildMethod.initStateLayers();
+        // if (state.isAddCity) buildMethod.initStateLayers();
       });
   },
   // eslint-disable-next-line sonarjs/cognitive-complexity
@@ -825,7 +797,7 @@ const buildMethod = {
             fields: ['layersAdd'],
             values: [customLayerConfig.id]
           });
-          buildMethod.initStateLayers();
+          // buildMethod.initStateLayers();
         }
         // 通知更新历史记录
         store.commit('updateActiveField', {
@@ -1152,7 +1124,7 @@ const handleMenu = async (params) => {
       state.propertyDrawer = params.active;
       break;
     case '导出图片':
-      buildMethod.saveScenePic().then((res) => {
+      downloadSceneImage().then((res) => {
         downloadBase64Image(res, `${state.id}.png`);
       });
       break;
@@ -1228,10 +1200,6 @@ const handleMenu = async (params) => {
         `${state.id}.json`
       );
       break;
-    // case '场景状态':
-    //   state.isSceneStatus = params.active;
-    //   state.activeMenu = 'scene';
-    //   break;
     case '帮助':
       state.activeMenu = 'scene';
       break;
@@ -1400,11 +1368,6 @@ onMounted(() => {
       nextTick(async () => {
         // 保存当前场景id
         state.id = Number(route.params.id);
-        console.log(
-          '%c [ state.id ]-1428',
-          'font-size:13px; background:#4df693; color:#91ffd7;',
-          state.id
-        );
         buildMethod.getSceneInfo();
         store.commit('updateActiveField', {
           fields: ['sceneId'],

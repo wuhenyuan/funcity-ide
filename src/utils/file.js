@@ -18,6 +18,8 @@ import { deleteActive } from '@/utils/auth';
 import { saveAs } from 'file-saver';
 import { getCityConfig } from '@/api/build';
 import { roleEquitiesMessage } from '@/option/applicationConfig';
+import html2canvas from 'html2canvas';
+import { snapdom } from '@zumer/snapdom';
 
 export const downloadBase64Image = (base64, fileName) => {
   const a = document.createElement('a');
@@ -534,4 +536,37 @@ export const getFileType = (res) => {
   const fileType = match ? match[1] : null;
   // 返回小写格式
   return fileType ? fileType.toLowerCase() : null;
+};
+
+// 场景截图下载
+export const downloadSceneImage = (scale = 1) => {
+  const el = document.getElementById(`map-container`);
+  const captureWithHtml2Canvas = () => {
+    const html2canvasOptions = {
+      width: 1920,
+      height: document.getElementById('map-container').clientHeight,
+      useCORS: true,
+      allowTaint: false,
+      imageTimeout: 5000,
+      scale
+    };
+    return html2canvas(el, html2canvasOptions).then((canvas) => canvas.toDataURL('image/png'));
+  };
+  const options = {
+    scale,
+    embedFonts: true,
+    captureArea: el.getBoundingClientRect(),
+    quality: 1.0
+  };
+  try {
+    return snapdom(el, options)
+      .then((canvas) => canvas.toDataURL('image/png'))
+      .catch(() => {
+        console.warn('snapdom截图失败，回退到html2canvas');
+        return captureWithHtml2Canvas();
+      });
+  } catch (error) {
+    console.warn('snapdom不可用，使用html2canvas');
+    return captureWithHtml2Canvas();
+  }
 };
