@@ -18,12 +18,9 @@
     />
     <div id="build-container" class="build-container flex">
       <layerDrawer
-        v-model="state.stateList"
         :class="`layerDrawer vivify ${state.layerDrawer ? 'fadeInLeft' : 'fadeOutLeft'}`"
         :data="state.layers"
-        :state-list="state.stateList"
         :module-id="state.id"
-        @handleSort="buildMethod.getLayersRelationList()"
         @handleBtn="layerDrawerFun"
         @to-pay="state.showPayment = true"
       />
@@ -163,9 +160,7 @@ import {
   getAllCityLayersCopy,
   vectorUploadFile,
   getAllCityLayersEdit,
-  cityScenesQueryById,
-  getCityLayersRelationList,
-  getCopyLayers2StateTable
+  cityScenesQueryById
 } from '@/api/build';
 import { cityScenePublish } from '@/api/visual';
 import { cityStyleList, cityStyleChat } from '@/api/style';
@@ -217,7 +212,7 @@ const state = reactive({
   // 当前场景id
   id: null,
   // 当前场景状态ID
-  activeState: null,
+  activeState: 0,
   // 状态数组
   stateList: [],
   // 帮助菜单状态
@@ -317,7 +312,7 @@ const handleSaveViewer = (val) => {
       }),
       updatedTime: formatDate(),
       historyName: '保存默认视角',
-      stateId: store.state.active.updateActiveState.tableId || 0
+      stateId: 0
     };
     getAllCityLayersEdit(params);
   });
@@ -445,7 +440,7 @@ const buildMethod = {
         autoSavePic: val.autoSavePic,
         viewSaving: val.viewSaving,
         waterMark: JSON.stringify(val.waterMark),
-        stateId: store.state.active.updateActiveState.tableId || 0
+        stateId: 0
       },
       false
     );
@@ -474,7 +469,7 @@ const buildMethod = {
           name: state.cloudData.name,
           imgUrl: result.url,
           thumbnailUrl: result.url,
-          stateId: store.state.active.updateActiveState.tableId || 0
+          stateId: 0
         }).then((save) => {
           if (!store.state.active.autoSavePic) {
             if (save.data.code === 200) {
@@ -577,7 +572,7 @@ const buildMethod = {
             activeStatus: true,
             dataType,
             enable: item.enable,
-            stateId: store.state.active.updateActiveState.tableId || 0
+            stateId: 0
           };
           // 更新后台数据
           getAllCityLayersEdit(result);
@@ -670,35 +665,6 @@ const buildMethod = {
     buildMethod.initFuncityStyleOld();
     console.log('重置fun城市效果数据', layers);
     return layers;
-  },
-  /**
-   * @method 处理状态新增
-   * @param sourceId Array 被复制的图层ID集合
-   * @param sourceTableId 被复制的状态ID
-   * @param targetTableId Array 粘贴的状态ID集合
-   * */
-  initStateLayers: () => {
-    if (state.stateList.length > 1) {
-      state.isAddCity = false;
-      state.isAddCustom = false;
-      const targetTableId = state.stateList
-        .map((item) => item.tableId)
-        .filter((item) => item !== 0);
-      getCopyLayers2StateTable({
-        sourceId: state.addCityLayerIds,
-        sourceTableId: 0,
-        targetTableId
-      }).then((res) => {
-        const { code } = res.data;
-        if (code === 200) {
-          state.addCityLayerIds = [];
-        } else {
-          ElMessage.error('复制状态失败, 请联系管理员!');
-        }
-      });
-    }
-    // 避免初次进入状态时多复制一次图层
-    // state.isAddCustom = false;
   },
   // 保存新增数据id
   addCityLayerIds: (layers) => {
@@ -827,7 +793,7 @@ const buildMethod = {
     };
     const params = type === 'custom' ? custom : config;
     // 新增图层
-    getLayersAdd({ ...params, stateId: store.state.active.updateActiveState.tableId || 0 })
+    getLayersAdd({ ...params, stateId: 0 })
       .then((res) => {
         const { code, result } = res.data;
         if (code !== 200) {
@@ -892,7 +858,7 @@ const buildMethod = {
         id: selected.id,
         historyName: '删除图层',
         moduleId: state.id,
-        stateId: store.state.active.updateActiveState.tableId || 0
+        stateId: 0
       });
 
       if (res.data.code !== 200) {
@@ -930,7 +896,6 @@ const buildMethod = {
   },
 
   cityLayersEdit: (params) => {
-    const { updateActiveState } = store.state.active;
     getAllCityLayersEdit({
       name: params.name,
       type: params.type,
@@ -938,7 +903,7 @@ const buildMethod = {
       config: JSON.stringify(params.config),
       updatedTime: formatDate(),
       historyName: params.historyName,
-      stateId: updateActiveState?.tableId || 0
+      stateId: 0
     });
   },
   // 获取效果模板列表
@@ -985,7 +950,11 @@ const buildMethod = {
         console.warn('未找到fun城市图层');
         return;
       }
+      // 三维处理数据，增加右侧配置返回后传入左侧树
       const layers = window.cityMgr.viewer.app.addCityLayers(curCityLayer);
+      // window.engine.command.addCityLayers.execute(curCityLayer).then((res) => {
+      //   console.log('%c [ res ]-963', 'font-size:13px; background:#782335; color:#bc6779;', res);
+      // });
       // 更新layers数据
       buildMethod.initFuncityStyle(layers, 'system');
       store.commit('updateActiveField', {
@@ -997,7 +966,7 @@ const buildMethod = {
     }
   },
   // 获取城市效果模板数据、更新图层配置数据
-  getCityStyle: (val, type) => {
+  getCityStyle: (val) => {
     // eslint-disable-next-line sonarjs/cognitive-complexity
     return new Promise((resolve) => {
       cityStyleChat(val?.id || 1).then((res) => {
@@ -1040,9 +1009,9 @@ const buildMethod = {
               updatedTime: formatDate(),
               name: state.cloudData.name,
               styleType: Number(store.state.active.styleType),
-              stateId: store.state.active.updateActiveState.tableId
+              stateId: 0
             }).then(() => {
-              buildMethod.getLayersRelationList(type);
+              // buildMethod.getLayersRelationList(type);
             });
           });
         }
@@ -1099,29 +1068,6 @@ const buildMethod = {
         });
       });
   },
-  // 获取状态列表
-  getLayersRelationList(type = true) {
-    if (!type) return;
-    getCityLayersRelationList(state.id).then((res) => {
-      try {
-        const { code, result } = res.data;
-
-        if (code !== 200) return;
-        store.commit('updateActiveField', {
-          fields: ['updateActiveState'],
-          values: [result[0]]
-        });
-
-        state.stateList = result;
-        state.activeState = result.length > 0 ? result[0].tableId : 0;
-        if (type && state.id) {
-          buildMethod.getSceneInfo(type);
-        }
-      } catch {
-        console.log('获取状态列表失败');
-      }
-    });
-  },
   // 退出场景
   callbackScene() {
     // 如果通过BI页面进入 限制仅能访问编辑页
@@ -1135,7 +1081,7 @@ const buildMethod = {
       updatedTime: formatDate(),
       name: state.cloudData.name,
       styleType: Number(store.state.active.styleType),
-      stateId: store.state.active.updateActiveState.tableId
+      stateId: 0
     }).then((res) => {
       if (res.data.code === 200) {
         // 2024/02/22 修改 默认跳转回city列表页
@@ -1324,7 +1270,7 @@ const layerDrawerFun = (params) => {
       } else if (layerActive.type === 'TileLayer') {
         ElMessage.warning('当前图层不可复制!');
       } else {
-        const { tableId } = store.state.active.updateActiveState;
+        const tableId = 0;
         // 过滤掉tableId
         const tableIdArr = state.stateList.map((item) => item.tableId);
         tableIdArr.splice(tableIdArr.indexOf(tableId), 1);
@@ -1416,21 +1362,6 @@ watch(
   },
   { deep: true }
 );
-// 监听状态切换
-// watch(
-//   () => store.state.active.updateActiveState,
-//   (n) => {
-//     // 避免初始化状态时触发
-//     if (n.tableId === state.activeState) return;
-//     state.activeState = n.tableId;
-//     // 切换状态 初始化场景tabs
-//     state.tabsData = state.globalTabs;
-//     state.activeName = state.tabsData[0].name;
-//     state.layers = [];
-//     buildMethod.initLeftTree(state.id, funcityMethod.switchScene, true, true);
-//   },
-//   { deep: true }
-// );
 
 // 监听当前图层选中
 watch(
@@ -1468,7 +1399,12 @@ onMounted(() => {
       nextTick(async () => {
         // 保存当前场景id
         state.id = Number(route.params.id);
-        buildMethod.getLayersRelationList();
+        console.log(
+          '%c [ state.id ]-1428',
+          'font-size:13px; background:#4df693; color:#91ffd7;',
+          state.id
+        );
+        buildMethod.getSceneInfo();
         store.commit('updateActiveField', {
           fields: ['sceneId'],
           values: state.id

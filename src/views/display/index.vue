@@ -7,7 +7,7 @@
  * @FilePath: \funcity-ide\src\views\display\index.vue
 -->
 <template>
-  <div ref="displayContainer" class="display-container fun-container">
+  <div id="display-container" ref="displayContainer" class="display-container fun-container">
     <div class="fun-header flex">
       <img src="@img/frontop_logo.png" alt="" />
       <UserInfoVue />
@@ -51,7 +51,6 @@
               </span>
             </div>
             <div v-if="roleIncludes('查询')" class="search-box flex flex-center">
-              <!-- <el-button type="primary" @click="state.showLayerDialog = true">新建</el-button> -->
               <!-- 搜索 -->
               <el-input
                 v-model="state.page.name"
@@ -63,17 +62,6 @@
                   <span class="iconfont iconfont-sousuo fs-14"></span>
                 </template>
               </el-input>
-              <!-- 平铺、列表显示 -->
-              <!-- <div class="reveal-name flex flex-center" @click="handleClickReveal">
-                {{ state.revealName }}
-                <i
-                  :class="`iconfont ${
-                    state.revealName === '平铺'
-                      ? 'iconfont-viewGrid-fill'
-                      : 'iconfont-viewList-fill'
-                  }`"
-                ></i>
-              </div> -->
             </div>
           </div>
 
@@ -132,15 +120,6 @@
                         @click="handleUtils(item, index, '分享')"
                       />
                     </el-tooltip>
-                    <!-- <el-tooltip content="多人协作">
-                      <span
-                        :class="{
-                          'iconfont iconfont-yaoqingjiaru fs-14': true,
-                          'has-newApplication': item.newApplication
-                        }"
-                        @click="handleMulti(item, index)"
-                      ></span>
-                    </el-tooltip> -->
                     <el-tooltip v-if="roleIncludes('传送')" content="传送">
                       <span
                         :class="[`iconfont iconfont-chuansong fs-14`, { disabled: isDev }]"
@@ -159,14 +138,12 @@
                         @click="handleUtils(item, index, '修改')"
                       />
                     </el-tooltip>
-                    <!-- <el-tooltip content="导出" v-if="userId == item.userId && item.type !== 3"> -->
                     <el-tooltip v-if="roleIncludes('导出')" content="导出">
                       <span
                         :class="[`iconfont iconfont-clouddownload fs-14`, { disabled: isDev }]"
                         @click="handleUtils(item, index, '导出')"
                       />
                     </el-tooltip>
-                    <!-- <el-tooltip content="删除" v-if="userId == item.userId && item.type !== 3"> -->
                     <el-tooltip v-if="roleIncludes('删除')" content="删除">
                       <span
                         class="iconfont iconfont-shanchu1 fs-14"
@@ -360,12 +337,13 @@
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, watch } from 'vue';
+import { computed, onMounted, reactive, watch, nextTick } from 'vue';
 import { useRouter } from 'vue-router';
 import { useStore } from 'vuex';
 import { getActive } from '@/utils/auth';
 import addScene from '@/components/addScene.vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
+import ScaleBox from '@/utils/scale';
 // eslint-disable-next-line import/no-cycle
 import {
   cityScenesCopy,
@@ -385,7 +363,6 @@ import releaseScene from './components/releaseScene.vue';
 import UserInfoVue from './components/UserInfo.vue';
 import menuGroup from './components/menuGroup.vue';
 import transmission from './components/transmission.vue';
-// import editScene from './components/editScene.vue';
 import templateBox from './components/templateBox.vue';
 
 const { VITE_APP_WEBSITE_HOME, VITE_APP_PUBLIC_PATH, VITE_APP_RESOURCE_BASE_URL } = getAllEnv();
@@ -485,11 +462,7 @@ const getList = () => {
 const handleOrderVisible = (params) => {
   state.dropDownStatus = params ? 'iconfont-xiajiantou' : 'iconfont-shangjiantou';
 };
-// const handleClickReveal = () => {
-//   state.revealName = state.revealName === '平铺' ? '列表' : '平铺';
-//   state.page.current = 1;
-//   getList();
-// };
+
 // 预览
 const handleViews = (params) => {
   window.open(`${VITE_APP_PUBLIC_PATH}cityView/${params.id}`, '_blank');
@@ -507,7 +480,6 @@ const handleCurrentChange = (params) => {
 };
 // 搜索
 const handleSeach = () => {
-  // if (!state.page.name) return;
   state.page.current = 1;
   getList();
 };
@@ -725,6 +697,15 @@ watch(
   { immediate: true, deep: true }
 );
 onMounted(async () => {
+  nextTick(() => {
+    const scale = new ScaleBox({
+      width: 1920,
+      height: 920,
+      status: 'default',
+      element: document.getElementById('display-container')
+    });
+    scale.setScale();
+  });
   if (getActive('userInfo')) {
     state.page.userId = getActive('userInfo').id;
   } else {

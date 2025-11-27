@@ -193,7 +193,7 @@ const layers = {
       return {
         id: item.id,
         sortNo: index,
-        stateId: store.state.active.updateActiveState.tableId || 0
+        stateId: 0
       };
     });
   },
@@ -233,10 +233,7 @@ const layers = {
       if (params.layers) result = { ...omit(result, ['config', 'layers']), name: params.name };
     }
     // 更新后台数据
-    getAllCityLayersEdit(
-      { ...result, stateId: store.state.active.updateActiveState.tableId || 0 },
-      false
-    );
+    getAllCityLayersEdit({ ...result, stateId: 0 }, false);
     if (!params.layers) {
       window.cityMgr.viewer.app.engine.command.setEntityVisitable.execute(params.id, params.enable);
     }
@@ -448,7 +445,7 @@ const updateTreeNode = (status) => {
     return {
       id: item.id,
       sortNo: i,
-      stateId: store.state.active.updateActiveState.tableId
+      stateId: 0
     };
   });
   getLayersSort(data);
@@ -520,17 +517,6 @@ watch(
   { deep: true }
 );
 
-// 状态选中
-watch(
-  () => store.state.active.updateActiveState,
-  (n) => {
-    if (n && n.id && state.data) {
-      state.activeState = n;
-      treeRef.value.setCurrentKey(null);
-      layers.clearLayerActive();
-    }
-  }
-);
 // 置顶、置底
 watch(
   () => store.state.active.layerPosition,

@@ -2085,7 +2085,7 @@ const handleChange = (name, value, configName) => {
     activeStatus: true,
     dataType: store.state.active.dataType,
     enable: state.data.enable,
-    stateId: store.state.active.updateActiveState.tableId || 0
+    stateId: 0
   };
   // 如果当前是父节点-只可修改name属性
   if (config.layers) params = { ...omit(params, ['config']), name: config.name };

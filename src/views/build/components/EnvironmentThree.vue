@@ -756,7 +756,7 @@ const handleChange = (name, key, config, historyName) => {
     config: JSON.stringify(result),
     updatedTime: formatDate(),
     historyName: `修改场景效果-${historyName}`,
-    stateId: store.state.active.updateActiveState.tableId || 0
+    stateId: 0
   };
   getAllCityLayersEdit(params);
 };
@@ -822,7 +822,7 @@ const handleUpdate = (name, historyName) => {
       updatedTime: formatDate()
     }),
     historyName,
-    stateId: store.state.active.updateActiveState.tableId || 0
+    stateId: 0
   };
   return getAllCityLayersEdit(params);
 };

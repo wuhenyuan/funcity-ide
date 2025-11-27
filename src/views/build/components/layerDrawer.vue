@@ -8,57 +8,6 @@
 -->
 <template>
   <div class="layer-drawer">
-    <div
-      v-if="state.typeVisible"
-      class="screenType"
-      :style="{ height: state.typeDropDown ? '200px' : '30px' }"
-    >
-      <div class="screenType-header flex flex-center fs-14">
-        <span class="type-title">状态</span>
-        <div class="control-content">
-          <span class="iconfont iconAdd iconfont-jiahao" @click="handleClickType('add')"></span>
-          <span
-            class="iconfont iconOpen iconfont-shangjiantou"
-            @click="handleClickType('dropDown')"
-          ></span>
-        </div>
-      </div>
-      <div v-if="state.typeDropDown" class="screenType-content">
-        <draggable
-          :list="state.typeList"
-          item-key="name"
-          :chosen-class="isActive"
-          @end="handleNodeDrop"
-        >
-          <template #item="{ element }">
-            <div
-              v-if="element.tableId !== 0"
-              :class="[`type-list flex`, { isActive: element.id === state.activeType.id }]"
-              @click="handleClickType('list', element)"
-              @contextmenu.prevent="handleContentMenu($event, element)"
-            >
-              <span class="iconfont iconfont-yemian fs-12"></span>
-              <ft-input
-                v-if="state.editableNode && state.editableNode.id === element.id"
-                v-model="element.name"
-                :autofocus="true"
-                class="node-label"
-                @change="handleClickType('change', element)"
-                @blur="handleBlur"
-              ></ft-input>
-              <span
-                v-else
-                :id="element.id"
-                class="node-label fs-12"
-                @dblclick.stop="handleDblClick(element)"
-              >
-                {{ element.name }}
-              </span>
-            </div>
-          </template>
-        </draggable>
-      </div>
-    </div>
     <contentMenu
       v-if="state.showContentMenu"
       :position="state.contentMenuPosition"
@@ -68,7 +17,7 @@
       v-model="state.active"
       type="border-card"
       class="tabs-container"
-      :style="{ height: state.typeVisible ? 'calc(100% - 240px)' : 'calc(100% - 30px)' }"
+      :style="{ height: 'calc(100% - 240px)' }"
       @tab-change="handleChange"
     >
       <el-tab-pane name="图层" label="图层">
@@ -118,26 +67,21 @@ import {
   nextTick
 } from 'vue';
 import layerListCom from '@/views/build/components/layerList.vue';
-import {
-  getQueryByTimeList,
-  getCityLayersRelationAdd,
-  getCityLayersRelationDelete,
-  getCityLayersRelationEdit,
-  getCityLayersRelationSort
-} from '@/api/build';
-import { ElMessage, ElMessageBox } from 'element-plus';
-import { cloneDeep, remove } from 'lodash';
-import draggable from 'vuedraggable';
+import { getQueryByTimeList } from '@/api/build';
+import { cloneDeep } from 'lodash';
 import contentMenu from './contentMenu.vue';
 import store from '../../../store';
 
 // eslint-disable-next-line sonarjs/no-duplicate-string
-const emits = defineEmits(['handleBtn', 'handleSort', 'update:modelValue', 'toPay']);
+const emits = defineEmits(['handleBtn', 'toPay']);
 const props = defineProps({
-  modelValue: { type: Array },
   moduleId: { type: Number },
-  data: { type: Array },
-  stateList: { type: Array }
+  data: {
+    type: Array,
+    default: () => {
+      return [];
+    }
+  }
 });
 const topCofig = [
   { id: 1, title: '添加', icon: 'tianjia', disabled: false },
@@ -149,11 +93,6 @@ const topCofig = [
 const state = reactive({
   showContentMenu: false,
   contentMenuPosition: { layerX: 0, layerY: 0 },
-  typeVisible: false,
-  typeList: [{ id: 0, name: '状态1' }],
-  activeType: {},
-  typeSort: [],
-  typeDropDown: true,
   editableNode: null,
   active: '图层',
   toolBag: cloneDeep(topCofig),
@@ -201,126 +140,6 @@ const handleChange = (params) => {
 //   if (state.historyActive === params.id) return;
 //   state.historyActive = params.id;
 // };
-const addType = (type) => {
-  if (state.typeList.length >= 15) {
-    ElMessage.error('提示：场景最多支持15个状态!');
-    return;
-  }
-  let name = `状态${state.typeList.length}`;
-  const repeatName = state.typeList.filter((item) => item.name.split('（')[0] === name);
-  if (repeatName.length > 0) {
-    name = `状态${state.typeList.length}（${repeatName.length}）`;
-  }
-  // 新增默认以第一个状态数据为复制体
-  getCityLayersRelationAdd({
-    name,
-    moduleId: props.moduleId,
-    sourceStateId: state.typeList[0].tableId,
-    sourceStyleType: Number(state.activeType.styleType)
-  }).then((res) => {
-    const { result } = res.data;
-    try {
-      state.typeList.push(result);
-      emits('update:modelValue', state.typeList);
-      // state.activeType = { ...state.typeList[state.typeList.length - 1] };
-      if (type === 'init') {
-        state.activeType = { ...state.typeList[1] };
-        // 将默认状态修改为默认第2条
-        store.commit('updateActiveField', {
-          fields: ['updateActiveState'],
-          values: [{ ...state.typeList[1] }]
-        });
-      }
-    } catch {
-      ElMessage.warning('新增状态失败');
-    }
-  });
-};
-// 状态点击
-const handleClickType = (name, params) => {
-  const { event } = window;
-  switch (name) {
-    case 'add':
-      addType();
-      break;
-    case 'dropDown':
-      state.typeDropDown = !state.typeDropDown;
-      break;
-    case 'list':
-      // 状态切换
-      if (state.activeType !== params) {
-        state.activeType = params;
-        store.commit('updateActiveField', {
-          fields: ['updateActiveState'],
-          values: [params]
-        });
-      }
-      break;
-    case 'change':
-      // 禁止事件穿透
-      event.stopPropagation();
-      state.editableNode = null;
-      getCityLayersRelationEdit({
-        id: params.id,
-        tableId: params.tableId,
-        name: params.name,
-        moduleId: props.moduleId,
-        styleType: Number(state.activeType.styleType)
-      });
-      break;
-    default:
-      break;
-  }
-};
-// 双击状态-用于修改状态名称
-const handleDblClick = (params) => {
-  state.editableNode = params;
-};
-// 右键点击
-const handleClickMenu = (params) => {
-  const activeNode = cloneDeep(state.activeType);
-  if (params.label === '复制') {
-    getCityLayersRelationAdd({
-      name: `${activeNode.name}-副本`,
-      moduleId: props.moduleId,
-      sourceStateId: activeNode.tableId,
-      sourceStyleType: Number(activeNode.styleType)
-    }).then((copyData) => {
-      const { result } = copyData.data;
-      try {
-        state.typeList.push(result);
-      } catch {
-        ElMessage.warning('复制状态失败');
-      }
-    });
-  } else if (params.label === '删除') {
-    if (state.typeList.length === 2) {
-      ElMessage.error('提示：场景状态不能为空!');
-      return;
-    }
-    ElMessageBox.confirm(`是否删除所选状态【${state.contentMenuPosition.data.name}】?`, '提示', {
-      confirmButtonText: '确认',
-      cancelButtonText: '取消',
-      type: 'warning'
-    }).then(() => {
-      getCityLayersRelationDelete(state.contentMenuPosition.data.id)
-        .then((res) => {
-          const { code } = res.data;
-          if (code !== 200) return false;
-          return remove(state.typeList, (item) => item.id !== state.contentMenuPosition.data.id);
-        })
-        .then((res) => {
-          try {
-            state.typeList = res;
-            emits('update:modelValue', state.typeList);
-            handleClickType('list', state.typeList[1]);
-          } catch {
-            ElMessage.warning(`删除状态失败`);
-          }
-        });
-    });
-  }
-};
 
 watch(
   () => props.data,
@@ -329,14 +148,7 @@ watch(
   },
   { deep: true }
 );
-watch(
-  () => props.modelValue,
-  (n) => {
-    if (n.length === 0) return;
-    state.typeList = n;
-  },
-  { deep: true }
-);
+
 watch(
   () => store.state.active.change,
   () => {
@@ -344,37 +156,7 @@ watch(
     state.historyActive = null;
   }
 );
-watch(
-  () => store.state.active.menu,
-  (n) => {
-    if (n && n.isSide) return;
-    state.typeVisible = n?.label === '场景状态';
-    if (state.typeVisible) {
-      state.toolBag = state.toolBag.map((item) => {
-        return { ...item, disabled: true };
-      });
-      // 状态列表长度为1 新增状态
-      if (state.typeList.length <= 1) {
-        state.activeType = { ...state.typeList[0] };
-        addType('init');
-      } else {
-        state.activeType = { ...state.typeList[1] };
-        // 将默认状态修改为默认第2条
-        store.commit('updateActiveField', {
-          fields: ['updateActiveState'],
-          values: [{ ...state.typeList[1] }]
-        });
-      }
-    } else if (store.state.active.updateActiveState.tableId !== 0) {
-      state.toolBag = cloneDeep(topCofig);
-      // 将默认状态修改为默认第一条
-      store.commit('updateActiveField', {
-        fields: ['updateActiveState'],
-        values: [{ ...state.typeList[0] }]
-      });
-    }
-  }
-);
+
 watch(
   () => [store.state.active.layerActive, store.state.active.isArea],
   ([n, isArea]) => {
@@ -409,25 +191,7 @@ watch(
     }
   }
 );
-// 拖拽完成
-const handleNodeDrop = () => {
-  state.typeSort = state.typeList.map((item, index) => {
-    return { id: item.id, sortNo: index };
-  });
-  getCityLayersRelationSort(state.typeSort).then(() => {
-    try {
-      emits('handleSort');
-    } catch {
-      ElMessage.error('排序失败');
-    }
-  });
-};
-// 显示右键面板
-const handleContentMenu = (e, data) => {
-  state.showContentMenu = true;
-  handleClickType('list', data);
-  state.contentMenuPosition = { layerX: e.layerX, layerY: e.layerY, data };
-};
+
 watch(
   () => store.state.active.userTree,
   (n) => {
@@ -562,70 +326,6 @@ onBeforeUnmount(() => {
         rgba(138, 88, 231, 0.5) 0%,
         rgba(100, 44, 255, 0.5) 100%
       ) !important;
-    }
-  }
-}
-// 状态
-.screenType {
-  .screenType-header {
-    height: 36px;
-    line-height: 0.36rem;
-    background: #3d404d;
-    color: #b4b7c1;
-    position: relative;
-    .control-content {
-      position: absolute;
-      right: 10px;
-      .iconfont {
-        padding-left: 10px;
-        cursor: pointer;
-      }
-    }
-  }
-  .screenType-content {
-    height: calc(100% - 36px);
-    overflow: auto;
-    .type-list {
-      width: 100%;
-      height: 30px;
-      line-height: 30px;
-      text-align: left;
-      padding: 0 6px 0 15px;
-      box-sizing: border-box;
-      color: var(--ft-color-white);
-      cursor: pointer;
-      .iconfont {
-        padding-right: 4px;
-      }
-      .node-label {
-        display: inline-block;
-        width: 100%;
-      }
-      &.isActive {
-        background: var(--system-linear-color);
-      }
-    }
-  }
-  :deep(.el-tree) {
-    .el-tree-node,
-    .el-tree-node__content {
-      height: 30px !important;
-    }
-    .node-label {
-      display: inline-block;
-      width: calc(100% - 20px);
-    }
-  }
-  .ft-input {
-    margin-left: 0;
-    :deep(.el-input) {
-      border: none !important;
-      height: 28px;
-      .el-input__wrapper {
-        height: 24px !important;
-        font-size: 12px;
-        padding: 0px 5px !important;
-      }
     }
   }
 }

@@ -251,7 +251,7 @@ const handleUpdate = (name) => {
     }),
     updatedTime: formatDate(),
     historyName: name,
-    stateId: store.state.active.updateActiveState.tableId || 0
+    stateId: 0
   };
   return getAllCityLayersEdit(params);
 };
