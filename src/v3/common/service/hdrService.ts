@@ -64,11 +64,11 @@ export class HdrService extends Service {
           });
           const envMap = this.cubeRenderTarget.texture;
           scene.envMap = envMap;
-          HdrService.testHdr(envMap, scene)
+          HdrService.testHdr(envMap, scene);
           scene.traverse((mes) => {
             if (mes.layertype === 'modelLayer' || mes.name === '水系') {
               mes.material.envMap = envMap;
-              mes.position.z = 0.1
+              // mes.position.z = 0.1
             }
           });
         });
@@ -97,18 +97,18 @@ export class HdrService extends Service {
   static testHdr(envMap: any, scene: any) {
     // const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
     // scene.add(ambientLight);
-    const geo = new THREE.SphereGeometry(50, 64, 64)
-    console.log('envMap', envMap)
+    const geo = new THREE.SphereGeometry(50, 64, 64);
+    console.log('envMap', envMap);
     // 2. 材质：高金属 + 低粗糙度 + envMap
     const mat = new THREE.MeshStandardMaterial({
       color: 0xffffff, // 白色，方便看环境色
       metalness: 1.0, // 金属拉满
       roughness: 0.05, // 很光滑
-      envMap: envMap, // 
+      envMap: envMap, //
       envMapIntensity: 1.0 // 反射强度
-    })
-    const mesh = new THREE.Mesh(geo, mat)
-    scene.add(mesh)
+    });
+    const mesh = new THREE.Mesh(geo, mat);
+    scene.add(mesh);
     mesh.position.z += 200;
   }
   rotateHdr(renderer, texture, rotation) {
