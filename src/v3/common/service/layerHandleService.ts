@@ -78,13 +78,25 @@ export class LayerHandleService extends Service {
   }
 
   addLayers(layers: any) {
-    this.layers = deepMerge(this.layers, layers);
+    let added = null;
+    if (this.layers.find((v: any) => v.dataType === 'system')) {
+      const mergedobj = deepMerge(this.layers, layers);
+      this.layers = mergedobj.merged;
+      added = mergedobj.added;
+    } else {
+      this.layers.push(layers);
+      added = layers;
+    }
+
+    console.log(added);
+
     const formatlayers = this.addEntities(this.layers);
-    return this.extractLayerIdsFromSource(formatlayers, layers);
+    return this.extractLayersFromSource(added, formatlayers, []);
   }
 
   addLayer(layer: any) {
-    this.layers = deepMerge(this.layers, [{ name: '我的数据', layers: [layer] }]);
+    const mergedobj = deepMerge(this.layers, [{ name: '我的数据', layers: [layer] }]);
+    this.layers = mergedobj.merged;
     this.addEntityByCfg(layer);
   }
 
@@ -210,6 +222,7 @@ export class LayerHandleService extends Service {
               }
               return {
                 ...lyr,
+                enable: enable,
                 rightSideOptions: rightSideOptions
               };
             });
@@ -228,28 +241,35 @@ export class LayerHandleService extends Service {
     });
   }
 
-  extractLayerIdsFromSource(json: any, result = new Set<number | string>()) {
+  extractLayersFromSource(json: any, allLayers: any[], result: any[] = []) {
     if (Array.isArray(json)) {
       json.forEach((item) => {
-        // --- 字符串 JSON ---
+        // ---- 字符串 JSON ----
         if (typeof item === 'string') {
           try {
             const parsed = JSON.parse(item);
             if (parsed && typeof parsed === 'object' && 'id' in parsed) {
-              result.add(parsed.id);
+              const layer = allLayers.find((l) => l.id === parsed.id);
+              if (layer && !result.some((r) => r.id === layer.id)) {
+                result.push(layer);
+              }
             }
           } catch {
-            // 不是 JSON 字符串就忽略
+            // ignore
           }
           return;
         }
 
-        // --- 对象 ---
+        // ---- 对象 ----
         if (item && typeof item === 'object') {
           if ('id' in item) {
-            result.add(item.id);
+            const layer = allLayers.find((l) => l.id === item.id);
+            if (layer && !result.some((r) => r.id === layer.id)) {
+              result.push(layer);
+            }
           }
-          extractLayerIdsFromSource(item, result); // 递归
+
+          this.extractLayersFromSource(item, allLayers, result);
           return;
         }
 
@@ -258,10 +278,10 @@ export class LayerHandleService extends Service {
       return result;
     }
 
-    // 对象 → 递归所有 key
+    // 对象，递归扫描全部 key
     if (json && typeof json === 'object') {
       for (const key in json) {
-        extractLayerIdsFromSource(json[key], result);
+        this.extractLayersFromSource(json[key], allLayers, result);
       }
     }
 

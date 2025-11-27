@@ -42,7 +42,7 @@ export function generateRandom(): string {
   return Math.random().toString(16).slice(2);
 }
 
-export function deepMerge(target: any, source: any) {
+export function deepMerge(target: any, source: any, added: any[] = []) {
   for (const key in source) {
     const srcVal = source[key];
     const tgtVal = target[key];
@@ -53,7 +53,7 @@ export function deepMerge(target: any, source: any) {
 
       srcVal.forEach((srcItem) => {
         if (typeof srcItem === 'object' && srcItem !== null) {
-          // 匹配规则：id -> name -> 无法匹配则 always new
+          // 匹配规则：id -> name
           const matchIndex = mergedArray.findIndex(
             (tgtItem) =>
               tgtItem &&
@@ -63,16 +63,22 @@ export function deepMerge(target: any, source: any) {
           );
 
           if (matchIndex !== -1) {
-            // 找到 → 合并
-            mergedArray[matchIndex] = deepMerge({ ...mergedArray[matchIndex] }, srcItem);
+            // 找到 → 深合并
+            mergedArray[matchIndex] = deepMerge(
+              { ...mergedArray[matchIndex] },
+              srcItem,
+              added
+            ).merged;
           } else {
-            // 未找到 → 追加
+            // 未找到 → 追加 + 记录新增的项
             mergedArray.push(srcItem);
+            added.push(srcItem);
           }
         } else {
-          // 基本类型 → 不重复添加
+          // 基本类型 → 去重追加
           if (!mergedArray.includes(srcItem)) {
             mergedArray.push(srcItem);
+            added.push(srcItem);
           }
         }
       });
@@ -90,12 +96,13 @@ export function deepMerge(target: any, source: any) {
       tgtVal !== null &&
       !Array.isArray(tgtVal)
     ) {
-      deepMerge(tgtVal, srcVal);
+      deepMerge(tgtVal, srcVal, added);
     } else {
-      // ------------ 基本类型直接覆盖 / 添加 ------------
+      // 基本类型直接覆盖
       target[key] = srcVal;
     }
   }
 
-  return target;
+  // 返回：合并后的 target + 所有新增项
+  return { merged: target, added };
 }

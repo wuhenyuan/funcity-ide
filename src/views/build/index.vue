@@ -950,13 +950,14 @@ const buildMethod = {
         console.warn('未找到fun城市图层');
         return;
       }
-      // 三维处理数据，增加右侧配置返回后传入左侧树
-      const layers = window.cityMgr.viewer.app.addCityLayers(curCityLayer);
-      // window.engine.command.addCityLayers.execute(curCityLayer).then((res) => {
-      //   console.log('%c [ res ]-963', 'font-size:13px; background:#782335; color:#bc6779;', res);
-      // });
+      const lyrconfig = window.engine.command.addCityLayers.execute(curCityLayer);
+      console.log(lyrconfig);
+
+      lyrconfig.then((res) => {
+        console.log('%c [ res ]-963', 'font-size:13px; background:#782335; color:#bc6779;', res);
+      });
       // 更新layers数据
-      buildMethod.initFuncityStyle(layers, 'system');
+      // buildMethod.initFuncityStyle(layers, 'system');
       store.commit('updateActiveField', {
         fields: ['layersAdd'],
         values: [state.addCityLayerIds[1]]
