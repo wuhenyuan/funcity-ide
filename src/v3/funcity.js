@@ -30,7 +30,7 @@ export default class Funcity {
     const { layers, sky, earthAtmosphere, viewpoint, ambient, lights } = this.config;
     const engine = new Engine();
     const loadingTracker = useLoadingTrackerService();
-    loadingTracker.reportProgress('enginestart', 10, 100);
+    // loadingTracker.reportProgress('enginestart', 10, 100);
     engine
       .use(maptalksPlugin({ dom: this.dom, config: this.config })) // 注入map依赖
       .use(loadingTrackerPlugin(this.baseUrl)) // 加载进度模块
@@ -42,7 +42,7 @@ export default class Funcity {
     engine.registerService('hdr', new HdrService(ambient));
     engine.registerService('layerhandler', new LayerHandleService(layers, this.styleList));
     engine.onStartedSignal.add(() => {
-      loadingTracker.reportProgress('enginestart', 100, 100);
+      // loadingTracker.reportProgress('enginestart', 100, 100);
     });
     loadingTracker.onTotalProgressChanged.add((progress) => {
       // eslint-disable-next-line no-unused-expressions

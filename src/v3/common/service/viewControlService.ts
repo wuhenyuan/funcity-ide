@@ -1,6 +1,7 @@
 import { defineService, Service } from '../../core/service';
 import type { Engine } from '../../core/engine.ts';
 import * as maptalks from 'maptalks-gl';
+import { useLoadingTrackerService } from '../../core/plugins/index.ts';
 
 export class ViewControlService extends Service {
   map: any;
@@ -48,7 +49,22 @@ export class ViewControlService extends Service {
     return this._instance;
   }
 
-  onInit(engine: Engine) { }
+  onInit(engine: Engine) {
+    const loadingTracker = useLoadingTrackerService()
+    loadingTracker.onTotalProgressChanged.add((progress) => {
+      if (progress < 0.99) return;
+      setTimeout(() => {
+        if (this.viewPoint.roams.length >= 2) {
+          this.flyViews(this.viewPoint.roams);
+        }
+      }, 2000);
+    })
+  }
+
+  onStart(engine: Engine): void {
+
+
+  }
 
   onTick(deltaTime: number): void {
     if (this.isAutoRotate && this.map) {

@@ -12,6 +12,7 @@ export class LoadingTrackerService extends Service {
 
   readonly onProgressChanged = new Signal<ResourceProgress>();
   readonly onTotalProgressChanged = new Signal<number>();
+  readonly onReadySignal = new Signal()
 
   constructor() {
     super();

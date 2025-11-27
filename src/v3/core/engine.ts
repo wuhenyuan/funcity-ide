@@ -1,3 +1,11 @@
+/*
+ * @Author: chris.c Chris.C@frontop.cn
+ * @Date: 2025-11-26 20:38:48
+ * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2025-11-27 10:09:21
+ * @FilePath: \funcity-ide\src\v3\core\engine.ts
+ * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
+ */
 import 'reflect-metadata';
 import { Object3D } from 'three';
 import { getClassName } from './classDB';
@@ -14,6 +22,8 @@ import { setTickGroup, Ticker } from './ticker';
 import { CommandManager } from './command/CommandManager';
 import { defaultCommands } from './command/defaultCommands';
 import { CommandDefinition } from './command/types';
+import { resourceLoader } from './resource/resourceLoader';
+import { useLoadingTrackerService } from './plugins';
 
 function isEntity(obj) {
   return Entity.isEntity(obj);
@@ -176,7 +186,12 @@ export class Engine {
       }
     });
     await Promise.all(initPromises);
-
+    
+    // 激活场景中所有已存在的实体
+    const existingEntities: Entity[] = [];
+    this._sceneObserver.forEachEntity((entity) => existingEntities.push(entity));
+    await this._activateEntityListAsync(existingEntities);
+    
     this._services.forEach((service) => {
       service.onStart?.(this);
       if (isTickable(service)) {
@@ -193,12 +208,6 @@ export class Engine {
       };
       animation();
     }
-
-
-    // 激活场景中所有已存在的实体
-    const existingEntities: Entity[] = [];
-    this._sceneObserver.forEachEntity((entity) => existingEntities.push(entity));
-    this._activateEntityList(existingEntities);
 
     this._isStarted = true;
     this.onStartedSignal.emit();
@@ -404,6 +413,8 @@ export class Engine {
     this.onEntityRemovedSignal.emit(obj);
   }
 
+
+
   /**
    * 批量激活实体列表，先统一调用 onInit，再统一调用 onStart
    * @param entities 需要激活的实体列表
@@ -437,6 +448,60 @@ export class Engine {
       this.onEntityStartedSignal.emit(entity);
       entity.onStarted.emit();
     });
+  }
+  private async _activateEntityListAsync(entities: Entity[]) {
+    Engine.setContextEngine(this);
+
+    // 第一阶段：批量执行所有实体的 onInit 方法
+    const initPromises = entities.map(async (entity) => {
+      if (entity._inited) return;
+
+      // 执行实体的 onInit
+      if (entity.onInit) {
+        await entity.onInit(entity.userData?.__initData__);
+      }
+
+      // 执行所有组件的 onInit
+      const componentInitPromises = entity.getComponents().map(async (component) => {
+        if (component.onInit) {
+          await component.onInit();
+        }
+      });
+      await Promise.all(componentInitPromises);
+
+      // 标记为已初始化并发送信号
+      entity._inited = true;
+      this.onEntityInitedSignal.emit(entity);
+    });
+
+    // 等待所有 onInit 完成
+    await Promise.all(initPromises);
+
+    // 第二阶段：批量执行所有实体的 onStart 方法
+    const startPromises = entities.map(async (entity) => {
+      if (entity._started) return;
+
+      // 执行实体的 onStart
+      if (entity.onStart) {
+        await entity.onStart();
+      }
+
+      // 执行所有组件的 onStart
+      const componentStartPromises = entity.getComponents().map(async (component) => {
+        if (component.onStart) {
+          await component.onStart();
+        }
+      });
+      await Promise.all(componentStartPromises);
+
+      // 标记为已启动并发送信号
+      entity._started = true;
+      this.onEntityStartedSignal.emit(entity);
+      entity.onStarted.emit();
+    });
+
+    // 等待所有 onStart 完成
+    await Promise.all(startPromises);
   }
 
   get command() {

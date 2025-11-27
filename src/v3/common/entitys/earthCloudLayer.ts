@@ -21,12 +21,12 @@ export class EarthCloudLayer extends Entity {
     setClassName(this, getClassnameByType('earthLayer', 'cloud'));
   }
 
-  onInit(jsonData: any) {
+  async onInit(jsonData: any) {
     this.jsonData = jsonData;
     this.loadingTracker.reportProgress(this.jsonData.id, 10, 100);
 
     const { rightSideOptions } = jsonData;
-    this._addCloud(rightSideOptions);
+    await this._addCloud(rightSideOptions);
   }
 
   /** --------------------------

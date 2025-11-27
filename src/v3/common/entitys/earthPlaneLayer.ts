@@ -48,11 +48,11 @@ export class EarthPlaneLayer extends Entity {
     setClassName(this, getClassnameByType('earthLayer', 'plane'));
   }
 
-  onInit(jsonData: any) {
+  async onInit(jsonData: any) {
     this.jsonData = jsonData;
     this.loadingTracker.reportProgress(this.jsonData.id, 10, 100);
     const { rightSideOptions } = jsonData;
-    this._addPlane(rightSideOptions);
+    await this._addPlane(rightSideOptions);
     // let handler = this.onClick.addOnce(() => {});
     // handler.dispose(jsonData);
   }
