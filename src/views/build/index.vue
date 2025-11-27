@@ -898,7 +898,7 @@ const buildMethod = {
         const { parentId } = res[0];
         // 获取或创建 fun城市 图层（不修改 state.layers）
         let funCityLayer = layers.find((item) => item.name === 'fun城市');
-        if (!funCityLayer) {
+        if (!funCityLayer || !funCityLayer.layers.length) {
           layers.push(curCityLayer);
           funCityLayer = curCityLayer;
         }
@@ -909,7 +909,11 @@ const buildMethod = {
           targetSubLayer.layers = res;
         }
 
-        console.log('%c [  ]-912', 'font-size:13px; background:#30daba; color:#74fffe;', layers);
+        console.log(
+          '%c [ 获取处理后的城市数据 ]-912',
+          'font-size:13px; background:#30daba; color:#74fffe;',
+          layers
+        );
         // 使用最终处理好的 layers 更新样式
         buildMethod.initFuncityStyle(layers, 'system');
       });
