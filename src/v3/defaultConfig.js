@@ -1,14 +1,14 @@
 /*
  * @Author: hebaodan 2936408361@qq.com
  * @Date: 2025-11-03 16:25:56
- * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2025-11-21 11:46:51
+ * @LastEditors: hebaodan 2936408361@qq.com
+ * @LastEditTime: 2025-11-27 17:21:09
  * @FilePath: \funcity-ide\src\v3\defaultConfig.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
 export default {
   environment: {
-    ambient: { HDR: '' },
+    ambient: { HDR: 'version-test/cityScene/1407972111/7f696985-8f7c-4361-847a-c8ab459a51d7.hdr' },
     lights: [
       {
         skyColor: 'rgba(255,255,255,1)',

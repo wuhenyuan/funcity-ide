@@ -257,9 +257,9 @@ export default [
       renderOrder: 0,
       planStyle: {
         altitudeAddkey: 'height',
-        altitude: 0,
+        altitude: 10,
         heightKey: 'height',
-        heightVal: 1,
+        heightVal: 10,
         fill: {
           mode: 'color',
           opacity: 1,

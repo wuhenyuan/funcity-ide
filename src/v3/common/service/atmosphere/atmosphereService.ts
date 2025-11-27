@@ -319,6 +319,14 @@ export class AtmosphereService extends Service {
         return this.options.atmosphere.dayOfYear;
     }
 
+    get speed() {
+        return this.options.atmosphere.speed;
+    }
+
+    set speed(value) {
+        this.options.atmosphere.speed = value;
+    }
+
     dispose(): void {
         this.cloudsService?.dispose();
         this.composerService?.dispose();

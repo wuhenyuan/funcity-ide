@@ -148,7 +148,7 @@ export const cityData = [
     environment: {
       lightsShow: false,
       ambient: {
-        HDR: ''
+        HDR: 'version-test/cityScene/1407972111/7f696985-8f7c-4361-847a-c8ab459a51d7.hdr'
       },
       skyBox: {
         enable: true,

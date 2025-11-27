@@ -262,14 +262,16 @@ class OceanComponent extends EntityComponent {
     let polygons = null;
     if (geojson.features.length < 1000) {
       const mergeGeojson = turfCombineGeojson(geojson);
+      console.log('合并后的对象:', mergeGeojson);
       // 1.将 GeoJSON 数据转换为几何对象
       polygons = maptalks.GeoJSON.toGeometry([mergeGeojson]);
+      console.log('合并后转出来的几何数量 polygons.length:', polygons.length);
     } else {
       polygons = maptalks.GeoJSON.toGeometry(geojson);
     }
     this.entity
       ?.ensure(GeoPositionComponent)
-      .setCoordinate(this.entity.center, options.rightSideOptions.waterStyle.altitude);
+      .setCoordinate(this.entity.center, options.rightSideOptions.waterStyle.altitude + 300);
     // 合并多个几何体
     const geometryMerged = OceanComponent.mergeGeometries(
       polygons,
@@ -278,6 +280,7 @@ class OceanComponent extends EntityComponent {
     );
     // 创建水体对象c
     const water = await this.createWater(geometryMerged, options);
+    water.position.z = 0.1;
     // 创建一个组来容纳水体对象
     // 设置水体对象的名称
     water.name = '水系';

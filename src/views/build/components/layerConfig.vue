@@ -49,6 +49,7 @@
             show-input
           />
         </el-form-item>
+
         <component
           :is="
             DefineAsyncComponent({
@@ -298,7 +299,7 @@
             </el-form-item>
             <el-form-item
               v-if="
-                state.data.dataType === 'line' &&
+                state.data.subType === 'line' &&
                 state.data.rightSideOptions.renderType !== '地下管线'
               "
               label="透明度"
@@ -313,7 +314,7 @@
               />
 
               <ft-slider-input
-                v-if="state.data.dataType === 'point'"
+                v-if="state.data.subType === 'point'"
                 v-model="state.data.rightSideOptions.markerFillOpacity"
                 :min="0"
                 :max="1"
@@ -330,7 +331,7 @@
             </el-form-item>
             <el-form-item
               v-if="
-                state.data.dataType === 'line' &&
+                state.data.subType === 'line' &&
                 state.data.rightSideOptions.renderType !== '地下管线'
               "
               label="离地高度"
@@ -344,8 +345,7 @@
             </el-form-item>
             <el-form-item
               v-if="
-                state.data.dataType === 'line' &&
-                state.data.rightSideOptions.renderType === '3D围栏'
+                state.data.subType === 'line' && state.data.rightSideOptions.renderType === '3D围栏'
               "
               label="高度"
             >
@@ -358,8 +358,7 @@
             </el-form-item>
             <el-form-item
               v-if="
-                state.data.dataType === 'line' &&
-                state.data.rightSideOptions.renderType === '3D飞线'
+                state.data.subType === 'line' && state.data.rightSideOptions.renderType === '3D飞线'
               "
               label="飞线高度"
             >
@@ -372,8 +371,7 @@
             </el-form-item>
             <el-form-item
               v-if="
-                state.data.dataType === 'line' &&
-                state.data.rightSideOptions.renderType === '3D飞线'
+                state.data.subType === 'line' && state.data.rightSideOptions.renderType === '3D飞线'
               "
               label="段数"
             >
@@ -386,7 +384,7 @@
             </el-form-item>
             <el-form-item
               v-if="
-                state.data.dataType === 'line' &&
+                state.data.subType === 'line' &&
                 state.data.rightSideOptions.renderType === '地下管线'
               "
               label="管道类型"
@@ -421,7 +419,7 @@
             </el-form-item>
             <el-form-item
               v-if="
-                state.data.dataType === 'line' &&
+                state.data.subType === 'line' &&
                 state.data.rightSideOptions.renderType === '地下管线'
               "
               label="管线尺寸"
@@ -455,7 +453,7 @@
             </el-form-item>
             <el-form-item
               v-if="
-                state.data.dataType === 'line' &&
+                state.data.subType === 'line' &&
                 state.data.rightSideOptions.renderType === '地下管线'
               "
               label="海拔高度"
@@ -470,7 +468,7 @@
             </el-form-item>
             <el-form-item
               v-if="
-                state.data.dataType === 'point' &&
+                state.data.subType === 'point' &&
                 ['海量点', '常规点', '点聚合'].includes(state.data.rightSideOptions.renderType)
               "
               label="离地高度"
@@ -484,7 +482,7 @@
             </el-form-item>
           </el-collapse-item>
           <el-collapse-item v-if="state.styleConfig" name="效果设置" title="效果设置">
-            <template v-if="state.data.dataType === 'line'">
+            <template v-if="state.data.subType === 'line'">
               <template v-if="state.data.rightSideOptions.renderType === '普通线'">
                 <el-form-item label="颜色填充">
                   <ft-color-picker
@@ -832,7 +830,7 @@
                 </el-tabs>
               </template>
             </template>
-            <template v-if="state.data.dataType === 'point'">
+            <template v-if="state.data.subType === 'point'">
               <template v-if="state.data.rightSideOptions.renderType === '常规点'">
                 <el-form-item label="图片填充">
                   <div class="upload-box">
@@ -2013,7 +2011,7 @@ const state = reactive({
   ambientLight: null
 });
 const v3ActiveLayerCom = computed(() => {
-  const { dataType, layerType, type, subType } = state.data;
+  const { layerType, type, subType } = state.data;
   let name = '';
   const dataTypeArr = ['polygon', 'model'];
   const subTypeArr = ['cloud', 'plane'];
@@ -2034,13 +2032,14 @@ const v3ActiveLayerCom = computed(() => {
   const typeArr = ['TerrainService', 'Weather'];
   if (subTypeArr.includes(subType)) {
     name = `${subType}Config`;
-  } else if (dataTypeArr.includes(dataType)) {
-    name = `${dataType}Config`;
+  } else if (dataTypeArr.includes(subType)) {
+    name = `${subType}Config`;
   } else if (layerTypeArr.includes(layerType)) {
     name = `${layerType}Config`;
   } else if (typeArr.includes(type)) {
     name = `${type}Config`;
   }
+  console.log('%c [ name ]-2042', 'font-size:13px; background:#e9aecd; color:#fff2ff;', name);
   return name;
 });
 const dateTypeArr = {
@@ -2049,7 +2048,7 @@ const dateTypeArr = {
   polygon: layerPolygonsDic
 };
 const dataTypeDic = computed(() => {
-  return dateTypeArr[state.data.dataType];
+  return dateTypeArr[state.data.subType];
 });
 const pointKeys = computed(() => {
   try {
@@ -2143,14 +2142,18 @@ watch(
     if (!n && !v) return;
     state.data = n;
     if (!n.rightSideOptions) return;
-
-    state.styleConfig = state.data.rightSideOptions?.style || null;
-    state.showZoom = state.data.rightSideOptions?.maxZoom >= 0;
+    const { rightSideOptions } = state.data;
+    state.styleConfig = rightSideOptions[`${rightSideOptions.renderType}Style`] || null;
+    console.log(
+      '%c [ state.styleConfig ]-2145',
+      'font-size:13px; background:#4d5431; color:#919875;',
+      state.data,
+      state.styleConfig,
+      rightSideOptions
+    );
+    state.showZoom = rightSideOptions?.maxZoom >= 0;
     if (state.showZoom) {
-      state.zoomInterval = [
-        state.data.rightSideOptions.minZoom,
-        state.data.rightSideOptions.maxZoom
-      ];
+      state.zoomInterval = [rightSideOptions.minZoom, rightSideOptions.maxZoom];
     }
     if (n.dropList && typeof n.dropList === 'string') {
       const list = strToJson(n.dropList);
