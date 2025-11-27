@@ -27,7 +27,7 @@ export default class Funcity {
   // eslint-disable-next-line consistent-return
   initEngine() {
     if (!(this.dom instanceof HTMLElement)) return undefined;
-    const { layers, sky, earthAtmosphere, viewpoint, ambient, lights } = this.config;
+    const { layers, sky, earthAtmosphere, viewpoint, ambient, lights, defaultView } = this.config;
     const engine = new Engine();
     const loadingTracker = useLoadingTrackerService();
     // loadingTracker.reportProgress('enginestart', 10, 100);
@@ -35,7 +35,7 @@ export default class Funcity {
       .use(maptalksPlugin({ dom: this.dom, config: this.config })) // 注入map依赖
       .use(loadingTrackerPlugin(this.baseUrl)) // 加载进度模块
       .use(tagSystemPlugin())
-      .use(earthViewPlugin({ earthAtmosphere, viewpoint })); // 标签系统
+      .use(earthViewPlugin({ earthAtmosphere, viewpoint, defaultView })); // 标签系统
 
     engine.registerService('atmoisphere', new AtmosphereService(sky));
     engine.registerService('lights', new LightService(lights));
@@ -43,6 +43,17 @@ export default class Funcity {
     engine.registerService('layerhandler', new LayerHandleService(layers, this.styleList));
     engine.onStartedSignal.add(() => {
       // loadingTracker.reportProgress('enginestart', 100, 100);
+    });
+    engine.onEntityAddedSignal.add((entity) => {
+      if (entity.userData.__initData__?.name === '底图') {
+        setTimeout(() => {
+          const earthservice = engine.getService('earthService');
+          earthservice.mapZoom = defaultView.zoom;
+          earthservice.mapType = defaultView.zoom >= 6 ? 'earth' : 'tile';
+          earthservice.mapCenter = { x: defaultView.center[0], y: defaultView.center[1] };
+          earthservice.updateView();
+        }, 500);
+      }
     });
     loadingTracker.onTotalProgressChanged.add((progress) => {
       // eslint-disable-next-line no-unused-expressions

@@ -5,7 +5,7 @@ import { ViewControlService, EarthService } from '../../common/service';
 import { Earth } from '../../common/entitys/earth/earth';
 
 export const earthViewPlugin = defineEnginePlugin((options) => {
-  const { earthAtmosphere, viewpoint } = options;
+  const { earthAtmosphere, viewpoint, defaultView } = options;
   return {
     name: 'earthViewPlugin',
     async install(engine) {
@@ -14,6 +14,7 @@ export const earthViewPlugin = defineEnginePlugin((options) => {
 
       const earth = new Earth(earthAtmosphere);
       const earthservice = new EarthService(map, earth);
+
       engine.root.add(earth);
       engine.registerService('viewControlService', viewserve);
       engine.registerService('earthService', earthservice);
