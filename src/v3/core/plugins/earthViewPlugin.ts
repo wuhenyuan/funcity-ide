@@ -1,9 +1,18 @@
+/*
+ * @Author: hebaodan 2936408361@qq.com
+ * @Date: 2025-11-27 18:22:16
+ * @LastEditors: hebaodan 2936408361@qq.com
+ * @LastEditTime: 2025-11-27 18:37:20
+ * @FilePath: \funcity-ide\src\v3\core\plugins\earthViewPlugin.ts
+ * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
+ */
 import { defineEnginePlugin, useEngine } from '../engine';
 import { SceneContext } from '../sceneContext';
 import { useMaptalks } from './maptalksPlugin';
 import { ViewControlService, EarthService } from '../../common/service';
 import { Earth } from '../../common/entitys/earth/earth';
-
+import { ThreeLayer } from 'maptalks.three';
+import * as THREE from 'three';
 export const earthViewPlugin = defineEnginePlugin((options) => {
   const { earthAtmosphere, viewpoint, defaultView } = options;
   return {
@@ -14,6 +23,21 @@ export const earthViewPlugin = defineEnginePlugin((options) => {
 
       const earth = new Earth(earthAtmosphere);
       const earthservice = new EarthService(map, earth);
+      const threeLayerSky = new ThreeLayer('skyBox', {
+        forceRenderOnMoving: false,
+        forceRenderOnRotating: false,
+        animation: true,
+        geometryEvents: false,
+        hitDetect: false,
+        fps: 1,
+        zIndex: -1
+      });
+      // eslint-disable-next-line sonarjs/no-identical-functions
+      threeLayerSky.prepareToDraw = function (gl, scene) {
+        scene.rotation.x = -Math.PI / 2;
+      };
+      threeLayerSky.addTo(map);
+      console.log("log ~ earthViewPlugin.ts:40 ~ threeLayerSky:", threeLayerSky)
 
       engine.root.add(earth);
       engine.registerService('viewControlService', viewserve);

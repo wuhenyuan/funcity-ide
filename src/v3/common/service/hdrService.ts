@@ -65,11 +65,12 @@ export class HdrService extends Service {
           const envMap = this.cubeRenderTarget.texture;
           scene.envMap = envMap;
           HdrService.testHdr(envMap, scene)
-          // scene.traverse((mes) => {
-          //   if (mes.layertype === 'modelLayer' || mes.name === '水系') {
-          //     mes.material.envMap = envMap;
-          //   }
-          // });
+          scene.traverse((mes) => {
+            if (mes.layertype === 'modelLayer' || mes.name === '水系') {
+              mes.material.envMap = envMap;
+              mes.position.z = 0.1
+            }
+          });
         });
     } else {
       // 加载 HDR 贴图

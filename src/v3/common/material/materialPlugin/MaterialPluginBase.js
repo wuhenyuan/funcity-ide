@@ -48,8 +48,8 @@ export default class MaterialPluginBase {
         material,
         app.threeLayer.getThreeRenderer(),
         app.threeLayer.getScene(),
-        // app.map.getLayer(`skyBox`).getCamera()
-        app.threeLayer.getCamera()
+        app.map.getLayer(`skyBox`).getCamera()
+        // app.threeLayer.getCamera()
       );
       material.addEventListener(`dispose`, this.boundDisposeHandler);
     }

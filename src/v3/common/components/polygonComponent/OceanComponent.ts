@@ -262,8 +262,10 @@ class OceanComponent extends EntityComponent {
     let polygons = null;
     if (geojson.features.length < 1000) {
       const mergeGeojson = turfCombineGeojson(geojson);
+      console.log('合并后的对象:', mergeGeojson)
       // 1.将 GeoJSON 数据转换为几何对象
       polygons = maptalks.GeoJSON.toGeometry([mergeGeojson]);
+      console.log('合并后转出来的几何数量 polygons.length:', polygons.length);
     } else {
       polygons = maptalks.GeoJSON.toGeometry(geojson);
     }
