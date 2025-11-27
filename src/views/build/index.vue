@@ -329,8 +329,6 @@ const funcityMethod = {
         config: {
           // eslint-disable-next-line sonarjs/cognitive-complexity
           onloadprocess: (num) => {
-            console.log(num);
-
             if (state.loadingProcess !== num) {
               state.loadingProcess = num;
               if (num === 1) {
@@ -660,8 +658,8 @@ const buildMethod = {
         if (result.layers.length === 0) window.loading.hideLoading();
         const params = result;
         if (!result.environment && !result.maptalksMap) return;
-        const { options } = params.maptalksMap;
-        const curoptions = options ? JSON.parse(options) : {};
+        const { viewpoint } = params.maptalksMap;
+        const curoptions = viewpoint ? JSON.parse(viewpoint) : {};
         if (state.isAddCity || state.isAddCustom) {
           // 单独处理图层新增
           // 1.提取新增图层的ID,用于同步状态
@@ -894,14 +892,37 @@ const buildMethod = {
         console.warn('未找到fun城市图层');
         return;
       }
-      const lyrconfig = window.engine.command.addCityLayers.execute(curCityLayer);
-      console.log(lyrconfig);
+      const { layers } = state;
+      window.engine.command.addCityLayers.execute(curCityLayer).then((res) => {
+        if (!Array.isArray(res) || res.length === 0) return;
+        const { parentId } = res[0];
+        // 获取或创建 fun城市 图层（不修改 state.layers）
+        let funCityLayer = layers.find((item) => item.name === 'fun城市');
+        if (!funCityLayer) {
+          layers.push(curCityLayer);
+          funCityLayer = curCityLayer;
+        }
+        // 找到对应子图层
+        const targetSubLayer = funCityLayer.layers?.find((subItem) => subItem.id === parentId);
+        // 更新子层结构
+        if (targetSubLayer) {
+          targetSubLayer.layers = res;
+        }
 
-      lyrconfig.then((res) => {
-        console.log('%c [ res ]-963', 'font-size:13px; background:#782335; color:#bc6779;', res);
+        console.log('%c [  ]-912', 'font-size:13px; background:#30daba; color:#74fffe;', layers);
+        // 使用最终处理好的 layers 更新样式
+        buildMethod.initFuncityStyle(layers, 'system');
       });
-      // 更新layers数据
-      // buildMethod.initFuncityStyle(layers, 'system');
+
+      // window.engine.command.addCityLayers.execute(curCityLayer).then((res) => {
+      //   const funCityLayer =
+      //     layers.find((item) => item.name === 'fun城市') ||
+      //     (layers.push(curCityLayer), curCityLayer);
+      //   funCityLayer?.layers?.find((subItem) => subItem.id === res?.[0]?.parentId);
+      //   targetSubLayer && (targetSubLayer.layers = res);
+      //   // 更新layers数据
+      //   buildMethod.initFuncityStyle(layers, 'system');
+      // });
       store.commit('updateActiveField', {
         fields: ['layersAdd'],
         values: [state.addCityLayerIds[1]]
