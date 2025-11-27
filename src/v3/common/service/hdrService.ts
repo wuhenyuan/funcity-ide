@@ -86,11 +86,11 @@ export class HdrService extends Service {
           });
           const rotatedHDRTexture = this.cubeRenderTarget.texture;
           scene.envMap = rotatedHDRTexture;
-          //   scene.traverse((mes) => {
-          //     if (mes.layertype === 'modelLayer' || mes.name === '水系') {
-          //       mes.material.envMap = rotatedHDRTexture;
-          //     }
-          //   });
+          scene.traverse((mes) => {
+            if (mes.layertype === 'modelLayer' || mes.name === '水系') {
+              mes.material.envMap = rotatedHDRTexture;
+            }
+          });
         });
     }
   }

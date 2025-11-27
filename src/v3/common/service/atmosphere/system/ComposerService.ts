@@ -66,9 +66,9 @@ export class ComposerService {
         this.aerialPerspective.sunLight = true;
         this.aerialPerspective.skyLight = true;
         this.aerialPerspective.albedoScale = 1 / Math.PI;
-        
-        this.aerialPerspective.atmosphereScale = 10;  // 大气坐标缩放比例
-        this.aerialPerspective.atmosphereDecayDistance = 10;  // 缩放比例衰减系数, 值越大衰减越慢
+
+        this.aerialPerspective.atmosphereScale = 70;  // 大气坐标缩放比例
+        this.aerialPerspective.atmosphereDecayDistance = 2;  // 缩放比例衰减系数, 值越大衰减越慢
     }
 
     private onCloudsChange(event: { property: string }): void {

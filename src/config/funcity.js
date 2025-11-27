@@ -255,7 +255,7 @@ export const cityData = [
         enabledAnimation: true
       },
       skyCloud: {
-        speed: 50,
+        speed: 20,
         quality: 'medium',
         angle: 0,
         coverage: 0.3,
@@ -641,19 +641,19 @@ export const v3CityData = [
           backgroundType: '天空盒'
         },
         atmosphere: {
-          toneMappingMode: 'ACES_FILMIC',
-          dayOfYear: 190,
-          toneMappingExposure: 4,
+          toneMappingMode: 'NEUTRAL',
+          dayOfYear: 12,
+          toneMappingExposure: 7.8,
           enabledAnimation: true,
           speed: 0,
           timeOfDay: 8.5,
           skyCloud: {
-            coverage: 0.3,
+            coverage: 0.23,
             angle: 0,
-            speed: 50,
+            speed: 20,
             cloudLayer: [
               {
-                altitude: 2000,
+                altitude: 7100,
                 shapeAmount: 1,
                 shapeDetailAmount: 1,
                 coverageFilterWidth: 0.6,
@@ -666,20 +666,20 @@ export const v3CityData = [
                 height: 650
               },
               {
-                altitude: 3000,
+                altitude: 6700,
                 shapeAmount: 1,
                 shapeDetailAmount: 1,
                 coverageFilterWidth: 0.6,
-                shadow: true,
+                shadow: false,
                 densityScale: 0.2,
                 channel: 'g',
                 weatherExponent: 1,
                 shapeAlteringBias: 0.35,
                 enabled: true,
-                height: 1200
+                height: 900
               },
               {
-                altitude: 4500,
+                altitude: 10000,
                 shapeAmount: 0.4,
                 shapeDetailAmount: 0,
                 coverageFilterWidth: 0.5,
@@ -688,10 +688,10 @@ export const v3CityData = [
                 weatherExponent: 1,
                 shapeAlteringBias: 0.35,
                 enabled: true,
-                height: 500
+                height: 950
               }
             ],
-            quality: 'medium'
+            quality: 'high'
           }
         }
       },

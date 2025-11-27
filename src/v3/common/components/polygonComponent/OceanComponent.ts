@@ -230,14 +230,19 @@ function getOceanGeometry(polygon, layer, centerPt) {
 //     );
 //   });
 // }
-function turfCombineGeojson(geojson: any) {
-  let mergedPolygon = geojson.features[0]; // 初始化为第一个多边形
+function turfCombineGeojson(geojson) {
+  const flattened = turf.flatten(geojson);
 
-  // 遍历多边形，合并相连的部分
-  for (let i = 1; i < geojson.features.length; i += 1) {
-    mergedPolygon = turf.union(mergedPolygon, geojson.features[i]);
+  const dissolved = turf.dissolve(flattened);
+
+  if (dissolved.features.length === 0) return null;
+
+  if (dissolved.features.length === 1) {
+    return dissolved.features[0];
   }
-  return mergedPolygon;
+
+  const combined = turf.combine(dissolved);
+  return combined.features[0];
 }
 /**
  * Ocean 类用于创建、配置和管理水体效果。该类支持根据 GeoJSON 数据生成水体几何，并通过多种选项自定义水体的视觉效果，包括颜色、透明度、流动速度等。
