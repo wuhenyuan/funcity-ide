@@ -568,7 +568,9 @@ export const cityData = [
 export const v3CityData = [
   {
     environment: {
-      ambient: { HDR: '' },
+      ambient: {
+        HDR: 'version-test/cityScene/1407972111/7f696985-8f7c-4361-847a-c8ab459a51d7.hdr'
+      },
       lights: [
         {
           skyColor: 'rgba(255,255,255,1)',
