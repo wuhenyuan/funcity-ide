@@ -277,16 +277,18 @@ const layers = {
   },
   getNodeIcon: (res) => {
     // eslint-disable-next-line no-shadow
-    const { type, dataType, layers } = res;
+    const { subType, type, dataType, layers } = res;
 
-    // geojson 子类型映射
+    // geojson 子类型映射 subType
     const geojsonMap = {
       polygon: 'iconfont-miantuceng',
       line: 'iconfont-straight',
-      point: 'iconfont-dingwei'
+      point: 'iconfont-dingwei',
+      plane: 'iconfont-diqiu',
+      cloud: 'iconfont-a-yunceng1x'
     };
 
-    // 主类型映射
+    // 主类型映射 type
     const typeMap = {
       TileLayer: 'iconfont-exportPic',
       pointcloudlayer: 'iconfont-a-Group480975531',
@@ -300,6 +302,7 @@ const layers = {
 
     // 优先查映射表
     if (typeMap[type]) return typeMap[type];
+    if (subType) return geojsonMap[subType];
 
     // 兜底情况->有子图层
     if (layers) return 'iconfont-folder-close';

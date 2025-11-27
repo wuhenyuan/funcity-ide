@@ -11,12 +11,12 @@
     <el-form-item label="图层名称">
       <ft-input
         v-model="state.data.name"
-        :disabled="state.isSceneStatus || state.data.area || state.data.type === 'TileLayer'"
+        :disabled="state.data.area || state.data.type === 'TileLayer'"
         @change="handleChange('name', state.data.name)"
       />
     </el-form-item>
     <!-- 场景状态时，隐藏右侧编辑面板 -->
-    <template v-if="!state.isSceneStatus && state.data.rightSideOptions">
+    <template v-if="state.data.rightSideOptions">
       <template
         v-if="
           state.data.areaCode &&
@@ -1973,7 +1973,6 @@ const props = defineProps({
 });
 const state = reactive({
   isV3: getEnv('VITE_APP_CITY_VERSION') === '3.0',
-  isSceneStatus: false,
   roleName: '',
   data: {},
   options: {
@@ -2112,7 +2111,6 @@ const getVIPRole = () => {
 };
 onMounted(() => {
   // window.cityMgr.viewer.app.saveConfig = handleChange;
-  state.isSceneStatus = props.disabled;
   addEventListener('modelMove', (res) => {
     if (!store.state.active.layerActive) return;
     store.state.active.layerActive.rightSideOptions.position = [...res];
@@ -2142,7 +2140,6 @@ watch(
   [() => store.state.active.layerActive, () => store.state.active.menu],
   ([n, nm], [v]) => {
     if (nm && nm.isSide) return;
-    state.isSceneStatus = nm && nm.label === '场景状态';
     if (!n && !v) return;
     state.data = n;
     if (!n.rightSideOptions) return;
