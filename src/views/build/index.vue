@@ -198,6 +198,8 @@ const isv3 = getEnv('VITE_APP_CITY_VERSION') === '3.0';
 provide('fteEditor', fte);
 
 const state = reactive({
+  // 是否初始化加载
+  initNum: 0,
   isSceneStatus: false,
   layerConfig: null,
   // 当前是否新增为城市数据
@@ -332,7 +334,9 @@ const funcityMethod = {
             if (state.loadingProcess !== num) {
               state.loadingProcess = num;
               if (num === 1) {
-                state.layers = params.layers;
+                state.initNum += 1;
+                // 仅初始化赋值 后续数据增改不做操作 避免内容差异
+                if (state.initNum === 1) state.layers = params.layers;
 
                 window.loading.hideLoading();
                 state.loadingProcess = 0;
@@ -433,45 +437,6 @@ const buildMethod = {
     const map = engine.getService('earthService');
     const type = layerInfo?.data?.type || layerInfo?.type || layerInfo?.name;
     if (!map) return '地图未初始化';
-    // const handle = {
-    //   TileLayer: () => {
-    //     // layerHandler.loadTiles(layerInfo);
-    //   },
-    //   '3DTilesLayer': () => {
-    //     // layerHandler.load3DTiles(layerInfo);
-    //   },
-    //   pointcloudlayer: () => {
-    //     // layerHandler.load3DTiles(layerInfo);
-    //   },
-    //   BimLayer: () => {
-    //     // layerHandler.load3DTiles(layerInfo);
-    //   },
-    //   矢量切片: () => {
-    //     // layerHandler.loadVectorTileLayer(layerInfo);
-    //   },
-    //   geojson: () => {
-    //     // layerHandler.loadGeojson(JSON.parse(JSON.stringify(layerInfo)), { isinit: false });
-    //   },
-    //   TerrainService: () => {
-    //     // layerHandler.loadTerrain(layerInfo);
-    //   },
-    //   ModelLayer: () => {
-    //     layerHandler.loadModel(layerInfo);
-    //
-    //   },
-    //   GaussianSplatsLayer: () => {
-    //     // layerHandler.loadGussain(layerInfo);
-    //   },
-    //   Weather: () => {
-    //     // layerHandler.loadWeatherLayer(layerInfo);
-    //   },
-    //   spaceEffects: () => {
-    //     // layerHandler.loadSpaceEffectsLayer(layerInfo);
-    //   }
-    // };
-    // if (type !== 'earthEffects') {
-    //   handle[type]();
-    // }
     engine.command.addLayer.execute(layerInfo);
     return type;
   },
@@ -892,21 +857,14 @@ const buildMethod = {
         console.warn('未找到fun城市图层');
         return;
       }
-      const { layers } = state;
+      const { layers } = params;
       window.engine.command.addCityLayers.execute(curCityLayer).then((res) => {
-        if (!Array.isArray(res) || res.length === 0) return;
-        const { parentId } = res[0];
-        // 获取或创建 fun城市 图层（不修改 state.layers）
-        let funCityLayer = layers.find((item) => item.name === 'fun城市');
-        if (!funCityLayer || !funCityLayer.layers.length) {
-          layers.push(curCityLayer);
-          funCityLayer = curCityLayer;
-        }
-        // 找到对应子图层
-        const targetSubLayer = funCityLayer.layers?.find((subItem) => subItem.id === parentId);
-        // 更新子层结构
-        if (targetSubLayer) {
-          targetSubLayer.layers = res;
+        const funIndex = layers.findIndex((item) => item.name === 'fun城市');
+
+        if (funIndex === -1) {
+          layers.push(res);
+        } else {
+          layers[funIndex] = res;
         }
 
         console.log(
@@ -914,19 +872,10 @@ const buildMethod = {
           'font-size:13px; background:#30daba; color:#74fffe;',
           layers
         );
+        state.layers = layers;
         // 使用最终处理好的 layers 更新样式
         buildMethod.initFuncityStyle(layers, 'system');
       });
-
-      // window.engine.command.addCityLayers.execute(curCityLayer).then((res) => {
-      //   const funCityLayer =
-      //     layers.find((item) => item.name === 'fun城市') ||
-      //     (layers.push(curCityLayer), curCityLayer);
-      //   funCityLayer?.layers?.find((subItem) => subItem.id === res?.[0]?.parentId);
-      //   targetSubLayer && (targetSubLayer.layers = res);
-      //   // 更新layers数据
-      //   buildMethod.initFuncityStyle(layers, 'system');
-      // });
       store.commit('updateActiveField', {
         fields: ['layersAdd'],
         values: [state.addCityLayerIds[1]]
