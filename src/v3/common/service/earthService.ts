@@ -159,6 +159,7 @@ export class EarthService extends Service {
     if (nextState === 'tile') {
       useEngine().getService('atmoisphere').lightingService.sky.layers.disable(10);
       useEngine().getService('atmoisphere').lightingService.sky.layers.enable(0);
+      useEngine().getService('atmoisphere').toneMappingExposure = 7.8;
       // 打开大气
       // this.viewer.funcity.envManager.skyCloud.enabled = true;
 
@@ -174,6 +175,7 @@ export class EarthService extends Service {
     } else {
       useEngine().getService('atmoisphere').lightingService.sky.layers.disable(0);
       useEngine().getService('atmoisphere').lightingService.sky.layers.enable(10);
+      useEngine().getService('atmoisphere').toneMappingExposure = 2;
       // 回到地球模式
       this.map.setView({ center: [0, 0] });
       // 关闭大气
