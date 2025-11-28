@@ -7,7 +7,7 @@
  * @Description: 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  * @FilePath: \bimapdev\src\ftmap\threeEarthComponent\atmosphere.js
  */
-import { Color, ShaderMaterial, SphereGeometry, Mesh, NormalBlending } from 'three';
+import { Color, ShaderMaterial, SphereGeometry, Mesh, AdditiveBlending } from 'three';
 
 // 大气层 泛光
 class Atmosphere {
@@ -40,12 +40,16 @@ class Atmosphere {
       'varying vec4 vFragColor;',
       'void main(){',
       ' vec3 worldVertexToCamera= cameraPosition - vVertexWorldPosition;',
-      ' vec3 viewCameraToVertex = (viewMatrix * vec4(worldVertexToCamera, 0.0)).xyz;',
+      ' vec3 viewCameraToVertex = (viewMatrix * vec4(worldVertexToCamera, 0.1)).xyz;',
       ' viewCameraToVertex  = normalize(viewCameraToVertex);',
       ' float intensity   = coeficient + dot(vVertexNormal, viewCameraToVertex);',
       ' if(intensity > division){ discard;}',
       ' intensity = intensity / division * scale;',
       ' intensity = pow(intensity, power);',
+      // // 小于某个阈值的直接不要
+      // 'if (intensity <= 0.1) {',
+      // '    discard;',
+      // '}',
       ' float addcolor = intensity * 3.;',
       ' gl_FragColor = vec4(vec3(glowColor.x+addcolor,glowColor.y+addcolor,glowColor.z+addcolor), opacity*intensity);',
       '}'
@@ -80,7 +84,7 @@ class Atmosphere {
       },
       vertexShader,
       fragmentShader,
-      blending: NormalBlending,
+      blending: AdditiveBlending,
       transparent: true
     });
     this.material_glow = new ShaderMaterial({
@@ -112,7 +116,7 @@ class Atmosphere {
       },
       vertexShader,
       fragmentShader,
-      blending: NormalBlending,
+      blending: AdditiveBlending,
       transparent: true
     });
   }
@@ -121,7 +125,7 @@ class Atmosphere {
     const options = option || this.baseConfig;
     this.inRadius = options.radius;
     this.initMaterial(options.color, options.opacity);
-    const geometry = new SphereGeometry(options.radius, 64, 64);
+    const geometry = new SphereGeometry(options.radius, 128, 128);
     const glowOutMesh = new Mesh(geometry, this.material_glow_out);
     glowOutMesh.name = 'glowOutMesh';
     // glowOutMesh.visible = show;
