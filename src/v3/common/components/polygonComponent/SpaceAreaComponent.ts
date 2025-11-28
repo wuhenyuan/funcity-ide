@@ -48,6 +48,10 @@ class SpaceAreaComponent extends EntityComponent {
     const mat = await this.createMaterial(rightSideOptions);
     const topmesh = new THREE.Mesh(geometries[0], mat[0]);
     const sidemesh = new THREE.Mesh(geometries[1], mat[1]);
+    topmesh.castShadow = true;
+    sidemesh.castShadow = true;
+    topmesh.receiveShadow = true;
+    sidemesh.receiveShadow = true;
     this.sidemesh = sidemesh;
     this.mesh?.add(topmesh, sidemesh);
     this.entity?.add(this.mesh);
