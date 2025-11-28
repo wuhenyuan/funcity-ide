@@ -65,6 +65,18 @@ export class EarthCloudLayer extends Entity {
     this.jsonData.rightSideOptions.direction = v;
   }
 
+  get opacity() {
+    return this.jsonData.rightSideOptions.opacity;
+  }
+
+  set opacity(v: number) {
+    this.jsonData.rightSideOptions.opacity = v;
+    if (this.mesh && (this.mesh.material as MeshLambertMaterial).transparent) {
+      (this.mesh.material as MeshLambertMaterial).opacity = v;
+      (this.mesh.material as MeshLambertMaterial).needsUpdate = true;
+    }
+  }
+
   // 4. 贴图 url（重新加载）
   get url() {
     return this.jsonData.rightSideOptions.url;
