@@ -6,7 +6,7 @@
  * @Description: 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  * @FilePath: \bimapdev\src\ftmap\threeEarthComponent\atmosphereInner.js
  */
-import { Color, ShaderMaterial, SphereGeometry, Mesh, NormalBlending } from 'three';
+import { Color, ShaderMaterial, SphereGeometry, Mesh, AdditiveBlending } from 'three';
 
 class AtmosphereInner {
   constructor() {
@@ -76,7 +76,7 @@ class AtmosphereInner {
       },
       vertexShader,
       fragmentShader,
-      blending: NormalBlending,
+      blending: AdditiveBlending,
       transparent: true,
       depthWrite: false,
       depthTest: false
@@ -110,7 +110,7 @@ class AtmosphereInner {
       },
       vertexShader,
       fragmentShader,
-      blending: NormalBlending,
+      blending: AdditiveBlending,
       transparent: true,
       depthWrite: false,
       depthTest: false
@@ -127,7 +127,7 @@ class AtmosphereInner {
     // glowOutMesh.visible = show;
     const glowMesh = new Mesh(geometry, this.material_glow);
     glowMesh.name = 'glowMeshInner';
-    return [glowOutMesh, glowMesh];
+    return [glowOutMesh];
   }
 }
 

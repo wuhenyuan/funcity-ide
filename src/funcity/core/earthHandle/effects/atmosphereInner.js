@@ -123,11 +123,12 @@ class AtmosphereInner {
     this.initMaterial(options.color, options.opacity);
     const geometry = new SphereGeometry(this.inRadius, 64, 64);
     const glowOutMesh = new Mesh(geometry, this.material_glow_out);
+    glowOutMesh.scale.set(1.04, 1.04, 1.04);
     glowOutMesh.name = 'glowOutMeshInner';
     // glowOutMesh.visible = show;
     const glowMesh = new Mesh(geometry, this.material_glow);
     glowMesh.name = 'glowMeshInner';
-    return [glowOutMesh, glowMesh];
+    return [glowOutMesh];
   }
 }
 

@@ -8,7 +8,7 @@ import {
   useThreeLayer
 } from '../../../core/plugins';
 import { getClassnameByType, generateRandom } from '../../../utils/index';
-import Atmosphere from './atmosphere';
+import AtmosphereRim from './atmosphere';
 import AtmosphereInner from './atmosphereInner';
 
 export class Earth extends Entity {
@@ -31,30 +31,30 @@ export class Earth extends Entity {
   onStart() {}
 
   initAtmosphere() {
-    const atmosphere = new Atmosphere();
-    const atmosphereinner = new AtmosphereInner();
-    if (this.earthAtmosphere === 'both' || this.earthAtmosphere === 'outside') {
-      atmosphere
-        .createAtmoSphere({
-          radius: 156500,
-          color: '#1D77F8',
-          opacity: 1
-        })
-        .forEach((mesh) => {
-          this.add(mesh);
-        });
-    }
-    if (this.earthAtmosphere === 'both' || this.earthAtmosphere === 'inside') {
-      atmosphereinner
-        .createAtmosphereInner({
-          radius: 210000,
-          color: '#ffffff',
-          opacity: 0.5
-        })
-        .forEach((mesh) => {
-          this.add(mesh);
-        });
-    }
+    const atmosphere = new AtmosphereRim();
+    // const atmosphereinner = new AtmosphereInner();
+    // if (this.earthAtmosphere === 'both' || this.earthAtmosphere === 'outside') {
+    atmosphere
+      .createAtmosphere({
+        radius: 149800,
+        color: '#1D77F8',
+        opacity: 1
+      })
+      .forEach((mesh) => {
+        this.add(mesh);
+      });
+    // }
+    // if (this.earthAtmosphere === 'both' || this.earthAtmosphere === 'inside') {
+    //   atmosphereinner
+    //     .createAtmosphereInner({
+    //       radius: 210000,
+    //       color: '#ffffff',
+    //       opacity: 0.5
+    //     })
+    //     .forEach((mesh) => {
+    //       this.add(mesh);
+    //     });
+    // }
   }
 
   rotateTo(rotateinfo) {

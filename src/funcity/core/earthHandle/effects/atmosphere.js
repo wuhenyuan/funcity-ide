@@ -7,7 +7,7 @@
  * @Description: 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  * @FilePath: \bimapdev\src\ftmap\threeEarthComponent\atmosphere.js
  */
-import { Color, ShaderMaterial, SphereGeometry, Mesh, NormalBlending } from 'three';
+import { Color, ShaderMaterial, SphereGeometry, Mesh, AdditiveBlending } from 'three';
 
 // 大气层 泛光
 class Atmosphere {
@@ -80,8 +80,9 @@ class Atmosphere {
       },
       vertexShader,
       fragmentShader,
-      blending: NormalBlending,
-      transparent: true
+      blending: AdditiveBlending,
+      transparent: true,
+      depthWrite: false
     });
     this.material_glow = new ShaderMaterial({
       uniforms: {
@@ -112,8 +113,9 @@ class Atmosphere {
       },
       vertexShader,
       fragmentShader,
-      blending: NormalBlending,
-      transparent: true
+      blending: AdditiveBlending,
+      transparent: true,
+      depthWrite: false
     });
   }
 
@@ -124,10 +126,11 @@ class Atmosphere {
     const geometry = new SphereGeometry(options.radius, 64, 64);
     const glowOutMesh = new Mesh(geometry, this.material_glow_out);
     glowOutMesh.name = 'glowOutMesh';
+    glowOutMesh.scale.set(1.04, 1.04, 1.04);
     // glowOutMesh.visible = show;
     const glowMesh = new Mesh(geometry, this.material_glow);
     glowMesh.name = 'glowMesh';
-    return [glowOutMesh, glowMesh];
+    return [glowOutMesh];
   }
 }
 

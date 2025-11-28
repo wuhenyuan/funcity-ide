@@ -95,6 +95,11 @@ export class ModelLayer extends Entity {
     const { animations, scene } = gltf;
 
     const model = scene;
+    model.traverse((obj) => {
+      if (obj.isMesh) {
+        obj.material.transparent = false;
+      }
+    });
     this.mesh = model;
     this.roRotation = jsonData.rightSideOptions.rotation;
     this.roScale = jsonData.rightSideOptions.scale;
