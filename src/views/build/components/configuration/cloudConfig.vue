@@ -33,8 +33,8 @@
     <el-form-item label="半径">
       <ft-slider-input
         v-model="state.data.rightSideOptions.height"
-        :min="1500"
-        :max="500000"
+        :min="1"
+        :max="10"
         :step="1"
         show-input
         @change="handleChange('height', state.data.rightSideOptions.height, _)"

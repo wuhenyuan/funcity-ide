@@ -39,6 +39,7 @@ export class EarthCloudLayer extends Entity {
   }
 
   set height(v: number) {
+    if (v <= 10)  v *= 1000;
     this.jsonData.rightSideOptions.height = v;
     if (this.mesh) {
       const geo = new SphereGeometry(v + 150000, 64, 64);
@@ -119,7 +120,7 @@ export class EarthCloudLayer extends Entity {
 
     material.formerOpacity = rightSideOptions.opacity;
 
-    const geometry = new SphereGeometry(rightSideOptions.height, 64, 64);
+    const geometry = new SphereGeometry(rightSideOptions.height * 1000 + 150000, 64, 64);
     const mesh = new Mesh(geometry, material);
 
     this.add(mesh);
