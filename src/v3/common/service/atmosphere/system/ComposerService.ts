@@ -36,7 +36,7 @@ export class ComposerService {
     private camera: Camera,
     private clouds: CloudsEffect,
     private transientStates: AtmosphereTransientStates,
-    toneMappingMode: string = 'ACES_FILMIC'
+    toneMappingMode: string = 'AGX'
   ) {
     this.initComposer();
     this.initAerialPerspective();
@@ -58,13 +58,13 @@ export class ComposerService {
 
     this.clouds.events.addEventListener('change', this.onCloudsChange.bind(this));
 
-    this.aerialPerspective.sky = false;
+    this.aerialPerspective.sky = true;
     this.aerialPerspective.sunLight = true;
     this.aerialPerspective.skyLight = true;
-    this.aerialPerspective.albedoScale = 1 / Math.PI;
+    this.aerialPerspective.albedoScale = 1;
 
-    this.aerialPerspective.atmosphereScale = 70; // 大气坐标缩放比例
-    this.aerialPerspective.atmosphereDecayDistance = 2; // 缩放比例衰减系数, 值越大衰减越慢
+    this.aerialPerspective.atmosphereScale = 20; // 大气坐标缩放比例
+    // this.aerialPerspective.atmosphereDecayDistance = 2; // 缩放比例衰减系数, 值越大衰减越慢
   }
 
   private onCloudsChange(event: { property: string }): void {

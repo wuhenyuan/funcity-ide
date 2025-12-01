@@ -165,6 +165,11 @@ export class Engine {
   get pluginsManager() {
     return this._pluginManager;
   }
+  
+  get context() {
+    // @ts-ignore
+    return this.root.metadata.__Context__
+  }
 
   async start(autoTick = true) {
     if (this._isRunning) throw new Error('Engine is already running');
