@@ -538,17 +538,17 @@ export const layerPointsDic = [
 export const layerPolygonsDic = [
   {
     label: '区域面',
-    value: '区域面',
+    value: 'region',
     disabled: false
   },
   {
     label: '建筑效果',
-    value: '建筑效果',
+    value: 'building',
     disabled: false
   },
   {
     label: '水体效果',
-    value: '水体效果',
+    value: 'water',
     disabled: false
   }
 ];
@@ -677,3 +677,10 @@ export const layerList = {
 
 // 默认显示的城市图层
 export const defaultCityLayer = ['建筑', '绿地', '水系', '高速公路', '国道', '省道', '区划'];
+
+// 面-图层类型枚举-备注
+export const polygonLayerType = {
+  region: '区域面',
+  building: '建筑效果',
+  water: '水体效果'
+};

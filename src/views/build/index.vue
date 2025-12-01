@@ -318,9 +318,7 @@ const handleSaveViewer = (val) => {
 
 // funcity方法
 const funcityMethod = {
-  // eslint-disable-next-line sonarjs/cognitive-complexity
   init: (params) => {
-    // eslint-disable-next-line no-use-before-define
     fteApp.initService({
       container: dom.value,
       jsonData: {
@@ -329,15 +327,10 @@ const funcityMethod = {
         // cityResult: state.cityResult,
         cityResult: isv3 ? defaultStyle : state.cityResult,
         config: {
-          // eslint-disable-next-line sonarjs/cognitive-complexity
           onloadprocess: (num) => {
             if (state.loadingProcess !== num) {
               state.loadingProcess = num;
               if (num === 1) {
-                state.initNum += 1;
-                // 仅初始化赋值 后续数据增改不做操作 避免内容差异
-                if (state.initNum === 1) state.layers = params.layers;
-
                 window.loading.hideLoading();
                 state.loadingProcess = 0;
                 return;
@@ -360,11 +353,7 @@ const funcityMethod = {
       return window.engine;
     }
     const { funcity } = window.cityMgr.viewer;
-    const { map, envManager } = funcity;
-    state.envData = envManager;
-    map.on('zooming zoomend', (e) => {
-      state.mapCenter.zoom = e.to !== undefined ? e.to : funcity.map.getZoom();
-    });
+    // const { map, envManager } = funcity;
     window.cityMgr.viewer.app = funcity;
     return funcity;
   },
@@ -443,6 +432,8 @@ const buildMethod = {
   // 获取获取所有树列表
   initScene: (params) => {
     const funcity = funcityMethod.init(params);
+    // 仅初始化赋值 后续数据增改不做操作 避免内容差异
+    state.layers = params.layers;
     // 开发环境挂载
     if (import.meta.env.DEV) {
       window.map = funcity.map;

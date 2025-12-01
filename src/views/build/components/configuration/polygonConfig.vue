@@ -20,7 +20,7 @@
         >
         </ft-select>
       </el-form-item>
-      <el-form-item v-if="state.data.rightSideOptions.renderType === '建筑效果'" label="透明度">
+      <el-form-item v-if="renderType === 'building'" label="透明度">
         <ft-slider-input
           v-model="polygonStyle.opacity"
           :min="0"
@@ -46,7 +46,7 @@
           ></ft-input>
         </div>
       </el-form-item>
-      <el-form-item v-if="state.data.rightSideOptions.renderType !== '水体效果'" label="拔高设置">
+      <el-form-item v-if="renderType !== 'water'" label="拔高设置">
         <div class="flex">
           <ft-select
             v-model="polygonStyle.heightKey"
@@ -63,7 +63,7 @@
       </el-form-item>
     </el-collapse-item>
     <el-collapse-item name="填充效果" title="填充效果">
-      <template v-if="renderType === '区域面' || renderType === '建筑效果'">
+      <template v-if="renderType === 'region' || renderType === 'building'">
         <el-tabs
           v-model="polygonStyle.fill.ftMarkerType"
           @tab-change="handleChange('resetStyle', state.data.rightSideOptions)"
@@ -194,7 +194,7 @@
                   @change="handleChange('UVHeight', polygonStyle.fill['1'].UVHeight)"
                 ></ft-input>
               </el-form-item>
-              <template v-if="renderType === '建筑效果'">
+              <template v-if="renderType === 'building'">
                 <el-form-item label="贴图滚动">
                   <div class="flex flex-100">
                     <ft-input
@@ -238,7 +238,7 @@
           </el-tab-pane>
         </el-tabs>
       </template>
-      <template v-if="renderType === '水体效果'">
+      <template v-if="renderType === 'water'">
         <el-form-item label="基础贴图">
           <div class="flex flex-100">
             <div class="upload-box">
@@ -343,7 +343,7 @@
         </el-form-item>
       </template>
     </el-collapse-item>
-    <template v-if="state.data.rightSideOptions.renderType !== '水体效果'">
+    <template v-if="renderType !== 'water'">
       <ft-collapse-item
         v-model:disabled="state.data.rightSideOptions.windowFill.enable"
         title="窗体效果"
@@ -436,14 +436,12 @@ import { layerPolygonsDic, UVType } from '@/option/layerConfig';
 
 const emits = defineEmits(['change']);
 const props = defineProps({
-  modelValue: { type: [Object, Array] },
-  data: { type: [Object, Array] },
-  polygonKey: { type: Array }
+  modelValue: { type: [Object, Array], default: () => ({}) },
+  data: { type: [Object, Array], default: () => ({}) },
+  polygonKey: { type: Array, default: () => [] }
 });
 const polygonKeys = computed(() => {
-  console.log('%c [  ]-445', 'font-size:13px; background:#19c4be; color:#5dffff;', props);
   if (!props.polygonKey || !Array.isArray(props.polygonKey)) {
-    console.error('polygonKey is not a valid array');
     return [{ label: '无', value: null }]; // 返回默认值
   }
   return [{ label: '无', value: null }, ...props.polygonKey];
