@@ -1269,7 +1269,7 @@
     "@parcel/watcher-win32-ia32" "2.5.1"
     "@parcel/watcher-win32-x64" "2.5.1"
 
-"@petamoriken/float16@^3.9.1", "@petamoriken/float16@^3.9.3":
+"@petamoriken/float16@^3.9.3":
   version "3.9.3"
   resolved "https://registry.npmmirror.com/@petamoriken/float16/-/float16-3.9.3.tgz#84acef4816db7e4c2fe1c4e8cf902bcbc0440ac3"
   integrity sha512-8awtpHXCx/bNpFt4mt2xdkgtgVvKqty8VbjHI/WWWQuEw+KLzFot3f4+LkQY9YmOtq7A5GdOnqoIC8Pdygjk2g==
@@ -1551,26 +1551,26 @@
   resolved "https://registry.npmmirror.com/@sinclair/typebox/-/typebox-0.27.8.tgz#6667fac16c436b5434a387a34dedb013198f6e6e"
   integrity sha512-+Fj43pSMwJs4KRrH/938Uf+uAELIgVBmQzg/q1YG10djyfA3TnrU8N8XzqCh/okZdszqBQTZf96idMfE5lnwTA==
 
-"@takram/three-atmosphere@0.14.0", "@takram/three-atmosphere@^0.14.0":
-  version "0.14.0"
-  resolved "https://registry.npmmirror.com/@takram/three-atmosphere/-/three-atmosphere-0.14.0.tgz#dbfc96b735a495f5e3172f08317465511ee1a223"
-  integrity sha512-AV/db1zwvLlUUCL8YBVilEBW/XMwv2u3JQzWDA03mAxD5Ot0+qXOQo6EiDVKTZeJtW7ijCXcTl+deaYVqGujNg==
+"@takram/three-atmosphere@0.15.1", "@takram/three-atmosphere@^0.15.1":
+  version "0.15.1"
+  resolved "https://registry.npmmirror.com/@takram/three-atmosphere/-/three-atmosphere-0.15.1.tgz#1c40bfd79930f4ef1531994ccb18c7e018aac07b"
+  integrity sha512-+ocmaP8H0wMkiFuMq3Jaoc6Pxpu+TL7VSspEJTzl+DLFV3PAsxn59VlY1rCNj0/PWwCpYdNHtHTML4CIIL8uBw==
   dependencies:
-    "@takram/three-geospatial" "0.4.0"
+    "@takram/three-geospatial" "0.5.1"
     astronomy-engine "^2.1.19"
     react-merge-refs "^3.0.2"
     tiny-invariant "^1.3.3"
     url-join "^5.0.0"
 
-"@takram/three-clouds@0.5.0":
-  version "0.5.0"
-  resolved "https://registry.npmmirror.com/@takram/three-clouds/-/three-clouds-0.5.0.tgz#c929a6f73427633cec577d59434f11cc427b0b9d"
-  integrity sha512-uuJh2wM1mIzClFRh62G32D4P3rDQrZwpEIN7aA8LoWeoJdet9JRvUP50YlcbP+24eMM5bliT0ccC5bsNl8niNA==
+"@takram/three-clouds@^0.5.0":
+  version "0.5.2"
+  resolved "https://registry.npmmirror.com/@takram/three-clouds/-/three-clouds-0.5.2.tgz#248838ecdd868a21d2a5e5deb0bfddf96864dab3"
+  integrity sha512-a6Hid4yd+Gw+zpXbI6v050qXZplwWShE6rWoVVjhppCdhGh1WRYHrZRwiHjDioYzCcOudIg3KOUhsxwffhaFVg==
   dependencies:
-    "@takram/three-atmosphere" "0.14.0"
-    "@takram/three-geospatial" "0.4.0"
+    "@takram/three-atmosphere" "0.15.1"
+    "@takram/three-geospatial" "0.5.1"
     tiny-invariant "^1.3.3"
-    type-fest "^4.34.1"
+    type-fest "^4.41.0"
 
 "@takram/three-geospatial-effects@^0.4.1":
   version "0.4.3"
@@ -1578,16 +1578,6 @@
   integrity sha512-hsb1UwoFPR4703IdB7R3J0SZUmCCTtreQMESBvDZWnN6Oi6zc7iSUBWElZvD2uuvm9dcKx4GnC1o8uq7OJNmcg==
   dependencies:
     "@takram/three-geospatial" "0.5.1"
-
-"@takram/three-geospatial@0.4.0":
-  version "0.4.0"
-  resolved "https://registry.npmmirror.com/@takram/three-geospatial/-/three-geospatial-0.4.0.tgz#de2f397535b105986f2db4cac1a8fecdf0dd2bdf"
-  integrity sha512-BwlMB7setcY+HWM2QWEWHZUhxSGoH/tZovvQEqiuiw1EWfnTmf3WVSu0KVWbjfwGOIsv4oqYc2KKH8RT38PrUQ==
-  dependencies:
-    "@petamoriken/float16" "^3.9.1"
-    three-stdlib "2.36.0"
-    tiny-invariant "^1.3.3"
-    type-fest "^4.33.0"
 
 "@takram/three-geospatial@0.5.1", "@takram/three-geospatial@^0.5.1":
   version "0.5.1"
@@ -2783,11 +2773,6 @@
   resolved "https://registry.npmmirror.com/@types/dat.gui/-/dat.gui-0.7.13.tgz#40bbdcf72714ce46fe624d9d05e8000f1265653c"
   integrity sha512-LmG4Pr0mbsB/1WVttf8xaHx45BvSBDGY5D9+0/9AZCbI4vvOguwBHZdKyJMxt5Yst8+icRSHKmr7ClV2u5ZtDA==
 
-"@types/draco3d@^1.4.0":
-  version "1.4.10"
-  resolved "https://registry.npmmirror.com/@types/draco3d/-/draco3d-1.4.10.tgz#63ec0ba78b30bd58203ec031f4e4f0198c596dca"
-  integrity sha512-AX22jp8Y7wwaBgAixaSvkoG4M/+PlAcm3Qs4OW8yT9DM4xUpWKeFhLueTAyZF39pviAdcDdeJoACapiAceqNcw==
-
 "@types/estree@*", "@types/estree@1.0.8", "@types/estree@^1.0.0":
   version "1.0.8"
   resolved "https://registry.npmmirror.com/@types/estree/-/estree-1.0.8.tgz#958b91c991b1867ced318bedea0e215ee050726e"
@@ -2879,11 +2864,6 @@
   resolved "https://registry.npmmirror.com/@types/normalize-package-data/-/normalize-package-data-2.4.4.tgz#56e2cc26c397c038fab0e3a917a12d5c5909e901"
   integrity sha512-37i+OaWTh9qeK4LSHPsyRC7NahnGotNuZvjLSgcPzblpHB3rrCJxAOgI5gCdKm7coonsaX1Of0ILiTcnZjbfxA==
 
-"@types/offscreencanvas@^2019.6.4":
-  version "2019.7.3"
-  resolved "https://registry.npmmirror.com/@types/offscreencanvas/-/offscreencanvas-2019.7.3.tgz#90267db13f64d6e9ccb5ae3eac92786a7c77a516"
-  integrity sha512-ieXiYmgSRXUDeOntE1InxjWyvEelZGP63M+cGuquuRLuIKKT1osnkXjxev9B7d1nXSug5vpunx+gNlbVxMlC9A==
-
 "@types/parse-json@^4.0.0":
   version "4.0.2"
   resolved "https://registry.npmmirror.com/@types/parse-json/-/parse-json-4.0.2.tgz#5950e50960793055845e956c427fc2b0d70c5239"
@@ -2937,7 +2917,7 @@
   resolved "https://registry.npmmirror.com/@types/web-bluetooth/-/web-bluetooth-0.0.21.tgz#525433c784aed9b457aaa0ee3d92aeb71f346b63"
   integrity sha512-oIQLCGWtcFZy2JW77j9k8nHzAOpqMHLQejDA48XXMWH6tjCQHz5RCFz1bzsmROyL6PUm+LLnUiI4BCn221inxA==
 
-"@types/webxr@*", "@types/webxr@^0.5.2":
+"@types/webxr@*":
   version "0.5.24"
   resolved "https://registry.npmmirror.com/@types/webxr/-/webxr-0.5.24.tgz#734d5d90dadc5809a53e422726c60337fa2f4a44"
   integrity sha512-h8fgEd/DpoS9CBrjEQXR+dIDraopAEfu4wYVNY2tEPwk60stPWhvZMf4Foo5FakuQ7HFZoa8WceaWFervK2Ovg==
@@ -4717,11 +4697,6 @@ dot-prop@^5.1.0:
   dependencies:
     is-obj "^2.0.0"
 
-draco3d@^1.4.1:
-  version "1.5.7"
-  resolved "https://registry.npmmirror.com/draco3d/-/draco3d-1.5.7.tgz#94f9bce293eb8920c159dc91a4ce9124a9e899e0"
-  integrity sha512-m6WCKt/erDXcw+70IJXnG7M3awwQPAsZvJGX5zY7beBqpELw6RDGkYVU0W43AFxye4pDZ5i2Lbyc/NNGqwjUVQ==
-
 driver.js@^1.3.1:
   version "1.4.0"
   resolved "https://registry.npmmirror.com/driver.js/-/driver.js-1.4.0.tgz#02886248cd82f5475b6bd5eb9743502f88879038"
@@ -4750,14 +4725,6 @@ eastasianwidth@^0.2.0:
   version "0.2.0"
   resolved "https://registry.npmmirror.com/eastasianwidth/-/eastasianwidth-0.2.0.tgz#696ce2ec0aa0e6ea93a397ffcf24aa7840c827cb"
   integrity sha512-I88TYZWc9XiYHRQ4/3c5rjjfgkjhLyW2luGIheGERbNQ6OY7yTybanSpDXZa8y7VUP9YmDcYa+eyq4ca7iLqWA==
-
-echarts@5.1.2:
-  version "5.1.2"
-  resolved "https://registry.npmmirror.com/echarts/-/echarts-5.1.2.tgz#aa1ab0cef5b74fa2f7c620261a5f286893d30fd1"
-  integrity sha512-okUhO4sw22vwZp+rTPNjd/bvTdpug4K4sHNHyrV8NdAncIX9/AarlolFqtJCAYKGFYhUBNjIWu1EznFrSWTFxg==
-  dependencies:
-    tslib "2.0.3"
-    zrender "5.1.1"
 
 editor@1.0.0:
   version "1.0.0"
@@ -5393,11 +5360,6 @@ fdir@^6.5.0:
   version "6.5.0"
   resolved "https://registry.npmmirror.com/fdir/-/fdir-6.5.0.tgz#ed2ab967a331ade62f18d077dae192684d50d350"
   integrity sha512-tIbYtZbucOs0BRGqPJkshJUYdL+SDH7dVM8gjy+ERp3WAUjLEFJE+02kanyHtwjWOnwrKYBiwAmM0p4kLJAnXg==
-
-fflate@^0.6.9:
-  version "0.6.10"
-  resolved "https://registry.npmmirror.com/fflate/-/fflate-0.6.10.tgz#5f40f9659205936a2d18abf88b2e7781662b6d43"
-  integrity sha512-IQrh3lEPM93wVCEczc9SaAOvkmcoQn/G8Bo1e8ZPlY3X3bnAxWaBdvTdvM1hP62iZp0BXWDy4vTAy4fF0+Dlpg==
 
 fflate@~0.8.2:
   version "0.8.2"
@@ -8072,11 +8034,6 @@ postprocessing@^6.37.4:
   resolved "https://registry.npmmirror.com/postprocessing/-/postprocessing-6.38.0.tgz#2cbfe80addb0fa20688a1977d6a35afb006be0fc"
   integrity sha512-tisx8XN/PWTL3uXz2mt8bjlMS1wiOUSCK3ixi4zjwUCFmP8XW8hNhXwrxwd2zf2VmCyCQ3GUaLm7GLnkkBbDsQ==
 
-potpack@^1.0.1:
-  version "1.0.2"
-  resolved "https://registry.npmmirror.com/potpack/-/potpack-1.0.2.tgz#23b99e64eb74f5741ffe7656b5b5c4ddce8dfc14"
-  integrity sha512-choctRBIV9EMT9WGAZHn3V7t0Z2pMQyl0EZE6pFc/6ml3ssw7Dlf/oAOvFwjm1HVsqfQN8GfeFyJ+d8tRzqueQ==
-
 preact@^10.0.0:
   version "10.27.2"
   resolved "https://registry.npmmirror.com/preact/-/preact-10.27.2.tgz#19b9009c1be801a76a0aaf0fe5ba665985a09312"
@@ -8730,7 +8687,7 @@ safe-regex-test@^1.1.0:
   resolved "https://registry.npmmirror.com/safer-buffer/-/safer-buffer-2.1.2.tgz#44fa161b0187b9549dd84bb91802f9bd8385cd6a"
   integrity sha512-YZo3K82SD7Riyi0E1EQPojLz7kpepnSQI9IyPbHHg1XXXevb5dJI7tpyN2ADxGcQbHG7vcyRHk0cbwqcQriUtg==
 
-sass@^1.32.11:
+sass@^1.94.2:
   version "1.94.2"
   resolved "https://registry.npmmirror.com/sass/-/sass-1.94.2.tgz#198511fc6fdd2fc0a71b8d1261735c12608d4ef3"
   integrity sha512-N+7WK20/wOr7CzA2snJcUSSNTCzeCGUTFY3OgeQP3mZ1aj9NMQ0mSTXwlrnd89j33zzQJGqIN52GIOmYrfq46A==
@@ -9402,18 +9359,6 @@ text-table@^0.2.0:
   resolved "https://registry.npmmirror.com/text-table/-/text-table-0.2.0.tgz#7f5ee823ae805207c00af2df4a84ec3fcfa570b4"
   integrity sha512-N+8UisAXDGk8PFXP4HAzVR9nbfmVJ3zYLAWiTIoqC5v5isinhr+r5uaO8+7r3BMfuNIufIsA7RdpVgacC2cSpw==
 
-three-stdlib@2.36.0:
-  version "2.36.0"
-  resolved "https://registry.npmmirror.com/three-stdlib/-/three-stdlib-2.36.0.tgz#1d806b8db9156a6c87ed10f61f56f8a3ab634b42"
-  integrity sha512-kv0Byb++AXztEGsULgMAs8U2jgUdz6HPpAB/wDJnLiLlaWQX2APHhiTJIN7rqW+Of0eRgcp7jn05U1BsCP3xBA==
-  dependencies:
-    "@types/draco3d" "^1.4.0"
-    "@types/offscreencanvas" "^2019.6.4"
-    "@types/webxr" "^0.5.2"
-    draco3d "^1.4.1"
-    fflate "^0.6.9"
-    potpack "^1.0.1"
-
 three.meshline@1.4.0:
   version "1.4.0"
   resolved "https://registry.npmmirror.com/three.meshline/-/three.meshline-1.4.0.tgz#2a483cbd99cd5f74cf6ee5c253a9a4b4a8169178"
@@ -9541,11 +9486,6 @@ tsconfig-paths@^3.14.1, tsconfig-paths@^3.15.0:
     minimist "^1.2.6"
     strip-bom "^3.0.0"
 
-tslib@2.0.3:
-  version "2.0.3"
-  resolved "https://registry.npmmirror.com/tslib/-/tslib-2.0.3.tgz#8e0741ac45fc0c226e58a17bfc3e64b9bc6ca61c"
-  integrity sha512-uZtkfKblCEQtZKBF6EBXVZeQNl82yqtDQdv+eck8u7tdPxjLu2/lp5/uPW+um2tpuxINHWy3GhiccY7QgEaVHQ==
-
 tslib@2.5.0:
   version "2.5.0"
   resolved "https://registry.npmmirror.com/tslib/-/tslib-2.5.0.tgz#42bfed86f5787aeb41d031866c8f402429e0fddf"
@@ -9615,7 +9555,7 @@ type-fest@^0.8.1:
   resolved "https://registry.npmmirror.com/type-fest/-/type-fest-0.8.1.tgz#09e249ebde851d3b1e48d27c105444667f17b83d"
   integrity sha512-4dbzIzqvjtgiM5rw1k5rEHtBANKmdudhGyBEajN01fEyhaAIhsoKNy6y7+IN93IfpFtwY9iqi7kD+xwKhQsNJA==
 
-type-fest@^4.33.0, type-fest@^4.34.1, type-fest@^4.41.0:
+type-fest@^4.41.0:
   version "4.41.0"
   resolved "https://registry.npmmirror.com/type-fest/-/type-fest-4.41.0.tgz#6ae1c8e5731273c2bf1f58ad39cbae2c91a46c58"
   integrity sha512-TeTSQ6H5YHvpqVwBRcnLDCBnDOHWYu7IvGbHT6N8AOymcr9PJGjc1GTtiWZTYg0NCgYwvnYWEkVChQAr9bjfwA==
@@ -10389,13 +10329,6 @@ yocto-queue@^1.0.0:
   version "1.2.2"
   resolved "https://registry.npmmirror.com/yocto-queue/-/yocto-queue-1.2.2.tgz#3e09c95d3f1aa89a58c114c99223edf639152c00"
   integrity sha512-4LCcse/U2MHZ63HAJVE+v71o7yOdIe4cZ70Wpf8D/IyjDKYQLV5GD46B+hSTjJsvV5PztjvHoU580EftxjDZFQ==
-
-zrender@5.1.1:
-  version "5.1.1"
-  resolved "https://registry.npmmirror.com/zrender/-/zrender-5.1.1.tgz#0515f4f8cc0f4742f02a6b8819550a6d13d64c5c"
-  integrity sha512-oeWlmUZPQdS9f5hK4pV21tHPqA3wgQ7CkKkw7l0CCBgWlJ/FP+lRgLFtUBW6yam4JX8y9CdHJo1o587VVrbcoQ==
-  dependencies:
-    tslib "2.0.3"
 
 zstd-codec@^0.1.5:
   version "0.1.5"

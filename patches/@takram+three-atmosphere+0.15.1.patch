@@ -1,8 +1,8 @@
 diff --git a/node_modules/@takram/three-atmosphere/build/shared.js b/node_modules/@takram/three-atmosphere/build/shared.js
-index 0b9491a..1cad4c6 100644
+index 661991f..f3e90d1 100644
 --- a/node_modules/@takram/three-atmosphere/build/shared.js
 +++ b/node_modules/@takram/three-atmosphere/build/shared.js
-@@ -148,6 +148,9 @@ uniform vec3 moonDirection;
+@@ -131,6 +131,9 @@ uniform vec3 moonDirection;
  uniform float moonAngularRadius;
  uniform float lunarRadianceScale;
  uniform float albedoScale;
@@ -12,7 +12,12 @@ index 0b9491a..1cad4c6 100644
  
  #ifdef HAS_LIGHTING_MASK
  uniform sampler2D lightingMaskBuffer;
-@@ -174,7 +177,7 @@ uniform int frame;
+@@ -153,11 +156,11 @@ uniform float shadowTopHeight;
+ uniform float shadowRadius;
+ uniform sampler3D stbnTexture;
+ uniform int frame;
+-#endif // HAS_SHADOW
++#endif
  
  #ifdef HAS_SHADOW_LENGTH
  uniform sampler2D shadowLengthBuffer;
@@ -21,7 +26,7 @@ index 0b9491a..1cad4c6 100644
  
  varying vec3 vCameraPosition;
  varying vec3 vRayDirection;
-@@ -233,10 +236,16 @@ vec3 getSunSkyIrradiance(
+@@ -216,10 +219,16 @@ vec3 getSunSkyIrradiance(
  
  #if defined(TRANSMITTANCE) || defined(INSCATTER)
  
@@ -40,7 +45,7 @@ index 0b9491a..1cad4c6 100644
      positionECEF,
      shadowLength,
      sunDirection,
-@@ -416,7 +425,7 @@ void mainImage(const vec4 inputColor, const vec2 uv, out vec4 outputColor) {
+@@ -399,7 +408,7 @@ void mainImage(const vec4 inputColor, const vec2 uv, out vec4 outputColor) {
    }
    depth = reverseLogDepth(depth, cameraNear, cameraFar);
  
@@ -49,7 +54,7 @@ index 0b9491a..1cad4c6 100644
    vec3 viewPosition = screenToView(
      uv,
      depth,
-@@ -435,17 +444,49 @@ void mainImage(const vec4 inputColor, const vec2 uv, out vec4 outputColor) {
+@@ -418,17 +427,49 @@ void mainImage(const vec4 inputColor, const vec2 uv, out vec4 outputColor) {
  
    vec3 worldPosition = (inverseViewMatrix * vec4(viewPosition, 1.0)).xyz;
    vec3 worldNormal = (inverseViewMatrix * vec4(viewNormal, 0.0)).xyz;
@@ -101,7 +106,7 @@ index 0b9491a..1cad4c6 100644
    float opticalDepth = sampleShadowOpticalDepth(worldPosition, positionECEF, radius, stbn);
    float sunTransmittance = exp(-opticalDepth);
    #else // HAS_SHADOW
-@@ -454,17 +495,20 @@ void mainImage(const vec4 inputColor, const vec2 uv, out vec4 outputColor) {
+@@ -437,17 +478,20 @@ void mainImage(const vec4 inputColor, const vec2 uv, out vec4 outputColor) {
  
    vec3 radiance;
    #if defined(SUN_LIGHT) || defined(SKY_LIGHT)
@@ -127,16 +132,16 @@ index 0b9491a..1cad4c6 100644
    #endif // defined(TRANSMITTANCE) || defined(INSCATTER)
  
    outputColor = vec4(radiance, inputColor.a);
-@@ -718,6 +762,8 @@ class L extends Xt {
-             geometricErrorCorrectionAmount: new l(0),
-             sunDirection: new l((R == null ? void 0 : R.clone()) ?? new g()),
-             albedoScale: new l(F ?? H0),
-+            atmosphereScale: new l(1),
-+            atmosphereDecayDistance: new l(10),
-             moonDirection: new l((Q == null ? void 0 : Q.clone()) ?? new g()),
-             moonAngularRadius: new l(G0),
-             lunarRadianceScale: new l(F0),
-@@ -907,6 +953,18 @@ class L extends Xt {
+@@ -701,6 +745,8 @@ class U extends Jt {
+             geometricErrorCorrectionAmount: new d(0),
+             sunDirection: new d(x?.clone() ?? new p()),
+             albedoScale: new d(F ?? q),
++            atmosphereScale: new d(1),
++            atmosphereDecayDistance: new d(10),
+             moonDirection: new d(J?.clone() ?? new p()),
+             moonAngularRadius: new d(s0),
+             lunarRadianceScale: new d(Q),
+@@ -890,6 +936,18 @@ class U extends Jt {
    set albedoScale(e) {
      this.uniforms.get("albedoScale").value = e;
    }
