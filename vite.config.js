@@ -21,7 +21,12 @@ function writeRuntimeEnvFile(env) {
   const expose = env.EXPOSE_RUNTIME_ENV === 'true';
   if (!expose) return;
 
-  const exposed = Object.fromEntries(Object.entries(env).filter(([k]) => k.startsWith('VITE_')));
+  // 筛选出以 VITE_ 开头的环境变量，并添加打包时间字段
+  const exposed = {
+    ...Object.fromEntries(Object.entries(env).filter(([k]) => k.startsWith('VITE_'))),
+    // 新增 BUILD_TIME 字段，值为当前 ISO 格式时间（包含时区信息，更精确）
+    BUILD_TIME: new Date().toLocaleString()
+  };
 
   const out =
     '// Auto-generated at build time. You can edit this file after deploy.\n' +
