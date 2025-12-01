@@ -48,7 +48,7 @@ export class ComposerService {
   private initComposer(): void {
     this.composer = new EffectComposer(this.renderer, {
       frameBufferType: HalfFloatType,
-      multisampling: 0
+      multisampling: 4
     });
   }
 
@@ -61,7 +61,7 @@ export class ComposerService {
     this.aerialPerspective.sky = false;
     this.aerialPerspective.sunLight = true;
     this.aerialPerspective.skyLight = true;
-    this.aerialPerspective.albedoScale = 2 / Math.PI;
+    this.aerialPerspective.albedoScale = 1 / Math.PI;
 
     this.aerialPerspective.atmosphereScale = 70; // 大气坐标缩放比例
     this.aerialPerspective.atmosphereDecayDistance = 2; // 缩放比例衰减系数, 值越大衰减越慢
@@ -110,7 +110,7 @@ export class ComposerService {
     this.lensFlareEffect = new LensFlareEffect();
     this.lensFlareEffectPass = new EffectPass(
       this.camera,
-      //   this.lensFlareEffect,
+      this.lensFlareEffect,
       this.toneMappingEffect
     );
 
@@ -122,11 +122,11 @@ export class ComposerService {
 
   private assemblePipeline(): void {
     this.composer.addPass(new RenderPass(this.scene, this.camera));
-    // this.composer.addPass(this.normalPass);
+    this.composer.addPass(this.normalPass);
     this.composer.addPass(this.lightingMaskPass);
-    // this.composer.addPass(this.atmospherePass);
+    this.composer.addPass(this.atmospherePass);
     this.composer.addPass(this.lensFlareEffectPass);
-    // this.composer.addPass(this.fxaaEffectPass);
+    this.composer.addPass(this.fxaaEffectPass);
   }
 
   setCloudVisible(visible: boolean): void {

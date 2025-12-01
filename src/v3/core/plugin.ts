@@ -33,7 +33,11 @@ export class PluginManager<Context> {
   }
 
   async installAll(context: Context) {
-    for (const p of this._plugins) await p.install(context);
+    for (const p of this._plugins) {
+      console.log(`正在初始化插件，名称：${p.name}`);
+      await p.install(context);
+      console.log(`插件初始化完成，名称：${p.name}`);
+    }
   }
 
   uninstallAll(context: Context) {

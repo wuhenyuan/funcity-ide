@@ -97,7 +97,9 @@ export const maptalksPlugin = defineEnginePlugin(({ dom, config }) => {
       SceneContext.provide(engine.root, 'maptalks:map', map);
       SceneContext.provide(engine.root, 'three:threeLayer', threeLayer);
       SceneContext.provide(engine.root, 'three:groupLayer', groupLayer);
-    }
+    },
+
+    uninstall(engine) {}
   };
 });
 

@@ -186,12 +186,12 @@ export class Engine {
       }
     });
     await Promise.all(initPromises);
-    
+
     // 激活场景中所有已存在的实体
     const existingEntities: Entity[] = [];
     this._sceneObserver.forEachEntity((entity) => existingEntities.push(entity));
     await this._activateEntityListAsync(existingEntities);
-    
+
     this._services.forEach((service) => {
       service.onStart?.(this);
       if (isTickable(service)) {
@@ -249,6 +249,7 @@ export class Engine {
 
     this._disposeServices();
     this._disposeEntities(); // 应该销毁吗?
+    if (Engine.current == this) Engine.setContextEngine(null);
   }
 
   registerCommand(command: CommandDefinition[] | CommandDefinition) {
@@ -412,8 +413,6 @@ export class Engine {
 
     this.onEntityRemovedSignal.emit(obj);
   }
-
-
 
   /**
    * 批量激活实体列表，先统一调用 onInit，再统一调用 onStart

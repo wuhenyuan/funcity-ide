@@ -9,7 +9,7 @@ import {
 } from '../../../core/plugins';
 import { getClassnameByType, generateRandom } from '../../../utils/index';
 import AtmosphereRim from './atmosphere';
-import AtmosphereInner from './atmosphereInner';
+// import AtmosphereInner from './atmosphereInner';
 
 export class Earth extends Entity {
   earthAtmosphere: string;

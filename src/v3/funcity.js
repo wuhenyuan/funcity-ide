@@ -52,7 +52,7 @@ export default class Funcity {
           earthservice.mapType = defaultView.zoom >= 6 ? 'earth' : 'tile';
           earthservice.mapCenter = { x: defaultView.center[0], y: defaultView.center[1] };
           earthservice.updateView();
-        }, 500);
+        }, 1500);
       }
     });
     loadingTracker.onTotalProgressChanged.add((progress) => {

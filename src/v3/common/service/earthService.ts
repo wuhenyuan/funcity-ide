@@ -78,6 +78,7 @@ export class EarthService extends Service {
     this.map.on('zooming', (e) => {
       if (this.isServiceZooming) return;
       this.mapZoom = e.to;
+      this.setPitchSafely(e.from, e.to);
       // if (this.mapType === 'earth') {
       //   this.map.setCenter([0, 0]);
       // }

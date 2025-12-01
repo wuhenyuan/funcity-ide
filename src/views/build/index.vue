@@ -1356,9 +1356,9 @@ onMounted(() => {
 });
 onBeforeUnmount(() => {
   state.id = null;
-  if (window.cityMgr.viewer.app) {
-    // window.cityMgr.viewer.app.remove();
-    localStorage.removeItem('thumbnail_url');
+  if (window.engine) {
+    window.engine.dispose();
+    window.engine = null;
   }
   window.loading.hideLoading();
 });

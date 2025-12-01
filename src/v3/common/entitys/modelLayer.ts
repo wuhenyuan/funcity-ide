@@ -95,9 +95,17 @@ export class ModelLayer extends Entity {
     const { animations, scene } = gltf;
 
     const model = scene;
+    const envmap = useScene().envMap;
     model.traverse((obj) => {
       if (obj.isMesh) {
+        obj.layertype = 'modelLayer';
         obj.material.transparent = false;
+        obj.material.depthWrite = true;
+        obj.material.depthTest = true;
+        if (envmap) {
+          obj.material.envMap = envmap;
+          // v.material.envMapRotation.set(0, 0, Math.PI / 2, 'XYZ');
+        }
       }
     });
     this.mesh = model;

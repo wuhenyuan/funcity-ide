@@ -22,11 +22,7 @@ export const earthViewPlugin = defineEnginePlugin((options) => {
       const viewserve = new ViewControlService(map, viewpoint);
 
       const earth = new Earth(earthAtmosphere);
-      const existed = map.getLayer('skyBox');
-      if (existed) {
-        console.log('skyBox 图层已经存在了，不再重复添加');
-        return;
-      }
+
       const earthservice = new EarthService(map, earth);
       const threeLayerSky = new ThreeLayer('skyBox', {
         forceRenderOnMoving: false,
@@ -42,7 +38,6 @@ export const earthViewPlugin = defineEnginePlugin((options) => {
         scene.rotation.x = -Math.PI / 2;
       };
       threeLayerSky.addTo(map);
-      console.log("log ~ earthViewPlugin.ts:40 ~ threeLayerSky:", threeLayerSky)
 
       engine.root.add(earth);
       engine.registerService('viewControlService', viewserve);
@@ -51,7 +46,8 @@ export const earthViewPlugin = defineEnginePlugin((options) => {
       SceneContext.provide(engine.root, 'view:view', viewserve);
       SceneContext.provide(engine.root, 'view:earth', earth);
       SceneContext.provide(engine.root, 'view:earthService', earthservice);
-    }
+    },
+    uninstall(engine) {}
   };
 });
 
