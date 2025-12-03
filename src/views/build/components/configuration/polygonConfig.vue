@@ -65,40 +65,38 @@
     <el-collapse-item name="填充效果" title="填充效果">
       <template v-if="renderType === 'region' || renderType === 'building'">
         <el-tabs
-          v-model="polygonStyle.fill.ftMarkerType"
+          v-model="polygonStyle.fill.mode"
           @tab-change="handleChange('resetStyle', state.data.rightSideOptions)"
         >
-          <el-tab-pane label="颜色" :name="0">
-            <template v-if="polygonStyle.fill.ftMarkerType === 0">
+          <el-tab-pane label="颜色" name="color">
+            <template v-if="polygonStyle.fill.mode === 'color'">
               <el-form-item label="填充">
                 <div class="flex">
                   <ft-select
-                    v-model="polygonStyle.fill['0'].fillByKey"
+                    v-model="polygonStyle.fill.colorRule.field"
                     :style="{ marginRight: '10px' }"
                     :dic="polygonKeys"
                     @change="handleChange('resetStyle', state.data.rightSideOptions)"
                   />
                   <ft-color-picker
-                    v-if="!polygonStyle.fill['0'].fillByKey"
-                    v-model="polygonStyle.fill['0'].colorFilter.filterArr['0'].color"
+                    v-if="!polygonStyle.fill.colorRule.field"
+                    v-model="polygonStyle.fill.colorRule.stops[0].color"
                     style="flex: auto !important"
                     class="flex-30"
                     format="rgb"
                     :show-input="false"
-                    @change="
-                      handleChange('color', polygonStyle.fill['0'].colorFilter.filterArr['0'].color)
-                    "
+                    @change="handleChange('color', polygonStyle.fill.colorRule.stops[0].color)"
                   />
                   <div v-else class="fill-content flex-70 flex flex-center">
                     <ft-select
-                      v-model="polygonStyle.fill['0'].colorFilter.fieldType"
+                      v-model="polygonStyle.fill.colorRule.fieldType"
                       :dic="fillType"
-                      @change="handleChangeType(polygonStyle.fill['0'], 'colorFilter')"
+                      @change="handleChangeType(polygonStyle.fill.colorRule, 'colorRule')"
                     />&nbsp;&nbsp;
                     <ftFillList
-                      v-model="polygonStyle.fill['0'].colorFilter.filterArr"
+                      v-model="polygonStyle.fill.colorRule.stops"
                       :filter-list="['color']"
-                      :type="polygonStyle.fill['0'].colorFilter.fieldType"
+                      :type="polygonStyle.fill.colorRule.fieldType"
                       @change="handleChange('resetStyle', state.data.rightSideOptions)"
                     />
                   </div>
@@ -106,41 +104,41 @@
               </el-form-item>
               <el-form-item label="透明度">
                 <ft-slider-input
-                  v-model="polygonStyle.fill['0'].opacity"
+                  v-model="polygonStyle.fill.opacity"
                   :min="0"
                   :max="1"
                   :step="0.01"
                   show-input
-                  @change="handleChange('opacity', polygonStyle.fill['0'].opacity, 'outline')"
+                  @change="handleChange('opacity', polygonStyle.fill.opacity, 'outline')"
                 />
               </el-form-item>
             </template>
           </el-tab-pane>
-          <el-tab-pane label="贴图" :name="1">
-            <template v-if="polygonStyle.fill.ftMarkerType === 1">
+          <el-tab-pane label="贴图" name="texture">
+            <template v-if="polygonStyle.fill.mode === 'texture'">
               <el-form-item label="填充类型">
                 <div class="flex flex-100">
                   <ft-select
-                    v-model="polygonStyle.fill['1'].fillByKey"
+                    v-model="polygonStyle.fill.textureRule.field"
                     :style="{ marginRight: '10px' }"
                     :dic="polygonKeys"
                     @change="handleChange('resetBuildingMap', state.data.rightSideOptions)"
                   />
                   <ft-select
-                    v-if="polygonStyle.fill['1'].fillByKey"
-                    v-model="polygonStyle.fill['1'].uvFilter.fieldType"
+                    v-if="polygonStyle.fill.textureRule.field"
+                    v-model="polygonStyle.fill.textureRule.fieldType"
                     :dic="fillType"
-                    @change="handleChangeType(polygonStyle.fill['1'], 'uvFilter')"
+                    @change="handleChangeType(polygonStyle.fill.textureRule, 'field')"
                   />
                 </div>
               </el-form-item>
               <el-form-item label="贴图">
                 <!-- 填充类型-单个 -->
-                <template v-if="!polygonStyle.fill['1'].fillByKey">
+                <template v-if="!polygonStyle.fill.textureRule.field">
                   <div class="flex flex-100 uvFilter-content">
                     <div class="upload-box upload-box-small flex-50">
                       <ft-upload
-                        v-model="polygonStyle.fill['1'].uvFilter.filterArr['0'].topUrl"
+                        v-model="polygonStyle.fill.textureRule.stops[0].topUrl"
                         :multiple="false"
                         size="small"
                         :accept="['.jpg', '.jpeg', '.png']"
@@ -154,7 +152,7 @@
                     &nbsp;
                     <div class="upload-box upload-box-small flex-50">
                       <ft-upload
-                        v-model="polygonStyle.fill['1'].uvFilter.filterArr['0'].sideUrl"
+                        v-model="polygonStyle.fill.textureRule.stops[0].sideUrl"
                         :multiple="false"
                         :show-file-list="false"
                         :resouce-upload="true"
@@ -170,35 +168,38 @@
                 <!-- 填充类型-列表 -->
                 <template v-else>
                   <ftFillList
-                    v-model="polygonStyle.fill['1'].uvFilter.filterArr"
+                    v-model="polygonStyle.fill.textureRule.stops"
                     marker-type="img"
                     :width="214"
-                    :type="polygonStyle.fill['1'].uvFilter.fieldType"
-                    :filter-list="['topUrl', 'sideUrl']"
+                    :type="polygonStyle.fill.textureRule.fieldType"
+                    :filter-list="['sideUrl', 'topUrl', 'alphaUrl']"
                     @change="handleChange('resetBuildingMap', state.data.rightSideOptions)"
                   />
                 </template>
               </el-form-item>
               <el-form-item label="贴图样式">
                 <ft-select
-                  v-model="polygonStyle.fill['1'].UVType"
+                  v-model="polygonStyle.fill.textureRule.uvMode"
                   :dic="UVType"
-                  @change="handleChange('UVType', polygonStyle.fill['1'].UVType)"
+                  @change="handleChange('UVType', polygonStyle.fill.textureRule.uvMode)"
                 ></ft-select>
               </el-form-item>
-              <el-form-item v-if="polygonStyle.fill['1'].UVType === '平铺'" label="贴图高度">
+              <el-form-item
+                v-if="polygonStyle.fill.textureRule.uvMode !== 'stretch'"
+                label="贴图高度"
+              >
                 <ft-input
-                  v-model="polygonStyle.fill['1'].UVHeight"
+                  v-model="polygonStyle.fill.textureRule.uvHeight"
                   type="number"
                   :min="1"
-                  @change="handleChange('UVHeight', polygonStyle.fill['1'].UVHeight)"
+                  @change="handleChange('uvHeight', polygonStyle.fill.textureRule.uvHeight)"
                 ></ft-input>
               </el-form-item>
               <template v-if="renderType === 'building'">
                 <el-form-item label="贴图滚动">
                   <div class="flex flex-100">
                     <ft-input
-                      v-model="polygonStyle.fill['1'].UVOffset[0]"
+                      v-model="polygonStyle.fill.textureRule.uvOffset[0]"
                       type="number"
                       bottom-label="x"
                       :min="-1"
@@ -207,7 +208,7 @@
                       @change="handleChange('UVOffset', state.data.rightSideOptions)"
                     ></ft-input>
                     <ft-input
-                      v-model="polygonStyle.fill['1'].UVOffset[1]"
+                      v-model="polygonStyle.fill.textureRule.uvOffset[1]"
                       type="number"
                       bottom-label="y"
                       :min="-1"
@@ -220,18 +221,18 @@
               </template>
               <el-form-item label="透明度">
                 <ft-slider-input
-                  v-model="polygonStyle.fill['1'].opacity"
+                  v-model="polygonStyle.fill.opacity"
                   :min="0"
                   :max="1"
                   :step="0.01"
                   show-input
-                  @change="handleChange('opacity', polygonStyle.fill['1'].opacity)"
+                  @change="handleChange('opacity', polygonStyle.fill.textureRule.opacity)"
                 />
               </el-form-item>
-              <el-form-item label="泛光">
+              <el-form-item v-if="polygonStyle.fill.textureRule.ColorAdd" label="泛光">
                 <el-switch
-                  v-model="polygonStyle.fill['1'].ColorAdd"
-                  @change="handleChange('ColorAdd', polygonStyle.fill['1'].ColorAdd)"
+                  v-model="polygonStyle.fill.textureRule.ColorAdd"
+                  @change="handleChange('ColorAdd', polygonStyle.fill.textureRule.ColorAdd)"
                 ></el-switch>
               </el-form-item>
             </template>
@@ -266,79 +267,77 @@
         </el-form-item>
         <el-form-item label="透明度">
           <ft-slider-input
-            v-model="state.data.rightSideOptions.baseOpacity"
+            v-model="polygonStyle.baseOpacity"
             :min="0"
             :max="1"
             :step="0.1"
             show-input
-            @change="handleChange('baseOpacity', state.data.rightSideOptions.baseOpacity)"
+            @change="handleChange('baseOpacity', polygonStyle.baseOpacity)"
           />
         </el-form-item>
         <el-form-item label="法向图">
           <div class="flex flex-100">
             <div class="upload-box">
               <ft-upload
-                v-model="state.data.rightSideOptions.reflectionNormal"
+                v-model="polygonStyle.reflectionNormal"
                 :multiple="false"
                 :show-file-list="true"
                 :resouce-upload="true"
                 :accept="['.jpg', '.jpeg', '.png']"
                 resource-type="1"
-                @change="
-                  handleChange('reflectionNormal', state.data.rightSideOptions.reflectionNormal)
-                "
+                @change="handleChange('reflectionNormal', polygonStyle.reflectionNormal)"
               />
             </div>
           </div>
         </el-form-item>
         <el-form-item label="波浪密度">
           <ft-slider-input
-            v-model="state.data.rightSideOptions.waveDensity"
+            v-model="polygonStyle.waveDensity"
             :min="0"
             :max="100"
             :step="0.1"
             show-input
-            @change="handleChange('waveDensity', state.data.rightSideOptions.waveDensity)"
+            @change="handleChange('waveDensity', polygonStyle.waveDensity)"
           />
         </el-form-item>
         <el-form-item label="波浪深度">
           <ft-slider-input
-            v-model="state.data.rightSideOptions.waveDepth"
+            v-model="polygonStyle.waveDepth"
             :min="0"
             :max="100"
             :step="0.1"
             show-input
-            @change="handleChange('waveDepth', state.data.rightSideOptions.waveDepth)"
+            @change="handleChange('waveDepth', polygonStyle.waveDepth)"
           />
         </el-form-item>
         <el-form-item label="颜色叠加">
           <ft-color-picker
-            v-model="state.data.rightSideOptions.waterColor"
+            v-model="polygonStyle.waterColor"
             style="flex: auto !important"
             class="flex-30"
             format="rgb"
             :show-input="true"
-            @change="handleChange('waterColor', state.data.rightSideOptions.waterColor)"
+            @change="handleChange('waterColor', polygonStyle.waterColor)"
           />
         </el-form-item>
         <el-form-item label="水流速度">
           <ft-slider-input
-            v-model="state.data.rightSideOptions.waterSpeed"
+            v-model="polygonStyle.speed"
             :min="0"
             :max="100"
             :step="0.1"
             show-input
-            @change="handleChange('waterSpeed', state.data.rightSideOptions.waterSpeed)"
+            @change="handleChange('speed', polygonStyle.speed)"
           />
         </el-form-item>
         <el-form-item label="水流方向">
           <ft-slider-input
-            v-model="state.data.rightSideOptions.waterDirection"
+            v-model="polygonStyle.directionDeg"
             :min="0"
             :max="360"
             :step="1"
             show-input
-            @change="handleChange('waterDirection', state.data.rightSideOptions.waterDirection)"
+            @change="handleChange('directionDeg', polygonStyle.directionDeg)"
           />
         </el-form-item>
       </template>
@@ -355,17 +354,17 @@
         <el-form-item label="填充类型">
           <div class="flex flex-100">
             <ft-select
-              v-model="state.data.rightSideOptions.windowFill.fillByKey"
+              v-model="state.data.rightSideOptions.windowFill.field"
               :style="{ marginRight: '10px' }"
               :dic="polygonKeys"
               @change="handleChange('resetMatAttr', state.data.rightSideOptions)"
             />
             <ft-select
-              v-if="state.data.rightSideOptions.windowFill.fillByKey"
-              v-model="state.data.rightSideOptions.windowFill.uvFilter.fieldType"
+              v-if="state.data.rightSideOptions.windowFill.field"
+              v-model="state.data.rightSideOptions.windowFill.fieldType"
               :dic="fillType"
               @change="
-                handleChangeType(state.data.rightSideOptions.windowFill, 'uvFilter', 'windowFill')
+                handleChangeType(state.data.rightSideOptions.windowFill, 'field', 'windowFill')
               "
             />
           </div>
@@ -404,13 +403,13 @@
         <el-form-item label="贴图">
           <div class="upload-box">
             <ft-upload
-              v-model="state.data.rightSideOptions.aoMap.AOMapUrl"
+              v-model="state.data.rightSideOptions.aoMap.url"
               :multiple="false"
               :accept="['.jpg', '.jpeg', '.png']"
               :show-file-list="true"
               :resouce-upload="true"
               resource-type="1"
-              @change="handleChange('AOMapUrl', state.data.rightSideOptions.aoMap.AOMapUrl)"
+              @change="handleChange('aoMap', state.data.rightSideOptions.aoMap.url)"
             />
           </div>
         </el-form-item>
@@ -510,8 +509,15 @@ watch(
     const newData = n.data;
     state.data = newData;
 
+    // 样式枚举
+    const styleEnum = {
+      region: 'planStyle',
+      building: 'buildingStyle',
+      water: 'waterStyle'
+    };
+
     const newRenderType = state.data.rightSideOptions.renderType;
-    polygonStyle.value = state.data.rightSideOptions[`${newRenderType}Style`];
+    polygonStyle.value = state.data.rightSideOptions[styleEnum[newRenderType]];
     getDropList(state.data);
   },
   { deep: true, immediate: true }

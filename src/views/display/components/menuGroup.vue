@@ -30,14 +30,14 @@
               }`"
             ></span>
             <el-input
-              v-if="data.id === state.activeEdit.id"
-              v-model="state.activeEdit.name"
+              v-if="data.id === state.activeEditingGroup.id"
+              v-model="state.activeEditingGroup.name"
               class="el-tree-node__label"
-              @blur="handleBlur()"
+              @blur="updateGroup()"
             ></el-input>
             <span v-else class="el-tree-node__label">{{ node.label }}</span>
             <div class="node-info">
-              <template v-if="state.mouseItem === data.id && !state.activeEdit">
+              <template v-if="state.mouseItem === data.id && !state.activeEditingGroup">
                 <span
                   class="iconfont iconfont-bianji"
                   title="编辑"
@@ -111,21 +111,26 @@ const state = reactive({
     { name: '场景分组', id: -1, count: 0, children: [] },
     { name: '未分组', id: 0, count: 0 }
   ],
-  activeEdit: ''
+  activeEditingGroup: ''
 });
 
-const init = () => {
-  getCityGroupList().then((res) => {
-    const { code, result } = res.data;
-    if (code !== 200) return;
-    state.groupList[0].count = result.allCount;
-    state.groupList[1].children = [...result.list];
-    state.groupList[2].count = result.unCount;
-    store.commit('updateActiveField', {
-      fields: ['groupList'],
-      values: [result.list]
+const loadCityGroupList = () => {
+  getCityGroupList()
+    .then((res) => {
+      const { code, result } = res.data;
+      if (code !== 200) return;
+      state.groupList[0].count = result.allCount;
+      state.groupList[1].children = [...result.list];
+      state.groupList[2].count = result.unCount;
+      store.commit('updateActiveField', {
+        fields: ['groupList'],
+        values: [result.list]
+      });
+    })
+    .catch((error) => {
+      ElMessage.error('加载数据失败，请稍后再试');
+      console.error(error);
     });
-  });
 };
 
 const handleClick = (node) => {
@@ -142,60 +147,76 @@ const handleMouseover = (node, data) => {
   }
 };
 // 更新分组名称
-const handleBlur = () => {
-  const params = {
-    id: state.activeEdit.id,
-    name: state.activeEdit.name
-  };
-  cityGroupUpadte(params).then((res) => {
+const updateGroup = () => {
+  cityGroupUpadte({
+    id: state.activeEditingGroup.id,
+    name: state.activeEditingGroup.name
+  }).then((res) => {
     const { code } = res.data;
     if (code === 200) {
-      init();
-      state.activeEdit = '';
+      loadCityGroupList();
+      state.activeEditingGroup = '';
       ElMessage.success('更新成功');
+    } else {
+      ElMessage.error('更新失败，请稍后再试');
     }
   });
+};
+const addGroup = () => {
+  cityGroupAdd({
+    name: state.addGroup.name,
+    orgId: getActive('userInfo').id,
+    parentId: -1
+  })
+    .then((res) => {
+      const { code } = res.data;
+      if (code === 200) {
+        loadCityGroupList();
+        state.addGroup.visible = false;
+      } else {
+        ElMessage.error('添加失败，请稍后再试');
+      }
+    })
+    .catch((error) => {
+      ElMessage.error('添加失败，请稍后再试');
+      console.error(error);
+    });
+};
+const deleteGroup = (node, data) => {
+  if (node && data.id)
+    ElMessageBox.confirm(
+      `确定删除分组【${node.label}】?该分组下的文件、数据等将会被删除，该操作不可逆，是否确认删除?`,
+      '提示',
+      {
+        confirmButtonText: '确认',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }
+    ).then(() => {
+      cityGroupDelete(data.id).then((res) => {
+        if (res.data.code === 200) {
+          loadCityGroupList();
+          state.currentNodeKey = -2;
+          emit('click', state.groupList[0]);
+        } else {
+          ElMessage.error('删除失败，请稍后再试');
+        }
+      });
+    });
 };
 const handleClickControl = (type, node, data) => {
   switch (type) {
     case 'add':
       state.addGroup.visible = true;
-
       break;
     case 'addGroup':
-      cityGroupAdd({
-        name: state.addGroup.name,
-        orgId: getActive('userInfo').id,
-        parentId: -1
-      }).then((res) => {
-        const { code } = res.data;
-        if (code === 200) {
-          init();
-          state.addGroup.visible = false;
-        }
-      });
+      addGroup();
       break;
     case 'edit':
-      state.activeEdit = data;
+      state.activeEditingGroup = data;
       break;
     case 'delete':
-      ElMessageBox.confirm(
-        `确定删除分组【${node.label}】?该分组下的文件、数据等将会被删除，该操作不可逆，是否确认删除?`,
-        '提示',
-        {
-          confirmButtonText: '确认',
-          cancelButtonText: '取消',
-          type: 'warning'
-        }
-      ).then(() => {
-        cityGroupDelete(data.id).then((res) => {
-          if (res.data.code === 200) {
-            init();
-            state.currentNodeKey = -2;
-            emit('click', state.groupList[0]);
-          }
-        });
-      });
+      deleteGroup(node, data);
       break;
     default:
       break;
@@ -205,11 +226,11 @@ const handleClickControl = (type, node, data) => {
 watch(
   () => props.update,
   () => {
-    init();
+    loadCityGroupList();
   }
 );
 onMounted(() => {
-  init();
+  loadCityGroupList();
 });
 </script>
 

@@ -179,7 +179,6 @@ import { getRoleRight } from '@/api/login';
 import { roleEquitiesMessage } from '@/option/applicationConfig';
 import paymentDialog from '@/components/layer/paymentDialog.vue';
 import interfaceDebugger from '@/views/build/components/interfaceDebugger/interfaceDebugger.vue';
-// import * as funcityIde from '../../funcity';
 import * as funcityIde from '../../v3';
 import defaultStyle from '../../v3/defaultStyle';
 
@@ -198,8 +197,6 @@ const isv3 = getEnv('VITE_APP_CITY_VERSION') === '3.0';
 provide('fteEditor', fte);
 
 const state = reactive({
-  // 是否初始化加载
-  initNum: 0,
   isSceneStatus: false,
   layerConfig: null,
   // 当前是否新增为城市数据
@@ -209,18 +206,15 @@ const state = reactive({
   addCityLayerIds: [],
   // 当前场景id
   id: null,
-  // 当前场景状态ID
+  // 当前场景状态ID 已废弃
   activeState: 0,
   // 状态数组
   stateList: [],
   // 帮助菜单状态
   dropVisible: false,
   loadingProcess: 0,
-  activeOption: null,
-  layerActive: '地面',
   layerDrawer: true,
   propertyDrawer: true,
-  styleType: null,
   data: [],
   cloudData: null,
   activeMenu: 'scene',
@@ -356,13 +350,6 @@ const funcityMethod = {
     // const { map, envManager } = funcity;
     window.cityMgr.viewer.app = funcity;
     return funcity;
-  },
-  resetLayerThree: (params) => {
-    if (!window.cityMgr.viewer.app) return;
-    const curCityLayer = params.layers.filter((item) => {
-      return item.name === 'fun城市';
-    })[0];
-    window.cityMgr.viewer.app.resetLayerThree(curCityLayer);
   }
 };
 const buildMethod = {
@@ -1282,12 +1269,6 @@ watch(
   },
   { immediate: true, deep: true }
 );
-// watch(
-//   () => state.envData?.skyType,
-//   (n) => {
-//     if (n) state.environment.skyType = n;
-//   }
-// );
 
 const mapTopRef = ref(null);
 
@@ -1295,13 +1276,11 @@ onMounted(() => {
   window.loading.showLoading({ progress: round(0.1) });
   window.funcityIde = funcityIde;
   window.ftthree = funcityIde.ftthree;
-  // eslint-disable-next-line no-undef
   registerJs(`${getEnv('VITE_APP_PUBLIC_PATH')}cdn/map/fteApp.js`)
     .then(() => {
       fteApp = new window.fteApp.App('city');
       fte.value = fteApp;
       window.fteEditor = fteApp;
-      // eslint-disable-next-line sonarjs/no-identical-functions
       nextTick(async () => {
         // 保存当前场景id
         state.id = Number(route.params.id);
@@ -1311,7 +1290,6 @@ onMounted(() => {
           values: state.id
         });
 
-        // eslint-disable-next-line sonarjs/no-identical-functions
         addEventListener('sendDataProps', (res) => {
           if (!res.dataType) return;
           state[`${res.dataType}Key`] = Object.values(res.dataProps).map((item) => ({
@@ -1319,7 +1297,6 @@ onMounted(() => {
             value: item
           }));
         });
-        // eslint-disable-next-line sonarjs/no-identical-functions
         addEventListener('openGuide', (payload) => {
           switch (payload) {
             case 'cityGuide':

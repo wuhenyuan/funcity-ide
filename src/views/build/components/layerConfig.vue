@@ -67,15 +67,16 @@
         <el-collapse v-else v-model="state.layerActive" class="layer-collapse">
           <template v-if="state.data.type === 'TileLayer'">
             <el-collapse-item name="底图设置" title="底图设置">
-              <el-form-item label="类型选择">
-                <ft-select
-                  v-model="state.data.layerType"
+              <el-form-item label="类型">
+                <ft-input v-model="state.data.subType" :disabled="true" />
+                <!-- <ft-select
+                  v-model="state.data.subType"
                   :dic="tileType"
                   placeholder="请选择"
-                  @change="handleChange('layerType', state.data)"
-                />
+                  @change="handleChange('subType', state.data)"
+                /> -->
               </el-form-item>
-              <template v-if="state.data.layerType === 'wmts'">
+              <template v-if="state.data.subType === 'wmts'">
                 <el-form-item v-if="state.data.rightSideOptions.zIndex" label="底图层级">
                   <el-input
                     v-model="state.data.rightSideOptions.zIndex"
@@ -115,7 +116,7 @@
                   />
                 </el-form-item> -->
               </template>
-              <template v-if="state.data.layerType === 'wms'">
+              <template v-if="state.data.subType === 'wms'">
                 <el-form-item label="url">
                   <el-input
                     v-model="state.data.rightSideOptions.urlTemplate"
@@ -181,7 +182,7 @@
                   />
                 </el-form-item>
               </template>
-              <template v-if="state.data.layerType === 'arcgis'">
+              <template v-if="state.data.subType === 'arcgis'">
                 <el-form-item label="url">
                   <el-input
                     v-model="state.data.rightSideOptions.urlTemplate"
@@ -1936,7 +1937,6 @@ import {
   layerPointsDic,
   layerPolygonsDic,
   markerType,
-  tileType,
   imageType,
   direction,
   tubeType,

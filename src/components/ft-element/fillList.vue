@@ -130,7 +130,7 @@ import { setMinioUrl } from '@/config';
 import { Tools } from '@/funcity';
 
 const props = defineProps({
-  modelValue: { type: String },
+  modelValue: { type: String, defalut: '' },
   width: { type: Number },
   type: { type: String, default: 'number' },
   filterList: { type: Array, default: () => ['color'] },
@@ -163,14 +163,16 @@ const state = reactive({
 });
 const fillContent = ref(null);
 const filterList = computed(() => {
-  return props.filterList.length > 1 ? [...props.filterList, 'alphaUrl'] : props.filterList;
+  return props.filterList;
 });
 const markerType = computed(() => {
   return props.markerType;
 });
 const listBgStyle = (item) => {
   let style = item[filterList.value[0]];
-  if (markerType.value !== 'color') {
+  if (item.sideUrl || item.topUrl) {
+    style = `url(${setMinioUrl(item.sideUrl)})`;
+  } else if (markerType.value !== 'color') {
     const url = filterList.value.length > 1 ? item[filterList.value[1]] : item[filterList.value[0]];
     style = `url(${setMinioUrl(url)})`;
   } else if (item.color instanceof Array) {

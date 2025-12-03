@@ -219,6 +219,7 @@ watch(
   (n) => {
     if (!n) return;
     const mapTop = n?.children.find((item) => item.component === 'mapTop')?.children || [];
+    if (!mapTop.length) return;
     const roleListName = mapTop.map((item) => item.name) || [];
     // const roleList = menuList.filter((item) => roleListName.includes(item.label));
     // 需要在权限列表中修改
@@ -239,7 +240,7 @@ watch(
 watch(
   () => store.state.active.autoSavePic,
   (n) => {
-    state.headData.common.forEach((item, index) => {
+    state.headData?.common.forEach((item, index) => {
       if (item.label === '保存缩略图') {
         state.headData.common[index].show = n;
       }

@@ -184,8 +184,8 @@ export const dataSourceToGeoJson = [
   { id: 2, label: 'URL地址', value: 'URL地址', disabled: true }
 ];
 export const UVType = [
-  { id: 1, label: '平铺', value: '平铺', disabled: false },
-  { id: 2, label: '拉伸', value: '拉伸', disabled: false }
+  { id: 1, label: '平铺', value: 'flatten', disabled: false },
+  { id: 2, label: '拉伸', value: 'stretch', disabled: false }
 ];
 export const windowFillUVType = [
   { id: 1, label: '环绕', value: '环绕', disabled: false },
