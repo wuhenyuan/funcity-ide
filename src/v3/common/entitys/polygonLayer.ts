@@ -1,3 +1,11 @@
+/*
+ * @Author: hebaodan 2936408361@qq.com
+ * @Date: 2025-12-03 18:15:18
+ * @LastEditors: hebaodan 2936408361@qq.com
+ * @LastEditTime: 2025-12-04 11:01:46
+ * @FilePath: \funcity-ide\src\v3\common\entitys\polygonLayer.ts
+ * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
+ */
 import { Coordinate } from 'maptalks-gl';
 import { Entity } from '../../core/entity';
 import { setClassName } from '../../core/classDB';
@@ -19,13 +27,13 @@ import { OceanComponent } from '../components/polygonComponent';
 import { SpaceAreaComponent } from '../components/polygonComponent';
 import * as turf from '@turf/turf';
 import { useLoadingTrackerService, LoadingTrackerService } from '../../core/plugins/loadingTracker';
-
 export class PolygonLayer extends Entity {
   textureBuilder!: TextureArrayToData3D;
   public jsonRes!: Resource;
   public jsonData!: any;
   public center!: any;
   public centerPt!: Coordinate;
+  private _geojson: any | null = null;
   loadingTracker: LoadingTrackerService;
 
   constructor() {
@@ -56,13 +64,12 @@ export class PolygonLayer extends Entity {
     const sourceType = url?.toLowerCase().endsWith('.ftg') ? 'minio' : 'origin';
     const ResourceCtor = sourceType === 'minio' ? EncryptedGeoJsonRes : JsonRes;
     const encRes = resourceLoader.load(url, ResourceCtor);
+    const geojson = await encRes.instance();
     this.jsonRes = encRes;
-    const geojson = await this.jsonRes.instance();
-    // const bbox = turf.bbox(geojson);
+    this._geojson = geojson;
     const center = turf.center(geojson);
     this.center = center.geometry.coordinates;
     this.ensure(GeoPositionComponent).setCoordinate(this.center);
-    // this.jsonData.
     if (jsonData.rightSideOptions.renderType === 'building') {
       this.ensure(SpaceAreaComponent);
     } else {
@@ -71,9 +78,9 @@ export class PolygonLayer extends Entity {
     this.loadingTracker.reportProgress(this.jsonData.id, 100, 100);
   }
 
-  onStart() {}
+  onStart() { }
 
-  onTick(deltaTime: number) {}
+  onTick(deltaTime: number) { }
 
   onSave() {
     // return;

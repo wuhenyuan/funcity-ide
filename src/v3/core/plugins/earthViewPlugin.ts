@@ -2,7 +2,7 @@
  * @Author: hebaodan 2936408361@qq.com
  * @Date: 2025-11-27 18:22:16
  * @LastEditors: hebaodan 2936408361@qq.com
- * @LastEditTime: 2025-11-27 20:04:36
+ * @LastEditTime: 2025-12-04 11:45:07
  * @FilePath: \funcity-ide\src\v3\core\plugins\earthViewPlugin.ts
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -24,6 +24,17 @@ export const earthViewPlugin = defineEnginePlugin((options) => {
       const earth = new Earth(earthAtmosphere);
 
       const earthservice = new EarthService(map, earth);
+      // 1. 先看看地图上是不是已经有 id 为 skyBox 的图层
+      let oldLayer = map.getLayer('skyBox');
+
+      // 2. 如果有，先清空，再从地图上移除
+      if (oldLayer) {
+        oldLayer.clear && oldLayer.clear();
+        map.removeLayer(oldLayer);
+        oldLayer = null
+      }
+
+      // 3. 新建一个新的 ThreeLayer
       const threeLayerSky = new ThreeLayer('skyBox', {
         forceRenderOnMoving: false,
         forceRenderOnRotating: false,
@@ -33,11 +44,14 @@ export const earthViewPlugin = defineEnginePlugin((options) => {
         fps: 1,
         zIndex: -1
       });
-      // eslint-disable-next-line sonarjs/no-identical-functions
+
       threeLayerSky.prepareToDraw = function (gl, scene) {
         scene.rotation.x = -Math.PI / 2;
       };
+
+      // 4. 加到地图上
       threeLayerSky.addTo(map);
+
 
       engine.root.add(earth);
       engine.registerService('viewControlService', viewserve);
@@ -47,7 +61,7 @@ export const earthViewPlugin = defineEnginePlugin((options) => {
       SceneContext.provide(engine.root, 'view:earth', earth);
       SceneContext.provide(engine.root, 'view:earthService', earthservice);
     },
-    uninstall(engine) {}
+    uninstall(engine) { }
   };
 });
 

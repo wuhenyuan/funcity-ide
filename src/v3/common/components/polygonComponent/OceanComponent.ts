@@ -255,6 +255,7 @@ class OceanComponent extends EntityComponent {
   async onStart() {
     const { jsonRes, jsonData } = this.entity;
     const options = jsonData;
+    // const geojson = jsonRes;
     const geojson = await jsonRes?.instance();
     if (!geojson) {
       throw new Error('no water data!');

@@ -79,7 +79,7 @@ export default class GeoJsonDecryptor {
 
     // 1. 检查并移除前缀
     const prefixLength = this.prefix.length;
-    if (bytes.length < prefixLength) throw new Error('密文长度不足，无法匹配前缀');
+    if (bytes.length < prefixLength) console.error('密文长度不足，无法匹配前缀');
     const prefixText = new TextDecoder().decode(bytes.subarray(0, prefixLength));
     if (prefixText !== this.prefix) {
       // 无前缀：把整个 buffer 当作“明文 JSON”
@@ -89,7 +89,7 @@ export default class GeoJsonDecryptor {
         return this.geojson;
       } catch (e) {
         // 明文也不是有效 JSON
-        throw new Error('非加密前缀且不是有效的 GeoJSON 文本');
+        console.error('非加密前缀且不是有效的 GeoJSON 文本');
       }
     }
     // 2. 移除前缀
@@ -117,10 +117,11 @@ export default class GeoJsonDecryptor {
     const geojsonText = new TextDecoder('utf-8').decode(result);
     try {
       this.geojson = JSON.parse(geojsonText);
+      // this.downloadGeoJSON();
       return this.geojson;
     } catch (error) {
       console.error('解析GeoJSON失败：', error);
-      throw new Error('解密后不是有效的 GeoJSON');
+      console.error('解密后不是有效的 GeoJSON');
     }
   }
 
@@ -165,51 +166,36 @@ export default class GeoJsonDecryptor {
     // console.log('切割后的数组:', result);
     return result;
   }
-  /**
-   * 下载 GeoJSON 数据为文件。
-   *
-   * 创建一个包含格式化 GeoJSON 数据的 Blob 对象，并生成一个临时 URL 用于触发下载。文件名从给定的 URL 中提取，默认为 `'result'`。
-   *
-   * @param {Object} geojson - 要下载的 GeoJSON 数据，通常是一个 JSON 对象。
-   * @param {string} url - 用于生成文件名的 URL。文件名将从 URL 的最后一部分中提取，并去掉扩展名。
-   */
-  // static downloadGeoJSON(geojson, url) {
-  //   // 创建一个 Blob 对象，包含格式化的 GeoJSON 数据
-  //   const blob = new Blob([JSON.stringify(geojson, null, 2)], { type: 'application/json' });
+  static downloadGeoJSON(filename = 'data.geojson') {
+    // 1. 确保已经有解密结果
+    if (!this.geojson) {
+      console.error('没有可下载的 GeoJSON，请先调用 decryptAndConvertToGeoJSON');
+      return;
+    }
 
-  //   // 使用 URL.createObjectURL 为 Blob 对象创建一个临时 URL
-  //   const objectUrl = URL.createObjectURL(blob);
+    try {
+      // 2. 对 geojson 对象做 JSON 序列化，格式化一下可读性更好
+      const jsonText = JSON.stringify(this.geojson, null, 2);
 
-  //   // 从 URL 中提取文件名（去掉路径和扩展名），默认为 'result'
-  //   const fileName = url.split('/').pop().split('.')[0] || 'result';
+      // 3. 创建 Blob
+      const blob = new Blob([jsonText], { type: 'application/json' });
 
-  //   // 创建一个 <a> 元素用于触发下载
-  //   const a = document.createElement('a');
-  //   a.href = objectUrl;
-  //   a.download = `${fileName}.geojson`; // 动态生成下载文件名
+      // 4. 生成临时 URL
+      const url = URL.createObjectURL(blob);
 
-  //   // 触发点击事件以下载文件
-  //   a.click();
+      // 5. 创建一个隐藏的 <a> 标签来触发下载
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
 
-  //   // 释放 URL 对象，避免内存泄漏
-  //   URL.revokeObjectURL(objectUrl);
-  // }
-  /**
-   * 下载 GeoJSON 数据为文件。
-   *
-   * 创建一个包含格式化 GeoJSON 数据的 Blob 对象，并生成一个临时 URL 用于触发下载。文件将被命名为 `result.geojson`。
-   *
-   * @param {Object} geojson - 要下载的 GeoJSON 数据，通常是一个 JSON 对象。
-   *
-   */
-  // static downloadGeoJSON(geojson) {
-  //   const blob = new Blob([JSON.stringify(geojson, null, 2)], { type: 'application/json' });
-  //   const url = URL.createObjectURL(blob);
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
 
-  //   const a = document.createElement('a');
-  //   a.href = url;
-  //   a.download = `result.geojson`;
-  //   a.click();
-  //   URL.revokeObjectURL(url);
-  // }
+      // 6. 释放临时 URL
+      URL.revokeObjectURL(url);
+    } catch (e) {
+      console.error('下载 GeoJSON 失败：', e);
+    }
+  }
 }
