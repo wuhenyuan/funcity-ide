@@ -4,28 +4,35 @@
 import * as THREE from 'three';
 
 /**
- * 用 3D 贴图替换 MeshStandardMaterial 的 map，并按 attribute `floors` 选片。
+ * 用 2DArray 贴图替换 MeshStandardMaterial 的 map，并按 attribute `floors` 选片。
  * 支持：索引/归一化两种 floors 语义、UV 缩放/偏移、z 偏置/夹紧、sRGB->线性。
+ * map3D / emissiveMap3D / alphaMap3D 现在使用 DataArrayTexture。
  */
 export default class Building3DStandardMaterial extends THREE.MeshStandardMaterial {
   /**
-   * @param {{
-   *   map3D?: THREE.Data3DTexture,
-   *   emissiveMap3D?: THREE.Data3DTexture,
-   *   sliceCount?: number,
-   *   wdsliceCount?: number,
-   *   attrName?: string,              // attribute 名，默认 'floors'
-   *   windowAttrName?: string,    // 窗体attribute 名，默认 'windows'
-   *   uvScale?: THREE.Vector2,
-   *   uvOffset?: THREE.Vector2,
-   *   zMode?: 'index'|'normalized',   // floors=索引 or 归一化
-   *   zBias?: number,
-   *   zClamp?: boolean,
-   *   srgb?: boolean,                 // 3D 贴图是否为 sRGB 颜色数据
-   *   toneMapped?: boolean,
-   * } & THREE.MeshStandardMaterialParameters} params
+   * @param {Object} params
+   * @param {THREE.DataArrayTexture} [params.map3D]
+   * @param {THREE.DataArrayTexture} [params.emissiveMap3D]
+   * @param {THREE.DataArrayTexture} [params.alphaMap3D]
+   * @param {number} [params.sliceCount]
+   * @param {number} [params.wdsliceCount]
+   * @param {string} [params.attrName]        // attribute 名，默认 'floors'
+   * @param {string} [params.windowAttrName]  // 窗体 attribute 名，默认 'windowindex'
+   * @param {THREE.Vector2} [params.uvScale]
+   * @param {THREE.Vector2} [params.uvOffset]
+   * @param {THREE.Vector2} [params.wuvScale]
+   * @param {THREE.Vector2} [params.wuvOffset]
+   * @param {'index'|'normalized'} [params.zMode]
+   * @param {number} [params.zBias]
+   * @param {boolean} [params.zClamp]
+   * @param {boolean} [params.srgb]          // 贴图为 sRGB 颜色数据
+   * @param {boolean} [params.emissiveSRGB]
+   * @param {string}  [params.alphaChannel]  // 'r'|'g'|'b'|'a'
+   * @param {number}  [params.alphaGamma]
+   * @param {number}  [params.alphaCutoff]
+   * @param {boolean} [params.toneMapped]
+   * 以及任意 MeshStandardMaterial 参数
    */
-
   // eslint-disable-next-line sonarjs/cognitive-complexity
   constructor(params = {}) {
     super();
@@ -33,26 +40,28 @@ export default class Building3DStandardMaterial extends THREE.MeshStandardMateri
     // ---------- 配置项 ----------
     this.attrName = params.attrName ?? 'floors';
     this.windowAttrName = params.windowAttrName ?? 'windowindex';
-    this._map3D = params.map3D ?? null;
+
+    this._map3D = params.map3D ?? null; // 实际为 DataArrayTexture
     this._emissiveMap3D = params.emissiveMap3D ?? null;
+    this._alphaMap3D = params.alphaMap3D ?? null;
+
     this.sliceCount = params.sliceCount ?? (this._map3D ? this._map3D.depth : 1);
 
     this.uvScale = params.uvScale ? params.uvScale.clone() : new THREE.Vector2(1, 1);
     this.uvOffset = params.uvOffset ? params.uvOffset.clone() : new THREE.Vector2(0, 0);
     this.wuvScale = params.wuvScale ? params.wuvScale.clone() : new THREE.Vector2(1, 1);
     this.wuvOffset = params.wuvOffset ? params.wuvOffset.clone() : new THREE.Vector2(0, 0);
+
     this.zMode = params.zMode === 'normalized' ? 1 : 0; // 0=index, 1=normalized
     this.zBias = params.zBias ?? 0.0;
     this.zClamp = params.zClamp ?? true ? 1 : 0;
     this.srgb = params.srgb ?? false ? 1 : 0;
 
     // ------ 发光 / 透明度配置 ------
-    this._emissiveMap3D = params.emissiveMap3D ?? null;
     this.emissiveSRGB = params.emissiveSRGB ?? true ? 1 : 0;
     this.wdsliceCount =
       params.wdsliceCount ?? (this._emissiveMap3D ? this._emissiveMap3D.depth : 1);
 
-    this._alphaMap3D = params.alphaMap3D ?? null;
     this.alphaChannel = Number({ r: 0, g: 1, b: 2, a: 3 }[params.alphaChannel || 'r']);
     this.alphaGamma = params.alphaGamma ?? 1.0;
     this.alphaCutoff = params.alphaCutoff ?? 0.0;
@@ -72,7 +81,7 @@ export default class Building3DStandardMaterial extends THREE.MeshStandardMateri
 
     // uniforms 容器（在 onBeforeCompile 里挂到 shader.uniforms）
     this.userData._u = {
-      uMap3D: { value: this._map3D },
+      uMap3D: { value: this._map3D }, // DataArrayTexture
       uSliceCount: { value: this.sliceCount },
       uWdSliceCount: { value: this.wdsliceCount },
       uUVScale: { value: this.uvScale },
@@ -95,26 +104,17 @@ export default class Building3DStandardMaterial extends THREE.MeshStandardMateri
       uAlphaCutoff: { value: this.alphaCutoff }
     };
 
-    // 如果传入了 3D 贴图，做下基础包裹设置
-    if (this._map3D && this._map3D.isData3DTexture) {
-      this._map3D.wrapR = THREE.ClampToEdgeWrapping;
-      this._map3D.wrapS = THREE.RepeatWrapping;
-      this._map3D.wrapT = THREE.RepeatWrapping;
-      this._map3D.needsUpdate = true;
-    }
-
-    // 包裹设置
-    const setup3D = (tex) => {
-      if (tex && tex.isData3DTexture) {
-        tex.wrapR = THREE.ClampToEdgeWrapping;
+    // 包裹设置（DataArrayTexture）
+    const setupArrayTex = (tex) => {
+      if (tex && tex.isDataArrayTexture) {
         tex.wrapS = THREE.RepeatWrapping;
         tex.wrapT = THREE.RepeatWrapping;
         tex.needsUpdate = true;
       }
     };
-    setup3D(this._map3D);
-    setup3D(this._emissiveMap3D);
-    setup3D(this._alphaMap3D);
+    setupArrayTex(this._map3D);
+    setupArrayTex(this._emissiveMap3D);
+    setupArrayTex(this._alphaMap3D);
   }
 
   // --------- 可读写属性（便于外部热更新） ---------
@@ -124,12 +124,13 @@ export default class Building3DStandardMaterial extends THREE.MeshStandardMateri
 
   set map3D(tex) {
     this._map3D = tex;
-    tex.colorSpace = 'srgb';
+    // 根据需要你可以改成 THREE.SRGBColorSpace
+    if (tex && tex.colorSpace !== undefined) tex.colorSpace = 'srgb';
     if (this.userData._u) this.userData._u.uMap3D.value = tex;
-    if (tex && tex.isData3DTexture) {
+
+    if (tex && tex.isDataArrayTexture) {
       this.sliceCount = tex.depth;
       if (this.userData._u) this.userData._u.uSliceCount.value = this.sliceCount;
-      tex.wrapR = THREE.ClampToEdgeWrapping;
       tex.wrapS = THREE.RepeatWrapping;
       tex.wrapT = THREE.RepeatWrapping;
       tex.needsUpdate = true;
@@ -149,10 +150,9 @@ export default class Building3DStandardMaterial extends THREE.MeshStandardMateri
       d.needsUpdate = true;
       this.emissiveMap = d;
     }
-    if (tex && tex.isData3DTexture) {
+    if (tex && tex.isDataArrayTexture) {
       this.wdsliceCount = tex.depth;
       if (this.userData._u) this.userData._u.uWdSliceCount.value = this.wdsliceCount;
-      tex.wrapR = THREE.ClampToEdgeWrapping;
       tex.wrapS = THREE.RepeatWrapping;
       tex.wrapT = THREE.RepeatWrapping;
       tex.needsUpdate = true;
@@ -172,8 +172,7 @@ export default class Building3DStandardMaterial extends THREE.MeshStandardMateri
       d.needsUpdate = true;
       this.alphaMap = d;
     }
-    if (tex && tex.isData3DTexture) {
-      tex.wrapR = THREE.ClampToEdgeWrapping;
+    if (tex && tex.isDataArrayTexture) {
       tex.wrapS = THREE.RepeatWrapping;
       tex.wrapT = THREE.RepeatWrapping;
       tex.needsUpdate = true;
@@ -245,24 +244,16 @@ export default class Building3DStandardMaterial extends THREE.MeshStandardMateri
     // 2) 片元着色器最顶部插入宏/扩展（一定要在任何代码之前）
     const header = `
   #ifdef GL_ES
-  precision highp float;
-  precision highp sampler3D;
+    precision highp float;
+    precision highp sampler2DArray;
   #endif
-  
-  // WebGL2 (GLSL 300 es) 用 texture()
-  // WebGL1 + OES_texture_3D 用 texture3D()
+
   #if __VERSION__ >= 300
-    #define TEX3D texture
+    #define TEX2DARRAY texture
   #else
-    #ifdef GL_OES_texture_3D
-      #extension GL_OES_texture_3D : enable
-      #define TEX3D texture3D
-    #else
-      #error "3D textures require WebGL2 or GL_OES_texture_3D"
-    #endif
+    #error "Texture2DArray requires WebGL2 / GLSL ES 3.00"
   #endif
-  
-  // 避免自定义函数带来的兼容问题
+
   #define SATURATE(x) clamp((x), 0.0, 1.0)
   `;
     shader.fragmentShader = header + shader.fragmentShader;
@@ -286,31 +277,39 @@ export default class Building3DStandardMaterial extends THREE.MeshStandardMateri
         `
       );
 
-    // 工具：计算 z & 2D UV
+    // 工具：计算 layer & 2D UV
     const sliceCode = `
     vec2 uv2d = vMapUv * uUVScale + uUVOffset;
     vec2 wuv2d = vMapUv * uwUVScale + uwUVOffset;
-    float z;
-    float wz;
+    float layer;
+    float wLayer;
+
     if (uZMode == 0) {
-      float idx = vFloor + 0.5 + uZBias;
-      z = idx / max(uSliceCount, 1.0);
-      float widx = vWindowFloor + 0.5 + uZBias;
-      wz = widx / max(uWdSliceCount, 1.0);
+      // floors 作为层索引使用（0 ~ sliceCount-1），可加 bias
+      layer  = vFloor       + uZBias;
+      wLayer = vWindowFloor + uZBias;
     } else {
-      z = vFloor + uZBias;
-      wz = vWindowFloor + uZBias;
+      // floors 归一化 [0,1]，映射到 [0, sliceCount-1]
+      float maxIdx    = max(uSliceCount    - 1.0, 0.0);
+      float maxWdIdx  = max(uWdSliceCount  - 1.0, 0.0);
+      layer  = vFloor       * maxIdx   + uZBias;
+      wLayer = vWindowFloor * maxWdIdx + uZBias;
     }
-    if (uZClamp == 1) z = SATURATE(z);
-    if (uZClamp == 1) wz = SATURATE(wz);
+
+    if (uZClamp == 1) {
+      float maxIdx    = max(uSliceCount    - 1.0, 0.0);
+      float maxWdIdx  = max(uWdSliceCount  - 1.0, 0.0);
+      layer  = clamp(layer,  0.0, maxIdx);
+      wLayer = clamp(wLayer, 0.0, maxWdIdx);
+    }
   `;
 
-    // 4) 片元：声明 3D 纹理与工具（去掉 saturate 函数，改用宏）
+    // 4) 片元：声明 2DArray 纹理与工具
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
         `#include <common>
-         uniform sampler3D uMap3D;
+         uniform sampler2DArray uMap3D;
          uniform float uSliceCount;
          uniform float uWdSliceCount;
          uniform vec2  uUVScale;
@@ -323,29 +322,28 @@ export default class Building3DStandardMaterial extends THREE.MeshStandardMateri
          uniform int   uSRGB;    // bool
          varying float vFloor;
          varying float vWindowFloor;
+
          // sRGB -> 线性（仅颜色体时启用）
          vec3 toLinear(vec3 c){ return pow(c, vec3(2.2)); }
 
-                  // emissive
-         uniform sampler3D uEmissiveMap3D;
-         uniform int       uEmissiveSRGB; // bool
+         // emissive
+         uniform sampler2DArray uEmissiveMap3D;
+         uniform int           uEmissiveSRGB; // bool
 
          // alpha
-         uniform sampler3D uAlphaMap3D;
-         uniform int       uAlphaChannel;
-         uniform float     uAlphaGamma;
-         uniform float     uAlphaCutoff;
+         uniform sampler2DArray uAlphaMap3D;
+         uniform int            uAlphaChannel;
+         uniform float          uAlphaGamma;
+         uniform float          uAlphaCutoff;
         `
       )
       .replace(
         '#include <map_fragment>',
         /* glsl */ `
         #ifdef USE_MAP
-          // 基础 UV（tile/offset）
           ${sliceCode}
-  
-          // 3D 采样（统一用 TEX3D 宏）
-          vec4 sampledDiffuseColor = TEX3D(uMap3D, vec3(uv2d, z));
+          // 2DArray 采样（第三个分量为层 index）
+          vec4 sampledDiffuseColor = TEX2DARRAY(uMap3D, vec3(uv2d, layer));
   
           // 如为 sRGB，转线性以契合 PBR 流程
           if (uSRGB == 1) sampledDiffuseColor.rgb = toLinear(sampledDiffuseColor.rgb);
@@ -355,28 +353,27 @@ export default class Building3DStandardMaterial extends THREE.MeshStandardMateri
         `
       );
 
-    // 替换 emissive 的 <emissivemap_fragment>
+    // emissive：使用同一套 uv2d/wuv2d & layer/wLayer
     shader.fragmentShader = shader.fragmentShader.replace(
       '#include <emissivemap_fragment>',
       /* glsl */ `
       #ifdef USE_EMISSIVEMAP
-        vec3 e = TEX3D(uEmissiveMap3D, vec3(wuv2d, wz)).rgb;
-        // vec3 mockcolor = vec3(uv2d,0.0);
+        // 使用之前在 map_fragment 中计算过的 wuv2d / wLayer
+        vec3 e = TEX2DARRAY(uEmissiveMap3D, vec3(wuv2d, wLayer)).rgb;
         if (uEmissiveSRGB == 1) e = toLinear(e);
-        totalEmissiveRadiance *= e; // 调制 emissive
+        totalEmissiveRadiance *= e;
       #endif
       `
     );
 
-    // 替换 alpha 的 <alphamap_fragment>
+    // alpha：采样 uAlphaMap3D 的同层
     shader.fragmentShader = shader.fragmentShader.replace(
       '#include <alphamap_fragment>',
       /* glsl */ `
       #ifdef USE_ALPHAMAP
-        vec4 a4 = TEX3D(uAlphaMap3D, vec3(uv2d, z));
+        vec4 a4 = TEX2DARRAY(uAlphaMap3D, vec3(uv2d, layer));
         float a = a4[uAlphaChannel];       // 选通道
         a = pow(a, uAlphaGamma);           // 幂曲线
-        // 柔和阈值：小于 cutoff 区域用 smoothstep 塌到 0
         a = smoothstep(uAlphaCutoff, 1.0, a);
         diffuseColor.a *= a;
       #endif
@@ -396,12 +393,12 @@ export default class Building3DStandardMaterial extends THREE.MeshStandardMateri
       this.zClamp,
       this.srgb,
       this.sliceCount,
-      // 版本变化时可手动 bump
-      'v1'
+      'useDataArrayTexture',
+      'v2'
     ].join('|');
   }
 
-  // ------- clone/copy 支持（重要：three 会用到） -------
+  // ------- clone/copy 支持 -------
   copy(source) {
     super.copy(source);
     this.attrName = source.attrName;
@@ -409,6 +406,8 @@ export default class Building3DStandardMaterial extends THREE.MeshStandardMateri
     this.sliceCount = source.sliceCount;
     this.uvScale.copy(source.uvScale);
     this.uvOffset.copy(source.uvOffset);
+    this.wuvScale.copy(source.wuvScale);
+    this.wuvOffset.copy(source.wuvOffset);
     this.zMode = source.zMode;
     this.zBias = source.zBias;
     this.zClamp = source.zClamp;
@@ -419,7 +418,7 @@ export default class Building3DStandardMaterial extends THREE.MeshStandardMateri
     this.alphaGamma = source.alphaGamma;
     this.alphaCutoff = source.alphaCutoff;
 
-    this.map3D = source.map3D; // 触发 setter，更新 uniforms
+    this.map3D = source.map3D;
     this.emissiveMap3D = source.emissiveMap3D;
     this.alphaMap3D = source.alphaMap3D;
     return this;
@@ -429,24 +428,24 @@ export default class Building3DStandardMaterial extends THREE.MeshStandardMateri
     return new this.constructor().copy(this);
   }
 
-  // 可选：导出到 JSON（简化示例）
   toJSON(meta) {
     const data = super.toJSON(meta);
     data.object.attrName = this.attrName;
+    data.object.windowAttrName = this.windowAttrName;
     data.object.sliceCount = this.sliceCount;
     data.object.uvScale = this.uvScale.toArray();
     data.object.uvOffset = this.uvOffset.toArray();
+    data.object.wuvScale = this.wuvScale.toArray();
+    data.object.wuvOffset = this.wuvOffset.toArray();
     data.object.zMode = this.zMode;
     data.object.zBias = this.zBias;
     data.object.zClamp = this.zClamp;
     data.object.srgb = this.srgb;
-    // map3D 的二进制通常不直写 JSON，这里只做占位
 
     data.object.emissiveSRGB = this.emissiveSRGB;
     data.object.alphaChannel = this.alphaChannel;
     data.object.alphaGamma = this.alphaGamma;
     data.object.alphaCutoff = this.alphaCutoff;
-    data.object.forceDefines = this.forceDefines;
 
     return data;
   }

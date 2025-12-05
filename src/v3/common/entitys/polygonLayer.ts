@@ -45,7 +45,7 @@ export class PolygonLayer extends Entity {
   }
 
   onInit(jsonData: any) {
-    this.textureBuilder = new TextureArrayToData3D(useRenderer(), {
+    this.textureBuilder = new TextureArrayToData3D({
       width: 512, // 目标切片宽
       height: 512, // 目标切片高
       fit: 'cover', // cover / containEdge / stretch
