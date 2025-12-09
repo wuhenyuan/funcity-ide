@@ -115,6 +115,7 @@ import { getCityScenesSend } from '@/api/visual';
 import { ElMessage } from 'element-plus';
 import { setMinioUrl } from '@/config';
 import { roleEquitiesMessage } from '@/option/applicationConfig';
+import { openUniqueWindow } from '@/utils/http';
 
 const router = useRouter();
 const store = useStore();
@@ -174,7 +175,9 @@ const showMoreFun = () => {
 };
 
 const handleViews = (params) => {
-  window.open(`${getEnv('VITE_APP_PUBLIC_PATH')}cityView/${params.id}`, '_blank');
+  const url = `${getEnv('VITE_APP_PUBLIC_PATH')}cityView/${params.id}`;
+  const winName = `cityView_${params.id}`;
+  openUniqueWindow(url, winName);
 };
 const handleEdits = (params) => {
   const data = {

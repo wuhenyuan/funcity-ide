@@ -36,6 +36,7 @@
 <script setup>
 import { defineProps, onMounted, reactive, watch } from 'vue';
 import { getActive, deleteStorageAll } from '@/utils/auth';
+import { openUniqueWindow } from '@/utils/http';
 import { useStore } from 'vuex';
 import { ElMessage } from 'element-plus';
 import { useRouter } from 'vue-router';
@@ -63,10 +64,10 @@ const state = reactive({
 const handleCommand = (command) => {
   switch (command) {
     case 'buy':
-      if (VITE_APP_WEBSITE_PAY) window.open(VITE_APP_WEBSITE_PAY);
+      if (VITE_APP_WEBSITE_PAY) openUniqueWindow(VITE_APP_WEBSITE_PAY);
       break;
     case 'order':
-      if (VITE_APP_WEBSITE_ORDER) window.open(VITE_APP_WEBSITE_ORDER);
+      if (VITE_APP_WEBSITE_ORDER) openUniqueWindow(VITE_APP_WEBSITE_ORDER);
       break;
     case 'setting':
       ElMessage.warning('功能完善中...');

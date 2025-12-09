@@ -16,6 +16,7 @@
 </template>
 <script>
 import backgroundBoard from '@/components/backgroundBoard.vue';
+import { openUniqueWindow } from '@/utils/http';
 
 export default {
   components: { backgroundBoard },
@@ -29,7 +30,7 @@ export default {
   },
   methods: {
     onBack() {
-      window.open('https://www.frontop.cloud/show_list.php?id=7', '_self');
+      openUniqueWindow('https://www.frontop.cloud/show_list.php?id=7');
     }
   }
 };

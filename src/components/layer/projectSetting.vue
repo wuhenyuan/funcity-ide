@@ -56,7 +56,7 @@
       <div v-else>
         <el-button
           class="purple watermark-button"
-          @click="window.open(getEnv('VITE_APP_WEBSITE_PAY'))"
+          @click="openUniqueWindow(getEnv('VITE_APP_WEBSITE_PAY'))"
         >
           <span class="iconfont iconfont-qushuiyin fs-12"></span>
           去水印
@@ -102,6 +102,7 @@
 import { onMounted, reactive, watch, defineProps, defineEmits } from 'vue';
 import { useStore } from 'vuex';
 import { round } from 'lodash';
+import { openUniqueWindow } from '@/utils/http';
 
 const perspective = [
   { label: '经度', value: 'longitude', unit: '' },

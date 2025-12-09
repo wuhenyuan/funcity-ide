@@ -172,7 +172,6 @@ export const LineGeojsonRightOptions = {
   minZoom: 0,
   // 图层类型
   renderType: '普通线', // 普通线/3d围栏/管线/od线
-  ftMaterialType: 'ripple',
   style: {
     // 透明度
     opacity: 1,
@@ -219,6 +218,7 @@ export const LineGeojsonRightOptions = {
     random: false
   },
   style_rippleWall: {
+    ftMaterialType: 'ripple',
     // 透明度
     opacity: 0.5,
     // 离地高度

@@ -7,6 +7,8 @@
   </div>
 </template>
 <script>
+import { openUniqueWindow } from '@/utils/http';
+
 const { VITE_APP_WEBSITE_PAY } = getAllEnv();
 export default {
   name: '',
@@ -18,7 +20,7 @@ export default {
   },
   methods: {
     gotoHome() {
-      if (VITE_APP_WEBSITE_PAY) window.open(VITE_APP_WEBSITE_PAY, '_self');
+      if (VITE_APP_WEBSITE_PAY) openUniqueWindow(VITE_APP_WEBSITE_PAY);
     }
   }
 };

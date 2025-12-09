@@ -107,14 +107,6 @@
                     @change="handleChange('crs', state.data)"
                   />
                 </el-form-item>
-                <!-- <el-form-item label="token">
-                  <ft-input
-                    type="textarea"
-                    v-model="state.data.rightSideOptions.token"
-                    placeholder="请输入token"
-                    @change="handleChange('token', state.data.rightSideOptions.token)"
-                  />
-                </el-form-item> -->
               </template>
               <template v-if="state.data.subType === 'wms'">
                 <el-form-item label="url">
@@ -300,7 +292,7 @@
             </el-form-item>
             <el-form-item
               v-if="
-                state.data.subType === 'line' &&
+                state.data.dataType === 'line' &&
                 state.data.rightSideOptions.renderType !== '地下管线'
               "
               label="透明度"
@@ -315,7 +307,7 @@
               />
 
               <ft-slider-input
-                v-if="state.data.subType === 'point'"
+                v-if="state.data.dataType === 'point'"
                 v-model="state.data.rightSideOptions.markerFillOpacity"
                 :min="0"
                 :max="1"
@@ -332,7 +324,7 @@
             </el-form-item>
             <el-form-item
               v-if="
-                state.data.subType === 'line' &&
+                state.data.dataType === 'line' &&
                 state.data.rightSideOptions.renderType !== '地下管线'
               "
               label="离地高度"
@@ -346,7 +338,8 @@
             </el-form-item>
             <el-form-item
               v-if="
-                state.data.subType === 'line' && state.data.rightSideOptions.renderType === '3D围栏'
+                state.data.dataType === 'line' &&
+                state.data.rightSideOptions.renderType === '3D围栏'
               "
               label="高度"
             >
@@ -359,7 +352,8 @@
             </el-form-item>
             <el-form-item
               v-if="
-                state.data.subType === 'line' && state.data.rightSideOptions.renderType === '3D飞线'
+                state.data.dataType === 'line' &&
+                state.data.rightSideOptions.renderType === '3D飞线'
               "
               label="飞线高度"
             >
@@ -372,7 +366,8 @@
             </el-form-item>
             <el-form-item
               v-if="
-                state.data.subType === 'line' && state.data.rightSideOptions.renderType === '3D飞线'
+                state.data.dataType === 'line' &&
+                state.data.rightSideOptions.renderType === '3D飞线'
               "
               label="段数"
             >
@@ -385,7 +380,7 @@
             </el-form-item>
             <el-form-item
               v-if="
-                state.data.subType === 'line' &&
+                state.data.dataType === 'line' &&
                 state.data.rightSideOptions.renderType === '地下管线'
               "
               label="管道类型"
@@ -420,7 +415,7 @@
             </el-form-item>
             <el-form-item
               v-if="
-                state.data.subType === 'line' &&
+                state.data.dataType === 'line' &&
                 state.data.rightSideOptions.renderType === '地下管线'
               "
               label="管线尺寸"
@@ -454,7 +449,7 @@
             </el-form-item>
             <el-form-item
               v-if="
-                state.data.subType === 'line' &&
+                state.data.dataType === 'line' &&
                 state.data.rightSideOptions.renderType === '地下管线'
               "
               label="海拔高度"
@@ -469,7 +464,7 @@
             </el-form-item>
             <el-form-item
               v-if="
-                state.data.subType === 'point' &&
+                state.data.dataType === 'point' &&
                 ['海量点', '常规点', '点聚合'].includes(state.data.rightSideOptions.renderType)
               "
               label="离地高度"
@@ -483,7 +478,7 @@
             </el-form-item>
           </el-collapse-item>
           <el-collapse-item v-if="state.styleConfig" name="效果设置" title="效果设置">
-            <template v-if="state.data.subType === 'line'">
+            <template v-if="state.data.dataType === 'line'">
               <template v-if="state.data.rightSideOptions.renderType === '普通线'">
                 <el-form-item label="颜色填充">
                   <ft-color-picker
@@ -631,7 +626,7 @@
               </template>
               <template v-if="state.data.rightSideOptions.renderType === '3D围栏'">
                 <el-tabs
-                  v-model="state.data.rightSideOptions.ftMaterialType"
+                  v-model="state.data.rightSideOptions.style_rippleWall.ftMaterialType"
                   @tab-change="handleChange('ftMaterialType', state.data.rightSideOptions, _)"
                 >
                   <el-tab-pane label="矢量" name="ripple">
@@ -831,7 +826,7 @@
                 </el-tabs>
               </template>
             </template>
-            <template v-if="state.data.subType === 'point'">
+            <template v-if="state.data.dataType === 'point'">
               <template v-if="state.data.rightSideOptions.renderType === '常规点'">
                 <el-form-item label="图片填充">
                   <div class="upload-box">
@@ -1948,6 +1943,7 @@ import { formatDate } from '@/utils/util';
 import { requireComponent, getUrl } from '@/views/build/components/configuration/index';
 import { strToJson } from '@/funcity/utils/util';
 import { addEventListener } from '@/funcity/core/eventHandle/eventHandle';
+import { openUniqueWindow } from '@/utils/http';
 
 const { VITE_APP_WEBSITE_PAY } = getAllEnv();
 const emit = defineEmits(['changeTemplate']);
@@ -2039,7 +2035,6 @@ const v3ActiveLayerCom = computed(() => {
   } else if (typeArr.includes(type)) {
     name = `${type}Config`;
   }
-  console.log('%c [ name ]-2042', 'font-size:13px; background:#e9aecd; color:#fff2ff;', name);
   return name;
 });
 const dateTypeArr = {
@@ -2048,7 +2043,7 @@ const dateTypeArr = {
   polygon: layerPolygonsDic
 };
 const dataTypeDic = computed(() => {
-  return dateTypeArr[state.data.subType];
+  return dateTypeArr[state.data.subType || state.data.dataType];
 });
 const pointKeys = computed(() => {
   try {
@@ -2106,7 +2101,9 @@ const hanldeIcon = () => {
 };
 // 获取VIP权限
 const getVIPRole = () => {
-  if (VITE_APP_WEBSITE_PAY) window.open(VITE_APP_WEBSITE_PAY);
+  const url = VITE_APP_WEBSITE_PAY;
+  if (!url) return;
+  openUniqueWindow(url);
 };
 onMounted(() => {
   // window.cityMgr.viewer.app.saveConfig = handleChange;
@@ -2143,7 +2140,12 @@ watch(
     state.data = n;
     if (!n.rightSideOptions) return;
     const { rightSideOptions } = state.data;
-    state.styleConfig = rightSideOptions[`${rightSideOptions.renderType}Style`] || null;
+    if (state.data.dataType === 'polygon') {
+      state.styleConfig = rightSideOptions[`${rightSideOptions.renderType}Style`];
+    } else {
+      state.styleConfig = state.data.rightSideOptions?.style || null;
+    }
+    // state.styleConfig = rightSideOptions[`${rightSideOptions.renderType}Style`] || null;
     console.log(
       '%c [ state.styleConfig ]-2145',
       'font-size:13px; background:#4d5431; color:#919875;',

@@ -7,11 +7,11 @@
  * @FilePath: \funcity-ide\src\views\view\index.vue
 -->
 <template>
-  <div class="cityView" ref="cityView">
-    <canvas ref="maptalkcanvas" id="maptalkcanvas" class="maptalks-canvas"></canvas>
+  <div ref="cityView" class="cityView">
+    <canvas id="maptalkcanvas" ref="maptalkcanvas" class="maptalks-canvas"></canvas>
   </div>
   <!-- <mapControl id="mapControl" :targetMap="state.targetMap" :bearing="bearing" :list="state.list" /> -->
-  <div class="mapInfo flex flex-center" v-if="state.mapCenter">
+  <div v-if="state.mapCenter" class="mapInfo flex flex-center">
     <div class="lot">经度：{{ state.mapCenter.center[0] }}</div>
     <div class="lat">纬度：{{ state.mapCenter.center[1] }}</div>
     <div class="pitch">俯仰角：{{ state.mapCenter.pitch.toFixed(2) }}</div>
@@ -26,8 +26,7 @@
 </template>
 
 <script setup>
-/* eslint-disable sonarjs/no-identical-functions */
-import { computed, nextTick, onMounted, ref, reactive, defineProps } from 'vue';
+import { nextTick, onMounted, ref, reactive, defineProps } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { cityScenesQueryById, getCityLayersConfigList } from '@/api/build';
 import { getOpenCity } from '@/api/visual';
@@ -36,7 +35,6 @@ import { useStore } from 'vuex';
 // eslint-disable-next-line import/no-unresolved
 import * as FTCity from 'funcity-ide';
 import { ElMessage } from 'element-plus';
-// eslint-disable-next-line import/no-extraneous-dependencies
 import { Watermark } from 'watermark-js-plus';
 // import mapControl from '../build/components/mapControl.vue';
 // const { ftcity } = window;
@@ -52,9 +50,9 @@ const store = useStore();
 const cityView = ref(null);
 const maptalkcanvas = ref(null);
 // const loadingController = new LoadingController();
-const viewId = computed(() => {
-  return Number(route.params.id) || store.state.active.sceneId;
-});
+// const viewId = computed(() => {
+//   return Number(route.params.id) || store.state.active.sceneId;
+// });
 
 const state = reactive({
   loadingProcess: 0,
@@ -177,6 +175,7 @@ const initData = (res) => {
     return st.name !== '默认状态';
   });
   const resultArr = getDataForParse(showstate.length > 0 ? showstate : statelist);
+  // eslint-disable-next-line sonarjs/no-identical-functions
   state.stateList = resultArr.map((item) => {
     return {
       id: item.tableId,
@@ -228,10 +227,11 @@ onMounted(() => {
       initByEditorId(state.id);
     } else {
       state.isShare = false;
-      if (!viewId) {
+      const id = Number(route.params.id) || store.state.active.sceneId;
+      if (!id) {
         router.push('/');
       } else {
-        initByEditorId(viewId);
+        initByEditorId(id);
       }
     }
   });

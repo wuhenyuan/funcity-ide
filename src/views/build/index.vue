@@ -171,6 +171,7 @@ import {
   LineGeojsonRightOptions,
   PolygonGeojsonRightOptions
 } from '@/funcity/config/default';
+import { openUniqueWindow } from '@/utils/http';
 import { getLayerDataType } from '@/funcity/config';
 import { stepsEditorGuide, stepsCityGuide } from '@/option/guide';
 import { layerMenu, layerList, defaultCityLayer } from '@/option/layerConfig';
@@ -990,18 +991,27 @@ const buildMethod = {
   // 导至大屏
   exportToScrene() {
     const { status, id } = state.cloudData;
+    const url = `${getEnv('VITE_APP_BI_BASE_URL')}/display`;
+    const key = `display_${id}`;
+
     if (status) {
-      window.open(`${getEnv('VITE_APP_BI_BASE_URL')}/display`, '_blank');
-    } else {
-      cityScenePublish(id, true).then((res) => {
-        const { code } = res.data;
-        if (code === 200) {
-          window.open(`${getEnv('VITE_APP_BI_BASE_URL')}/display`, '_blank');
-        } else {
-          ElMessage.error(res.data.message);
-        }
-      });
+      // 已发布，直接打开
+      openUniqueWindow(url, key);
+      return;
     }
+
+    // 未发布，先发布再打开
+    cityScenePublish(id, true)
+      .then(({ data }) => {
+        if (data.code === 200) {
+          openUniqueWindow(url, key);
+        } else {
+          ElMessage.error(data.message);
+        }
+      })
+      .catch(() => {
+        ElMessage.error('操作失败，请稍后重试');
+      });
   }
 };
 // 切换免费效果模板
@@ -1070,7 +1080,10 @@ const handleMenu = async (params) => {
       break;
     case '预览':
       if (store.state.active.viewSaving) handleSaveViewer();
-      window.open(`${getEnv('VITE_APP_PUBLIC_PATH')}cityView/${state.id}`, '_blank');
+      openUniqueWindow(
+        `${getEnv('VITE_APP_PUBLIC_PATH')}cityView/${state.id}`,
+        `cityView_${state.id}`
+      );
       break;
     case '导至大屏':
       notPurchaseArea = state.layers.filter((item) => item.name === 'fun城市');

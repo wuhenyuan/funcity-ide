@@ -66,13 +66,7 @@
           </div>
 
           <!-- 平铺 -->
-          <div
-            v-if="state.revealName === '平铺'"
-            :class="[
-              'main-content vivify fadeInRight',
-              { 'flex flex-wrap flex-row': state.revealName === '平铺' }
-            ]"
-          >
+          <div class="main-content vivify fadeInRight flex flex-wrap flex-row">
             <div
               v-if="roleIncludes('新建')"
               class="main-list"
@@ -174,98 +168,6 @@
                 </div>
               </div>
             </div>
-            <!-- </div> -->
-          </div>
-          <div
-            v-else
-            :class="[
-              'main-content vivify fadeInRight',
-              { 'flex flex-wrap flex-row': state.revealName === '平铺' }
-            ]"
-          >
-            <div class="operation-btns">
-              <el-button class="purple" @click="handleDeleteBatch">
-                <i class="iconfont iconfont-shanchu1"></i>
-                删除
-              </el-button>
-              <!-- <el-button type="purple"><i class="iconfont iconfont-fabu1"></i> 发布</el-button> -->
-            </div>
-            <el-table
-              ref="multipleTableRef"
-              :data="state.list"
-              style="width: 100%"
-              @selection-change="handleSelectionChange"
-            >
-              <el-table-column type="selection" width="55" />
-              <el-table-column prop="name" label="场景名称" width="130" show-overflow-tooltip>
-                <template #default="scope">
-                  <i class="iconfont iconfont-wenjianjia"></i>
-                  {{ scope.row.name }}
-                </template>
-              </el-table-column>
-              <el-table-column
-                prop="createdTime"
-                property="createdTime"
-                label="创建时间"
-                width="130"
-              />
-              <el-table-column
-                prop="updatedTime"
-                property="updatedTime"
-                label="最后打开时间"
-                width="130"
-              />
-              <el-table-column property="size" label="场景分享地址">
-                <template #default="scope">
-                  <div
-                    v-if="scope.row.shareStatus"
-                    class="break-word"
-                    @dblclick="copyText(shareUrl(scope.row.shareCode, 'shareScreen'))"
-                  >
-                    {{ shareUrl(scope.row.shareCode) || '--' }}
-                  </div>
-                </template>
-              </el-table-column>
-              <el-table-column property="size" label="配置发布地址">
-                <template #default="scope">
-                  <div
-                    v-if="scope.row.status"
-                    class="break-word"
-                    @dblclick="copyText(getPublishUrl(scope.row.path))"
-                  >
-                    {{ getPublishUrl(scope.row.path) }}
-                  </div>
-                </template>
-              </el-table-column>
-              <el-table-column property="backgroundUrl" label="图片" width="80">
-                <template #default="scope">
-                  <el-image
-                    v-if="scope.row.thumbnailUrl"
-                    class="list-item-img"
-                    :src="setMinioUrl(scope.row.thumbnailUrl)"
-                    :zoom-rate="1.2"
-                    :max-scale="7"
-                    :min-scale="0.2"
-                    :initial-index="400"
-                    fit="contain"
-                  />
-                </template>
-              </el-table-column>
-              <el-table-column property="status" label="发布状态" width="80">
-                <template #default="scope">
-                  <span :data-status="scope.row.status ? '已发布' : '未发布'">
-                    {{ scope.row.status ? '已发布' : '未发布' }}
-                  </span>
-                </template>
-              </el-table-column>
-              <el-table-column property="shareStatus" label="分享状态" width="80">
-                <template #default="scope">
-                  <span :data-status="scope.row.shareStatus ? '已分享' : '未分享'">
-                    {{ scope.row.shareStatus ? '已分享' : '未分享' }}
-                  </span>
-                </template>
-              </el-table-column>
-            </el-table>
           </div>
           <el-pagination
             :page-size="state.page.size"
@@ -345,19 +247,15 @@ import addScene from '@/components/addScene.vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import ScaleBox from '@/utils/scale';
 // eslint-disable-next-line import/no-cycle
-import {
-  cityScenesCopy,
-  cityScenesList,
-  cityScenesDelete,
-  cityScenesDeleteBatch
-} from '@/api/display';
-import { formatDate, copyText } from '@/utils/util';
+import { cityScenesCopy, cityScenesList, cityScenesDelete } from '@/api/display';
+import { formatDate } from '@/utils/util';
 import { setMinioUrl } from '@/config';
 import { cloneDeep } from 'lodash';
 import ExportComp from '@/views/display/components/export.vue';
 import { roleEquitiesMessage } from '@/option/applicationConfig';
 import paymentDialog from '@/components/layer/paymentDialog.vue';
 import { getNotPurchaseArea } from '@/api/build';
+import { openUniqueWindow } from '@/utils/http';
 import shareScene from './components/shareScene.vue';
 import releaseScene from './components/releaseScene.vue';
 import UserInfoVue from './components/UserInfo.vue';
@@ -402,14 +300,13 @@ const state = reactive({
     { id: '3', label: '创建时间降序' },
     { id: '4', label: '创建时间升序' }
   ],
-  revealName: '平铺',
   projectActive: 1,
   projectList: [
     { id: 1, label: '我的项目' },
     { id: 2, label: '分享' }
   ],
   page: {
-    size: 18,
+    size: 9,
     current: 1,
     stockType: 0,
     name: '',
@@ -432,19 +329,11 @@ const isDev = computed(() => {
   // process.env.VITE_APP_ENV === 'production';
   return false;
 });
-const shareUrl = (shareCode) => {
-  const base = window.location.hash ? `${window.location.origin}/#` : window.location.origin;
-  return shareCode ? `${base}${state.shareBaseUrl}shareScreen/${shareCode}` : null;
-};
 const roleIncludes = (role) => {
   return state.userTree.includes(role);
 };
-// 获取配置发布地址
-const getPublishUrl = (url) => {
-  return `${state.baseUrl}${url}`;
-};
+
 const getList = () => {
-  state.page.size = state.revealName === '平铺' ? 9 : 20;
   const params = cloneDeep(state.page);
   delete params.total;
 
@@ -465,7 +354,7 @@ const handleOrderVisible = (params) => {
 
 // 预览
 const handleViews = (params) => {
-  window.open(`${VITE_APP_PUBLIC_PATH}cityView/${params.id}`, '_blank');
+  openUniqueWindow(`${VITE_APP_PUBLIC_PATH}cityView/${params.id}`, `cityView_${params.id}`);
 };
 // 进入编辑页
 const handleEdits = (params) => {
@@ -503,30 +392,6 @@ const handleDel = (params) => {
       ElMessage.warning('已取消');
     });
 };
-// 批量删除
-const handleDeleteBatch = () => {
-  if (!state.checkedArr) {
-    ElMessage.warning('请勾选需要删除的数据!');
-    return;
-  }
-  ElMessageBox.confirm(`是否确认批量永久删除应用?`, '提示', {
-    cancelButtonText: '取消',
-    confirmButtonText: '确定',
-    type: 'warning'
-  })
-    .then(() => {
-      cityScenesDeleteBatch(state.checkedArr).then((params) => {
-        if (params.data.code === 200) {
-          ElMessage.success('删除成功');
-          getList();
-          state.updateGroup = Date.now();
-        } else ElMessage.error('删除失败');
-      });
-    })
-    .catch(() => {
-      ElMessage.warning('已取消');
-    });
-};
 const isVIPTemp = (params) => {
   const userRole = store.state.active.infoByApplication.userInfo.roleAuthorizationList.find(
     (item) => item.applicationCode === 'City'
@@ -546,7 +411,58 @@ const isVIPTemp = (params) => {
     state.isRelease = true;
   }
 };
-// eslint-disable-next-line sonarjs/cognitive-complexity
+// 复制
+const handleCopy = (params) => {
+  ElMessageBox.confirm(`是否确认复制该应用？`, '提示', {
+    cancelButtonText: '取消',
+    confirmButtonText: '确定',
+    type: 'warning'
+  }).then(() => {
+    const { cityScenesNum = 0 } = store.state.active.infoByApplication;
+    const { total = 0 } = state.page;
+    if (cityScenesNum <= total) {
+      roleEquitiesMessage();
+      return;
+    }
+    cityScenesCopy({
+      ...params,
+      applicationCode: 'City',
+      status: false,
+      hasPassword: false,
+      password: '',
+      shareStatus: false,
+      shareCode: '',
+      hasExpirationTime: false,
+      expirationTime: '',
+      groupId: 0,
+      createdTime: formatDate(),
+      updatedTime: formatDate()
+    }).then((res) => {
+      if (res.data.code === 985) {
+        roleEquitiesMessage();
+      } else {
+        ElMessage.success(res.data.message);
+        state.page.current = 1;
+        getList();
+      }
+    });
+  });
+};
+// 导出
+const handleExort = (params) => {
+  getNotPurchaseArea(params.id, true).then((res) => {
+    const { result, code } = res.data;
+    if (code !== 200) return;
+    if (result.notPurchaseCityArea.length > 0) {
+      state.showPayment = true;
+      state.notPurchaseArea.amount = result.notPurchaseTotalPrice;
+      state.notPurchaseArea.notPurchaseCityArea = result.notPurchaseCityArea;
+    } else {
+      state.exportDialog = true;
+      state.exportCityInfo = { exportCityID: params.id, exportCityName: params.name };
+    }
+  });
+};
 const handleUtils = (params, index, type) => {
   const data = ['分享', '传送', '复制', '导出'];
   if (data.some((item) => item === type) && isDev.value) {
@@ -575,63 +491,14 @@ const handleUtils = (params, index, type) => {
       state.isTransmission = true;
       break;
     case '复制':
-      ElMessageBox.confirm(`是否确认复制该应用？`, '提示', {
-        cancelButtonText: '取消',
-        confirmButtonText: '确定',
-        type: 'warning'
-      }).then(() => {
-        const { cityScenesNum } = store.state.active.infoByApplication;
-        const { total } = state.page;
-        if (cityScenesNum <= total) {
-          roleEquitiesMessage();
-          return;
-        }
-        cityScenesCopy({
-          ...params,
-          applicationCode: 'City',
-          status: false,
-          hasPassword: false,
-          password: '',
-          shareStatus: false,
-          shareCode: '',
-          hasExpirationTime: false,
-          expirationTime: '',
-          groupId: 0,
-          createdTime: formatDate(),
-          updatedTime: formatDate()
-        }).then((res) => {
-          // try {
-          if (res.data.code === 985) {
-            roleEquitiesMessage();
-          } else {
-            ElMessage.success(res.data.message);
-            state.page.current = 1;
-            getList();
-          }
-          // } catch {
-          //   ElMessage.error('复制场景失败！');
-          // }
-        });
-      });
-
+      handleCopy(params);
       break;
     case '修改':
       state.isEdit = true;
       state.showLayerDialog = true;
       break;
     case '导出':
-      getNotPurchaseArea(params.id, true).then((res) => {
-        const { result, code } = res.data;
-        if (code !== 200) return;
-        if (result.notPurchaseCityArea.length > 0) {
-          state.showPayment = true;
-          state.notPurchaseArea.amount = result.notPurchaseTotalPrice;
-          state.notPurchaseArea.notPurchaseCityArea = result.notPurchaseCityArea;
-        } else {
-          state.exportDialog = true;
-          state.exportCityInfo = { exportCityID: params.id, exportCityName: params.name };
-        }
-      });
+      handleExort(params);
       break;
     default:
       break;
@@ -647,9 +514,6 @@ const handleOrderClick = (params) => {
   };
   getList();
   state.timeOrder = params;
-};
-const handleSelectionChange = (params) => {
-  state.checkedArr = params.map((item) => item.id).join(',');
 };
 const handleClickGroup = (params) => {
   state.page.groupId = params.id;
@@ -689,13 +553,7 @@ watch(
   },
   { immediate: true, deep: true }
 );
-watch(
-  () => store.state.active.activeOption,
-  (n) => {
-    state.list.push(n);
-  },
-  { immediate: true, deep: true }
-);
+
 onMounted(async () => {
   nextTick(() => {
     const scale = new ScaleBox({
@@ -709,7 +567,7 @@ onMounted(async () => {
   if (getActive('userInfo')) {
     state.page.userId = getActive('userInfo').id;
   } else {
-    window.open(`${VITE_APP_WEBSITE_HOME}`, '_self');
+    openUniqueWindow(`${VITE_APP_WEBSITE_HOME}`);
   }
   state.list = [];
   store.commit('updateActiveField', {
