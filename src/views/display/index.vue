@@ -320,10 +320,10 @@ const state = reactive({
   list: [],
   userTree: []
 });
-// const userId = computed(() => {
-//   const userInfo = getActive('userInfo');
-//   return userInfo.id;
-// });
+const userId = computed(() => {
+  const userInfo = getActive('userInfo');
+  return userInfo.id;
+});
 // 是否是线上环境(腾讯云、联通云、阿里云)
 const isDev = computed(() => {
   // process.env.VITE_APP_ENV === 'production';
@@ -360,6 +360,7 @@ const handleViews = (params) => {
 const handleEdits = (params) => {
   window.localStorage.setItem('historyCreatTime', new Date().toLocaleString().replaceAll('/', '-'));
   window.sessionStorage.setItem('routePath', `/cityBuild/${params.id}`);
+  window.sessionStorage.setItem('userId', userId.value);
   router.push({ path: `/cityBuild/${params.id}` });
 };
 // 翻页

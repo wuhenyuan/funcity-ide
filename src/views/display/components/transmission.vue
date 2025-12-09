@@ -8,20 +8,17 @@
 
 <template>
   <el-dialog
+    v-model="isVisible"
     title="场景传送"
     custom-class="common-dialog project-dialog transmission-dialog"
     :top="0"
     :width="550"
-    v-model="isVisible"
     :destroy-on-close="true"
     @close="onClose"
   >
     <el-form-item label="需要传送的用户名：">
       <ft-input v-model="state.userName"></ft-input>
     </el-form-item>
-    <!-- <el-form-item label="需要传送的场景状态：">
-      <ft-select :multiple="true" v-model="state.status" :dic="state.statusList"></ft-select>
-    </el-form-item> -->
     <div class="dialog-footer">
       <el-button type="primary" @click="onClose">取消</el-button>
       <el-button type="primary" @click="handleSubmit">确定</el-button>
@@ -30,9 +27,8 @@
 </template>
 
 <script setup>
-import { defineProps, defineEmits, computed, reactive, onMounted } from 'vue';
+import { defineProps, defineEmits, computed, reactive } from 'vue';
 import { getCityScenesSend } from '@/api/visual';
-// import { getCityLayersRelationList } from '@/api/build';
 import { ElMessage } from 'element-plus';
 import { getActive } from '@/utils/auth';
 
@@ -58,25 +54,10 @@ const state = reactive({
 const onClose = () => {
   emits('close');
 };
-// 获取状态列表
-// const getStatusList = () => {
-//   getCityLayersRelationList(props.info.id).then((res) => {
-//     const { result, code } = res.data;
-//     if (code === 200) {
-//       state.statusList = result.map((item) => {
-//         return { label: item.name, value: item.tableId };
-//       });
-//     }
-//   });
-// };
 const handleSubmit = () => {
   if (!state.userName) {
     ElMessage.error('请输入用户名');
-  }
-  // else if (!state.status) {
-  //   ElMessage.error('请选择状态');
-  // }
-  else if (state.userName === getActive('userInfo').userName) {
+  } else if (state.userName === getActive('userInfo').userName) {
     ElMessage.warning('不允许传送给本人!');
   } else {
     const params = {
@@ -84,7 +65,6 @@ const handleSubmit = () => {
       moduleId: props.info.id,
       status: props.info.status,
       applicationCode: 'City'
-      // stateIds: state.status
     };
     getCityScenesSend(params).then((res) => {
       const { message, code } = res.data;
@@ -97,9 +77,6 @@ const handleSubmit = () => {
     });
   }
 };
-onMounted(() => {
-  // getStatusList();
-});
 </script>
 
 <style lang="scss" scoped>

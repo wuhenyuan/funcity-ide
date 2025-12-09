@@ -168,8 +168,7 @@
 <script setup>
 import { computed, defineEmits, defineProps, onBeforeUnmount, reactive, watch } from 'vue';
 import { useStore } from 'vuex';
-import { fileToBase64, getFileUrl, getVideoBase64, readAndUnzip } from '@/utils/file';
-import { getFileType } from '@/utils/util';
+import { fileToBase64, getFileUrl, getVideoBase64, readAndUnzip, getFileType } from '@/utils/file';
 import { minioUploadFile } from '@/api/build';
 import modelImg from '@/assets/images/assets-icon-modal.png';
 import { acceptList, acceptTypeList } from '@/option/config';

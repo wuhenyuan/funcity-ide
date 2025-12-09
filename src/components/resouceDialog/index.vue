@@ -116,8 +116,8 @@
               :url="getUrlKey(item)"
               :name="item.name || item.label"
               :file-name="item.fileName"
-              @click="handleChoose(item)"
               :time="item.updatedTime"
+              @click="handleChoose(item)"
               @dblclick="handleSetModel(item)"
               @handle-copy="handleChangeInfo(item, 'copy')"
               @handle-delete="handleChangeInfo(item, 'delete')"
@@ -158,7 +158,8 @@ import {
   deleteVisualAssetDetail,
   updateVisualAssetsDetail
 } from '@/api/asset';
-import { getFileType, strToJson } from '@/utils/util';
+import { getFileType } from '@/utils/file';
+import { strToJson } from '@/utils/util';
 import { acceptList, acceptName, systemResourceMap } from '@/option/config';
 import uploadResouce from '@/components/resouceDialog/uploadResouce.vue';
 import { ElMessage, ElMessageBox } from 'element-plus';

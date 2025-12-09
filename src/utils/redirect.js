@@ -14,7 +14,6 @@ export function redirectByCode(code) {
     router.replace({
       path,
       query: {
-        // eslint-disable-next-line no-undef
         redirect: router.currentRoute.fullPath
       }
     });

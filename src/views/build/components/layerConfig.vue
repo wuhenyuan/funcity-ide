@@ -2145,13 +2145,11 @@ watch(
     } else {
       state.styleConfig = state.data.rightSideOptions?.style || null;
     }
-    // state.styleConfig = rightSideOptions[`${rightSideOptions.renderType}Style`] || null;
     console.log(
       '%c [ state.styleConfig ]-2145',
       'font-size:13px; background:#4d5431; color:#919875;',
       state.data,
-      state.styleConfig,
-      rightSideOptions
+      state.styleConfig
     );
     state.showZoom = rightSideOptions?.maxZoom >= 0;
     if (state.showZoom) {

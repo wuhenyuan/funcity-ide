@@ -8,16 +8,16 @@
 
 <template>
   <el-dialog
+    v-model="isVisible"
     title="编辑场景"
     custom-class="common-dialog edit-dialog"
     :top="0"
     :width="550"
-    v-model="isVisible"
     :destroy-on-close="true"
     @close="onClose"
   >
     <el-form-item label="分组：" label-width="100">
-      <ft-select :dic="state.groupList" v-model="state.groupId"></ft-select>
+      <ft-select v-model="state.groupId" :dic="state.groupList"></ft-select>
     </el-form-item>
     <el-form-item label="场景名称：" label-width="100">
       <ft-input v-model="state.name"></ft-input
@@ -41,11 +41,9 @@ import {
   watch
 } from 'vue';
 import { formatDate } from '@/utils/util';
-// import { getCityScenesShare } from '@/api/visual';
 import { useStore } from 'vuex';
 import { cityScenesEdit } from '@/api/display';
 import { ElMessage } from 'element-plus';
-// import { ElMessage } from 'element-plus';
 
 const emits = defineEmits(['close']);
 const store = useStore();

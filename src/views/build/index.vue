@@ -924,6 +924,14 @@ const buildMethod = {
       .then((res) => {
         const { code, result } = res.data;
         if (code !== 200) return;
+        if (!result) {
+          ElMessage.error('场景不存在');
+          router.push('/display');
+        }
+        if (getActive('userInfo').id !== result.userId) {
+          ElMessage.error('你没有权限访问该场景');
+          router.push('/display');
+        }
         state.cloudData = result;
         window.localStorage.setItem('historyCreatTime', result.createdTime);
         store.commit('updateActiveField', {

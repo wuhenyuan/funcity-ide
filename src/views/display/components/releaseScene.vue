@@ -7,11 +7,11 @@
  -->
 <template>
   <el-dialog
+    v-model="isVisible"
     title="发布配置"
     custom-class="common-dialog project-dialog share-dialog"
     :top="0"
     :width="550"
-    v-model="isVisible"
     :destroy-on-close="true"
     @close="onClose"
   >
@@ -21,7 +21,7 @@
     </div>
     <template v-if="state.status">
       <div class="list">
-        <el-checkbox label="发布状态" v-model="state.status"></el-checkbox>
+        <el-checkbox v-model="state.status" label="发布状态"></el-checkbox>
       </div>
       <div class="list">
         <div class="list-item">发布地址:</div>
@@ -30,7 +30,7 @@
         </div>
       </div>
     </template>
-    <div class="dialog-footer" v-if="!state.status">
+    <div v-if="!state.status" class="dialog-footer">
       <el-button type="primary" @click="handleRelease(true)">配置发布</el-button>
     </div>
   </el-dialog>

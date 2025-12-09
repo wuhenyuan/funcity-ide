@@ -75,8 +75,7 @@
 
 <script setup>
 import { defineProps, reactive, watch, defineEmits, ref, nextTick } from 'vue';
-import { getFileUrl, getVideoBase64 } from '@/utils/file';
-import { getFileType } from '@/utils/util';
+import { getFileUrl, getVideoBase64, getFileType } from '@/utils/file';
 import { acceptList } from '@/option/config';
 import { getImageFromHdr } from '@/utils/hdrToImage';
 import { useStore } from 'vuex';

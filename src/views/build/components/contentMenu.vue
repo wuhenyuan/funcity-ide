@@ -9,12 +9,12 @@
 <template>
   <div class="content-menu" :style="menuStyle">
     <div
-      :class="['menu-list', { disabled: item.disabled }]"
       v-for="item in state.menuList"
       :key="item.id"
+      :class="['menu-list', { disabled: item.disabled }]"
       @click="handleClick(item)"
     >
-      <span :class="`iconfont fs-12 ${item.icon}`" v-if="item.icon"></span>
+      <span v-if="item.icon" :class="`iconfont fs-12 ${item.icon}`"></span>
       {{ item.label }}
     </div>
   </div>

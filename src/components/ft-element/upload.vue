@@ -99,7 +99,7 @@ import { vectorUploadFile } from '@/api/build';
 import { setMinioUrl } from '@/config';
 import { getImageFromHdr } from '@/utils/hdrToImage';
 import resouceDialog from '@/components/resouceDialog/index.vue';
-import { getFileType } from '@/utils/util';
+import { getFileType } from '@/utils/file';
 import { useStore } from 'vuex';
 import { ElMessage } from 'element-plus';
 import { acceptList } from '@/option/config';

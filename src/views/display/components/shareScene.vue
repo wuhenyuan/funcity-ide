@@ -7,11 +7,11 @@
 -->
 <template>
   <el-dialog
+    v-model="isVisible"
     title="场景分享详情"
     custom-class="common-dialog project-dialog share-dialog"
     :top="0"
     :width="550"
-    v-model="isVisible"
     :destroy-on-close="true"
     @close="onClose"
   >
@@ -26,8 +26,8 @@
     <div v-show="state.status && state.url">
       <div class="list">
         <el-checkbox
-          label="分享状态"
           v-model="state.status"
+          label="分享状态"
           @change="CityScenesShare"
         ></el-checkbox>
       </div>
@@ -41,33 +41,30 @@
     <!-- 场景未分享 -->
     <div class="list">
       <el-checkbox
-        label="加密分享"
         v-model="state.hasPassword"
+        label="加密分享"
         @change="CityScenesShare"
       ></el-checkbox>
     </div>
-    <div class="list" v-if="state.status && state.hasPassword">
+    <div v-if="state.status && state.hasPassword" class="list">
       <div class="list-item">密码：</div>
       <div class="list-value flex flex-align-center">
         <ft-input v-model="state.password"></ft-input>
-        <div class="change-password" @click="CityScenesShare">
-          重置密码
-          <!-- <i class="iconfont iconfont-shuaxin"></i> -->
-        </div>
+        <div class="change-password" @click="CityScenesShare">重置密码</div>
       </div>
     </div>
     <div class="list">
       <el-checkbox
-        label="设置分享截止时间"
         v-model="state.hasExpirationTime"
+        label="设置分享截止时间"
         @change="dateChange"
       ></el-checkbox>
     </div>
-    <div class="list" v-if="state.hasExpirationTime">
+    <div v-if="state.hasExpirationTime" class="list">
       <div class="list-item">有效期至</div>
       <el-date-picker
-        placeholder="不选默认永久"
         v-model="state.expirationTime"
+        placeholder="不选默认永久"
         type="datetime"
         :format="state.pickerOptions.datetimeFormat"
         :value-format="state.pickerOptions.datetimeFormat"
@@ -77,7 +74,7 @@
       />
     </div>
 
-    <div class="dialog-footer" v-if="!state.status">
+    <div v-if="!state.status" class="dialog-footer">
       <el-button type="primary" @click="handleSubmit">分享场景</el-button>
     </div>
   </el-dialog>

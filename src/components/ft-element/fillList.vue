@@ -24,7 +24,7 @@
       v-model="state.visible"
       title="设置样式"
       class="collClassify"
-      width="290"
+      width="326"
       :append-to-body="false"
       :before-close="dialogBeforeClose"
       :close-on-click-modal="false"

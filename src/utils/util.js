@@ -8,7 +8,7 @@
  * @FilePath: \funcity-ide\src\utils\util.js
  */
 import { ElMessage } from 'element-plus';
-import { ceil, cloneDeep, round } from 'lodash';
+import { cloneDeep, round } from 'lodash';
 
 /**
  * Returns an object with the current year, month, date, hour, minute, second, week, and time difference to the next hour.
@@ -59,15 +59,6 @@ export const formatDate = (format = 'YYYY-MM-DD HH:mm:ss', time = Date.now()) =>
 
   return Object.entries(replaceMap).reduce((acc, [key, value]) => acc.replace(key, value), format);
 };
-
-// 取数组平均值
-export function getAvgOfArray(arr) {
-  let sum = 0;
-  arr.forEach((val) => {
-    sum += val;
-  });
-  return ceil(sum / arr.length, 1);
-}
 
 export const getDateTimeToString = () => {
   const date_ = new Date();
@@ -127,37 +118,6 @@ export function getMaxVal(res, val) {
   );
 }
 
-// 获取总和
-export function getReduce(res, val) {
-  return res.reduce((total, b) => {
-    return Number(total) + Number(b[val] || b);
-  }, 0);
-}
-
-/**
- * 输入text 限制每行显示多少字
- * @param {String} data 文字内容
- * @param {Number} num 限制一行显示多少字
- * @returns
- */
-export function limitTextInLine(text, maxCharsPerLine) {
-  let limitedText = '';
-  const textLength = text.length;
-  const numLines = Math.ceil(textLength / maxCharsPerLine);
-
-  for (let lineIndex = 0; lineIndex < numLines; lineIndex += 1) {
-    const startIndex = lineIndex * maxCharsPerLine;
-    const endIndex = startIndex + maxCharsPerLine;
-    const line =
-      lineIndex === numLines - 1
-        ? text.substring(startIndex)
-        : `${text.substring(startIndex, endIndex)}\n`;
-    limitedText += line;
-  }
-
-  return limitedText;
-}
-
 export function aseSort(data, val) {
   return data.sort((a, b) => {
     return val ? a[val] - b[val] : a - b;
@@ -169,13 +129,6 @@ export function descSort(data, val) {
   return data.sort((a, b) => {
     return val ? b[val] - a[val] : b - a;
   });
-}
-
-// 数组指定位排序
-export function moveSort(arr, fromIndex, toIndex) {
-  const element = arr.splice(fromIndex, 1)[0];
-  arr.splice(toIndex, 0, element);
-  return arr;
 }
 
 export function uuid(hasHyphen) {
@@ -229,26 +182,6 @@ export const decode = (base64) => {
   // 编码转字符串(对base64转编码)
   return decodeURI(atob(base64));
 };
-
-// 中文提取
-export const getChinese = (res) => {
-  return res.match(/[\u4e00-\u9fa5]/g).join('');
-};
-// 提取数字,并保留小数点后几位
-export const getNumber = (res, i = 1) => {
-  // 首先提取数字
-  const num = parseFloat(res);
-  return ceil(num, i) || 0;
-};
-
-// 获取最大值、最小值 及其下标
-export const getIndexMAx = (res, alias) => {
-  const arr = alias ? res.map((item) => Number(item[alias])) : res;
-  const maxNum = Math.max(...arr);
-  const minNum = Math.min(...arr);
-  const [maxIndex, minIndex] = [arr.indexOf(maxNum), arr.indexOf(minNum)];
-  return { maxNum, minNum, maxIndex, minIndex };
-};
 // 向上十位数取整数值 eg：87=》100
 export const getRound = (res) => {
   return round(res, -2);
@@ -258,13 +191,7 @@ export const getRound = (res) => {
 export const trim = (str) => {
   return str.replace(/^\s+|\s+$/g, '');
 };
-// 获取文件格式
-export const getFileType = (res) => {
-  if (!res || typeof res !== 'string') return null;
-  const regex = /\.(\w+)$/;
-  const match = res.match(regex);
-  return match ? match[1] : null;
-};
+
 // 字符串转json
 export const strToJson = (str) => {
   const a1 = str.replace('[', '').replace(']', '');
@@ -279,11 +206,7 @@ export const isLastFourDigitsZero = (res) => {
   const regex = /^(\d+)0{4}$/;
   return regex.test(res);
 };
-// 获取文件名
-export const getFileName = (filePath) => {
-  const fileNameRegex = /[^\\/]*$/;
-  return filePath.match(fileNameRegex)[0];
-};
+
 /**
  * @abstract 合并数据
  * @param {*} 默认数据 最新数据
@@ -320,7 +243,7 @@ export const mergeData = (data1, data2) => {
 export const hasOwn = (obj, keyName) => {
   return Object.prototype.hasOwnProperty.call(obj, keyName);
 };
-// 写一段复制文本代码
+// 复制文本
 export const copyText = (text) => {
   const oInput = document.createElement('input');
   oInput.value = text;
@@ -372,4 +295,9 @@ export const handleFunction = (fun) => {
       };
     }
   }
+};
+// 验证地址有效性
+export const getDataAfterSlash = (str) => {
+  const match = str?.match(/\/([^\s]+)/);
+  return match ? match[1] : null;
 };

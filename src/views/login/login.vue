@@ -1,24 +1,24 @@
 <template>
-  <div class="login" ref="login">
+  <div ref="login" class="login">
     <video src="@img/login/login-bg.webm" autoplay loop muted class="login-bg"></video>
     <div class="login-header">
       <img class="logo-image" src="@img/frontop_logo.png" fit="contain" />
       <span class="logo-name"> {{ state.systemName }} </span>
     </div>
-    <div class="login-layout" ref="loginBox">
+    <div ref="loginBox" class="login-layout">
       <!-- 注册 -->
-      <registerVue @change="state.btnState = ''" v-if="state.btnState === 'register'"></registerVue>
+      <registerVue v-if="state.btnState === 'register'" @change="state.btnState = ''"></registerVue>
       <!-- 忘记密码 -->
       <forgetPassword
-        @change="state.btnState = ''"
         v-else-if="state.btnState === 'forget'"
+        @change="state.btnState = ''"
       ></forgetPassword>
       <!-- 登录 -->
-      <div class="login-container enter-x-animation" v-else>
+      <div v-else class="login-container enter-x-animation">
         <el-form
+          ref="validateForm"
           :model="loginForm"
           :rules="rules"
-          ref="validateForm"
           label-width="1em"
           class="login-body"
           :hide-required-asterisk="false"
@@ -28,8 +28,8 @@
             <el-input
               v-model="loginForm.username"
               placeholder="请输入用户名称"
-              @keyup.enter="submit"
               suffix-icon="iconfont-yonghu"
+              @keyup.enter="submit"
             >
               <template #prepend>
                 <span class="iconfont iconfont-yonghu el-input__prefix"></span>
@@ -38,23 +38,15 @@
           </el-form-item>
           <el-form-item prop="password">
             <el-input
-              :type="state.passType"
               v-model="loginForm.password"
+              :type="state.passType"
               show-password
               placeholder="请输入密码"
               @keyup.enter.stop="submit"
             >
-              <!-- show-password -->
               <template #prepend>
                 <span class="iconfont iconfont-lock el-input__prefix"></span>
               </template>
-              <!-- <template #suffix>
-                <span
-                  :class="'passwordVisible el-input__suffix iconfont ' + state.passIcon"
-                  v-show="loginForm.password.length"
-                  @click="handlePassword"
-                ></span>
-              </template> -->
             </el-input>
           </el-form-item>
           <div class="flex flex-justify-between">
@@ -99,6 +91,7 @@ import {
   deleteSession,
   getSession
 } from '@/utils/auth';
+import { getDataAfterSlash } from '@/utils/util';
 import { ElLoading, ElMessage } from 'element-plus';
 import registerVue from '@/views/login/register.vue';
 import forgetPassword from '@/views/login/forgetPassword.vue';
@@ -108,7 +101,6 @@ import { cloneDeep, debounce } from 'lodash';
 const store = useStore();
 const route = useRoute();
 const router = useRouter();
-// const loadingController = new LoadingController();
 const state = reactive({
   systemName: 'FunCityIDE平台',
   footerMsg: `©${new Date().getFullYear()} 广州凡拓数字创意科技股份有限公司 版权所有`,
@@ -149,19 +141,14 @@ const changeActive = (info) => {
   loginForm.username = username || '';
   loginForm.password = password || '';
 };
+
 const loginMethod = {
-  // 验证地址有效性
-  getDataAfterSlash(str) {
-    const match = str?.match(/\/([^\s]+)/);
-    return match ? match[1] : null;
-  },
   // 获取角色权益
   getRole() {
     getRoleRight().then((res) => {
       const { result, message, code } = res.data;
       if (code === 200) {
         const params = cloneDeep(result);
-        // delete params.userInfo;
         store.commit('updateActiveField', {
           fields: ['infoByApplication'],
           values: [params]
@@ -171,7 +158,10 @@ const loginMethod = {
           redirect && redirect !== '/' && !redirect?.includes('login') ? redirect : '/display';
         // 增加登录后跳转回原地址
         const routePath = getSession('routePath');
-        router.push({ path: loginMethod.getDataAfterSlash(routePath) ? routePath : setPath });
+        const userId = getSession('userId');
+        if (getDataAfterSlash(routePath) && userId === params.userInfo.id) {
+          router.push({ path: routePath });
+        } else router.push({ path: setPath });
         state.loadingInstance.close();
       } else if (code === 983) {
         router.push({ path: '/expired' });
@@ -232,8 +222,7 @@ onMounted(() => {
   nextTick(() => {
     window.localStorage.removeItem('hotCity');
     window.loading.hideLoading();
-    const isRemember = getActive('formInfo');
-    if (isRemember === 'rememberActive') {
+    if (getActive('formInfo') === 'rememberActive') {
       state.rememberActive = true;
       changeActive(JSON.parse(Decrypt(getActive('publishInfo'))));
     }
@@ -241,7 +230,6 @@ onMounted(() => {
 });
 </script>
 <style lang="scss" scoped>
-$assets: '@img';
 .login {
   height: 100%;
   color: #f0eaff;
@@ -261,7 +249,7 @@ $assets: '@img';
     top: 0;
     width: 100%;
     height: 64px;
-    background: url($assets + '/bg/data_top_bg.png') no-repeat;
+    background: url('@img/bg/data_top_bg.png') no-repeat;
     background-size: 100% 100%;
     text-align: left;
     .logo-name,
