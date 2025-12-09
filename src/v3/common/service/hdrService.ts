@@ -64,7 +64,7 @@ export class HdrService extends Service {
           });
           const envMap = this.cubeRenderTarget.texture;
           scene.envMap = envMap;
-          HdrService.testHdr(envMap, scene);
+          // HdrService.testHdr(envMap, scene);
           scene.traverse((mes) => {
             if (mes.layertype === 'modelLayer' || mes.name === '水系') {
               mes.material.envMap = envMap;

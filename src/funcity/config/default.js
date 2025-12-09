@@ -168,6 +168,8 @@ export const defaultStyle = {
 export const LineGeojsonRightOptions = {
   // 多级设置 区间
   // zoomId: '0-22',
+  layerType: 'geojsonlayer',
+  subType: 'line',
   maxZoom: 22,
   minZoom: 0,
   // 图层类型
@@ -287,6 +289,8 @@ const pointImageUrl =
 export const PointGeojsonRightOptions = {
   // 多级设置 区间
   // zoomId: '0-22',
+  layerType: 'geojsonlayer',
+  subType: 'point',
   maxZoom: 22,
   minZoom: 0,
   // 图层类型

@@ -6,7 +6,7 @@
  * @FilePath: \funcity-ide\src\v3\common\entitys\pointLayer.ts
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
-
+import * as maptalks from 'maptalks-gl';
 import { Entity } from '../../core/entity';
 import { setClassName } from '../../core/classDB';
 import { getClassnameByType } from '../../utils/index';
@@ -23,7 +23,7 @@ import {
   SparkPointComponent
 } from '../components';
 import { useLoadingTrackerService, LoadingTrackerService } from '../../core/plugins/loadingTracker';
-
+import { computeLineExtent } from '../components/LineComponent/lineUtils/LineUtils.js';
 export interface PointInitData {
   geojson: any;
   config: any;
@@ -59,9 +59,10 @@ export class PointLayer extends Entity {
     setClassName(this, getClassnameByType('geojsonLayer', 'point'));
   }
   /** 外部通过 _setInitData 传进来的原始配置 */
-  private _cfg?: { url?: string; data?: any; [k: string]: any };
+  private _cfg?: { url?: string; data?: any;[k: string]: any };
   private _geojson: any | null = null;
   private _sub?: { dispose: () => void };
+  public extent: maptalks.Extent | null = null;
   async onInit(jsonData: any) {
     this._cfg = jsonData;
     this.loadingTracker.reportProgress(this._cfg?.id, 10, 100);
@@ -74,6 +75,8 @@ export class PointLayer extends Entity {
       const encRes = resourceLoader.load(url, ResourceCtor);
       const geojson = await encRes.instance();
       this._geojson = geojson;
+      const geojsonGeo = maptalks.GeoJSON.toGeometry(geojson)
+      this.extent = computeLineExtent(geojsonGeo);
     } catch (error) {
       console.error('处理文件时发生错误:', error);
       this._geojson = null; // 失败时清空
@@ -85,6 +88,23 @@ export class PointLayer extends Entity {
 
   async onStart() {
     // 启动逻辑
+  }
+  public getExtent() {
+    if (this.extent) {
+      return this.extent;
+    }
+    const components = this.getComponents();
+    for (const comp of components) {
+      const layer = (comp as any).layer;
+      if (layer && typeof layer.getExtent === 'function') {
+        const layerExtent = layer.getExtent();
+        if (layerExtent) {
+          this.extent = layerExtent;
+          return this.extent;
+        }
+      }
+    }
+    return null;
   }
   private _createPoint(geojson: any, jsonData: any) {
     const { renderType } = jsonData.rightSideOptions;

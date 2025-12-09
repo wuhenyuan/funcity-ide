@@ -2,14 +2,13 @@
  * @Author: hebaodan 2936408361@qq.com
  * @Date: 2025-11-03 17:12:30
  * @LastEditors: hebaodan 2936408361@qq.com
- * @LastEditTime: 2025-11-11 16:29:10
+ * @LastEditTime: 2025-12-09 16:16:10
  * @FilePath: \funcity-ide\src\v3\common\components\PointComponent\NormalPointComponent.ts
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
 import { PointLayer } from 'maptalks-gl';
 import { EntityComponent } from '../../../core/component'
 import * as maptalks from 'maptalks-gl';
-import { setMinioUrl } from '../../../core/resource/utils/setMinioUrl'
 import { useMaptalks } from '../../../core/plugins/index';
 // RGBA，0~1 的归一化颜色
 export type RGBA = [number, number, number, number];
@@ -44,6 +43,8 @@ export class NormalPointComponent extends EntityComponent {
     private _markerWidth: any = null;
     private _markerHeight: any = null;
     private _dataProps: any = null;
+    public map: any = null;
+    public layer: any = null;
     constructor(private initData: any) {
         super();
         console.log('我是海量点NormalPointComponent')
@@ -53,10 +54,23 @@ export class NormalPointComponent extends EntityComponent {
         this._create(this._config, this._options)
     }
 
-    onStart(): void { }
+    onStart(): void {
+        // 尝试从 layer 获取 extent 并设置到 Entity 上
+        if (this.entity && this.layer) {
+            try {
+                const layerExtent = this.layer.getExtent();
+                if (layerExtent && (this.entity as any).extent === null) {
+                    (this.entity as any).extent = layerExtent;
+                }
+            } catch (error) {
+                // layer 的 extent 可能还未准备好，忽略错误
+                console.debug('NormalPointComponent: layer extent not ready yet', error);
+            }
+        }
+    }
     private _create(config: any, options: any) {
         console.log("log ~ NormalPointComponent.ts:24 ~ NormalPointComponent ~ _create ~ config: any, options: any:", config, options)
-        const map: any = useMaptalks()
+        this.map = useMaptalks()
         const { rightSideOptions } = config;
         const layer: any = new PointLayer(config.id, {
             minZoom: rightSideOptions.minZoom,
@@ -64,6 +78,7 @@ export class NormalPointComponent extends EntityComponent {
             visible: config.enable,
             zIndex: 1001
         });
+        this.layer = layer;
         const style = rightSideOptions.style[rightSideOptions.ftMarkerType];
         const symbol = this.setFtSymbol(style);
         symbol.markerFillOpacity = rightSideOptions.markerFillOpacity;
@@ -89,8 +104,9 @@ export class NormalPointComponent extends EntityComponent {
         this._markerHeight = symbol.markerHeight;
         layer.onConfig({ altitude: rightSideOptions.altitude });
         const markerList = maptalks.GeoJSON.toGeometry(options);
-        this._dataProps = Object.keys(markerList[0].properties);
-        markerList.forEach((marker: any) => {
+        const markers = Array.isArray(markerList) ? markerList : [markerList];
+        this._dataProps = Object.keys(markers[0].properties);
+        markers.forEach((marker: any) => {
             marker
                 .on('mouseenter', (e) => {
                     const { target } = e;
@@ -116,14 +132,21 @@ export class NormalPointComponent extends EntityComponent {
         });
         // eslint-disable-next-line sonarjs/no-identical-functions
         layer.on('renderercreate', () => {
+            // 将 layer 的 extent 设置到 Entity 上
+            if (this.entity && (this.entity as any).extent === null) {
+                const layerExtent = layer.getExtent();
+                if (layerExtent) {
+                    (this.entity as any).extent = layerExtent;
+                }
+            }
             if (!options.isinit) {
-                map.fitExtent(layer.getExtent());
+                this.map.fitExtent(layer.getExtent());
             }
         });
         if (style.fitView) {
             this.fitView(layer, style.fitView);
         }
-        layer.addTo(map.getLayer('group'));
+        layer.addTo(this.map.getLayer('group'));
         return layer;
     }
     setFtSymbol(symbol: any) {
