@@ -9,7 +9,7 @@ export const layerHandleServiceCommands: CommandDefinition[] = [
     description: '新增城市图层',
     parameters: [{ name: 'cityLayers', required: true, description: '图层配置' }],
     execute: async (engine: Engine, cityLayers: any) => {
-      const service = engine.getService('layerhandler');
+      const service = engine.getService<LayerHandleService>('layerhandler');
       if (!service) {
         throw new Error(`服务 'layerhandler' 未找到`);
       }
@@ -22,7 +22,7 @@ export const layerHandleServiceCommands: CommandDefinition[] = [
     description: '新增图层',
     parameters: [{ name: 'lyrcfg', required: true, description: '图层配置' }],
     execute: async (engine: Engine, lyrcfg: any) => {
-      const service = engine.getService('layerhandler');
+      const service = engine.getService<LayerHandleService>('layerhandler');
       if (!service) {
         throw new Error(`服务 'layerhandler' 未找到`);
       }
@@ -36,8 +36,10 @@ export const layerHandleServiceCommands: CommandDefinition[] = [
     description: '删除图层',
     parameters: [{ name: 'layers', required: true, description: '图层列表' }],
     execute: async (engine: Engine, layers: any) => {
-      const service = engine.getService('layerhandler');
-
+      const service = engine.getService<LayerHandleService>('layerhandler');
+      if (!service) {
+        throw new Error(`服务 'layerhandler' 未找到`);
+      }
       service.removeLayers(layers);
       return `图层已经删除完成`;
     }

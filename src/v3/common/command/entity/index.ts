@@ -14,15 +14,27 @@ export const entityCommands: CommandDefinition[] = [
     ],
     execute: async (engine: Engine, entityId: string, visible: boolean) => {
       const entity = engine.getEntityById(entityId);
+      console.log('[ setEntityVisitable ] >', entity)
       if (!entity) {
         throw new Error(`实体'${entityId}'未找到`);
       }
+      
+      // 设置 Entity 的 visible 属性
       if (entity.setVisible) {
         entity.setVisible(visible);
       } else {
         entity.visible = visible;
       }
-      // entity.setVisible(true);
+      
+      // 尝试调用组件的 toggle 方法（如果组件支持）
+      // 这样可以确保 maptalks 图层也能正确响应可见性变化
+      const components = entity.getComponents();
+      for (const component of components) {
+        if (component && typeof (component as any).toggle === 'function') {
+          (component as any).toggle(visible);
+        }
+      }
+      
       return `Entity '${entityId}' setVisible to '${visible}'`;
     }
   }),

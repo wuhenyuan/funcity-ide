@@ -2,7 +2,7 @@
  * @Author: hebaodan 2936408361@qq.com
  * @Date: 2025-10-29 17:19:57
  * @LastEditors: hebaodan 2936408361@qq.com
- * @LastEditTime: 2025-11-11 14:54:10
+ * @LastEditTime: 2025-12-10 11:14:54
  * @FilePath: \funcity-ide\src\v3\common\service\layerHandleService.ts
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -134,14 +134,20 @@ export class LayerHandleService extends Service {
   }
 
   remove(layer: any) {
+
     const engine = useEngine();
     const entity = engine.getEntityById(layer.id);
+
     if (entity) {
       // if(layer.layerType === 'earthLayer') {
       //   useEarth().remove(entity);
       // }else{
-      entity.parent.remove(entity);
+      // 调用 dispose() 方法，这会触发组件的 onDispose() 并清理所有资源
+
+      entity.dispose();
       // }
+    } else {
+      console.warn('LayerHandleService.remove: 未找到实体，ID:', layer.id);
     }
     this.layers.delete(layer.id);
   }

@@ -1,8 +1,8 @@
 /*
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2025-11-26 20:38:48
- * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2025-11-27 10:09:21
+ * @LastEditors: hebaodan 2936408361@qq.com
+ * @LastEditTime: 2025-12-10 11:05:33
  * @FilePath: \funcity-ide\src\v3\core\engine.ts
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -165,7 +165,7 @@ export class Engine {
   get pluginsManager() {
     return this._pluginManager;
   }
-  
+
   get context() {
     // @ts-ignore
     return this.root.metadata.__Context__
@@ -512,7 +512,7 @@ export class Engine {
     return this._commandManager.getProxy();
   }
 
-  getEntityById(entityId: string): Entity | undefined {
+  getEntityById(entityId: string | number): Entity | undefined {
     let foundEntity: Entity | undefined = undefined;
     this.forEachEntity((entity) => {
       if (entity.userData.id === Number(entityId)) {
