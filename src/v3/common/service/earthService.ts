@@ -160,7 +160,9 @@ export class EarthService extends Service {
     if (nextState === 'tile') {
       useEngine().getService('atmoisphere').lightingService.sky.layers.disable(10);
       useEngine().getService('atmoisphere').lightingService.sky.layers.enable(0);
-      useEngine().getService('atmoisphere').toneMappingExposure = 7.8;
+      const atmosphereService = useEngine().getService('atmoisphere') as any;
+      const tileExposure = atmosphereService?.options?.atmosphere?.toneMappingExposure ?? 7.8;
+      atmosphereService.toneMappingExposure = tileExposure;
       // 打开大气
       // this.viewer.funcity.envManager.skyCloud.enabled = true;
 
