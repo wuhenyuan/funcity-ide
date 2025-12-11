@@ -312,7 +312,7 @@
                 :dic="toneMappingMode"
                 @change="
                   handleChange(
-                    'atmosphere',
+                    'sky',
                     'updateAtmosphereOption',
                     'toneMappingMode',
                     state.sceneData.sky.atmosphere.toneMappingMode,
@@ -331,7 +331,7 @@
                 show-input
                 @change="
                   handleChange(
-                    'atmosphere',
+                    'sky',
                     'updateAtmosphereOption',
                     'toneMappingExposure',
                     state.sceneData.sky.atmosphere.toneMappingExposure,
@@ -352,7 +352,7 @@
                 show-input
                 @change="
                   handleChange(
-                    'atmosphere',
+                    'sky',
                     'updateAtmosphereOption',
                     'dayOfYear',
                     state.sceneData.sky.atmosphere.dayOfYear,
@@ -371,7 +371,7 @@
                 show-input
                 @change="
                   handleChange(
-                    'atmosphere',
+                    'sky',
                     'updateAtmosphereOption',
                     'timeOfDay',
                     state.sceneData.sky.atmosphere.timeOfDay,
@@ -388,7 +388,7 @@
             switch-show
             @change="
               handleChange(
-                'atmosphere',
+                'sky',
                 'updateAtmosphereOption',
                 'enabledAnimation',
                 !state.sceneData.sky.atmosphere.enabledAnimation,
@@ -406,7 +406,7 @@
                 show-input
                 @change="
                   handleChange(
-                    'atmosphere',
+                    'sky',
                     'updateAtmosphereOption',
                     'speed',
                     state.sceneData.sky.atmosphere.speed,
@@ -423,7 +423,7 @@
                 :dic="cloudQualityOptions"
                 @change="
                   handleChange(
-                    'skyCloud',
+                    'sky',
                     'updateCloudsOption',
                     'quality',
                     state.sceneData.sky.atmosphere.skyCloud.quality,
@@ -442,7 +442,7 @@
                 show-input
                 @change="
                   handleChange(
-                    'skyCloud',
+                    'sky',
                     'updateCloudsOption',
                     'coverage',
                     state.sceneData.sky.atmosphere.skyCloud.coverage,
@@ -461,7 +461,7 @@
                 show-input
                 @change="
                   handleChange(
-                    'skyCloud',
+                    'sky',
                     'updateCloudsOption',
                     'speed',
                     state.sceneData.sky.atmosphere.skyCloud.speed,
@@ -480,7 +480,7 @@
                 show-input
                 @change="
                   handleChange(
-                    'skyCloud',
+                    'sky',
                     'updateCloudsOption',
                     'angle',
                     state.sceneData.sky.atmosphere.skyCloud.angle,
@@ -511,7 +511,7 @@
                         v-model="state.sceneData.sky.atmosphere.skyCloud.cloudLayer[index].enabled"
                         @change="
                           handleChange(
-                            `skyCloud`,
+                            `sky`,
                             'updateCloudsOption',
                             `enabled`,
                             state.sceneData.sky.atmosphere.skyCloud.cloudLayer[index].enabled,
@@ -528,7 +528,7 @@
                         disabled
                         @change="
                           handleChange(
-                            `skyCloud`,
+                            `sky`,
                             'updateCloudsOption',
                             'channel',
                             state.sceneData.sky.atmosphere.skyCloud.cloudLayer[index].channel,
@@ -548,7 +548,7 @@
                         show-input
                         @change="
                           handleChange(
-                            `skyCloud`,
+                            `sky`,
                             'updateCloudsOption',
                             'altitude',
                             state.sceneData.sky.atmosphere.skyCloud.cloudLayer[index].altitude,
@@ -568,7 +568,7 @@
                         show-input
                         @change="
                           handleChange(
-                            `skyCloud`,
+                            `sky`,
                             'updateCloudsOption',
                             'height',
                             state.sceneData.sky.atmosphere.skyCloud.cloudLayer[index].height,
@@ -583,7 +583,7 @@
                         v-model="state.sceneData.sky.atmosphere.skyCloud.cloudLayer[index].shadow"
                         @change="
                           handleChange(
-                            `skyCloud`,
+                            `sky`,
                             'updateCloudsOption',
                             'shadow',
                             state.sceneData.sky.atmosphere.skyCloud.cloudLayer[index]
@@ -603,21 +603,14 @@
           <el-form-item label="启用">
             <el-checkbox
               v-model="state.sceneData.sky.skyBox.enable"
-              @change="
-                handleChange('skyBox', 'enable', state.sceneData.sky.skyBox, `天空盒-启用状态`)
-              "
+              @change="handleChange('sky', 'enable', state.sceneData.sky.skyBox, `天空盒-启用状态`)"
             />
           </el-form-item>
           <el-form-item label="背景类型">
             <el-select
               v-model="state.sceneData.sky.skyBox.backgroundType"
               @change="
-                handleChange(
-                  'skyBox',
-                  'backgroundType',
-                  state.sceneData.sky.skyBox,
-                  '天空盒-背景类型'
-                )
+                handleChange('sky', 'backgroundType', state.sceneData.sky.skyBox, '天空盒-背景类型')
               "
             >
               <el-option
@@ -636,7 +629,7 @@
               show-input
               @change="
                 handleChange(
-                  'skyBox',
+                  'sky',
                   'backgroundColor',
                   state.sceneData.sky.skyBox,
                   '天空盒-背景样式'
@@ -654,7 +647,7 @@
                 :system-resouce="[2, 5, 6]"
                 @change="
                   handleChange(
-                    'skyBox',
+                    'sky',
                     'backgroundUrl',
                     state.sceneData.sky.skyBox,
                     '天空盒-背景样式'
@@ -792,23 +785,11 @@ const handleCloudLayerTabClick = (params) => {
 
 // eslint-disable-next-line sonarjs/cognitive-complexity
 const handleChange = (name, func, key, value, historyName, index) => {
-  let result = state[name];
-  // const envData = ref(props.envData);
+  let result = state.sceneData[name];
   if (name === 'lights') {
     result = Object.values(state[name]).map((item) => item);
     console.log('指令更新');
   } else {
-    // 单独处理天空盒图片
-    if (key === 'backgroundUrl') {
-      // const skyUpload = store.state.active.uploadUpdate;
-      // if (skyUpload && skyUpload.dropList.length > 6) {
-      //   ElMessage.error('压缩包内容错误');
-      //   return;
-      // }
-      // envData.value[name].skyboxData.name = skyUpload?.name || '';
-      // envData.value[name].skyboxData.img = skyUpload?.dropList || [];
-      // state.envConfig[name].skyboxData = envData.value[key]?.skyboxData;
-    }
     // 常规处理（大气、云）
     window.cityMgr.viewer.app.engine.command[func].execute(key, value, index);
   }
