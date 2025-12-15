@@ -80,7 +80,7 @@ export class AtmosphereService extends Service {
     }
 
     onInit(engine: any): void {
-        patchMeshStandardMaterial();
+        // patchMeshStandardMaterial();
         this.isAutoUpdateShadow = true;
 
         const [longitude, latitude, height] = AtmosphereService.DefaultCenter;
@@ -103,16 +103,16 @@ export class AtmosphereService extends Service {
         // scene.background = new THREE.Color(0xe94560)
         const loader = new TextureLoader();
         loader.load(
-        BackgroundImg,
-        (tex) => {
-            tex.colorSpace = SRGBColorSpace;
-            scene.background = tex
-            console.log('背景贴图加载成功');
-        },
-        undefined,
-        (err) => {
-            console.error('背景贴图加载失败', err);
-        }
+            BackgroundImg,
+            (tex) => {
+                tex.colorSpace = SRGBColorSpace;
+                scene.background = tex
+                console.log('背景贴图加载成功');
+            },
+            undefined,
+            (err) => {
+                console.error('背景贴图加载失败', err);
+            }
         );
 
         renderer.shadowMap.enabled = true;

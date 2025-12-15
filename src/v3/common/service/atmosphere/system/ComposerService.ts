@@ -59,8 +59,8 @@ export class ComposerService {
     this.clouds.events.addEventListener('change', this.onCloudsChange.bind(this));
 
     this.aerialPerspective.sky = true;
-    this.aerialPerspective.sunLight = true;
-    this.aerialPerspective.skyLight = true;
+    this.aerialPerspective.sunLight = false;
+    this.aerialPerspective.skyLight = false;
     this.aerialPerspective.albedoScale = 1;
 
     this.aerialPerspective.atmosphereScale = 20; // 大气坐标缩放比例

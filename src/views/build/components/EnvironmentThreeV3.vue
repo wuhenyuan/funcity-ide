@@ -712,6 +712,7 @@ const state = reactive({
   ],
   lightActive: 0,
   lightsShow: true,
+  lights: [],
   lightsTabs: '灯光1',
   lightsTabsName: ['灯光1', '灯光2', '灯光3'],
   cloudLayerActive: 0,
@@ -788,7 +789,15 @@ const handleChange = (name, func, key, value, historyName, index) => {
   let result = state.sceneData[name];
   if (name === 'lights') {
     result = Object.values(state[name]).map((item) => item);
-    console.log('指令更新');
+    // 调用灯光更新命令
+    if (window.cityMgr?.viewer?.app?.engine?.command?.updateLightOption) {
+      try {
+        window.cityMgr.viewer.app.engine.command.updateLightOption.execute(func, key);
+      } catch (error) {
+        // eslint-disable-next-line no-console
+        console.error('更新灯光失败:', error);
+      }
+    }
   } else {
     // 常规处理（大气、云）
     window.cityMgr.viewer.app.engine.command[func].execute(key, value, index);
@@ -911,6 +920,25 @@ watch(
         state[item] = env[item];
       });
 
+      // 确保lights是数组
+      if (!Array.isArray(state.lights)) {
+        state.lights = [];
+      }
+
+      // 如果lights数据变化，重置灯光服务
+      if (
+        state.lights &&
+        state.lights.length > 0 &&
+        window.cityMgr?.viewer?.app?.engine?.command?.resetLights
+      ) {
+        try {
+          window.cityMgr.viewer.app.engine.command.resetLights.execute(state.lights);
+        } catch (error) {
+          // eslint-disable-next-line no-console
+          console.error('重置灯光失败:', error);
+        }
+      }
+
       // 确保skyCloud.cloudLayer结构正确
       if (
         state.skyCloud &&
@@ -954,6 +982,10 @@ watch(
 
 onMounted(() => {
   nextTick(() => {
+    // 确保lights是数组
+    if (!Array.isArray(state.lights)) {
+      state.lights = [];
+    }
     state.lightsTabsName = state.lights.map((item) => {
       return `${item.tabsName}`;
     });

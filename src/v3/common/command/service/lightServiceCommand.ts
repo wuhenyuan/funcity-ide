@@ -25,10 +25,10 @@ export const lightServiceCommands: CommandDefinition[] = [
     parameters: [
         { name: 'value', required: true, description: 'LightConfig值' }
     ],
-    execute: async (engine: Engine, key: string, value: any) => {
+    execute: async (engine: Engine, value: any) => {
       const service = engine.getService('lights');
       if (!service) {
-        throw new Error(`服务 'atmoisphere' 未找到`);
+        throw new Error(`服务 'lights' 未找到`);
       }
       service.resetLights(value);
       return `重置灯光服务完成`;
