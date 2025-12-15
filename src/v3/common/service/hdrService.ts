@@ -170,7 +170,7 @@ export class HdrService extends Service {
   }
   static testHdr(envMap: any, scene: any) {
     // const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
-    // scene.add(ambientLight);
+    // scene.add(ambientLight); 
     const geo = new THREE.SphereGeometry(50, 64, 64);
     console.log('envMap', envMap);
     // 2. 材质：高金属 + 低粗糙度 + envMap
@@ -209,25 +209,33 @@ export class HdrService extends Service {
   }
 
   /**
-   * 设置建筑的 HDR 强度
+   * 设置建筑和水的 HDR 强度
    * @param intensity HDR 强度值，范围通常为 0-2
    */
   setBuildingHdrIntensity(intensity: number): void {
     const scene = useScene();
     if (!scene) {
-      console.warn('HdrService: 场景未准备好，无法设置建筑 HDR 强度');
+      console.warn('HdrService: 场景未准备好，无法设置建筑和水系 HDR 强度');
       return;
     }
 
-    let count = 0;
+    let buildingCount = 0;
+    let waterCount = 0;
     scene.traverse((mes: any) => {
-      if (mes.layertype === 'modelLayer' && mes.material) {
+      const isModelLayer = mes.layertype === 'modelLayer';
+      const isWater = mes?.name === '水系';
+
+      if ((isModelLayer || isWater) && mes.material) {
         // 处理单个材质
         if (mes.material && mes.material.envMap) {
           // 如果材质有 envMap，就设置 envMapIntensity（即使之前没有这个属性）
           mes.material.envMapIntensity = intensity;
           mes.material.needsUpdate = true; // 确保材质更新
-          count++;
+          if (isModelLayer) {
+            buildingCount++;
+          } else if (isWater) {
+            waterCount++;
+          }
         }
         // 处理材质数组
         if (Array.isArray(mes.material)) {
@@ -235,13 +243,17 @@ export class HdrService extends Service {
             if (mat && mat.envMap) {
               mat.envMapIntensity = intensity;
               mat.needsUpdate = true; // 确保材质更新
-              count++;
+              if (isModelLayer) {
+                buildingCount++;
+              } else if (isWater) {
+                waterCount++;
+              }
             }
           });
         }
       }
     });
 
-    console.log(`HdrService: 已更新 ${count} 个建筑材质的 HDR 强度为 ${intensity}`);
+    console.log(`HdrService: 已更新 ${buildingCount} 个建筑材质和 ${waterCount} 个水系材质的 HDR 强度为 ${intensity}`);
   }
 }

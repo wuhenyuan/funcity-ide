@@ -24,7 +24,7 @@ export class AtmosphereService extends Service {
     // 子服务  
     private contextService!: AtmosphereContextService;
     private textureService!: TextureLoaderService;
-    private lightingService!: LightingService;
+    public lightingService!: LightingService;
     private cloudsService!: CloudsService;
     private composerService!: ComposerService;
     private starsService!: StarsService;

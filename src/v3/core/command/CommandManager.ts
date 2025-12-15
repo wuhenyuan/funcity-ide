@@ -1,3 +1,11 @@
+/*
+ * @Author: hebaodan 2936408361@qq.com
+ * @Date: 2025-12-11 11:40:14
+ * @LastEditors: hebaodan 2936408361@qq.com
+ * @LastEditTime: 2025-12-15 11:02:46
+ * @FilePath: \funcity-ide\src\v3\core\command\CommandManager.ts
+ * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
+ */
 import { CommandDefinition, ParameterDefinition, CommandProxy } from './types';
 import { Engine } from '../engine';
 
@@ -53,11 +61,15 @@ export class CommandManager {
     // 生成参数描述字符串
     const parameters = this.formatParameters(def.parameters);
 
-    return {
-      parameters,
-      description: def.description,
-      execute: (...args: any[]) => this.execute(def.name, ...args)
-    };
+
+    const commandFunction = (...args: any[]) => this.execute(def.name, ...args);
+
+
+    commandFunction.parameters = parameters;
+    commandFunction.description = def.description;
+    commandFunction.execute = commandFunction;
+
+    return commandFunction as CommandProxy;
   }
 
   private formatParameters(params?: ParameterDefinition[]): string {
