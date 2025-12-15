@@ -7,7 +7,7 @@ import * as maptalks from 'maptalks-gl';
 import * as THREE from 'three';
 import { getGeometriesByOptions } from './utils/GeometryBuilder';
 import Building3DStandardMaterial from '../../material/Building3DStandardMaterial.js';
-
+import { useScene } from '../../../core/plugins/maptalksPlugin.ts';
 import { EntityComponent } from '../../../core/component.ts';
 import { GeoPositionComponent } from '../GeoPositionComponent.ts';
 import { useThreeLayer } from '../../../core/plugins/index.ts';
@@ -57,7 +57,12 @@ class SpaceAreaComponent extends EntityComponent {
     sidemesh.layertype = 'modelLayer'
     this.sidemesh = sidemesh;
     this.mesh?.add(topmesh, sidemesh);
-
+    this.mesh.name = 'building'
+    const scene = useScene()
+    if (scene.envMap) {
+      topmesh.material.envMap = scene.envMap
+      sidemesh.material.envMap = scene.envMap
+    }
     this.entity?.add(this.mesh);
   }
 

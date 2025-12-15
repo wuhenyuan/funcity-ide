@@ -22,19 +22,30 @@ export class HdrService extends Service {
   }
 
   onInit(engine: Engine) {
+    // 在 onInit 中保存配置，但不立即执行
+    // 因为此时场景可能还没有准备好
+  }
+
+  onStart(engine: Engine) {
+    // 在 onStart 中执行，此时场景已经准备好
     this.setThreeHdr(this.config);
   }
 
   setThreeHdr(config: any) {
     const { HDR } = config;
+    console.log('HdrService.setThreeHdr 被调用，配置:', config, 'HDR:', HDR);
 
     const scene = useScene();
-    if (!scene) return;
+    if (!scene) {
+      console.warn('HdrService: 场景未准备好，无法设置 HDR');
+      return;
+    }
     if (scene.envMap) {
       // 释放资源
       scene.envMap.dispose();
     }
     if (!HDR) {
+      console.log('HdrService: HDR 配置为空，清除环境贴图');
       scene.envMap = null;
       // children[0].name
       //   scene.traverse((mes) => {
@@ -52,10 +63,12 @@ export class HdrService extends Service {
     }
     if (isHdr) {
       // 加载HDR环境贴图
+      console.log('HdrService: 开始加载 HDR 文件:', HDR);
       resourceLoader
         .load(HDR, ColorTextureRes)
         .instance()
         .then((texture) => {
+          console.log('HdrService: HDR 文件加载成功:', texture);
           // 获取旋转后的纹理
           this.cubeRenderTarget = this.rotateHdr(useRenderer(), texture, {
             x: -Math.PI / 2,
@@ -66,9 +79,33 @@ export class HdrService extends Service {
           scene.envMap = envMap;
           HdrService.testHdr(envMap, scene);
           scene.traverse((mes) => {
-            if (mes.layertype === 'modelLayer' || mes.name === '水系') {
-              mes.material.envMap = envMap;
-              // mes.position.z = 0.1
+            const isBuildingLayer = mes?.name === 'building';
+            const isModelLayerType = mes?.layertype === 'modelLayer';
+            const isWater = mes?.name === '水系';
+            if (!(isBuildingLayer || isModelLayerType || isWater)) return;
+            if (isBuildingLayer && mes.children && mes.children.length > 0) {
+              mes.children.forEach((child: any) => {
+                if (!child.material) return;
+
+                if (Array.isArray(child.material)) {
+                  child.material.forEach((m: any) => {
+                    if (m) m.envMap = envMap;
+                  });
+                } else {
+                  child.material.envMap = envMap;
+                }
+              });
+            }
+            if (isModelLayerType || isWater) {
+              if (!mes.material) return;
+
+              if (Array.isArray(mes.material)) {
+                mes.material.forEach((m: any) => {
+                  if (m) m.envMap = envMap;
+                });
+              } else {
+                mes.material.envMap = envMap;
+              }
             }
           });
         });
