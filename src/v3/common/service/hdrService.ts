@@ -105,6 +105,21 @@ export class HdrService extends Service {
                 });
               } else {
                 mes.material.envMap = envMap;
+                if (mes.material.envMapIntensity === undefined) {
+                  mes.material.envMapIntensity = 1.0;
+                }
+                mes.material.needsUpdate = true;
+              }
+              if (Array.isArray(mes.material)) {
+                mes.material.forEach((mat: any) => {
+                  if (mat && mat.envMap !== undefined) {
+                    mat.envMap = envMap;
+                    if (mat.envMapIntensity === undefined) {
+                      mat.envMapIntensity = 1.0;
+                    }
+                    mat.needsUpdate = true;
+                  }
+                });
               }
             }
           });
@@ -123,9 +138,31 @@ export class HdrService extends Service {
           });
           const rotatedHDRTexture = this.cubeRenderTarget.texture;
           scene.envMap = rotatedHDRTexture;
-          scene.traverse((mes) => {
+          scene.traverse((mes: any) => {
             if (mes.layertype === 'modelLayer' || mes.name === '水系') {
-              mes.material.envMap = rotatedHDRTexture;
+              if (mes.material) {
+                // 处理单个材质
+                if (mes.material.envMap !== undefined) {
+                  mes.material.envMap = rotatedHDRTexture;
+                  // 如果还没有设置 envMapIntensity，设置默认值 1.0
+                  if (mes.material.envMapIntensity === undefined) {
+                    mes.material.envMapIntensity = 1.0;
+                  }
+                  mes.material.needsUpdate = true;
+                }
+                // 处理材质数组
+                if (Array.isArray(mes.material)) {
+                  mes.material.forEach((mat: any) => {
+                    if (mat && mat.envMap !== undefined) {
+                      mat.envMap = rotatedHDRTexture;
+                      if (mat.envMapIntensity === undefined) {
+                        mat.envMapIntensity = 1.0;
+                      }
+                      mat.needsUpdate = true;
+                    }
+                  });
+                }
+              }
             }
           });
         });
@@ -169,5 +206,42 @@ export class HdrService extends Service {
     hdrScene = null;
     cubeCamera = null;
     return cubeRenderTarget;
+  }
+
+  /**
+   * 设置建筑的 HDR 强度
+   * @param intensity HDR 强度值，范围通常为 0-2
+   */
+  setBuildingHdrIntensity(intensity: number): void {
+    const scene = useScene();
+    if (!scene) {
+      console.warn('HdrService: 场景未准备好，无法设置建筑 HDR 强度');
+      return;
+    }
+
+    let count = 0;
+    scene.traverse((mes: any) => {
+      if (mes.layertype === 'modelLayer' && mes.material) {
+        // 处理单个材质
+        if (mes.material && mes.material.envMap) {
+          // 如果材质有 envMap，就设置 envMapIntensity（即使之前没有这个属性）
+          mes.material.envMapIntensity = intensity;
+          mes.material.needsUpdate = true; // 确保材质更新
+          count++;
+        }
+        // 处理材质数组
+        if (Array.isArray(mes.material)) {
+          mes.material.forEach((mat: any) => {
+            if (mat && mat.envMap) {
+              mat.envMapIntensity = intensity;
+              mat.needsUpdate = true; // 确保材质更新
+              count++;
+            }
+          });
+        }
+      }
+    });
+
+    console.log(`HdrService: 已更新 ${count} 个建筑材质的 HDR 强度为 ${intensity}`);
   }
 }

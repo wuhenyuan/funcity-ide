@@ -96,14 +96,34 @@ export class ModelLayer extends Entity {
 
     const model = scene;
     const envmap = useScene().envMap;
-    model.traverse((obj) => {
+    model.traverse((obj: any) => {
       if (obj.isMesh) {
         obj.layertype = 'modelLayer';
         obj.material.transparent = false;
         obj.material.depthWrite = true;
         obj.material.depthTest = true;
         if (envmap) {
-          obj.material.envMap = envmap;
+          // 处理单个材质
+          if (obj.material && obj.material.envMap !== undefined) {
+            obj.material.envMap = envmap;
+            // 如果还没有设置 envMapIntensity，设置默认值 1.0
+            if (obj.material.envMapIntensity === undefined) {
+              obj.material.envMapIntensity = 1.0;
+            }
+            obj.material.needsUpdate = true;
+          }
+          // 处理材质数组
+          if (Array.isArray(obj.material)) {
+            obj.material.forEach((mat: any) => {
+              if (mat && mat.envMap !== undefined) {
+                mat.envMap = envmap;
+                if (mat.envMapIntensity === undefined) {
+                  mat.envMapIntensity = 1.0;
+                }
+                mat.needsUpdate = true;
+              }
+            });
+          }
           // v.material.envMapRotation.set(0, 0, Math.PI / 2, 'XYZ');
         }
       }
