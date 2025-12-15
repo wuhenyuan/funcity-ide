@@ -39,7 +39,7 @@ export class ModelLayer extends Entity {
   }
   set roPosition(v: Array<number>) {
     this.jsonData.rightSideOptions.position = v;
-    this.ensure(GeoPositionComponent).setCoordinate(this.jsonData.rightSideOptions.position);
+    this.ensure(GeoPositionComponent).setCoordinate(this.jsonData.rightSideOptions.position, v[2])
   }
 
   get roRotation() {
@@ -130,9 +130,9 @@ export class ModelLayer extends Entity {
     }
   }
 
-  onStart() {}
+  onStart() { }
 
-  onTick(deltaTime: number) {}
+  onTick(deltaTime: number) { }
 
   onDispose() {
     (this as any).remove(this.mesh);
