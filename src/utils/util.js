@@ -301,3 +301,12 @@ export const getDataAfterSlash = (str) => {
   const match = str?.match(/\/([^\s]+)/);
   return match ? match[1] : null;
 };
+
+// json转formdata
+export const jsonToFormData = (json) => {
+  const formData = new FormData();
+  Object.keys(json).forEach((key) => {
+    formData.append(key, json[key]);
+  });
+  return formData;
+};

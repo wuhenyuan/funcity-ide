@@ -819,7 +819,7 @@ export default {
       maxPitch: 88.5,
       minExtent: [-180, -90],
       flyTime: 1,
-      zoom: [0, 22],
+      zoom: [3, 22],
       maxExtend: [180, 180]
     }
   }

@@ -139,7 +139,7 @@ const getCameraView = () => {
     if (view.log) return;
     state.mapCenter = view;
     const isChanged =
-      JSON.stringify(state.mapCenter) !== JSON.stringify(props.data.options.viewpoint.roams[0]);
+      JSON.stringify(state.mapCenter) !== JSON.stringify(props.data.viewpoint.roams[0]);
     if (!state.viewSaving && isChanged) {
       emit('saveViewer', state.mapCenter);
     }
@@ -161,7 +161,7 @@ onMounted(() => {
   state.autoSavePic = store.state.active.autoSavePic;
   state.viewSaving = store.state.active.viewSaving;
   state.waterMark = store.state.active.waterMark;
-  const [lockViewPoint] = props.data.options.viewpoint.roams;
+  const [lockViewPoint] = props.data.viewpoint.roams;
   state.mapCenter = lockViewPoint;
 });
 watch(
