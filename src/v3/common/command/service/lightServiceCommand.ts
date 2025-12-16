@@ -37,30 +37,13 @@ export const lightServiceCommands: CommandDefinition[] = [
     }
   }),
   defineCommand({
-    name: 'updateSkyLightIntensity',
-    description: '更新天空光强度',
+    name: 'updateAtmosphereLightIntensity',
+    description: '更新大气光照强度',
     parameters: [
-      { name: 'intensity', required: true, description: '天空光强度值' }
+      { name: 'key', required: true, description: '属性名称：SkyLightIntensity（天空光）或 SunLightIntensity（太阳光）' },
+      { name: 'value', required: true, description: '强度值' }
     ],
-    execute: async (engine: Engine, intensity: number) => {
-      const service = engine.getService('atmoisphere');
-      if (!service) {
-        throw new Error(`服务 'atmoisphere' 未找到`);
-      }
-      if (!service.lightingService) {
-        throw new Error(`光照服务未初始化`);
-      }
-      service.lightingService.skyLight.intensity = intensity;
-      return `天空光强度更新为 '${intensity}'`;
-    }
-  }),
-  defineCommand({
-    name: 'updateSunLightIntensity',
-    description: '更新太阳光强度',
-    parameters: [
-      { name: 'intensity', required: true, description: '太阳光强度值，同时会同步更新HDR环境贴图强度为相同值' }
-    ],
-    execute: async (engine: Engine, intensity: number) => {
+    execute: async (engine: Engine, key: string, value: number) => {
       const service = engine.getService('atmoisphere');
       if (!service) {
         throw new Error(`服务 'atmoisphere' 未找到`);
@@ -69,16 +52,23 @@ export const lightServiceCommands: CommandDefinition[] = [
         throw new Error(`光照服务未初始化`);
       }
 
-      // 更新太阳光强度
-      service.lightingService.sunLight.intensity = intensity;
+      if (key === 'SkyLightIntensity') {
+        service.lightingService.skyLight.intensity = value;
+        return `天空光强度更新为 '${value}'`;
+      } else if (key === 'SunLightIntensity') {
+        // 更新太阳光强度
+        service.lightingService.sunLight.intensity = value;
 
-      // 同步更新HDR环境贴图强度（使用相同的值）
-      const hdrService = engine.getService<HdrService>('hdr');
-      if (hdrService) {
-        hdrService.setBuildingHdrIntensity(intensity);
+        // 同步更新HDR环境贴图强度（使用相同的值）
+        const hdrService = engine.getService<HdrService>('hdr');
+        if (hdrService) {
+          hdrService.setBuildingHdrIntensity(value);
+        }
+
+        return `太阳光强度更新为 '${value}'，HDR环境贴图强度已同步更新为 '${value}'`;
+      } else {
+        throw new Error(`无效的key: '${key}'，支持的值：SkyLightIntensity 或 SunLightIntensity`);
       }
-
-      return `太阳光强度更新为 '${intensity}'，HDR环境贴图强度已同步更新为 '${intensity}'`;
     }
   }),
   defineCommand({
