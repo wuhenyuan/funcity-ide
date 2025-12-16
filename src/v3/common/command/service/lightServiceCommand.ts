@@ -52,10 +52,10 @@ export const lightServiceCommands: CommandDefinition[] = [
         throw new Error(`光照服务未初始化`);
       }
 
-      if (key === 'SkyLightIntensity') {
+      if (key === 'skyLightIntensity') {
         service.lightingService.skyLight.intensity = value;
         return `天空光强度更新为 '${value}'`;
-      } else if (key === 'SunLightIntensity') {
+      } else if (key === 'sunLightIntensity') {
         // 更新太阳光强度
         service.lightingService.sunLight.intensity = value;
         return `太阳光强度更新为 '${value}'`;

@@ -16,6 +16,14 @@ export const sceneForm = [
         resourceType: '3',
         resouceUpload: true,
         showFileList: true
+      },
+      {
+        type: 'slider-input',
+        name: '强度',
+        model: 'intensity',
+        min: 0,
+        max: 10,
+        step: 0.01
       }
     ]
   }

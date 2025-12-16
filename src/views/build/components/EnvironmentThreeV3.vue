@@ -8,296 +8,43 @@
 -->
 <template>
   <el-tabs v-model="state.sceneActiveTabs">
-    <ft-collapse-item
-      title="灯光"
-      :is-series-tabs="true"
-      type="dataSeries"
-      @handleSeries="handleLights"
-    >
-      <ft-series-tabs
-        ref="lightSeriesTabs"
-        :option="state.lightsTabsName"
-        @tabClick="handleLightTabClick"
-        @change="state.lightsTabs = $event"
-      />
-      <template v-if="state.lights.length">
-        <div v-for="(item, index) in state.lightsTabsName" :key="index" class="light-list">
-          <template v-if="state.lightsTabs === item">
-            <el-form-item label="启用">
-              <el-checkbox
-                v-model="state.lights[index].show"
-                @change="handleChange('lights', 'show', state.lights[index], `灯光-启用状态`)"
-              ></el-checkbox>
-            </el-form-item>
-            <el-form-item
-              v-if="['spotLight', 'directionalLight'].includes(state.lights[index].type)"
-              label="开启辅助"
-            >
-              <el-checkbox
-                v-model="state.lights[index].isHelper"
-                @change="handleChange('lights', 'isHelper', state.lights[index], `灯光-开启辅助`)"
-              ></el-checkbox>
-            </el-form-item>
-            <el-form-item label="类型">
-              <ft-select
-                v-model="state.lights[index].type"
-                :dic="lightType"
-                @change="handleChange('lights', 'type', state.lights[index], `灯光-类型`)"
-              ></ft-select>
-            </el-form-item>
-            <el-form-item label="强度">
-              <ft-slider-input
-                v-model="state.lights[index].intensity"
-                :min="0"
-                :max="state.lights[index].type === 'spotLight' ? 5000000 : 50"
-                :step="0.1"
-                type="input"
-                show-input
-                @change="handleChange('lights', 'intensity', state.lights[index], `灯光-强度`)"
-              >
-              </ft-slider-input>
-            </el-form-item>
-            <template v-if="state.lights[index].type === 'hemiLight'">
-              <el-form-item label="天空颜色">
-                <ft-color-picker
-                  v-model="state.lights[index].skyColor"
-                  format="rgb"
-                  show-input
-                  @change="handleChange('lights', 'skyColor', state.lights[index], `灯光-天空颜色`)"
-                />
-              </el-form-item>
-              <el-form-item label="地面颜色">
-                <ft-color-picker
-                  v-model="state.lights[index].groundColor"
-                  format="rgb"
-                  show-input
-                  @change="
-                    handleChange('lights', 'groundColor', state.lights[index], `灯光-地面颜色`)
-                  "
-                />
-              </el-form-item>
-            </template>
-            <el-form-item v-else label="颜色">
-              <ft-color-picker
-                v-model="state.lights[index].color"
-                format="rgb"
-                show-input
-                @change="handleChange('lights', 'color', state.lights[index], `灯光-颜色`)"
-              />
-            </el-form-item>
-            <template v-if="!['ambientLight', 'hemiLight'].includes(state.lights[index].type)">
-              <el-form-item label="距离">
-                <ft-input
-                  v-model="state.lights[index].distance"
-                  type="number"
-                  :controls="false"
-                  @change="handleChange('lights', 'distance', state.lights[index], `灯光-距离`)"
-                ></ft-input>
-              </el-form-item>
-              <template v-if="state.lights[index].type === 'directionalLight'">
-                <el-form-item label="旋转角">
-                  <ft-slider-input
-                    v-model="state.lights[index].rotateY"
-                    :min="-180"
-                    :max="180"
-                    show-input
-                    @change="handleChange('lights', 'rotateY', state.lights[index], `灯光-旋转角`)"
-                  >
-                  </ft-slider-input>
-                </el-form-item>
-                <el-form-item label="俯仰角">
-                  <ft-slider-input
-                    v-model="state.lights[index].rotateX"
-                    :min="-90"
-                    :max="90"
-                    show-input
-                    @change="handleChange('lights', 'rotateX', state.lights[index], `灯光-俯仰角`)"
-                  >
-                  </ft-slider-input>
-                </el-form-item>
-              </template>
-              <template v-if="state.lights[index].type === 'spotLight'">
-                <el-form-item label="最大范围">
-                  <ft-slider-input
-                    v-model="state.lights[index].angle"
-                    :min="0"
-                    :max="90"
-                    show-input
-                    @change="handleChange('lights', 'angle', state.lights[index], `灯光-最大范围`)"
-                  >
-                  </ft-slider-input>
-                </el-form-item>
-              </template>
-              <template v-if="['pointLight', 'spotLight'].includes(state.lights[index].type)">
-                <ft-collapse-item name="起点位置" title="起点位置">
-                  <el-form-item v-for="(value, i) in state.positionLabel" :key="i" :label="value">
-                    <div class="flex flex-center-between">
-                      <ft-input
-                        v-model="state.lights[index].position[i]"
-                        type="number"
-                        :controls="false"
-                        show-input
-                        @change="
-                          handleChange(
-                            'lights',
-                            'position',
-                            state.lights[index],
-                            `灯光-起点位置${state.positionLabel[i]}`
-                          )
-                        "
-                      />
-                    </div>
-                  </el-form-item>
-                </ft-collapse-item>
-              </template>
-              <template v-if="state.lights[index].type !== 'pointLight'">
-                <ft-collapse-item name="焦点位置" title="焦点位置">
-                  <el-form-item v-for="(value, i) in state.positionLabel" :key="i" :label="value">
-                    <ft-input
-                      v-model="state.lights[index].target[i]"
-                      type="number"
-                      :controls="false"
-                      show-input
-                      @change="
-                        handleChange(
-                          'lights',
-                          'target',
-                          state.lights[index],
-                          `灯光-焦点位置${value}`
-                        )
-                      "
-                    />
-                  </el-form-item>
-                </ft-collapse-item>
-              </template>
-              <template v-if="state.lights[index].type === 'pointLight'">
-                <el-form-item label="跟随相机">
-                  <el-checkbox
-                    v-model="state.lights[index].isFllowCamera"
-                    @change="
-                      handleChange('lights', 'isFllowCamera', state.lights[index], `灯光-跟随相机`)
-                    "
-                  ></el-checkbox>
-                </el-form-item>
-              </template>
-              <div class="second_collapse">
-                <ft-collapse-item
-                  v-model:disabled="state.lights[index].isCastShadow"
-                  title="阴影"
-                  :is-disabled="true"
-                  switch-show
-                  @change="handleChange('lights', 'isCastShadow', state.lights[index], `灯光-阴影`)"
-                >
-                  <el-form-item
-                    v-if="state.lights[index].type === 'directionalLight'"
-                    label="范围尺寸"
-                  >
-                    <ft-input
-                      v-model="state.lights[index].shadowArea"
-                      type="number"
-                      :controls="false"
-                      @change="
-                        handleChange('lights', 'shadowArea', state.lights[index], `灯光-范围尺寸`)
-                      "
-                    ></ft-input>
-                  </el-form-item>
-                  <el-form-item label="偏移">
-                    <ft-input
-                      v-model="state.lights[index].bias"
-                      type="number"
-                      :controls="false"
-                      @change="handleChange('lights', 'bias', state.lights[index], `灯光-偏移`)"
-                    ></ft-input>
-                  </el-form-item>
-                  <el-form-item label="质量">
-                    <ft-select
-                      v-model="state.lights[index].mapSize"
-                      :dic="mapSize"
-                      @change="handleChange('lights', 'mapSize', state.lights[index], `灯光-质量`)"
-                    />
-                  </el-form-item>
-                  <template v-if="state.lights[index].type === 'spotLight'">
-                    <el-form-item label="聚焦">
-                      <ft-input
-                        v-model="state.lights[index].focus"
-                        type="number"
-                        :controls="false"
-                        @change="handleChange('lights', 'focus', state.lights[index], `灯光-聚焦`)"
-                      ></ft-input>
-                    </el-form-item>
-                  </template>
-                  <el-form-item label="半径">
-                    <ft-input
-                      v-model="state.lights[index].radius"
-                      type="number"
-                      :controls="false"
-                      @change="handleChange('lights', 'radius', state.lights[index], `灯光-半径`)"
-                    ></ft-input>
-                  </el-form-item>
-                </ft-collapse-item>
-              </div>
-            </template>
-          </template>
+    <ft-collapse-item title="HDR">
+      <el-form-item label="HDR">
+        <div class="upload-box">
+          <ft-upload
+            v-model="state.sceneData.ambient.HDR"
+            :multiple="false"
+            :show-file-list="true"
+            :accept="['.hdr', '.png', '.jpg']"
+            :resource-type="3"
+            :resouce-upload="true"
+            :system-resouce="[2, 5, 6]"
+            @change="
+              handleChange('ambient', 'setThreeHdr', false, state.sceneData.ambient.HDR, `HDR-HDR`)
+            "
+          />
         </div>
-      </template>
+      </el-form-item>
+      <el-form-item label="强度">
+        <ft-slider-input
+          v-model="state.sceneData.ambient.intensity"
+          :min="0"
+          :max="5"
+          :step="0.01"
+          type="input"
+          show-input
+          @change="
+            handleChange(
+              'ambient',
+              'setBuildingHdrIntensity',
+              false,
+              state.sceneData.ambient.intensity,
+              `HDR-强度`
+            )
+          "
+        />
+      </el-form-item>
     </ft-collapse-item>
-    <div v-for="subItem in sceneForm" :key="subItem.name">
-      <ft-collapse-item
-        v-if="subItem.type === 'collapse'"
-        v-model:disabled="state[subItem.model].enable"
-        :title="subItem.name"
-        :is-disabled="subItem.disabled"
-        switch-show
-        @handleVisible="handleSceneChange(subItem, { model: subItem.subModel })"
-      >
-        <div v-for="config in subItem.config" :key="config.name" class="form-item-list">
-          <el-form-item v-if="getConcatResult(config, subItem)" :label="config.name">
-            <ft-color-picker
-              v-if="config.type === 'color'"
-              v-model="state[subItem.model][config.model]"
-              :format="config.format"
-              show-input
-              @change="handleSceneChange(subItem, config)"
-            />
-            <ftSliderInput
-              v-if="config.type === `slider-input`"
-              v-model="state[subItem.model][config.model]"
-              :min="config.min"
-              :max="config.max"
-              :step="config.step"
-              show-input
-              @change="handleSceneChange(subItem, config)"
-            />
-            <el-select
-              v-if="config.type === 'select'"
-              v-model="state[subItem.model][config.model]"
-              @change="handleSceneChange(subItem, config)"
-            >
-              <el-option
-                v-for="optionKey in config.data"
-                :key="optionKey.id"
-                :label="optionKey.label"
-                :value="optionKey.value"
-              />
-            </el-select>
-            <template v-if="config.type === 'hdr' || config.type === 'upload'">
-              <div class="upload-box">
-                <ft-upload
-                  v-model="state.sceneData[subItem.model][config.model]"
-                  :multiple="false"
-                  :show-file-list="config.showFileList || false"
-                  :accept="config.accept"
-                  :resource-type="config.resourceType"
-                  :resouce-upload="config.resouceUpload"
-                  :system-resouce="[2, 5, 6]"
-                  @change="handleSceneChange(subItem, config)"
-                />
-              </div>
-            </template>
-          </el-form-item>
-        </div>
-      </ft-collapse-item>
-    </div>
     <ft-collapse-item title="天空类型">
       <el-tabs
         v-model="state.sceneData.sky.skyType"
@@ -376,6 +123,46 @@
                     'timeOfDay',
                     state.sceneData.sky.atmosphere.timeOfDay,
                     `当地时间-当日时间`
+                  )
+                "
+              />
+            </el-form-item>
+          </ft-collapse-item>
+          <ft-collapse-item title="光照强度">
+            <el-form-item label="天光">
+              <ft-slider-input
+                v-model="state.sceneData.sky.atmosphere.skyLightIntensity"
+                :min="0"
+                :max="10"
+                :step="0.01"
+                type="input"
+                show-input
+                @change="
+                  handleChange(
+                    'sky',
+                    'updateAtmosphereLightIntensity',
+                    'skyLightIntensity',
+                    state.sceneData.sky.atmosphere.skyLightIntensity,
+                    `动态天空-天光`
+                  )
+                "
+              />
+            </el-form-item>
+            <el-form-item label="太阳光">
+              <ft-slider-input
+                v-model="state.sceneData.sky.atmosphere.sunLightIntensity"
+                :min="0"
+                :max="10"
+                :step="0.01"
+                type="input"
+                show-input
+                @change="
+                  handleChange(
+                    'sky',
+                    'updateAtmosphereLightIntensity',
+                    'sunLightIntensity',
+                    state.sceneData.sky.atmosphere.sunLightIntensity,
+                    `动态天空-太阳光`
                   )
                 "
               />
@@ -659,6 +446,239 @@
         </el-tab-pane>
       </el-tabs>
     </ft-collapse-item>
+    <ft-collapse-item
+      title="灯光"
+      :is-series-tabs="true"
+      type="dataSeries"
+      @handleSeries="handleLights"
+    >
+      <ft-series-tabs
+        ref="lightSeriesTabs"
+        :option="state.lightsTabsName"
+        @tabClick="handleLightTabClick"
+        @change="state.lightsTabs = $event"
+      />
+      <template v-if="state.lights.length">
+        <div v-for="(item, index) in state.lightsTabsName" :key="index" class="light-list">
+          <template v-if="state.lightsTabs === item">
+            <el-form-item label="启用">
+              <el-checkbox
+                v-model="state.lights[index].show"
+                @change="handleChange('lights', 'show', state.lights[index], `灯光-启用状态`)"
+              ></el-checkbox>
+            </el-form-item>
+            <el-form-item
+              v-if="['spotLight', 'directionalLight'].includes(state.lights[index].type)"
+              label="开启辅助"
+            >
+              <el-checkbox
+                v-model="state.lights[index].isHelper"
+                @change="handleChange('lights', 'isHelper', state.lights[index], `灯光-开启辅助`)"
+              ></el-checkbox>
+            </el-form-item>
+            <el-form-item label="类型">
+              <ft-select
+                v-model="state.lights[index].type"
+                :dic="lightType"
+                @change="handleChange('lights', 'type', state.lights[index], `灯光-类型`)"
+              ></ft-select>
+            </el-form-item>
+            <el-form-item label="强度">
+              <ft-slider-input
+                v-model="state.lights[index].intensity"
+                :min="0"
+                :max="state.lights[index].type === 'spotLight' ? 5000000 : 50"
+                :step="0.1"
+                type="input"
+                show-input
+                @change="handleChange('lights', 'intensity', state.lights[index], `灯光-强度`)"
+              >
+              </ft-slider-input>
+            </el-form-item>
+            <template v-if="state.lights[index].type === 'hemiLight'">
+              <el-form-item label="天空颜色">
+                <ft-color-picker
+                  v-model="state.lights[index].skyColor"
+                  format="rgb"
+                  show-input
+                  @change="handleChange('lights', 'skyColor', state.lights[index], `灯光-天空颜色`)"
+                />
+              </el-form-item>
+              <el-form-item label="地面颜色">
+                <ft-color-picker
+                  v-model="state.lights[index].groundColor"
+                  format="rgb"
+                  show-input
+                  @change="
+                    handleChange('lights', 'groundColor', state.lights[index], `灯光-地面颜色`)
+                  "
+                />
+              </el-form-item>
+            </template>
+            <el-form-item v-else label="颜色">
+              <ft-color-picker
+                v-model="state.lights[index].color"
+                format="rgb"
+                show-input
+                @change="handleChange('lights', 'color', state.lights[index], `灯光-颜色`)"
+              />
+            </el-form-item>
+            <template v-if="!['ambientLight', 'hemiLight'].includes(state.lights[index].type)">
+              <el-form-item label="距离">
+                <ft-input
+                  v-model="state.lights[index].distance"
+                  type="number"
+                  :controls="false"
+                  @change="handleChange('lights', 'distance', state.lights[index], `灯光-距离`)"
+                ></ft-input>
+              </el-form-item>
+              <template v-if="state.lights[index].type === 'directionalLight'">
+                <el-form-item label="旋转角">
+                  <ft-slider-input
+                    v-model="state.lights[index].rotateY"
+                    :min="-180"
+                    :max="180"
+                    show-input
+                    @change="handleChange('lights', 'rotateY', state.lights[index], `灯光-旋转角`)"
+                  >
+                  </ft-slider-input>
+                </el-form-item>
+                <el-form-item label="俯仰角">
+                  <ft-slider-input
+                    v-model="state.lights[index].rotateX"
+                    :min="-90"
+                    :max="90"
+                    show-input
+                    @change="handleChange('lights', 'rotateX', state.lights[index], `灯光-俯仰角`)"
+                  >
+                  </ft-slider-input>
+                </el-form-item>
+              </template>
+              <template v-if="state.lights[index].type === 'spotLight'">
+                <el-form-item label="最大范围">
+                  <ft-slider-input
+                    v-model="state.lights[index].angle"
+                    :min="0"
+                    :max="90"
+                    show-input
+                    @change="handleChange('lights', 'angle', state.lights[index], `灯光-最大范围`)"
+                  >
+                  </ft-slider-input>
+                </el-form-item>
+              </template>
+              <template v-if="['pointLight', 'spotLight'].includes(state.lights[index].type)">
+                <ft-collapse-item name="起点位置" title="起点位置">
+                  <el-form-item v-for="(value, i) in state.positionLabel" :key="i" :label="value">
+                    <div class="flex flex-center-between">
+                      <ft-input
+                        v-model="state.lights[index].position[i]"
+                        type="number"
+                        :controls="false"
+                        show-input
+                        @change="
+                          handleChange(
+                            'lights',
+                            'position',
+                            state.lights[index],
+                            `灯光-起点位置${state.positionLabel[i]}`
+                          )
+                        "
+                      />
+                    </div>
+                  </el-form-item>
+                </ft-collapse-item>
+              </template>
+              <template v-if="state.lights[index].type !== 'pointLight'">
+                <ft-collapse-item name="焦点位置" title="焦点位置">
+                  <el-form-item v-for="(value, i) in state.positionLabel" :key="i" :label="value">
+                    <ft-input
+                      v-model="state.lights[index].target[i]"
+                      type="number"
+                      :controls="false"
+                      show-input
+                      @change="
+                        handleChange(
+                          'lights',
+                          'target',
+                          state.lights[index],
+                          `灯光-焦点位置${value}`
+                        )
+                      "
+                    />
+                  </el-form-item>
+                </ft-collapse-item>
+              </template>
+              <template v-if="state.lights[index].type === 'pointLight'">
+                <el-form-item label="跟随相机">
+                  <el-checkbox
+                    v-model="state.lights[index].isFllowCamera"
+                    @change="
+                      handleChange('lights', 'isFllowCamera', state.lights[index], `灯光-跟随相机`)
+                    "
+                  ></el-checkbox>
+                </el-form-item>
+              </template>
+              <div class="second_collapse">
+                <ft-collapse-item
+                  v-model:disabled="state.lights[index].isCastShadow"
+                  title="阴影"
+                  :is-disabled="true"
+                  switch-show
+                  @change="handleChange('lights', 'isCastShadow', state.lights[index], `灯光-阴影`)"
+                >
+                  <el-form-item
+                    v-if="state.lights[index].type === 'directionalLight'"
+                    label="范围尺寸"
+                  >
+                    <ft-input
+                      v-model="state.lights[index].shadowArea"
+                      type="number"
+                      :controls="false"
+                      @change="
+                        handleChange('lights', 'shadowArea', state.lights[index], `灯光-范围尺寸`)
+                      "
+                    ></ft-input>
+                  </el-form-item>
+                  <el-form-item label="偏移">
+                    <ft-input
+                      v-model="state.lights[index].bias"
+                      type="number"
+                      :controls="false"
+                      @change="handleChange('lights', 'bias', state.lights[index], `灯光-偏移`)"
+                    ></ft-input>
+                  </el-form-item>
+                  <el-form-item label="质量">
+                    <ft-select
+                      v-model="state.lights[index].mapSize"
+                      :dic="mapSize"
+                      @change="handleChange('lights', 'mapSize', state.lights[index], `灯光-质量`)"
+                    />
+                  </el-form-item>
+                  <template v-if="state.lights[index].type === 'spotLight'">
+                    <el-form-item label="聚焦">
+                      <ft-input
+                        v-model="state.lights[index].focus"
+                        type="number"
+                        :controls="false"
+                        @change="handleChange('lights', 'focus', state.lights[index], `灯光-聚焦`)"
+                      ></ft-input>
+                    </el-form-item>
+                  </template>
+                  <el-form-item label="半径">
+                    <ft-input
+                      v-model="state.lights[index].radius"
+                      type="number"
+                      :controls="false"
+                      @change="handleChange('lights', 'radius', state.lights[index], `灯光-半径`)"
+                    ></ft-input>
+                  </el-form-item>
+                </ft-collapse-item>
+              </div>
+            </template>
+          </template>
+        </div>
+      </template>
+    </ft-collapse-item>
   </el-tabs>
 </template>
 
@@ -678,11 +698,7 @@ import {
 } from '@/option/layerConfig';
 import { cloneDeep } from 'lodash';
 import FtSeriesTabs from '@/components/ft-element/series-tabs.vue';
-import { useStore } from 'vuex';
-import { sceneForm } from '@/views/build/config/formConfig';
-import { ElMessage } from 'element-plus';
 
-const store = useStore();
 const props = defineProps({
   envData: {
     type: EnvManager,
@@ -798,9 +814,10 @@ const handleChange = (name, func, key, value, historyName, index) => {
         console.error('更新灯光失败:', error);
       }
     }
-  } else {
-    // 常规处理（大气、云）
+  } else if (key) {
     window.cityMgr.viewer.app.engine.command[func].execute(key, value, index);
+  } else {
+    window.cityMgr.viewer.app.engine.command[func].execute(value);
   }
   const params = {
     name,
@@ -850,66 +867,62 @@ const handleLights = (type) => {
   }
 };
 
-const getConcatResult = (config, subItem) => {
-  const isConcat = 'concat' in config;
-  const isConcatResult = 'concatResult' in config;
-  let result = true;
-  if (isConcat) {
-    result = state[subItem.model][config.concat];
-  }
-  if (isConcat && isConcatResult) {
-    // 如果设置了关联字段并且设置了关联字段结果
-    result = state[subItem.model][config.concat] === config.concatResult;
-  }
-  return result;
-};
+// const getConcatResult = (config, subItem) => {
+//   const isConcat = 'concat' in config;
+//   const isConcatResult = 'concatResult' in config;
+//   let result = true;
+//   if (isConcat) {
+//     result = state[subItem.model][config.concat];
+//   }
+//   if (isConcat && isConcatResult) {
+//     // 如果设置了关联字段并且设置了关联字段结果
+//     result = state[subItem.model][config.concat] === config.concatResult;
+//   }
+//   return result;
+// };
 
 // 接口更新
-const handleUpdate = (name, historyName) => {
-  const params = {
-    name,
-    type: 'environment',
-    moduleId: moduleId.value,
-    config: JSON.stringify({
-      ...state[name],
-      updatedTime: formatDate()
-    }),
-    historyName,
-    stateId: 0
-  };
-  return getAllCityLayersEdit(params);
-};
+// const handleUpdate = (name, historyName) => {
+//   const params = {
+//     name,
+//     type: 'environment',
+//     moduleId: moduleId.value,
+//     config: JSON.stringify({
+//       ...state[name],
+//       updatedTime: formatDate()
+//     }),
+//     historyName,
+//     stateId: 0
+//   };
+//   return getAllCityLayersEdit(params);
+// };
 
-const handleSceneChange = (item, subItem) => {
-  const historyName = subItem.name
-    ? `修改${state.sceneActiveTabs}-${item.name}-${subItem?.name}`
-    : `修改${state.sceneActiveTabs}-${item?.name}`;
-
-  const itemName = item?.model;
-  const subItemName = subItem?.model;
-  // 针对天空盒图片单独处理处理
-  if (itemName === 'skyBox' && subItemName === 'backgroundUrl') {
-    const skyUpload = store.state.active.uploadUpdate;
-    if (skyUpload && skyUpload.dropList.length > 6) {
-      ElMessage.error('压缩包内容错误');
-      return;
-    }
-    // envLocalData.value[itemName].skyboxData.name = skyUpload?.name || '';
-    // envLocalData.value[itemName].skyboxData.img = skyUpload?.dropList || [];
-
-    // state.envConfig[itemName].skyboxData = envLocalData.value[itemName].skyboxData;
-  }
-  // 请求接口保存数据
-  handleUpdate(itemName, historyName).then((res) => {
-    if (res.data.code !== 200) return;
-    window.cityMgr.viewer.app.engine.command.setThreeHdr.execute(state.sceneData.ambient.HDR);
-    // 通知更新历史记录
-    store.commit('updateActiveField', {
-      fields: ['change'],
-      values: [new Date().getTime()]
-    });
-  });
-};
+// const handleSceneChange = (item, subItem) => {
+//   const historyName = subItem.name
+//     ? `修改${state.sceneActiveTabs}-${item.name}-${subItem?.name}`
+//     : `修改${state.sceneActiveTabs}-${item?.name}`;
+//
+//   const itemName = item?.model;
+//   const subItemName = subItem?.model;
+//   // 针对天空盒图片单独处理处理
+//   if (itemName === 'skyBox' && subItemName === 'backgroundUrl') {
+//     const skyUpload = store.state.active.uploadUpdate;
+//     if (skyUpload && skyUpload.dropList.length > 6) {
+//       ElMessage.error('压缩包内容错误');
+//       return;
+//     }
+//   }
+//   // 请求接口保存数据
+//   handleUpdate(itemName, historyName).then((res) => {
+//     if (res.data.code !== 200) return;
+//     window.cityMgr.viewer.app.engine.command.setThreeHdr.execute(state.sceneData.ambient.HDR);
+//     // 通知更新历史记录
+//     store.commit('updateActiveField', {
+//       fields: ['change'],
+//       values: [new Date().getTime()]
+//     });
+//   });
+// };
 
 watch(
   () => props.data,

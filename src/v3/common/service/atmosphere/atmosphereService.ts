@@ -22,7 +22,7 @@ import { GUI } from 'three/examples/jsm/libs/lil-gui.module.min';
 export class AtmosphereService extends Service {
     options: any;
 
-    // 子服务  
+    // 子服务
     private contextService!: AtmosphereContextService;
     private textureService!: TextureLoaderService;
     public lightingService!: LightingService;
@@ -124,32 +124,32 @@ export class AtmosphereService extends Service {
         renderer.toneMapping = NoToneMapping;
         renderer.toneMappingExposure = this.options.atmosphere.toneMappingExposure;
 
-        // 初始化上下文服务  
+        // 初始化上下文服务
         this.contextService = new AtmosphereContextService(
             this.params.Location.longitude,
             this.params.Location.latitude,
             this.params.Location.height,
             this.options
         );
-        // 生成预计算纹理 - 现在由 context 管理  
+        // 生成预计算纹理 - 现在由 context 管理
         this.contextService.initTextures(renderer);
 
-        // 初始化纹理加载服务  
+        // 初始化纹理加载服务
         this.textureService = new TextureLoaderService();
 
-        // 初始化光照服务  
+        // 初始化光照服务
         this.lightingService = new LightingService(
             scene,
             this.contextService.transientStates
         );
 
-        // 初始化云层服务  
+        // 初始化云层服务
         this.cloudsService = new CloudsService(
             camera,
             this.contextService.transientStates
         );
 
-        // 初始化渲染管线服务  
+        // 初始化渲染管线服务
         this.composerService = new ComposerService(
             renderer,
             scene,
@@ -159,7 +159,7 @@ export class AtmosphereService extends Service {
             this.options.atmosphere.toneMappingMode
         );
 
-        // 初始化星空服务  
+        // 初始化星空服务
         this.starsService = new StarsService(
             scene,
             camera,
@@ -168,16 +168,16 @@ export class AtmosphereService extends Service {
             this.params.Atmsphere.correctAltitude
         );
 
-        // 加载云层纹理  
+        // 加载云层纹理
         this.loadCloudTextures();
 
-        // 设置渲染循环  
+        // 设置渲染循环
         this.setupRenderLoop();
 
-        // 设置窗口大小调整监听  
+        // 设置窗口大小调整监听
         this.setupResizeListener();
 
-        // 初始化日期和矩阵  
+        // 初始化日期和矩阵
         this.contextService.dateChange(this.options.atmosphere.dayOfYear, this.options.atmosphere.timeOfDay);
         this.updateAtmosphereMatrix();
 
@@ -349,6 +349,22 @@ export class AtmosphereService extends Service {
 
     set speed(value) {
         this.options.atmosphere.speed = value;
+    }
+
+    get skyLightIntensity() {
+        return this.options.atmosphere.skyLightIntensity;
+    }
+
+    set skyLightIntensity(value) {
+        this.options.atmosphere.skyLightIntensity = value;
+    }
+
+    get sunLightIntensity() {
+        return this.options.atmosphere.sunLightIntensity;
+    }
+
+    set sunLightIntensity(value) {
+        this.options.atmosphere.sunLightIntensity = value;
     }
 
     dispose(): void {

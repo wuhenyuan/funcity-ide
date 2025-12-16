@@ -50,10 +50,8 @@ import { formatDate } from '@/utils/util';
 import { cityScenesAdd, cityLayersinit, cityScenesEdit } from '@/api/display';
 import { getActive } from '@/utils/auth';
 import { ElMessage } from 'element-plus';
-import { cityData, v3CityData } from '@/config/funcity';
+import { v3CityData } from '@/config/funcity';
 import { roleEquitiesMessage } from '@/option/applicationConfig';
-
-const VITE_APP_CITY_VERSION = getEnv('VITE_APP_CITY_VERSION');
 
 // 对接后台后删除
 const store = useStore();
@@ -165,7 +163,7 @@ const handleSubmit = () => {
     if (res.data.code !== 200) return;
     // 新建场景-发送默认场景数据
     const { id } = res.data.result;
-    const data = VITE_APP_CITY_VERSION === '3.0' ? v3CityData : cityData;
+    const data = v3CityData;
     cityLayersinit(id, data).then((params) => {
       if (params.data.code === 200) {
         router.push({ path: `/cityBuild/${res.data.result.id}` });

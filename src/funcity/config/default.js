@@ -562,6 +562,7 @@ export const PolygonGeojsonRightOptions = {
         colorAdd: false,
         uvHeight: 30,
         uvOffset: [0, 0],
+        color: '#fff',
         stops: [
           {
             key: 0,

@@ -177,6 +177,16 @@
                   />
                 </template>
               </el-form-item>
+              <el-form-item label="色彩叠加">
+                <ft-color-picker
+                  v-model="polygonStyle.fill.textureRule.color"
+                  style="flex: auto !important"
+                  class="flex-30"
+                  format="rgb"
+                  :show-input="true"
+                  @change="handleChange('color', polygonStyle.fill.textureRule.color)"
+                />
+              </el-form-item>
               <el-form-item label="贴图样式">
                 <ft-select
                   v-model="polygonStyle.fill.textureRule.uvMode"

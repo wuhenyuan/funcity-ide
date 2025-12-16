@@ -170,7 +170,7 @@ export class HdrService extends Service {
   }
   static testHdr(envMap: any, scene: any) {
     // const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
-    // scene.add(ambientLight); 
+    // scene.add(ambientLight);
     const geo = new THREE.SphereGeometry(50, 64, 64);
     console.log('envMap', envMap);
     // 2. 材质：高金属 + 低粗糙度 + envMap
@@ -255,8 +255,6 @@ export class HdrService extends Service {
         }
       }
     });
-
-    console.log(`HdrService: 已更新 ${buildingCount} 个建筑材质和 ${waterCount} 个水系材质的 HDR 强度为 ${intensity}`);
   }
 
   /**
@@ -308,8 +306,6 @@ export class HdrService extends Service {
         }
       }
     });
-
-    console.log(`HdrService: 已设置 ${count} 个建筑材质的颜色为 r:${colorObj.r.toFixed(2)}, g:${colorObj.g.toFixed(2)}, b:${colorObj.b.toFixed(2)}`);
   }
 
   /**
@@ -394,10 +390,7 @@ export class HdrService extends Service {
         }
       }
     });
-
     // 清除配置
     this.config = {};
-
-    console.log(`HdrService: 已删除 HDR，清除了 ${buildingCount} 个建筑材质和 ${waterCount} 个水系材质的环境贴图`);
   }
 }
