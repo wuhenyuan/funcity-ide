@@ -17,6 +17,7 @@ import { ComposerService } from './system/ComposerService';
 import { StarsService } from './system/StarsService';
 import BackgroundImg from '../../assets/texture/background.jpg';
 import { PerspectiveCamera, Scene, WebGLRenderer, Camera, NoToneMapping, PCFSoftShadowMap, TextureLoader, SRGBColorSpace } from 'three';
+import { GUI } from 'three/examples/jsm/libs/lil-gui.module.min';
 
 export class AtmosphereService extends Service {
     options: any;
@@ -33,6 +34,7 @@ export class AtmosphereService extends Service {
     atmospherePipelineDisabled: boolean = false;
 
     _aerialPerspectiveEnabled: boolean;
+    private gui!: GUI;
 
 
     public params = {
@@ -178,6 +180,28 @@ export class AtmosphereService extends Service {
         // 初始化日期和矩阵  
         this.contextService.dateChange(this.options.atmosphere.dayOfYear, this.options.atmosphere.timeOfDay);
         this.updateAtmosphereMatrix();
+
+        // 初始化 GUI
+        this.initGUI();
+    }
+
+    private initGUI(): void {
+        this.gui = new GUI();
+        this.gui.title('大气参数调节');
+
+        const atmosphereFolder = this.gui.addFolder('大气缩放');
+        const aerialPerspective = this.composerService.aerialPerspective as any;
+        atmosphereFolder.add(
+            { atmosphereScale: aerialPerspective.atmosphereScale || 20 },
+            'atmosphereScale',
+            0,
+            100,
+            0.1
+        ).onChange((value: number) => {
+            aerialPerspective.atmosphereScale = value;
+        });
+
+        atmosphereFolder.open();
     }
 
     private async loadCloudTextures(): Promise<void> {
@@ -328,6 +352,7 @@ export class AtmosphereService extends Service {
     }
 
     dispose(): void {
+        this.gui?.destroy();
         this.cloudsService?.dispose();
         this.composerService?.dispose();
         this.starsService?.dispose();

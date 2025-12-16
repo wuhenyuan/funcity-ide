@@ -44,5 +44,33 @@ export const hdrServiceCommand: CommandDefinition[] = [
       service.setBuildingHdrIntensity(intensity);
       return `HDR强度已更新为 ${intensity}`;
     }
+  }),
+  defineCommand({
+    name: 'removeThreeHdr',
+    description: '删除HDR环境贴图',
+    parameters: [],
+    execute: async (engine: Engine) => {
+      const service = engine.getService<HdrService>('hdr');
+      if (!service) {
+        throw new Error(`服务 'hdr' 未找到`);
+      }
+      service.removeThreeHdr();
+      return `HDR环境贴图已删除`;
+    }
+  }),
+  defineCommand({
+    name: 'setBuildingColor',
+    description: '设置建筑颜色',
+    parameters: [
+      { name: 'color', required: true, description: '颜色值，可以是十六进制字符串(如"#ffffff")、颜色名称(如"white")、RGB对象(如{r:1,g:1,b:1})或数字' }
+    ],
+    execute: async (engine: Engine, color: string | number | { r: number; g: number; b: number }) => {
+      const service = engine.getService<HdrService>('hdr');
+      if (!service) {
+        throw new Error(`服务 'hdr' 未找到`);
+      }
+      service.setBuildingColor(color);
+      return `建筑颜色已设置`;
+    }
   })
 ];

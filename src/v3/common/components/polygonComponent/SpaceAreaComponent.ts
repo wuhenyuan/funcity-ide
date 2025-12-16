@@ -53,8 +53,8 @@ class SpaceAreaComponent extends EntityComponent {
     sidemesh.castShadow = true;
     topmesh.receiveShadow = true;
     sidemesh.receiveShadow = true;
-    topmesh.layertype = 'modelLayer'
-    sidemesh.layertype = 'modelLayer'
+    topmesh.layertype = 'topmesh';
+    sidemesh.layertype = 'sidemesh';
     this.sidemesh = sidemesh;
     this.mesh?.add(topmesh, sidemesh);
     this.mesh.name = 'building'

@@ -222,10 +222,12 @@ export class HdrService extends Service {
     let buildingCount = 0;
     let waterCount = 0;
     scene.traverse((mes: any) => {
+      const isTop = mes.layertype === 'topmesh';
+      const isSide = mes.layertype === 'sidemesh';
       const isModelLayer = mes.layertype === 'modelLayer';
       const isWater = mes?.name === '水系';
 
-      if ((isModelLayer || isWater) && mes.material) {
+      if ((isTop || isSide || isModelLayer || isWater) && mes.material) {
         // 处理单个材质
         if (mes.material && mes.material.envMap) {
           // 如果材质有 envMap，就设置 envMapIntensity（即使之前没有这个属性）
@@ -255,5 +257,147 @@ export class HdrService extends Service {
     });
 
     console.log(`HdrService: 已更新 ${buildingCount} 个建筑材质和 ${waterCount} 个水系材质的 HDR 强度为 ${intensity}`);
+  }
+
+  /**
+   * 设置建筑颜色
+   * @param color 颜色值，可以是十六进制字符串(如"#ffffff")、颜色名称(如"white")、RGB对象(如{r:1,g:1,b:1})或数字
+   */
+  setBuildingColor(color: string | number | { r: number; g: number; b: number }): void {
+    const scene = useScene();
+    if (!scene) {
+      console.warn('HdrService: 场景未准备好，无法设置建筑颜色');
+      return;
+    }
+
+    // 解析颜色
+    let colorObj: THREE.Color;
+    try {
+      if (typeof color === 'string' || typeof color === 'number') {
+        colorObj = new THREE.Color(color);
+      } else if (typeof color === 'object' && color.r !== undefined && color.g !== undefined && color.b !== undefined) {
+        colorObj = new THREE.Color(color.r, color.g, color.b);
+      } else {
+        throw new Error(`无效的颜色值: ${color}`);
+      }
+    } catch (error) {
+      console.error('HdrService: 颜色解析失败', error);
+      return;
+    }
+
+    let count = 0;
+    scene.traverse((mes: any) => {
+      const isTopMesh = mes.layertype === 'topmesh';
+      const isModelLayer = mes.layertype === 'modelLayer'; // 兼容旧标记
+      if ((isTopMesh || isModelLayer) && mes.material) {
+        // 单个材质
+        if (mes.material && mes.material.color) {
+          mes.material.color.copy(colorObj);
+          mes.material.needsUpdate = true;
+          count++;
+        }
+        // 材质数组
+        if (Array.isArray(mes.material)) {
+          mes.material.forEach((mat: any) => {
+            if (mat && mat.color) {
+              mat.color.copy(colorObj);
+              mat.needsUpdate = true;
+              count++;
+            }
+          });
+        }
+      }
+    });
+
+    console.log(`HdrService: 已设置 ${count} 个建筑材质的颜色为 r:${colorObj.r.toFixed(2)}, g:${colorObj.g.toFixed(2)}, b:${colorObj.b.toFixed(2)}`);
+  }
+
+  /**
+   * 删除HDR环境贴图
+   * 清除场景和所有材质的环境贴图，并释放相关资源
+   */
+  removeThreeHdr(): void {
+    const scene = useScene();
+    if (!scene) {
+      console.warn('HdrService: 场景未准备好，无法删除 HDR');
+      return;
+    }
+
+    // 释放场景的环境贴图
+    if (scene.envMap) {
+      scene.envMap.dispose();
+      scene.envMap = null;
+    }
+
+    // 释放 cubeRenderTarget 资源
+    if (this.cubeRenderTarget) {
+      this.cubeRenderTarget.dispose();
+      this.cubeRenderTarget = null;
+    }
+
+    let buildingCount = 0;
+    let waterCount = 0;
+    // 清除所有建筑和水系材质的环境贴图
+    scene.traverse((mes: any) => {
+      const isBuildingLayer = mes?.name === 'building';
+      const isModelLayer = mes.layertype === 'modelLayer';
+      const isWater = mes?.name === '水系';
+
+      if ((isBuildingLayer || isModelLayer || isWater) && mes.material) {
+        // 处理建筑层的子对象
+        if (isBuildingLayer && mes.children && mes.children.length > 0) {
+          mes.children.forEach((child: any) => {
+            if (!child.material) return;
+
+            if (Array.isArray(child.material)) {
+              child.material.forEach((m: any) => {
+                if (m && m.envMap) {
+                  m.envMap = null;
+                  m.needsUpdate = true;
+                  buildingCount++;
+                }
+              });
+            } else {
+              if (child.material.envMap) {
+                child.material.envMap = null;
+                child.material.needsUpdate = true;
+                buildingCount++;
+              }
+            }
+          });
+        }
+
+        // 处理单个材质
+        if (mes.material && mes.material.envMap) {
+          mes.material.envMap = null;
+          mes.material.needsUpdate = true;
+          if (isModelLayer) {
+            buildingCount++;
+          } else if (isWater) {
+            waterCount++;
+          }
+        }
+
+        // 处理材质数组
+        if (Array.isArray(mes.material)) {
+          mes.material.forEach((mat: any) => {
+            if (mat && mat.envMap) {
+              mat.envMap = null;
+              mat.needsUpdate = true;
+              if (isModelLayer) {
+                buildingCount++;
+              } else if (isWater) {
+                waterCount++;
+              }
+            }
+          });
+        }
+      }
+    });
+
+    // 清除配置
+    this.config = {};
+
+    console.log(`HdrService: 已删除 HDR，清除了 ${buildingCount} 个建筑材质和 ${waterCount} 个水系材质的环境贴图`);
   }
 }
