@@ -14,14 +14,12 @@ import {
 } from '@takram/three-atmosphere';
 import type { AtmosphereTransientStates } from './AtmosphereContext';
 import { useMaptalks, useThreeLayer } from '@/v3/core/plugins';
-import { HdrService } from '../../hdrService';
 
 export class LightingService {
     public skyMaterial: SkyMaterial;
     public sky: Mesh;
     public skyLight: SkyLightProbe;
     public sunLight: SunDirectionalLight;
-    private lastSunLightColorLuminance: number = -1; // 用于跟踪上次的亮度值
 
     constructor(
         private scene: Scene,
@@ -100,19 +98,6 @@ export class LightingService {
         this.sunLight.sunDirection.copy(this.transientStates.sunDirection);
         this.sunLight.worldToECEFMatrix.copy(this.transientStates.worldToECEFMatrix);
         this.sunLight.update();
-
-        // 根据太阳光颜色亮度自动同步环境贴图强度
-        const color = this.sunLight.color;
-        const luminance = color.r * 0.2126 + color.g * 0.7152 + color.b * 0.0722;
-        
-        // 只有当亮度值发生变化时才更新（避免频繁更新）
-        if (Math.abs(luminance - this.lastSunLightColorLuminance) > 0.001) {
-            this.lastSunLightColorLuminance = luminance;
-            const hdrService = HdrService.instance;
-            if (hdrService) {
-                hdrService.setBuildingHdrIntensity(luminance);
-            }
-        }
     }
 
     updateShadow(center: Vector3, factor: number): void {

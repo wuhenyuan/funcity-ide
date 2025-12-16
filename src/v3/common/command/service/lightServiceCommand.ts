@@ -58,14 +58,7 @@ export const lightServiceCommands: CommandDefinition[] = [
       } else if (key === 'SunLightIntensity') {
         // 更新太阳光强度
         service.lightingService.sunLight.intensity = value;
-
-        // 同步更新HDR环境贴图强度（使用相同的值）
-        const hdrService = engine.getService<HdrService>('hdr');
-        if (hdrService) {
-          hdrService.setBuildingHdrIntensity(value);
-        }
-
-        return `太阳光强度更新为 '${value}'，HDR环境贴图强度已同步更新为 '${value}'`;
+        return `太阳光强度更新为 '${value}'`;
       } else {
         throw new Error(`无效的key: '${key}'，支持的值：SkyLightIntensity 或 SunLightIntensity`);
       }
