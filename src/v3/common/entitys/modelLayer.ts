@@ -15,6 +15,7 @@ import { GeoPositionComponent } from '../components/GeoPositionComponent';
 import { Resource } from './../../core/resource/resource';
 import { Mesh, Group, MathUtils, AnimationMixer, AnimationClip, LoopRepeat, LoopOnce } from 'three';
 import { useLoadingTrackerService, LoadingTrackerService } from '../../core/plugins/loadingTracker';
+import { HdrService } from '../service/hdrService';
 
 export class ModelLayer extends Entity {
   public jsonData!: any;
@@ -96,6 +97,9 @@ export class ModelLayer extends Entity {
 
     const model = scene;
     const envmap = useScene().envMap;
+    // 获取 HDR 服务配置的强度值
+    const hdrService = this.getEngine()?.getService<HdrService>('hdr') || HdrService.instance;
+    const hdrIntensity = hdrService?.config?.intensity ?? 0.22; // 如果配置中没有值，使用默认值 0.22
     model.traverse((obj: any) => {
       if (obj.isMesh) {
         obj.layertype = 'modelLayer';
@@ -106,10 +110,8 @@ export class ModelLayer extends Entity {
           // 处理单个材质
           if (obj.material && obj.material.envMap !== undefined) {
             obj.material.envMap = envmap;
-            // 如果还没有设置 envMapIntensity，设置默认值 1.0
-            if (obj.material.envMapIntensity === undefined) {
-              obj.material.envMapIntensity = 1.0;
-            }
+            // 使用接口配置的强度值
+            obj.material.envMapIntensity = hdrIntensity;
             obj.material.needsUpdate = true;
           }
           // 处理材质数组
@@ -117,9 +119,8 @@ export class ModelLayer extends Entity {
             obj.material.forEach((mat: any) => {
               if (mat && mat.envMap !== undefined) {
                 mat.envMap = envmap;
-                if (mat.envMapIntensity === undefined) {
-                  mat.envMapIntensity = 1.0;
-                }
+                // 使用接口配置的强度值
+                mat.envMapIntensity = hdrIntensity;
                 mat.needsUpdate = true;
               }
             });

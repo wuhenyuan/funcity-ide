@@ -1,8 +1,8 @@
 <!--
  * @Author: Su
  * @Date: 2023-10-31 14:20:50
- * @LastEditTime: 2024-09-05 16:16:28
- * @LastEditors: chris.c Chris.C@frontop.cn
+ * @LastEditTime: 2025-12-16 16:37:33
+ * @LastEditors: hebaodan 2936408361@qq.com
  * @Description: 场景设置
  * @FilePath: \funcity-ide\src\views\build\components\EnvironmentThree.vue
 -->
@@ -133,7 +133,7 @@
               <ft-slider-input
                 v-model="state.sceneData.sky.atmosphere.skyLightIntensity"
                 :min="0"
-                :max="10"
+                :max="100"
                 :step="0.01"
                 type="input"
                 show-input
@@ -152,7 +152,7 @@
               <ft-slider-input
                 v-model="state.sceneData.sky.atmosphere.sunLightIntensity"
                 :min="0"
-                :max="10"
+                :max="100"
                 :step="0.01"
                 type="input"
                 show-input
@@ -787,8 +787,8 @@ const state = reactive({
     timeOfDay: 8.5
   },
   atmosphere: {
-    toneMappingMode: `ACES_FILMIC`,
-    toneMappingExposure: 10
+    toneMappingMode: `LINEAR`,
+    toneMappingExposure: 6.42
   }
 });
 

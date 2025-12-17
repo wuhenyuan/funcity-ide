@@ -91,7 +91,7 @@ export const v3CityData = [
     environment: {
       ambient: {
         HDR: 'version-test/cityScene/1407972111/7f696985-8f7c-4361-847a-c8ab459a51d7.hdr',
-        intensity: 0.5
+        intensity: 0.22
       },
       lights: [
         {
@@ -163,14 +163,14 @@ export const v3CityData = [
           backgroundType: '天空盒'
         },
         atmosphere: {
-          toneMappingMode: 'NEUTRAL',
-          dayOfYear: 12,
-          toneMappingExposure: 7.8,
+          toneMappingMode: 0,
+          dayOfYear: 365,
+          toneMappingExposure: 6.42,
           enabledAnimation: true,
           speed: 0,
-          timeOfDay: 8.5,
+          timeOfDay: 15.7,
           skyLightIntensity: 1,
-          sunLightIntensity: 1,
+          sunLightIntensity: 1.42,
           skyCloud: {
             coverage: 0.23,
             angle: 0,

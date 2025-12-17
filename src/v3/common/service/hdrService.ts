@@ -32,8 +32,12 @@ export class HdrService extends Service {
   }
 
   setThreeHdr(config: any) {
-    const { HDR } = config;
-    console.log('HdrService.setThreeHdr 被调用，配置:', config, 'HDR:', HDR);
+    const { HDR, intensity } = config;
+    // 更新配置，保存 intensity
+    if (intensity !== undefined) {
+      this.config.intensity = intensity;
+    }
+    console.log('HdrService.setThreeHdr 被调用，配置:', config, 'HDR:', HDR, 'intensity:', intensity);
 
     const scene = useScene();
     if (!scene) {
@@ -77,6 +81,7 @@ export class HdrService extends Service {
           });
           const envMap = this.cubeRenderTarget.texture;
           scene.envMap = envMap;
+          scene.envMapIntensity = intensity;
           HdrService.testHdr(envMap, scene);
           scene.traverse((mes) => {
             const isBuildingLayer = mes?.name === 'building';
@@ -105,24 +110,27 @@ export class HdrService extends Service {
                 });
               } else {
                 mes.material.envMap = envMap;
-                if (mes.material.envMapIntensity === undefined) {
-                  mes.material.envMapIntensity = 1.0;
-                }
+                // 使用配置中的 intensity，如果没有则使用默认值 1.0
+                mes.material.envMapIntensity = intensity !== undefined ? intensity : (mes.material.envMapIntensity ?? 1.0);
                 mes.material.needsUpdate = true;
               }
               if (Array.isArray(mes.material)) {
                 mes.material.forEach((mat: any) => {
                   if (mat && mat.envMap !== undefined) {
                     mat.envMap = envMap;
-                    if (mat.envMapIntensity === undefined) {
-                      mat.envMapIntensity = 1.0;
-                    }
+                    // 使用配置中的 intensity，如果没有则使用默认值 1.0
+                    mat.envMapIntensity = intensity !== undefined ? intensity : (mat.envMapIntensity ?? 1.0);
                     mat.needsUpdate = true;
                   }
                 });
               }
             }
           });
+
+          // HDR 加载完成后，如果配置中有 intensity，应用到所有材质
+          if (intensity !== undefined) {
+            this.setBuildingHdrIntensity(intensity);
+          }
         });
     } else {
       // 加载 HDR 贴图
@@ -138,16 +146,15 @@ export class HdrService extends Service {
           });
           const rotatedHDRTexture = this.cubeRenderTarget.texture;
           scene.envMap = rotatedHDRTexture;
+          scene.envMapIntensity = intensity
           scene.traverse((mes: any) => {
             if (mes.layertype === 'modelLayer' || mes.name === '水系') {
               if (mes.material) {
                 // 处理单个材质
                 if (mes.material.envMap !== undefined) {
                   mes.material.envMap = rotatedHDRTexture;
-                  // 如果还没有设置 envMapIntensity，设置默认值 1.0
-                  if (mes.material.envMapIntensity === undefined) {
-                    mes.material.envMapIntensity = 1.0;
-                  }
+                  // 使用配置中的 intensity，如果没有则使用默认值 1.0
+                  mes.material.envMapIntensity = intensity !== undefined ? intensity : (mes.material.envMapIntensity ?? 0.22);
                   mes.material.needsUpdate = true;
                 }
                 // 处理材质数组
@@ -155,9 +162,8 @@ export class HdrService extends Service {
                   mes.material.forEach((mat: any) => {
                     if (mat && mat.envMap !== undefined) {
                       mat.envMap = rotatedHDRTexture;
-                      if (mat.envMapIntensity === undefined) {
-                        mat.envMapIntensity = 1.0;
-                      }
+                      // 使用配置中的 intensity，如果没有则使用默认值 1.0
+                      mat.envMapIntensity = intensity !== undefined ? intensity : (mat.envMapIntensity ?? 0.22);
                       mat.needsUpdate = true;
                     }
                   });
@@ -165,6 +171,11 @@ export class HdrService extends Service {
               }
             }
           });
+
+          // HDR 加载完成后，如果配置中有 intensity，应用到所有材质
+          if (intensity !== undefined) {
+            this.setBuildingHdrIntensity(intensity);
+          }
         });
     }
   }
@@ -213,6 +224,9 @@ export class HdrService extends Service {
    * @param intensity HDR 强度值，范围通常为 0-2
    */
   setBuildingHdrIntensity(intensity: number): void {
+    // 更新配置中的 intensity 值
+    this.config.intensity = intensity;
+
     const scene = useScene();
     if (!scene) {
       console.warn('HdrService: 场景未准备好，无法设置建筑和水系 HDR 强度');
@@ -228,33 +242,34 @@ export class HdrService extends Service {
       const isWater = mes?.name === '水系';
 
       if ((isTop || isSide || isModelLayer || isWater) && mes.material) {
-        // 处理单个材质
-        if (mes.material && mes.material.envMap) {
-          // 如果材质有 envMap，就设置 envMapIntensity（即使之前没有这个属性）
-          mes.material.envMapIntensity = intensity;
-          mes.material.needsUpdate = true; // 确保材质更新
-          if (isModelLayer) {
-            buildingCount++;
-          } else if (isWater) {
-            waterCount++;
-          }
-        }
         // 处理材质数组
         if (Array.isArray(mes.material)) {
           mes.material.forEach((mat: any) => {
-            if (mat && mat.envMap) {
+            if (mat) {
+              // 无论是否有 envMap，都设置 envMapIntensity
               mat.envMapIntensity = intensity;
               mat.needsUpdate = true; // 确保材质更新
-              if (isModelLayer) {
+              if (isModelLayer || isTop || isSide) {
                 buildingCount++;
               } else if (isWater) {
                 waterCount++;
               }
             }
           });
+        } else {
+          // 处理单个材质
+          // 无论是否有 envMap，都设置 envMapIntensity
+          mes.material.envMapIntensity = intensity;
+          mes.material.needsUpdate = true; // 确保材质更新
+          if (isModelLayer || isTop || isSide) {
+            buildingCount++;
+          } else if (isWater) {
+            waterCount++;
+          }
         }
       }
     });
+    console.log(`HdrService: 已更新 ${buildingCount} 个建筑材质和 ${waterCount} 个水系材质的 HDR 强度为 ${intensity}`);
   }
 
   /**

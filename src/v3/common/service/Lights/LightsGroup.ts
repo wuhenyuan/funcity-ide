@@ -77,7 +77,7 @@ export interface LightPositionResult {
 }
 
 /**
- * 灯光组类 - 管理场景中的所有灯光
+ * 灯光组类 -
  * 
  * 环境光	均匀照亮整个场景
  * 半球光	天空颜色和地板颜色之间的渐变光，照亮整个场景
@@ -438,10 +438,10 @@ export class LightsGroup {
    */
   setLightShadow(light: THREE.Light, lightData: LightConfig): void {
     if (!lightData.isCastShadow || !('shadow' in light)) return;
-    
+
     const { distance, radius, bias, focus, shadowArea } = lightData;
     const shadow = (light as any).shadow as THREE.LightShadow;
-    
+
     if (radius !== undefined) shadow.radius = radius;
     if (bias !== undefined) shadow.bias = bias;
     if (focus !== undefined) shadow.focus = focus || 1;
@@ -469,7 +469,7 @@ export class LightsGroup {
    */
   setLightShadowMapSize(light: THREE.Light, lightData: LightConfig): void {
     if (!('shadow' in light)) return;
-    
+
     const shadow = (light as any).shadow as THREE.LightShadow;
     if (shadow && typeof lightData.mapSize === 'string') {
       const mapSize = lightData.mapSize.split(',');

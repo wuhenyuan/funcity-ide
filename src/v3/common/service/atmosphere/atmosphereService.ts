@@ -143,6 +143,14 @@ export class AtmosphereService extends Service {
             this.contextService.transientStates
         );
 
+        // 从配置中初始化光照强度
+        if (this.options.atmosphere.skyLightIntensity !== undefined) {
+            this.lightingService.skyLight.intensity = this.options.atmosphere.skyLightIntensity;
+        }
+        if (this.options.atmosphere.sunLightIntensity !== undefined) {
+            this.lightingService.sunLight.intensity = this.options.atmosphere.sunLightIntensity;
+        }
+
         // 初始化云层服务
         this.cloudsService = new CloudsService(
             camera,
@@ -195,7 +203,7 @@ export class AtmosphereService extends Service {
             { atmosphereScale: aerialPerspective.atmosphereScale || 20 },
             'atmosphereScale',
             0,
-            100,
+            200,
             0.1
         ).onChange((value: number) => {
             aerialPerspective.atmosphereScale = value;
@@ -357,6 +365,10 @@ export class AtmosphereService extends Service {
 
     set skyLightIntensity(value) {
         this.options.atmosphere.skyLightIntensity = value;
+        // 同步更新到 lightingService
+        if (this.lightingService) {
+            this.lightingService.skyLight.intensity = value;
+        }
     }
 
     get sunLightIntensity() {
@@ -365,6 +377,10 @@ export class AtmosphereService extends Service {
 
     set sunLightIntensity(value) {
         this.options.atmosphere.sunLightIntensity = value;
+        // 同步更新到 lightingService
+        if (this.lightingService) {
+            this.lightingService.sunLight.intensity = value;
+        }
     }
 
     dispose(): void {

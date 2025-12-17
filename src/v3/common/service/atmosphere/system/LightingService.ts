@@ -2,7 +2,7 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2025-11-20 11:03:47
  * @LastEditors: hebaodan 2936408361@qq.com
- * @LastEditTime: 2025-12-16 11:04:45
+ * @LastEditTime: 2025-12-16 16:53:14
  * @FilePath: \funcity-ide\src\v3\common\service\atmosphere\system\LightingService.ts
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -23,6 +23,7 @@ export class LightingService {
     public skyLight: SkyLightProbe;
     public sunLight: SunDirectionalLight;
     private lastSunLightColorLuminance: number = -1; // 用于跟踪上次的亮度值
+    public autoSyncHdrIntensity: boolean = false; // 是否自动根据太阳光颜色同步 HDR 强度
 
     constructor(
         private scene: Scene,
@@ -72,7 +73,7 @@ export class LightingService {
             useMaptalks()._center
         );
         this.sunLight.target.position.copy(lightTargetPosition);
-        this.sunLight.intensity = 1;
+        // this.sunLight.intensity = 1;
 
         this.scene.add(this.sunLight);
         this.scene.add(this.sunLight.target);
@@ -102,24 +103,27 @@ export class LightingService {
         this.sunLight.worldToECEFMatrix.copy(this.transientStates.worldToECEFMatrix);
         this.sunLight.update();
 
-        // 根据太阳光颜色亮度自动同步环境贴图强度
-        // 使用标准的亮度公式：luminance = r * 0.2126 + g * 0.7152 + b * 0.0722
-        const color = this.sunLight.color;
-        const luminance = color.r * 0.2126 + color.g * 0.7152 + color.b * 0.0722;
+        // 根据太阳光颜色亮度自动同步环境贴图强度（可选）
+        // 只有当 autoSyncHdrIntensity 为 true 时才自动同步
+        if (this.autoSyncHdrIntensity) {
+            // 使用标准的亮度公式：luminance = r * 0.2126 + g * 0.7152 + b * 0.0722
+            const color = this.sunLight.color;
+            const luminance = color.r * 0.2126 + color.g * 0.7152 + color.b * 0.0722;
 
-        // 只有当亮度值发生变化时才更新（避免频繁更新）
-        if (Math.abs(luminance - this.lastSunLightColorLuminance) > 0.001) {
-            this.lastSunLightColorLuminance = luminance;
-            // 尝试通过 Engine.current 获取 HdrService，如果失败则使用静态实例
-            let hdrService: HdrService | null = null;
-            if (Engine.current) {
-                hdrService = Engine.current.getService<HdrService>('hdr');
-            }
-            if (!hdrService) {
-                hdrService = HdrService.instance;
-            }
-            if (hdrService) {
-                hdrService.setBuildingHdrIntensity(luminance);
+            // 只有当亮度值发生变化时才更新（避免频繁更新）
+            if (Math.abs(luminance - this.lastSunLightColorLuminance) > 0.001) {
+                this.lastSunLightColorLuminance = luminance;
+                // 尝试通过 Engine.current 获取 HdrService，如果失败则使用静态实例
+                let hdrService: HdrService | null = null;
+                if (Engine.current) {
+                    hdrService = Engine.current.getService<HdrService>('hdr');
+                }
+                if (!hdrService) {
+                    hdrService = HdrService.instance;
+                }
+                if (hdrService) {
+                    hdrService.setBuildingHdrIntensity(luminance);
+                }
             }
         }
     }
