@@ -106,6 +106,8 @@ export class ModelLayer extends Entity {
         obj.material.transparent = false;
         obj.material.depthWrite = true;
         obj.material.depthTest = true;
+        obj.castShadow = true;
+        obj.receiveShadow = true;
         if (envmap) {
           // 处理单个材质
           if (obj.material && obj.material.envMap !== undefined) {
