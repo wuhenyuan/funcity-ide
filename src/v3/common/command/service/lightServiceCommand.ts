@@ -40,7 +40,7 @@ export const lightServiceCommands: CommandDefinition[] = [
     name: 'updateAtmosphereLightIntensity',
     description: '更新大气光照强度',
     parameters: [
-      { name: 'key', required: true, description: '属性名称：SkyLightIntensity（天空光）或 SunLightIntensity（太阳光）' },
+      { name: 'key', required: true, description: '属性名称：skyLightIntensity（天空光）或 sunLightIntensity（太阳光）' },
       { name: 'value', required: true, description: '强度值' }
     ],
     execute: async (engine: Engine, key: string, value: number) => {
@@ -48,20 +48,16 @@ export const lightServiceCommands: CommandDefinition[] = [
       if (!service) {
         throw new Error(`服务 'atmoisphere' 未找到`);
       }
-      if (!service.lightingService) {
-        throw new Error(`光照服务未初始化`);
+
+      // 验证 key 是否有效
+      if (key !== 'skyLightIntensity' && key !== 'sunLightIntensity') {
+        throw new Error(`无效的key: '${key}'，支持的值：skyLightIntensity 或 sunLightIntensity`);
       }
 
-      if (key === 'skyLightIntensity') {
-        service.lightingService.skyLight.intensity = value;
-        return `天空光强度更新为 '${value}'`;
-      } else if (key === 'sunLightIntensity') {
-        // 更新太阳光强度
-        service.lightingService.sunLight.intensity = value;
-        return `太阳光强度更新为 '${value}'`;
-      } else {
-        throw new Error(`无效的key: '${key}'，支持的值：SkyLightIntensity 或 SunLightIntensity`);
-      }
+      service[key] = value;
+
+      const lightName = key === 'skyLightIntensity' ? '天空光' : '太阳光';
+      return `${lightName}强度更新为 ${value}`;
     }
   }),
   defineCommand({

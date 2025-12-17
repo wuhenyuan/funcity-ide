@@ -273,6 +273,20 @@ export class HdrService extends Service {
   }
 
   /**
+   * 获取 HDR 强度
+   */
+  get intensity(): number {
+    return this.config.intensity ?? 1.0;
+  }
+
+  /**
+   * 设置 HDR 强度
+   */
+  set intensity(value: number) {
+    this.setBuildingHdrIntensity(value);
+  }
+
+  /**
    * 设置建筑颜色
    * @param color 颜色值，可以是十六进制字符串(如"#ffffff")、颜色名称(如"white")、RGB对象(如{r:1,g:1,b:1})或数字
    */

@@ -41,7 +41,8 @@ export const hdrServiceCommand: CommandDefinition[] = [
       if (typeof intensity !== 'number' || intensity < 0) {
         throw new Error(`HDR强度必须是大于等于0的数字`);
       }
-      service.setBuildingHdrIntensity(intensity);
+      // 使用 setter 更新，保持与 toneMappingMode 和 skyLightIntensity 一致的方式
+      service.intensity = intensity;
       return `HDR强度已更新为 ${intensity}`;
     }
   }),

@@ -90,32 +90,32 @@ export const v3CityData = [
   {
     environment: {
       ambient: {
-        HDR: 'version-test/cityScene/1407972111/7f696985-8f7c-4361-847a-c8ab459a51d7.hdr',
-        intensity: 0.22
+        HDR: 'version-test/cityScene/1407972605/b01a5f70-ba44-4ad9-85a8-1f6cbed4aa6c.hdr',
+        intensity: 0.08
       },
       lights: [
         {
           skyColor: 'rgba(255,255,255,1)',
           mapSize: '2048,2048',
-          color: 'rgb(255, 255, 255)',
+          color: 'rgb(169, 169, 169)',
           distance: 5000,
-          show: false,
+          show: true,
           focus: 1,
           index: '43635eb4-3d1e-4023-8ab3-8a32f6dacdd1',
           isCastShadow: false,
           type: 'directionalLight',
-          target: [0, 0, 0],
+          target: [113.32686255, 23.12650361, 100],
           shadowArea: 25000,
           tabsName: '平行光',
-          intensity: 2,
+          intensity: 1,
           bias: 0.0001,
           groundColor: 'rgba(255,255,255,1)',
           angle: 60,
           position: [1000, 1000, 1000],
           radius: 100,
           isFllowCamera: false,
-          rotateX: -69.2,
-          rotateY: 101.5,
+          rotateX: -90,
+          rotateY: 4,
           isHelper: false
         },
         {
@@ -164,20 +164,20 @@ export const v3CityData = [
         },
         atmosphere: {
           toneMappingMode: 0,
-          dayOfYear: 365,
+          dayOfYear: 1,
           toneMappingExposure: 6.42,
           enabledAnimation: true,
           speed: 0,
-          timeOfDay: 15.7,
-          skyLightIntensity: 1,
-          sunLightIntensity: 1.42,
+          timeOfDay: 15,
+          skyLightIntensity: 0.8,
+          sunLightIntensity: 0.9,
           skyCloud: {
             coverage: 0.23,
-            angle: 0,
-            speed: 20,
+            angle: 185,
+            speed: 10,
             cloudLayer: [
               {
-                altitude: 7100,
+                altitude: 2200,
                 shapeAmount: 1,
                 shapeDetailAmount: 1,
                 coverageFilterWidth: 0.6,
@@ -187,23 +187,23 @@ export const v3CityData = [
                 weatherExponent: 1,
                 shapeAlteringBias: 0.35,
                 enabled: true,
-                height: 650
+                height: 1000
               },
               {
-                altitude: 6700,
+                altitude: 3600,
                 shapeAmount: 1,
                 shapeDetailAmount: 1,
                 coverageFilterWidth: 0.6,
-                shadow: false,
+                shadow: true,
                 densityScale: 0.2,
-                channel: 'g',
+                channel: 'b',
                 weatherExponent: 1,
                 shapeAlteringBias: 0.35,
-                enabled: true,
-                height: 900
+                enabled: false,
+                height: 300
               },
               {
-                altitude: 10000,
+                altitude: 5800,
                 shapeAmount: 0.4,
                 shapeDetailAmount: 0,
                 coverageFilterWidth: 0.5,
@@ -212,7 +212,7 @@ export const v3CityData = [
                 weatherExponent: 1,
                 shapeAlteringBias: 0.35,
                 enabled: true,
-                height: 950
+                height: 650
               }
             ],
             quality: 'high'

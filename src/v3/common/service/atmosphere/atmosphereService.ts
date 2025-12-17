@@ -185,6 +185,9 @@ export class AtmosphereService extends Service {
         // 设置窗口大小调整监听
         this.setupResizeListener();
 
+        // 设置地图 zoom 监听
+        this.setupZoomListener();
+
         // 初始化日期和矩阵
         this.contextService.dateChange(this.options.atmosphere.dayOfYear, this.options.atmosphere.timeOfDay);
         this.updateAtmosphereMatrix();
@@ -246,6 +249,24 @@ export class AtmosphereService extends Service {
             useCamera().updateProjectionMatrix();
             useRenderer().setSize(w, h);
             this.composerService.setSize(w, h);
+        });
+    }
+
+    private setupZoomListener(): void {
+        const map = useMaptalks();
+        if (!map) {
+            console.warn('AtmosphereService: 无法获取地图实例，无法监听 zoom 事件');
+            return;
+        }
+
+        // 监听 zoom 变化事件
+        map.on('zoomend', () => {
+            this.composerService.updateAtmosphereScaleByZoom();
+        });
+
+        // 监听 zooming 事件（缩放过程中也更新，实现平滑过渡）
+        map.on('zooming', () => {
+            this.composerService.updateAtmosphereScaleByZoom();
         });
     }
 

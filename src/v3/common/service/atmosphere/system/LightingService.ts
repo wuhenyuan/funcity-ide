@@ -67,14 +67,14 @@ export class LightingService {
         this.sunLight.shadow.normalBias = 0.002;
         this.sunLight.shadow.radius = 4;
 
-
+        
         // 设置光照目标位置  
         const lightTargetPosition = useThreeLayer().coordinateToVector3(
             useMaptalks()._center
         );
         this.sunLight.target.position.copy(lightTargetPosition);
         // this.sunLight.intensity = 1;
-
+        
         this.scene.add(this.sunLight);
         this.scene.add(this.sunLight.target);
 
@@ -83,7 +83,7 @@ export class LightingService {
     allocateTexture() {
         // 分配纹理到各个服务
         if (this.transientStates?.textures) {
-            const textures = this.transientStates.textures;
+            const textures = this.transientStates.textures;  
             Object.assign(this.skyMaterial, textures);
             this.sunLight.transmittanceTexture = textures.transmittanceTexture;
             this.skyLight.irradianceTexture = textures.irradianceTexture;

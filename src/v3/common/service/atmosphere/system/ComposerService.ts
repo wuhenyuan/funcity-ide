@@ -14,6 +14,7 @@ import { AerialPerspectiveEffect, LightingMaskPass } from '@takram/three-atmosph
 import { DitheringEffect, LensFlareEffect } from '@takram/three-geospatial-effects';
 import type { CloudsEffect } from '@takram/three-clouds';
 import type { AtmosphereTransientStates } from './AtmosphereContext';
+import { useMaptalks } from '../../../../core/plugins';
 
 export class ComposerService {
   public composer: EffectComposer;
@@ -64,8 +65,66 @@ export class ComposerService {
     this.aerialPerspective.skyLight = false;
     this.aerialPerspective.albedoScale = 1;
 
-    this.aerialPerspective.atmosphereScale = 20; // 大气坐标缩放比例
+    // 根据地图 zoom 动态设置 atmosphereScale
+    this.updateAtmosphereScaleByZoom();
     // this.aerialPerspective.atmosphereDecayDistance = 2; // 缩放比例衰减系数, 值越大衰减越慢
+  }
+
+  /**
+   * 根据地图 zoom 值计算并更新 atmosphereScale
+   * 数据点映射关系：
+   * - zoom 14.2 → atmosphereScale 187.7
+   * - zoom 14.7 → atmosphereScale 47.6
+   * - zoom 15.6 → atmosphereScale 62.3
+   */
+  updateAtmosphereScaleByZoom(): void {
+    // 使用线性插值计算 atmosphereScale
+    // 数据点按 zoom 排序
+    const dataPoints = [
+      { zoom: 14.2, scale: 187.7 },
+      { zoom: 14.7, scale: 47.6 },
+      { zoom: 15.6, scale: 62.3 }
+    ];
+
+    try {
+      const map = useMaptalks();
+      if (!map) {
+        // 如果无法获取地图，使用默认值
+        (this.aerialPerspective as any).atmosphereScale = 20;
+        return;
+      }
+
+      const currentZoom = map.getZoom();
+
+      // 如果 zoom 小于最小值，使用第一个数据点的 scale
+      if (currentZoom <= dataPoints[0].zoom) {
+        (this.aerialPerspective as any).atmosphereScale = dataPoints[0].scale;
+        return;
+      }
+
+      // 如果 zoom 大于最大值，使用最后一个数据点的 scale
+      if (currentZoom >= dataPoints[dataPoints.length - 1].zoom) {
+        (this.aerialPerspective as any).atmosphereScale = dataPoints[dataPoints.length - 1].scale;
+        return;
+      }
+
+      // 在数据点之间进行线性插值
+      for (let i = 0; i < dataPoints.length - 1; i++) {
+        const point1 = dataPoints[i];
+        const point2 = dataPoints[i + 1];
+
+        if (currentZoom >= point1.zoom && currentZoom <= point2.zoom) {
+          // 线性插值公式
+          const t = (currentZoom - point1.zoom) / (point2.zoom - point1.zoom);
+          const interpolatedScale = point1.scale + (point2.scale - point1.scale) * t;
+          (this.aerialPerspective as any).atmosphereScale = interpolatedScale;
+          return;
+        }
+      }
+    } catch (error) {
+      console.warn('ComposerService: 无法获取地图 zoom，使用默认 atmosphereScale', error);
+      (this.aerialPerspective as any).atmosphereScale = 20;
+    }
   }
 
   private onCloudsChange(event: { property: string }): void {
