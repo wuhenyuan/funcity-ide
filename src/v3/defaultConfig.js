@@ -761,6 +761,16 @@ export default {
                     'version-test/cityScene/1407970246/7b9b6bea-d826-4d0c-8d3b-0ebfde9be1a2.png',
                   speed: 1,
                   baseOpacity: 1
+                },
+                mask: {
+                  enable: false,
+                  paths: [
+                    {
+                      name: '遮罩1',
+                      id: 111,
+                      path: []
+                    }
+                  ]
                 }
               }
             },

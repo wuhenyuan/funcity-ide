@@ -21,6 +21,14 @@ export class Earth extends Entity {
     setClassName(this, getClassnameByType('earth', ''));
   }
 
+  setDayAndTime(dayOfYear, timeBJ) {
+    this.children.forEach((mesh) => {
+      if (mesh.setDayAndTime) {
+        mesh.setDayAndTime(dayOfYear, timeBJ);
+      }
+    });
+  }
+
   onInit(jsonData: any) {
     this.position.set(0, 0, -180000);
     this.initAtmosphere();

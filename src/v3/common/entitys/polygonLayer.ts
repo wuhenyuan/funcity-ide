@@ -33,6 +33,7 @@ export class PolygonLayer extends Entity {
   public jsonData!: any;
   public center!: any;
   public centerPt!: Coordinate;
+  bbox: any[] = [];
   private _geojson: any | null = null;
   loadingTracker: LoadingTrackerService;
 
@@ -68,6 +69,9 @@ export class PolygonLayer extends Entity {
     this.jsonRes = encRes;
     this._geojson = geojson;
     const center = turf.center(geojson);
+    this.bbox = turf.bbox(geojson);
+    console.log(this.bbox);
+
     this.center = center.geometry.coordinates;
     this.ensure(GeoPositionComponent).setCoordinate(this.center);
     if (jsonData.rightSideOptions.renderType === 'building') {
@@ -78,9 +82,9 @@ export class PolygonLayer extends Entity {
     this.loadingTracker.reportProgress(this.jsonData.id, 100, 100);
   }
 
-  onStart() { }
+  onStart() {}
 
-  onTick(deltaTime: number) { }
+  onTick(deltaTime: number) {}
 
   onSave() {
     // return;

@@ -13,6 +13,7 @@ import { getClassnameByType, generateRandom } from '../../utils/index';
 import { GltfRes } from '../../core/resource/definitions/gltfRes.ts';
 import { GeoPositionComponent } from '../components/GeoPositionComponent';
 import { Resource } from './../../core/resource/resource';
+import { EarthMaterial } from '../material/earthMaterial.js';
 import {
   Mesh,
   Group,
@@ -46,6 +47,11 @@ export class EarthPlaneLayer extends Entity {
   }
   static {
     setClassName(this, getClassnameByType('earthLayer', 'plane'));
+  }
+
+  setDayAndTime(dayOfYear, timeBJ) {
+    if (!this.mesh || !this.mesh.material.setDayAndTime) return;
+    this.mesh.material.setDayAndTime(dayOfYear, timeBJ);
   }
 
   // ---------- 新增 Getter / Setter：是否添加 Normal ----------
@@ -109,10 +115,7 @@ export class EarthPlaneLayer extends Entity {
   private async _addPlane(rightSideOptions: any) {
     this.normalTexture = await resourceLoader.load(normalpic, TextureRes).instance();
     this.canvas = document.createElement('canvas');
-    const material =
-      rightSideOptions.dataType === 'pic'
-        ? await this.creatPicMat(rightSideOptions)
-        : await this.creatLevel4Mat(rightSideOptions);
+    const material = await this.creatPicMat(rightSideOptions);
     const geometry = new SphereGeometry(150000, 64, 64);
     const mesh = new Mesh(geometry, material);
     this.add(mesh);
@@ -129,54 +132,61 @@ export class EarthPlaneLayer extends Entity {
     }
 
     // 如果有 canvasFilter，需要通过 canvas 处理图片
-    if (rightSideOptions.canvasFilter) {
-      const mat = new MeshStandardMaterial({
-        transparent: true
-      });
+    // if (rightSideOptions.canvasFilter) {
+    //   const mat = new MeshStandardMaterial({
+    //     transparent: true
+    //   });
 
-      // 加载图片并应用滤镜
-      const img = new Image();
-      img.setAttribute('crossOrigin', 'anonymous');
-      img.onload = () => {
-        // 创建临时 canvas 应用滤镜
-        const tempCanvas = document.createElement('canvas');
-        tempCanvas.width = img.width;
-        tempCanvas.height = img.height;
-        const ctx = tempCanvas.getContext('2d');
+    //   // 加载图片并应用滤镜
+    //   const img = new Image();
+    //   img.setAttribute('crossOrigin', 'anonymous');
+    //   img.onload = () => {
+    //     // 创建临时 canvas 应用滤镜
+    //     const tempCanvas = document.createElement('canvas');
+    //     tempCanvas.width = img.width;
+    //     tempCanvas.height = img.height;
+    //     const ctx = tempCanvas.getContext('2d');
 
-        // 应用滤镜
-        if (ctx) {
-          ctx.filter = rightSideOptions.canvasFilter || '';
-          ctx.drawImage(img, 0, 0);
-        }
+    //     // 应用滤镜
+    //     if (ctx) {
+    //       ctx.filter = rightSideOptions.canvasFilter || '';
+    //       ctx.drawImage(img, 0, 0);
+    //     }
 
-        // 从 canvas 创建纹理
-        const texture = new CanvasTexture(tempCanvas);
-        texture.colorSpace = SRGBColorSpace;
-        texture.offset.x = 0.25;
-        texture.wrapS = RepeatWrapping;
-        texture.needsUpdate = true;
+    //     // 从 canvas 创建纹理
+    //     const texture = new CanvasTexture(tempCanvas);
+    //     texture.colorSpace = SRGBColorSpace;
+    //     texture.offset.x = 0.25;
+    //     texture.wrapS = RepeatWrapping;
+    //     texture.needsUpdate = true;
 
-        mat.map = texture;
-        mat.needsUpdate = true;
+    //     mat.map = texture;
+    //     mat.needsUpdate = true;
 
-        if (rightSideOptions.isaddNormal && this.normalTexture) {
-          mat.normalMap = this.normalTexture;
-        }
-      };
-      img.src = rightSideOptions.url;
+    //     if (rightSideOptions.isaddNormal && this.normalTexture) {
+    //       mat.normalMap = this.normalTexture;
+    //     }
+    //   };
+    //   img.src = rightSideOptions.url;
 
-      return mat;
-    }
+    //   return mat;
+    // }
 
-    const texture = await resourceLoader.load(rightSideOptions.url, TextureRes).instance();
-    texture.colorSpace = SRGBColorSpace;
-    texture.offset.x = 0.25;
-    texture.wrapS = RepeatWrapping;
-    const mat = new MeshStandardMaterial({
-      map: texture,
-      transparent: true
-      // emissiveMap: texture
+    const dayMap = await resourceLoader.load(rightSideOptions.url, TextureRes).instance();
+    dayMap.colorSpace = SRGBColorSpace;
+    // dayMap.offset.x = 0.25;
+    dayMap.wrapS = RepeatWrapping;
+    const nightMap = await resourceLoader
+      .load('/src/assets/texture/earthnight.jpg', TextureRes)
+      .instance();
+    nightMap.colorSpace = SRGBColorSpace;
+    // nightMap.offset.x = 0.25;
+    nightMap.wrapS = RepeatWrapping;
+    const mat = new EarthMaterial({
+      dayMap,
+      nightMap,
+      dayOfYear: 15, // 冬季
+      timeBJ: 12.0
     });
 
     if (rightSideOptions.isaddNormal && this.normalTexture) {

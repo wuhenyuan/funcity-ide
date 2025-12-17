@@ -1285,24 +1285,31 @@ export function getBuffersByOptions(feas) {
   const topgeometies = [];
   const sidegeometies = [];
   feas.forEach((singleFea) => {
-    const { datas, buildingHeight, buildingAlt, feaIndex } = singleFea;
+    const { datas, buildingHeight, buildingAlt, feaIndex, uvs } = singleFea;
     const bufferGeo = getExtrudeGeometryParams(datas, buildingHeight, buildingAlt);
     const vertexCount = bufferGeo.position.length / 3;
     const feaIndexs = new Uint32Array(vertexCount);
+    const feauvs = new Float32Array(vertexCount * 2);
+    for (let i = 0; i < vertexCount; i++) {
+      feauvs[i * 2] = uvs[0];
+      feauvs[i * 2 + 1] = uvs[1];
+    } // 使用uv填充一整栋楼
     feaIndexs.fill(feaIndex); // 使用 buildingfloors 填充全部
     topgeometies.push({
       position: bufferGeo.position,
       indices: bufferGeo.indices,
       uv: bufferGeo.uv,
       normal: bufferGeo.normal,
-      feaIndex: feaIndexs
+      feaIndex: feaIndexs,
+      feauvs: feauvs
     });
     sidegeometies.push({
       position: bufferGeo.position,
       indices: bufferGeo.sideindices,
       uv: bufferGeo.uv,
       normal: bufferGeo.sidenormal,
-      feaIndex: feaIndexs
+      feaIndex: feaIndexs,
+      feauvs: feauvs
     });
   });
   const topbuffers = mergeBufferGeometriesAttribute(topgeometies);

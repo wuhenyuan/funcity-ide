@@ -9,6 +9,7 @@ import {
   ToneMappingEffect,
   ToneMappingMode
 } from 'postprocessing';
+import { FeaNormalPass } from './FTNormalPass';
 import { AerialPerspectiveEffect, LightingMaskPass } from '@takram/three-atmosphere';
 import { DitheringEffect, LensFlareEffect } from '@takram/three-geospatial-effects';
 import type { CloudsEffect } from '@takram/three-clouds';
@@ -17,7 +18,7 @@ import type { AtmosphereTransientStates } from './AtmosphereContext';
 export class ComposerService {
   public composer: EffectComposer;
   public aerialPerspective: AerialPerspectiveEffect;
-  public normalPass: NormalPass;
+  public normalPass: FeaNormalPass;
   public lightingMaskPass: LightingMaskPass;
   public atmospherePass: EffectPass;
   public toneMappingEffect: ToneMappingEffect;
@@ -86,7 +87,7 @@ export class ComposerService {
 
   private initPasses(): void {
     // Normal Pass
-    this.normalPass = new NormalPass(this.scene, this.camera);
+    this.normalPass = new FeaNormalPass(this.scene, this.camera);
     this.normalPass.renderTarget.samples = 4;
     this.aerialPerspective.normalBuffer = this.normalPass.texture;
 

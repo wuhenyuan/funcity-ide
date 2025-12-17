@@ -40,7 +40,8 @@ export function getGeometriesByOptions(opts) {
       normal: new Float32Array(obj.normal),
       position: new Float32Array(obj.position),
       uv: new Float32Array(obj.uv),
-      feaIndex: new Float32Array(obj.feaIndex)
+      feaIndex: new Float32Array(obj.feaIndex),
+      feauvs: new Float32Array(obj.feauvs)
     };
   }
   // feakeys.forEach((feakey) => {
@@ -52,14 +53,16 @@ export function getGeometriesByOptions(opts) {
     topbuffers.normal,
     topbuffers.uv,
     topbuffers.indices,
-    topbuffers.feaIndex
+    topbuffers.feaIndex,
+    topbuffers.feauvs
   );
   const sideBufferGeometry = getBufferGeomitry(
     topbuffers.position,
     sidebuffers.normal,
     topbuffers.uv,
     sidebuffers.indices,
-    topbuffers.feaIndex
+    topbuffers.feaIndex,
+    topbuffers.feauvs
   );
   if (sideBufferGeometry && realHeight) {
     sideBufferGeometry.realHeight = realHeight;
@@ -97,6 +100,7 @@ function getfeaOpts(opts) {
       buildingHeight: layer.distanceToVector3(buildingHeight, buildingHeight).x,
       buildingAlt: layer.distanceToVector3(buildingAlt, buildingAlt).x,
       feaIndex: singleFea.feaIndex,
+      uvs: singleFea.uvs,
       datas
     };
   });
@@ -138,7 +142,7 @@ function getSinglePolygonPositions(polygon, layer, centerPt) {
   return data;
 }
 
-function getBufferGeomitry(position, normal, uv, indices, feaIndex) {
+function getBufferGeomitry(position, normal, uv, indices, feaIndex, feauvs) {
   if (!position) return;
   const bufferGeomertry = new THREE.BufferGeometry();
   const color = new Float32Array(position.length);
@@ -151,6 +155,9 @@ function getBufferGeomitry(position, normal, uv, indices, feaIndex) {
   }
   if (feaIndex && feaIndex.length) {
     addAttribute(bufferGeomertry, 'feaIndex', new THREE.BufferAttribute(feaIndex, 1));
+  }
+  if (feaIndex && feaIndex.length) {
+    addAttribute(bufferGeomertry, 'feauvs', new THREE.BufferAttribute(feauvs, 2));
   }
   bufferGeomertry.setIndex(new THREE.BufferAttribute(indices, 1));
   return bufferGeomertry;
