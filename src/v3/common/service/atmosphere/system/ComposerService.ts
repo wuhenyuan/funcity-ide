@@ -97,13 +97,13 @@ export class ComposerService {
     this.lightingMaskPass.selectionLayer = ComposerService.LIGHTING_MASK_LAYER; // LIGHTING_MASK_LAYER
   }
 
-  private initEffects(toneMappingMode: string): void {
+  private initEffects(toneMappingMode: ToneMappingMode | string): void {
     // Atmosphere Pass (clouds + aerial perspective)
     this.atmospherePass = new EffectPass(this.camera, this.clouds, this.aerialPerspective);
 
     // Tone Mapping
     this.toneMappingEffect = new ToneMappingEffect({
-      mode: ToneMappingMode[toneMappingMode]
+      mode: ToneMappingMode[toneMappingMode] || toneMappingMode
     });
 
     // Lens Flare

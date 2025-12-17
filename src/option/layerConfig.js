@@ -324,16 +324,16 @@ export const toneMappingMode = Object.entries(ToneMappingMode).map((item) => ({
   label: item[0],
   value: item[1]
 })) || [
-  { label: 'LINEAR', value: 'LINEAR' },
+  { label: 'LINEAR', value: 0 },
   { label: 'REINHARD', value: 1 },
   { label: 'REINHARD2', value: 2 },
   { label: 'REINHARD2_ADAPTIVE', value: 3 },
   { label: 'UNCHARTED2', value: 4 },
   { label: 'OPTIMIZED_CINEON', value: 5 },
-  { label: 'CINEON', value: 5 },
-  { label: 'ACES_FILMIC', value: 6 },
-  { label: 'AGX', value: 7 },
-  { label: 'NEUTRAL', value: 8 }
+  { label: 'CINEON', value: 6 },
+  { label: 'ACES_FILMIC', value: 7 },
+  { label: 'AGX', value: 8 },
+  { label: 'NEUTRAL', value: 9 }
 ];
 // 灯光阴影质量
 export const mapSize = [
