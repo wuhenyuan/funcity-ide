@@ -1579,9 +1579,18 @@
   dependencies:
     "@takram/three-geospatial" "0.5.1"
 
-"@takram/three-geospatial@0.5.1", "@takram/three-geospatial@^0.5.1":
+"@takram/three-geospatial@0.5.1":
   version "0.5.1"
   resolved "https://registry.npmmirror.com/@takram/three-geospatial/-/three-geospatial-0.5.1.tgz#63df33333722dc2aeadeac8246cf8ce2a5352b31"
+  integrity sha512-M7ug5LuX6SDQK7zqhkVOkzv+1YfKOzA6C3ix9s2JBj4sMyOAycYZxGPsMRCi0Fjdu6ESdQtIgiLpeI2hrYIp3w==
+  dependencies:
+    "@petamoriken/float16" "^3.9.3"
+    tiny-invariant "^1.3.3"
+    type-fest "^4.41.0"
+
+"@takram/three-geospatial@^0.5.1":
+  version "0.5.1"
+  resolved "http://10.0.3.243:4873/@takram/three-geospatial/-/three-geospatial-0.5.1.tgz#63df33333722dc2aeadeac8246cf8ce2a5352b31"
   integrity sha512-M7ug5LuX6SDQK7zqhkVOkzv+1YfKOzA6C3ix9s2JBj4sMyOAycYZxGPsMRCi0Fjdu6ESdQtIgiLpeI2hrYIp3w==
   dependencies:
     "@petamoriken/float16" "^3.9.3"

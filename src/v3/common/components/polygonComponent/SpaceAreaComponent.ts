@@ -15,6 +15,11 @@ import { useThreeLayer } from '../../../core/plugins/index.ts';
 import { resourceLoader } from '../../../core/resource/resourceLoader.js';
 import { TextureRes } from '../../../core/resource/definitions/textureRes.js';
 
+import createLngLatPolygonMaskCanvas from './utils/index.js';
+import maskService from '../../mask/index.js';
+import { useEngine } from '../../../core/engine.ts';
+import { attachFeaNormalMaskHook } from '../../mask/attachFeaNormalMaskHook.ts';
+
 class SpaceAreaComponent extends EntityComponent {
   mesh?: THREE.Group = new THREE.Group();
   sidemesh?: THREE.Mesh;
@@ -49,12 +54,16 @@ class SpaceAreaComponent extends EntityComponent {
     const mat = await this.createMaterial(rightSideOptions);
     const topmesh = new THREE.Mesh(geometries[0], mat[0]);
     const sidemesh = new THREE.Mesh(geometries[1], mat[1]);
+    mat[0].applyShadowMaterials(topmesh);
+    mat[1].applyShadowMaterials(sidemesh);
     topmesh.castShadow = true;
     sidemesh.castShadow = true;
     topmesh.receiveShadow = true;
     sidemesh.receiveShadow = true;
     topmesh.layertype = 'topmesh';
     sidemesh.layertype = 'sidemesh';
+    topmesh.userData.maskId = `${this.entity.jsonData.id}_mask`;
+    sidemesh.userData.maskId = `${this.entity.jsonData.id}_mask`;
     this.sidemesh = sidemesh;
     this.mesh?.add(topmesh, sidemesh);
     this.mesh.name = 'building';
@@ -71,7 +80,9 @@ class SpaceAreaComponent extends EntityComponent {
     const { styleOpt } = this;
     const feas = geojson.features;
     const feaWithIndex = feas.map((fea: any, index: number) => {
+      const center = turf.center(fea).geometry.coordinates;
       fea.feaIndex = index;
+      fea.uvs = this.lonLatToUV(this.entity.bbox, center);
       return fea;
     });
     const geometries = getGeometriesByOptions({
@@ -83,12 +94,42 @@ class SpaceAreaComponent extends EntityComponent {
     return geometries;
   }
 
+  lonLatToUV(extent, lonLat) {
+    const [minLon, minLat, maxLon, maxLat] = extent;
+    const [lon, lat] = lonLat;
+
+    const u = (lon - minLon) / (maxLon - minLon);
+    const v = (lat - minLat) / (maxLat - minLat);
+
+    // 可选：把结果限制在 [0, 1] 内，防止超出
+    const clamp = (x) => Math.min(1, Math.max(0, x));
+
+    return [clamp(u), clamp(v)];
+  }
+
   async createMaterial(rightSideOptions: any) {
     const { styleOpt } = this;
     const curfill = styleOpt.fill[`${styleOpt.fill.mode}Rule`];
     const filter = curfill.stops;
     const { topdata3d, sidedata3d, alphadata3d } = await this.getBuildingVolume(filter);
-    const windowdata3d = await this.getWindowVolume(rightSideOptions.windowFill);
+
+    const { windowFill, mask } = rightSideOptions;
+
+    const windowdata3d = await this.getWindowVolume(windowFill);
+    let maskTex = null;
+    // if (mask) {
+    //
+    const poly = [
+      [113.35421867914549, 23.15298225],
+      [113.38347845609699, 23.15298225],
+      [113.38347845609699, 23.17837167],
+      [113.35421867914549, 23.17837167],
+      [113.35421867914549, 23.15298225]
+    ];
+    const maskcanvas = createLngLatPolygonMaskCanvas(this.entity.bbox, poly, 1024, 1024);
+    maskTex = new THREE.CanvasTexture(maskcanvas);
+
+    maskService.register(`${this.entity.jsonData.id}_mask`, { texture: maskTex });
 
     let aotexture = null;
     if (styleOpt.AOMap && styleOpt.AOMap.enable) {
@@ -99,7 +140,7 @@ class SpaceAreaComponent extends EntityComponent {
       color: '#ffffff',
       roughness: 0.6,
       metalness: 0.2,
-
+      maskMap: maskTex,
       map3D: topdata3d, // 你的 Data3DTexture
       attrName: 'mapindex', // 几何里的属性名（默认就是 'floors'）
       windowAttrName: 'windowindex',
@@ -112,6 +153,7 @@ class SpaceAreaComponent extends EntityComponent {
 
     const sidemat = new Building3DStandardMaterial({
       color: '#ffffff',
+      maskMap: maskTex,
       roughness: 0.6,
       metalness: 0.2,
       map3D: sidedata3d, // 你的 Data3DTexture
