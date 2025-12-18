@@ -1,6 +1,7 @@
 import { Camera, HalfFloatType, Layers, Scene, WebGLRenderer } from 'three';
 import {
   BlendFunction,
+  BloomEffect,
   EffectComposer,
   EffectPass,
   FXAAEffect,
@@ -14,6 +15,8 @@ import { AerialPerspectiveEffect, LightingMaskPass } from '@takram/three-atmosph
 import { DitheringEffect, LensFlareEffect } from '@takram/three-geospatial-effects';
 import type { CloudsEffect } from '@takram/three-clouds';
 import type { AtmosphereTransientStates } from './AtmosphereContext';
+import { CloudShadowReceiver } from '../cloudShadowReceiver';
+import { PerspectiveCamera } from 'three';
 import { useMaptalks } from '../../../../core/plugins';
 
 export class ComposerService {
@@ -167,7 +170,8 @@ export class ComposerService {
     });
 
     // Lens Flare
-    this.lensFlareEffect = new LensFlareEffect();
+    this.lensFlareEffect = new LensFlareEffect({
+    });
     this.lensFlareEffectPass = new EffectPass(
       this.camera,
       this.lensFlareEffect,
@@ -219,6 +223,11 @@ export class ComposerService {
       this.aerialPerspective.sunDirection.copy(this.transientStates.sunDirection);
       this.aerialPerspective.moonDirection.copy(this.transientStates.moonDirection);
       this.aerialPerspective.worldToECEFMatrix.copy(this.transientStates.worldToECEFMatrix);
+      CloudShadowReceiver.instance.updateUniforms({
+        aerialPerspective: this.aerialPerspective,
+        renderer: this.renderer,
+        camera: this.camera as PerspectiveCamera
+      });
     }
   }
 

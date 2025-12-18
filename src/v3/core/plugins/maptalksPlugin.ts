@@ -6,6 +6,7 @@ import { SceneContext } from '../sceneContext';
 import { Signal } from '../signal';
 import { deferred } from '../../utils/index';
 import type { Map as MaptalksMap } from 'maptalks';
+import { GroupGLLayer } from 'maptalks-gl';
 export const maptalksPlugin = defineEnginePlugin(({ dom, config }) => {
   const { viewpoint, defaultView } = config;
   const map = new maptalks.Map(dom, {

@@ -4,6 +4,7 @@ import { useMaptalks, useGroupLayer, useScene } from '../../core/plugins';
 import { getClassnameByType, generateRandom } from '../../utils/index';
 import { ThreeTileLayer } from 'maptalks-three-proxy';
 import { LinearMipmapLinearFilter, Mesh, MeshBasicMaterial, MeshStandardMaterial } from 'three';
+import { CloudShadowReceiver } from '../service/atmosphere/cloudShadowReceiver';
 
 export class TileLayer extends Entity {
   constructor() {
@@ -65,11 +66,13 @@ export class TileLayer extends Entity {
 
       e.texture.generateMipmaps = true;
       e.texture.needsUpdate = true;
-      return new MeshStandardMaterial({
+      const mat = new MeshStandardMaterial({
         map: e.texture,
         color: 0xffffff,
         transparent: true
       });
+      CloudShadowReceiver.instance.patchMaterial(mat);
+      return mat;
     };
   }
 

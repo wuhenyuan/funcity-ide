@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import { defineService, Service } from '../../../core/service';
 import type { Engine } from '../../../core/engine';
 import { LightConfig, LightsGroup } from './LightsGroup';
-import { useScene, useThreeLayer } from '@/v3/core/plugins';
+import { useScene, useThreeLayer } from '../../../core/plugins';
 
 export class LightService extends Service {
   public config: any = {};

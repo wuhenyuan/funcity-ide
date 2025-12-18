@@ -2,20 +2,22 @@
  * @Author: chris.c Chris.C@frontop.cn
  * @Date: 2025-11-20 11:03:47
  * @LastEditors: hebaodan 2936408361@qq.com
- * @LastEditTime: 2025-12-16 16:53:14
+ * @LastEditTime: 2025-12-16 11:04:45
  * @FilePath: \funcity-ide\src\v3\common\service\atmosphere\system\LightingService.ts
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
-import { Mesh, PlaneGeometry, Scene, Vector3 } from 'three';
+import { Mesh, PlaneGeometry, Scene, Vector3, WebGLCubeRenderTarget } from 'three';
 import {
+    PrecomputedTextures,
     SkyLightProbe,
     SkyMaterial,
     SunDirectionalLight
 } from '@takram/three-atmosphere';
-import type { AtmosphereTransientStates } from './AtmosphereContext';
-import { useMaptalks, useThreeLayer } from '@/v3/core/plugins';
 import { HdrService } from '../../hdrService';
 import { Engine } from '../../../../core/engine';
+import { useMaptalks,
+useRenderer,useThreeLayer } from '../../../../core/plugins';
+import { CloudShadowReceiver } from '../cloudShadowReceiver';
 
 export class LightingService {
     public skyMaterial: SkyMaterial;
@@ -24,7 +26,7 @@ export class LightingService {
     public sunLight: SunDirectionalLight;
     private lastSunLightColorLuminance: number = -1; // 用于跟踪上次的亮度值
     public autoSyncHdrIntensity: boolean = false; // 是否自动根据太阳光颜色同步 HDR 强度
-
+    
     constructor(
         private scene: Scene,
         private transientStates: AtmosphereTransientStates
@@ -84,16 +86,21 @@ export class LightingService {
         // 分配纹理到各个服务
         if (this.transientStates?.textures) {
             const textures = this.transientStates.textures;  
+
             Object.assign(this.skyMaterial, textures);
+            CloudShadowReceiver.instance.skyHdr.allocateTexture(textures);
+
             this.sunLight.transmittanceTexture = textures.transmittanceTexture;
             this.skyLight.irradianceTexture = textures.irradianceTexture;
         }
     }
 
     update(): void {
+        const renderer = useRenderer()
         this.skyMaterial.sunDirection.copy(this.transientStates.sunDirection);
         this.skyMaterial.moonDirection.copy(this.transientStates.moonDirection);
         this.skyMaterial.worldToECEFMatrix.copy(this.transientStates.worldToECEFMatrix);
+        CloudShadowReceiver.instance.skyHdr.update(renderer, this.transientStates); // 更新环境贴图
 
         this.skyLight.worldToECEFMatrix.copy(this.transientStates.worldToECEFMatrix);
         this.skyLight.sunDirection.copy(this.transientStates.sunDirection);
@@ -146,3 +153,5 @@ export class LightingService {
         shadowCamera.updateProjectionMatrix();
     }
 }
+
+
