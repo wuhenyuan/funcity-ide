@@ -16,8 +16,9 @@ import {
 import { HdrService } from '../../hdrService';
 import { Engine } from '../../../../core/engine';
 import { useMaptalks,
-useRenderer,useThreeLayer } from '../../../../core/plugins';
+useRenderer,useScene,useThreeLayer } from '../../../../core/plugins';
 import { CloudShadowReceiver } from '../cloudShadowReceiver';
+import { AtmosphereTransientStates } from './AtmosphereContext';
 
 export class LightingService {
     public skyMaterial: SkyMaterial;
@@ -97,10 +98,11 @@ export class LightingService {
 
     update(): void {
         const renderer = useRenderer()
+        const scene = useScene()
         this.skyMaterial.sunDirection.copy(this.transientStates.sunDirection);
         this.skyMaterial.moonDirection.copy(this.transientStates.moonDirection);
         this.skyMaterial.worldToECEFMatrix.copy(this.transientStates.worldToECEFMatrix);
-        CloudShadowReceiver.instance.skyHdr.update(renderer, this.transientStates); // 更新环境贴图
+        CloudShadowReceiver.instance.skyHdr.update(renderer,scene, this.transientStates); // 更新环境贴图
 
         this.skyLight.worldToECEFMatrix.copy(this.transientStates.worldToECEFMatrix);
         this.skyLight.sunDirection.copy(this.transientStates.sunDirection);

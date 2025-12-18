@@ -16,6 +16,7 @@ import { QuadGeometry } from '@takram/three-geospatial';
 import { PrecomputedTextures, SkyMaterial } from '@takram/three-atmosphere';
 import { AtmosphereTransientStates } from './stars';
 import { Color } from 'three';
+import { Scene } from 'three';
 
 
 /**
@@ -41,7 +42,7 @@ export class SkyHdrRenderer {
             type: HalfFloatType,
             format: RGBAFormat
         })
-        this._skyMaterial = new SkyMaterial({ sun: false, ground: true, groundAlbedo: new Color(0.05, 0.05, 0.05) })
+        this._skyMaterial = new SkyMaterial({ sun: false })
         this._skyMesh = new Mesh(new QuadGeometry(), this._skyMaterial)
         this._cubeCamera = new CubeCamera(0.1, 1000, this._rt)
         this._rt.texture.name = 'SkyHdrTexture'
@@ -51,7 +52,7 @@ export class SkyHdrRenderer {
         Object.assign(this._skyMaterial, textures)
     }
 
-    update(renderer: WebGLRenderer, transientStates: AtmosphereTransientStates) {
+    update(renderer: WebGLRenderer, scene: Scene, transientStates: AtmosphereTransientStates) {
         this._skyMaterial.sunDirection.copy(transientStates.sunDirection);
         this._skyMaterial.moonDirection.copy(transientStates.moonDirection);
         this._skyMaterial.worldToECEFMatrix.copy(transientStates.worldToECEFMatrix);

@@ -272,7 +272,6 @@ export const CLOUD_SHADOW_SHADER_UNIFORMS = `
 // ↓↓↓ 云影阴影相关 ↓↓↓
 #if defined( USE_CLOUDS_SHADOW )
 // Uniform 变量
-uniform vec3 color;
 uniform sampler2DArray shadowBuffer;
 uniform vec2 shadowIntervals[SHADOW_CASCADE_COUNT];
 uniform mat4 shadowMatrices[SHADOW_CASCADE_COUNT];
@@ -712,9 +711,7 @@ ${CLOUD_SHADOW_SHADER_HELPERS}
     // 一次性打印所有错误
     if (missingUniforms.length > 0) {
       console.warn('⚠ 未找到 uniform:', missingUniforms.join(', '));
-    } else {
-      console.log('✓ 所有 uniform 同步成功');
-    }
+    } 
   }
 
   // 私有方法：从相机复制参数
