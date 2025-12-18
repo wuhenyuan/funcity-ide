@@ -3,7 +3,7 @@
  * @Autor: cy
  * @Date: 2024-01-10 17:49:13
  * @LastEditors: chris.c Chris.C@frontop.cn
- * @LastEditTime: 2025-12-18 17:50:53
+ * @LastEditTime: 2025-12-18 18:00:44
  */
 
 // Inline earcut library to avoid import issues in Web Worker
@@ -1291,8 +1291,8 @@ export function getBuffersByOptions(feas) {
     const feaIndexs = new Uint32Array(vertexCount);
     const feauvs = new Float32Array(vertexCount * 2);
     for (let i = 0; i < vertexCount; i++) {
-      feauvs[i * 2] = bufferGeo.uv[i * 2];
-      feauvs[i * 2 + 1] = bufferGeo.uv[i * 2 + 1];
+      feauvs[i * 2] = uvs[0];
+      feauvs[i * 2 + 1] = uvs[1];
     } // 使用uv填充一整栋楼
     feaIndexs.fill(feaIndex); // 使用 buildingfloors 填充全部
     topgeometies.push({
