@@ -15,6 +15,7 @@ import { EarthCloudLayer } from './earthCloudLayer';
 import { EarthLineLayer } from './earthLineLayer';
 import { EarthPlaneLayer } from './earthPlaneLayer';
 import { omit } from 'node_modules/@types/lodash';
+import { EarthAtmosphereLayer } from './earth/atmosphereLayer';
 export {
   TileLayer,
   PointLayer,
@@ -23,5 +24,6 @@ export {
   ModelLayer,
   EarthPlaneLayer,
   EarthCloudLayer,
-  EarthLineLayer
+  EarthLineLayer,
+  EarthAtmosphereLayer
 };

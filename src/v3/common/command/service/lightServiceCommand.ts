@@ -24,9 +24,7 @@ export const lightServiceCommands: CommandDefinition[] = [
   defineCommand({
     name: 'resetLights',
     description: '重置灯光',
-    parameters: [
-      { name: 'value', required: true, description: 'LightConfig值' }
-    ],
+    parameters: [{ name: 'value', required: true, description: 'LightConfig值' }],
     execute: async (engine: Engine, value: any) => {
       const service = engine.getService('lights');
       if (!service) {
@@ -40,13 +38,17 @@ export const lightServiceCommands: CommandDefinition[] = [
     name: 'updateAtmosphereLightIntensity',
     description: '更新大气光照强度',
     parameters: [
-      { name: 'key', required: true, description: '属性名称：skyLightIntensity（天空光）或 sunLightIntensity（太阳光）' },
+      {
+        name: 'key',
+        required: true,
+        description: '属性名称：SkyLightIntensity（天空光）或 SunLightIntensity（太阳光）'
+      },
       { name: 'value', required: true, description: '强度值' }
     ],
     execute: async (engine: Engine, key: string, value: number) => {
-      const service = engine.getService('atmoisphere');
+      const service = engine.getService('atmosphere');
       if (!service) {
-        throw new Error(`服务 'atmoisphere' 未找到`);
+        throw new Error(`服务 'atmosphere' 未找到`);
       }
 
       // 验证 key 是否有效
@@ -64,12 +66,20 @@ export const lightServiceCommands: CommandDefinition[] = [
     name: 'updateSunLightColor',
     description: '更新太阳光颜色',
     parameters: [
-      { name: 'color', required: true, description: '太阳光颜色值，可以是十六进制字符串(如"#ffffff")、颜色名称(如"white")或RGB对象(如{r:1,g:1,b:1})，会根据颜色亮度自动同步更新HDR环境贴图强度' }
+      {
+        name: 'color',
+        required: true,
+        description:
+          '太阳光颜色值，可以是十六进制字符串(如"#ffffff")、颜色名称(如"white")或RGB对象(如{r:1,g:1,b:1})，会根据颜色亮度自动同步更新HDR环境贴图强度'
+      }
     ],
-    execute: async (engine: Engine, color: string | number | { r: number; g: number; b: number }) => {
-      const service = engine.getService('atmoisphere');
+    execute: async (
+      engine: Engine,
+      color: string | number | { r: number; g: number; b: number }
+    ) => {
+      const service = engine.getService('atmosphere');
       if (!service) {
-        throw new Error(`服务 'atmoisphere' 未找到`);
+        throw new Error(`服务 'atmosphere' 未找到`);
       }
       if (!service.lightingService) {
         throw new Error(`光照服务未初始化`);
@@ -79,7 +89,12 @@ export const lightServiceCommands: CommandDefinition[] = [
       let colorObj: Color;
       if (typeof color === 'string' || typeof color === 'number') {
         colorObj = new Color(color);
-      } else if (typeof color === 'object' && color.r !== undefined && color.g !== undefined && color.b !== undefined) {
+      } else if (
+        typeof color === 'object' &&
+        color.r !== undefined &&
+        color.g !== undefined &&
+        color.b !== undefined
+      ) {
         colorObj = new Color(color.r, color.g, color.b);
       } else {
         throw new Error(`无效的颜色值: ${color}`);
@@ -98,7 +113,9 @@ export const lightServiceCommands: CommandDefinition[] = [
         hdrService.setBuildingHdrIntensity(luminance);
       }
 
-      return `太阳光颜色更新为 r:${colorObj.r.toFixed(2)}, g:${colorObj.g.toFixed(2)}, b:${colorObj.b.toFixed(2)}，HDR环境贴图强度已同步更新为 ${luminance.toFixed(2)}`;
+      return `太阳光颜色更新为 r:${colorObj.r.toFixed(2)}, g:${colorObj.g.toFixed(
+        2
+      )}, b:${colorObj.b.toFixed(2)}，HDR环境贴图强度已同步更新为 ${luminance.toFixed(2)}`;
     }
-  }),
+  })
 ];

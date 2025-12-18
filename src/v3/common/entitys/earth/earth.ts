@@ -1,4 +1,5 @@
 import { Entity } from '../../../core/entity';
+import { classDB } from '../../../core/classDB';
 import { setClassName } from '../../../core/classDB';
 import {
   useMaptalks,
@@ -8,14 +9,15 @@ import {
   useThreeLayer
 } from '../../../core/plugins';
 import { getClassnameByType, generateRandom } from '../../../utils/index';
-import AtmosphereRim from './atmosphere';
+import EarthAtmosphereLayer from './atmosphereLayer';
 // import AtmosphereInner from './atmosphereInner';
 
 export class Earth extends Entity {
-  earthAtmosphere: string;
-  constructor(atType: string) {
+  atomosphereconfig: any;
+  atmosphere: any;
+  constructor(atomosphere: any) {
     super();
-    this.earthAtmosphere = atType;
+    this.atomosphereconfig = atomosphere;
   }
   static {
     setClassName(this, getClassnameByType('earth', ''));
@@ -24,45 +26,32 @@ export class Earth extends Entity {
   setDayAndTime(dayOfYear, timeBJ) {
     this.children.forEach((mesh) => {
       if (mesh.setDayAndTime) {
-        mesh.setDayAndTime(dayOfYear, timeBJ);
+        mesh.setDayAndTime(dayOfYear, timeBJ, this.quaternion);
       }
     });
   }
 
   onInit(jsonData: any) {
     this.position.set(0, 0, -180000);
-    this.initAtmosphere();
+    setTimeout(() => {
+      this.initAtmosphere();
+    }, 10);
     // let handler = this.onClick.addOnce(() => {});
     // handler.dispose(jsonData);
   }
 
-  onStart() {}
+  onStart() {
+    this.setDayAndTime(this.atomosphereconfig.dayOfYear, this.atomosphereconfig.timeOfDay);
+  }
 
   initAtmosphere() {
-    const atmosphere = new AtmosphereRim();
-    // const atmosphereinner = new AtmosphereInner();
-    // if (this.earthAtmosphere === 'both' || this.earthAtmosphere === 'outside') {
-    atmosphere
-      .createAtmosphere({
-        radius: 149800,
-        color: '#1D77F8',
-        opacity: 1
-      })
-      .forEach((mesh) => {
-        this.add(mesh);
-      });
-    // }
-    // if (this.earthAtmosphere === 'both' || this.earthAtmosphere === 'inside') {
-    //   atmosphereinner
-    //     .createAtmosphereInner({
-    //       radius: 210000,
-    //       color: '#ffffff',
-    //       opacity: 0.5
-    //     })
-    //     .forEach((mesh) => {
-    //       this.add(mesh);
-    //     });
-    // }
+    const classType = getClassnameByType('earthLayer', 'atmosphere_scatter');
+    const curClass = classDB.get(classType);
+    const layerInstance = new curClass();
+    layerInstance._setInitData({ rightSideOptions: {}, layerType: 'earthLayer' });
+    layerInstance.userData.id = '999999';
+    this.atmosphere = layerInstance;
+    this.add(layerInstance);
   }
 
   rotateTo(rotateinfo) {
@@ -92,6 +81,9 @@ export class Earth extends Entity {
       rotateY = 2 * Math.PI + formerroatate.y + x;
     }
     this.rotation.set(rotateX, rotateY, 0);
+    if (this.atmosphere) {
+      this.atmosphere.setEarthQuaternion(this.quaternion);
+    }
     const cureuler = this.rotation;
     return { x: (-cureuler.y * 180) / Math.PI, y: (cureuler.x * 180) / Math.PI };
   }

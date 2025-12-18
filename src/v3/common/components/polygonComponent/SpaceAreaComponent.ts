@@ -57,11 +57,11 @@ class SpaceAreaComponent extends EntityComponent {
     sidemesh.layertype = 'sidemesh';
     this.sidemesh = sidemesh;
     this.mesh?.add(topmesh, sidemesh);
-    this.mesh.name = 'building'
-    const scene = useScene()
+    this.mesh.name = 'building';
+    const scene = useScene();
     if (scene.envMap) {
-      topmesh.material.envMap = scene.envMap
-      sidemesh.material.envMap = scene.envMap
+      topmesh.material.envMap = scene.envMap;
+      sidemesh.material.envMap = scene.envMap;
     }
     this.entity?.add(this.mesh);
   }

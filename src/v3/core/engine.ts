@@ -168,7 +168,7 @@ export class Engine {
 
   get context() {
     // @ts-ignore
-    return this.root.metadata.__Context__
+    return this.root.metadata.__Context__;
   }
 
   async start(autoTick = true) {
@@ -193,8 +193,10 @@ export class Engine {
     await Promise.all(initPromises);
 
     // 激活场景中所有已存在的实体
-    const existingEntities: Entity[] = [];
-    this._sceneObserver.forEachEntity((entity) => existingEntities.push(entity));
+    // const existingEntities: Entity[] = [];
+    // this._sceneObserver.forEachEntity((entity) => existingEntities.push(entity));
+    const existingEntities = this._needActivateList;
+    this._needActivateList = [];
     await this._activateEntityListAsync(existingEntities);
 
     this._services.forEach((service) => {
@@ -387,9 +389,7 @@ export class Engine {
     if (isTickable(obj)) this.ticker.add(obj);
 
     // 处理动态添加的 Entity 的激活 (onInit 和 onStart)
-    if (this._isStarted) {
-      this._needActivateList.push(obj);
-    }
+    this._needActivateList.push(obj);
   }
 
   private _handleComponentEnter(entity: Entity, component: EntityComponent) {

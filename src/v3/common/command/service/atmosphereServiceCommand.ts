@@ -15,15 +15,23 @@ export const atmosphereServiceCommands: CommandDefinition[] = [
     name: 'updateAtmosphereOption',
     description: '更新大气选项',
     parameters: [
-        { name: 'key', required: true, description: '属性名称' },
-        { name: 'value', required: true, description: '属性值' }
+      { name: 'key', required: true, description: '属性名称' },
+      { name: 'value', required: true, description: '属性值' }
     ],
     execute: async (engine: Engine, key: string, value: any) => {
-      const service = engine.getService('atmoisphere');
-      if (!service) {
-        throw new Error(`服务 'atmoisphere' 未找到`);
+      const atmosservice = engine.getService('atmosphere');
+      if (!atmosservice) {
+        throw new Error(`服务 'atmosphere' 未找到`);
       }
-      service[key] = value;
+      atmosservice[key] = value;
+      if (key === 'timeOfDay' || key === 'dayOfYear') {
+        const earthservice = engine.getService('earthService');
+        if (!earthservice) {
+          throw new Error(`服务 'earthService' 未找到`);
+        }
+        earthservice[key] = value;
+      }
+
       return `大气服务 property: '${key}' 更新为 '${value}'`;
     }
   }),
@@ -31,17 +39,17 @@ export const atmosphereServiceCommands: CommandDefinition[] = [
     name: 'updateCloudsOption',
     description: '更新云层选项',
     parameters: [
-        { name: 'key', required: true, description: '属性名称' },
-        { name: 'value', required: true, description: '属性值' },
-        { name: 'index', required: false, description: '更新云层的序号' }
+      { name: 'key', required: true, description: '属性名称' },
+      { name: 'value', required: true, description: '属性值' },
+      { name: 'index', required: false, description: '更新云层的序号' }
     ],
     execute: async (engine: Engine, key: string, value: any, index?: number) => {
-      const service = engine.getService('atmoisphere');
+      const service = engine.getService('atmosphere');
       if (!service) {
-        throw new Error(`服务 'atmoisphere' 未找到`);
+        throw new Error(`服务 'atmosphere' 未找到`);
       }
       service.cloudsService.setOptions(key, value, index);
       return `大气服务 property: '${key}' 更新为 '${value}'`;
     }
-  }),
+  })
 ];

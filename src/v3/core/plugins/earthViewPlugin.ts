@@ -14,14 +14,14 @@ import { Earth } from '../../common/entitys/earth/earth';
 import { ThreeLayer } from 'maptalks.three';
 import * as THREE from 'three';
 export const earthViewPlugin = defineEnginePlugin((options) => {
-  const { earthAtmosphere, viewpoint, defaultView } = options;
+  const { atmosphere, viewpoint, defaultView } = options;
   return {
     name: 'earthViewPlugin',
     async install(engine) {
       const map = useMaptalks();
       const viewserve = new ViewControlService(map, viewpoint);
 
-      const earth = new Earth(earthAtmosphere);
+      const earth = new Earth(atmosphere);
 
       const earthservice = new EarthService(map, earth);
       // 1. 先看看地图上是不是已经有 id 为 skyBox 的图层
@@ -31,7 +31,7 @@ export const earthViewPlugin = defineEnginePlugin((options) => {
       if (oldLayer) {
         oldLayer.clear && oldLayer.clear();
         map.removeLayer(oldLayer);
-        oldLayer = null
+        oldLayer = null;
       }
 
       // 3. 新建一个新的 ThreeLayer
@@ -52,7 +52,6 @@ export const earthViewPlugin = defineEnginePlugin((options) => {
       // 4. 加到地图上
       threeLayerSky.addTo(map);
 
-
       engine.root.add(earth);
       engine.registerService('viewControlService', viewserve);
       engine.registerService('earthService', earthservice);
@@ -61,7 +60,7 @@ export const earthViewPlugin = defineEnginePlugin((options) => {
       SceneContext.provide(engine.root, 'view:earth', earth);
       SceneContext.provide(engine.root, 'view:earthService', earthservice);
     },
-    uninstall(engine) { }
+    uninstall(engine) {}
   };
 });
 

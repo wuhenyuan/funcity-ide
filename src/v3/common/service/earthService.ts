@@ -7,6 +7,8 @@ export class EarthService extends Service {
   mapZoom: number = 1;
   mapCenter: any = { x: 0, y: 0, z: 0 };
   map: any;
+  _timeOfDay: number = 8.5;
+  _dayOfYear: number = 180;
   earth?: Earth;
   isServiceZooming: boolean = false;
   curPixelPosition: any = { x: 0, y: 0 };
@@ -22,6 +24,24 @@ export class EarthService extends Service {
       this._instance = new EarthService();
     }
     return this._instance;
+  }
+
+  set timeOfDay(value) {
+    this._timeOfDay = value;
+    this.earth.setDayAndTime(this._dayOfYear, this._timeOfDay);
+  }
+
+  get timeOfDay() {
+    return this._timeOfDay;
+  }
+
+  set dayOfYear(value) {
+    this._dayOfYear = value;
+    this.earth.setDayAndTime(this._dayOfYear, this._timeOfDay);
+  }
+
+  get dayOfYear() {
+    return this._dayOfYear;
   }
 
   onInit(engine: Engine) {
@@ -146,9 +166,9 @@ export class EarthService extends Service {
 
     // 切换大气
     useEngine()
-      .getService('atmoisphere')
+      .getService('atmosphere')
       .composerService.setCloudVisible(nextState === 'tile');
-    // const cityRenderer = useEngine().getService('atmoisphere').sky.layers.disable(0)
+    // const cityRenderer = useEngine().getService('atmosphere').sky.layers.disable(0)
     // if (cityRenderer) {
     //   // 地球模式：打开大气；瓦片模式：关掉大气
     //   cityRenderer.atmosphereEnabled = nextState === 'tile';
@@ -158,9 +178,9 @@ export class EarthService extends Service {
     // }
 
     if (nextState === 'tile') {
-      useEngine().getService('atmoisphere').lightingService.sky.layers.disable(10);
-      useEngine().getService('atmoisphere').lightingService.sky.layers.enable(0);
-      const atmosphereService = useEngine().getService('atmoisphere') as any;
+      useEngine().getService('atmosphere').lightingService.sky.layers.disable(10);
+      useEngine().getService('atmosphere').lightingService.sky.layers.enable(0);
+      const atmosphereService = useEngine().getService('atmosphere') as any;
       const tileExposure = atmosphereService?.options?.atmosphere?.toneMappingExposure ?? 7.8;
       atmosphereService.toneMappingExposure = tileExposure;
       // 打开大气
@@ -176,9 +196,9 @@ export class EarthService extends Service {
       this.map.setOptions({ draggable: true, zoomInCenter: false });
       this.mapType = 'tile';
     } else {
-      useEngine().getService('atmoisphere').lightingService.sky.layers.disable(0);
-      useEngine().getService('atmoisphere').lightingService.sky.layers.enable(10);
-      useEngine().getService('atmoisphere').toneMappingExposure = 2;
+      useEngine().getService('atmosphere').lightingService.sky.layers.disable(0);
+      useEngine().getService('atmosphere').lightingService.sky.layers.enable(10);
+      useEngine().getService('atmosphere').toneMappingExposure = 2;
       // 回到地球模式
       this.map.setView({ center: [0, 0] });
       // 关闭大气
